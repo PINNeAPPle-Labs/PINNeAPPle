@@ -102,6 +102,11 @@ class TrainingMember:
     def describe(self) -> dict[str, Any]:
         return self.member.describe()
 
+    @property
+    def note(self) -> str:
+        """What the row has to say about this model beyond its number: the notes the backend kept, joined."""
+        return "; ".join(getattr(self.member, "notes", []) or [])
+
 
 @dataclass
 class Unavailable:
@@ -202,7 +207,9 @@ def compare(candidates: Sequence[Candidate], validation: Sequence[Any], *, train
             designs_lost_to_baseline=sum(1 for e, b in zip(errors, baselines, strict=True) if e >= b),
             tolerance=tolerance,
             budget=candidate.budget,
-            note=getattr(candidate, "reason", ""),
+            # a candidate that has something to say about itself says it here: Unavailable carries a reason, and a
+            # framework backend carries the notes it kept while it fitted (the training cap, the CPU fallback)
+            note=getattr(candidate, "note", "") or getattr(candidate, "reason", ""),
         ))
     return rows
 

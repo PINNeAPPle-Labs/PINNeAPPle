@@ -89,3 +89,14 @@ def test_the_report_is_rebuilt_after_each_job(tmp_path):
     lpm_queue.run_queue(out, path, echo=_quiet)
     lines = rebuilt.read_text(encoding="utf-8").split()
     assert len(lines) == 2 and all(line == str(out) for line in lines)   # once per job, {out} substituted
+
+
+def test_a_command_that_cannot_start_is_a_failed_job_not_a_dead_queue(tmp_path):
+    out = tmp_path / "campaign"
+    out.mkdir()
+    path = _queue(tmp_path, [{"id": "typo", "command": ["/nao/existe/este/binario"]},
+                             {"id": "depois", "command": ["/usr/bin/true"]}])
+    assert lpm_queue.run_queue(out, path, report=False, echo=_quiet) == 1
+    first, second = json.loads(path.read_text(encoding="utf-8"))["jobs"]
+    assert first["status"] == "failed" and "could not start" in first["detail"]
+    assert second["status"] == "done"                # no dependency, so the queue walked on

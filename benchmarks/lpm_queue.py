@@ -100,8 +100,11 @@ def run_job(job: dict[str, Any], out: Path, *, echo=None) -> tuple[str, str]:
     with open(log, "ab") as handle:
         handle.write(f"\n=== {_now()} {' '.join(command)}\n".encode())
         handle.flush()
-        finished = subprocess.run(command, cwd=str(cwd), stdout=handle, stderr=subprocess.STDOUT,
-                                  env=environment, check=False)
+        try:
+            finished = subprocess.run(command, cwd=str(cwd), stdout=handle, stderr=subprocess.STDOUT,
+                                      env=environment, check=False)
+        except OSError as exc:                  # a typo in a path is a failed job, not a dead queue
+            return "failed", f"could not start {command[0]!r}: {exc}"
     if finished.returncode == 0:
         return "done", f"exit 0, log {log}"
     tail = ""

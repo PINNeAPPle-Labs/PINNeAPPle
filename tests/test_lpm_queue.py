@@ -154,3 +154,22 @@ def test_the_gate_lets_the_job_through_when_the_card_earned_it(tmp_path):
                               "requires": ["pp_boa"]}])
     assert lpm_queue.run_queue(out, path, report=False, echo=_quiet) == 0
     assert ran.read_text(encoding="utf-8").split() == ["ok"]
+
+
+def test_a_requirement_can_ask_for_the_weaker_claim_and_say_so_in_the_record(tmp_path):
+    """A model at 0.34 against a constant field of 0.95 has learnt something, even having missed a tolerance of 0.10:
+    a job that does not build on that family's physics can say which claim it is waiting for."""
+    out = tmp_path / "campaign"
+    out.mkdir()
+    _card(out, "pp_wing", held=0.345, tolerance=0.10, baseline=0.953)
+    strict, weaker = ({"id": "estrito", "command": ["/usr/bin/true"],
+                       "requires": [{"family": "pp_wing", "criterion": "tolerance"}]},
+                      {"id": "folgado", "command": ["/usr/bin/true"],
+                       "requires": [{"family": "pp_wing", "criterion": "baseline"}]})
+    path = _queue(tmp_path, [strict, weaker])
+    lpm_queue.run_queue(out, path, report=False, echo=_quiet)
+    jobs = {job["id"]: job for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]}
+    assert jobs["estrito"]["status"] == "skipped" and "tolerance" in jobs["estrito"]["detail"]
+    assert jobs["folgado"]["status"] == "done"
+    assert lpm_queue.card_gate(out, "pp_wing", "baseline")[0] == "ready"
+    assert lpm_queue.card_gate(out, "pp_wing", "inventado")[0] == "blocked"

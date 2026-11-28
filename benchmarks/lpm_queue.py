@@ -85,13 +85,21 @@ def campaign_alive(out: Path) -> bool:
     return True
 
 
-def card_gate(out: Path, family: str) -> tuple[str, str]:
+def card_gate(out: Path, family: str, criterion: str = "tolerance") -> tuple[str, str]:
     """Whether a family's card earns the work that builds on it: ``(status, detail)``.
 
-    Earning it means the model was measured on bodies it never saw, came inside the tolerance the family declared
-    *before* measuring, and beat the constant field. A job that declares ``requires`` therefore never runs on top of a
-    family that did not get there — it is skipped with the number that stopped it, because a queue that carries on
-    regardless is how a campaign ends up with five models nothing was ever verified against.
+    Two criteria, because two different claims are worth gating on:
+
+    * ``"tolerance"`` (the default) — measured on bodies it never saw, **inside the tolerance the family declared before
+      measuring**, and better than the constant field. This is the family's own bar, and it means "the design space is
+      where it said it would be".
+    * ``"baseline"`` — measured on bodies it never saw, and better than the constant field. A weaker claim, and the
+      honest one for work that does not build on that family's physics: a model at 0.34 against a baseline of 0.95 has
+      learnt something real, even if it missed a tolerance of 0.10.
+
+    Either way a job that declares ``requires`` never runs on top of a family that did not get there — it is skipped
+    with the number that stopped it, because a queue that carries on regardless is how a campaign ends up with models
+    nothing was ever verified against.
     """
     path = out / family / "model" / "card.json"
     if not path.is_file():
@@ -106,12 +114,22 @@ def card_gate(out: Path, family: str) -> tuple[str, str]:
     baseline = held.get("constant_field_baseline_relative_l2")
     if value is None:
         return "blocked", f"{family}'s card carries no held-out measurement"
-    if tolerance is not None and float(value) > float(tolerance):
-        return "skipped", f"{family} is at {float(value):.3f} against a tolerance of {float(tolerance):.3f}"
     if baseline is not None and float(value) >= float(baseline):
         return "skipped", f"{family} is at {float(value):.3f}, no better than the constant field's {float(baseline):.3f}"
-    return "ready", f"{family} at {float(value):.3f}" + (f" inside {float(tolerance):.3f}"
-                                                          if tolerance is not None else "")
+    if criterion == "tolerance" and tolerance is not None and float(value) > float(tolerance):
+        return "skipped", f"{family} is at {float(value):.3f} against a tolerance of {float(tolerance):.3f}"
+    if criterion not in ("tolerance", "baseline"):
+        return "blocked", f"{criterion!r} is not a criterion this queue knows (tolerance, baseline)"
+    verdict = (f" inside {float(tolerance):.3f}" if criterion == "tolerance" and tolerance is not None
+               else f", past the constant field's {float(baseline):.3f}" if baseline is not None else "")
+    return "ready", f"{family} at {float(value):.3f}{verdict}"
+
+
+def _requirement(out: Path, item: Any) -> tuple[str, str]:
+    """One entry of a job's ``requires``: a family's name, or the family and the criterion it has to meet."""
+    if isinstance(item, dict):
+        return card_gate(out, str(item.get("family", "")), str(item.get("criterion", "tolerance")))
+    return card_gate(out, str(item))
 
 
 def run_job(job: dict[str, Any], out: Path, *, echo=None) -> tuple[str, str]:
@@ -160,7 +178,7 @@ def run_queue(out: Path, queue_path: Path, *, idle_s: float = 60.0, report: bool
             save(queue_path, document)
             echo(f"{job['id']}: blocked on {', '.join(waiting)}; not run")
             continue
-        gates = [card_gate(out, family) for family in job.get("requires") or []]
+        gates = [_requirement(out, item) for item in job.get("requires") or []]
         unmet = [detail for status, detail in gates if status == "skipped"]
         if unmet:
             job |= {"status": "skipped", "finished_at": _now(), "detail": "; ".join(unmet)}

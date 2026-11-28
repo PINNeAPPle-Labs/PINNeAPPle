@@ -289,6 +289,15 @@ as comparações externas de um diretório de campanha e escreve **um** PDF — 
 uma, o gráfico do erro contra o campo constante, o antes/depois do refinamento, os corpora externos, e a fila. Ele só
 lê; a única coisa que escreve é o PDF, então roda contra uma campanha no meio de um fit.
 
+Duas seções não vêm de medição nenhuma e não podem faltar: **o pipeline proposto** (as nove etapas, o que cada uma faz,
+o que entrega e onde está hoje no repositório) e **os experimentos** — cada pergunta com o critério de resposta
+declarado antes de rodar. Um experimento que ainda não rodou aparece descrito do mesmo jeito; o que muda é o campo
+*estado*, que é lido dos arquivos (`card.json`, `dataset/manifest.json`, `progress.json`, `queue.json`,
+`report/comparison-*.json`) e nunca do que estava planejado. É de propósito: a rodada de refinamento em curso existe no
+manifesto e no `progress.json` muito antes de existir no cartão, e um relatório que só lesse cartões diria que nada
+está acontecendo enquanto a máquina trabalha.
+
+
 ## Three dimensions
 
 The five families above are 2-D: a section, a meridian, a plate. `pinneapple_neural.lpm_families_3d` keeps the same

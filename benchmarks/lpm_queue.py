@@ -85,6 +85,35 @@ def campaign_alive(out: Path) -> bool:
     return True
 
 
+def card_gate(out: Path, family: str) -> tuple[str, str]:
+    """Whether a family's card earns the work that builds on it: ``(status, detail)``.
+
+    Earning it means the model was measured on bodies it never saw, came inside the tolerance the family declared
+    *before* measuring, and beat the constant field. A job that declares ``requires`` therefore never runs on top of a
+    family that did not get there — it is skipped with the number that stopped it, because a queue that carries on
+    regardless is how a campaign ends up with five models nothing was ever verified against.
+    """
+    path = out / family / "model" / "card.json"
+    if not path.is_file():
+        return "blocked", f"{family} has no card yet: nothing measured to build on"
+    try:
+        card = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return "blocked", f"{family}'s card is unreadable ({exc})"
+    held = card.get("held_out") or {}
+    value = held.get("relative_l2")
+    tolerance = held.get("tolerance")
+    baseline = held.get("constant_field_baseline_relative_l2")
+    if value is None:
+        return "blocked", f"{family}'s card carries no held-out measurement"
+    if tolerance is not None and float(value) > float(tolerance):
+        return "skipped", f"{family} is at {float(value):.3f} against a tolerance of {float(tolerance):.3f}"
+    if baseline is not None and float(value) >= float(baseline):
+        return "skipped", f"{family} is at {float(value):.3f}, no better than the constant field's {float(baseline):.3f}"
+    return "ready", f"{family} at {float(value):.3f}" + (f" inside {float(tolerance):.3f}"
+                                                          if tolerance is not None else "")
+
+
 def run_job(job: dict[str, Any], out: Path, *, echo=None) -> tuple[str, str]:
     """Run one job; returns ``(status, detail)``. The log is the job's own, so a failure names its own file."""
     skip_if = job.get("skip_if")
@@ -130,6 +159,19 @@ def run_queue(out: Path, queue_path: Path, *, idle_s: float = 60.0, report: bool
             job["detail"] = f"waiting for {', '.join(waiting)}"
             save(queue_path, document)
             echo(f"{job['id']}: blocked on {', '.join(waiting)}; not run")
+            continue
+        gates = [card_gate(out, family) for family in job.get("requires") or []]
+        unmet = [detail for status, detail in gates if status == "skipped"]
+        if unmet:
+            job |= {"status": "skipped", "finished_at": _now(), "detail": "; ".join(unmet)}
+            save(queue_path, document)
+            echo(f"{job['id']}: skipped — {'; '.join(unmet)}")
+            continue
+        pending = [detail for status, detail in gates if status == "blocked"]
+        if pending:
+            job |= {"status": "blocked", "detail": "; ".join(pending)}
+            save(queue_path, document)
+            echo(f"{job['id']}: blocked — {'; '.join(pending)}")
             continue
         while campaign_alive(out):
             echo(f"{job['id']}: a campaign holds {out}/.campaign.lock; waiting {idle_s:.0f}s")

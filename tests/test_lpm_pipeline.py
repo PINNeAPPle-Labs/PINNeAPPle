@@ -51,7 +51,9 @@ from pinneapple_neural.lpm_pipeline import (
 
 def test_the_five_families_are_registered_and_describe_themselves():
     fams = families()
-    assert set(fams) == {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}
+    core = {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}
+    industrial = {"pp_motor", "pp_coldplate", "pp_turbine", "pp_aircraft", "pp_car"}
+    assert core | industrial <= set(fams)          # the 3-D five join these from lpm_families_3d
     for name, fam in fams.items():
         described = fam.describe()
         assert described["name"] == name
@@ -59,12 +61,13 @@ def test_the_five_families_are_registered_and_describe_themselves():
         assert len(described["field_scale"]) == fam.n_fields
         assert described["reference"]["name"] and described["reference"]["citation"]
         assert described["reference"]["assumptions"], "a reference without assumptions is an overclaim"
-    # two families hand the target to a solver; the published campaign is the only one this repository did not run
-    assert fams["pp_bracket"].reference.implements == "solver"
-    assert fams["pp_airfoil_rans"].reference.implements == "solver"
-    assert fams["pp_airfoil_rans"].reference.licence and fams["pp_airfoil_rans"].reference.provenance
-    assert all(fams[k].reference.implements == "analytic"
-               for k in fams if k not in ("pp_bracket", "pp_airfoil_rans"))
+    # a family says whether its target is a closed form or a solver, because the two are different claims
+    numerical = {"pp_bracket", "pp_airfoil_rans", "pp_turbine", "pp_aircraft", "pp_car"}
+    assert all(fams[k].reference.implements == "solver" for k in numerical)
+    assert all(fams[k].reference.implements == "analytic" for k in fams if k not in numerical)
+    # the published corpora carry their licence and where they came from; the ones generated here do not need to
+    for name in ("pp_airfoil_rans", "pp_car"):
+        assert fams[name].reference.licence and fams[name].reference.provenance
 
 
 def test_airfoil_reproduces_the_analytic_ellipse_and_the_kutta_joukowski_theorem():

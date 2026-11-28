@@ -558,6 +558,44 @@ outline cannot show, declare `geometry_features` and `geometry_feature_values`. 
 family itself (lift against ρUΓ, the area-Mach round trip, ε-NTU against its closed form, the fin equation, linearity
 and mesh convergence of the FEM).
 
+## The industrial catalogue
+
+Five more design spaces live in `pinneapple_neural/lpm_families_industry.py`, built the same way and answering the
+problems a customer actually brings. What each one's reference is — and what it is not — is the whole point of listing
+them here:
+
+| family | field | reference | does not contain |
+|---|---|---|---|
+| `pp_motor` | air-gap flux density `B_n(θ)` | 1-D magnetic circuit: magnet MMF over the pole arcs, armature reaction of a sinusoidal current sheet on the d-axis, one permeance, a smooth 2.05 T saturation ceiling | slotting, fringing, leakage, a finite-element field; torque and loss are *integrals* of this field, not separate targets |
+| `pp_coldplate` | surface temperature **rise** | 1-D energy balance along the channel, Shah & London / Gnielinski film coefficient, base conduction, the fin spread between two channels | the flow field, manifolds and maldistribution, 3-D conjugate conduction, two-phase |
+| `pp_turbine` | blade surface `Cp` | blade-element momentum with Prandtl tip loss, section solved by the Hess-Smith panel method | a measured polar (the lift is a thin-section estimate with a stall cap), yaw, tower shadow, aeroelasticity; the section incidence is clamped at 12 deg, where the panel answer stops meaning anything |
+| `pp_aircraft` | wing **and tail** `Cp` | one vortex lattice over both surfaces, each section solved at its own strip's lift, Prandtl-Glauert | the fuselage (it carries the tail, it is not in the lattice), propeller slipstream, a shock |
+| `pp_car` | surface `Cp` on 1751 points | the **published** OpenFOAM k-omega SST campaign in this repository: 54 Ahmed-body runs, one shared surface | nothing of its own — it *is* data; the campaign's L1 mesh and its steady-RANS closure travel with it |
+
+Two of them are worth stating in a sentence more than a table:
+
+- **`pp_car` is not generated.** It reads `examples/end_to_end/ahmed_body/results/dataset/ahmed_body.npz` and hands the
+  pipeline the split its authors defined — 34 runs train (the campaign's validation runs included, they were never its
+  reported held-out), the 10 test runs are held out, and the 10 **extrapolation** runs (34-40 deg of slant, past the
+  trained 1.5-33) are the family's own `ood_probes`. Measured probes beat invented ones.
+- **`pp_coldplate` predicts the rise, not the temperature.** Three kelvin of spread over a 60 C plate is 5 % of the
+  absolute value: a model that predicted the mean would score well and learn nothing. The field is the rise over the
+  inlet, and the absolute temperature is `t_inlet + rise`.
+
+### The gate: a job that only runs on top of a family that earned it
+
+The catalogue is not queued as "next" — it is queued **conditionally**. A job may declare `requires`:
+
+```json
+{"id": "motor-full", "command": [...], "depends_on": ["fin3d-refine"], "requires": ["pp_wing3d"]}
+```
+
+Before running, the runner asks each family's card (`card_gate`): measured on bodies it never saw, **inside the
+tolerance the family declared before measuring**, and better than the constant field. A card that fails it turns the
+job into `skipped` with the number that stopped it, in the queue's own record; a card that does not exist yet turns it
+into `blocked`. A queue that carried on regardless is how a campaign ends up with five models nothing was ever
+verified against.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or

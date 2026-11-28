@@ -596,6 +596,42 @@ job into `skipped` with the number that stopped it, in the queue's own record; a
 into `blocked`. A queue that carried on regardless is how a campaign ends up with five models nothing was ever
 verified against.
 
+## The two programmes: forty more design spaces
+
+`pinneapple_neural/lpm_families_programme.py` (twenty) and `lpm_families_advanced.py` (twenty) carry the catalogue past
+the industrial five. Each is the same object as every family before it — a design space, a reference with its citation
+and its assumptions, a field, a tolerance — and each answers with the model its question is answered with *before* a
+solver:
+
+- **P1, the first programme:** pipe flow (Colebrook), sand erosion (DNV-RP-O501), radial Darcy inflow, the billet's
+  Bessel series, the furnace wall's series resistance, Jensen's wakes, the dipole's far field, TE10, the capacitor's
+  Laplace problem, Euler-Bernoulli, Kirsch's hole, the logarithmic wind profile on a facade, the packaging spreading
+  network, the cold aisle's energy balance, Janssen's silo, the mill's rotating charge, Manning's channel, the cardiac
+  monodomain cable, Poiseuille with a stenosis, and the skin depth.
+- **P2, the advanced one:** Euler's pump head, the axial stage's velocity triangles, the valve's compressible passage,
+  Abramowicz's crash force, the dopant's erfc, Timoshenko's bimaterial strip, the single-particle battery model,
+  condenser and evaporator coils, Rosenthal's moving source, Sims' roll pressure, the Stefan problem, classical laminate
+  theory, Neuber into Basquin, Westergaard's crack tip, the hull section's panel solution, Airy waves on a pile, Stokes
+  settling in a separator, the plug-flow reactor, and Krogh's cylinder.
+
+Seven of the forty solve rather than evaluate — the capacitor's Laplace problem, the channel's gradually-varied profile,
+the cardiac cable, the battery's spherical diffusion, the casting's enthalpy problem, the hull's panel solution and the
+mill's nothing-to-solve pressure — and declare `implements="solver"`. The rest are closed forms.
+
+Three rules from the first twenty carry over and are enforced by `tests/test_lpm_catalogue.py`, which builds every
+family in the catalogue:
+
+1. **the field must vary** — a target with no spread teaches a model nothing, and the test fails on it;
+2. **`validate` must accept what the family draws** — a rejection function that says no to its own draws is a design
+   space that will empty a dataset;
+3. **the reference is checked against something outside the family** — Kirsch's factor of three, the skin depth's
+   `exp(-z/δ)`, the plug-flow reactor's `1 - exp(-kt)`.
+
+Where a family's field would have been dominated by a constant, the field is the **difference** instead: the pipe's
+pressure drop, not its absolute pressure; the cold plate's rise, not its temperature; the aorta's stenosis loss, not
+120 mmHg; the wake's deficit, not the free stream. The mean of a field is a number a model learns in one epoch, and a
+campaign whose target is 95 % mean measures nothing.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or

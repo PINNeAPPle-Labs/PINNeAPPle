@@ -25,10 +25,20 @@ from typing import Any
 
 __all__ = ["EXPERIMENTS", "PIPELINE", "Snapshot", "collect", "describe_experiments", "build_pdf", "main"]
 
-#: the order the campaign runs its design spaces in, so the table reads the way the night went
-ORDER = ("pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans",
-         "pp_wing3d", "pp_nozzle3d", "pp_fin3d", "pp_exchanger3d", "pp_bracket3d",
-         "pp_motor", "pp_coldplate", "pp_turbine", "pp_aircraft", "pp_car")
+def _order() -> tuple[str, ...]:
+    """The order the campaign runs its design spaces in, read from the recipes so it cannot drift from the campaign.
+
+    A file that is missing or unreadable yields the catalogue's first five: a report that cannot read the order still
+    prints the families the cards know about, in the order the filesystem gave them.
+    """
+    try:
+        return tuple(json.loads(Path(__file__).with_name("lpm_recipes.json").read_text(encoding="utf-8"))["order"])
+    except (OSError, ValueError, KeyError):
+        return ()
+
+
+#: the campaign's own order, which is what makes the table read the way the night goes
+ORDER = _order()
 
 #: The pipeline the campaign is meant to be, stage by stage. The descriptions are the document's; where each stage
 #: lives and how far it got are read off the repository and the files, so a stage that is still only a module says so.

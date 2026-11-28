@@ -85,7 +85,7 @@ def test_every_experiment_is_described_even_when_it_has_not_run(tmp_path):
     assert set(experiments) == {spec["id"] for spec in lpm_report.EXPERIMENTS}
     for item in experiments.values():
         assert item["state"] and item["question"] and item["measure"] and item["answer"]
-    assert "1 de 1" in experiments["E1"]["state"]                   # what was measured
+    assert experiments["E1"]["state"].startswith("1 de ")           # one measured, and the catalogue counted after it
     assert "na fila" in experiments["E3"]["state"]                   # what was only queued
     assert experiments["E3"]["reading"] == "—"                       # and no number is invented for it
     assert "não rodou" in experiments["E4"]["state"]                 # not even queued

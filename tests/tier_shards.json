@@ -912,6 +912,7 @@
    "paths": [
     "tests/test_lpm_3d.py",
     "tests/test_lpm_families_industry.py",
+    "tests/test_lpm_catalogue.py",
     "tests/test_lpm_figures.py",
     "tests/test_lpm_monitor.py",
     "tests/test_lpm_pipeline.py",

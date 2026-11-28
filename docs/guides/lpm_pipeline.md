@@ -248,6 +248,25 @@ from the geometries the sampler drew and pins every refined one into training, a
 (`split.among_refined`). A dataset that carries a published split is not refined at all: somebody else fixed what
 "held out" means and a second round would stop being comparable with it.
 
+### No Studio: `apps/lpm_campaign`
+
+Os mesmos fluxos, no navegador, sem uma segunda implementação: a app serve a **página do painel**
+(`benchmarks.lpm_monitor`), o `state.json` que ela consulta e as figuras de cada família — e acrescenta o único lado de
+escrita que o fluxo pede, que é pôr o próximo trabalho na fila.
+
+```
+LPM_CAMPAIGN_DIR=~/lpm-campaign uvicorn apps.lpm_campaign.lpm_campaign.api:app --port 8137
+GET  /state.json            o estado inteiro (as 11 famílias, a fila, o refinamento, os corpora externos)
+POST /api/queue             {title, command[], cwd?, depends_on?, id?} entra na fila
+GET  /api/family/{name}     o cartão, a rodada de refinamento e as figuras de uma família
+```
+
+Quem **roda** a fila continua sendo `python -m benchmarks.lpm_queue`: é ele que segura a trava e espera a campanha
+terminar, e uma app que disparasse trabalhos a partir de uma requisição seria um segundo executor disputando o mesmo
+diretório. A app só lê `LPM_CAMPAIGN_DIR` e o que está abaixo dele — um caminho de fora é recusado em vez de
+renderizado — e fica atrás de `LPM_USER`/`LPM_PASSWORD`, porque quem alcança o `POST` pode enfileirar qualquer comando
+para o usuário que roda a fila.
+
 ### A fila, e o relatório que ela reconstrói
 
 Uma campanha que morre e retoma resolve resiliência, não **sequência**: o refinamento da asa precisa terminar antes de

@@ -800,6 +800,61 @@ def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, st
     return path, source
 
 
+
+def _mesh_parts(vertices: Any, faces: Any) -> int:
+    """Quantas peças o corpo tem: as componentes conexas da malha, unidas pelas arestas.
+
+    Não é um detalhe de desenho. O `pp_aircraft` são duas superfícies — a asa e a empenagem —, e na figura elas aparecem
+    como um triângulo e uma caixa separada; sem o número, o leitor lê "asa solta e um bloco" em vez de "asa e
+    empenagem, corpos distintos". O `pp_exchanger3d` são dez (as duas placas de tubos e oito tubos).
+    """
+    import numpy as np
+
+    faces = np.asarray(faces, dtype=np.int64)
+    vertices = np.asarray(vertices, dtype=float)
+    parent = list(range(len(vertices)))
+
+    def root(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for face in faces:
+        for a, b in ((face[0], face[1]), (face[1], face[2]), (face[2], face[0])):
+            ra, rb = root(int(a)), root(int(b))
+            if ra != rb:
+                parent[ra] = rb
+    used = np.unique(faces)
+    return len({root(int(index)) for index in used})
+
+
+def _body_note(family: Any) -> str:
+    """O que a figura mostra, além do nome: as peças, quando há mais de uma, e a proporção quando ela engana.
+
+    A coluna do `pp_offshore` é 36 m de altura por 1,14 m de diâmetro: 32:1. Nenhuma câmera conserta isso — de frente o
+    corpo é uma linha, e o leitor precisa saber que a linha é a coluna e não um erro, do mesmo jeito que precisa saber
+    que o do `pp_aircraft` são dois corpos.
+    """
+    import numpy as np
+
+    try:
+        vertices, faces = family.geometry_mesh(_design(family))
+    except Exception:                                   # noqa: BLE001 - a figura existe; a nota é um extra
+        return "malha da família"
+    if vertices is None:
+        return "nuvem de pontos"
+    extent = np.ptp(np.asarray(vertices, dtype=float), axis=0)
+    note = "malha da família"
+    parts = _mesh_parts(vertices, faces)
+    if parts > 1:
+        note += f" · {parts} peças"
+    ratio = float(extent.max() / max(extent.min(), 1e-12))
+    if ratio >= 8.0:
+        note += f" · {ratio:.0f}:1"
+    return note
+
+
 def _render_geometries(families: dict[str, Any], names: list[str], directory: Path,
                        *, stamp: float) -> list[tuple[str, Path, str]]:
     """The 3-D families as renders, in the campaign's order; anything that cannot be drawn is left out, not faked.
@@ -825,6 +880,7 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
         if outcome is None:
             continue
         image, source = outcome
+        note = _body_note(family)
         local = directory / f"{name}.jpg"
         try:                                            # o PDF guarda a figura ao lado dele, para ser reproduzível
             if not local.is_file() or local.stat().st_mtime < image.stat().st_mtime:
@@ -839,7 +895,7 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
                     shot.convert("RGB").save(local, quality=92)
         except OSError:
             local = image
-        rendered.append((name, local, source))
+        rendered.append((name, local, note))
     return rendered
 
 
@@ -1276,11 +1332,9 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         for start in range(0, len(rendered), per_page):
             chunk = rendered[start:start + per_page]
             cells: list[list[Any]] = [[], []]
-            for name, image, source in chunk:
+            for name, image, note in chunk:
                 cells[0].append(figure(image, 40.0, 30.0))      # milímetros: 40 mm numa célula de 43,5 mm
-                cells[1].append(Paragraph(f"{name}<br/><font color='#6b6b6b'>"
-                                          f"{'malha da família' if source == 'mesh' else 'nuvem de pontos'}</font>",
-                                          small))
+                cells[1].append(Paragraph(f"{name}<br/><font color='#6b6b6b'>{note}</font>", small))
             if len(chunk) < per_page:
                 cells[0] += [""] * (per_page - len(chunk))
                 cells[1] += [""] * (per_page - len(chunk))
@@ -1290,8 +1344,8 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                                       ("LEFTPADDING", (0, 0), (-1, -1), 1), ("RIGHTPADDING", (0, 0), (-1, -1), 1),
                                       ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
             story += [Spacer(1, 4), grid]
-        from_mesh = [name for name, _, source in rendered if source == "mesh"]
-        from_cloud = [name for name, _, source in rendered if source != "mesh"]
+        from_mesh = [name for name, _, note in rendered if note.startswith("malha")]
+        from_cloud = [name for name, _, note in rendered if not note.startswith("malha")]
         story.append(Paragraph(
             f"{len(rendered)} corpos renderizados em Cycles. {len(from_mesh)} deles a partir da <b>malha que a própria "
             f"família escreve</b> (<font face='Courier'>FieldFamily.geometry_mesh</font> — a caixa dupla do suporte, o "

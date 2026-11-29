@@ -220,11 +220,13 @@ def test_the_thread_cap_is_a_cap(monkeypatch):
 
 
 # ------------------------------------------------------------------ fila, refinamento e corpora externos
-def test_the_panel_shows_all_eleven_design_spaces_even_when_one_is_running(tmp_path, ran):
-    """The screen is the campaign's, not the current job's: a run of one family must not hide the other ten."""
+def test_the_panel_shows_every_design_space_even_when_one_is_running(tmp_path, ran):
+    """The screen is the campaign's, not the current job's: a run of one family must not hide the others — and the
+    catalogue's own list is what says how many there are, so adding a family never leaves a test behind."""
     state = lpm_monitor.state(tmp_path)
     names = [row["name"] for row in state["families"]]
-    assert len(names) == 11 and "pp_wing3d" in names and "pp_fin" in names
+    assert len(names) == len(lpm_monitor.catalogue())
+    assert {"pp_wing3d", "pp_fin", "pp_motor", "pp_car"} <= set(names)
 
 
 def test_the_queue_is_on_the_same_screen_as_the_campaign(tmp_path):

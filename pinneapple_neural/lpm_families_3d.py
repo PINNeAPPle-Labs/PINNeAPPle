@@ -22,6 +22,7 @@ from pinneapple_design.aero.geometry import BOUNDS as SECTION_BOUNDS
 from pinneapple_design.aero.geometry import latin_hypercube, naca4, valid
 from pinneapple_design.aero.panel import airfoil_nodes, panel_solve
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["Bracket3D", "FinHeatSink3D", "Wing3D"]
@@ -78,6 +79,7 @@ class Wing3D(FieldFamily):
     characteristic_length_m = 1.0
     n_points = N_STRIPS * 2 * N_PER_SIDE
     tolerance = 0.10
+    equations = EQUATIONS["pp_wing3d"]
     geometry_params = {"aspect_ratio": (4.0, 10.0), "taper": (0.30, 1.0), "sweep_le_deg": (0.0, 35.0),
                        "dihedral_deg": (-3.0, 5.0), "twist_deg": (-5.0, 0.0), "incidence_deg": (0.0, 3.0)}
     operating_params = {"alpha_deg": (-2.0, 8.0), "mach": (0.20, 0.82)}
@@ -287,6 +289,7 @@ class FinHeatSink3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 5 * 5 * (3 + 5 * 7)
     tolerance = 0.05
+    equations = EQUATIONS["pp_fin3d"]
     geometry_params = {"fin_height_mm": (12.0, 40.0), "fin_thickness_mm": (1.0, 3.0),
                        "length_mm": (50.0, 90.0), "base_thickness_mm": (3.0, 8.0)}
     operating_params = {"power_w": (10.0, 80.0), "h_w_m2k": (25.0, 120.0), "t_inf_c": (15.0, 40.0)}
@@ -406,6 +409,7 @@ class Bracket3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 2 * 6 * 4 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_bracket3d"]
     geometry_params = {"arm_mm": (60.0, 100.0), "width_mm": (25.0, 60.0), "thickness_mm": (6.0, 14.0),
                        "upright_mm": (40.0, 80.0)}
     operating_params = {"load_n": (50.0, 500.0)}
@@ -439,6 +443,23 @@ class Bracket3D(FieldFamily):
         p1, n1 = _box_grid(foot[0], foot[1], 4)
         p2, n2 = _box_grid(up[0], up[1], 4)
         return np.concatenate([p1, p2]), np.concatenate([n1, n2])
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """As duas chapas como malha fechada: seis retângulos por caixa, na mesma grade 4 x 4 dos pontos.
+
+        O suporte é a união de duas caixas, e uma caixa tem superfície escrita à mão: seis blocos de ``n x n`` pontos,
+        cada um um retângulo. A malha usa os mesmos pontos que o modelo vê e só acrescenta a vizinhança — o corpo fica
+        fechado, e um render de um corpo fechado é um corpo.
+        """
+        from .lpm_meshes import grid_shell, merge, weld
+
+        foot, up = self._plates(spec)
+        blocks = []
+        for low, high in (foot, up):
+            points, _ = _box_grid(low, high, 4)
+            faces = np.vstack([grid_shell(4, 4, offset=block * 16) for block in range(6)])
+            blocks.append(weld(points, faces))          # as seis faces compartilham as quinas: solda e fecha
+        return merge(*blocks)
 
     def _mesh_size(self, spec: DesignSpec) -> float:
         """Half the plate thickness, so bending has elements through it, but never finer than a twentieth of the arm:
@@ -514,6 +535,8 @@ class ScarfedNozzle3D(FieldFamily):
     characteristic_length_m = 0.25
     n_points = 16 * 8
     tolerance = 0.03
+    equations = EQUATIONS["pp_nozzle3d"]
+    render_view = "side"                                # o eixo do bocal é x: a vista de perfil mostra o alargamento
     geometry_params = {"area_ratio_exit": (2.0, 20.0), "throat_radius_m": (0.020, 0.080),
                        "half_angle_deg": (10.0, 25.0), "scarf_deg": (0.0, 18.0)}
     operating_params = {"gamma": (1.15, 1.30)}
@@ -569,6 +592,18 @@ class ScarfedNozzle3D(FieldFamily):
         base = np.stack([np.full(self.N_TH, -tan_half / scale), np.cos(th) / scale, np.sin(th) / scale], axis=1)
         normals = -np.broadcast_to(base[None, :, :], (self.N_AX, self.N_TH, 3)).reshape(-1, 3)
         return points, normals
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A parede como malha: a grade ``(N_AX, N_TH)`` que já produz os pontos, com a costura fechada.
+
+        O bocal é um cone de revolução, então os pontos da amostra **são** a superfície: o que faltava era dizer quais
+        são vizinhos. Sem isso o render de 128 pontos é uma explosão de pastilhas; com isso é o cone que eles
+        sustentam — aberto na garganta e na saída, que é a geometria de verdade.
+        """
+        from .lpm_meshes import grid_shell
+
+        points, _ = self.points_and_normals(spec)
+        return points, grid_shell(self.N_AX, self.N_TH, wrap=True)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         from pinneapple_physics.closed_form.compressible import isentropic_ratios
@@ -626,6 +661,7 @@ class TubeSheet3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 9 * 6 * 3 + 2 * 4 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_exchanger3d"]
     geometry_params = {"bore_radius_mm": (2.5, 6.0), "pitch_mm": (14.0, 30.0), "thickness_mm": (12.0, 30.0),
                        "margin_mm": (8.0, 20.0)}
     operating_params = {"t_hot_c": (80.0, 180.0), "t_cold_c": (15.0, 45.0),

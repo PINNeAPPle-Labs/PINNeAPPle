@@ -147,12 +147,30 @@ class FieldFamily:
     reference: ClassVar[Reference] = Reference("", "", ())
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: the physics the reference solves, written as the equation a person would check it against. It is documentation
+    #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
+    #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
+    equations: ClassVar[tuple[str, ...]] = ()
+    #: the camera the report renders this body from — a key of the Studio's ``VIEWS``. A cone with its axis along x
+    #: photographed from "iso" is photographed from the throat and reads as a rock; from "side" it reads as a nozzle.
+    #: The family knows the body, so the family says where to stand; "iso" is the three-quarter default.
+    render_view: ClassVar[str] = "iso"
 
     # ------------------------------------------------------------------------------------------ what a family defines
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """Surface points ``(P, dim)`` in metres and outward unit normals ``(P, dim)``."""
         raise NotImplementedError
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray] | None:
+        """The surface as ``(vertices (N, 3), triangles (M, 3))`` when the family knows the body as a mesh.
+
+        A point cloud is what the model learns; a mesh is what the body *is*. A family that writes its geometry down —
+        two boxes, a surface of revolution, a sphere of directions — can hand both over, and a viewer then draws the
+        body instead of inferring a surface from the samples. ``None`` by default: the caller falls back to the points,
+        which is what most families have (see :mod:`pinneapple_neural.lpm_meshes` for the grids these are made of).
+        """
+        return None
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         """The target field at those points, ``(P, len(field_names))``."""
@@ -370,9 +388,16 @@ def families() -> dict[str, FieldFamily]:
     here produced.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
+    from .lpm_families_advanced import P2_FAMILIES
+    from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
+    from .lpm_families_programme import P1_FAMILIES
     from .lpm_real_data import RansAirfoil
 
-    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil())}
+    # the first eleven in the order the campaign runs them, then the two programmes: each one a design space with its
+    # own reference, and the same five stages behind every one of them
+    industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES))
+    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 
 def _family_by_name(name: str) -> FieldFamily:

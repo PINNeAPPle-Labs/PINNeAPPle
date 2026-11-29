@@ -815,6 +815,47 @@ The thermal shield also carries the honest limit of a semi-infinite reference: a
 150 W/cm² for a minute without ablating, so `validate` rejects any design whose surface would pass 2500 K or whose
 thermal front would reach the back face. The design space is what the model represents, not what looks impressive.
 
+## The solver-backed families: when the reference is not a form
+
+Every family above has a closed form on the other side: a series, an integral, an ODE this repository solves. That is
+what makes them checkable — and it is also the limit of the claim, because a model fitted to a form learns the form.
+`pinneapple_neural/lpm_families_solver.py` adds two families whose reference is the **solver**: OpenFOAM for the
+channel, CalculiX for the contact. The field the model learns is what the solver returned, which is the same kind of
+pipeline a surrogate for real work has to live on.
+
+| family | case | solver | what the field is |
+|---|---|---|---|
+| `pp_channelbump` | channel with a bump in it, Re 60–300 | OpenFOAM `simpleFoam`, five-block conforming mesh | `C_p` along the bump contour |
+| `pp_contact2d` | block pressed onto a rigid base, face with a micro-metre out-of-parallelism | CalculiX `ccx`, `*CONTACT PAIR` with Coulomb friction | contact pressure along the interface |
+
+Three things change when the reference is a solver, and all three are in the card:
+
+- **The reference has an error of its own, and it is measured.** `mesh_convergence` runs a second mesh and compares:
+  0.018 on the contact pressure and 0.03–0.04 on the `C_p`. A held-out error below that is measuring the mesh, not the
+  physics, so the number sits next to the held-out error rather than only in a log.
+- **The field has to close by statics.** `equilibrium_error` integrates the contact pressure and compares it with the
+  reaction the solver itself printed at the prescribed support: 1.9% on the worst accepted design. That check does not
+  exist for a closed form — it is what replaces "the formula is right".
+- **The cost is real.** 7 s per CFD field and 1 s per contact field, against 1–60 ms for the forms. The campaign
+  queue carries it as `field_seconds`, so the estimate is honest, and the break-even in the report uses it.
+
+The local `C_p` is worth a note: the first version used the absolute pressure, and mesh convergence stopped at 5% —
+because the number being measured was the channel's pressure drop, not the bump. Subtracting a reference probe far
+from the bump brought it to 3–4%. The contact case had three bugs of the same kind, each of which produced a finite,
+plausible field:
+
+- the wedge gap written as `height·width·tan(θ)` came out in millimetres for a 0.3° angle, so the block never touched
+  and the solve went cutback after cutback. The gap is now the out-of-parallelism in µm, which is what a seat is
+  actually specified with;
+- the second parameter of `*FRICTION` is the stick slope, not a stress limit. At `1e12` the node was held by a rigid
+  spring in `x` and the solve oscillated between two states with a 0.39 µm correction — never converging;
+- `ccx` lists only the slave nodes that made contact, so anchoring the grid on the smallest node id inverted the field
+  on the tilted seat (equilibrium error to 480%), and filling the missing end node with zero put a 48 MPa → 0 step at
+  the edge. The interpolation is over the nodes that exist.
+
+`validate` also refuses a seat that closes less than 60% of the interface: there the reference's own integral is off by
+8%, and a reference that is wrong before the model is wrong is not a reference.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or
@@ -822,5 +863,6 @@ thermal front would reach the back face. The design space is what the model repr
   linear 2-D elasticity. Each family lists its own assumptions.
 - The models are only as good as their data. A design space of a few dozen bodies is a smoke test; the held-out error
   falls with the number of bodies, which is what generating the full datasets is for.
-- Nothing here validates a model against a solver run or a test. That is an independent review, and the card's
+- Two families have a solver on the other side (`pp_channelbump`, `pp_contact2d`); the rest do not, and for those
+  nothing here validates a model against a solver run or a test. That is an independent review, and the card's
   `trust.not_measured` says so.

@@ -1657,11 +1657,20 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                          _score(held), _score(row.get("baseline")), _score(row.get("tolerance")),
                          f"{float(seconds):.1f}" if seconds else "—"])
         story.append(table(data, [32, 24, 16, 22, 24, 22, 18]))     # larguras em mm: a soma tem de caber no quadro
+        payback = []
+        for row in measured:
+            item = (document.get("breakeven") or {}).get(row["family"]) or {}
+            queries = item.get("breakeven_queries")
+            if queries:
+                payback.append(f"<b>{row['family']}</b> se paga em <b>{float(queries):.0f}</b> consultas")
         story.append(Paragraph(
             "O custo não é detalhe: <b>7 s por campo</b> de CFD e <b>1 s</b> por campo de contato, contra 1 a 60 ms "
-            "das formas fechadas. Ele entra na fila como <code>field_seconds</code>, e o ponto de equilíbrio da seção "
-            "anterior passa a ter, nessas duas famílias, um número que finalmente pode fechar — é justamente onde o "
-            "surrogate tem o que substituir.", small))
+            "das formas fechadas. Ele entra na fila como <code>field_seconds</code>, e é justamente onde o surrogate "
+            "tem o que substituir: " +
+            ("; ".join(payback) + " com uma inferência de 9 ms. O <i>N</i>* do canal é o menor do catálogo até aqui — "
+             "as outras famílias que pagam o próprio custo o fazem em 300 a 1,2 milhão de consultas, porque a "
+             "referência delas também é rápida." if payback else
+             "o ponto de equilíbrio da seção anterior ainda não foi medido para elas."), small))
         story.append(Paragraph("O que muda no cartão quando a referência é um solver", h3))
         story.append(Paragraph(
             "Três coisas passam a ser <i>medidas</i> em vez de supostas, e nenhuma delas existe para uma forma fechada. "

@@ -285,6 +285,11 @@ class Snapshot:
                 "split": dict(self.card.get("split") or {}),
                 "p90": self.held.get("relative_l2_p90"), "refined": dataset.get("refined_geometries") or [],
                 "refinement": self.refinement or None,
+                # o teste travado, a barra de erro entre sementes, as métricas de engenharia e os portões: cada um
+                # ausente do cartão quando não foi medido, e impresso como "—" em vez de zero
+                "locked_test": self.card.get("locked_test"),
+                "repetitions": self.card.get("repetitions"),
+                "evidence": self.card.get("evidence") or {},
                 "domain": self.domain, "field": self.field, "reference": self.reference,
                 "geometry_params": self.geometry_params, "operating_params": self.operating_params,
                 "dim": self.meta.get("dim"), "decision": str((self.card.get("trust") or {}).get("decision") or ""),
@@ -332,6 +337,8 @@ def collect(out: Path) -> dict[str, Any]:
     queue = None
     for candidate in (out / "queue" / "queue.json", out / "queue.json"):
         queue = queue or _read(candidate)
+    # o ponto de equilíbrio medido (benchmarks.lpm_breakeven): o custo do modelo contra o custo do solver
+    breakeven = _read(out / "report" / "breakeven.json") or {}
     # the progress a fit or a refit leaves in its own directory: what is running now, and how far it got
     progress = {name: value for name in order if (value := _read(out / name / "model" / "progress.json"))}
     # the dataset manifest knows about a refinement round before the card does: the card is written at the end of the
@@ -366,7 +373,7 @@ def collect(out: Path) -> dict[str, Any]:
     document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
                 "rows": rows_data, "before": before, "before_stamp": before_stamp, "before_designs": before_designs,
                 "comparisons": comparisons,
-                "progress": progress, "queue": queue or {"jobs": []},
+                "progress": progress, "queue": queue or {"jobs": []}, "breakeven": breakeven,
                 "commit": _commit(Path(__file__).resolve().parent.parent)}
     document["pipeline"] = [dict(stage) for stage in PIPELINE]
     document["experiments"] = describe_experiments(document)
@@ -1270,17 +1277,44 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "medir.", body))
     story.append(Spacer(1, 4))
 
-    data = [["família", "held-out", "campo const.", "tolerância", "veredito", "corpos", "refinados"]]
+    data = [["família", "held-out", "± sementes", "campo const.", "tolerância", "veredito", "corpos", "travado", "eng."]]
 
     for row in rows:
-        data.append([row["family"], number(row["held_out"]), number(row["baseline"]),
-                     "—" if row["tolerance"] is None else number(row["tolerance"], 2), row["verdict"],
-                     f"{row['n_geometries'] or '—'} / {row['n_designs'] or '—'}",
-                     ", ".join(str(g) for g in row["refined"]) or "—"])
-    story.append(table(data, [26, 16, 20, 18, 34, 24, 24]))
-    story.append(Paragraph("corpos = geometrias / projetos (uma geometria tem vários pontos de operação). "
-                           "refinados = ids de geometria acrescentados pela segunda rodada do estágio 1, que treinam "
-                           "e nunca entram no held-out.", small))
+        seed_spread = (row.get("repetitions") or {}).get("sd")
+        locked = (row.get("locked_test") or {}).get("relative_l2")
+        errors = (row.get("evidence") or {}).get("engineering") or {}
+        worst = max((value["error"] for value in errors.values()), default=None)
+        data.append([row["family"], number(row["held_out"]), number(seed_spread),
+                     number(row["baseline"]), "—" if row["tolerance"] is None else number(row["tolerance"], 2),
+                     row["verdict"], f"{row['n_geometries'] or '—'} / {row['n_designs'] or '—'}",
+                     number(locked), "—" if worst is None else f"{100 * worst:.1f}%"])
+    story.append(table(data, [22, 14, 14, 16, 14, 26, 16, 14, 16]))
+    story.append(Paragraph(
+        "corpos = geometrias / projetos (uma geometria tem vários pontos de operação). <b>± sementes</b> = o desvio do "
+        "erro de held-out entre repetições do mesmo split, quando a família foi treinada com mais de uma: um número "
+        "sem essa barra não distingue uma diferença de modelo de uma diferença de inicialização. <b>travado</b> = o "
+        "teste que nenhuma decisão desta campanha consultou, medido uma vez; onde está vazio, o held-out inteiro é "
+        "validação e o cartão diz isso. <b>eng.</b> = o pior erro relativo das métricas de engenharia que a família "
+        "declara (sustentação, resistência térmica), porque um modelo pode acertar o campo em L2 e errar o número que "
+        "o cliente lê.", small))
+
+    gate_rows = [(row["family"], name, entry) for row in rows
+                 for name, entry in ((row.get("evidence") or {}).get("gates") or {}).items()
+                 if entry.get("status") != "not run"]
+    if gate_rows:
+        story.append(Paragraph("Os portões que correram", h3))
+        data = [["família", "portão", "estado", "valor", "o que foi perguntado"]]
+        for family, name, entry in gate_rows:
+            data.append([family, name, entry.get("status", "—"),
+                         "—" if entry.get("value") is None else f"{entry['value']:.3g}",
+                         str(entry.get("detail") or "")])
+        story.append(table(data, [26, 20, 16, 18, 88]))
+        story.append(Paragraph(
+            "Os portões de :mod:`pinneapple_veriphysics.surrogate_gates` esperam um bundle estruturado; num campo de "
+            "superfície em nuvem de pontos, conservação, contorno e resíduo só são perguntas legítimas quando a "
+            "<i>família</i> declara a quantidade conservada, o valor de contorno ou a equação. É por isso que a tabela "
+            "é curta e que o resto sai “não aplicável, com a razão” em vez de “passou”: um portão que ninguém "
+            "perguntou não é evidência.", small))
 
     chart = _chart_scores(rows, assets / "scores.png")
     if chart:
@@ -1440,30 +1474,70 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         if nearest else
         "já está implementado no comparador (coluna <i>vizinho</i>) e entra na próxima medição: um modelo que não "
         "bate o vizinho mais próximo do treino não aprendeu forma")
-    story.append(Paragraph(
-        "O que ela pediu e ainda <b>não</b> está aqui, na ordem em que faz diferença:", body))
+    story.append(Paragraph("O que ela pediu, e onde cada pedido está agora:", body))
+    seeded = [row for row in rows if row.get("repetitions")]
+    locked = [row for row in rows if row.get("locked_test")]
+    engineered = [row for row in rows if (row.get("evidence") or {}).get("engineering")]
+    gated = [row for row in rows if (row.get("evidence") or {}).get("gates")]
     story.append(Paragraph(
         "• <b>um piso mais forte que o campo constante</b> — o campo emprestado dos corpos mais parecidos do treino "
         f"{neighbour_phrase}; "
-        "• <b>várias sementes por família</b>, porque um número com uma semente só não tem barra de erro; "
-        "• <b>separação explícita entre validação e teste travado</b>: hoje a rodada de refinamento olha o mesmo "
-        "held-out que a escolha do modelo, e um teste aberto uma vez só seria a única defesa contra o ajuste de "
-        "hiperparâmetro por repetição; "
-        "• <b>grupo de controle da aprendizagem ativa</b>: a mesma quantidade de corpos sorteados ao acaso, para que "
-        "o ganho seja da aquisição e não do número de corpos; "
-        "• <b>métricas de engenharia por canal</b> — a força, o momento e o pico local que o cliente lê, e não só o "
-        "L2 do campo inteiro; "
-        "• <b>os portões estruturados do VeriPhysics</b> (conservação, resíduo, contorno), que exigem quadratura e "
-        "uma equação declarada: as famílias de superfície em nuvem de pontos não os carregam, e é por isso que o "
-        "relatório diz “not applicable” em vez de “passed”; "
-        "• <b>o ponto de equilíbrio</b> N = (T_dataset + T_treino)/(T_solver − T_inferência): quantas simulações o "
-        "modelo tem de substituir para pagar o que custou.", body))
+        f"• <b>várias sementes por família</b>: o fit repete no mesmo split e o cartão guarda o desvio entre elas "
+        f"(<font face='Courier'>--replicates K</font>); {len(seeded)} família(s) já têm a barra medida e ela está na "
+        "coluna <i>± sementes</i>; "
+        "• <b>separação entre validação e teste travado</b>: uma fração dos corpos do held-out fica de fora de toda "
+        f"decisão e é medida uma vez (<font face='Courier'>--locked</font>); {len(locked)} família(s) já carregam um "
+        "teste travado, na coluna <i>travado</i>, e o cartão diz que ele não foi consultado por decisão nenhuma; "
+        "• <b>grupo de controle da aprendizagem ativa</b>: <font face='Courier'>--refine-control N</font> roda a mesma "
+        "quantidade de corpos escolhidos ao acaso numa cópia do run — o que a aquisição comprou é a diferença entre as "
+        "duas rodadas, e sem ela o ganho do refinamento não tem autor; "
+        f"• <b>métricas de engenharia</b>: a família declara o que o campo significa em número — sustentação, "
+        "resistência térmica, empuxo — e o cartão compara o valor da previsão com o do alvo; "
+        f"{len(engineered)} família(s) declaram essas métricas hoje, e o pior erro relativo está na coluna <i>eng.</i>; "
+        f"• <b>os portões do VeriPhysics</b>: conservação, contorno e resíduo são perguntados onde a família declara a "
+        f"quantidade conservada, o valor de contorno ou a equação — e “não aplicável” com a razão onde não declara. "
+        f"{len(gated)} família(s) respondem a pelo menos um portão (o dissipador ao balanço de calor, o bocal à "
+        "garganta sônica, o aerofólio e a asa à integral que dá a sustentação); "
+        "• <b>o ponto de equilíbrio</b> N* = (T_dataset + T_treino)/(T_solver − T_inferência): medido, na seção "
+        "seguinte.", body))
     story.append(Paragraph(
         "A ordem de trabalho em quatro fases: <b>Fase 1 — consolidação científica</b> (protocolo por número, sementes, "
         "teste travado, controle da aquisição, piso do vizinho); <b>Fase 2 — profundidade por família</b> (tolerância "
         "de verdade nas duas ou três que o cliente usa, com dados de maior fidelidade); <b>Fase 3 — industrialização</b> "
         "(custo, speedup, break-even, cartão de limitações assinado); <b>Fase 4 — modelos de fundação</b>, com o "
         "corpus de que hoje não se dispõe.", body))
+
+    story.append(Paragraph("Ponto de equilíbrio: com quantas consultas o modelo se paga", h2))
+    measured_cost = document.get("breakeven") or {}
+    if not measured_cost:
+        story.append(Paragraph(
+            "Ainda não medido nesta campanha. A conta é "
+            "<i>N* = (T_dataset + T_treino)/(T_solver − T_inferência)</i> — quantas consultas um engenheiro tem de "
+            "fazer para o custo acumulado do modelo igualar o do solver direto — e o medidor é "
+            "<font face='Courier'>python -m benchmarks.lpm_breakeven --out &lt;campanha&gt; --json "
+            "&lt;campanha&gt;/report/breakeven.json</font>. Sem esse número, “o surrogate é mais rápido” é uma "
+            "afirmação sobre a inferência, não sobre o projeto.", body))
+    else:
+        data = [["família", "T_solver", "T_inferência", "speedup", "T_dataset", "T_treino", "N*"]]
+        for name, row in measured_cost.items():
+            if row.get("breakeven_queries") is None:
+                data.append([name, number(row.get("solve_s"), 4) if row.get("solve_s") else "—",
+                             number(row.get("inference_s"), 4) if row.get("inference_s") else "—",
+                             "—", "—", "—", row.get("note", "—")])
+                continue
+            estimate = "~" if row.get("dataset_estimated") else ""
+            data.append([name, f"{row['solve_s'] * 1e3:.1f} ms", f"{row['inference_s'] * 1e3:.1f} ms",
+                         f"{(row.get('speedup') or 0):.0f}×", f"{estimate}{row['dataset_s'] / 3600:.2f} h",
+                         f"{row['train_s'] / 3600:.2f} h", f"{row['breakeven_queries']:.0f}"])
+        story.append(table(data, [30, 22, 24, 18, 22, 20, 24]))
+        story.append(Paragraph(
+            "O tempo do solver é a mediana de corpos **diferentes** (repetir o mesmo projeto mediria o cache da "
+            "família), e o da inferência é a mediana de consultas ao modelo carregado. <i>N*</i> é o número de "
+            "consultas até o custo acumulado do modelo igualar o do solver direto: abaixo dele, um laço de varredura "
+            "com o solver ganha; acima, o modelo. Uma família cuja referência é fechada (o aerofólio de Joukowski "
+            "resolve em décimos de milissegundo) aparece sem <i>N*</i>, e isso é a resposta, não uma lacuna: para uma "
+            "referência analítica o surrogate nunca se paga. <b>~</b> marca o custo do dataset estimado por "
+            "<i>n_designs × T_solver</i>, porque o registro da campanha não guardou o tempo medido da etapa.", small))
 
     story.append(Paragraph("Fila", h2))
     jobs = (document.get("queue") or {}).get("jobs") or []

@@ -41,6 +41,28 @@ __all__ = ["CARD_SCHEMA", "TRUST", "VIEW_SCHEMA", "evaluate", "load_model", "tra
 # ---------------------------------------------------------------------------------------------------------- stage 4
 
 
+def _split_locked(manifest: dict[str, Any], hold_idx: list[int], locked_fraction: float,
+                  seed: int) -> tuple[list[int], list[int]]:
+    """Divide os corpos do held-out em **validação** e **teste travado**.
+
+    Um held-out que decide alguma coisa deixa de ser held-out: a rodada de refinamento olha o erro dele, a escolha do
+    modelo também, e depois de dez decisões o número é o mínimo de dez medidas, não uma medida. O teste travado é a
+    resposta a isso — corpos que nenhuma decisão consulta, medidos uma vez no fim e registrados como o número que
+    conta. A divisão é por **geometria**, como o split principal: dois pontos de operação do mesmo corpo nunca ficam de
+    lados diferentes.
+    """
+    ids = sorted({int(manifest["designs"][i]["geometry_id"]) for i in hold_idx})
+    n_locked = int(round(len(ids) * float(locked_fraction)))
+    if not 0 < n_locked < len(ids):
+        raise ValueError(f"a locked fraction of {locked_fraction:g} of {len(ids)} held-out geometries leaves "
+                         f"{n_locked} locked and {len(ids) - n_locked} for validation; both sides need bodies")
+    order = np.random.default_rng(int(seed) + 7).permutation(len(ids))
+    locked = {ids[i] for i in order[:n_locked]}
+    validation_idx = [i for i in hold_idx if int(manifest["designs"][i]["geometry_id"]) not in locked]
+    locked_idx = [i for i in hold_idx if int(manifest["designs"][i]["geometry_id"]) in locked]
+    return validation_idx, locked_idx
+
+
 def _split_by_geometry(manifest: dict[str, Any], holdout_fraction: float,
                        seed: int) -> tuple[list[int], list[int]]:
     """Train/hold-out indices **by geometry**: two operating points of the same body never straddle the split.
@@ -215,7 +237,7 @@ def _stride(n: int, keep: int) -> list[int]:
 
 def _view(*, family_info: dict[str, Any], manifest: dict[str, Any], designs: list[Design], train_idx: list[int],
           hold_idx: list[int], history: list[float], held: dict[str, Any], model: LargePhysicsModel,
-          scales: torch.Tensor, tolerance: float) -> dict[str, Any]:
+          scales: torch.Tensor, tolerance: float, locked_idx: list[int] = ()) -> dict[str, Any]:
     """What a screen draws: the loss curve, the design space and its split, the bodies, and predictions.
 
     Written next to the card so a figure can be rebuilt without refitting anything. Everything is in the family's
@@ -226,6 +248,7 @@ def _view(*, family_info: dict[str, Any], manifest: dict[str, Any], designs: lis
     first = records[0] if records else {"geometry": {}, "operating": {}}
     names = [*first.get("geometry", {}), *first.get("operating", {})]
     held_pos = {int(i): k for k, i in enumerate(hold_idx)}
+    locked = {int(i) for i in locked_idx}
 
     rows = []
     for i, record in enumerate(records):
@@ -233,6 +256,9 @@ def _view(*, family_info: dict[str, Any], manifest: dict[str, Any], designs: lis
         k = held_pos.get(i)
         rows.append({"label": record.get("label", str(i)), "geometry_id": record.get("geometry_id"),
                      "values": {n: float(values[n]) for n in names if isinstance(values.get(n), (int, float))},
+                     # o grupo vai explícito: quem lê a view para reconstruir o split (o comparador) precisa saber
+                     # que um corpo travado não é treino nem validação, e "held_out: false" sozinho o poria no treino
+                     "split": "locked" if i in locked else ("validation" if k is not None else "train"),
                      "held_out": k is not None,
                      "relative_l2": (held["per_design"][k]["relative_l2"] if k is not None else None)})
 
@@ -310,12 +336,93 @@ def _family(name: str) -> Any:
     return _family_by_name(name)
 
 
+def _replicates(family: Any, train_designs: list[Design], hold_designs: list[Design], *, seed: int, epochs: int,
+                lr: float, batch_designs: int, device: str, count: int, config: dict[str, Any],
+                first: dict[str, Any]) -> dict[str, Any] | None:
+    """O mesmo split, outras sementes — a barra de erro que um número só não tem.
+
+    A divisão é a mesma de propósito: o que muda entre as repetições é a inicialização e a ordem dos lotes, não os
+    corpos. Sem isso o desvio entre sementes mediria também a sorte do split, e uma família com poucos corpos
+    apareceria instável por causa do sorteio dos corpos e não do treino.
+    """
+    if count <= 1:
+        return None
+    values = [first["relative_l2"]]
+    baselines = [first["constant_field_baseline_relative_l2"]]
+    seeds = [int(seed)]
+    for extra in range(1, int(count)):
+        other = LargePhysicsModel(**config).to(device)
+        fit(other, train_designs, epochs=epochs, lr=lr, seed=int(seed) + extra,
+            batch_designs=min(batch_designs, len(train_designs)), device=torch.device(device))
+        other.eval()
+        repeated = evaluate(other, family, hold_designs, train_designs)
+        seeds.append(int(seed) + extra)
+        values.append(repeated["relative_l2"])
+        baselines.append(repeated["constant_field_baseline_relative_l2"])
+    finite = [v for v in values if v is not None]
+    mean = sum(finite) / len(finite) if finite else None
+    sd = (math.sqrt(sum((v - mean) ** 2 for v in finite) / (len(finite) - 1))
+          if len(finite) > 1 else None)
+    return {"seeds": seeds, "held_out": values, "baseline": baselines, "mean": mean, "sd": sd,
+            "note": (f"{family.name}: o mesmo split, sementes {seeds[0]}–{seeds[-1]}; o número do cartão é a "
+                     "primeira e o desvio entre elas é o que separa uma diferença de modelo de uma diferença de "
+                     "sorte na inicialização")}
+
+
+def _evidence(model: LargePhysicsModel, family: Any, pairs: list[tuple[Design, dict[str, Any]]], *,              tolerance: float, limit: int = 4) -> dict[str, Any]:
+    """Os portões do VeriPhysics e as métricas de engenharia, sobre alguns corpos do held-out.
+
+    O custo é o da referência: cada corpo amostrado aqui é resolvido de novo pela família para dar o alvo, e é por isso
+    que ``limit`` existe. O número que fica no cartão é o **pior** dos corpos amostrados, não a média: um portão que
+    passa em três corpos e falha no quarto não passou.
+    """
+    from ..lpm_pipeline import DesignSpec
+    from .gates import engineering_report, surface_gates
+
+    scales = torch.tensor(family.scales, dtype=torch.float32)
+    gates: dict[str, dict[str, Any]] = {}
+    metrics: dict[str, dict[str, float]] = {}
+    sampled = 0
+    for design, record in pairs[:limit]:
+        reported = model.predict(design)
+        predicted = (reported["mean"].detach().cpu() * scales).numpy()
+        reference = (design.target * scales).numpy()
+        points = design.query.numpy() if design.query is not None else design.points.numpy()
+        spec = DesignSpec(geometry=dict(record["geometry"]), operating=dict(record["operating"]),
+                          geometry_id=int(record["geometry_id"]), label=record.get("label", ""))
+        sampled += 1
+        for result in surface_gates(family, spec, predicted, reference, tolerance=tolerance, points=points,
+                                    model=family.name, field=", ".join(family.field_names)).results:
+            entry = gates.setdefault(result.check_id, {"status": result.status, "value": result.value,
+                                                       "tolerance": result.tolerance, "detail": result.detail})
+            if result.passed is False:
+                entry["status"] = "failed"
+            elif result.passed is None and entry["status"] != "failed":
+                entry["status"] = "not run"
+            if result.value is not None and (entry["value"] is None or result.value > entry["value"]):
+                entry["value"], entry["detail"] = result.value, result.detail
+        for name, values in engineering_report(family, spec, predicted, reference, points=points).items():
+            previous = metrics.get(name)
+            metrics[name] = ({"reference": values["reference"], "predicted": values["predicted"],
+                              "error": values["error"]} if previous is None else
+                             {"reference": (previous["reference"] + values["reference"]) / 2,
+                              "predicted": (previous["predicted"] + values["predicted"]) / 2,
+                              "error": max(previous["error"], values["error"])})
+    declared = bool(gates) or bool(metrics)
+    return {"sampled_designs": sampled, "gates": gates, "engineering": metrics,
+            "note": ("pior dos corpos amostrados; um portão só passa se passar em todos"
+                     if declared else
+                     "a família não declara quantidade conservada, contorno exato, equação nem métrica de "
+                     "engenharia: os portões ficam 'not run' em vez de 'passed'")}
+
+
 def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr: float = 2e-3,
           holdout_fraction: float = 0.25, seed: int = 0, width: int = 96, n_heads: int = 4,
           code: int = 32, n_freq: int = 6, backbone: str = "attention", attn_layers: int = 2,
           attn_heads: int = 4, batch_designs: int = 32, radii: tuple[float, float, float] = (0.1, 0.4, 1.2),
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
-          resume: bool = False, init_from: str | Path | None = None) -> dict[str, Any]:
+          resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
+          replicates: int = 1, evidence_designs: int = 4) -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -332,6 +439,14 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     ``init_from`` warm-starts from a run's ``model/model.pt`` — the fine-tune between design spaces. The weights are
     only meaningful if the architecture and the conditioning width match, so a mismatch is refused with the two
     numbers named rather than loaded into a model whose first layer is a different size.
+
+    ``locked_fraction`` separates a **locked test** from the validation set: a fraction of the held-out geometries is
+    measured once and recorded apart, and nothing downstream (the refinement, the report's choice of what to show)
+    consults it. Without it the held-out is a validation set wearing the name of a test.
+
+    ``replicates`` fits the same split with seeds ``seed, seed+1, …`` and records the spread of the held-out error
+    across them in the card: one seed is a number without an error bar, and the bar is what makes a comparison between
+    two families mean anything.
     """
     designs, manifest = load_dataset(dataset_dir)
     # the dataset caches the neighbourhood features for the radii it was written with; fitting with other radii would
@@ -343,8 +458,15 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     published = _family(family_info["name"]).published_split(manifest["designs"])
     train_idx, hold_idx = published if published is not None else _split_by_geometry(
         manifest, holdout_fraction, seed)
+    locked_idx: list[int] = []
+    if locked_fraction > 0.0:
+        if published is not None:
+            raise ValueError(f"{family_info['name']}: o split é publicado pelo dataset e já está fixado; uma fração "
+                             "travada aqui dividiria um teste que os autores definiram")
+        hold_idx, locked_idx = _split_locked(manifest, hold_idx, locked_fraction, seed)
     train_designs = [designs[i] for i in train_idx]
     hold_designs = [designs[i] for i in hold_idx]
+    locked_designs = [designs[i] for i in locked_idx]
     dev = torch.device(device) if device is not None else torch.device(
         "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     model = LargePhysicsModel(
@@ -402,11 +524,17 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     ood = _ood_report(model, _family(family_info["name"]), hold_designs)
     tolerance = float(family_info.get("tolerance", 0.05))
     within = held["relative_l2"] is not None and held["relative_l2"] <= tolerance
+    # o teste travado é medido porque medir é de graça; o que ele *não* faz é voltar para nenhuma decisão deste
+    # pipeline, e o cartão carrega isso escrito para que ninguém o use como validação sem saber
+    locked = evaluate(model, _family(family_info["name"]), locked_designs, train_designs) if locked_designs else None
+    evidence = _evidence(model, _family(family_info["name"]),
+                         [(designs[i], manifest["designs"][i]) for i in hold_idx],
+                         tolerance=tolerance, limit=evidence_designs)
 
     out = Path(out_dir)
     (out / "model").mkdir(parents=True, exist_ok=True)
     view = _view(family_info=family_info, manifest=manifest, designs=designs, train_idx=train_idx,
-                 hold_idx=hold_idx, history=history, held=held, model=model,
+                 hold_idx=hold_idx, locked_idx=locked_idx, history=history, held=held, model=model,
                  scales=torch.tensor(_family(family_info["name"]).scales, dtype=torch.float32),
                  tolerance=tolerance)
     (out / "model" / "view.json").write_text(json.dumps(view), encoding="utf-8")
@@ -417,6 +545,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
               "attn_heads": attn_heads, "attn_layers": attn_layers}
     torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
                out / "model" / "model.pt")
+    repetitions = _replicates(_family(family_info["name"]), train_designs, hold_designs, seed=int(seed),
+                              epochs=epochs, lr=lr, batch_designs=batch_designs, device=str(dev),
+                              count=int(replicates), config=config, first=held)
     card = {
         "schema": CARD_SCHEMA,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -437,7 +568,14 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   "among_refined": sorted({manifest["designs"][i]["geometry_id"] for i in train_idx}
                                           & set(manifest.get("refined_geometries") or ())),
                   "n_train_geometries": len({manifest["designs"][i]["geometry_id"] for i in train_idx}),
-                  "n_holdout_geometries": len({manifest["designs"][i]["geometry_id"] for i in hold_idx})},
+                  "n_holdout_geometries": len({manifest["designs"][i]["geometry_id"] for i in hold_idx}),
+                  # o teste travado é um subconjunto do held-out, separado por geometria: validação decide, teste
+                  # confirma uma vez. Zero aqui quer dizer que o held-out inteiro é validação, e o cartão diz isso
+                  "locked_fraction": float(locked_fraction), "n_locked_designs": len(locked_designs),
+                  "locked_policy": ("a fraction of the held-out geometries is measured once and consults no decision"
+                                    if locked_designs else
+                                    "no locked split: the whole held-out is a validation set, and is read by the "
+                                    "refinement round")},
         "model": {"class": "LargePhysicsModel", "config": config,
                   "parameters": sum(p.numel() for p in model.parameters())},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
@@ -448,6 +586,15 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within},
         "ensemble_spread": held["spread"],
         "ood": ood,
+        # o número que conta, e que nenhuma decisão leu; ausente quando não há split travado
+        "locked_test": (None if locked is None else
+                        {**{k: locked[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
+                                                   "constant_field_baseline_relative_l2", "n_designs", "n_points")},
+                         "tolerance": tolerance, "used_for_selection": False,
+                         "note": "medido uma vez no fim; a rodada de refinamento e qualquer escolha desta campanha "
+                                 "leem o held-out de validação, nunca este"}),
+        "repetitions": repetitions,
+        "evidence": evidence,
         "trust": {"decision": TRUST,
                   "measured_here": [
                       f"held-out relative L2 {held['relative_l2']:.4g} on {held['n_designs']} designs of "
@@ -458,6 +605,13 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                       if held["constant_field_baseline_relative_l2"] is not None else "baseline not computed",
                       f"OOD: {ood['probes_flagged']}/{ood['probes_total']} probes outside the family flagged, "
                       f"{ood['held_out_flagged']}/{len(ood['held_out'])} held-out designs flagged",
+                      *([f"locked test: {locked['relative_l2']:.4g} on {locked['n_designs']} designs held apart "
+                         f"from every decision"] if locked is not None and locked["relative_l2"] is not None else []),
+                      *([f"seed spread: {repetitions['sd']:.4g} over {len(repetitions['seeds'])} seeds "
+                         f"on the same split"] if repetitions else []),
+                      *(["engineering metrics: " + ", ".join(f"{name} {values['error']:.3g} relative"
+                                                              for name, values in evidence["engineering"].items())]
+                        if evidence["engineering"] else []),
                   ],
                   "not_measured": [
                       f"the reference itself: {family_info['reference']['implements']} — "
@@ -465,6 +619,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                       "agreement with a solver or with measured data for any geometry of this family",
                       "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
                       "behaviour outside the declared geometry and operating bounds of the family",
+                      *([f"the gate {name}: {entry['status']}" for name, entry in evidence["gates"].items()
+                         if entry["status"] != "passed"]),
                   ]},
     }
     (out / "model" / "card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
@@ -472,6 +628,10 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "family": family_info["name"], "field_names": family_info["field_names"],
         "held_out_relative_l2": held["relative_l2"], "held_out_relative_l2_p90": held["relative_l2_p90"],
         "constant_field_baseline_relative_l2": held["constant_field_baseline_relative_l2"],
+        "locked_test_relative_l2": (locked or {}).get("relative_l2"),
+        "replicates_sd": (repetitions or {}).get("sd"),
+        "engineering": {name: values["error"] for name, values in evidence["engineering"].items()},
+        "gates": {name: entry["status"] for name, entry in evidence["gates"].items()},
         "ensemble_std_mean": held["spread"]["mean_std"],
         "ood_probes_flagged": f"{ood['probes_flagged']}/{ood['probes_total']}",
         "within_tolerance": within, "seconds": round(seconds, 1), "device": str(dev),

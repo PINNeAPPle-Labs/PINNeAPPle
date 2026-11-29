@@ -590,6 +590,35 @@ family's physical units, with the scale undone.
 A family also declares `tolerance`, the held-out relative L2 its own gate asks for. The gate is reported with the
 measured value, never used to hide it.
 
+### A evidência: o que o número não diz sozinho
+
+Um erro de held-out é um número sem barra de erro, medido num conjunto que também decide as escolhas do pipeline.
+Quatro coisas no cartão existem para fechar essa distância, e todas são opcionais na linha de comando da campanha
+porque custam tempo de máquina:
+
+- **`--replicates K`**: o mesmo split, `K` sementes. O que muda entre as repetições é a inicialização e a ordem dos
+  lotes, **não** os corpos — se o split mudasse junto, o desvio mediria a sorte do sorteio e não a do treino. O cartão
+  guarda `repetitions` com as sementes, os erros e o desvio; uma diferença entre duas famílias menor que esse desvio
+  não é uma diferença entre famílias.
+- **`--locked F`**: uma fração das geometrias do held-out fica **travada** — medida uma vez, e consultada por nenhuma
+  decisão do pipeline (o refinamento lê a validação, nunca ela). `card["locked_test"]` diz `used_for_selection: false`
+  e a `view.json` marca o terceiro grupo, para que ninguém a reconstrua como treino por engano.
+- **`--refine-control N`**: o grupo de controle da aprendizagem ativa. A mesma quantidade de corpos, com a mesma
+  perturbação, escolhidos ao acaso numa cópia do run (`<out>/<família>-control/`). O que a aquisição comprou é a
+  diferença entre as duas rodadas; sem o controle, o ganho do refinamento não tem autor.
+- **a evidência por família** (`card["evidence"]`): as *métricas de engenharia* — a família declara o que o campo
+  significa em número (`engineering_metrics`: a sustentação do aerofólio integrada no contorno e conferida contra
+  Kutta-Joukowski, o `C_L` da asa pela malha, a resistência térmica do dissipador) — e os *portões* de
+  conservação, contorno e resíduo, perguntados só onde a família declara a quantidade conservada (`field_integral`), o
+  valor de contorno (`field_boundaries`) ou a equação (`field_residual`). Um portão que ninguém perguntou sai
+  `not run` com a razão, nunca `passed`.
+
+O **ponto de equilíbrio** é medido à parte, porque mede outra coisa: `python -m benchmarks.lpm_breakeven --out
+<campanha> --json <campanha>/report/breakeven.json` mede o tempo do solver da própria família (mediana de corpos
+**diferentes** — repetir o mesmo projeto mediria o cache), o tempo de inferência, e devolve
+`N* = (T_dataset + T_treino)/(T_solver − T_inferência)`. Uma família cuja referência é fechada não tem `N*`: para ela o
+surrogate não se paga, e o relatório diz isso em vez de omitir a linha.
+
 ## Adding a family
 
 Subclass `FieldFamily` and implement two methods:

@@ -182,7 +182,6 @@ class Wing3D(FieldFamily):
 
     def surface_measure(self, spec: DesignSpec) -> np.ndarray:
         """The length of the section panel each point represents, in metres.
-
         A predicted field is only a load once it is integrated, and integrating it needs the measure of the surface at
         each point. For this family a point is the midpoint of a section panel of the real thickness, so the weight is
         that panel's length -- taking the distance between consecutive midpoints instead overestimates it where the
@@ -239,7 +238,30 @@ class Wing3D(FieldFamily):
         return cp[:, None]
 
     # ------------------------------------------------------------------------------------------------- gates
-    def ood_probes(self) -> list[tuple[str, DesignSpec]]:
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """O coeficiente de sustentação integrado no corpo, e a área de planta que serve de referência.
+
+        ``dF = −Cp · n · dA`` sobre a pele fechada: a componente vertical é a sustentação, e a área de referência é a
+        metade da área projetada (``Σ|n_z|·dA/2``), que é a planta da asa — a mesma convenção do coeficiente que vem
+        do vortex lattice. As áreas vêm da malha da família (:meth:`geometry_mesh`), não do espaçamento entre pontos:
+        num bordo de ataque curvo as duas coisas são diferentes, e é ali que está o pico de sucção.
+
+        É a métrica que o L2 do campo não mostra: um modelo pode acertar cada ponto e errar a integral.
+        """
+        from .lpm_meshes import vertex_areas, vertex_normals
+
+        cp = np.asarray(field, dtype=np.float64).reshape(-1)
+        mesh = self.geometry_mesh(spec)
+        if mesh is None or len(cp) != len(mesh[0]):
+            return {}
+        vertices, faces = mesh
+        area = vertex_areas(vertices, faces)
+        normal = vertex_normals(vertices, faces)
+        lift = float(np.sum(-cp * normal[:, 2] * area))
+        reference = 0.5 * float(np.sum(np.abs(normal[:, 2]) * area))
+        if reference <= 0.0:
+            return {}
+        return {"cl": lift / reference}
         """A 60 deg swept, 18 % thick wing at M 0.93: outside the planform and beyond the Mach the family trains on."""
         shape = np.round(naca4("2415"), 6)
         geometry = {"aspect_ratio": 3.0, "taper": 0.2, "sweep_le_deg": 60.0, "dihedral_deg": 8.0,
@@ -351,7 +373,6 @@ class FinHeatSink3D(FieldFamily):
 
     def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """O dissipador como corpo: a base e as sete aletas, cada uma uma caixa fechada.
-
         A nuvem amostra só as faces expostas — o topo da base e as cinco faces de cada aleta —, então a conectividade
         não está nela. Mas a geometria está: ``_boxes`` escreve as duas caixas de cada peça, e a malha sai daí. É o
         caso em que as pastilhas mais mentem: a aleta tem 1 a 3 mm de espessura, a vizinhança mais próxima de um ponto
@@ -361,6 +382,57 @@ class FinHeatSink3D(FieldFamily):
 
         base, fins = self._boxes(spec)
         return merge(box_mesh(base[0], base[1], n=3), *[box_mesh(lo, hi, n=3) for lo, hi in fins])
+
+    def _exposed_areas(self, spec: DesignSpec) -> np.ndarray:
+        """A área de cada ponto exposto, na ordem em que :meth:`points_and_normals` os escreve.
+
+        Sem ela não há balanço de calor: ``h·Σ(T − T∞)·dA`` precisa da área de cada ponto, e a área de uma face de
+        caixa é uma conta, não uma estimativa. A ordem é a do ``_box_grid``: primeiro as três faces expostas da base,
+        depois as cinco de cada aleta.
+        """
+        g = spec.geometry
+        n = N_FINS
+        length = g["length_mm"] * 1e-3
+        t_f = g["fin_thickness_mm"] * 1e-3
+        h_f = g["fin_height_mm"] * 1e-3
+        t_b = g["base_thickness_mm"] * 1e-3
+        width = (2 * n + 1) * t_f                       # as aletas e os vãos têm a mesma espessura
+        cells = 5 * 5                                   # o `_box_grid` amostra 5 x 5 por face
+
+        def face(area: float) -> np.ndarray:
+            return np.full(cells, area / cells)
+
+        areas = [face(length * width), face(width * t_b), face(length * t_b)]        # base: z+, x+, y−
+        for _ in range(n):
+            areas += [face(t_f * h_f), face(t_f * h_f), face(length * h_f), face(length * h_f), face(length * t_f)]
+        return np.concatenate(areas)
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """O calor que as superfícies expostas entregam ao ar, em watts — o balanço que o sólido tem de fechar.
+
+        É a conservação desta família: o sólido não acumula, então tudo o que entra pela base sai por convecção. A
+        nuvem amostra três das cinco faces da base (as outras duas são o plano de simetria e a face oposta), então a
+        mesma conta na **referência** não dá a potência declarada ao último dígito — dá o que a quadratura da família
+        vê, e é esse número que é o piso do portão: o portão compara a previsão com a referência na mesma conta, e o
+        erro de quadratura se cancela.
+        """
+        areas = self._exposed_areas(spec)
+        values = np.asarray(field, dtype=np.float64).reshape(len(areas), -1)[:, 0]
+        h = float(spec.operating["h_w_m2k"])
+        return float(np.sum(h * (values - float(spec.operating["t_inf_c"])) * areas))
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """A resistência térmica — o número pelo qual o dissipador existe.
+
+        ``R_th = (T_max − T∞)/Q`` é o que um projeto escolhe a geometria por; um modelo que acerta o campo em L2 e erra
+        ``R_th`` em 15 % escolheu a geometria errada sem aparecer no relatório. O calor total não entra aqui porque a
+        sua quadratura tem um viés próprio (ver :meth:`field_integral`); o que entra é a temperatura de pico, que não
+        depende de área.
+        """
+        areas = self._exposed_areas(spec)
+        values = np.asarray(field, dtype=np.float64).reshape(len(areas), -1)[:, 0]
+        return {"r_th_k_per_w": (float(values.max()) - float(spec.operating["t_inf_c"]))
+                                / float(spec.operating["power_w"])}
 
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """A sink with 12x the convection coefficient and 4x the power of the trained family."""
@@ -664,6 +736,17 @@ class ScarfedNozzle3D(FieldFamily):
         if spec.geometry["area_ratio_exit"] < 1.0:
             return "the exit must be larger than the throat"
         return ""
+
+    def field_boundaries(self, spec: DesignSpec, points: np.ndarray) -> list[tuple[str, np.ndarray, float]]:
+        """A garganta é sônica: o modelo exige ``M = 1`` ali, e a previsão tem de reproduzir isso.
+
+        Não é um contorno de parede — é a hipótese do próprio modelo de referência (a área mínima é a área crítica),
+        e é por isso que ela serve de portão: um modelo que aprendeu a forma do campo sem aprender a garganta erra
+        exatamente na estação que fixa a vazão. A máscara cobre só o canal do Mach, na primeira estação.
+        """
+        mask = np.zeros((int(np.prod(self.N_AX * self.N_TH)), 2), dtype=bool)
+        mask[: self.N_TH, 0] = True                   # a primeira estação, canal 0 (mach)
+        return [("garganta sônica (M = 1)", mask, 1.0)]
 
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """A 35 deg scarf with an area ratio of 40: twice the trained angle and twice the trained expansion."""

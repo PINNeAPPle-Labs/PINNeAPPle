@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["align", "box_mesh", "grid_shell", "merge", "outward", "signed_volume", "tube_shell", "weld"]
+__all__ = ["align", "box_mesh", "grid_shell", "merge", "outward", "signed_volume", "tube_shell",
+           "vertex_areas", "vertex_normals", "weld"]
 
 
 def grid_shell(rows: int, cols: int, *, wrap: bool = False, wrap_rows: bool = False,
@@ -77,6 +78,35 @@ def weld(vertices: np.ndarray, faces: np.ndarray, *, decimals: int = 9) -> tuple
     faces = np.asarray(faces, dtype=np.int64)
     _, first, inverse = np.unique(np.round(vertices, decimals), axis=0, return_index=True, return_inverse=True)
     return vertices[first], inverse.ravel()[faces]
+
+
+def vertex_areas(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    """A área de superfície que cabe a cada vértice: um terço de cada triângulo que o usa.
+
+    É o peso que falta para transformar um campo em uma força: a integral de ``Cp`` sobre o corpo é ``Σ Cp · n · dA``,
+    e ``dA`` por vértice é isto. A malha já sabe a área melhor do que a distância entre pontos vizinhos — num bordo de
+    ataque curvo, o espaçamento entre pontos não é a área do painel.
+    """
+    vertices = np.asarray(vertices, float)
+    faces = np.asarray(faces, np.int64)
+    a, b, c = vertices[faces[:, 0]], vertices[faces[:, 1]], vertices[faces[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    out = np.zeros(len(vertices))
+    np.add.at(out, faces.ravel(), np.repeat(area / 3.0, 3))
+    return out
+
+
+def vertex_normals(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    """A normal unitária em cada vértice: a soma das normais dos triângulos que o usam, pesadas pela área."""
+    vertices = np.asarray(vertices, float)
+    faces = np.asarray(faces, np.int64)
+    a, b, c = vertices[faces[:, 0]], vertices[faces[:, 1]], vertices[faces[:, 2]]
+    normal = np.cross(b - a, c - a)                      # o comprimento é o dobro da área: já vem pesada
+    out = np.zeros_like(vertices)
+    for k in range(3):
+        np.add.at(out, faces[:, k], normal)
+    length = np.linalg.norm(out, axis=1, keepdims=True)
+    return out / np.where(length > 0.0, length, 1.0)
 
 
 def signed_volume(vertices: np.ndarray, faces: np.ndarray) -> float:

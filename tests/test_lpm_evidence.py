@@ -1,0 +1,212 @@
+"""As seis frentes que a revisão externa pediu: sementes, teste travado, controle, engenharia, portões e break-even.
+
+O que cada teste cobra é a propriedade que faz o número valer, não o valor dele: que o teste travado não volte para
+nenhuma decisão, que a repetição meça o mesmo split, que o controle escolha sem olhar a confiança, que o portão só
+passe quando a família declarou a pergunta, e que a conta do ponto de equilíbrio diga que não há ponto de equilíbrio
+quando a inferência é mais lenta que o solver.
+"""
+from __future__ import annotations
+
+import json
+import math
+
+import numpy as np
+import pytest
+
+from pinneapple_neural.lpm_pipeline import (
+    DesignSpec,
+    FieldFamily,
+    Reference,
+    generate_dataset,
+    train,
+)
+from pinneapple_neural.lpm_stages.gates import engineering_report, surface_gates
+
+
+class _Bump(FieldFamily):
+    """Uma família de brinquedo com os quatro ganchos: o campo é uma função explícita do projeto."""
+
+    name = "pp_bump"
+    title = "a bump"
+    domain = "test"
+    dim = 3
+    field_names = ("cp",)
+    field_units = ("-",)
+    field_scale = (1.0,)
+    characteristic_length_m = 1.0
+    n_points = 24
+    tolerance = 0.05
+    equations = ()
+    geometry_params = {"amp": (0.0, 1.0)}
+    operating_params = {"alpha": (0.0, 1.0)}
+    reference = Reference(name="analytic", citation="none", assumptions=("none",), implements="closed_form")
+
+    def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        t = np.linspace(0.0, 2.0 * math.pi, self.n_points, endpoint=False)
+        points = np.stack([np.cos(t), np.sin(t), np.zeros_like(t)], axis=1) * (1.0 + spec.geometry["amp"])
+        normals = np.stack([np.cos(t), np.sin(t), np.zeros_like(t)], axis=1)
+        return points, normals
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        t = np.linspace(0.0, 2.0 * math.pi, self.n_points, endpoint=False)
+        return (spec.geometry["amp"] * np.cos(t) + spec.operating["alpha"])[:, None]
+
+    def field_integral(self, spec, points, field):
+        return float(np.sum(np.asarray(field)))
+
+    def field_boundaries(self, spec, points):
+        mask = np.zeros((self.n_points, 1), dtype=bool)
+        mask[0, 0] = True
+        return [("o primeiro ponto", mask, float(spec.geometry["amp"] + spec.operating["alpha"]))]
+
+    def engineering_metrics(self, spec, points, field):
+        return {"peak": float(np.max(np.asarray(field)))}
+
+
+def _trained(tmp_path, monkeypatch, **kwargs):
+    from pinneapple_neural import lpm_pipeline
+
+    family = _Bump()
+    # the fit resolves the family by name from the registry; the toy family is registered here and nowhere else
+    monkeypatch.setattr(lpm_pipeline, "_family_by_name", lambda name: family)
+    generate_dataset(family, tmp_path / "d", n_geometries=8, conditions_per_geometry=1, seed=0)
+    summary = train(tmp_path / "d", tmp_path / "run", epochs=3, width=24, code=8, n_heads=2, attn_layers=1,
+                    attn_heads=2, batch_designs=4, seed=0, device="cpu", **kwargs)
+    card = json.loads((tmp_path / "run" / "model" / "card.json").read_text())
+    return summary, card
+
+
+# ---------------------------------------------------------------------------------------- o teste travado
+def test_the_locked_split_is_a_subset_of_the_held_out_that_no_decision_reads(tmp_path, monkeypatch):
+    """O corpo travado não treina e não é validação: ele é medido uma vez e fica de fora do número que decide."""
+    summary, card = _trained(tmp_path, monkeypatch, locked_fraction=0.5)
+    assert card["locked_test"] is not None
+    assert card["locked_test"]["n_designs"] > 0
+    assert card["locked_test"]["used_for_selection"] is False
+    assert card["split"]["n_locked_designs"] == card["locked_test"]["n_designs"]
+    # o held-out (validação) e o travado são disjuntos e juntos dão o held-out de antes
+    assert summary["locked_test_relative_l2"] is not None
+    view = json.loads((tmp_path / "run" / "model" / "view.json").read_text())
+    splits = [row.get("split") for row in view["designs"]]
+    assert "locked" in splits and "validation" in splits
+    assert sum(1 for s in splits if s in ("locked", "validation")) == card["split"]["n_locked_designs"] + \
+        card["split"]["n_holdout_designs"]
+
+
+def test_without_a_locked_fraction_the_whole_held_out_is_validation_and_the_card_says_so(tmp_path, monkeypatch):
+    _, card = _trained(tmp_path, monkeypatch)
+    assert card["locked_test"] is None
+    assert card["split"]["n_locked_designs"] == 0
+    assert "no locked split" in card["split"]["locked_policy"]
+
+
+# ---------------------------------------------------------------------------------------- as sementes
+def test_replicates_fit_the_same_split_with_other_seeds_and_record_the_spread(tmp_path, monkeypatch):
+    """A barra de erro só mede o treino se o split for o mesmo: o que muda entre as repetições é a inicialização."""
+    summary, card = _trained(tmp_path, monkeypatch, replicates=3)
+    repetitions = card["repetitions"]
+    assert repetitions["seeds"] == [0, 1, 2]
+    assert len(repetitions["held_out"]) == 3 and all(v is not None for v in repetitions["held_out"])
+    assert repetitions["sd"] is not None and repetitions["sd"] >= 0.0
+    assert summary["replicates_sd"] == repetitions["sd"]
+    values = repetitions["held_out"]
+    mean = sum(values) / len(values)
+    expected = math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
+    assert repetitions["sd"] == pytest.approx(expected)
+
+
+def test_one_seed_is_no_error_bar_at_all(tmp_path, monkeypatch):
+    _, card = _trained(tmp_path, monkeypatch)
+    assert card["repetitions"] is None
+
+
+# ---------------------------------------------------------------------------------------- o grupo de controle
+def test_the_random_control_picks_without_looking_at_the_confidence():
+    """Mesma quantidade, mesma perturbação, escolha cega: é a diferença entre as duas rodadas que mede a aquisição."""
+    from pinneapple_neural.lpm_stages import space
+
+    specs = [DesignSpec({"amp": i / 10.0}, {"alpha": 0.5}, label=f"g{i}") for i in range(10)]
+    scores = [i / 10.0 for i in range(10)]                       # a confiança cresce com o índice: a aquisição quer o 5
+    chosen = space.refine(scores, specs, 3, geometry_params={"amp": (0.0, 1.0)}, seed=4)
+    control = space.refine(scores, specs, 3, geometry_params={"amp": (0.0, 1.0)}, seed=4, policy="random")
+    assert [p.source for p in chosen] == ["g5", "g4", "g6"]       # ordenado pela distância ao limiar 0,5
+    assert [p.source for p in control] != [p.source for p in chosen]
+    assert all("random control" in p.reason for p in control)
+    assert len(control) == len(chosen)                            # o orçamento é o mesmo, senão não compara
+    with pytest.raises(ValueError):
+        space.refine(scores, specs, 2, policy="magic")
+
+
+# ---------------------------------------------------------------------------------------- os portões
+def test_a_gate_that_the_family_did_not_declare_is_not_run_and_not_passed():
+    family = _Bump()
+    spec = DesignSpec({"amp": 0.4}, {"alpha": 0.2})
+    field = family.field(spec)
+    report = surface_gates(family, spec, field, field, tolerance=family.tolerance)
+    assert report.get("accuracy").status == "passed"
+    assert report.get("conservation").status == "passed"          # declarado e igual ao alvo
+    assert report.get("residual").status == "not run"             # a família não declara a equação
+    assert "field_residual" in report.get("residual").detail
+    assert report.get("boundary").status == "passed"
+
+
+def test_a_gate_fails_when_the_field_moves_where_the_family_declared_the_value():
+    """Um campo deslocado rompe a conservação e o contorno, e o portão tem de dizer qual dos dois."""
+    family = _Bump()
+    spec = DesignSpec({"amp": 0.4}, {"alpha": 0.2})
+    field = family.field(spec)
+    shifted = field + 0.05
+    report = surface_gates(family, spec, shifted, field, tolerance=0.01)
+    assert report.get("conservation").passed is False
+    assert report.get("boundary").passed is False
+    assert report.get("accuracy").passed is False
+    assert set(report.failed) >= {"conservation", "boundary"}
+
+
+def test_the_engineering_metric_is_the_number_the_field_integrates_to():
+    family = _Bump()
+    spec = DesignSpec({"amp": 0.4}, {"alpha": 0.2})
+    field = family.field(spec)
+    report = engineering_report(family, spec, field, field)
+    assert report["peak"]["error"] == 0.0
+    worse = engineering_report(family, spec, field * 1.1, field)
+    assert worse["peak"]["error"] > 0.0
+    assert worse["peak"]["reference"] == pytest.approx(float(field.max()))
+
+
+# ---------------------------------------------------------------------------------------- o ponto de equilíbrio
+def test_the_breakeven_says_when_there_is_no_breakeven_at_all():
+    """Uma inferência mais lenta que o solver não paga nunca, e a conta tem de dizer isso em vez de dividir por zero."""
+    from benchmarks.lpm_breakeven import breakeven
+
+    slow = breakeven(solve_s=0.001, inference_s=0.01, dataset_s=3600.0, train_s=3600.0)
+    assert slow["breakeven_queries"] is None and "nunca paga" in slow["note"]
+    fast = breakeven(solve_s=0.5, inference_s=0.005, dataset_s=3600.0, train_s=3600.0)
+    assert fast["breakeven_queries"] == pytest.approx(7200.0 / 0.495, rel=1e-6)
+    assert fast["speedup"] == pytest.approx(100.0)
+    estimated = breakeven(solve_s=0.5, inference_s=0.005, dataset_s=None, train_s=0.0, n_designs=100)
+    assert estimated["dataset_estimated"] is True
+    assert estimated["dataset_s"] == pytest.approx(50.0)
+
+
+def test_the_solver_time_is_measured_on_different_bodies_so_a_cache_does_not_win(tmp_path):
+    """Repetir o mesmo projeto mediria o cache da família: o aerofólio analítico pareceria instantâneo para sempre."""
+    from benchmarks.lpm_breakeven import solve_seconds
+
+    class _Cached(_Bump):
+        name = "pp_cached"
+
+        def __init__(self):
+            self.seen: set[int] = set()
+
+        def field(self, spec):
+            key = int(round(spec.geometry["amp"] * 100))
+            cached = key in self.seen
+            self.seen.add(key)
+            return super().field(spec) + (0.0 if cached else 0.0)
+
+    family = _Cached()
+    specs = [DesignSpec({"amp": i / 10.0}, {"alpha": 0.0}) for i in range(3)]
+    measured = solve_seconds(family, specs, repeat=3)
+    assert measured is not None and measured >= 0.0
+    assert len(family.seen) == 3                                  # três corpos diferentes foram resolvidos

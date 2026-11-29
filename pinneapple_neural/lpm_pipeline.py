@@ -230,6 +230,47 @@ class FieldFamily:
         """
         return ""
 
+    # ------------------------------------------------------------------------------------ the engineering quantities
+    # Um campo de 960 pontos não é o que um engenheiro lê: ele lê a sustentação, o arrasto, a resistência térmica, o
+    # empuxo. Estes três ganchos são o caminho do campo até esse número — e sem eles o modelo pode acertar o L2 e
+    # errar o que interessa. Um gancho que a família não implementa devolve vazio, e o cartão diz "não declarado" em
+    # vez de um zero que parece medida.
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """The quantities an engineer reads off this field, computed the same way from the reference and the model.
+
+        ``points`` and ``field`` are whatever is being reduced — o alvo da família ou a previsão do modelo nos mesmos
+        pontos —, então a mesma função serve aos dois lados e a comparação é de números, não de campos. Devolve um
+        dicionário ``{nome: valor}``; vazio quando a família não declara nenhuma.
+        """
+        return {}
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """A quantidade que o campo tem de somar exatamente (o calor que entra, a vazão, o empuxo).
+
+        É o portão de conservação: o valor da previsão e o do alvo saem daqui, e a diferença relativa é o número. Sem
+        gancho não há conservação a medir, e o portão fica "não aplicável" com a razão — nunca "passou".
+        """
+        return None
+
+    def field_boundaries(self, spec: DesignSpec, points: np.ndarray) -> list[tuple[str, np.ndarray, float]]:
+        """Where the field is known exactly, as ``(nome, máscara booleana, valor)``.
+
+        É o portão de contorno: numa família cujo próprio modelo impõe um valor numa curva — a garganta sônica do
+        bocal, a temperatura da base do dissipador —, a previsão do modelo naquele lugar é uma medida, não uma
+        expectativa. Sem gancho, "não aplicável".
+        """
+        return []
+
+    def field_residual(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> np.ndarray | None:
+        """The governing relation that must hold at every point, normalised by its own terms.
+
+        Devolve um vetor de resíduos (um por ponto, sem unidade e relativo à magnitude da própria equação) ou
+        ``None``. É o portão que separa "acertou os números" de "resolveu a equação": um modelo ajustado à equação
+        errada treina perfeitamente e falha aqui.
+        """
+        return None
+
     # ---------------------------------------------------------------------------------------------- shared behaviour
 
     def geometry_feature_values(self, spec: DesignSpec) -> dict[str, float]:

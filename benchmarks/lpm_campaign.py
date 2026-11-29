@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import time
 import traceback
 from datetime import UTC, datetime
@@ -286,7 +287,8 @@ def _hms(seconds: float) -> str:
 
 def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: int, force: bool,
                verbose: bool, progress_every_s: float = 5.0, reporter: Reporter | None = None,
-               refine: int = 0) -> dict[str, Any]:
+               refine: int = 0, replicates: int = 1, locked: float = 0.0,
+               refine_control: int = 0) -> dict[str, Any]:
     """Generate one family's dataset and/or fit its model, skipping what is already there."""
     from pinneapple_neural.lpm_pipeline import generate_dataset, train
 
@@ -315,9 +317,14 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
         started = time.monotonic()
         summary = train(dataset, root, epochs=recipe["epochs"], width=recipe["width"], seed=seed,
                         batch_designs=min(24, max(4, recipe["geometries"] or 24)),
-                        progress_every_s=progress_every_s, resume=True)
+                        progress_every_s=progress_every_s, resume=True,
+                        replicates=replicates, locked_fraction=locked)
         result["model"] = {k: summary[k] for k in ("held_out_relative_l2", "constant_field_baseline_relative_l2",
                                                    "ood_probes_flagged", "within_tolerance")}
+        result["model"]["locked_test_relative_l2"] = summary.get("locked_test_relative_l2")
+        result["model"]["replicates_sd"] = summary.get("replicates_sd")
+        result["model"]["engineering"] = summary.get("engineering") or {}
+        result["model"]["gates"] = summary.get("gates") or {}
         result["model"]["seconds"] = round(time.monotonic() - started, 1)
         _log(f"{name}: held-out {_fmt(summary['held_out_relative_l2'])} against baseline "
              f"{_fmt(summary['constant_field_baseline_relative_l2'])}, OOD probes {summary['ood_probes_flagged']}, "
@@ -336,12 +343,40 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
         _log(f"{name}: refined {round_out.get('added', 0)} bodies, held-out "
              f"{_fmt(round_out.get('held_out_relative_l2'))} against baseline "
              f"{_fmt(round_out.get('constant_field_baseline_relative_l2'))} ({round_out['seconds']}s)")
+    if refine_control and (root / "model" / "card.json").is_file():
+        control_root = out / f"{name}-control"
+        if (control_root / "model" / "refinement-control.json").is_file():
+            _log(f"{name}: control already there, skipped")
+        else:
+            refined = json.loads((dataset / "manifest.json").read_text()).get("refined_geometries") or []
+            if refined:
+                # o controle tem de partir do mesmo dataset que a rodada encontrou, antes dela: um dataset que já
+                # carrega corpos refinados não é o ponto de partida de nenhuma das duas
+                _log(f"{name}: control refused — o dataset já carrega {len(refined)} corpos refinados; rode o "
+                     f"controle antes do --refine, a partir da primeira rodada")
+            else:
+                _log(f"{name}: control — {refine_control} bodies chosen at random, in a copy of the run")
+                control_root.mkdir(parents=True, exist_ok=True)
+                for source, target in ((dataset, control_root / "dataset"), (root / "model", control_root / "model")):
+                    if target.exists():
+                        shutil.rmtree(target)
+                    shutil.copytree(source, target)
+                started = time.monotonic()
+                control = refine_family(name, family, control_root / "dataset", control_root, refine_control,
+                                        seed=seed, epochs=recipe["epochs"], policy="random",
+                                        progress_every_s=progress_every_s, verbose=verbose,
+                                        record="model/refinement-control.json")
+                control["seconds"] = round(time.monotonic() - started, 1)
+                result["refinement_control"] = control
+                _log(f"{name}: control held-out {_fmt(control.get('held_out_relative_l2'))} "
+                     f"({control['seconds']}s)")
     return result
 
 
 def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int, *, seed: int,
                   epochs: int, threshold: float = 0.5, progress_every_s: float = 0.0,
-                  verbose: bool = False) -> dict[str, Any]:
+                  verbose: bool = False, policy: str = "confidence",
+                  record: str = "model/refinement.json") -> dict[str, Any]:
     """Stage 1's second round: simulate where the model is least sure, then refit warm from where it was.
 
     The scores are the model's own confidence on the **training** designs (:mod:`pinneapple_neural.lpm_stages.trust`),
@@ -352,9 +387,11 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
     The refit warm-starts from the run it is refining (:func:`~.lpm_pipeline.train`'s ``init_from``), so the second
     round spends its epochs on the new bodies instead of relearning the first round's field. The parent checkpoint is
     copied aside first: the fit writes into the same directory it is reading from.
-    """
-    import shutil
 
+    ``policy="random"`` é o grupo de controle: o mesmo número de corpos, escolhidos sem olhar a confiança. Ele escreve
+    em ``model/refinement-control.json`` e não estende o dataset do modelo real — o que se compara é o que cada rodada
+    comprou com o *mesmo* orçamento de simulações.
+    """
     from pinneapple_neural.lpm_pipeline import (
         _split_by_geometry,
         extend_dataset,
@@ -373,9 +410,9 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
     model = load_model(root)
     # the split **the fit used**, read off its card: a refinement that scores bodies the fit held out, or misses
     # bodies it trained on, is asking the model about the wrong designs
-    policy = card.get("split") or {}
-    fraction = float(policy.get("holdout_fraction", 0.25))
-    train_idx, _ = _split_by_geometry(manifest, fraction, int(policy.get("seed", seed)))
+    split = card.get("split") or {}
+    fraction = float(split.get("holdout_fraction", 0.25))
+    train_idx, _ = _split_by_geometry(manifest, fraction, int(split.get("seed", seed)))
     training = [designs[i] for i in train_idx]
     records = [manifest["designs"][i] for i in train_idx]
 
@@ -405,7 +442,8 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
         calibration = trust.calibrate_from_scores(measured)
         scores = [float(calibration(value)) for value in measured]
         proposals = space.refine(scores, [_spec(r) for r in records], n_new,
-                                 geometry_params=dict(family.geometry_params), threshold=threshold, seed=seed + 1)
+                                 geometry_params=dict(family.geometry_params), threshold=threshold, seed=seed + 1,
+                                 policy=policy)
         first_id = max(int(r["geometry_id"]) for r in manifest["designs"]) + 1
         specs = space.as_specs(proposals, family, first_geometry_id=first_id)
         if not specs:
@@ -413,7 +451,10 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
                     "note": "every proposal fell outside the family's declared ranges"}
         round_info = {"round": len(rounds) + 1, "proposed": len(proposals), "threshold": float(threshold),
                       "scores": {"mean": float(sum(scores) / len(scores)), "min": min(scores), "max": max(scores)},
-                      "seed": int(seed), "policy": "cluster at the confidence threshold on the training designs",
+                      "seed": int(seed), "policy": ("cluster at the confidence threshold on the training designs"
+                                                    if policy == "confidence" else
+                                                    "random control: the same count and the same perturbation, chosen "
+                                                    "without looking at the confidence"),
                       "geometry_ids": [s.geometry_id for s in specs]}
         extend_dataset(family, dataset, specs, refinement=round_info)
         if verbose:
@@ -436,7 +477,7 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
            "constant_field_baseline_relative_l2": summary["constant_field_baseline_relative_l2"],
            "within_tolerance": summary["within_tolerance"],
            "parent": str(parent.relative_to(root))}
-    (root / "model" / "refinement.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    (root / record).write_text(json.dumps(out, indent=2), encoding="utf-8")
     return out
 
 
@@ -473,6 +514,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--refine", type=int, default=0, metavar="N",
                         help="after the fit, simulate N more bodies where the model's confidence is closest to the "
                              "decision threshold and refit warm from the round it refined (stage 1)")
+    parser.add_argument("--refine-control", type=int, default=0, metavar="N",
+                        help="o **grupo de controle** do --refine: a mesma quantidade de corpos, escolhidos ao acaso, "
+                             "numa cópia do run — o que a aquisição comprou é a diferença entre os dois")
+    parser.add_argument("--replicates", type=int, default=1, metavar="K",
+                        help="fit each family with K seeds on the same split and record the spread of the held-out "
+                             "error (1 = a single seed, which is a number without an error bar)")
+    parser.add_argument("--locked", type=float, default=0.0, metavar="FRACTION",
+                        help="hold this fraction of the held-out bodies apart as a locked test, measured once and "
+                             "consulted by no decision (0 = the whole held-out is validation)")
     parser.add_argument("--force", action="store_true", help="regenerate and refit even what is already there")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--threads", type=int, default=max(1, (os.cpu_count() or 4) // 2),

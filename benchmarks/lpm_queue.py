@@ -267,7 +267,7 @@ def _run_report(report: dict[str, Any], out: Path, *, echo) -> None:
 
 
 def plan(out: Path, *, families: list[str] | None = None, scale: str = "full",
-         validation: bool = True) -> dict[str, Any]:
+         validation: bool = True, surrogates_only: bool = True) -> dict[str, Any]:
     """Build the queue from the campaign's recipes — the one command that plays everything.
 
     The order is not the recipe's: **validation first**. A campaign that spends two days on sixty design spaces and
@@ -276,9 +276,17 @@ def plan(out: Path, *, families: list[str] | None = None, scale: str = "full",
     reference is a solver this repository calls, and only then lines up the rest in the recipe's order — cheapest
     first, which is the order that fails fast on the cheap ones.
 
+    ``surrogates_only`` (the default) keeps **only the families that are the same use case as a Luminary reference
+    model** (:mod:`pinneapple_neural.lpm_surrogates`): a field that costs hours and does not fit a formula. The régua
+    families — the Ghia cavity, the bump, the contact — cost seconds and stay as the pipeline's verification, not as a
+    model to train; queueing them would spend the night producing a model that does not give back the time it cost.
+    ``surrogates_only=False`` queues every recipe.
+
     Every job carries a ``skip_if``: the artifact that means it is already done. Running the command again is
     therefore safe, and is how a campaign resumes after being stopped — nothing recomputes what already exists.
     """
+    from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES
+
     directory = Path(__file__).resolve().parent.parent
     recipes = json.loads((directory / "benchmarks" / "lpm_recipes.json").read_text())
     python = sys.executable or "python"
@@ -286,7 +294,9 @@ def plan(out: Path, *, families: list[str] | None = None, scale: str = "full",
     #: os espaços de projeto cuja referência é um solver que este repositório chama, e portanto os únicos cujos
     #: números se conferem contra a verificação publicada do próprio solver — o que tem de funcionar antes do resto
     solver_first = ["pp_cavity_ghia", "pp_channelbump", "pp_contact2d"]
-    order = [name for name in recipes["order"] if families is None or name in families]
+    allowed = set(SURROGATE_FAMILIES) if (surrogates_only and families is None) else None
+    order = [name for name in recipes["order"] if (families is None or name in families)
+             and (allowed is None or name in allowed)]
     ordered = [n for n in solver_first if n in order] + [n for n in order if n not in solver_first]
 
     jobs: list[dict[str, Any]] = []
@@ -344,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scale", choices=("smoke", "full"), default="full", help="with --plan: which recipe to queue")
     parser.add_argument("--no-validation", action="store_true",
                         help="with --plan: leave the outside corpus (SHIFT-Wing) out")
+    parser.add_argument("--all-recipes", action="store_true",
+                        help="with --plan: queue every recipe, not only the families that match a Luminary case")
     parser.add_argument("--status", action="store_true", help="print the queue and exit")
     parser.add_argument("--no-report", action="store_true", help="do not rebuild the report after each job")
     parser.add_argument("--detach", type=Path, metavar="LOG", help="run in its own session, so it outlives the shell")
@@ -353,7 +365,8 @@ def main(argv: list[str] | None = None) -> int:
     queue_path = (args.queue or out / "queue" / "queue.json").expanduser()
     if args.plan:
         families = [n.strip() for n in args.families.split(",") if n.strip()] if args.families else None
-        planned = plan(out, families=families, scale=args.scale, validation=not args.no_validation)
+        planned = plan(out, families=families, scale=args.scale, validation=not args.no_validation,
+                       surrogates_only=not args.all_recipes)
         existing = None
         if queue_path.is_file():
             try:

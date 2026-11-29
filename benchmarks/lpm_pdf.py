@@ -131,7 +131,7 @@ class Sheet:
             self.close()
             self.__init__(self.pdf, self.title, self.section)
         y = draw_row(headers, self.y, True, False)
-        self.fig.add_artist(plt.Line2D([LEFT, RIGHT], [y + 0.004, y + 0.004], color=BLUE, linewidth=0.6))
+        self.fig.add_artist(plt.Line2D([LEFT, RIGHT], [y + 0.018, y + 0.018], color=BLUE, linewidth=0.6))
         for index, row in enumerate(rows):
             char_counts = [max(6, int(0.92 * w / (size * CHAR_W))) for w in columns]
             needed = 0.0125 * max(len(textwrap.wrap(str(c), n) or [""])
@@ -141,7 +141,7 @@ class Sheet:
                 self.__init__(self.pdf, self.title, self.section)
                 y = self.y
                 y = draw_row(headers, y, True, False)
-                self.fig.add_artist(plt.Line2D([LEFT, RIGHT], [y + 0.004, y + 0.004], color=BLUE, linewidth=0.6))
+                self.fig.add_artist(plt.Line2D([LEFT, RIGHT], [y + 0.018, y + 0.018], color=BLUE, linewidth=0.6))
             y = draw_row(row, y, False, index % 2 == 1)
         self.y = y - 0.014
         return self.y

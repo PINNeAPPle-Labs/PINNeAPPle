@@ -25,50 +25,46 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
-from benchmarks.lpm_pdf import BLUE, GREY, INK, LIGHT, Sheet, pipeline_diagram
+from benchmarks.lpm_pdf import BLUE, GREY, INK, Sheet, pipeline_diagram
 from benchmarks.lpm_shift_wing import ROW_FILE
 
-#: as classes de fidelidade em que um modelo acrescenta alguma coisa: o campo vem de um solver e custa por projeto
-SURROGATE_TIERS = ("solver", "campanha", "validação")
+#: as famílias do documento são as que são o mesmo caso de uso de um modelo da Luminary — a lista vive no módulo da
+#: biblioteca, para o PDF, a fila e a campanha não divergirem
+from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES, coverage  # noqa: E402
 
-#: as oito famílias, na ordem em que a campanha as roda: a régua externa primeiro, depois o solver barato, o caro, e as
-#: campanhas publicadas que já custaram o que tinham de custar
-ORDER = ("pp_shift_wing", "pp_cavity_ghia", "pp_contact2d", "pp_channelbump", "pp_airfoil_cfd",
-         "pp_airfoil_rans", "pp_car", "pp_reservoir_opm")
+ORDER = SURROGATE_FAMILIES
 
 #: o que prova que o campo da família é referência, e não só resultado de um solver que rodou
 VERIFICATION: dict[str, str] = {
     "pp_shift_wing": "solver contra solver: a nossa corrida do mesmo CRM contra a que eles publicaram, e o held-out "
                      "por corpo. O corpus é a régua externa do pipeline, não um produto",
-    "pp_cavity_ghia": "a tabela de Ghia, Ghia & Shin (1982): u na linha central e v na horizontal, em Re 100, 400 e "
-                      "1000, nas mesmas 64 estações — e o estudo de malha mede o erro da própria referência",
-    "pp_contact2d": "equilíbrio de forças do bloco contra a carga aplicada, e o erro de contato do CalculiX",
-    "pp_channelbump": "o Cp e o |U| da parede contra a solução de referência do degrau, e a malha em duas resoluções",
-    "pp_airfoil_cfd": "solver contra solver: o caso é reescrito e resolvido aqui e comparado com a corrida publicada da "
-                      "mesma forma e do mesmo ângulo (Cp 1e-5, Cl 8e-6 neste caso); o ∫Cp fecha com o Cl do solver a 3e-5",
-    "pp_airfoil_rans": "a campanha tem o seu próprio estudo de malha (Cl 0,6614/0,6625/0,6624 em 6840/20064/45144 "
-                       "células, Cd com GCI 1,9 %), XFOIL e NASA TMR NACA 0012 SST documentados na referência",
-    "pp_car": "o arrasto do Ahmed body contra a literatura, no mesmo padrão de malha da campanha",
-    "pp_reservoir_opm": "o SPE10 é o caso de referência da indústria: as curvas de produção do OPM Flow contra as "
-                        "publicadas",
+    "pp_car": "o arrasto do Ahmed body contra a literatura, no mesmo padrão de malha da campanha publicada",
+    "pp_wing3d": "o Cl de seção e a distribuição de sustentação contra o lifting line e contra o Cp da asa publicada",
+    "pp_aircraft": "a sustentação e o momento de arfagem da aeronave contra o ensaio e contra o painel de referência",
+    "pp_marine": "a resistência de casco contra a série sistemática de resistência, e a onda de proa contra a "
+                 "fotografia do ensaio quando existe",
+    "pp_pump": "a curva altura-vazão e o rendimento contra a curva do fabricante, no mesmo ponto de operação",
+    "pp_carcrash": "a força de desaceleração do trilho e a intrusão do habitáculo contra o ensaio de crash publicado",
+    "pp_coldplate": "a temperatura da base e a queda de pressão do canal contra a correlação de placa fria e contra o "
+                    "dado do fabricante",
 }
 
 #: o que cada família ensina ao pipeline, para além do campo dela
 LESSON: dict[str, str] = {
     "pp_shift_wing": "o caso caro e de fora: uma licença que impede produto, um solver que não é o nosso, e um campo "
                      "grande (1,6 milhão de pontos) que só a amostragem por área torna treinável",
-    "pp_cavity_ghia": "a régua: um caso que a literatura mediu, para separar o erro do modelo do erro do solver",
-    "pp_contact2d": "o segundo solver (CalculiX): o pipeline não pode depender da forma do OpenFOAM",
-    "pp_channelbump": "a parede: campo lido junto à superfície, onde o gradiente é o que importa",
-    "pp_airfoil_cfd": "o ciclo completo com campo gerado aqui: geometria paramétrica, malha, solver, campo, modelo",
-    "pp_airfoil_rans": "dado de terceiro que já custou: 436 corridas que não precisam ser refeitas",
-    "pp_car": "o 3-D de verdade, com 1751 pontos por corpo e um corpo que não é uma asa",
-    "pp_reservoir_opm": "outro solver, outro domínio: fluxo em meio poroso, onde o tempo não é o do CFD",
+    "pp_car": "o 3-D de verdade que já está em disco: a campanha publicada do Ahmed body, sem gastar solver",
+    "pp_wing3d": "a asa transônica: o mesmo caso do SHIFT-Wing, com o solver rodando aqui e sem licença de terceiro",
+    "pp_aircraft": "a aeronave inteira — e o míssil deles, que é o mesmo solver com outro corpo",
+    "pp_marine": "o casco e a superfície livre: outro domínio, mesma pergunta de projeto",
+    "pp_pump": "a máquina que gira: rotor no referencial do MRF, e uma curva de desempenho a prever",
+    "pp_carcrash": "a dinâmica explícita: o único caso do catálogo em que o tempo do solver é o do impacto",
+    "pp_coldplate": "o conjugado: o calor e o escoamento no mesmo caso, como no pack deles",
 }
 
 
 def _facts() -> dict[str, Any]:
-    """As oito famílias com o backend, o custo e o tamanho do espaço — lidos do código e do arquivo de receitas."""
+    """As oito famílias com o backend, o custo e o estado — do mapa da Luminary, das rotas e das receitas."""
     from pinneapple_neural.lpm_families_3d import families_3d
     from pinneapple_neural.lpm_fidelity import TIERS, VERDICTS
     from pinneapple_neural.lpm_pipeline import families
@@ -77,6 +73,7 @@ def _facts() -> dict[str, Any]:
     recipes = json.loads((pathlib.Path(__file__).parent / "lpm_recipes.json").read_text())["families"]
     known = {**families(), **families_3d()}
     answer = catalogue()
+    mapped = coverage()
     rows = []
     for name in ORDER:
         family, entry = known[name], answer["families"][name]
@@ -93,12 +90,14 @@ def _facts() -> dict[str, Any]:
                      "designs": designs, "conditions": conditions,
                      "hours": (designs * seconds / 3600.0) if designs else None,
                      "licence": entry.get("licence", ""), "verdict": VERDICTS[name][3],
+                     "ready": mapped["families"][name]["ready"], "needs": mapped["families"][name]["needs"],
+                     "needs_cost": mapped["families"][name]["cost"],
                      "verification": VERIFICATION.get(name, ""), "lesson": LESSON.get(name, "")})
     counts: dict[str, int] = {}
     for tier, *_ in VERDICTS.values():
         counts[tier] = counts.get(tier, 0) + 1
-    return {"rows": rows, "tiers": counts, "total": len(VERDICTS), "titles": TIERS,
-            "corpus": _corpus_state()}
+    return {"rows": rows, "tiers": counts, "total": len(VERDICTS), "titles": TIERS, "models": mapped["models"],
+            "ready": mapped["ready"], "needs_conversion": mapped["needs_conversion"], "corpus": _corpus_state()}
 
 
 def _corpus_state() -> dict[str, Any]:
@@ -142,45 +141,53 @@ def _cover(sheet: Sheet, facts: dict[str, Any]) -> None:
 
 def _what_this_is(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.heading("1 · O que este documento é")
-    sheet.paragraph("Ele responde a uma pergunta só: **quais famílias do catálogo viram modelo, e com que solver o campo "
-                    "de cada uma é produzido?** A resposta é curta por construção, e é a regra de produto que a corta — "
-                    "se o campo cabe numa fórmula, não há modelo a treinar, porque o modelo aprenderia a fórmula.")
+    sheet.paragraph("A Luminary publica nove modelos de referência — SUV, Truck, Crash, Battery, Wing, CCA, Missile, "
+                    "Submarine, Pump. O que os une não é o setor: é o **custo do campo**. Todos são simulações 3-D de "
+                    "horas, e é por isso que eles treinam um modelo. Este documento aplica o mesmo critério à nossa "
+                    "lista e mostra, lado a lado, quais famílias nossas são o mesmo caso de uso.")
     counts = facts["tiers"]
-    sheet.paragraph(f"Dos {facts['total']} espaços de projeto do catálogo, {len(facts['rows'])} estão nas três classes "
-                    f"em que o campo vem de um solver: {counts.get('solver', 0)} com o solver rodando aqui, "
-                    f"{counts.get('campanha', 0)} com campanha publicada e {counts.get('validação', 0)} de corpus "
-                    f"externo. Os outros {facts['total'] - len(facts['rows'])} são calculadora ({counts.get('exata', 0)} "
-                    f"formas exatas, {counts.get('reduzida', 0)} reduzidas, {counts.get('empírica', 0)} correlações) ou "
-                    f"EDP resolvida no próprio processo ({counts.get('numérica', 0)}): eles não entram neste documento "
-                    f"e não entram no treino agora.")
-    sheet.subheading("A decisão, em três frases")
-    sheet.bullets([
-        "**Treina-se o que custa.** Um caso de seis a cem segundos por projeto, ou uma campanha que já custou horas: "
-        "é onde o modelo devolve tempo.",
-        "**Não se treina o que cabe numa fórmula.** Uma calculadora responde na hora, com o número exato — um modelo "
-        "sobre ela reproduziria a fórmula com erro de ajuste.",
-        "**As sessenta e duas restantes ficam como ferramenta.** O Studio já as chama direto (rota `direct`) e as "
-        "caras vão pela fila; elas respondem o caso do cliente sem modelo nenhum no meio.",
-    ])
-    sheet.note("Esta é a mudança de rumo do documento anterior: lá os sessenta e nove espaços de projeto eram o "
-               "assunto; aqui eles são o contexto. O assunto são oito.")
+    sheet.paragraph(f"O catálogo tem {facts['total']} espaços de projeto. Oito são o caso de uso de um modelo deles e "
+                    f"ficam neste documento — {len(facts['ready'])} com campo de solver já em disco "
+                    f"({', '.join(facts['ready'])}) e {len(facts['needs_conversion'])} que precisam da conversão para o "
+                    f"solver 3-D. As outras sessenta e duas não entram: as de forma fechada ({counts.get('exata', 0)} "
+                    f"exatas, {counts.get('reduzida', 0)} reduzidas, {counts.get('empírica', 0)} correlações) respondem "
+                    f"por calculadora, e as numéricas ({counts.get('numérica', 0)}) resolvem em segundos no próprio "
+                    f"processo — nenhuma delas devolve o tempo que um modelo custa.")
+    sheet.subheading("A régua não é produto")
+    sheet.paragraph("A cavidade de Ghia, o degrau do canal, o contato 2-D e o aerofólio 2-D saíram da lista de treino "
+                    "nesta revisão. Eles custam de um a cem segundos por projeto: um modelo sobre eles seria mais "
+                    "lento de treinar do que a referência é de avaliar. Continuam sendo a verificação do pipeline — nos "
+                    "testes e no `direct` —, com o campo conferido contra a literatura.")
+    sheet.note("Esta é a diferença para o documento anterior: lá eram oito famílias escolhidas por classe de "
+               "fidelidade; aqui são as que têm um modelo equivalente do outro lado, com o critério deles aplicado à "
+               "nossa lista.")
 
 
 def _the_eight(sheet: Sheet, facts: dict[str, Any]) -> None:
-    sheet.heading("2 · As oito famílias e o solver de cada uma")
-    sheet.paragraph("A coluna do solver é a que interessa: é ela que decide a física que o modelo vai aprender. Um "
-                    "modelo sobre um campo de potencial aprende potencial; sobre um RANS com kOmegaSST, aprende o "
-                    "escoamento turbulento que o solver escreveu — com o erro do solver junto, que é o que a coluna da "
-                    "verificação mede.")
+    sheet.heading("2 · Os nove deles, as nossas oito")
+    sheet.paragraph("O mapa é um para um onde dá — e é honesto onde não dá. Truck e SUV são o mesmo escoamento externo "
+                    "de veículo, e por isso caem na mesma família nossa; Missile não tem família própria e é o mesmo "
+                    "solver de aeronave com outro corpo.")
+    rows = []
+    for model, entry in facts["models"].items():
+        ours = "; ".join(f"{f['family']} ({f['tier']})" for f in entry["families"])
+        estado = "; ".join("treina hoje" if f["ready"] else f"converte ({f['cost']})" for f in entry["families"])
+        rows.append([model, entry["industry"], ours, estado])
+    sheet.table(["modelo da Luminary", "indústria", "a nossa família", "estado dela"], rows,
+                widths=[1.5, 1.0, 1.9, 2.3], size=7.0)
+    sheet.subheading("O solver de cada uma das nossas")
     rows = []
     for row in facts["rows"]:
-        rows.append([row["name"], row["backend"], row["fields"], f"{row['n_points']}",
-                     f"{row['seconds']:.1f} s" if row["seconds"] else "leitura", row["tier"]])
-    sheet.table(["família", "solver", "campo", "pontos", "custo/projeto", "classe"], rows,
-                widths=[2.05, 2.25, 1.15, 0.6, 0.95, 0.8], size=7.2)
-    sheet.note("A disponibilidade é a desta máquina agora: as quatro de solver rodam aqui (OpenFOAM em três, CalculiX "
-               "numa), as três de campanha leem o dado publicado, e a da Luminary lê o corpus — que só é produto de "
-               "validação, nunca de venda (licença CC-BY-NC-4.0).")
+        custo = ("leitura" if "campanha" in row["backend"] or "corpus" in row["backend"]
+                 else f"{row['seconds']:.1f} s" if row["seconds"] >= 1 else f"{row['seconds']:.2f} s")
+        if not row["ready"]:
+            custo = "hoje: fórmula"
+        rows.append([row["name"], row["backend"], row["fields"], f"{row['n_points']}", custo])
+    sheet.table(["família", "solver", "campo", "pontos", "custo/projeto"], rows,
+                widths=[1.9, 2.6, 1.2, 0.6, 1.0], size=7.2)
+    sheet.note("Sete das oito ainda apontam para um modelo reduzido no próprio processo: o campo delas hoje não é o "
+               "3-D que justifica o surrogate. O que as põe no caso da Luminary é o solver da coluna acima, e a "
+               "conversão é o que falta — não o treino.")
     sheet.subheading("Por que cada uma está aqui")
     for row in facts["rows"]:
         sheet.paragraph(f"**{row['name']}** — {row['lesson']}.", size=8.6)
@@ -241,27 +248,24 @@ def _luminary_first(sheet: Sheet, facts: dict[str, Any]) -> None:
 def _measured(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.heading("5 · O que já está medido")
     sheet.paragraph("Números desta máquina, hoje — não estimativas:")
+    corpus = facts["corpus"]
     measured = [
-        ["pp_cavity_ghia", "OpenFOAM simpleFoam laminar", "6,1 s", "perfil contra a tabela de Ghia, em três malhas"],
-        ["pp_channelbump", "OpenFOAM simpleFoam laminar", "7,3 s", "Cp e |U| na parede, duas resoluções"],
-        ["pp_contact2d", "CalculiX ccx", "1,0 s", "pressão de contato e equilíbrio de forças"],
-        ["pp_airfoil_cfd", "OpenFOAM simpleFoam kOmegaSST", "100 s", "Cp, Cl e Cd contra a campanha: 1e-5, 8e-6, 4e-6"],
-        ["pp_airfoil_rans", "campanha publicada (436 corridas)", "leitura", "estudo de malha, XFOIL e NASA TMR no cartão"],
+        ["pp_shift_wing", "corpus da Luminary (82 casos)", f"{corpus['cases_done']}/82 em disco",
+         "solver contra solver: a nossa corrida do CRM contra a deles; held-out por corpo"],
         ["pp_car", "campanha publicada (Ahmed body)", "leitura", "arrasto contra a literatura"],
-        ["pp_reservoir_opm", "OPM Flow sobre o SPE10", "leitura", "curvas de produção contra as publicadas"],
     ]
-    sheet.table(["família", "solver", "custo", "o que já foi conferido"], measured, widths=[1.7, 2.3, 0.8, 3.0],
+    sheet.table(["família", "campo", "estado", "o que já foi conferido"], measured, widths=[1.5, 2.0, 1.0, 3.2],
                 size=7.2)
-    sheet.paragraph("O aerofólio é o caso que mostra o padrão inteiro: a família nova resolve o caso com o OpenFOAM, e o "
-                    "campo que ela devolve fecha com o `Cl` que o próprio solver reporta a 3e-5 — o resto é atrito. Um "
-                    "modelo treinado nesse campo herda o erro do solver, e o erro do solver está medido.")
-
+    sheet.paragraph("As outras seis não têm linha aqui porque não têm campo de solver ainda — e é isso que a tabela do "
+                    "capítulo 6 mede. A régua do pipeline (cavidade de Ghia verificada contra a tabela de 1982, contato "
+                    "verificado por equilíbrio, aerofólio 2-D verificado contra a campanha publicada a 1e-5) continua "
+                    "medida e continua nos testes; ela só não é um modelo a treinar.")
 
 def _order_and_cost(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.heading("6 · A ordem de execução e o custo")
-    sheet.paragraph("A ordem não é arbitrária: a régua externa primeiro (é ela que valida o pipeline), depois o solver "
-                    "barato (é ele que faz o pipeline rodar rápido), depois o caro, e por fim as campanhas que já "
-                    "custaram o que tinham de custar.")
+    sheet.paragraph("A ordem segue o critério deles, aplicado ao que temos: primeiro o que já tem campo de solver em "
+                    "disco (o corpus deles e a campanha do Ahmed body), porque é o único treino que não depende de mais "
+                    "nada; depois as conversões, da mais barata para a mais cara — cada uma medida em horas por projeto.")
     rows = []
     for index, row in enumerate(facts["rows"], 1):
         if row["designs"]:
@@ -269,33 +273,16 @@ def _order_and_cost(sheet: Sheet, facts: dict[str, Any]) -> None:
             space = f"{row['designs']} projetos"
         else:
             cost, space = "—", "o publicado"
-        rows.append([str(index), row["name"], space, cost, "sim" if row["available"] else "falta o corpus"])
-    sheet.table(["#", "família", "espaço (receita cheia)", "custo do dataset", "pronta agora"], rows,
-                widths=[0.35, 2.0, 1.5, 1.3, 1.3], size=7.4)
-
-    def bars(axis) -> None:
-        rows = [r for r in facts["rows"] if r["hours"]]
-        rows.sort(key=lambda r: r["hours"])
-        axis.barh([r["name"] for r in rows], [r["hours"] for r in rows], color=BLUE, height=0.6)
-        for index, row in enumerate(rows):
-            axis.text(row["hours"] * 1.15, index, f"{row['hours']:.1f} h", va="center", fontsize=7, color=INK)
-        axis.set_xscale("log")
-        axis.set_xlabel("horas de solver para a receita cheia (escala log)", fontsize=7, color=GREY)
-        axis.tick_params(labelsize=7, colors=INK)
-        for side in ("top", "right"):
-            axis.spines[side].set_visible(False)
-        axis.grid(axis="x", color=LIGHT, linewidth=0.8)
-        axis.set_axisbelow(True)
-
-    sheet.figure(bars, height=1.9)
-    total = sum(r["hours"] or 0.0 for r in facts["rows"])
-    sheet.paragraph(f"Somadas, as quatro famílias de solver custam {total:.1f} h de máquina para a receita cheia; as "
-                    f"três campanhas e o corpus externo não gastam solver nenhum. O aerofólio sozinho é "
-                    f"{next((r['hours'] or 0.0 for r in facts['rows'] if r['name'] == 'pp_airfoil_cfd'), 0.0):.1f} h: "
-                    f"é o preço de aprender o campo com a física de verdade, e é por isso que a receita dele tem 120 "
-                    f"geometrias e não 900.")
-    sheet.note("Só as famílias deste documento entram na fila de treino. As sessenta e duas restantes não são "
-               "enfileiradas: elas respondem o caso do cliente pela calculadora ou pelo solver, na hora.")
+        estado = "treina hoje" if row["ready"] else f"o campo custa {row['needs_cost']}"
+        rows.append([str(index), row["name"], space, cost, estado])
+    sheet.table(["#", "família", "espaço (receita cheia)", "custo do dataset", "estado"], rows,
+                widths=[0.35, 1.9, 1.4, 1.1, 2.2], size=7.3)
+    sheet.paragraph("O que ainda não tem campo de solver tem um número em horas porque a conversão é sabida: o "
+                    "inventário de fidelidade mede o backend e o custo de cada uma. Elas não são pré-requisito de "
+                    "nada — são a fila de trabalho que transforma a família no caso que a Luminary resolve.")
+    sheet.note("Só as oito famílias deste documento entram na fila de treino (`lpm_queue --plan` já filtra por elas). "
+               "As sessenta e duas restantes não são enfileiradas: respondem o caso do cliente pela calculadora ou "
+               "pelo solver, na hora.")
 
 
 def _verification(sheet: Sheet, facts: dict[str, Any]) -> None:
@@ -311,30 +298,31 @@ def _verification(sheet: Sheet, facts: dict[str, Any]) -> None:
 
 
 def _the_rest(sheet: Sheet, facts: dict[str, Any]) -> None:
-    sheet.heading("8 · As sessenta e duas que não entram")
+    sheet.heading("8 · O que ficou de fora, e por quê")
     counts = facts["tiers"]
-    sheet.paragraph("Não é uma promessa de trabalho futuro: é uma decisão de produto. Essas famílias respondem o caso "
-                    "do cliente **na hora**, pela calculadora (as de forma fechada) ou pelo solver na fila (as que já "
-                    "têm um), e o Studio já as chama pelas rotas do catálogo. Um modelo sobre elas acrescentaria erro "
-                    "de ajuste a uma resposta que hoje é exata.")
+    sheet.paragraph("Duas saídas nesta revisão, e as duas têm o mesmo critério: o campo não é o que a Luminary resolve, "
+                    "ou ele custa menos do que o modelo.")
     sheet.table(["classe", "quantas", "o que é", "no produto hoje"],
-                [["solver", str(counts.get("solver", 0)), "o campo vem de um solver rodando aqui", "treino (este doc)"],
-                 ["campanha", str(counts.get("campanha", 0)), "campanha publicada de solver", "treino (este doc)"],
+                [["solver", str(counts.get("solver", 0)), "campo de solver rodando aqui", "ferramenta: direct e fila"],
+                 ["campanha", str(counts.get("campanha", 0)), "campanha publicada de solver", "treino quando é caso"],
                  ["validação", str(counts.get("validação", 0)), "corpus externo, licença não comercial",
-                  "régua, não produto"],
+                  "treino: régua externa"],
                  ["numérica", str(counts.get("numérica", 0)), "EDP resolvida no processo, em segundos",
                   "ferramenta: direct"],
                  ["exata", str(counts.get("exata", 0)), "forma fechada da EDP completa", "ferramenta: direct"],
                  ["reduzida", str(counts.get("reduzida", 0)), "modelo reduzido de um fenômeno 2-D ou 3-D",
                   "ferramenta: direct"],
                  ["empírica", str(counts.get("empírica", 0)), "correlação ou norma", "ferramenta: direct"]],
-                widths=[1.05, 0.65, 3.4, 1.6], size=7.3)
-    sheet.paragraph("A exceção que vale citar: o aerofólio de potencial (`pp_airfoil`). Ele continua na classe reduzida "
-                    "porque o Cp do Joukowski não é o de um aerofólio real — e o caso de uso dele passou a ser servido "
-                    "pelo `pp_airfoil_cfd`, que está na lista das oito. As conversões das outras reduzidas são uma "
-                    "frente à parte, e não são pré-requisito do treino.")
-    sheet.note("Um projeto cujo caso passe de quarenta segundos não é recusado: ele é enfileirado (POST /v1/lpm/queue) e "
-               "resolvido por um trabalhador. O aerofólio RANS, com 100 s, vai por esse caminho.")
+                widths=[1.05, 0.65, 3.3, 1.7], size=7.3)
+    sheet.paragraph("Saíram da lista de treino seis famílias que estavam na versão anterior — cavidade, degrau do "
+                    "canal, contato 2-D, aerofólio 2-D, a campanha do aerofólio e o SPE10 do OPM. Nenhuma delas é um "
+                    "modelo da Luminary: as quatro primeiras custam segundos a minutos por projeto, e as duas campanhas "
+                    "já custaram o que tinham de custar — treinar sobre elas não devolve tempo a ninguém.")
+    sheet.paragraph("Elas continuam sendo o que sempre foram: a verificação do pipeline (as quatro primeiras) e dado "
+                    "de terceiro sobre o qual a metodologia foi provada (as duas campanhas). O que muda é que não são "
+                    "enfileiradas.")
+    sheet.note("Um projeto cujo caso passe de quarenta segundos não é recusado: ele é enfileirado (POST /v1/lpm/queue) "
+               "e resolvido por um trabalhador. O aerofólio RANS, com 100 s, vai por esse caminho.")
 
 
 def _not_promised(sheet: Sheet, facts: dict[str, Any]) -> None:

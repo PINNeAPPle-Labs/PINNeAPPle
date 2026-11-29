@@ -1114,9 +1114,18 @@
    }
   },
   "pp_shift_wing": {
-   "geometries": null,
-   "conditions": 1,
-   "epochs": 600
+   "full": {
+    "geometries": null,
+    "conditions": 1,
+    "epochs": 600,
+    "width": 128
+   },
+   "smoke": {
+    "geometries": null,
+    "conditions": 1,
+    "epochs": 5,
+    "width": 32
+   }
   }
  }
 }

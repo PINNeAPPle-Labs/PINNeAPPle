@@ -47,6 +47,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks import _daemon
+from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES
 
 #: the recipes live in ``benchmarks/lpm_recipes.json``: the campaign's sizes are data, so changing how big a design
 #: space is does not mean editing this file
@@ -66,6 +67,9 @@ TRAIN_SECONDS_PER_DESIGN_EPOCH = float(_RECIPES["train_seconds_per_design_epoch"
 RECIPES: dict[str, dict[str, dict[str, Any]]] = _RECIPES["families"]
 #: the order they run in: the cheap families first, so a night that gets cut short still leaves usable models
 ORDER: tuple[str, ...] = tuple(_RECIPES["order"])
+#: o que a campanha roda por padrão: as famílias que são o mesmo caso de uso de um modelo da Luminary — 3-D,
+#: caro, fora de fórmula. As demais receitas continuam existindo, mas não são enfileiradas sem serem pedidas.
+SURROGATE_ORDER: tuple[str, ...] = tuple(n for n in ORDER if n in SURROGATE_FAMILIES)
 
 
 def override(recipe: dict[str, Any], args: Any) -> dict[str, Any]:
@@ -231,8 +235,9 @@ def estimate(name: str, recipe: dict[str, Any], stage: str) -> dict[str, Any]:
         # the campaign's own run count, read from the family without downloading anything it does not have
         try:
             designs = len(families_by_name()[name].specs() or [])
-        except Exception:                              # noqa: BLE001 - no cache: report what we can
-            designs = 0
+            missing = ""
+        except Exception as exc:                       # noqa: BLE001 - no cache: report what we can
+            designs, missing = 0, f"{type(exc).__name__}: {exc}"
         geometries, conditions = 100, 3
     else:
         conditions = recipe["conditions"]
@@ -241,7 +246,7 @@ def estimate(name: str, recipe: dict[str, Any], stage: str) -> dict[str, Any]:
     train_s = (designs * recipe["epochs"] * (recipe["width"] / 128.0) ** 2 * TRAIN_SECONDS_PER_DESIGN_EPOCH)
     total = (field_s if stage in ("dataset", "both") else 0.0) + (train_s if stage in ("train", "both") else 0.0)
     return {"designs": designs, "geometries": geometries, "conditions": conditions, "published": published,
-            "dataset_s": field_s, "train_s": train_s, "total_s": total}
+            "dataset_s": field_s, "train_s": train_s, "total_s": total, "missing": locals().get("missing", "")}
 
 
 def plan(selected: list[str], stage: str, out: Path, force: bool, scale: str,
@@ -251,6 +256,8 @@ def plan(selected: list[str], stage: str, out: Path, force: bool, scale: str,
         recipe = RECIPES[name][scale] if args is None else override(RECIPES[name][scale], args)
         e = estimate(name, recipe, stage)
         dataset, model = out / name / "dataset", out / name / "model"
+        if e.get("missing"):
+            e["state_extra"] = "o corpus não está em disco"
         e.update(name=name, recipe=recipe,
                  dataset_done=(dataset / "manifest.json").is_file() and not force,
                  model_done=(model / "card.json").is_file() and not force,
@@ -268,6 +275,8 @@ def print_plan(rows: list[dict[str, Any]], stage: str) -> None:
             state.append("dataset exists")
         if r["model_done"] and stage in ("train", "both"):
             state.append("model exists")
+        if r.get("state_extra"):
+            state.append(r["state_extra"])
         parts = {"dataset": r["dataset_s"], "train": r["train_s"], "both": r["total_s"]}[stage]
         print(f"{r['name']:<18}{r['designs']:>8}"
               f"{_hms(r['dataset_s']) if stage in ('dataset', 'both') else '-':>10}"
@@ -504,8 +513,9 @@ def detach(log_path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the LPM campaign: one dataset and one model per design space.")
-    parser.add_argument("--families", nargs="+", default=list(ORDER), choices=list(ORDER),
-                        help="which design spaces to run (default: all of them, cheapest first)")
+    parser.add_argument("--families", nargs="+", default=list(SURROGATE_ORDER), choices=list(ORDER),
+                        help="which design spaces to run (default: the ones that are the same case as a Luminary "
+                             "reference model, in campaign order; pass names explicitly to run another)")
     parser.add_argument("--stage", choices=("dataset", "train", "both"), default="both")
     parser.add_argument("--scale", choices=("smoke", "full"), default="full",
                         help="smoke: two bodies and five epochs, to prove the wiring; full: the campaign recipe")

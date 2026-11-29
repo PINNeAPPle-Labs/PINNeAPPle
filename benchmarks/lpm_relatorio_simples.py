@@ -198,14 +198,17 @@ def _measured(sheet: Sheet, facts: dict[str, Any]) -> None:
                         f"O erro dele é de {car['error']:.2f}. Para comparar: se ele simplesmente repetisse a média de "
                         f"todos os casos, o erro seria de {car['no_model']:.2f}. Ou seja, ele aprendeu — o erro caiu "
                         f"para um quarto.")
-        sheet.paragraph(f"Mas o padrão que nós mesmos exigimos é {car['ceiling']:.2f}, e ele **não chegou lá**. Esse é "
-                        f"o primeiro item da lista de correção: mais formatos no treino e mais tempo de aprendizado.")
-        if car["alarms_total"]:
-            sheet.paragraph(f"E há um segundo problema, mais sério: o modelo tem um alarme que deveria avisar "
-                            f"\"este formato está fora do que eu conheço, não confie em mim\". Testamos com "
-                            f"{car['alarms_total']} formatos sabidamente fora da faixa e o alarme **não disparou "
-                            f"nenhuma vez**. Ou seja, hoje ele responderia com confiança algo que nunca estudou. "
-                            f"Está anotado para correção antes de qualquer uso com cliente.")
+        sheet.paragraph(f"Mas o padrão que nós mesmos exigimos é {car['ceiling']:.2f}, e ele **ainda não chegou lá**. "
+                        f"Esse continua na fila, com uma rodada dedicada.")
+        if car.get("alarms_total"):
+            sheet.paragraph(f"O alarme de \"este caso está fora do que eu conheço\" era o problema mais sério, e ele "
+                            f"foi **encontrado e corrigido**. A causa não era o limite: o programa comparava os casos "
+                            f"novos com o **formato** dos casos de treino, e no carro o formato é sempre o mesmo (o que "
+                            f"muda é o ângulo da traseira e a altura do solo) — então todos os casos pareciam iguais, o "
+                            f"alarme não tinha com o que comparar e nunca tocava. Agora ele compara o caso inteiro, "
+                            f"formato **e** condição de operação, e o limite é ajustado nos casos de validação. Medido "
+                            f"de novo: ele acusa **{car['alarms']} dos {car['alarms_total']}** casos de teste que estão "
+                            f"fora da faixa — antes acusava zero.")
     sheet.subheading("Como ler esses números sem ser da área")
     sheet.paragraph("Pense no erro como a diferença média entre o que o modelo responde e o que a simulação diz, em "
                     "porcentagem do tamanho do efeito. Zero é perfeito. Repetir a média dos casos é o ponto de partida "
@@ -255,21 +258,49 @@ def _roadmap(sheet: Sheet, facts: dict[str, Any]) -> None:
                     "cliente pode refazer a conta e nos contradizer — e isso é uma vantagem, não um risco.")
 
 
+def _queue(sheet: Sheet, facts: dict[str, Any]) -> None:
+    """O que vai rodar e a fila, em linguagem comum — gerada de ``benchmarks/lpm_fila.py``."""
+    from .lpm_fila import FILA, PIPELINES, resumo
+
+    r = resumo()
+    sheet.heading("9 · O que vai rodar, e em que ordem")
+    sheet.paragraph("Quatro programas fazem as simulações. Cada um cobre um tipo de problema, e cada um tem um estado "
+                    "diferente hoje: dois já rodam e foram conferidos contra fórmula fechada, um roda mas ainda não "
+                    "tem a peça que transforma dimensões em caso, e um precisa ser compilado antes de rodar.")
+    sheet.subheading("Os quatro pipelines")
+    sheet.table(["pipeline", "para que serve", "roda hoje?", "tempo por caso"],
+                [[p["nome"], p["para"], p["hoje"], p["tempo"]] for p in PIPELINES],
+                [0.19, 0.34, 0.33, 0.14], size=6.9)
+    sheet.paragraph(f"A fila tem **{r['n']} itens**: {r['rodando']} rodando agora, {r['esperando']} esperando a vez e "
+                    f"{r['decisao']} que não depende de máquina, e sim de uma decisão de gente. Somando só as conversões "
+                    f"que já têm tamanho conhecido, são cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação.")
+    sheet.subheading("A fila, em ordem")
+    sheet.table(["#", "o que é", "por que está nesta posição", "quanto custa"],
+                [[str(i.n), i.titulo, i.porque_aqui, i.quanto] for i in FILA],
+                [0.04, 0.26, 0.46, 0.24], size=6.6)
+    sheet.paragraph("A ordem segue o custo de esperar, não o tamanho do desejo: primeiro o que custa minutos e muda a "
+                    "confiança em tudo o que já foi medido, depois o que fecha o único caso tridimensional com dado real, "
+                    "depois o que faz os outros dois escopos do gêmeo rodarem de verdade, e só então a linha longa das "
+                    "conversões — uma por vez, porque cada uma ensina a seguinte.")
+
+
 def _honest(sheet: Sheet, facts: dict[str, Any]) -> None:
-    sheet.heading("9 · O que ainda não temos")
+    sheet.heading("10 · O que ainda não temos")
     sheet.bullets([
+        "**O padrão de aceitação do carro ainda não foi atingido** (0,20 contra 0,15 exigido). É uma rodada dedicada, "
+        "e ela está na fila.",
         "**Seis dos oito casos precisam da simulação tridimensional montada.** É trabalho de engenharia, não de "
         "software: cada caso exige a geometria paramétrica, a malha confiável e a conferência contra a literatura.",
-        "**O alarme de 'fora da faixa' não funciona no caso do carro.** Enquanto isso não for corrigido, o modelo "
-        "responde com confiança casos que não conhece. Não é um detalhe: é o que separa uma ferramenta de um chute "
-        "bem-vestido.",
-        "**O padrão de aceitação do carro ainda não foi atingido** (0,20 contra 0,15 exigido).",
-        "**Um acervo de referência não pode virar produto** (licença da Luminary).",
-        "**Não temos caso de míssil.** O mapa tem avião e tem asa; o problema do míssil é o mesmo programa com outro "
-        "corpo, mas ainda não é uma família nossa.",
+        "**O programa de reservatórios não roda.** Ele não tem versão pronta para este sistema; o caminho é compilá-lo, "
+        "e isso é o item 5 da fila.",
+        "**O eletromagnetismo roda, mas ainda não tem a peça que escreve o caso** a partir das dimensões. É o item 4.",
+        "**Um acervo de referência não pode virar produto** (licença da Luminary). A regra já está no programa; falta "
+        "a decisão do que se publica.",
+        "**O míssil ainda não é uma família nossa.** Ele entrou no mapa e depende da família da aeronave, que empresta "
+        "a malha e o caso de conferência.",
     ])
-    sheet.paragraph("Nada disso é novidade para quem acompanha o projeto: são os itens abertos, e cada um tem dono e "
-                    "próximo passo definidos.")
+    sheet.paragraph("Nada disso é novidade para quem acompanha o projeto: são os itens abertos, cada um com lugar na "
+                    "fila, dono e critério de pronto escritos.")
 
 
 def _value(sheet: Sheet, facts: dict[str, Any]) -> None:
@@ -277,6 +308,12 @@ def _value(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.paragraph("A conta é simples e não depende de promessa: uma simulação custa horas; uma resposta do modelo "
                     "custa menos de um segundo. Se o modelo acerta dentro do padrão que aceitamos, o engenheiro deixa de "
                     "testar uma opção por noite e passa a testar cem.")
+    sheet.subheading("O gêmeo digital, que é a outra metade")
+    sheet.paragraph("O mesmo motor que responde um caso responde uma **vigilância**. A pessoa descreve o equipamento "
+                    "que quer acompanhar — um tubo de perfuração, por exemplo —, o sistema pergunta o objetivo e as "
+                    "medidas, desenha a peça com as cotas, diz de quais físicas ela precisa (o desgaste é do "
+                    "escoamento, a tensão é da estrutura), mostra o que já existe e será reaproveitado, e só roda depois "
+                    "que a pessoa aprova. É a diferença entre vender um cálculo e vender a capacidade de vigiar.")
     sheet.subheading("Três produtos, na prática")
     sheet.paragraph("**Modelos prontos** para os problemas mais comuns. **A fábrica**: o mesmo caminho, aplicado ao "
                     "problema específico de um cliente, com o dado dele. E **a verificação independente**: dizer se a "
@@ -284,6 +321,44 @@ def _value(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.paragraph("O ativo mais valioso não é nenhum dos modelos: é o método que transforma um problema de engenharia "
                     "bem definido em um modelo reutilizável, com prova de que funciona. É isso que este documento "
                     "descreve — e é isso que os testes acima estão medindo, um por um.")
+
+
+def documento() -> str:
+    """A versão em texto do que o PDF mostra sobre a fila — para o repositório, e para sobreviver a um crash.
+
+    O PDF é um artefato; este Markdown é o que se lê no `git log`, no celular ou depois de um checkout limpo. Os dois
+    saem da mesma lista (``benchmarks/lpm_fila.py``), então não há como um dizer uma coisa e o outro dizer outra.
+    """
+    from datetime import datetime
+
+    from .lpm_fila import FILA, PIPELINES, resumo
+
+    r = resumo()
+    linhas = ["# Estado e fila — o resumo operacional", "",
+              f"Gerado em {datetime.now():%Y-%m-%d %H:%M}. A lista de itens vive em `benchmarks/lpm_fila.py`; este",
+              "documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.", "",
+              "## O que vai rodar", "",
+              "| pipeline | para que serve | roda hoje? | tempo por caso |", "|---|---|---|---|"]
+    linhas += [f"| {p['nome']} | {p['para']} | {p['hoje']} | {p['tempo']} |" for p in PIPELINES]
+    linhas += ["", f"## A fila ({r['n']} itens: {r['rodando']} rodando, {r['esperando']} na fila, "
+               f"{r['decisao']} esperando decisão)", "",
+               "| # | o que é | por que está nesta posição | quanto custa | estado |", "|---|---|---|---|---|"]
+    simbolo = {"rodando": "**rodando agora**", "espera": "na fila", "decisao": "decisão"}
+    linhas += [f"| {i.n} | {i.titulo} | {i.porque_aqui} | {i.quanto} | {simbolo.get(i.estado, i.estado)} |"
+               for i in FILA]
+    linhas += ["", f"São cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação somando as conversões que já "
+               "têm tamanho conhecido.", "",
+               "## O que ainda não temos", "",
+               "- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido). Item 3.",
+               "- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens 6 a 11.",
+               "- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item 5.",
+               "- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item 4.",
+               "- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
+               "publicação não. Item 13.",
+               "- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). Item 12.",
+               ""]
+    return "\n".join(linhas)
+
 
 
 def build(out: pathlib.Path) -> pathlib.Path:
@@ -299,8 +374,8 @@ def build(out: pathlib.Path) -> pathlib.Path:
         for section, drawer in (
             ("1 · o problema", _problem), ("2 · a ideia", _idea), ("3 · os oito casos", _eight),
             ("4 · como sabemos", _proof), ("5 · a comparação externa", _luminary), ("6 · o que medimos", _measured),
-            ("7 · os cinco passos", _five_steps), ("8 · o mapa", _roadmap), ("9 · o que falta", _honest),
-            ("10 · o que muda", _value),
+            ("7 · os cinco passos", _five_steps), ("8 · o mapa", _roadmap),
+            ("9 · o que vai rodar e a fila", _queue), ("10 · o que falta", _honest), ("11 · o que muda", _value),
         ):
             sheet = Sheet(pdf, title, section)
             drawer(sheet, facts)
@@ -312,9 +387,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="A visão geral em linguagem comum")
     parser.add_argument("--out", type=pathlib.Path,
                         default=pathlib.Path.home() / "Downloads" / "PINNeAPPle-LPM-visao-geral.pdf")
+    parser.add_argument("--md", type=pathlib.Path, default=None,
+                        help="escreve também a versão em texto (Markdown) ao lado do PDF")
     args = parser.parse_args(argv)
     path = build(args.out.expanduser())
     print(f"{path}  ({path.stat().st_size / 1e6:.1f} MB)")
+    if args.md:
+        args.md.expanduser().write_text(documento(), encoding="utf-8")
+        print(f"{args.md.expanduser()}  ({len(documento())} caracteres)")
     return 0
 
 

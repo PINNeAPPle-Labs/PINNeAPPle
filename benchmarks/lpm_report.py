@@ -1927,6 +1927,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     document = collect(args.out.expanduser())
+    # uma campanha sem nenhuma família medida renderia uma página com o mapa inteiro e nenhum resultado; o relatório
+    # é sobre o que foi medido, então sem medida ele não sai — e não escreve nem o JSON nem o PDF
+    if not document["families"]:
+        print(f"{args.out}: nenhuma família medida nesta campanha — não há o que relatar")
+        return 2
     if args.json:
         args.json.write_text(json.dumps(document, indent=1, default=str), encoding="utf-8")
     pdf = build_pdf(document, args.pdf, assets=args.assets)

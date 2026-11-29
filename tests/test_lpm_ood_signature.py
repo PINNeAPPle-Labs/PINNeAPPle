@@ -71,3 +71,30 @@ def test_a_checkpoint_without_the_new_buffers_still_loads():
     estado = {k: v for k, v in modelo.state_dict().items() if k != "ood_factor"}
     completo = _complete_state(modelo, estado)
     assert "ood_factor" in completo and torch.equal(completo["ood_factor"], modelo.ood_factor)
+
+
+def test_the_reference_is_the_spread_of_the_design_space_not_the_step_between_near_duplicates():
+    """O reservatório: um projeto só, variando o passo de tempo. Toda entrada de treino tem um quase-duplicado ao
+    lado; medir a escala pelo vizinho mais próximo faz o passo do tempo virar a régua e todo desenho parecer longe."""
+    modelo = _modelo()
+    treino = [_design([i / 40.0, 0.5]) for i in range(40)]
+    modelo.remember_training_set(treino)
+    validacao = [_design([i / 40.0 + 0.0125, 0.5]) for i in range(0, 40, 4)]
+    limiar = modelo.calibrate_ood(validacao)
+    dentro = modelo.ood(_design([0.5, 0.5]))
+    assert dentro["ood"] is False, (dentro, limiar)
+    assert dentro["ood_score"] < 1.0, "um desenho no meio do espaço de projeto não pode estar a 39 escalas de casa"
+
+
+def test_the_score_does_not_depend_on_the_units_the_parameter_is_measured_in():
+    """Um parâmetro medido em milhões e o mesmo medido em unidades têm de dar a mesma nota: "fora da faixa" é uma
+    fração da faixa treinada, não um número de unidades — em unidade crua, 0,1 num parâmetro que vai de 1 a 3 e 0,1
+    num que vai de 26 a 7.589 valeriam o mesmo, e a geometria desapareceria da soma."""
+    def nota(escala: float) -> float:
+        modelo = _modelo()
+        treino = [_design([escala * i / 10.0, 0.5]) for i in range(10)]
+        modelo.remember_training_set(treino)
+        return modelo.ood(_design([escala * 1.05, 0.5]))["ood_score"]
+
+    em_unidades, em_milhoes = nota(1.0), nota(1_000_000.0)
+    assert em_milhoes == pytest.approx(em_unidades, rel=0.05), (em_unidades, em_milhoes)

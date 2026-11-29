@@ -585,8 +585,17 @@ family's physical units, with the scale undone.
 - `held_out.constant_field_baseline_relative_l2` — predicting the training-average field, the bar any surrogate must
   clear;
 - `ensemble_spread` — the spread between bagged heads, **not** a confidence level;
-- `ood` — the library's geometry-code rule on the family's probes outside the family and on the held-out designs,
-  reported as measured: a probe the model does not flag is not thereby inside its validity domain;
+- `ood` — the alarm on the family's probes outside the family and on the held-out designs, reported as measured: a
+  probe the model does not flag is not thereby inside its validity domain. The signature is the **design** — geometry
+  code plus the operating parameters, the parameters scaled by the range seen in training — and "far" is measured
+  against the **median distance between two training designs**, not against the nearest neighbour: an archive that
+  repeats the same body with small variations (the reservoir varies the time step over one geometry) has a
+  near-duplicate beside every entry, and a nearest-neighbour reference collapses to that step and flags everything.
+  The threshold comes from the **validation** split. `benchmarks/lpm_ood_rebuild.py` rewrites the reference of an
+  already-trained model without touching its weights and records `rebuilt.evaluated_on`,
+  `rebuilt.calibration_is_the_measure` (true when the manifest has no separate validation, as with `pp_car`) and
+  `rebuilt.evaluated_is_extrapolation` (true when *every* evaluated design sits outside the trained range, as with
+  `pp_reservoir_opm`, whose published number is therefore an extrapolation error);
 - `trust.decision` — always `not_verified_until_independent_review`, with the list of what was not measured.
 
 A family also declares `tolerance`, the held-out relative L2 its own gate asks for. The gate is reported with the

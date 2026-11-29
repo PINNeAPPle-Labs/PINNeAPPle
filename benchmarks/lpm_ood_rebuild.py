@@ -95,6 +95,11 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
     familia = _familia(str(cartao["family"]["name"]))
     relatorio = _ood_report(modelo, familia, teste)
     relatorio["threshold"] = limiar
+    # quantos dos desenhos avaliados estão, de fato, fora da caixa em que o modelo foi treinado: é isso que separa
+    # "o alarme está gritando" de "o conjunto de teste inteiro é extrapolação", e as duas leituras pedem decisões
+    # diferentes de quem lê o número
+    fora_da_caixa = sum(1 for d in teste if modelo.ood(d)["reasons"]
+                        and any("outside the trained range" in r for r in modelo.ood(d)["reasons"]))
     relatorio["rebuilt"] = {
         "when": datetime.now(UTC).isoformat(timespec="seconds"),
         "why": "a referência do OOD é a assinatura (geometria + parâmetros) dos desenhos de treino; sem os parâmetros, "
@@ -102,10 +107,24 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
                "nunca dispara",
         "training_designs": len(treino), "threshold_on": len(validacao), "evaluated_on": len(teste),
         "calibration_is_the_measure": compartilhado,
+        "evaluated_beyond_trained_range": fora_da_caixa,
+        "evaluated_is_extrapolation": bool(teste) and fora_da_caixa == len(teste),
         "signatures_before": antes, "signatures_after": depois,
+        "reference": "a distância mediana entre dois desenhos de treino distintos: o vizinho mais próximo colapsa "
+                     "quando o acervo repete o mesmo projeto com pequenas variações (o reservatório varia o passo de "
+                     "tempo) e transforma o passo do tempo na régua do alarme",
         "weights": "intocados: o erro de held-out do cartão continua sendo o da rodada",
     }
     cartao["ood"] = relatorio
+    # o bloco de confiança não pode dizer uma coisa e o do alarme outra
+    medido = cartao.get("trust", {}).get("measured_here")
+    if isinstance(medido, list):
+        cartao["trust"]["measured_here"] = [
+            (f"OOD: {relatorio['probes_flagged']}/{relatorio['probes_total']} probes outside the family flagged, "
+             f"{relatorio['held_out_flagged']}/{len(relatorio['held_out'])} held-out designs flagged"
+             + (f" (all {len(relatorio['held_out'])} are outside the trained range: this split is extrapolation)"
+                if relatorio["rebuilt"]["evaluated_is_extrapolation"] else ""))
+            if lin.startswith("OOD:") else lin for lin in medido]
 
     if not dry_run:
         # o modelo carrega a referência na próxima vez que for aberto
@@ -115,6 +134,8 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
         estado["state_dict"]["param_lo"] = modelo.param_lo.detach().cpu()
         estado["state_dict"]["param_hi"] = modelo.param_hi.detach().cpu()
         estado["state_dict"]["ood_factor"] = modelo.ood_factor.detach().cpu()
+        estado["state_dict"]["ood_params_normalized"] = modelo.ood_params_normalized.detach().cpu()
+        estado["state_dict"]["ood_ref"] = modelo.ood_ref.detach().cpu()
         tmp = raiz / "model" / "model.pt.novo"
         torch.save(estado, tmp)
         tmp.replace(raiz / "model" / "model.pt")

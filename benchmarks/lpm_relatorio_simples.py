@@ -51,6 +51,13 @@ AREAS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _n(item_id: str) -> int:
+    """O número de um item da fila, pela identidade. Um texto que cita "item 5" envelhece no dia em que a fila muda."""
+    from .lpm_fila import FILA
+
+    return next(i.n for i in FILA if i.id == item_id)
+
+
 def _facts() -> dict[str, Any]:
     from pinneapple_neural.lpm_fidelity import VERDICTS
     from pinneapple_neural.lpm_roadmap import FAMILIES
@@ -78,13 +85,24 @@ def _facts() -> dict[str, Any]:
                 "holdout_flagged": card["ood"].get("held_out_flagged", 0),
                 "signatures": card["ood"].get("rebuilt", {}).get("signatures_after", {}).get("codigos", 0),
                 "hours": card["training"]["seconds"] / 3600.0}
+    res_card = pathlib.Path.home() / "lpm-campaign" / "pp_reservoir_opm" / "model" / "card.json"
+    reservoir = {}
+    if res_card.is_file():
+        card = json.loads(res_card.read_text())
+        r = card["ood"].get("rebuilt", {})
+        reservoir = {"error": card["held_out"]["relative_l2"], "ceiling": card["held_out"]["tolerance"],
+                     "no_model": card["held_out"]["constant_field_baseline_relative_l2"],
+                     "designs": card["held_out"]["n_designs"],
+                     "flagged": card["ood"]["held_out_flagged"],
+                     "beyond": r.get("evaluated_beyond_trained_range"),
+                     "extrapolation": r.get("evaluated_is_extrapolation")}
     corpus = pathlib.Path.home() / "luminary-data" / "wing" / "shift_wing.npz"
     cases = 0
     if corpus.is_file():
         import numpy as np
 
         cases = int(np.load(corpus, allow_pickle=True)["points"].shape[0])
-    return {"families": mapped, "roadmap": FAMILIES, "car": car, "wing": wing, "cases": cases,
+    return {"families": mapped, "roadmap": FAMILIES, "car": car, "wing": wing, "reservoir": reservoir, "cases": cases,
             "tiers": {tier: sum(1 for values in VERDICTS.values() if values[0] == tier)
                       for tier in {v[0] for v in VERDICTS.values()}}}
 
@@ -247,7 +265,19 @@ def _measured(sheet: Sheet, facts: dict[str, Any]) -> None:
                             f"que estão dentro da faixa foi acusado. Sobre a asa, porém, há uma pendência honesta: essa "
                             f"família não declara casos de teste propositalmente fora da faixa, então o cartão diz "
                             f"\"{w['alarms']} de {w['alarms_total']}\" — o alarme funciona, mas para a asa ainda não "
-                            f"existe a prova formal que as outras famílias têm. Item 5 da fila.")
+                            f"existe a prova formal que as outras famílias têm. Item {_n('wing_sondas')} da fila.")
+    if facts.get("reservoir"):
+        r = facts["reservoir"]
+        texto = (f"O modelo do **reservatório de petróleo** está em {r['error']:.2f} de erro contra {r['ceiling']:.2f} "
+                 f"exigidos — também não cabe no padrão.")
+        if r.get("extrapolation"):
+            texto += (f" E há uma particularidade que muda como se lê esse número: o alarme acusa "
+                      f"**{r['flagged']} dos {r['designs']}** desenhos de teste porque os {r['beyond']} estão, de "
+                      f"fato, **fora da caixa em que o modelo foi treinado** — vazão e pressão acima do máximo visto. "
+                      f"Ou seja, o número dele não é erro no que ele conhece: é erro ao ser levado onde nunca esteve. "
+                      f"É a diferença entre “não é bom o bastante” e “foi usado fora da validade”, e o cartão agora "
+                      f"diz qual é o caso.")
+        sheet.paragraph(texto)
     sheet.subheading("Como ler esses números sem ser da área")
     sheet.paragraph("Pense no erro como a diferença média entre o que o modelo responde e o que a simulação diz, em "
                     "porcentagem do tamanho do efeito. Zero é perfeito. Repetir a média dos casos é o ponto de partida "
@@ -310,7 +340,7 @@ def _queue(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.table(["pipeline", "para que serve", "roda hoje?", "tempo por caso"],
                 [[p["nome"], p["para"], p["hoje"], p["tempo"]] for p in PIPELINES],
                 [0.19, 0.34, 0.33, 0.14], size=6.9)
-    sheet.paragraph(f"A fila tem **{r['n']} itens**: {r['rodando']} rodando agora, {r['esperando']} esperando a vez e "
+    sheet.paragraph(f"A fila tem **{r['n']} itens**: {r['feitos']} já feitos, {r['esperando']} esperando a vez e "
                     f"{r['decisao']} que não depende de máquina, e sim de uma decisão de gente. Somando só as conversões "
                     f"que já têm tamanho conhecido, são cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação.")
     sheet.subheading("A fila, em ordem")
@@ -330,9 +360,15 @@ def _honest(sheet: Sheet, facts: dict[str, Any]) -> None:
         "e ela está na fila.",
         "**Seis dos oito casos precisam da simulação tridimensional montada.** É trabalho de engenharia, não de "
         "software: cada caso exige a geometria paramétrica, a malha confiável e a conferência contra a literatura.",
-        "**O programa de reservatórios não roda.** Ele não tem versão pronta para este sistema; o caminho é compilá-lo, "
-        "e isso é o item 5 da fila.",
-        "**O eletromagnetismo roda, mas ainda não tem a peça que escreve o caso** a partir das dimensões. É o item 4.",
+        f"**O programa de reservatórios não roda.** Ele não tem versão pronta para este sistema; o caminho é "
+        f"compilá-lo, e isso é o item {_n('opm')} da fila.",
+        f"**O eletromagnetismo roda, mas ainda não tem a peça que escreve o caso** a partir das dimensões. É o item "
+        f"{_n('elmer')}.",
+        f"**O alarme de fora da faixa quase não distingue forma**: medido, dois corpos de formas diferentes ficam a "
+        f"0,021 de distância no código de geometria contra cerca de 0,5 do espalhamento das condições de operação. "
+        f"Item {_n('geometria_fraca')}.",
+        f"**Quatro dos sete modelos treinados não podem ser recalibrados**, porque o manifesto do dataset não marca "
+        f"quais desenhos são de treino. Item {_n('manif_sem_split')}.",
         "**Um acervo de referência não pode virar produto** (licença da Luminary). A regra já está no programa; falta "
         "a decisão do que se publica.",
         "**O míssil ainda não é uma família nossa.** Ele entrou no mapa e depende da família da aeronave, que empresta "
@@ -389,15 +425,21 @@ def documento() -> str:
     linhas += ["", f"São cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação somando as conversões que já "
                "têm tamanho conhecido.", "",
                "## O que ainda não temos", "",
-               "- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido). Item 3.",
-               "- **A asa também não** (0,368 contra 0,15): o modelo decorou os 53 desenhos de treino, e isso é "
-               "problema de método, não de tempo de máquina. Item 4.",
-               "- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens 8 a 13.",
-               "- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item 7.",
-               "- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item 6.",
-               "- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
-               "publicação não. Item 15.",
-               "- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). Item 14.",
+               f"- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido). Item {_n('car')}.",
+               f"- **A asa também não** (0,368 contra 0,15): o modelo decorou os 53 desenhos de treino, e isso é "
+               f"problema de método, não de tempo de máquina. Item {_n('wing_padrao')}.",
+               f"- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens {_n('wing3d')} a "
+               f"{_n('carcrash')}.",
+               f"- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item {_n('opm')}.",
+               f"- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item {_n('elmer')}.",
+               f"- **Quatro modelos de alarme não podem ser recalibrados** porque o manifesto do dataset não marca as "
+               f"divisões. Item {_n('manif_sem_split')}.",
+               f"- **O alarme quase não distingue forma**: só a condição de operação o move. Item "
+               f"{_n('geometria_fraca')}.",
+               f"- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
+               f"publicação não. Item {_n('licenca')}.",
+               f"- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). "
+               f"Item {_n('missile')}.",
                ""]
     return "\n".join(linhas)
 

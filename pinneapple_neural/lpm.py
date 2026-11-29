@@ -318,6 +318,10 @@ class LargePhysicsModel(nn.Module):
         self.register_buffer("param_hi", torch.zeros(n_params))
         # o limiar do alarme: nasce em 1,5 (a regra declarada) e é calibrado no conjunto de validação
         self.register_buffer("ood_factor", torch.tensor([1.5]))
+        # 1 quando a assinatura guarda os parâmetros **normalizados pela faixa de treino**, 0 quando cru
+        self.register_buffer("ood_params_normalized", torch.tensor([0.0]))
+        # a escala do "longe" medida no treino; 0 = checkpoint antigo, que cai na regra do vizinho mais próximo
+        self.register_buffer("ood_ref", torch.tensor(0.0))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
         """Ensemble members for a padded batch: (H, B, Q, f)."""
@@ -370,17 +374,40 @@ class LargePhysicsModel(nn.Module):
         x = self._on_device(x)
         g = self.geo(x.points, x.normals)
         if x.params.numel() and self.train_codes.shape[-1] > g.shape[-1]:
-            g = torch.cat([g, x.params.to(g.dtype)], dim=-1)
+            p = x.params.to(g.dtype)
+            if float(self.ood_params_normalized) > 0.5:
+                p = self._normalize_params(p)
+            g = torch.cat([g, p], dim=-1)
         dist = torch.cdist(g[None], self.train_codes)[0].min()
-        tc = self.train_codes
-        nn_train = torch.cdist(tc, tc).fill_diagonal_(float("inf")).min(1).values
-        ref = torch.quantile(nn_train, 0.95).clamp_min(1e-8)
+        ref = self._ood_reference().to(dist.device, dist.dtype)
         reasons: list[str] = []
         if x.params.numel() and len(self.param_lo):
             out = (x.params < self.param_lo) | (x.params > self.param_hi)
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
         return float(dist / ref), reasons
+
+    def _ood_reference(self) -> torch.Tensor:
+        """A escala do "longe": a distância mediana entre dois desenhos de treino distintos.
+
+        Já foi o 95º percentil da distância ao vizinho mais próximo, e isso quebra sempre que o acervo repete o mesmo
+        projeto com pequenas variações — o reservatório guarda um único código de geometria para 539 entradas e varia
+        só o passo de tempo, então *todo* desenho de treino tem um quase-duplicado ao lado, o vizinho mais próximo cai
+        para o passo do tempo, e a referência encolhe até o alarme acusar 98 de 98 desenhos. A mediana entre pares
+        não depende de quase-duplicatas: ela mede o tamanho do espaço de projeto, que é a escala em que "longe" faz
+        sentido.
+        """
+        if float(self.ood_ref) > 0.0:
+            return self.ood_ref
+        tc = self.train_codes
+        if len(tc) < 2:                      # referência de um checkpoint antigo, sem o buffer: regra antiga
+            return torch.quantile(torch.cdist(tc, tc).fill_diagonal_(float("inf")).min(1).values, 0.95).clamp_min(1e-8)
+        tc = tc.detach().cpu()               # a referência é aritmética de CPU: o acervo inteiro não cabe em memória de GPU
+        passo = max(1, len(tc) // 1200)
+        amostra = tc[::passo]
+        pares = torch.cdist(amostra, amostra)
+        pares.fill_diagonal_(float("nan"))
+        return torch.nanquantile(pares, 0.5).clamp_min(1e-8)
 
     @torch.no_grad()
     def ood(self, x: Design, factor: float | None = None) -> dict[str, object]:
@@ -443,9 +470,25 @@ class LargePhysicsModel(nn.Module):
             # a assinatura é geometria **e** operação: uma família que varre o parâmetro sobre uma nuvem de pontos
             # fixa teria um único código para todos os desenhos, e a referência viraria uma linha só
             P = torch.stack([d.params.detach().cpu() for d in designs])
-            stacked = torch.cat([stacked, P], dim=1)
             self.param_lo, self.param_hi = P.min(0).values.to(dev), P.max(0).values.to(dev)
+            # os parâmetros entram normalizados pela faixa de treino. Em unidade crua eles dominam a soma — vazão de
+            # 7.589 contra um código de geometria de ordem 1 — e a geometria some da assinatura; além disso, 0,1 num
+            # parâmetro que varia de 1 a 3 e 0,1 num que varia de 26 a 7.589 passam a valer o mesmo, que é o que
+            # "fora da faixa" quer dizer
+            stacked = torch.cat([stacked, self._normalize_params(P.to(dev)).detach().cpu()], dim=1)
+            self.ood_params_normalized = torch.tensor([1.0], device=dev)
+        else:
+            self.ood_params_normalized = torch.tensor([0.0], device=dev)
         self.train_codes = torch.unique(stacked, dim=0).to(dev)
+        self.ood_ref = torch.tensor(0.0, device=dev)      # recalculado da referência nova que acabou de entrar
+        self.ood_ref = self._ood_reference().detach().to(dev)
+
+    def _normalize_params(self, p: torch.Tensor) -> torch.Tensor:
+        """O parâmetro como fração da faixa treinada: 0 no mínimo de treino, 1 no máximo, 1,2 fora dela."""
+        if len(self.param_lo) == 0 or len(self.param_hi) == 0:
+            return p
+        lo, hi = self.param_lo.to(device=p.device, dtype=p.dtype), self.param_hi.to(device=p.device, dtype=p.dtype)
+        return (p - lo) / (hi - lo).clamp_min(1e-8)
 
 
 def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, lr: float = 2e-3,

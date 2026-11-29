@@ -856,6 +856,16 @@ plausible field:
 `validate` also refuses a seat that closes less than 60% of the interface: there the reference's own integral is off by
 8%, and a reference that is wrong before the model is wrong is not a reference.
 
+The first campaign of the contact family measured a fifth lesson, and it is about the **field**, not the solver. Held-out
+came out at 0.343 with 8 of 60 bodies worse than predicting the mean, while the engineering metrics said the shape was
+right (peak position off by 2.7%) and the magnitude was wrong (peak and mean pressure off by 131% and 155%). The
+contact pressure scales with `E·δ/h`, so across a design space from 4 GPa to 200 GPa the raw target spans 0.02 to
+1.5 MPa — and a squared error on MPa is dominated by the high-pressure designs: the low-pressure ones sit near zero in
+the gradient and the model returns the mean for them. The field the model learns is now `p/(E·δ/h)`, dimensionless and
+O(1) everywhere, which is the same reason the channel learns `C_p` and not `p`. The engineering metrics stay in MPa
+(they multiply the ratio by the case's reference stress), and so does the integral that closes with the support
+reaction. Nothing about the solver changed.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or

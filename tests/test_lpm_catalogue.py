@@ -185,36 +185,69 @@ def _boundary_edges(faces: np.ndarray) -> int:
     return int((counts == 1).sum())
 
 
-@pytest.mark.parametrize("name", ["pp_bracket3d", "pp_nozzle3d", "pp_antenna"])
-def test_a_family_that_knows_its_body_hands_over_a_mesh_and_not_only_points(name):
-    """O corpo que a família escreve — duas caixas, um cone, uma esfera — é uma malha, e o render tem de usar ela.
+@pytest.mark.parametrize("name, open_edges", [
+    # fechados: a caixa dupla do suporte, a esfera da antena, a chapa do dissipador com as sete aletas, o espelho
+    # de tubos com os nove furos passantes
+    ("pp_bracket3d", 0), ("pp_antenna", 0), ("pp_fin3d", 0), ("pp_exchanger3d", 0),
+    # abertos onde o corpo é aberto: o bocal na garganta e na saída (8 + 8), a válvula nos dois bocais, a pilha e o
+    # tubo de erosão cortados nas pontas, a camisa do moinho nas duas bocas, as duas cascas da asa e as quatro do avião
+    ("pp_nozzle3d", 16), ("pp_valve", 20), ("pp_offshore", 24), ("pp_pipeerosion", 24), ("pp_mill", 64),
+    ("pp_wing3d", 160), ("pp_aircraft", 320),
+])
+def test_a_family_that_knows_its_body_hands_over_a_mesh_and_not_only_points(name, open_edges):
+    """O corpo que a família escreve — duas caixas, um cone, uma esfera, uma asa — é uma malha, e o render usa ela.
 
-    O teste cobra as três propriedades que fazem a diferença numa figura: os vértices são finitos, os índices existem,
-    e a superfície é o que a geometria é — fechada para o suporte e para a esfera, aberta nas duas pontas do bocal.
+    O teste cobra as quatro propriedades que fazem a diferença numa figura: os vértices são finitos, os índices existem,
+    a superfície é o que a geometria é (fechada onde o corpo é fechado, aberta nas pontas onde ele é aberto) e as faces
+    apontam para fora — um corpo com as normais para dentro não é o mesmo corpo, e isso não aparece na imagem.
     """
     from benchmarks.lpm_campaign import families_by_name
+    from pinneapple_neural.lpm_meshes import signed_volume
 
     family = families_by_name()[name]
     spec = family.specs()[0] if family.specs() is not None else draw(family, 1, 1, seed=11)[0]
     mesh = family.geometry_mesh(spec)
     assert mesh is not None, f"{name} deveria saber a própria malha"
-    vertices, faces = mesh
+    vertices, faces = np.asarray(mesh[0], float), np.asarray(mesh[1], np.int64)
     assert vertices.ndim == 2 and vertices.shape[1] == 3 and np.all(np.isfinite(vertices))
     assert faces.ndim == 2 and faces.shape[1] == 3
     assert faces.min() >= 0 and faces.max() < len(vertices)
     assert len(faces) > 50
-    open_edges = _boundary_edges(np.asarray(faces))
-    expected = 16 if name == "pp_nozzle3d" else 0        # o bocal é aberto na garganta e na saída: 8 + 8 arestas
-    assert open_edges == expected, f"{name}: {open_edges} arestas de borda, esperava {expected}"
+    assert _boundary_edges(faces) == open_edges, f"{name}: arestas de borda fora do esperado"
+    assert signed_volume(vertices, faces) > 0.0, f"{name}: a malha aponta para dentro do corpo"
 
 
-def test_every_other_family_says_it_has_no_mesh_instead_of_inventing_one():
-    """O gancho é opcional e o silêncio dele é explícito: quem não sabe a malha devolve ``None``."""
+def test_the_fin_heat_sink_mesh_is_the_base_plus_the_fins_and_nothing_else():
+    """A caixa que a família escreve tem volume analítico: a chapa mais ``n`` aletas é uma conta, não uma expectativa.
+
+    É o teste que teria pego a malha que faltava: o dissipador era uma nuvem de 950 pontos e o volume dele não era
+    verificável; agora a malha é o corpo, e o corpo tem uma fórmula.
+    """
+    from benchmarks.lpm_campaign import families_by_name
+    from pinneapple_neural.lpm_meshes import signed_volume
+
+    family = families_by_name()["pp_fin3d"]
+    spec = family.specs()[0] if family.specs() is not None else draw(family, 1, 1, seed=11)[0]
+    vertices, faces = family.geometry_mesh(spec)
+    base, fins = family._boxes(spec)
+    solid = float(np.prod(base[1] - base[0]) + sum(np.prod(hi - lo) for lo, hi in fins))
+    assert signed_volume(vertices, faces) == pytest.approx(solid, rel=1e-6)
+
+
+def test_the_remaining_families_say_they_have_no_mesh_instead_of_inventing_one():
+    """O gancho é opcional e o silêncio dele é explícito: quem não escreve o corpo devolve ``None``.
+
+    ``pp_car`` é o caso real: o Ahmed body é gerado por um solver de contorno e a campanha guarda os pontos na
+    superfície, não as faces, então ele continua sendo desenhado pela nuvem — e a legenda diz isso.
+    """
     from benchmarks.lpm_campaign import families_by_name
 
+    meshed = {"pp_bracket3d", "pp_nozzle3d", "pp_antenna", "pp_fin3d", "pp_exchanger3d", "pp_wing3d",
+              "pp_aircraft", "pp_valve", "pp_offshore", "pp_mill", "pp_pipeerosion"}
     for name, family in families_by_name().items():
-        if name in {"pp_bracket3d", "pp_nozzle3d", "pp_antenna"}:
+        if name in meshed:
             continue
         spec = None if family.specs() is None else family.specs()[:1]
         drawn = draw(family, 1, 1, seed=13)[0] if spec is None else spec[0]
         assert family.geometry_mesh(drawn) is None, f"{name} inventou uma malha que não tem"
+    assert "pp_car" not in meshed                            # e o caso real está coberto, não esquecido

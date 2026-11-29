@@ -79,6 +79,9 @@ class Wing3D(FieldFamily):
     characteristic_length_m = 1.0
     n_points = N_STRIPS * 2 * N_PER_SIDE
     tolerance = 0.10
+    # uma asa é uma casca fina: em perspectiva ela lê como uma folha curvada, e o que a identifica é a planta —
+    # envergadura, afilamento, enflechamento —, que só a vista de cima mostra
+    render_view = "top"
     equations = EQUATIONS["pp_wing3d"]
     geometry_params = {"aspect_ratio": (4.0, 10.0), "taper": (0.30, 1.0), "sweep_le_deg": (0.0, 35.0),
                        "dihedral_deg": (-3.0, 5.0), "twist_deg": (-5.0, 0.0), "incidence_deg": (0.0, 3.0)}
@@ -160,6 +163,22 @@ class Wing3D(FieldFamily):
             points.append(off @ rot.T + np.array([x_le, y, z]))
             normals.append(nrm @ rot.T)
         return np.concatenate(points), np.concatenate(normals)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A pele da asa: uma grade de estações por anel de seção, com a costura do perfil fechada.
+
+        A nuvem é escrita estação por estação, e cada estação é o anel fechado do perfil. Isso **é** uma malha: o que
+        faltava era dizer que as colunas vizinhas são vizinhas e que a última fecha na primeira. Sem isso a asa saía
+        como doze argolas enfileiradas; com isso é a superfície entre elas. As bordas ficam abertas na raiz e na ponta,
+        que é onde o corpo é cortado.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        stations, section = divmod(points.shape[0], 2 * N_PER_SIDE)
+        if section or stations != N_STRIPS:
+            raise ValueError(f"{self.name}: the cloud is not {N_STRIPS} stations of {2 * N_PER_SIDE} section points")
+        return points, outward(points, grid_shell(stations, 2 * N_PER_SIDE, wrap=True))
 
     def surface_measure(self, spec: DesignSpec) -> np.ndarray:
         """The length of the section panel each point represents, in metres.
@@ -329,6 +348,19 @@ class FinHeatSink3D(FieldFamily):
             pts.append(p)
             nrm.append(q)
         return np.concatenate(pts), np.concatenate(nrm)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """O dissipador como corpo: a base e as sete aletas, cada uma uma caixa fechada.
+
+        A nuvem amostra só as faces expostas — o topo da base e as cinco faces de cada aleta —, então a conectividade
+        não está nela. Mas a geometria está: ``_boxes`` escreve as duas caixas de cada peça, e a malha sai daí. É o
+        caso em que as pastilhas mais mentem: a aleta tem 1 a 3 mm de espessura, a vizinhança mais próxima de um ponto
+        dela está na face oposta, e a normal estimada por PCA aponta para o lado errado.
+        """
+        from .lpm_meshes import box_mesh, merge
+
+        base, fins = self._boxes(spec)
+        return merge(box_mesh(base[0], base[1], n=3), *[box_mesh(lo, hi, n=3) for lo, hi in fins])
 
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """A sink with 12x the convection coefficient and 4x the power of the trained family."""
@@ -599,11 +631,19 @@ class ScarfedNozzle3D(FieldFamily):
         O bocal é um cone de revolução, então os pontos da amostra **são** a superfície: o que faltava era dizer quais
         são vizinhos. Sem isso o render de 128 pontos é uma explosão de pastilhas; com isso é o cone que eles
         sustentam — aberto na garganta e na saída, que é a geometria de verdade.
+
+        As faces saem orientadas para fora do eixo: a grade é escrita ao longo do eixo e em torno dele, e a ordem que
+        ``grid_shell`` produz as deixa para dentro — o que não muda a figura, mas muda o sinal do volume, e um corpo
+        com as faces ao contrário é um erro que a imagem não mostra.
         """
-        from .lpm_meshes import grid_shell
+        from .lpm_meshes import align, grid_shell
 
         points, _ = self.points_and_normals(spec)
-        return points, grid_shell(self.N_AX, self.N_TH, wrap=True)
+        faces = grid_shell(self.N_AX, self.N_TH, wrap=True)
+        middle = points[faces].mean(axis=1)
+        radial = middle.copy()
+        radial[:, 0] = 0.0                                   # o eixo do bocal é x: para fora é o raio em (y, z)
+        return points, align(points, faces, radial)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         from pinneapple_physics.closed_form.compressible import isentropic_ratios
@@ -715,6 +755,21 @@ class TubeSheet3D(FieldFamily):
             faces.append(pts)
             face_n.append(np.tile([0.0, 0.0, sign], (len(pts), 1)))
         return np.concatenate([wall] + faces), np.concatenate([wall_n] + face_n)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A chapa e os nove tubos que a atravessam: o espelho de tubos, fechado.
+
+        A nuvem tem as paredes dos furos e dezesseis pontos soltos em cada face, e uma chapa furada não se remonta a
+        partir disso. O corpo, porém, é ``_plate``: uma caixa e nove eixos. A malha é a caixa sólida mais nove tubos de
+        parede fina que a atravessam de fora a fora — que é como o espelho de tubos é de verdade, e a parede de dentro
+        do tubo é exatamente a superfície onde a família lê o campo.
+        """
+        from .lpm_meshes import box_mesh, merge, tube_shell
+
+        (lo, hi), r_b, thickness, _, centres = self._plate(spec)
+        tubes = [tube_shell(np.array([cx, cy]), r_b, 0.35 * r_b, -0.2 * thickness, 1.2 * thickness)
+                 for cx, cy in centres]
+        return merge(box_mesh(lo, hi, n=6), *tubes)
 
     def _h(self, spec: DesignSpec) -> float:
         """A quarter of the pitch: the metal between two bores is what the field turns on."""

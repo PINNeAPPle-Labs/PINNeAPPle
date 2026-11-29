@@ -744,6 +744,21 @@ class Aircraft(Wing3D):
             normals.append(n)
         return np.concatenate(points), np.concatenate(normals)
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A pele da asa e a da empenagem, uma grade de estacoes por anel de secao em cada superficie.
+
+        O aviao e duas superficies separadas — asa e empenagem — escritas uma depois da outra na mesma nuvem: cada uma
+        e uma grade estacoes x anel, e a costura do perfil fecha dentro de cada bloco. Entre os dois blocos nao ha
+        ligacao nenhuma, e nao deve haver: sao corpos distintos.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        ring = 2 * N_PER_SIDE
+        blocks = np.concatenate([grid_shell(self.N_WING, ring, wrap=True),
+                                 grid_shell(self.N_TAIL, ring, wrap=True, offset=self.N_WING * ring)], axis=0)
+        return points, outward(points, blocks)
+
     def surface_measure(self, spec: DesignSpec) -> np.ndarray:
         af = self._aircraft(spec)
         shape = np.array([spec.geometry[f"cst_{i}"] for i in range(len(_cst_bounds()))])

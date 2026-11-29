@@ -155,6 +155,15 @@ airfoil family the mean of the per-design errors is 1.31 where the global number
 the reason: their inputs are a signed-distance grid and a mesh bundle built from an Ashton case, not a point-cloud
 design, and `pinneapple_data.ashton.physicsnemo_models` measures them there.
 
+**Duas colunas de piso, não uma.** Bater o campo constante é barato: prever a média do treino é o que qualquer coisa
+faz, inclusive um modelo que não aprendeu nada sobre a forma. A coluna `vizinho` mede o piso mais forte — o campo
+emprestado dos `k=4` corpos do treino mais próximos no espaço de projeto normalizado, levado ponto a ponto pelo
+vizinho mais próximo **na superfície** (dois corpos não compartilham a indexação dos pontos, então alinhar por
+distância em três dimensões é o que evita somar o campo de um bordo de ataque com o de um bordo de fuga). No
+`pp_wing3d`, no held-out de 300 corpos: campo constante 0,953, vizinho mais próximo 0,928, o modelo 0,345 — ele
+aprende forma, e não só a média. A coluna só aparece quando há vetor de projeto para os corpos, o que vale num run
+desta campanha e não num corpus de fora: lá o corpo deles não tem parâmetro nosso para medir distância.
+
 ### The first outside row, and what it says
 
 One WING case on disk is enough to run the question the module exists for:
@@ -289,6 +298,13 @@ as comparações externas de um diretório de campanha e escreve **um** PDF — 
 uma, o gráfico do erro contra o campo constante, o antes/depois do refinamento, os corpora externos, e a fila. Ele só
 lê; a única coisa que escreve é o PDF, então roda contra uma campanha no meio de um fit.
 
+**Todo número carrega o protocolo em que foi medido**, e é a regra que mais mudou o documento: o antes e o depois do
+refinamento trazem a marca do snapshot e o número de corpos do held-out; cada linha de comparação traz a sua coluna
+`corpos`, porque 0,293 medido em 40 corpos e 0,345 medido em 300 são protocolos diferentes e não modelos diferentes; e
+as comparações internas (o DoMINO treinado no nosso espaço, medido no nosso held-out) têm seção própria, longe dos
+corpora de fora — misturar as duas coisas é a leitura errada que o documento não pode induzir. A seção **a revisão
+externa, e o que ela mudou** registra o que foi corrigido e o que falta, com a ordem em que faz diferença.
+
 Duas seções não vêm de medição nenhuma e não podem faltar: **o pipeline proposto** (as nove etapas, o que cada uma faz,
 o que entrega e onde está hoje no repositório) e **os experimentos** — cada pergunta com o critério de resposta
 declarado antes de rodar. Um experimento que ainda não rodou aparece descrito do mesmo jeito; o que muda é o campo
@@ -301,22 +317,36 @@ Três seções existem para responder "o que exatamente estamos esperando deste 
 coisa que ele descreve, nunca de uma tabela paralela:
 
 - **as geometrias**, uma figura por espaço de projeto. Os corpos de verdade (posto 3 da nuvem: asa, aeronave, corpo de
-  Ahmed, casco do moinho, tube sheet, antena, suporte) são **renderizados pelo módulo fotorrealista do Studio**
-  (`pinneapple_tools.visualization.studio`, Cycles em headless) a partir de uma malha de pastilhas orientadas — uma por
-  ponto, virada pela normal local e dimensionada pelo espaçamento da vizinhança. As curvas e as folhas (posto 1 e 2:
-  tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para mostrar. O render é cacheado em
-  `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o corpo não muda entre campanhas);
-  `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
+  Ahmed, casco do moinho, tube sheet, antena, suporte, dissipador, válvula, pilha, joelho de erosão, bocal) são
+  **renderizados pelo módulo fotorrealista do Studio** (`pinneapple_tools.visualization.studio`, Cycles em headless). As
+  curvas e as folhas (posto 1 e 2: tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para
+  mostrar. O render é cacheado em `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o
+  corpo não muda entre campanhas); `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
 
-Uma família que **escreve a geometria** — duas caixas, um cone de revolução, uma esfera de direções — entrega também a
-malha, por `FieldFamily.geometry_mesh(spec) -> (vertices, triângulos)`, e o render usa ela: um cone descrito por 128
-pontos renderiza como uma explosão de pastilhas, e o cone que eles sustentam é um bocal. `pinneapple_neural/lpm_meshes.py`
-tem as grades de que essas malhas são feitas (`grid_shell` para uma superfície estruturada, `weld` para colar as quinas
-de uma malha montada em blocos, `merge` para um corpo de várias partes), e `render_view` diz de que lado o corpo se
-deixa ver (o eixo do bocal é x: a vista é `side`, não `iso`). A legenda de cada figura diz se ela veio da malha da
-família ou da nuvem de pontos — a diferença entre um CAD e um retrato da amostra não fica escondida. Hoje três famílias
-declaram malha (`pp_bracket3d`, `pp_nozzle3d`, `pp_antenna`); as outras nove continuam pela nuvem, e o teste cobra que
-seja `None` explícito e não uma malha inventada.
+Uma família que **escreve a geometria** entrega também a malha, por `FieldFamily.geometry_mesh(spec) -> (vertices,
+triângulos)`, e o render usa ela: um cone descrito por 128 pontos renderiza como uma explosão de pastilhas, e o cone que
+eles sustentam é um bocal. Hoje **onze das doze famílias 3-D** declaram malha, e a décima segunda (`pp_car`) continua
+pela nuvem porque a campanha guarda os pontos do Ahmed body e não as faces. `pinneapple_neural/lpm_meshes.py` tem o que
+essas malhas precisam:
+
+- `grid_shell(rows, cols, wrap=, wrap_rows=, pole_rows=)` — a grade estruturada achatada em ordem de linha, que serve
+  tanto para uma família que escreve a estação como coluna (`wrap` fecha a costura do corpo de revolução) quanto para a
+  que escreve o ângulo como linha (`wrap_rows` fecha a costura do outro lado);
+- `box_mesh` e `tube_shell` — os dois corpos que a família **escreve** em vez de amostrar: a chapa com sete aletas e a
+  chapa com nove furos passantes não estão na nuvem (a aleta tem 1 a 3 mm e a vizinhança mais próxima de um ponto dela
+  está na face oposta), então a malha sai da geometria declarada, fechada por construção;
+- `outward` / `align` — a orientação. Quem escreve uma grade em ordem de linha não escolhe para onde as faces apontam, e
+  um corpo com as normais para dentro não é o mesmo corpo: `signed_volume` (teorema da divergência) dá o sinal, e há
+  teste para isso nas onze;
+- `weld` e `merge` — colar as quinas de uma malha montada em blocos e juntar as partes de um corpo.
+
+`render_view` diz de que lado o corpo se deixa ver: o eixo do bocal é x, então a vista é `side`; a asa é uma casca fina
+que em perspectiva lê como uma folha curvada, então a vista é `top`, que é onde a planta — envergadura, afilamento,
+enflechamento — aparece. A legenda de cada figura diz se ela veio da malha da família ou da nuvem de pontos: a diferença
+entre um CAD e um retrato da amostra não fica escondida. Os testes de `tests/test_lpm_catalogue.py` cobram, por família,
+que a malha seja finita, indexada, aberta exatamente onde o corpo é aberto (0 arestas de borda no dissipador, no tube
+sheet e na antena; 16 no bocal, 24 na pilha, 64 no moinho, 160 na asa) e com **volume positivo**; `tests/test_lpm_meshes.py`
+cobra as três contas contra o valor analítico — a caixa, o anel do tubo e as duas costuras da grade.
 - **as equações**, em LaTeX, de `pinneapple_neural/lpm_equations.py` (`FieldFamily.equations` aponta para lá), compostas
   pelo mathtext do matplotlib e postas na tabela como figuras. Um modelo ajustado à equação errada treina perfeitamente
   e não serve para nada, então a equação fica ao lado do número desde o começo — e um teste renderiza as 56 para que

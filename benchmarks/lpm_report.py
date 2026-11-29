@@ -301,20 +301,32 @@ def collect(out: Path) -> dict[str, Any]:
             for name in order]
 
     before: dict[str, float] = {}
+    before_designs: dict[str, int] = {}
+    before_stamp = ""
     latest = out / "report" / "snapshots" / "latest"
     if latest.is_file():
         stamp = latest.read_text(encoding="utf-8").strip()
+        before_stamp = stamp
         for path in sorted((out / "report" / "snapshots" / stamp).glob("*.card.json")):
             card = _read(path) or {}
-            value = (card.get("held_out") or {}).get("relative_l2")
+            held = card.get("held_out") or {}
+            value = held.get("relative_l2")
             if value is not None:
                 before[path.name.removesuffix(".card.json")] = float(value)
+                before_designs[path.name.removesuffix(".card.json")] = int(held.get("n_designs") or 0)
 
     comparisons = []
     for path in sorted((out / "report").glob("comparison-*.json")):
         document = _read(path) or {}
-        comparisons.append({"file": path.name, "corpus": document.get("corpus"),
-                            "rows": document.get("rows") or [],
+        rows_ = document.get("rows") or []
+        corpus = str(document.get("corpus") or "")
+        # o corpus externo é o que diz que é: o sinalizador vem do lpm_compare desde que os dois protocolos passaram a
+        # aparecer no mesmo relatório; para os arquivos antigos, a frase do corpus é o que resta
+        external = document.get("external")
+        comparisons.append({"file": path.name, "corpus": corpus,
+                            "external": bool(external) if external is not None else "outside corpus" in corpus,
+                            "n_measured": max((int(r.get("n_designs") or 0) for r in rows_), default=0),
+                            "rows": rows_,
                             "not_compared": document.get("not_compared") or []})
 
     queue = None
@@ -352,7 +364,8 @@ def collect(out: Path) -> dict[str, Any]:
     rows_data += planned
 
     document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
-                "rows": rows_data, "before": before, "comparisons": comparisons,
+                "rows": rows_data, "before": before, "before_stamp": before_stamp, "before_designs": before_designs,
+                "comparisons": comparisons,
                 "progress": progress, "queue": queue or {"jobs": []},
                 "commit": _commit(Path(__file__).resolve().parent.parent)}
     document["pipeline"] = [dict(stage) for stage in PIPELINE]
@@ -451,7 +464,9 @@ def _state(kind: str, document: dict[str, Any], rows: list[dict[str, Any]], scor
                 ("o número sai quando a rodada fechar" if running else "—"))
 
     if kind == "shift":
-        comparisons = document.get("comparisons") or []
+        # só o corpus de fora conta aqui: a linha do DoMINO no nosso held-out está na mesma lista de arquivos, mas é
+        # uma medição interna, e somá-la faria o estágio dizer que mediu um corpus externo a mais
+        comparisons = [c for c in (document.get("comparisons") or []) if c.get("external")]
         if comparisons:
             readings = []
             for comparison in comparisons:
@@ -552,6 +567,32 @@ def _chart_shift(comparisons: list[dict[str, Any]], path: Path) -> Path | None:
     fig.savefig(path, dpi=190)
     plt.close(fig)
     return path
+
+
+def _comparison_table(comparison: dict[str, Any], table: Any, number: Any) -> Any:
+    """Uma comparação como tabela, com o protocolo dentro dela.
+
+    A coluna <i>corpos</i> não é decoração: o mesmo modelo medido em 40 corpos e em 300 dá números diferentes sem que
+    nada esteja errado, e uma tabela que só mostra o número convida a lê-los como se fossem a mesma coisa. ``table`` e
+    ``number`` são os do relatório — esta função é chamada de dentro do construtor do PDF.
+    """
+    data: list[list[Any]] = [["modelo", "held-out", "p90", "pior", "campo const.", "vizinho", "corpos", "portões"]]
+    for row in comparison["rows"]:
+        gates = row.get("gates") or {}
+        verdict = " / ".join(f"{check} {str(gates[check]).split(' ')[0].lower()}"
+                             for check in ("accuracy", "baseline", "nearest shape") if check in gates) or "—"
+        data.append([row.get("model", "?"), number(row.get("relative_l2")), number(row.get("p90")),
+                     number(row.get("worst")), number(row.get("baseline")),
+                     number(row.get("nearest_shape")) if row.get("nearest_shape") is not None else "—",
+                     row.get("n_designs") if row.get("n_designs") is not None else "—", verdict])
+    return table(data, [30, 14, 12, 12, 18, 16, 13, 40])
+
+
+def _family_of(filename: str, document: dict[str, Any]) -> str | None:
+    """A família que a comparação mediu, pelo nome do arquivo: ``comparison-wing3d-shift.json`` é o pp_wing3d."""
+    known = [str(row.get("family") or "") for row in document.get("rows") or []]
+    hits = [name for name in known if name.removeprefix("pp_") and name.removeprefix("pp_") in filename]
+    return max(hits, key=len) if hits else None
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -700,11 +741,12 @@ def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, st
     name = family.name
     note = path.with_suffix(".source")
     material = "painted_steel"                          # o azul fosco da marca: o metal escovado lava os facetas
+    view = getattr(family, "render_view", "iso")        # a vista vem da família, que sabe de que lado o corpo se deixa ver
     try:
         source = "mesh" if family.geometry_mesh(_design(family)) is not None else "cloud"
     except Exception:                                   # noqa: BLE001 - a family without the hook is a cloud
         source = "cloud"
-    marker = f"{source}|{material}"
+    marker = f"{source}|{material}|{view}"
     if (path.is_file() and path.stat().st_mtime >= stamp
             and note.is_file() and note.read_text(encoding="utf-8").strip() == marker):
         return path, source
@@ -723,9 +765,7 @@ def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, st
         scene = Scene.from_arrays(verts, faces, name=name, material=material)
         path.parent.mkdir(parents=True, exist_ok=True)
         # "documentary": 50 mm, tudo em foco e centrado — a figura é um retrato do corpo, não uma foto de produto;
-        # a vista vem da família, que é quem sabe de que lado o corpo se deixa ver
-        render_headless(scene, str(path), size=(720, 540), samples=24, camera="documentary",
-                        view=getattr(family, "render_view", "iso"))
+        render_headless(scene, str(path), size=(720, 540), samples=24, camera="documentary", view=view)
         note.write_text(marker, encoding="utf-8")
     except Exception:                                   # noqa: BLE001 - sem Blender o relatório não pode morrer
         return None
@@ -1122,9 +1162,11 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "Cada espaço de projeto é um corpo diferente, e uma tabela de parâmetros não mostra isso: os desenhos abaixo são "
         "um projeto de cada família, com a geometria que o modelo de fato vê. Quando a família publica seus próprios "
         "projetos é o primeiro deles; quando não, é um sorteado com a semente da campanha. As famílias <b>3-D</b> são "
-        "<b>renderizadas</b> pelo módulo de fotorrealismo do Studio (Cycles, material e luz sobre a malha de pastilhas "
-        "orientadas que sai dos próprios pontos); as <b>2-D</b> são desenhadas como a curva ou a seção que elas são, "
-        "porque o render de uma curva seria uma linha com material e o desenho diz mais.", body))
+        "<b>renderizadas</b> pelo módulo de fotorrealismo do Studio (Cycles, material e luz) sobre a <b>malha que a "
+        "própria família escreve</b> — o cone do bocal, a chapa com as sete aletas, o espelho com os nove tubos —, e só "
+        "a família que não declara malha é desenhada a partir da nuvem, com pastilhas orientadas; as <b>2-D</b> são "
+        "desenhadas como a curva ou a seção que elas são, porque o render de uma curva seria uma linha com material e o "
+        "desenho diz mais.", body))
     story.append(Spacer(1, 4))
     families = _families()
     names = [row["family"] for row in rows]
@@ -1133,19 +1175,19 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     rendered = _render_geometries(families, names, assets / "renders", stamp=_code_stamp())
     if rendered:
         story.append(Paragraph("Os corpos 3-D, renderizados", h3))
-        per_page = 6
+        per_page = 4                                    # 174 mm de moldura / 4 = 43,5 mm por célula
         for start in range(0, len(rendered), per_page):
             chunk = rendered[start:start + per_page]
             cells: list[list[Any]] = [[], []]
             for name, image, source in chunk:
-                cells[0].append(figure(image, 52.0, 42.0))
+                cells[0].append(figure(image, 40.0, 30.0))      # milímetros: 40 mm numa célula de 43,5 mm
                 cells[1].append(Paragraph(f"{name}<br/><font color='#6b6b6b'>"
                                           f"{'malha da família' if source == 'mesh' else 'nuvem de pontos'}</font>",
                                           small))
             if len(chunk) < per_page:
                 cells[0] += [""] * (per_page - len(chunk))
                 cells[1] += [""] * (per_page - len(chunk))
-            grid = Table(cells, colWidths=[56 * mm] * per_page,
+            grid = Table(cells, colWidths=[43.5 * mm] * per_page,
                          rowHeights=[None, 11 * mm])
             grid.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
                                       ("LEFTPADDING", (0, 0), (-1, -1), 1), ("RIGHTPADDING", (0, 0), (-1, -1), 1),
@@ -1155,11 +1197,14 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         from_cloud = [name for name, _, source in rendered if source != "mesh"]
         story.append(Paragraph(
             f"{len(rendered)} corpos renderizados em Cycles. {len(from_mesh)} deles a partir da <b>malha que a própria "
-            f"família escreve</b> (<font face='Courier'>FieldFamily.geometry_mesh</font> — as duas chapas do suporte, o "
-            f"cone do bocal, a esfera da antena: corpos fechados ou abertos como a geometria é); os outros "
-            f"{len(from_cloud)} a partir de uma superfície de pastilhas orientadas construída sobre a nuvem de pontos, "
-            "porque a família não declara malha. A etiqueta sob cada figura diz qual dos dois foi usado: nenhuma "
-            "geometria é inventada, e a diferença entre um CAD e um retrato da amostra não fica escondida.", small))
+            f"família escreve</b> (<font face='Courier'>FieldFamily.geometry_mesh</font> — a caixa dupla do suporte, o "
+            "cone do bocal, a esfera da antena, a casca da asa e da aeronave, a chapa com as sete aletas, o espelho de "
+            "tubos, a válvula, a pilha, o moinho e o joelho de erosão: fechados onde o corpo é fechado e abertos onde "
+            f"ele é aberto); os outros {len(from_cloud)} a partir de uma superfície de pastilhas orientadas construída "
+            "sobre a nuvem de pontos, porque a família não declara malha. A etiqueta sob cada figura diz qual dos dois "
+            "foi usado, e todas as malhas passam por três contas antes de virarem figura: aresta de borda exatamente "
+            "onde o corpo se abre, nenhuma aresta usada por mais de dois triângulos, e volume assinado positivo — uma "
+            "malha com as faces para dentro não é o mesmo corpo.", small))
     elif any((families.get(name) is not None and (_shape(families[name]) or {}).get("dim") == 3) for name in names):
         story.append(Paragraph(
             "Os renders 3-D não foram gerados nesta execução (<font face='Courier'>PINNEAPPLE_LPM_RENDER=0</font>): "
@@ -1270,38 +1315,81 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                                "confiança calibrada está mais perto do limiar de decisão, grava-os no mesmo dataset "
                                "marcados como refinados e refaz o fit <i>warm</i> a partir da rodada anterior.", body))
     else:
-        data = [["família", "propostos", "adicionados", "antes", "depois", "tolerância", "ganho"]]
+        data = [["família", "propostos", "adicionados", "antes", "corpos", "depois", "tolerância", "ganho"]]
         for row in refined:
             before = document["before"].get(row["family"])
             after = row["refinement"].get("held_out_relative_l2", row["held_out"])
             gain = "—" if before is None or after is None else f"{100 * (after - before) / before:+.1f}%"
             data.append([row["family"], row["refinement"].get("proposed", "—"), row["refinement"].get("added", "—"),
-                         number(before), number(after), number(row["tolerance"], 2), gain])
-        story.append(table(data, [26, 18, 20, 16, 16, 18, 16]))
-        story.append(Paragraph("antes = a rodada que o refinamento herdou (snapshot dos cartões); depois = o fit "
-                               "<i>warm</i> que incluiu os corpos novos. O held-out é sempre das geometrias "
-                               "sorteadas, então os dois números são sobre o mesmo tipo de corpo.", small))
+                         number(before), (document.get("before_designs") or {}).get(row["family"], "—") or "—",
+                         number(after), number(row["tolerance"], 2), gain])
+        story.append(table(data, [26, 18, 20, 16, 14, 16, 16, 14]))
+        stamp = document.get("before_stamp") or "?"
+        story.append(Paragraph(
+            f"<b>antes</b> = o snapshot <font face='Courier'>{stamp}</font>, medido no held-out que o cartão dele "
+            "declara — split por geometria, semente fixa, o número de corpos na coluna <i>corpos</i>; <b>depois</b> = o "
+            "fit <i>warm</i> sobre o mesmo dataset mais os corpos que a rodada acrescentou, medido no mesmo split e na "
+            "mesma métrica, e é por isso que a diferença entre os dois é atribuível ao refinamento. <b>propostos</b> são "
+            "as candidatas que a aquisição escolheu; <b>adicionados</b> são as que passaram pela validação da família e "
+            "entraram no dataset — e é o segundo número que pesa: uma rodada que propôs 40 e acrescentou 0 não mudou o "
+            "dataset, e o <i>depois</i> dela é o mesmo modelo remedido, não um modelo melhor. O ganho é "
+            "(depois − antes)/antes; negativo é melhora, porque o número é erro.", small))
+
+    # dois tipos de comparação, e misturá-los é o erro que este relatório não pode cometer: o corpus de fora é dado
+    # que ninguém deste projeto resolveu, e a linha do modelo da Luminary no *nosso* held-out é uma medição interna.
+    # As duas aparecem, cada uma na sua seção, e cada número leva o protocolo em que foi medido
+    external = [c for c in document["comparisons"] if c.get("external")]
+    inhouse = [c for c in document["comparisons"] if not c.get("external")]
 
     story.append(Paragraph("Corpora externos", h2))
-    if not document["comparisons"]:
+    if not external:
         story.append(Paragraph("Nenhuma comparação externa registrada ainda.", body))
-    for comparison in document["comparisons"]:
+    else:
+        story.append(Paragraph(
+            "Corpora resolvidos e publicados por outra pessoa, sobre os quais nada aqui foi treinado — a validação é "
+            "só de leitura, e a licença de cada um está na linha do corpus. A coluna <i>corpos</i> é quantos casos "
+            "entraram na medição: um número sem ela não diz sobre o que foi medido.", small))
+    for comparison in external:
         story.append(Paragraph(str(comparison["corpus"] or comparison["file"]), body))
-        data = [["modelo", "held-out", "p90", "pior", "campo const.", "portões"]]
-        for row in comparison["rows"]:
-            gates = row.get("gates") or {}
-            verdict = " / ".join(f"{check} {str(gates[check]).split(' ')[0].lower()}"
-                                 for check in ("accuracy", "baseline") if check in gates) or "—"
-            data.append([row.get("model", "?"), number(row.get("relative_l2")), number(row.get("p90")),
-                         number(row.get("worst")), number(row.get("baseline")), verdict])
-        story.append(table(data, [34, 18, 16, 16, 22, 50]))
+        story.append(_comparison_table(comparison, table, number))
         if comparison["not_compared"]:
             story.append(Paragraph("não comparados: " + "; ".join(
                 f"{item['model']} ({item['reason']})" for item in comparison["not_compared"]), small))
         story.append(Spacer(1, 4))
-    chart = _chart_shift(document["comparisons"], assets / "external.png")
+    chart = _chart_shift(external, assets / "external.png")
     if chart:
         story.append(figure(chart))
+
+    if inhouse:
+        story.append(Paragraph("O mesmo modelo, medido no nosso próprio espaço", h2))
+        story.append(Paragraph(
+            "Estas linhas <b>não</b> são um corpus externo: os corpos são do espaço de projeto da campanha e o split é o "
+            "do nosso próprio cartão. Elas ficam aqui, e não na tabela de fora, porque a comparação que elas sustentam é "
+            "outra — a mesma métrica aplicada a modelos diferentes nos mesmos corpos. Leia cada número com a sua coluna "
+            "<i>corpos</i>: uma medição em 40 corpos e outra em 300 são protocolos diferentes, e a diferença entre elas "
+            "não é uma diferença de modelo.", small))
+        for comparison in inhouse:
+            story.append(Paragraph(str(comparison["corpus"] or comparison["file"]), body))
+            story.append(_comparison_table(comparison, table, number))
+            family = _family_of(comparison["file"], document)
+            row = next((r for r in document["rows"] if r.get("family") == family), None)
+            if row and row.get("held_out") is not None and comparison["n_measured"]:
+                whole = row.get("n_holdout")
+                if whole and comparison["n_measured"] < whole:
+                    story.append(Paragraph(
+                        f"o cartão do <font face='Courier'>{family}</font> mede {number(row['held_out'])} em "
+                        f"{whole} corpos do held-out; a linha acima mediu {comparison['n_measured']} deles. Os dois "
+                        "estão certos e não são o mesmo número, e é por isso que o protocolo vai escrito ao lado de "
+                        "cada um.", small))
+                else:
+                    story.append(Paragraph(
+                        f"o cartão do <font face='Courier'>{family}</font> mede {number(row['held_out'])} em "
+                        f"{comparison['n_measured']} corpos: a linha acima e o cartão são a mesma medição, feita duas "
+                        "vezes por caminhos diferentes — e elas concordam.", small))
+            if comparison["not_compared"]:
+                story.append(Paragraph("não comparados: " + "; ".join(
+                    f"{item['model']} ({item['reason']})" for item in comparison["not_compared"]), small))
+            story.append(Spacer(1, 4))
 
     story.append(PageBreak())
     story.append(Paragraph("O modelo da Luminary, e o que dá para comparar", h2))
@@ -1320,13 +1408,70 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "<font face='Courier'>--domino-steps</font>, limitada pela licença: o corpus deles é "
         "<font face='Courier'>cc-by-nc-4.0</font> e aqui só pode servir de validação.", body))
 
+    # ---- a revisão externa: o que ela apontou, o que já mudou por causa dela, e o que fica para depois -----------
+    measured = [row for row in document["rows"] if row.get("held_out") is not None]
+    within = [row for row in measured if row.get("tolerance") is not None
+              and row["held_out"] <= row["tolerance"]]
+    story.append(Paragraph("A revisão externa, e o que ela mudou", h2))
+    story.append(Paragraph(
+        f"Uma revisão técnica independente leu o relatório anterior e o classificou em 8,5/10, com TRL 4–5: "
+        f"arquitetura sólida em nove estágios, verificação física honesta, e o defeito onde a campanha realmente estava "
+        f"— {len(measured)} de {len(document['rows'])} espaços de projeto medidos, {len(within)} dentro da própria "
+        f"tolerância. A recomendação foi investir em <b>profundidade, não em abrangência</b>. As correções que ela pediu "
+        "e que este documento já carrega:", body))
+    story.append(Paragraph(
+        "1) <b>protocolo em cada número</b>: o número do cartão, o do comparador e o do snapshot do refinamento aparecem "
+        "agora com o corpus, o split e o número de corpos ao lado, e cada um na seção certa — a comparação interna do "
+        "DoMINO saiu de “corpora externos” e ganhou a sua, com a linha dele marcada como medida nos 40 corpos da "
+        "rodada que o treinou e não nos 300; 2) <b>a rodada de "
+        "refinamento</b> diz o que ela acrescentou de fato: uma retomada que já não propunha nada gravava "
+        "“0 adicionados” para 40 corpos que estavam no dataset, e o ganho de held-out aparecia sem autor; 3) <b>o "
+        "catálogo rigor</b> não conta mais trabalho na fila como trabalho liberado; 4) a tolerância do "
+        "<font face='Courier'>pp_wing3d</font> é dita em múltiplo (3,45×), não em “doze vezes”; 5) <b>a geometria "
+        "deixou de ser um retrato da amostra</b>: onze das doze famílias 3-D entregam a malha do corpo, e a figura "
+        "mostra o CAD, com a orientação verificada pelo volume assinado.", body))
+    # o piso mais forte, medido onde ele existe: a linha do vizinho mais próximo, quando alguma comparação a tem
+    nearest = [(comparison["file"], row) for comparison in document["comparisons"] for row in comparison["rows"]
+               if row.get("nearest_shape") is not None]
+    neighbour_phrase = (
+        f"já está medido (coluna <i>vizinho</i>): {number(nearest[0][1]['nearest_shape'])} contra "
+        f"{number(nearest[0][1]['relative_l2'])} do modelo, no mesmo held-out. Um modelo que não bate o vizinho não "
+        "aprendeu forma, e o número passa a ser um portão do comparador"
+        if nearest else
+        "já está implementado no comparador (coluna <i>vizinho</i>) e entra na próxima medição: um modelo que não "
+        "bate o vizinho mais próximo do treino não aprendeu forma")
+    story.append(Paragraph(
+        "O que ela pediu e ainda <b>não</b> está aqui, na ordem em que faz diferença:", body))
+    story.append(Paragraph(
+        "• <b>um piso mais forte que o campo constante</b> — o campo emprestado dos corpos mais parecidos do treino "
+        f"{neighbour_phrase}; "
+        "• <b>várias sementes por família</b>, porque um número com uma semente só não tem barra de erro; "
+        "• <b>separação explícita entre validação e teste travado</b>: hoje a rodada de refinamento olha o mesmo "
+        "held-out que a escolha do modelo, e um teste aberto uma vez só seria a única defesa contra o ajuste de "
+        "hiperparâmetro por repetição; "
+        "• <b>grupo de controle da aprendizagem ativa</b>: a mesma quantidade de corpos sorteados ao acaso, para que "
+        "o ganho seja da aquisição e não do número de corpos; "
+        "• <b>métricas de engenharia por canal</b> — a força, o momento e o pico local que o cliente lê, e não só o "
+        "L2 do campo inteiro; "
+        "• <b>os portões estruturados do VeriPhysics</b> (conservação, resíduo, contorno), que exigem quadratura e "
+        "uma equação declarada: as famílias de superfície em nuvem de pontos não os carregam, e é por isso que o "
+        "relatório diz “not applicable” em vez de “passed”; "
+        "• <b>o ponto de equilíbrio</b> N = (T_dataset + T_treino)/(T_solver − T_inferência): quantas simulações o "
+        "modelo tem de substituir para pagar o que custou.", body))
+    story.append(Paragraph(
+        "A ordem de trabalho em quatro fases: <b>Fase 1 — consolidação científica</b> (protocolo por número, sementes, "
+        "teste travado, controle da aquisição, piso do vizinho); <b>Fase 2 — profundidade por família</b> (tolerância "
+        "de verdade nas duas ou três que o cliente usa, com dados de maior fidelidade); <b>Fase 3 — industrialização</b> "
+        "(custo, speedup, break-even, cartão de limitações assinado); <b>Fase 4 — modelos de fundação</b>, com o "
+        "corpus de que hoje não se dispõe.", body))
+
     story.append(Paragraph("Fila", h2))
     jobs = (document.get("queue") or {}).get("jobs") or []
     catalogues = (document.get("queue") or {}).get("catalogues") or {}
     if catalogues:
         story.append(Paragraph("Os dois catálogos da fila", h3))
         story.append(Paragraph(
-            "O <font face='Courier'>pp_wing3d</font> mediu 0,3447 em corpos que nunca viu: doze vezes acima da "
+            "O <font face='Courier'>pp_wing3d</font> mediu 0,3447 em corpos que nunca viu — <b>3,45 vezes</b> a "
             "tolerância de 0,10 que a família declarou antes de medir, e muito abaixo do campo constante (0,953). Duas "
             "alegações, e só uma delas é verdadeira — então a campanha carrega <b>dois catálogos</b>, com o mesmo "
             "conjunto de espaços de projeto e critérios de admissão diferentes. Nenhum dos dois foi descartado: cada "
@@ -1334,20 +1479,25 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "critério a admitiu.", body))
         data = [["catálogo", "critério", "o que a admissão quer dizer", "hoje"]]
         for name, spec in catalogues.items():
-            admitted = [job for job in jobs if f"-{name}" in str(job.get("id"))
-                        and job.get("status") in ("done", "running", "pending", "blocked")]
-            passed = [job for job in jobs if f"-{name}" in str(job.get("id")) and job.get("status") == "skipped"]
+            mine = [job for job in jobs if f"-{name}" in str(job.get("id"))]
+            # "liberado" é o trabalho que o critério deixou rodar e que rodou; um trabalho na fila espera o critério,
+            # não foi liberado por ele — contar os dois juntos fazia o catálogo rigor dizer "não admitido" e, na
+            # mesma célula, "45 liberados"
+            released = [job for job in mine if job.get("status") in ("done", "running")]
+            waiting = [job for job in mine if job.get("status") == "pending"]
+            passed = [job for job in mine if job.get("status") == "skipped"]
             data.append([f"<b>{name}</b><br/>{spec.get('title', '')}",
                          f"<font face='Courier'>{spec.get('criterion', '?')}</font>",
                          str(spec.get("means", "")) + "<br/><b>admite:</b> " + str(spec.get("admits", "")),
                          str(spec.get("today", "")) +
-                         f"<br/>{len(admitted)} trabalho(s) liberado(s), {len(passed)} registrado(s) como não "
-                         "executado(s) por este critério"])
-        story.append(table(data, [30, 18, 66, 48]))
+                         f"<br/>{len(released)} executado(s), {len(waiting)} na fila atrás do critério, "
+                         f"{len(passed)} registrado(s) como não executado(s) por ele"])
+        story.append(table(data, [30, 18, 60, 54]))
         story.append(Paragraph("Um trabalho marcado <i>skipped</i> não foi apagado: ele carrega o número que o barrou. "
-                               "Quando o <font face='Courier'>pp_wing3d</font> chegar à tolerância, o catálogo rigor "
-                               "libera os seus 45 e o baseline os registra como já feitos — a fila não é reescrita à "
-                               "mão.", small))
+                               "Se o <font face='Courier'>pp_wing3d</font> chegar à tolerância, o catálogo rigor libera "
+                               "os que estão na fila atrás dele e o baseline os registra como já feitos — a fila não é "
+                               "reescrita à mão, e o número de trabalhos que isso destrava é o da coluna, não uma "
+                               "estimativa.", small))
         story.append(Spacer(1, 5))
     if not jobs:
         story.append(Paragraph("Sem fila registrada.", body))
@@ -1391,7 +1541,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         args.json.write_text(json.dumps(document, indent=1, default=str), encoding="utf-8")
     pdf = build_pdf(document, args.pdf, assets=args.assets)
-    print(f"{pdf}: {len(document['rows'])} famílias, {len(document['comparisons'])} corpora externos")
+    print(f"{pdf}: {len(document['rows'])} famílias, {sum(1 for c in document['comparisons'] if c.get('external'))} corpora externos")
     return 0
 
 

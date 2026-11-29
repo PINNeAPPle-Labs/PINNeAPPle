@@ -385,13 +385,19 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
                           geometry_id=int(record["geometry_id"]), label=record["label"])
 
     rounds = list(manifest.get("refinement") or [])
+    specs: list[Any] = []
+    recovered: list[int] = []
     if rounds and not (root / "model" / "refinement.json").is_file():
         # the round is already in the dataset and only its refit is missing: proposing again would simulate a second
         # set of bodies around a model that never saw the first one, and record both as the same round
-        specs: list[Any] = []
         round_info = dict(rounds[-1])
+        # os corpos que a rodada acrescentou estão no manifesto, e é de lá que o número sai: ``specs`` fica vazio neste
+        # caminho de propósito — não há proposta nova —, e escrever ``len(specs)`` aqui já custou um relatório dizendo
+        # "40 propostos, zero acrescentados" para uma rodada que acrescentou 40
+        recovered = [int(g) for g in (manifest.get("refined_geometries") or [])]
         if verbose:
-            print(f"  {name}: round {round_info.get('round')} is already in the dataset; refitting without proposing")
+            print(f"  {name}: round {round_info.get('round')} is already in the dataset "
+                  f"({len(recovered)} bodies); refitting without proposing")
     else:
         # one pass over the training designs: the knots come from the scores and the confidence is that map applied
         # to the same numbers. Measuring them twice cost minutes per round on the GPU, before any epoch ran.
@@ -407,7 +413,8 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
                     "note": "every proposal fell outside the family's declared ranges"}
         round_info = {"round": len(rounds) + 1, "proposed": len(proposals), "threshold": float(threshold),
                       "scores": {"mean": float(sum(scores) / len(scores)), "min": min(scores), "max": max(scores)},
-                      "seed": int(seed), "policy": "cluster at the confidence threshold on the training designs"}
+                      "seed": int(seed), "policy": "cluster at the confidence threshold on the training designs",
+                      "geometry_ids": [s.geometry_id for s in specs]}
         extend_dataset(family, dataset, specs, refinement=round_info)
         if verbose:
             print(f"  {name}: {len(specs)} refined bodies added, {len(proposals) - len(specs)} refused by validate")
@@ -423,7 +430,8 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
                     batch_designs=min(24, max(4, manifest["n_geometries"] + len(specs))),
                     **{key: config[key] for key in ("width", "code", "n_heads", "n_freq", "backbone",
                                                     "attn_layers", "attn_heads") if key in config})
-    out = {**round_info, "added": len(specs), "geometry_ids": [s.geometry_id for s in specs],
+    added = [s.geometry_id for s in specs] or recovered      # o que esta rodada pôs no dataset, com ou sem proposta
+    out = {**round_info, "added": len(added), "geometry_ids": added,
            "held_out_relative_l2": summary["held_out_relative_l2"],
            "constant_field_baseline_relative_l2": summary["constant_field_baseline_relative_l2"],
            "within_tolerance": summary["within_tolerance"],

@@ -93,9 +93,14 @@ def test_a_tilted_seat_loads_one_edge_and_a_flat_one_loads_the_whole_face():
     assert tilted_field[0] < 0.2 * tilted_field[-1], (tilted_field[0], tilted_field[-1])
     # e a face paralela é praticamente uniforme, que é o que uma sapata alinhada faz
     assert np.ptp(flat_field) < 0.35 * float(np.mean(flat_field)), (float(np.ptp(flat_field)), float(np.mean(flat_field)))
-    # crescer a indentação carrega mais, com o mesmo material
-    deeper = family.field(_contact(tilt_um=0.0, indentation_um=30.0))[:, 0]
-    assert float(np.mean(deeper)) > float(np.mean(flat_field))
+    # crescer a indentação carrega mais, com o mesmo material — e a comparação é em MPa, porque o *campo* é
+    # adimensional de propósito (a razão p/(E·δ/h) é ~invariante em δ, que é justamente o que a normalização compra)
+    deeper = _contact(tilt_um=0.0, indentation_um=30.0)
+    deeper_points, _ = family.points_and_normals(deeper)
+    flat_points, _ = family.points_and_normals(flat)
+    deeper_mean = family.engineering_metrics(deeper, deeper_points, family.field(deeper))["mean_pressure_mpa"]
+    flat_mean = family.engineering_metrics(flat, flat_points, family.field(flat))["mean_pressure_mpa"]
+    assert deeper_mean > flat_mean, (deeper_mean, flat_mean)
 
 
 @needs_calculix

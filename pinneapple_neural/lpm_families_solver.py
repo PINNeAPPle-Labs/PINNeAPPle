@@ -506,9 +506,13 @@ class ContactBlock(FieldFamily):
     title = "Contato com cunha (CalculiX ccx): pressão de contato ao longo da interface"
     domain = "structures / contato unilateral e fricção, CalculiX ccx"
     dim = 2
-    field_names = ("contact_pressure_mpa",)
-    field_units = ("MPa",)
-    field_scale = (50.0,)
+    # o campo é adimensional, e não a pressão em MPa: a pressão de contato escala com E·δ/h, então entre um projeto de
+    # 4 GPa e outro de 200 GPa o alvo varia duas ordens de grandeza, e um MSE sobre a pressão crua simplesmente ignora
+    # os projetos de baixa pressão (foi o que aconteceu: mediana 0,33 e oito de sessenta piores que prever a média).
+    # Dividir pela tensão elástica de referência é o mesmo que o canal faz ao aprender Cp em vez de p
+    field_names = ("contact_stress_ratio",)
+    field_units = ("-",)
+    field_scale = (0.6,)
     characteristic_length_m = 0.10              # largura nominal da interface, o comprimento que o modelo vê
     n_points = 41                               # um ponto por nó escravo: a interpolação é a do solver, sem suavizar
     tolerance = 0.06
@@ -704,6 +708,12 @@ class ContactBlock(FieldFamily):
             raise RuntimeError("o .dat do ccx não trouxe a reação do topo (*NODE PRINT, RF)")
         return pressures[-1], abs(forces[-1])
 
+    def _reference_stress(self, spec: DesignSpec) -> float:
+        """A tensão elástica do caso, em MPa: ``E·δ/h`` — o que a pressão de contato acompanha em todo o espaço."""
+        block = self._block(spec)
+        return float(spec.operating["youngs_gpa"]) * 1000.0 * (
+            float(spec.operating["indentation_um"]) * 1e-3) / block["height"]
+
     def _profile(self, spec: DesignSpec, result: dict[str, Any]) -> np.ndarray:
         """A pressão de contato na grade de pontos, a partir do bloco do ccx.
 
@@ -722,8 +732,9 @@ class ContactBlock(FieldFamily):
         return np.interp(self._along_mm(spec), positions, values)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
-        """A pressão nos pontos da interface, lida dos nós escravos pela posição em x."""
-        return self._profile(spec, self._solve_raw(spec))[:, None]
+        """A pressão de contato dividida pela tensão elástica de referência, nos pontos da interface."""
+        ratio = self._profile(spec, self._solve_raw(spec)) / max(self._reference_stress(spec), 1e-12)
+        return ratio[:, None]
 
     def solve_report(self, spec: DesignSpec) -> dict[str, Any]:
         result = self._solve_raw(spec)
@@ -731,14 +742,14 @@ class ContactBlock(FieldFamily):
 
     def mesh_convergence(self, spec: DesignSpec) -> dict[str, float]:
         """A diferença da pressão de contato entre duas malhas — o erro da própria referência."""
-        coarse = self._profile(spec, self._solve_raw(spec))
-        fine = self._profile(spec, self._solve_raw(spec, cells=(64, 24)))
+        coarse = self.field(spec)[:, 0]
+        fine = self._profile(spec, self._solve_raw(spec, cells=(64, 24))) / max(self._reference_stress(spec), 1e-12)
         difference = float(np.linalg.norm(fine - coarse) / max(float(np.linalg.norm(coarse)), 1e-12))
         return {"coarse_seconds": self._solve_raw(spec)["seconds"], "refined_relative_l2_on_pressure": difference}
 
     def equilibrium_error(self, spec: DesignSpec) -> float:
         """O desequilíbrio: a força que a pressão de contato soma contra a reação que o solver mediu, relativa."""
-        field = self.field(spec)[:, 0]                           # MPa
+        field = self._profile(spec, self._solve_raw(spec))       # MPa, direto do solver
         along = self._along_mm(spec)
         reacted = float(np.trapezoid(field, along))              # MPa·mm = N na espessura de 1 mm
         applied = float(self._solve_raw(spec)["reaction_n"])     # N, do *NODE PRINT do topo
@@ -750,7 +761,9 @@ class ContactBlock(FieldFamily):
     def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
         """A força total de contato por unidade de largura, em N/m — ela tem de fechar com a reação do apoio."""
         values = np.asarray(field, dtype=np.float64).reshape(-1)[: len(points)]
-        return float(1e3 * np.trapezoid(values, self._along_mm(spec)))      # MPa·mm = N por mm de espessura -> N/m
+        # o campo é a razão adimensional: a força sai ao multiplicar pela tensão de referência do caso
+        stress = values * self._reference_stress(spec)
+        return float(1e3 * np.trapezoid(stress, self._along_mm(spec)))      # MPa·mm -> N/m
 
     def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
         """A pressão de pico, onde ela está e quanto da interface fechou — os números de um assentamento."""
@@ -758,8 +771,9 @@ class ContactBlock(FieldFamily):
         along = self._along_mm(spec)
         threshold = 1e-3 * max(float(values.max()), 1e-12)
         closed = along[values > threshold]
-        return {"peak_pressure_mpa": float(values.max()),
-                "mean_pressure_mpa": float(values.mean()),
+        stress = self._reference_stress(spec)                    # razão -> MPa, para o número de engenharia
+        return {"peak_pressure_mpa": float(values.max()) * stress,
+                "mean_pressure_mpa": float(values.mean()) * stress,
                 "peak_position_mm": float(along[int(np.argmax(values))]),
                 "closed_fraction": float(closed.size) / max(len(values), 1)}
 

@@ -135,7 +135,7 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                        r"\rho\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+\mu\nabla^2\mathbf{u},"
                        r"\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
     "pp_contact2d": (r"p_n\geq0,\quad g_n\geq0,\quad p_n\,g_n=0,\quad "
-                     r"\left|p_t\right|\leq\mu\,p_n",),
+                     r"\left|p_t\right|\leq\mu\,p_n,\quad \bar p=\frac{p_n}{E\,\delta/h}",),
 }
 
 __all__ = ["EQUATIONS"]

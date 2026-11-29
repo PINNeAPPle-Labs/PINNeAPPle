@@ -52,7 +52,7 @@ rather than rebuilt.
 |---|---|---|
 | History-aware validated domain | [`history_domain.py`](../../pinneapple_veriphysics/history_domain.py): state coverage, path coverage under DTW or Fréchet, admissible transitions, the verdict after each state. [`validated_domain.py`](../../pinneapple_veriphysics/validated_domain.py) keeps the parametric box | **First cut** — states and paths; the deployed, running version is not wired yet |
 | Thermodynamic verification | [`thermodynamics.py`](../../pinneapple_veriphysics/thermodynamics.py): Clausius–Duhem, second law, entropy production, first law, stress against the declared free energy, monotone internal variables, residual map along a path. `pinneapple_check` PC101–PC105 keep the field-level conservation | **First cut** — scalar dissipation of a declared ψ; the report is not yet a section of the dossier |
-| Constitutive verification | objectity and tangent are covered by the adapter audit; yield surface, flow rule, hardening law and Kuhn–Tucker are not | **Partial** |
+| Constitutive verification | [`constitutive.py`](../../pinneapple_veriphysics/constitutive.py): yield surface by probing, normalised flow angle, Kuhn–Tucker; objectivity and the tangent through the adapter audit; hardening law not covered | **Partial** |
 | Bring your own model | [`model_adapter.py`](../../pinneapple_veriphysics/model_adapter.py): torch (analytic Jacobian), ONNX, remote endpoint, any callable, a model with state, plus the `StudyModel` bridge and `check_model` auditing the declarations | **Implemented** — TensorFlow and JAX go through the callable adapter for now, black box |
 | Virtual testing laboratory | one protocol, uniaxial stress, in [`constitutive_reference.py`](../../pinneapple_veriphysics/constitutive_reference.py) (`uniaxial_stress_step`); the rest of the list is not built | **Partial** — 1 of 12 protocols |
 | Stress testing and falsification | `pinneapple_analysis.validation.arena` (#707): differential evolution, CMA-ES, evasion and false-alarm search, mutation score, ROC/AUC, replayable cases. [`metamorphic.py`](../../pinneapple_analysis/validation/metamorphic.py): symmetry, similarity, invariance, monotonicity. [`robustness.py`](../../pinneapple_veriphysics/robustness.py): extrapolation shells, ensemble spread, weight sensitivity | **Mostly exists** — for fields |
@@ -60,7 +60,7 @@ rather than rebuilt.
 | Uncertainty | `pinneapple_analysis.uncertainty`: `conformal.py`, `quantile.py`, `residual_bound.py`; ensemble spread in `robustness.py`. No trajectory propagation, no risk-coverage curve | **Partial** |
 | Automatic domain expansion | `pinneapple_data/active_learning.py` (collocation refinement during PINN training) | **Partial** — not domain expansion |
 | Contracts and evidence | `dossier.py`, `evidence_report.py`, `evidence_package.py`, `ledger.py`, `validation_case.py` (append-only revisions, expert review), `model_grade.py`, `scope.py`, `usecase.py`, `maturity.py`; `pinneapple_security.signing` | **Mostly exists** — no declarative contract file |
-| Multiscale | — | **Missing** |
+| Multiscale | [`multiscale.py`](../../pinneapple_veriphysics/multiscale.py): Hill–Mandel and Voigt/Reuss bounds; no RVE-size test | **Partial** |
 | Runtime guard | `pinneapple_physics.physics_audit` monitor (OK / WARN / ALARM), `pinneapple_analysis.trust.drift.DriftMonitor` (#114) on served traffic, `darcy_checks` drift monitor. No stateful rollback | **Partial** |
 
 The shape of the gap was consistent: the library knew how to check a *result*, and how to check a *point*. It did
@@ -118,12 +118,12 @@ outside. The verification cannot be the training.
 |---|---|---|
 | Stress–strain consistency | Strain path in, stress path out, checked against a reference law | partial — the reference J2 law is the oracle; no metric against a reference model yet |
 | Material objectivity | Indifference to the reference frame | partial — the `Symmetry` metamorphic relation is the mechanism, not applied to constitutive laws yet |
-| Material symmetry | Isotropy and anisotropy | missing |
+| Material symmetry | Isotropy and anisotropy | partial — the yield-surface spread is one anisotropy signal among several |
 | Stress symmetry | Tensor symmetry when the formulation requires it | missing — one comparison, not yet a check |
-| Yield surface validation | The yield surface is where the model says it is | partial — `J2Material.yield_function` on the reference; no check for a black box |
-| Flow rule verification | Normality or the declared non-associated rule | missing |
+| Yield surface validation | The yield surface is where the model says it is | implemented — `constitutive.yield_surface` probes the onset from six deviatoric directions and reports their spread |
+| Flow rule verification | Normality or the declared non-associated rule | implemented — the angle between the inelastic strain and the deviatoric stress is the measurement |
 | Hardening law verification | Isotropic, kinematic, combined | missing |
-| Kuhn–Tucker conditions | Complementarity | missing |
+| Kuhn–Tucker conditions | Complementarity | implemented — no flow on a path that stays inside the surface, flow on one that leaves it |
 | Constitutive tangent verification | Algorithmic tangent against autodiff and finite differences | partial — the adapter audits an analytic Jacobian; no algorithmic-tangent check across a step |
 | Material stability checker | Stability criteria appropriate to the formulation | missing |
 | Polyconvexity assessment | Structural or numerical assessment where it applies | missing |
@@ -192,7 +192,8 @@ For history-dependent models the missing half is *long-horizon*: the arena searc
 
 Newton–Raphson compatibility, time-step sensitivity, increment consistency, convergence monitoring after swapping
 the constitutive law, mesh sensitivity, material-point tests, single-element tests, full-structure tests.
-**All missing**, except that `verification.convergence` gives the mesh and time-step machinery for fields.
+**All missing**, except that `verification.convergence` gives the mesh and time-step machinery for fields, and the
+constitutive probes of §3.3 answer the material-point question without a solver.
 
 ### 3.8. Physics-aware uncertainty quantification — P1
 
@@ -210,8 +211,11 @@ the constitutive law, mesh sensitivity, material-point tests, single-element tes
 ### 3.9. Automatic domain expansion — P1
 
 Active-learning acquisition — partial (`pinneapple_data.active_learning`, for collocation, not for domains).
-Trajectory sampling, adaptive domain refinement, solver fallback, automatic retraining, domain versioning —
-partially covered only by the `model_id` binding and the `ValidationCase` revision chain.
+Trajectory sampling — implemented as the proposal half of `domain_expansion`: the unsupported paths furthest from the
+evidence, kept apart so five proposals are five experiments. Adaptive domain refinement, solver fallback, automatic
+retraining — missing. Domain versioning — partial, through the `model_id` binding and the `ValidationCase` revision
+chain. The rule that matters is enforced in code: `expand_after_validation` only enlarges the domain with evidence
+that is independent and carries a reference, and keeps a failed observation as evidence that does not support.
 
 The rule that makes this safe: the domain expands only after a **new independent validation**, never because new
 data was added.
@@ -220,11 +224,11 @@ data was added.
 
 | Feature | Status |
 |---|---|
-| Physics contract schema (declarative file) | missing — the code has `DomainPolicy`, `ScopeOfUse`, `ValidationProfile` as objects, not a file |
+| Physics contract schema (declarative file) | implemented — `contracts.PhysicsContract` reads YAML or JSON, refuses an unknown check name and decides `accepted` / `conditional` / `inconclusive` / `rejected` |
 | Validation manifest | exists — `evidence_package`, `ledger` (SHA-256, sealed entries) |
 | Model validity passport | partial — `model_grade` plus the dossier |
 | Evidence tracking | exists — provenance and ledger |
-| Validation expiration | missing |
+| Validation expiration | missing — a contract is a snapshot; nothing invalidates it when the model changes |
 | Reproducibility package | partial — `evidence_package` |
 | Digital signature | exists — `pinneapple_security.signing`, signed reports |
 
@@ -264,9 +268,10 @@ not run is `inconclusive`, never a pass.
 
 ### 3.11. Multiscale and multiphysics — P2
 
-Micro–macro consistency, Hill–Mandel energy equivalence, RVE validation, homogenisation verification,
-thermo-mechanical coupling, damage–plasticity coupling, chemo-mechanical coupling, cross-physics energy balance.
-**All missing.**
+Micro–macro consistency and Hill–Mandel energy equivalence — implemented in `multiscale.hill_mandel`, with the
+Voigt/Reuss bounds an effective property has to obey. RVE validation (is the volume large enough?), homogenisation
+verification, thermo-mechanical coupling, damage–plasticity coupling, chemo-mechanical coupling and the cross-physics
+energy balance — **missing**.
 
 ### 3.12. Runtime physics guard — P0
 
@@ -463,12 +468,31 @@ The claim the experiment has to test, not assume: **thermodynamic consistency do
 validity**, and external verification adds evidence the architecture cannot give. If the third model does not beat
 the second on the false acceptance rate, the front has not earned its place and the document should say so.
 
-A miniature of the experiment already runs: [`examples/constitutive_trust`](../../examples/constitutive_trust/README.md)
-compares a stateless linear surrogate with the reference J2 law on a held-out non-proportional path, through the same
-adapter audit, dissipation inequality and history-aware domain. The surrogate is exact on the training path
-(0.00 MPa) and 55.75 MPa wrong on the held-out one, with 28 states violating the dissipation inequality against 0 for
-the reference; the domain marks the held-out path unsupported for both. It is two models, not three, and the
-surrogate is linear rather than neural — the honest version of the table above still needs a trained network.
+The experiment runs today in two parts, in
+[`examples/constitutive_trust`](../../examples/constitutive_trust/README.md).
+
+**Part 1, the linear surrogate**: exact on the training path (0.00 MPa, because a linear-hardening uniaxial path is a
+straight line), 55.75 MPa wrong on the held-out one, 28 states violating the dissipation inequality against 0 for the
+reference law.
+
+**Part 2, two neural constitutive models** trained on four reference paths (monotonic, cyclic, shear, biaxial), on a
+held-out cyclic path:
+
+| Model | RMSE in-distribution [MPa] | RMSE held-out [MPa] | Dissipation states, in [of 63] | Dissipation states, held-out [of 69] |
+|---|---|---|---|---|
+| Reference J2 | 0.0 | 0.0 | 0 | 0 |
+| Plain MLP (stateless) | 10.7 | 27.2 | not run | not run |
+| Structured hybrid (declared ψ) | 52.7 | 426.9 | 11 | 54 |
+
+The result is the thesis, measured rather than argued. The **most accurate** model in the table is the one with the
+least evidence: a stateless network cannot declare a free energy, so the thermodynamic question is not answered for
+it at all, and it fails every constitutive probe it can be asked. The **structured** model gives up accuracy, gains
+the ability to be asked the question, and answers *no*: 11 negative-dissipation states where it was trained, 54 of
+69 where it was not. A structure guarantees the relation it enforces and nothing else.
+
+What is still missing from the experiment of §11 as written: the third model (a TANN with the dissipation enforced by
+construction rather than declared), the false-acceptance and false-rejection rates, the risk–coverage curve and the
+solver-iteration counts. Those need a full campaign; the table above is the first honest slice of it.
 
 ## 12. What this front does not claim
 

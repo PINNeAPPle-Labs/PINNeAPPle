@@ -22,6 +22,10 @@ analysis modules (`pinneapple_analysis.verification`) already computed into some
 | `model_adapter` | **bring your own model**: one adapter for torch (analytic Jacobian), ONNX, a remote endpoint, any callable, or a model with state; `check_model` audits what the adapter declares instead of trusting it |
 | `history_domain` | a validated domain for models with **memory**: states, paths, admissible transitions, DTW and Fréchet distances, and the verdict after each state |
 | `thermodynamics` | the laws checked from outside the model: dissipation (`σ:ε̇ − ψ̇ ≥ 0`), entropy production, the first law, stress against the declared free energy, monotone internal variables, and the residual map along a path |
+| `constitutive` | the three questions a solver asks at every integration point, answered by probing: **one** yield surface (spread of the onset stress across deviatoric directions), **associated flow** (angle between the inelastic strain and the deviatoric stress) and **Kuhn–Tucker** complementarity (no flow inside the surface) |
+| `contracts` | the physics contract as a file (YAML/JSON): which checks are required, what to do when one did not run, and the verdict `accepted` / `conditional` / `inconclusive` / `rejected` |
+| `domain_expansion` | what to run next (furthest unsupported path first, kept apart from each other) and the rule that a domain grows only with a new independent validation |
+| `multiscale` | Hill–Mandel energy consistency between micro and macro, and the Voigt/Reuss bounds an effective property has to obey |
 | `constitutive_reference` | reference constitutive laws — small-strain J2 with combined hardening — used as the oracle by the checks and as the seed of the reference library |
 
 ```python

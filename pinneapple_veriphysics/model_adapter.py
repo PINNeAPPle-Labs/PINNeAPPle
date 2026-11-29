@@ -99,12 +99,24 @@ class PhysicsModel:
                  jacobian: Callable[[np.ndarray], np.ndarray] | None = None,
                  step: Callable[[Mapping[str, np.ndarray], np.ndarray],
                                 tuple[Mapping[str, np.ndarray], np.ndarray]] | None = None,
+                 initial_state: Mapping[str, np.ndarray] | None = None,
                  closes: Callable[[], None] | None = None):
         self._predict = predict
         self.contract = contract
         self._jacobian = jacobian
         self._step = step
+        self._initial_state = None if initial_state is None else {k: np.asarray(v, dtype=float)
+                                                                  for k, v in initial_state.items()}
         self._closes = closes
+
+    @property
+    def initial_state(self) -> dict[str, np.ndarray] | None:
+        """A zero state the adapter is willing to be probed from, in the shapes the model expects, or ``None``.
+
+        The shapes matter: a state variable that is a strain is a ``(3, 3)`` tensor, and no generic ``zeros(1)``
+        stands in for it.
+        """
+        return None if self._initial_state is None else {k: v.copy() for k, v in self._initial_state.items()}
 
     @property
     def can_predict(self) -> bool:
@@ -305,7 +317,7 @@ def from_stateful(step: Callable[[Mapping[str, np.ndarray], np.ndarray],
                                  tuple[Mapping[str, np.ndarray], np.ndarray]],
                   *, input_names: Sequence[str], output_names: Sequence[str], state_names: Sequence[str],
                   units: Mapping[str, str] | None = None, framework: str = "python",
-                  source: str = "") -> PhysicsModel:
+                  source: str = "", initial_state: Mapping[str, np.ndarray] | None = None) -> PhysicsModel:
     """A model with memory, however it is implemented: ``(state, x) -> (state, y)`` over named arrays.
 
     The state is a mapping of arrays; the adapter copies it, so a model that mutates its input state in place
@@ -326,7 +338,7 @@ def from_stateful(step: Callable[[Mapping[str, np.ndarray], np.ndarray],
                              gradient_source="finite differences", source=source)
     # A model with memory is followed through step(); inventing a zero state for a predict() call would answer a
     # different question from the one the caller asked.
-    return PhysicsModel(None, contract=contract, step=_step)
+    return PhysicsModel(None, contract=contract, step=_step, initial_state=initial_state)
 
 
 def from_study_model(study_model: Any) -> PhysicsModel:
@@ -364,7 +376,7 @@ def _torch_jacobian(fn: Callable[..., Any]) -> Callable[[np.ndarray], np.ndarray
 
 # ---------------------------------------------------------------------------------------------- the check
 def check_model(model: PhysicsModel, probes: Any, *, step: float = DEFAULT_STEP,
-                gradient_tol: float = 1e-4) -> CheckReport:
+                gradient_tol: float = 1e-4, state: Mapping[str, np.ndarray] | None = None) -> CheckReport:
     """Test the claims of a :class:`ModelContract` that can be tested from the outside.
 
     The probes are inputs the caller chose -- the checks cannot invent a representative input, and a model is only
@@ -437,8 +449,18 @@ def check_model(model: PhysicsModel, probes: Any, *, step: float = DEFAULT_STEP,
         if not model.contract.stateful:
             return CheckResult("stateful protocol", NOT_RUN,
                                message="the model declares no state: the history checks cannot follow it")
-        state = {n: np.zeros(np.shape(x[0, :1])) for n in model.contract.state_names}
-        new_state, out = model.step(state, x[:1])
+        start = state if state is not None else model.initial_state
+        guessed = start is None
+        if start is None:
+            start = {n: np.zeros(1) for n in model.contract.state_names}
+        try:
+            new_state, out = model.step(start, x[:1])
+        except Exception as exc:  # noqa: BLE001 - an unprobeable adapter is missing evidence, not a failure
+            if guessed:
+                return CheckResult("stateful protocol", NOT_RUN,
+                                   message=f"the adapter declares no initial state and a guess of zeros failed "
+                                           f"({type(exc).__name__}: {exc}); pass initial_state= to probe it")
+            raise
         kept = set(new_state) == set(model.contract.state_names)
         return CheckResult("stateful protocol", PASS if kept else FAIL, value=float(len(new_state)),
                            threshold=float(len(model.contract.state_names)),

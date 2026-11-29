@@ -27,6 +27,11 @@ of its own):
 ``history_domain``         a validated domain for models with memory: states, paths and admissible transitions
 ``thermodynamics``         the laws checked from outside the model: dissipation, entropy production, tangent, and a
                            residual map along a path
+``constitutive``             the solver's three questions answered by probing: one yield surface, associated flow,
+                           Kuhn-Tucker complementarity
+``contracts``              the physics contract as a file, and the verdict against the checks it requires
+``domain_expansion``       what to run next, and the rule that a domain grows only with a new independent validation
+``multiscale``             Hill-Mandel energy consistency and the Voigt/Reuss bounds of an effective property
 ``constitutive_reference`` reference constitutive laws (J2 with combined hardening) used as oracle by the checks
 ``check_record``           one record per check that ran, in the vocabulary of ``findings``
 =========================  ==============================================================================================
@@ -45,7 +50,8 @@ import importlib as _importlib
 __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness", "recommend", "execution_log",
            "example_cases", "ledger", "validation_lab", "evidence_package", "usecase", "findings", "maturity",
            "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "history_domain",
-           "thermodynamics", "constitutive_reference", "check_record"]
+           "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
+           "constitutive_reference", "check_record"]
 
 
 def __getattr__(name: str):

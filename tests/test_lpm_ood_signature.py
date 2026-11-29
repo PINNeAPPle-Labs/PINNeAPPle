@@ -1,0 +1,73 @@
+"""O alarme de fora da faixa: a assinatura é o desenho inteiro — geometria **e** parâmetros.
+
+O que este arquivo protege é o defeito que fez o carro responder com confiança a casos que não conhecia: quando a
+família varre o parâmetro sobre uma nuvem de pontos fixa, todos os desenhos têm o mesmo código de geometria; a
+referência do OOD colapsava para uma linha só, o detector se recusava a opinar e o alarme nunca tocava. O teste monta
+exatamente esse caso — pontos iguais, parâmetros diferentes — e cobra as três coisas: as assinaturas são distintas, o
+desenho fora da faixa acusa, e o desenho dentro dela não.
+"""
+from __future__ import annotations
+
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from pinneapple_neural.lpm import Design, LargePhysicsModel  # noqa: E402
+
+
+def _modelo(n_params: int = 2) -> LargePhysicsModel:
+    return LargePhysicsModel(dim=3, n_fields=1, n_params=n_params, radii=(0.1, 0.4), n_freq=2, width=16, code=8,
+                             n_heads=2, backbone="mlp")
+
+
+def _design(params: list[float], pontos: torch.Tensor | None = None) -> Design:
+    p = torch.tensor(pontos if pontos is not None else [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0],
+                                                        [0.0, 0.0, 1.0], [0.5, 0.5, 0.5]], dtype=torch.float32)
+    n = torch.tensor([[1.0, 0.0, 0.0]] * len(p), dtype=torch.float32)
+    return Design(points=p, normals=n, query=p.clone(), params=torch.tensor(params, dtype=torch.float32),
+                  target=torch.zeros(len(p), 1))
+
+
+def test_shared_points_with_different_parameters_are_different_signatures():
+    modelo = _modelo()
+    treino = [_design([i / 10.0, 0.5]) for i in range(6)]
+    modelo.remember_training_set(treino)
+    assert len(modelo.train_codes) == 6, "parâmetros diferentes sobre a mesma nuvem de pontos são desenhos diferentes"
+    assert modelo.train_codes.shape[-1] == 8 + 2, "a assinatura é o código de geometria seguido dos parâmetros"
+
+
+def test_a_design_outside_the_trained_range_is_flagged_and_one_inside_is_not():
+    modelo = _modelo()
+    modelo.remember_training_set([_design([i / 10.0, 0.5]) for i in range(6)])
+    modelo.calibrate_ood([_design([0.25, 0.5]), _design([0.75, 0.5])])
+
+    dentro = modelo.ood(_design([0.35, 0.5]))
+    fora = modelo.ood(_design([3.0, 0.5]))
+    assert dentro["ood"] is False, dentro
+    assert fora["ood"] is True, fora
+    assert any("outside the trained range" in r for r in fora["reasons"])
+
+
+def test_without_a_training_reference_the_detector_says_so_instead_of_pretending():
+    """Um modelo sem referência não pode responder "está tudo bem": ele diz que não sabe."""
+    relatorio = _modelo().ood(_design([0.5, 0.5]))
+    assert relatorio["ood"] is False
+    assert relatorio["reasons"] == ["no training reference stored"]
+
+
+def test_the_threshold_is_calibrated_on_validation_and_never_below_the_floor():
+    modelo = _modelo()
+    modelo.remember_training_set([_design([i / 10.0, 0.5]) for i in range(6)])
+    limiar = modelo.calibrate_ood([_design([0.15, 0.5]), _design([0.85, 0.5])])
+    assert limiar >= 1.5
+    assert float(modelo.ood_factor) == pytest.approx(limiar)
+
+
+def test_a_checkpoint_without_the_new_buffers_still_loads():
+    """Um ``model.pt`` de antes do limiar não pode impedir a leitura do modelo — os buffers novos ganham o padrão."""
+    from pinneapple_neural.lpm_stages.fit import _complete_state
+
+    modelo = _modelo()
+    estado = {k: v for k, v in modelo.state_dict().items() if k != "ood_factor"}
+    completo = _complete_state(modelo, estado)
+    assert "ood_factor" in completo and torch.equal(completo["ood_factor"], modelo.ood_factor)

@@ -316,6 +316,8 @@ class LargePhysicsModel(nn.Module):
         self.register_buffer("train_codes", torch.zeros(0, code))
         self.register_buffer("param_lo", torch.zeros(n_params))
         self.register_buffer("param_hi", torch.zeros(n_params))
+        # o limiar do alarme: nasce em 1,5 (a regra declarada) e é calibrado no conjunto de validação
+        self.register_buffer("ood_factor", torch.tensor([1.5]))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
         """Ensemble members for a padded batch: (H, B, Q, f)."""
@@ -361,25 +363,64 @@ class LargePhysicsModel(nn.Module):
         return {"mean": m.mean(0), "std": m.std(0), **self.ood(x)}
 
     @torch.no_grad()
-    def ood(self, x: Design, factor: float = 1.5) -> dict[str, object]:
-        """Geometry code distance to the nearest training design vs. the spread seen in training."""
+    def _ood_score(self, x: Design) -> tuple[float, list[str]]:
+        """A distância da assinatura deste desenho ao desenho de treino mais próximo, e os motivos de faixa."""
         if len(self.train_codes) < 2:
-            return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"]}
+            return 0.0, ["no training reference stored"]
         x = self._on_device(x)
         g = self.geo(x.points, x.normals)
+        if x.params.numel() and self.train_codes.shape[-1] > g.shape[-1]:
+            g = torch.cat([g, x.params.to(g.dtype)], dim=-1)
         dist = torch.cdist(g[None], self.train_codes)[0].min()
         tc = self.train_codes
         nn_train = torch.cdist(tc, tc).fill_diagonal_(float("inf")).min(1).values
         ref = torch.quantile(nn_train, 0.95).clamp_min(1e-8)
-        reasons = []
-        score = float(dist / ref)
-        if score > factor:
-            reasons.append(f"geometry {score:.2f}x farther from the training designs than usual")
+        reasons: list[str] = []
         if x.params.numel() and len(self.param_lo):
             out = (x.params < self.param_lo) | (x.params > self.param_hi)
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
-        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons}
+        return float(dist / ref), reasons
+
+    @torch.no_grad()
+    def ood(self, x: Design, factor: float | None = None) -> dict[str, object]:
+        """Distância do **desenho** — geometria e operação — ao mais próximo do treino, contra o limiar calibrado.
+
+        A assinatura é o código de geometria seguido dos parâmetros. Só o código está errado sempre que a família
+        varre o parâmetro sobre uma nuvem de pontos fixa (o carro varre o ângulo da traseira nos mesmos pontos): aí
+        todos os desenhos têm o mesmo código, a referência colapsa para uma linha e a regra nunca dispara — que é
+        exatamente como o carro respondia com confiança a casos que não conhecia.
+
+        ``factor`` sobrepõe o limiar calibrado; sem ele vale o que :meth:`calibrate_ood` escolheu no conjunto de
+        validação, e o padrão de 1,5 quando não houve calibração.
+        """
+        if len(self.train_codes) < 2:
+            # sem referência não há alarme nem absolvição: a resposta é "não sei", e ela não pode virar "está tudo bem"
+            return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"],
+                    "threshold": float(self.ood_factor)}
+        score, reasons = self._ood_score(x)
+        limiar = float(factor if factor is not None else float(self.ood_factor))
+        if score > limiar:
+            reasons.append(f"the design is {score:.2f}x farther from the training designs than the alarm allows "
+                           f"({limiar:.2f}x)")
+        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons, "threshold": limiar}
+
+    @torch.no_grad()
+    def calibrate_ood(self, holdout: list[Design], target: float = 0.10, floor: float = 1.5) -> float:
+        """Escolhe o limiar do alarme no conjunto de validação, e devolve o valor.
+
+        Calibrar aqui é o que separa um alarme de um palpite: o limiar é o quantil que deixa passar ``target`` dos
+        desenhos de validação — corpos que o modelo nunca viu mas que **estão** dentro da distribuição. Um limite
+        que dispara neles é um alarme que grita com o normal, e alarme assim é desligado pelo operador na primeira
+        semana. O piso de 1,5 impede que uma validação fácil torne o alarme frouxo.
+        """
+        if len(holdout) < 2:
+            return float(self.ood_factor)
+        scores = sorted(self._ood_score(x)[0] for x in holdout)
+        indice = min(len(scores) - 1, max(0, int(round((1.0 - target) * (len(scores) - 1)))))
+        limiar = max(floor, scores[indice])
+        self.ood_factor = torch.tensor([limiar], device=self.ood_factor.device)
+        return float(limiar)
 
     @torch.no_grad()
     def remember_training_set(self, designs: list[Design], batch_size: int = 256) -> None:
@@ -398,10 +439,13 @@ class LargePhysicsModel(nn.Module):
                  for b in (stack_designs(designs[i:i + batch_size], device=dev)
                            for i in range(0, len(designs), batch_size))]
         stacked = torch.round(torch.cat(codes).detach().cpu(), decimals=6)
-        self.train_codes = torch.unique(stacked, dim=0).to(dev)
         if designs[0].params.numel():
-            P = torch.stack([d.params for d in designs]).to(dev)
-            self.param_lo, self.param_hi = P.min(0).values, P.max(0).values
+            # a assinatura é geometria **e** operação: uma família que varre o parâmetro sobre uma nuvem de pontos
+            # fixa teria um único código para todos os desenhos, e a referência viraria uma linha só
+            P = torch.stack([d.params.detach().cpu() for d in designs])
+            stacked = torch.cat([stacked, P], dim=1)
+            self.param_lo, self.param_hi = P.min(0).values.to(dev), P.max(0).values.to(dev)
+        self.train_codes = torch.unique(stacked, dim=0).to(dev)
 
 
 def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, lr: float = 2e-3,

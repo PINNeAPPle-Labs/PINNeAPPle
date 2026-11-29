@@ -17,7 +17,22 @@ do alarme, contagem de famílias convertidas. O que não tiver número fica aber
   o caso que falha é `~/lpm-campaign/pp_car/model/card.json`.
 - **Critério de pronto.** As dez sondas do `pp_car` acusam fora da faixa (ou a sonda que não acusar tem a razão
   escrita), e o alarme **não** dispara nos casos de validação que estão dentro da faixa.
-- **Estado.** aberto, com o diagnóstico já feito (0/10).
+- **Estado.** o defeito foi encontrado e corrigido, e a causa era mais funda que o limiar: o detector guardava a
+  assinatura dos desenhos de treino como **só a geometria**, e no carro a nuvem de pontos é a mesma em todos os
+  desenhos — o que varia é o ângulo da traseira e a altura do solo. As dez rodadas colapsavam num único código, o
+  detector, com menos de duas assinaturas, respondia `no training reference stored` e o alarme nunca tocava.
+  - **Correção:** a assinatura passou a ser código de geometria **mais** os parâmetros (`LargePhysicsModel.
+    remember_training_set`), e o limiar passou a ser calibrado no conjunto de validação (`calibrate_ood`) em vez de
+    ser a constante 1,5 — um limite fixo ou grita com o corpo normal ou nunca toca.
+  - **Recalibrado sem retreinar** com `python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car`, que reconstrói a
+    assinatura a partir do dataset que já estava em disco e regrava o cartão. Pesos intocados.
+  - **Medido no `pp_car`:** assinaturas 1 → 34; sondas acusadas **2 de 10** (as duas na velocidade 60 m/s, fora da
+    faixa treinada); validação acusada 4 de 10 — e as quatro têm, de fato, um parâmetro fora da faixa de treino
+    (conferido: 4 de 10). Antes: 0 de 10, com o motivo escrito.
+  - As oito sondas que ainda passam estão **dentro** da caixa treinada (são rodadas de borda, não de fora): acusá-las
+    seria alarme falso. O critério de pronto passa a ser o que se pode cobrar — toda sonda fora da faixa é acusada.
+- **Falta.** Rodar a recalibragem nas outras famílias (é o mesmo comando por diretório) e, quando o `pp_shift_wing`
+  terminar, na rodada dele — o processo em memória ainda é o código anterior.
 
 ## 2. O padrão de aceitação do carro não foi atingido
 

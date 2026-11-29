@@ -123,6 +123,17 @@ def _warm_start(model: LargePhysicsModel, source: str | Path, expected: dict[str
     model.load_state_dict(state)
 
 
+def _complete_state(model: LargePhysicsModel, state: dict[str, Any]) -> dict[str, Any]:
+    """Preenche os buffers que o checkpoint é velho demais para ter, e só eles.
+
+    A referência do OOD ganhou dimensão e limiar ao longo do tempo; um ``model.pt`` de antes não os traz. Carregar
+    com ``strict=False`` esconderia também um peso que faltasse de verdade — o que se quer é repor o **default** dos
+    buffers novos e continuar estrito em todo o resto.
+    """
+    atuais = model.state_dict()
+    return {k: (state[k] if k in state else atuais[k].clone()) for k in atuais}
+
+
 def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsModel:
     """Load a model written by :func:`train`, so a fitted design space can be used without the pipeline.
 
@@ -142,7 +153,7 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         # the remembered codes are a buffer whose size is the number of distinct training bodies, so it has to be
         # sized from the checkpoint before the state is copied into it
         model.train_codes = state["train_codes"].clone()
-    model.load_state_dict(state)
+    model.load_state_dict(_complete_state(model, state))
     model = model.to(torch.device(device) if device is not None else torch.device(
         "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
     model.eval()
@@ -221,8 +232,10 @@ def _ood_report(model: LargePhysicsModel, family: FieldFamily,
         "held_out_flagged": sum(1 for r in inside if r["ood"]),
         "held_out_ood_score_max": scores[-1] if scores else None,
         "held_out_ood_score_median": scores[len(scores) // 2] if scores else None,
-        "threshold": "the library's own: geometry-code distance over the 95th percentile of the training "
-                     "nearest-neighbour distances, above 1.5x",
+        "threshold": float(getattr(model, "ood_factor", torch.tensor([1.5]))[0]),
+        "threshold_rule": "a distância da assinatura (geometria + parâmetros) sobre o 95º percentil das distâncias "
+                          "ao vizinho mais próximo no treino, acima do limiar calibrado na validação para deixar "
+                          "passar 90 % dela",
         "note": "reported as measured: a probe the model does not flag is not thereby inside its validity domain",
     }
 
@@ -520,6 +533,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   loss_first=round(history[0], 8) if history else None,
                   n_train_designs=len(train_designs), n_holdout_designs=len(hold_designs), device=str(dev))
     model.eval()
+    # o limiar do alarme é escolhido na validação, antes de medir: um limite fixo ou grita com o normal ou nunca toca
+    model.calibrate_ood(hold_designs)
     held = evaluate(model, _family(family_info["name"]), hold_designs, train_designs)
     ood = _ood_report(model, _family(family_info["name"]), hold_designs)
     tolerance = float(family_info.get("tolerance", 0.05))

@@ -1,0 +1,118 @@
+"""Recalibra o detector de fora-da-faixa de um modelo **já treinado**, sem treinar de novo.
+
+O problema que este módulo conserta
+-----------------------------------
+O alarme de fora da faixa não dispara em parte dos casos, e a razão medida é uma só: o detector guarda a assinatura
+dos desenhos de treino (o código de geometria e, agora, os parâmetros) e recusa-se a opinar quando sobra menos de
+duas assinaturas distintas. Em famílias que varrem o **parâmetro** sobre uma nuvem de pontos fixa — o carro varre o
+ângulo da traseira e a altura do solo nos mesmos pontos amostrados — todo desenho tem o mesmo código de geometria, a
+referência colapsa para uma linha e o alarme nunca mais toca. O modelo então responde com confiança a um caso que não
+conhece, que é a pior falha possível num surrogate.
+
+O que ele faz
+-------------
+Abre o modelo salvo, reconstrói a assinatura a partir do **dataset que já está em disco** (desenhos de treino, pelo
+``split`` que o manifesto registra), reescreve o bloco ``ood`` do cartão com o número medido e guarda as assinaturas
+de volta no ``model.pt`` — para que a próxima carga já traga a referência. Não toca nos pesos: o erro de held-out não
+muda, e o cartão diz que a recalibragem foi feita e quando.
+
+O que ele **não** faz
+---------------------
+Não conserta um detector que está medindo a coisa errada; e não promete que o alarme vai disparar. Se as sondas
+continuarem passando depois da recalibragem, o cartão mostra isso — e o problema passa a ser o detector, não o dado.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+__all__ = ["rebuild", "main"]
+
+
+def _familia(nome: str) -> Any:
+    """A família do catálogo, do mesmo jeito que as rotas a procuram."""
+    from pinneapple_neural.lpm_families_3d import families_3d
+    from pinneapple_neural.lpm_pipeline import families
+
+    conhecidas = {**families(), **families_3d()}
+    if nome not in conhecidas:
+        raise KeyError(f"família {nome!r} não está no catálogo instalado")
+    return conhecidas[nome]
+
+
+def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
+    """Recalibra o OOD de uma rodada e devolve o que mudou — sem salvar nada quando ``dry_run``."""
+    import torch
+
+    from pinneapple_neural.lpm_stages.dataset import load_dataset
+    from pinneapple_neural.lpm_stages.fit import _ood_report, load_model
+
+    raiz = Path(run_dir)
+    cartao_path = raiz / "model" / "card.json"
+    cartao = json.loads(cartao_path.read_text(encoding="utf-8"))
+    designs, manifesto = load_dataset(raiz / "dataset")
+    registros = manifesto["designs"]
+    treino = [d for d, r in zip(designs, registros, strict=True) if r.get("split") == "train"]
+    fora = [d for d, r in zip(designs, registros, strict=True) if r.get("split") != "train"]
+    if not treino:
+        raise ValueError(f"{raiz}: o manifesto não marca nenhum desenho como treino")
+
+    modelo = load_model(raiz)
+    antes = {"codigos": int(modelo.train_codes.shape[0]), "dimensao": int(modelo.train_codes.shape[1])}
+    modelo.remember_training_set(treino)
+    depois = {"codigos": int(modelo.train_codes.shape[0]), "dimensao": int(modelo.train_codes.shape[1])}
+
+    # o limiar é calibrado na validação, como no treino: é o que impede o alarme de gritar com o corpo normal
+    limiar = modelo.calibrate_ood(fora)
+    familia = _familia(str(cartao["family"]["name"]))
+    relatorio = _ood_report(modelo, familia, fora)
+    relatorio["threshold"] = limiar
+    relatorio["rebuilt"] = {
+        "when": datetime.now(UTC).isoformat(timespec="seconds"),
+        "why": "a referência do OOD é a assinatura (geometria + parâmetros) dos desenhos de treino; sem os parâmetros, "
+               "uma família que varre o parâmetro sobre uma nuvem de pontos fixa colapsa a referência e o alarme "
+               "nunca dispara",
+        "training_designs": len(treino), "holdout_designs": len(fora),
+        "signatures_before": antes, "signatures_after": depois,
+        "weights": "intocados: o erro de held-out do cartão continua sendo o da rodada",
+    }
+    cartao["ood"] = relatorio
+
+    if not dry_run:
+        # o modelo carrega a referência na próxima vez que for aberto
+        estado = torch.load(raiz / "model" / "model.pt", map_location="cpu", weights_only=False)
+        shutil.copy2(raiz / "model" / "model.pt", raiz / "model" / "model.pt.antes-do-ood")
+        estado["state_dict"]["train_codes"] = modelo.train_codes.detach().cpu()
+        estado["state_dict"]["param_lo"] = modelo.param_lo.detach().cpu()
+        estado["state_dict"]["param_hi"] = modelo.param_hi.detach().cpu()
+        estado["state_dict"]["ood_factor"] = modelo.ood_factor.detach().cpu()
+        tmp = raiz / "model" / "model.pt.novo"
+        torch.save(estado, tmp)
+        tmp.replace(raiz / "model" / "model.pt")
+        cartao_path.write_text(json.dumps(cartao, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"run": str(raiz), "family": cartao["family"]["name"], "ood": relatorio, "dry_run": dry_run}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="recalibra o detector de fora-da-faixa de um modelo já treinado")
+    ap.add_argument("run", nargs="+", help="diretório da rodada (o que tem dataset/ e model/)")
+    ap.add_argument("--dry-run", action="store_true", help="mede e não grava nada")
+    args = ap.parse_args(argv)
+    for caminho in args.run:
+        r = rebuild(caminho, dry_run=args.dry_run)
+        o = r["ood"]
+        print(f"{r['family']:<20} assinaturas {o['rebuilt']['signatures_before']['codigos']} → "
+              f"{o['rebuilt']['signatures_after']['codigos']}; "
+              f"limiar {o['threshold']:.2f}, sondas acusadas {o['probes_flagged']}/{o['probes_total']}; "
+              f"held-out acusado {o['held_out_flagged']}/{len(o['held_out'])}")
+        for p in o["probes"]:
+            print(f"    {'ACUSA' if p['ood'] else 'passa'}  {p['name'][:60]:<60} {p['ood_score']:.2f}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

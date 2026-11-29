@@ -146,3 +146,32 @@ def test_the_five_that_publish_their_data_carry_the_licence_with_them():
     assert published, "the catalogue is supposed to contain at least the two published campaigns"
     for family in published:
         assert family.reference.licence, f"{family.name} comes from {family.reference.provenance} with no licence"
+
+
+def test_every_equation_is_latex_that_compiles():
+    """A equação vai para o PDF composta, não escrita: uma que não compila é um quadrado no lugar de um símbolo.
+
+    O mathtext do matplotlib é quem compõe, e ele recusa em silêncio o que não entende — por isso o teste desenha
+    cada linha aqui, onde a falha aparece com o nome da família, e não no PDF, onde apareceria como um espaço em
+    branco que ninguém confere.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from benchmarks.lpm_campaign import families_by_name
+    from pinneapple_neural.lpm_equations import EQUATIONS
+
+    assert set(EQUATIONS) == set(families_by_name()), "toda família tem de declarar a física que resolve"
+    for family, lines in EQUATIONS.items():
+        assert lines and all("$" not in line for line in lines)     # quem renderiza envolve em $
+        for line in lines:
+            figure = plt.figure(figsize=(0.01, 0.01))
+            try:
+                figure.text(0.0, 0.0, f"${line}$", fontsize=9)
+                figure.canvas.draw()
+            except Exception as exc:                                # noqa: BLE001 - é o teste que reporta
+                pytest.fail(f"{family}: a equação não compila em mathtext ({exc})")
+            finally:
+                plt.close(figure)

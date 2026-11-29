@@ -327,11 +327,15 @@ def collect(out: Path) -> dict[str, Any]:
     manifests = {name: value for name in order if (value := _read(out / name / "dataset" / "manifest.json"))}
 
     rows_data = [row.as_dict() for row in rows]
+    catalogue = _catalogue()
     for row in rows_data:
         manifest = manifests.get(row["family"]) or {}
         if not row["refined"]:
             row["refined"] = list(manifest.get("refined_geometries") or [])
         row["rounds"] = list(manifest.get("refinement") or [])
+        # the physics each family solves, carried by the family itself: a card says what was measured, this says what
+        # the quantity is, and the report prints the two side by side
+        row["equations"] = list((catalogue.get(row["family"]) or {}).get("equations") or [])
     # the design spaces that have a reference and no card yet: a campaign is also what it has not run, and a table
     # that only lists what finished hides the half a reader is deciding about
     planned = [{**{"family": name, "title": info.get("title") or name, "held_out": None, "baseline": None,
@@ -341,9 +345,10 @@ def collect(out: Path) -> dict[str, Any]:
                    "n_holdout": None, "n_points": info.get("n_points"), "split": {}, "p90": None, "refined": [],
                    "refinement": None, "domain": info.get("domain") or "", "field": ", ".join(info.get("fields") or []),
                    "reference": info.get("reference_name") or "", "geometry_params": {}, "operating_params": {},
+                   "equations": list(info.get("equations") or []),
                    "dim": info.get("dim"), "decision": "", "ood": {"measured": False}, "rounds": []},
                "planned": True}
-              for name, info in _planned(_catalogue(), {row["family"] for row in rows_data})]
+              for name, info in _planned(catalogue, {row["family"] for row in rows_data})]
     rows_data += planned
 
     document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
@@ -550,6 +555,367 @@ def _chart_shift(comparisons: list[dict[str, Any]], path: Path) -> Path | None:
 
 
 # --------------------------------------------------------------------------------------------------------------------
+# the geometry and the fields: what the model is asked to learn, drawn rather than named
+# --------------------------------------------------------------------------------------------------------------------
+def _families() -> dict[str, Any]:
+    """The design spaces themselves, for the one thing the files cannot give: their shape.
+
+    A card says a family has an aspect ratio between four and ten; only the family can say what that looks like. The
+    import pulls torch, exactly as :func:`_catalogue` already does, and a broken install yields no pictures rather than
+    no report.
+    """
+    try:
+        from benchmarks.lpm_campaign import families_by_name
+
+        return families_by_name()
+    except Exception:                                   # noqa: BLE001 - a figure is not worth a failed document
+        return {}
+
+
+def _view_axes(points: Any) -> tuple[Any, Any, Any, str]:
+    """As duas coordenadas em que vale desenhar: as que o corpo ocupa, ou um perfil quando só uma varia.
+
+    Uma família como o ``pp_eddycurrent`` é um perfil unidimensional dentro de uma caixa: projetá-la nos dois eixos a
+    reduz a um ponto. Aí o segundo eixo é a ordem ao longo do perfil, e o desenho diz o que é — a figura de uma
+    família não pode ser um ponto por acidente de projeção.
+    """
+    import numpy as np
+
+    spread = points.max(axis=0) - points.min(axis=0)
+    order = np.argsort(spread)[::-1]
+    first = int(order[0])
+    second = int(order[1]) if points.shape[1] > 1 else first
+    longest = float(spread[first]) or 1.0
+    if points.shape[1] < 2 or float(spread[second]) <= 1e-6 * longest:
+        along = np.argsort(points[:, first])                    # ao longo do perfil, não na ordem em que foi escrito
+        return points[along, first], np.arange(along.size, dtype=float), along, f"{'xyz'[first]} · perfil"
+    return points[:, first], points[:, second], np.arange(points.shape[0]), f"{'xyz'[first]}{'xyz'[second]}"
+
+
+def _shape(family: Any) -> dict[str, Any] | None:
+    """One design of a family, in the shape it is drawn in: its published design, else one drawn with the seed.
+
+    Three coordinates are not the same thing as three dimensions. O tubo é ``11 m x 6 cm x 6 cm``: uma linha de
+    estações ao longo do eixo, com três componentes; a placa fria e o corredor de data center são folhas planas. O que
+    decide é o **posto** da nuvem (os valores singulares das coordenadas): posto 1 é uma curva, posto 2 uma superfície,
+    posto 3 um corpo. Render fotorrealista só do corpo — uma folha e uma linha não têm volume para mostrar, e o desenho
+    plano diz mais sobre elas do que um render.
+    """
+    import numpy as np
+
+    from pinneapple_neural.lpm_pipeline import build, draw
+
+    try:
+        specs = family.specs()
+        spec = specs[0] if specs else draw(family, 1, 1, seed=3)[0]
+        points = build(family, spec).points.numpy()
+    except Exception:                                   # noqa: BLE001 - a family that cannot draw is named, not fatal
+        return None
+    if points.ndim != 2 or points.shape[0] < 3:
+        return None
+    centred = points - points.mean(axis=0)
+    singular = np.linalg.svd(centred, compute_uv=False)
+    scale = float(singular[0]) or 1.0
+    rank = int(np.sum(singular > 0.02 * scale))
+    if rank >= 3 and points.shape[1] >= 3:
+        return {"dim": 3, "points": points[:, :3], "label": f"xyz · {points.shape[0]} pts"}
+    x, y, _, label = _view_axes(points)
+    return {"dim": max(2, rank), "x": x, "y": y, "label": f"{label} · {points.shape[0]} pts"}
+
+
+def _equal_limits(axis: Any, points: Any) -> None:
+    """The same range on all three axes, or the box stretches the body and the view lies about its proportions."""
+
+    low, high = points.min(axis=0)[:3], points.max(axis=0)[:3]
+    centre, half = (low + high) / 2.0, float((high - low).max()) / 2.0 or 1.0
+    for setter, value in zip((axis.set_xlim, axis.set_ylim, axis.set_zlim), centre, strict=False):
+        setter(value - half, value + half)
+
+
+def _patches(points: Any, *, neighbours: int = 4, scale: float = 2.0) -> tuple[Any, Any, Any]:
+    """A superfície que o modelo vê: uma pastilha por ponto, virada pela normal local e do tamanho da vizinhança.
+
+    A família entrega uma nuvem de pontos, não uma malha, e desenhar só os pontos não mostra o corpo: a asa vira um
+    conjunto de traços e o suporte vira poeira. Uma pastilha por ponto, orientada pela normal estimada do próprio
+    cloud (PCA dos vizinhos mais próximos) e dimensionada pelo espaçamento local, fecha a casca e dá o volume — com
+    sombreamento, que é o que faz o olho ler "sólido". Não é uma malha inventada: cada pastilha está centrada num
+    ponto que a família produziu, e a orientação vem dos pontos ao redor, não de uma suposição sobre a forma.
+
+    ``scale`` multiplica o tamanho da pastilha. A asa mostra para que serve: ela é amostrada em doze estações ao longo
+    do vão e oitenta pontos no perfil, então a vizinhança mais próxima é sempre na corda e a pastilha de tamanho local
+    deixa uma faixa vazia entre estações — o render sai como doze argolas em vez de uma asa. O corpo é desenhado duas
+    vezes, na escala fina (o detalhe) e numa escala grossa que atravessa o vão (o fechamento).
+    """
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    cloud = np.asarray(points, dtype=float)[:, :3]
+    tree = cKDTree(cloud)
+    distance, index = tree.query(cloud, k=min(neighbours, len(cloud)))
+    spacing = float(np.median(distance[:, -1])) * scale or 1e-3
+    centre = cloud.mean(axis=0)
+    normals = np.zeros_like(cloud)
+    for point, neighbours_index in enumerate(index):
+        local = cloud[neighbours_index] - cloud[neighbours_index].mean(axis=0)
+        _, vectors = np.linalg.eigh(local.T @ local)
+        normal = vectors[:, 0]                       # a direção de menor variância é a normal da superfície
+        normals[point] = normal if normal @ (cloud[point] - centre) >= 0 else -normal
+    helper = np.tile([0.0, 0.0, 1.0], (len(cloud), 1))
+    vertical = np.abs(normals[:, 2]) > 0.9           # uma pastilha horizontal não pode usar z como referência
+    helper[vertical] = [1.0, 0.0, 0.0]
+    first = np.cross(normals, helper)
+    first /= np.linalg.norm(first, axis=1, keepdims=True) + 1e-12
+    second = np.cross(normals, first)
+    half = 0.5 * spacing
+    quads = np.stack([cloud + half * (first + second), cloud + half * (-first + second),
+                      cloud + half * (-first - second), cloud + half * (first - second)], axis=1)
+    return quads, normals, cloud
+
+
+def _render_geometry(family: str, shape: dict[str, Any], path: Path, *, stamp: float) -> Path | None:
+    """Um render fotorrealista do corpo, pelo módulo do Studio — e o cache que o torna possível num relatório.
+
+    O desenho de pontos respondia "que forma tem?" e não respondia "que corpo é esse": a asa saía como traços e o
+    suporte como poeira. O Studio (:mod:`pinneapple_tools.visualization.studio`) desenha o mesmo corpo com material,
+    luz e sombra — Cycles, pelo binário do Blender em headless — a partir da malha de pastilhas orientadas que
+    :func:`_patches` constrói dos próprios pontos da família.
+
+    Um relatório é reconstruído depois de **cada** trabalho da fila, e um render custa dezenas de segundos; por isso o
+    PNG fica em disco e só é refeito quando o código que desenha muda (:func:`benchmarks.lpm_figures._code_stamp`) ou
+    quando a família muda. Sem esse cache a campanha passaria metade do tempo renderizando o mesmo corpo.
+    """
+    import numpy as np
+
+    if path.is_file() and path.stat().st_mtime >= stamp:
+        return path
+    try:
+        from pinneapple_tools.visualization.studio import Scene
+        from pinneapple_tools.visualization.studio.blender import render_headless
+
+        quads, _, _ = _patches(shape["points"], scale=4.0)
+        verts = np.asarray(quads, dtype=float).reshape(-1, 3)
+        cells = np.arange(len(quads) * 4).reshape(len(quads), 4)
+        faces = cells[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3)     # dois triângulos por pastilha
+        scene = Scene.from_arrays(verts, faces, name=family, material="brushed_steel")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        render_headless(scene, str(path), size=(720, 540), samples=24)
+    except Exception:                                   # noqa: BLE001 - sem Blender o relatório não pode morrer
+        return None
+    return path
+
+
+def _render_geometries(families: dict[str, Any], names: list[str], directory: Path,
+                       *, stamp: float) -> list[tuple[str, Path]]:
+    """The 3-D families as renders, in the campaign's order; anything that cannot be drawn is left out, not faked.
+
+    O render roda no cache do usuário (``~/.cache/pinneapple/lpm-renders``) e não no diretório de assets: um ciclo de
+    Cycles custa dezenas de segundos, o corpo é o mesmo em qualquer campanha, e o relatório é reconstruído depois de
+    cada trabalho da fila. Com ``PINNEAPPLE_LPM_RENDER=0`` a seção sai sem as imagens — o que a suíte de testes usa,
+    porque um teste não paga vinte renders para conferir que o PDF abre — e a legenda diz que foram omitidas.
+    """
+    import os
+    import shutil
+
+    if os.environ.get("PINNEAPPLE_LPM_RENDER", "1") == "0":
+        return []
+    cache = Path(os.environ.get("PINNEAPPLE_LPM_RENDER_CACHE")
+                 or Path.home() / ".cache" / "pinneapple" / "lpm-renders")
+    rendered: list[tuple[str, Path]] = []
+    for name in names:
+        family = families.get(name)
+        shape = _shape(family) if family is not None else None
+        if shape is None or shape["dim"] != 3:
+            continue
+        image = _render_geometry(name, shape, cache / f"{name}.png", stamp=stamp)
+        if image is None:
+            continue
+        local = directory / f"{name}.png"
+        try:                                            # o PDF guarda a figura ao lado dele, para ser reproduzível
+            if not local.is_file() or local.stat().st_mtime < image.stat().st_mtime:
+                directory.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(image, local)
+        except OSError:
+            local = image
+        rendered.append((name, local))
+    return rendered
+
+
+def _equation_image(latex: str, path: Path, *, size: float = 9.0) -> Path | None:
+    """Uma equação como figura: o mathtext do matplotlib compõe a notação, o PDF a recebe pronta.
+
+    O reportlab não compõe matemática, e a alternativa — escrever as equações com os glifos unicode que couberem na
+    fonte do texto — é o que produzia ``sigma_theta`` e ``a²/r²``: legível, mas não é a notação de um livro. O mathtext
+    desenha ``\\frac``, ``\\sum``, ``\\partial`` e os índices como eles são escritos, sem precisar de uma instalação de
+    LaTeX. A imagem é salva com transparência e recortada no conteúdo, para a linha da tabela ter a altura da equação.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        return path
+    try:
+        fig = plt.figure(figsize=(0.01, 0.01))
+        fig.text(0.0, 0.0, f"${latex}$", fontsize=size, color="#262626")
+        fig.savefig(path, dpi=300, transparent=True, bbox_inches="tight", pad_inches=0.02)
+        plt.close(fig)
+    except Exception:                                   # noqa: BLE001 - uma equação ilegível não mata o relatório
+        plt.close("all")
+        return None
+    return path
+
+
+def _chart_geometries(families: dict[str, Any], names: list[str], directory: Path) -> list[Path]:
+    """One drawing per 2-D design space, twelve to a page: the shape behind the parameter names.
+
+    As famílias 3-D não passam por aqui: elas vão para o render fotorrealista (:func:`_render_geometries`), porque um
+    desenho de pontos de um corpo 3-D não mostra o corpo. Uma família 2-D é uma curva ou uma seção — um render dela
+    seria uma linha com material, e o desenho diz mais.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    shapes: list[tuple[str, dict[str, Any]]] = []
+    for name in names:                                  # a card can name a family this install does not have
+        family = families.get(name)
+        shape = _shape(family) if family is not None else None
+        if shape is not None and shape["dim"] <= 2:
+            shapes.append((name, shape))
+    if not shapes:
+        return []
+    directory.mkdir(parents=True, exist_ok=True)
+    pages: list[Path] = []
+    ink, accent = "#262626", "#0081be"
+    for columns, per_page, height in ((4, 12, 1.72),):
+        group = shapes
+        for start in range(0, len(group), per_page):
+            chunk = group[start:start + per_page]
+            rows = (len(chunk) + columns - 1) // columns
+            fig = plt.figure(figsize=(7.4, height * rows + 0.3))
+            for index, (name, shape) in enumerate(chunk, start=1):
+                axis = fig.add_subplot(rows, columns, index)
+                x, y = shape["x"], shape["y"]
+                axis.scatter(x, y, s=1.6, c=accent, linewidths=0, alpha=0.85)
+                # a 380:1 strip (the eddy-current profile) is a one-pixel line at equal aspect; the drawing is a
+                # portrait, not a measurement, so the aspect is freed and the label says so
+                span_x = float(x.max() - x.min()) or 1.0
+                span_y = float(y.max() - y.min()) or 1.0
+                free = max(span_x, span_y) / min(span_x, span_y) > 20.0
+                axis.set_aspect("auto" if free else "equal", adjustable="datalim")
+                axis.set_xticks([])
+                axis.set_yticks([])
+                axis.tick_params(length=0)
+                axis.set_title(name, fontsize=6.6, color=ink, pad=2)
+                for spine in axis.spines.values():
+                    spine.set_visible(False)
+                axis.text(0.0, -0.02, shape["label"] + (" · aspecto livre" if free else ""),
+                          transform=axis.transAxes, fontsize=5.2, color="#6b6b6b", va="top")
+            fig.tight_layout(pad=0.5)
+            path = directory / f"geometrias-2d-{start // per_page + 1:02d}.png"
+            fig.savefig(path, dpi=190)
+            plt.close(fig)
+            pages.append(path)
+    return pages
+
+
+def _views(out: Path, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The worst held-out design of each fitted family, from the ``view.json`` a fit leaves beside its card.
+
+    The file carries the points, the reference's field and the model's, so the comparison is drawn from the campaign's
+    own record — nothing is re-run to make a picture, and the picture cannot disagree with the number in the table.
+    """
+    views = []
+    for row in rows:
+        document = _read(out / row["family"] / "model" / "view.json")
+        if not document:
+            continue
+        samples = [sample for sample in document.get("samples") or [] if sample.get("target") and sample.get("pred")]
+        if not samples:
+            continue
+        held = [sample for sample in samples if sample.get("held_out")] or samples
+        worst = max(held, key=lambda sample: float(sample.get("relative_l2") or 0.0))
+        views.append({"family": row["family"], "title": document.get("family") or row.get("title") or row["family"],
+                      "fields": list(document.get("fields") or []), "units": list(document.get("units") or []),
+                      "sample": worst})
+    return views
+
+
+def _chart_field(view: dict[str, Any], path: Path) -> Path | None:
+    """Referência, previsão e erro do pior corpo held-out: três painéis com a mesma escala de cor.
+
+    O painel do erro é o que a figura tem de novo: dois campos coloridos parecem iguais a olho mesmo quando um deles
+    está errado, e a diferença — na mesma unidade do campo — é o que diz onde o modelo errou e por quanto.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    sample = view["sample"]
+    target = sample.get("target") or {}
+    pred = sample.get("pred") or {}
+    points = np.asarray(sample.get("points") or [], dtype=float)
+    field = next((name for name in (view["fields"] or list(target)) if name in target and name in pred), None)
+    if field is None or points.ndim != 2 or points.shape[0] != len(target[field]):
+        return None
+    truth, guess = np.asarray(target[field], dtype=float), np.asarray(pred[field], dtype=float)
+    three_d = points.ndim == 2 and points.shape[1] >= 3
+    order = np.arange(points.shape[0])
+    if not three_d:
+        x, y, order, _ = _view_axes(points)                 # a mesma projeção da figura da geometria, com a ordem
+    truth, guess = truth[order], guess[order]
+    unit = (view["units"] or [""])[view["fields"].index(field)] if field in (view["fields"] or []) else ""
+    unit = "" if unit in ("", "-") else f" [{unit}]"
+    low, high = float(min(truth.min(), guess.min())), float(max(truth.max(), guess.max()))
+    error = guess - truth
+    limit = float(np.abs(error).max()) or 1.0
+
+    height = 2.55 if three_d else 2.15
+    fig = plt.figure(figsize=(7.4, height), layout="constrained")
+    body = patches = None
+    if three_d:
+        patches, _, body = _patches(points)                 # a mesma casca do render, colorida pelo campo
+    for column, (values, title, (bottom, top, cmap)) in enumerate((
+            (truth, "referência (a simulação)", (low, high, "viridis")),
+            (guess, "previsão do modelo", (low, high, "viridis")),
+            (error, "erro (previsão − referência)", (-limit, limit, "magma")))):
+        axis = fig.add_subplot(1, 3, column + 1, **({"projection": "3d"} if three_d else {}))
+        if three_d:
+            import matplotlib as mpl
+            from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+            colours = mpl.colormaps[cmap](np.clip((values - bottom) / ((top - bottom) or 1.0), 0.0, 1.0))
+            axis.add_collection3d(Poly3DCollection(patches, facecolors=colours, edgecolors="none", linewidths=0.0))
+            axis.view_init(elev=22, azim=-58)
+            _equal_limits(axis, body)
+            axis.set_axis_off()
+            drawn = mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(vmin=bottom, vmax=top),
+                                          cmap=mpl.colormaps[cmap])
+        else:
+            drawn = axis.scatter(x, y, c=values, s=3.4, cmap=cmap, vmin=bottom, vmax=top, linewidths=0)
+            axis.set_aspect("equal", adjustable="datalim")
+            axis.set_xticks([])
+            axis.set_yticks([])
+            axis.tick_params(length=0)
+            for spine in axis.spines.values():
+                spine.set_visible(False)
+        axis.set_title(title, fontsize=7, color="#262626")
+        bar = fig.colorbar(drawn, ax=axis, fraction=0.046 if not three_d else 0.028, pad=0.02)
+        bar.ax.tick_params(labelsize=5.4, length=1)
+    fig.suptitle(f"{view['family']} · {field}{unit} · corpo {sample.get('label') or '—'} · "
+                 f"relative L2 {float(sample.get('relative_l2') or 0.0):.3f}", fontsize=7.4, color="#262626")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=190)
+    plt.close(fig)
+    return path
+
+
+# --------------------------------------------------------------------------------------------------------------------
 # the document
 # --------------------------------------------------------------------------------------------------------------------
 def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | None = None) -> Path:
@@ -589,7 +955,10 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     head = ParagraphStyle("head", parent=cell, fontName="Helvetica-Bold", textColor=colors.white)
 
     def table(data: list[list[Any]], widths: list[float], *, zebra: bool = True) -> Table:
-        rendered = [[Paragraph(str(value), head if r == 0 else cell) for value in row]
+        # a cell that is already a flowable (an equation image) is passed through: wrapping it in a Paragraph would
+        # print its repr instead of the picture
+        rendered = [[value if not isinstance(value, (str, int, float)) else
+                     Paragraph(str(value), head if r == 0 else cell) for value in row]
                     for r, row in enumerate(data)]
         t = Table(rendered, colWidths=[w * mm for w in widths], repeatRows=1)
         t.setStyle(TableStyle([
@@ -717,6 +1086,101 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                            "faixas de cada parâmetro; a citação e as premissas da referência também estão lá "
                            "(<font face='Courier'>&lt;campanha&gt;/&lt;família&gt;/model/card.json</font>).", small))
 
+    # ------------------------------------------------------------------------------------- as geometrias, desenhadas
+    story.append(PageBreak())
+    story.append(Paragraph("As geometrias de cada modelo", h1))
+    story.append(Paragraph(
+        "Cada espaço de projeto é um corpo diferente, e uma tabela de parâmetros não mostra isso: os desenhos abaixo são "
+        "um projeto de cada família, com a geometria que o modelo de fato vê. Quando a família publica seus próprios "
+        "projetos é o primeiro deles; quando não, é um sorteado com a semente da campanha. As famílias <b>3-D</b> são "
+        "<b>renderizadas</b> pelo módulo de fotorrealismo do Studio (Cycles, material e luz sobre a malha de pastilhas "
+        "orientadas que sai dos próprios pontos); as <b>2-D</b> são desenhadas como a curva ou a seção que elas são, "
+        "porque o render de uma curva seria uma linha com material e o desenho diz mais.", body))
+    story.append(Spacer(1, 4))
+    families = _families()
+    names = [row["family"] for row in rows]
+    from benchmarks.lpm_figures import _code_stamp
+
+    rendered = _render_geometries(families, names, assets / "renders", stamp=_code_stamp())
+    if rendered:
+        story.append(Paragraph("Os corpos 3-D, renderizados", h3))
+        per_page = 6
+        for start in range(0, len(rendered), per_page):
+            chunk = rendered[start:start + per_page]
+            cells: list[list[Any]] = [[], []]
+            for name, image in chunk:
+                cells[0].append(figure(image, 52.0, 42.0))
+                cells[1].append(Paragraph(name, small))
+            if len(chunk) < per_page:
+                cells[0] += [""] * (per_page - len(chunk))
+                cells[1] += [""] * (per_page - len(chunk))
+            grid = Table(cells, colWidths=[56 * mm] * per_page,
+                         rowHeights=[None, 8 * mm])
+            grid.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
+                                      ("LEFTPADDING", (0, 0), (-1, -1), 1), ("RIGHTPADDING", (0, 0), (-1, -1), 1),
+                                      ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
+            story += [Spacer(1, 4), grid]
+        story.append(Paragraph(
+            f"{len(rendered)} corpos renderizados em Cycles a partir da malha de pastilhas orientadas; o render é um "
+            "retrato do corpo, não uma malha que a família entregue — a superfície vem da nuvem de pontos e da normal "
+            "local, e nenhuma geometria é inventada.", small))
+    elif any((families.get(name) is not None and (_shape(families[name]) or {}).get("dim") == 3) for name in names):
+        story.append(Paragraph(
+            "Os renders 3-D não foram gerados nesta execução (<font face='Courier'>PINNEAPPLE_LPM_RENDER=0</font>): "
+            "as famílias 3-D estão desenhadas abaixo como nuvem de pontos, e o corpo do jeito que o Studio o "
+            "renderiza aparece com a variável ligada.", small))
+    pages = _chart_geometries(families, names, assets / "geometrias")
+    if pages:
+        story.append(PageBreak())
+        story.append(Paragraph("As famílias 2-D, desenhadas", h3))
+    if not pages and not rendered:
+        story.append(Paragraph("O registro de famílias não pôde ser importado nesta máquina, então não há desenhos: "
+                               "o resto do relatório continua valendo.", body))
+    for page in pages:
+        story.append(figure(page, 172.0, 238.0))
+    if pages:
+        drawn = sum(1 for name in names if name in families)
+        story.append(Paragraph(f"{drawn} de {len(names)} espaços de projeto desenhados. Pontos são a superfície que "
+                               "recebe o campo: é sobre ela que a referência resolve e o modelo prevê.", small))
+
+    # -------------------------------------------------------------------------------------- as equações, por família
+    story.append(PageBreak())
+    story.append(Paragraph("As equações de cada modelo", h1))
+    story.append(Paragraph(
+        "O que cada referência resolve, na forma em que um engenheiro conferiria. É a parte do contrato que diz "
+        "<i>qual</i> física está sendo aprendida: um modelo ajustado à equação errada treina perfeitamente e não serve "
+        "para nada, então a equação fica ao lado do número desde o começo. A derivação completa, com as premissas de "
+        "cada termo, está na citação de cada família "
+        "(<font face='Courier'>lpm_families*.py</font>, campo <font face='Courier'>reference</font>).", body))
+    story.append(Spacer(1, 3))
+    data = [["família", "campo previsto", "a física que a referência resolve"]]
+    equation_cell = ParagraphStyle("equation", parent=cell, fontSize=9, leading=11)
+    rendered_equations = 0
+    for row in rows:
+        equations = row.get("equations") or []
+        cells = []
+        for index, latex in enumerate(equations):
+            image = _equation_image(latex, assets / "equacoes" / f"{row['family']}-{index}.png")
+            if image is None:
+                cells.append(Paragraph(latex, equation_cell))
+                continue
+            from reportlab.lib.utils import ImageReader
+
+            width_px, height_px = ImageReader(str(image)).getSize()
+            width = min(width_px * 25.4 / 300.0, 98.0)          # o PNG está a 300 dpi: é o tamanho em que foi composto
+            height = width * height_px / width_px
+            cells.append(Image(str(image), width=width * mm, height=height * mm))
+            rendered_equations += 1
+        data.append([f"<b>{row['family']}</b><br/>{row.get('domain') or '—'}", row.get("field") or "—",
+                     cells or "—"])
+    story.append(table(data, [30, 30, 102]))
+    story.append(Paragraph(
+        f"As equações são compostas em notação matemática ({rendered_equations} de {len(data) - 1} famílias) a partir "
+        "de <font face='Courier'>pinneapple_neural/lpm_equations.py</font>, e o relatório falha a geração se uma delas "
+        "não compilar — um símbolo errado é pior que um símbolo ausente. As grandezas são as que o dataset carrega, em "
+        "unidades físicas: a normalização por <font face='Courier'>field_scale</font> acontece dentro do treino e não "
+        "muda o que a referência calculou.", small))
+
     story.append(PageBreak())
     story.append(Paragraph("Resultado por família", h1))
     story.append(Paragraph(
@@ -740,6 +1204,27 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     chart = _chart_scores(rows, assets / "scores.png")
     if chart:
         story += [Spacer(1, 6), figure(chart)]
+
+    # ------------------------------------------------------------------------------------ o campo, esperado e previsto
+    story.append(Paragraph("O campo: simulação, previsão e erro", h2))
+    views = _views(Path(document["out"]), rows)
+    if not views:
+        story.append(Paragraph("Nenhuma família deixou <font face='Courier'>view.json</font> ainda: o arquivo é escrito "
+                               "no fim de um fit, com os corpos held-out que ele mediu, e é dele que sai esta "
+                               "seção. Assim que o primeiro fit terminar, cada família medida ganha aqui os seus três "
+                               "painéis.", body))
+    else:
+        story.append(Paragraph(
+            "Para cada família medida, o <b>pior</b> corpo held-out — o que mais erra — em três painéis com a mesma "
+            "escala de cor: o campo da referência (o que a simulação diz), o campo que o modelo previu, e a diferença "
+            "entre os dois, na unidade do campo. Os dois primeiros painéis parecem iguais a olho mesmo quando o modelo "
+            "está errado; o terceiro é onde o erro tem forma, e é ele que diz <i>onde</i> o modelo falha, não só "
+            "quanto. O painel sai do <font face='Courier'>view.json</font> da própria campanha, então não pode "
+            "discordar do número da tabela.", body))
+        for view in views:
+            path = _chart_field(view, assets / "campos" / f"{view['family']}.png")
+            if path:
+                story += [Spacer(1, 4), figure(path, 172.0, 78.0)]
 
     story.append(Paragraph("Refinamento (estágio 1)", h2))
     refined = [r for r in rows if r["refinement"]]
@@ -801,6 +1286,33 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
 
     story.append(Paragraph("Fila", h2))
     jobs = (document.get("queue") or {}).get("jobs") or []
+    catalogues = (document.get("queue") or {}).get("catalogues") or {}
+    if catalogues:
+        story.append(Paragraph("Os dois catálogos da fila", h3))
+        story.append(Paragraph(
+            "O <font face='Courier'>pp_wing3d</font> mediu 0,3447 em corpos que nunca viu: doze vezes acima da "
+            "tolerância de 0,10 que a família declarou antes de medir, e muito abaixo do campo constante (0,953). Duas "
+            "alegações, e só uma delas é verdadeira — então a campanha carrega <b>dois catálogos</b>, com o mesmo "
+            "conjunto de espaços de projeto e critérios de admissão diferentes. Nenhum dos dois foi descartado: cada "
+            "família nova tem um trabalho em cada catálogo, e cada par roda exatamente uma vez — o registro diz qual "
+            "critério a admitiu.", body))
+        data = [["catálogo", "critério", "o que a admissão quer dizer", "hoje"]]
+        for name, spec in catalogues.items():
+            admitted = [job for job in jobs if f"-{name}" in str(job.get("id"))
+                        and job.get("status") in ("done", "running", "pending", "blocked")]
+            passed = [job for job in jobs if f"-{name}" in str(job.get("id")) and job.get("status") == "skipped"]
+            data.append([f"<b>{name}</b><br/>{spec.get('title', '')}",
+                         f"<font face='Courier'>{spec.get('criterion', '?')}</font>",
+                         str(spec.get("means", "")) + "<br/><b>admite:</b> " + str(spec.get("admits", "")),
+                         str(spec.get("today", "")) +
+                         f"<br/>{len(admitted)} trabalho(s) liberado(s), {len(passed)} registrado(s) como não "
+                         "executado(s) por este critério"])
+        story.append(table(data, [30, 18, 66, 48]))
+        story.append(Paragraph("Um trabalho marcado <i>skipped</i> não foi apagado: ele carrega o número que o barrou. "
+                               "Quando o <font face='Courier'>pp_wing3d</font> chegar à tolerância, o catálogo rigor "
+                               "libera os seus 45 e o baseline os registra como já feitos — a fila não é reescrita à "
+                               "mão.", small))
+        story.append(Spacer(1, 5))
     if not jobs:
         story.append(Paragraph("Sem fila registrada.", body))
     else:

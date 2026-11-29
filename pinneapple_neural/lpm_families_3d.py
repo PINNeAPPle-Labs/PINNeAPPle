@@ -22,6 +22,7 @@ from pinneapple_design.aero.geometry import BOUNDS as SECTION_BOUNDS
 from pinneapple_design.aero.geometry import latin_hypercube, naca4, valid
 from pinneapple_design.aero.panel import airfoil_nodes, panel_solve
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["Bracket3D", "FinHeatSink3D", "Wing3D"]
@@ -78,6 +79,7 @@ class Wing3D(FieldFamily):
     characteristic_length_m = 1.0
     n_points = N_STRIPS * 2 * N_PER_SIDE
     tolerance = 0.10
+    equations = EQUATIONS["pp_wing3d"]
     geometry_params = {"aspect_ratio": (4.0, 10.0), "taper": (0.30, 1.0), "sweep_le_deg": (0.0, 35.0),
                        "dihedral_deg": (-3.0, 5.0), "twist_deg": (-5.0, 0.0), "incidence_deg": (0.0, 3.0)}
     operating_params = {"alpha_deg": (-2.0, 8.0), "mach": (0.20, 0.82)}
@@ -287,6 +289,7 @@ class FinHeatSink3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 5 * 5 * (3 + 5 * 7)
     tolerance = 0.05
+    equations = EQUATIONS["pp_fin3d"]
     geometry_params = {"fin_height_mm": (12.0, 40.0), "fin_thickness_mm": (1.0, 3.0),
                        "length_mm": (50.0, 90.0), "base_thickness_mm": (3.0, 8.0)}
     operating_params = {"power_w": (10.0, 80.0), "h_w_m2k": (25.0, 120.0), "t_inf_c": (15.0, 40.0)}
@@ -406,6 +409,7 @@ class Bracket3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 2 * 6 * 4 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_bracket3d"]
     geometry_params = {"arm_mm": (60.0, 100.0), "width_mm": (25.0, 60.0), "thickness_mm": (6.0, 14.0),
                        "upright_mm": (40.0, 80.0)}
     operating_params = {"load_n": (50.0, 500.0)}
@@ -514,6 +518,7 @@ class ScarfedNozzle3D(FieldFamily):
     characteristic_length_m = 0.25
     n_points = 16 * 8
     tolerance = 0.03
+    equations = EQUATIONS["pp_nozzle3d"]
     geometry_params = {"area_ratio_exit": (2.0, 20.0), "throat_radius_m": (0.020, 0.080),
                        "half_angle_deg": (10.0, 25.0), "scarf_deg": (0.0, 18.0)}
     operating_params = {"gamma": (1.15, 1.30)}
@@ -626,6 +631,7 @@ class TubeSheet3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 9 * 6 * 3 + 2 * 4 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_exchanger3d"]
     geometry_params = {"bore_radius_mm": (2.5, 6.0), "pitch_mm": (14.0, 30.0), "thickness_mm": (12.0, 30.0),
                        "margin_mm": (8.0, 20.0)}
     operating_params = {"t_hot_c": (80.0, 180.0), "t_cold_c": (15.0, 45.0),

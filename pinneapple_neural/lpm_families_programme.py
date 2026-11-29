@@ -17,6 +17,7 @@ import math
 
 import numpy as np
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["P1_FAMILIES"]
@@ -76,6 +77,7 @@ class PipeFlow(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 24 * 12
     tolerance = 0.05
+    equations = EQUATIONS["pp_pipeflow"]
     geometry_params = {"length_m": (5.0, 80.0), "diameter_mm": (25.0, 200.0), "roughness_um": (0.5, 500.0),
                        "bend_radius_ratio": (1.0, 5.0)}
     geometry_features = {"n_bends": (0.0, 8.0)}
@@ -156,6 +158,7 @@ class PipeErosion(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 20 * 12
     tolerance = 0.15
+    equations = EQUATIONS["pp_pipeerosion"]
     geometry_params = {"diameter_mm": (50.0, 300.0), "bend_radius_ratio": (1.0, 4.0), "sand_rate_kg_day": (0.1, 50.0)}
     operating_params = {"velocity_ms": (3.0, 25.0), "particle_um": (50.0, 500.0)}
     reference = Reference(
@@ -215,6 +218,7 @@ class Reservoir(FieldFamily):
     characteristic_length_m = 500.0
     n_points = 40 * 6
     tolerance = 0.05
+    equations = EQUATIONS["pp_reservoir"]
     geometry_params = {"permeability_md": (10.0, 1000.0), "thickness_m": (5.0, 60.0), "drainage_m": (200.0, 2000.0),
                        "skin": (-2.0, 15.0)}
     operating_params = {"rate_m3_day": (50.0, 2000.0), "viscosity_cp": (0.5, 20.0)}
@@ -267,6 +271,7 @@ class Billet(FieldFamily):
     characteristic_length_m = 0.125
     n_points = 30 * 4
     tolerance = 0.06
+    equations = EQUATIONS["pp_billet"]
     geometry_params = {"diameter_mm": (100.0, 250.0), "conductivity_w_mk": (25.0, 50.0)}
     operating_params = {"surface_temp_c": (600.0, 1250.0), "core_temp_c": (20.0, 800.0), "time_s": (60.0, 3600.0)}
     reference = Reference(
@@ -336,6 +341,7 @@ class Furnace(FieldFamily):
     characteristic_length_m = 0.5
     n_points = 40 * 4
     tolerance = 0.04
+    equations = EQUATIONS["pp_furnace"]
     geometry_params = {"hot_face_mm": (100.0, 350.0), "insulation_mm": (50.0, 250.0), "shell_mm": (5.0, 20.0),
                        "hot_conductivity_w_mk": (1.0, 4.0), "insulation_conductivity_w_mk": (0.05, 0.4)}
     operating_params = {"hot_gas_c": (700.0, 1400.0), "ambient_c": (10.0, 45.0), "gas_film_w_m2k": (10.0, 60.0)}
@@ -396,6 +402,7 @@ class WindFarm(FieldFamily):
     characteristic_length_m = 500.0
     n_points = 40 * 20
     tolerance = 0.08
+    equations = EQUATIONS["pp_windfarm"]
     geometry_params = {"rows": (2.0, 6.0), "columns": (2.0, 6.0), "spacing_d": (4.0, 12.0), "rotor_d_m": (80.0, 150.0)}
     operating_params = {"wind_speed_ms": (6.0, 12.0), "direction_deg": (-30.0, 30.0), "wake_decay": (0.04, 0.10)}
     reference = Reference(
@@ -478,6 +485,7 @@ class Antenna(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 24 * 16
     tolerance = 0.06
+    equations = EQUATIONS["pp_antenna"]
     geometry_params = {"length_over_lambda": (0.30, 1.20), "spacing_over_lambda": (0.0, 1.0),
                        "elements": (1.0, 6.0)}
     operating_params = {"frequency_mhz": (100.0, 3000.0), "boresight_deg": (-40.0, 40.0)}
@@ -546,6 +554,7 @@ class Waveguide(FieldFamily):
     characteristic_length_m = 0.05
     n_points = 20 * 20
     tolerance = 0.03
+    equations = EQUATIONS["pp_waveguide"]
     geometry_params = {"width_mm": (20.0, 120.0), "height_mm": (10.0, 60.0)}
     operating_params = {"frequency_ghz": (2.0, 18.0), "input_power_w": (0.1, 100.0)}
     reference = Reference(
@@ -609,6 +618,7 @@ class Capacitor(FieldFamily):
     characteristic_length_m = 0.05
     n_points = 30 * 20
     tolerance = 0.06
+    equations = EQUATIONS["pp_capacitor"]
     geometry_params = {"gap_mm": (0.5, 5.0), "plate_mm": (10.0, 60.0), "dielectric": (1.0, 6.0)}
     operating_params = {"voltage_v": (5.0, 500.0)}
     reference = Reference(
@@ -690,6 +700,7 @@ class Cantilever(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 60 * 2
     tolerance = 0.04
+    equations = EQUATIONS["pp_cantilever"]
     geometry_params = {"length_m": (0.2, 2.0), "width_mm": (20.0, 120.0), "height_mm": (10.0, 120.0)}
     operating_params = {"tip_load_n": (50.0, 5000.0)}
     reference = Reference(
@@ -742,6 +753,7 @@ class Plate(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 40 * 12
     tolerance = 0.05
+    equations = EQUATIONS["pp_plate"]
     geometry_params = {"hole_mm": (5.0, 60.0), "plate_width_mm": (100.0, 600.0), "thickness_mm": (2.0, 30.0)}
     operating_params = {"tension_mpa": (5.0, 200.0)}
     reference = Reference(
@@ -807,6 +819,7 @@ class BuildingWind(FieldFamily):
     characteristic_length_m = 20.0
     n_points = 20 * 16
     tolerance = 0.06
+    equations = EQUATIONS["pp_buildingwind"]
     geometry_params = {"height_m": (10.0, 120.0), "width_m": (8.0, 80.0), "cp_windward": (0.5, 1.0),
                        "cp_leeward": (-0.8, -0.2)}
     operating_params = {"wind_speed_ms": (10.0, 45.0), "terrain": (0.1, 0.4)}
@@ -863,6 +876,7 @@ class ElectronicsCooling(FieldFamily):
     characteristic_length_m = 0.1
     n_points = 25 * 15
     tolerance = 0.08
+    equations = EQUATIONS["pp_electronics"]
     geometry_params = {"component_mm": (5.0, 40.0), "board_mm": (40.0, 200.0), "board_thickness_mm": (1.0, 3.0),
                        "copper_fraction": (0.1, 0.9)}
     operating_params = {"power_w": (0.2, 8.0), "h_w_m2k": (5.0, 60.0), "ambient_c": (20.0, 60.0)}
@@ -923,6 +937,7 @@ class DataCenter(FieldFamily):
     characteristic_length_m = 10.0
     n_points = 30 * 10
     tolerance = 0.08
+    equations = EQUATIONS["pp_datacenter"]
     geometry_params = {"aisle_length_m": (3.0, 20.0), "aisle_width_m": (0.9, 2.4), "rack_power_kw": (2.0, 25.0),
                        "n_racks": (2.0, 20.0)}
     operating_params = {"supply_c": (16.0, 24.0), "airflow_m3h": (2000.0, 30000.0)}
@@ -986,6 +1001,7 @@ class GranularFlow(FieldFamily):
     characteristic_length_m = 5.0
     n_points = 30 * 8
     tolerance = 0.05
+    equations = EQUATIONS["pp_granular"]
     geometry_params = {"diameter_m": (1.0, 10.0), "height_m": (3.0, 30.0), "friction": (0.2, 0.7)}
     operating_params = {"bulk_density_kg_m3": (500.0, 1400.0), "k_ratio": (0.3, 0.8)}
     reference = Reference(
@@ -1040,6 +1056,7 @@ class Mill(FieldFamily):
     characteristic_length_m = 2.0
     n_points = 32 * 8
     tolerance = 0.08
+    equations = EQUATIONS["pp_mill"]
     geometry_params = {"diameter_m": (1.0, 8.0), "fill_fraction": (0.2, 0.45), "length_m": (1.0, 10.0)}
     operating_params = {"speed_rpm": (5.0, 25.0), "bulk_density_kg_m3": (2000.0, 5000.0)}
     reference = Reference(
@@ -1098,6 +1115,7 @@ class FreeSurface(FieldFamily):
     characteristic_length_m = 100.0
     n_points = 60 * 2
     tolerance = 0.06
+    equations = EQUATIONS["pp_freesurface"]
     geometry_params = {"width_m": (1.0, 20.0), "slope": (0.0005, 0.02), "manning_n": (0.012, 0.04),
                        "length_m": (50.0, 1000.0)}
     operating_params = {"flow_m3s": (0.5, 200.0), "outlet_depth_ratio": (0.7, 1.6)}
@@ -1167,6 +1185,7 @@ class Cardiac(FieldFamily):
     characteristic_length_m = 0.02
     n_points = 80 * 2
     tolerance = 0.10
+    equations = EQUATIONS["pp_cardiac"]
     geometry_params = {"length_mm": (5.0, 40.0), "diffusivity_mm2_ms": (0.05, 0.8), "radius_mm": (0.05, 0.3)}
     operating_params = {"stimulus_ua": (5.0, 60.0), "time_ms": (5.0, 45.0)}
     reference = Reference(
@@ -1232,6 +1251,7 @@ class Aorta(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 50 * 4
     tolerance = 0.06
+    equations = EQUATIONS["pp_aorta"]
     geometry_params = {"length_mm": (150.0, 400.0), "inlet_mm": (18.0, 32.0), "outlet_mm": (12.0, 24.0),
                        "stenosis_fraction": (0.0, 0.75)}
     operating_params = {"flow_ml_s": (20.0, 120.0), "blood_viscosity_cp": (2.5, 5.0)}
@@ -1296,6 +1316,7 @@ class EddyCurrent(FieldFamily):
     characteristic_length_m = 0.01
     n_points = 40 * 2
     tolerance = 0.05
+    equations = EQUATIONS["pp_eddycurrent"]
     geometry_params = {"thickness_mm": (1.0, 20.0), "conductivity_ms_m": (0.5, 60.0), "relative_mu": (1.0, 300.0)}
     operating_params = {"frequency_khz": (1.0, 200.0), "surface_density_a_mm2": (0.1, 5.0)}
     reference = Reference(

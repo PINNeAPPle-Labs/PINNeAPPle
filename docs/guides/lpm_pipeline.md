@@ -297,6 +297,25 @@ declarado antes de rodar. Um experimento que ainda não rodou aparece descrito d
 manifesto e no `progress.json` muito antes de existir no cartão, e um relatório que só lesse cartões diria que nada
 está acontecendo enquanto a máquina trabalha.
 
+Três seções existem para responder "o que exatamente estamos esperando deste modelo?", e cada uma tira o que mostra da
+coisa que ele descreve, nunca de uma tabela paralela:
+
+- **as geometrias**, uma figura por espaço de projeto. Os corpos de verdade (posto 3 da nuvem: asa, aeronave, corpo de
+  Ahmed, casco do moinho, tube sheet, antena, suporte) são **renderizados pelo módulo fotorrealista do Studio**
+  (`pinneapple_tools.visualization.studio`, Cycles em headless) a partir de uma malha de pastilhas orientadas — uma por
+  ponto, virada pela normal local e dimensionada pelo espaçamento da vizinhança. As curvas e as folhas (posto 1 e 2:
+  tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para mostrar. O render é cacheado em
+  `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o corpo não muda entre campanhas);
+  `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
+- **as equações**, em LaTeX, de `pinneapple_neural/lpm_equations.py` (`FieldFamily.equations` aponta para lá), compostas
+  pelo mathtext do matplotlib e postas na tabela como figuras. Um modelo ajustado à equação errada treina perfeitamente
+  e não serve para nada, então a equação fica ao lado do número desde o começo — e um teste renderiza as 56 para que
+  uma equação que não compile falhe ali, não no PDF;
+- **o campo**, três painéis por família medida — referência, previsão e erro — tirados do `view.json` que o fit deixa
+  ao lado do cartão (o pior corpo held-out, na unidade do campo). Sai do registro da campanha, então não pode discordar
+  do número da tabela; os dois primeiros painéis parecem iguais a olho mesmo quando o modelo erra, e é o terceiro que
+  mostra *onde*.
+
 
 ## Three dimensions
 
@@ -545,6 +564,8 @@ class MyFamily(FieldFamily):
     operating_params = {"load_n": (1e3, 1e4)}           # how it is run
     characteristic_length_m = 1.0                        # the geometry is divided by this
     reference = Reference("...", "...citation...", ("assumption it does not include",))
+    equations = ("σ = M y / I;  M = P (L − x)",)         # what the reference solves, and what the report prints
+    tolerance = 0.05                                     # the bar this family holds itself to
 
     def points_and_normals(self, spec: DesignSpec):      # (P, dim) points and outward normals, metres
         ...
@@ -553,10 +574,13 @@ class MyFamily(FieldFamily):
 ```
 
 Then add it to `families()`. If the reference has a validity range, override `validate`; if the body has geometry the
-outline cannot show, declare `geometry_features` and `geometry_feature_values`. The tests in
+outline cannot show, declare `geometry_features` and `geometry_feature_values`; and write `equations` — one line per
+equation, in the form a person would check the reference against — because the report prints it next to the family's
+number and it is the only place that says *which* physics the number is about. The tests in
 `tests/test_lpm_pipeline.py` are the template: every family is checked against an identity that does not come from the
 family itself (lift against ρUΓ, the area-Mach round trip, ε-NTU against its closed form, the fin equation, linearity
-and mesh convergence of the FEM).
+and mesh convergence of the FEM). `tests/test_lpm_catalogue.py` adds the three gates every family in the catalogue
+must pass before it can hold a dataset.
 
 ## The industrial catalogue
 
@@ -595,6 +619,39 @@ tolerance the family declared before measuring**, and better than the constant f
 job into `skipped` with the number that stopped it, in the queue's own record; a card that does not exist yet turns it
 into `blocked`. A queue that carried on regardless is how a campaign ends up with five models nothing was ever
 verified against.
+
+A requirement can also name the weaker claim:
+
+```json
+"requires": [{"family": "pp_wing3d", "criterion": "baseline"}]
+```
+
+`criterion` is `"tolerance"` (the default) or `"baseline"` — better than the constant field, nothing more. Both are
+measured on held-out bodies and written into the record, so which one admitted a job is never a matter of memory.
+
+### The two catalogues, and why there are two
+
+The wing came back from its refit at **0.3447** on held-out bodies: twelve times the 0.10 tolerance the family declared
+before it measured, and far better than the constant field's **0.953**. Two claims are on the table and only one of
+them is true. A single gate would force a choice between discarding the work and overstating it; the campaign carries
+**two catalogues** instead, with the same design spaces and different admission criteria:
+
+| catalogue | criterion | what admission means |
+|---|---|---|
+| `rigor` | `tolerance` | the reference design space reached the tolerance it declared — the strong claim |
+| `baseline` | `baseline` | the reference design space beat the constant field — the honest claim for work that does not build on its physics |
+
+`python -m benchmarks.lpm_catalogues --queue ~/lpm-campaign/queue/queue.json` rewrites the queue so that **every** new
+family has one job in each catalogue (`<família>-rigor`, `<família>-baseline`), and writes both criteria into the
+queue's `catalogues` block, which the report prints. Nothing is discarded: a job the gate turned down is `skipped`
+with the number that stopped it, and it stays in the record.
+
+The pair runs **exactly once** per family. The baseline job depends on the rigor job and carries the same `skip_if`
+(the family's `card.json`, which is written at the *end* of a fit — the dataset manifest exists from the start, so
+skipping on it would skip a run that died mid-fit). So either the rigor job runs and the baseline job records "already
+there", or the rigor job records the number that barred it and the baseline job runs. The runner re-reads the queue
+file between jobs, so a catalogue that becomes admissible overnight (the wing reaching its tolerance) is picked up by
+the process that is already running.
 
 ## The two programmes: forty more design spaces
 

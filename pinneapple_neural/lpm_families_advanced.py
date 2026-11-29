@@ -16,6 +16,7 @@ import math
 
 import numpy as np
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["P2_FAMILIES"]
@@ -48,6 +49,7 @@ class Pump(FieldFamily):
     characteristic_length_m = 0.2
     n_points = 40 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_pump"]
     geometry_params = {"outlet_radius_mm": (80.0, 250.0), "inlet_radius_mm": (30.0, 80.0),
                        "blade_angle_deg": (15.0, 45.0), "width_mm": (10.0, 40.0)}
     operating_params = {"speed_rpm": (1000.0, 3600.0), "flow_m3h": (5.0, 400.0)}
@@ -103,6 +105,7 @@ class Compressor(FieldFamily):
     characteristic_length_m = 0.1
     n_points = 40 * 2
     tolerance = 0.08
+    equations = EQUATIONS["pp_compressor"]
     geometry_params = {"chord_mm": (30.0, 120.0), "turning_deg": (10.0, 45.0), "solidity": (0.8, 2.0),
                        "inlet_angle_deg": (30.0, 65.0)}
     operating_params = {"blade_speed_ms": (100.0, 350.0), "axial_velocity_ms": (80.0, 200.0)}
@@ -164,6 +167,7 @@ class Valve(FieldFamily):
     characteristic_length_m = 0.1
     n_points = 30 * 10
     tolerance = 0.08
+    equations = EQUATIONS["pp_valve"]
     geometry_params = {"seat_mm": (10.0, 80.0), "lift_fraction": (0.05, 0.9), "body_mm": (40.0, 200.0)}
     operating_params = {"upstream_bar": (5.0, 60.0), "temperature_c": (20.0, 300.0)}
     reference = Reference(
@@ -231,6 +235,7 @@ class CarCrash(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 40 * 4
     tolerance = 0.10
+    equations = EQUATIONS["pp_carcrash"]
     geometry_params = {"length_mm": (200.0, 600.0), "width_mm": (60.0, 160.0), "wall_mm": (1.0, 3.5),
                        "yield_mpa": (200.0, 900.0)}
     operating_params = {"impact_speed_ms": (8.0, 25.0), "mass_kg": (300.0, 1400.0)}
@@ -288,6 +293,7 @@ class Semiconductor(FieldFamily):
     characteristic_length_m = 1e-6
     n_points = 40 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_semiconductor"]
     geometry_params = {"surface_um": (0.0, 0.2), "depth_um": (0.5, 5.0), "diffusivity_um2_h": (0.001, 0.5)}
     operating_params = {"drive_hours": (0.25, 8.0), "surface_concentration": (18.0, 21.0)}
     reference = Reference(
@@ -336,6 +342,7 @@ class ChipPackaging(FieldFamily):
     characteristic_length_m = 0.01
     n_points = 40 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_chippackaging"]
     geometry_params = {"die_mm": (3.0, 20.0), "die_thickness_mm": (0.1, 0.8), "substrate_mm": (0.5, 3.0),
                        "attach_mm": (0.02, 0.15)}
     operating_params = {"temperature_step_c": (40.0, 200.0), "mismatch_ppm": (2.0, 12.0)}
@@ -387,6 +394,7 @@ class Battery(FieldFamily):
     characteristic_length_m = 2e-5
     n_points = 30 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_battery"]
     geometry_params = {"particle_um": (2.0, 20.0), "diffusivity_m2_s": (1e-15, 1e-13), "electrode_mm": (30.0, 200.0)}
     operating_params = {"c_rate": (0.2, 4.0), "time_s": (10.0, 300.0)}
     reference = Reference(
@@ -458,6 +466,7 @@ class HeatPump(FieldFamily):
     characteristic_length_m = 2.0
     n_points = 50 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_heatpump"]
     geometry_params = {"coil_length_m": (1.0, 6.0), "tubes": (2.0, 8.0), "superheat_k": (5.0, 25.0),
                        "subcool_k": (0.0, 12.0)}
     operating_params = {"condensing_c": (30.0, 60.0), "air_c": (5.0, 35.0), "airflow_m3h": (500.0, 6000.0),
@@ -527,6 +536,7 @@ class Refrigeration(FieldFamily):
     characteristic_length_m = 2.0
     n_points = 50 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_refrigeration"]
     geometry_params = {"coil_length_m": (1.0, 6.0), "tubes": (2.0, 8.0), "superheat_k": (2.0, 15.0)}
     operating_params = {"evaporating_c": (-30.0, 10.0), "air_c": (-20.0, 15.0), "airflow_m3h": (400.0, 5000.0),
                         "capacity_kw": (1.0, 30.0)}
@@ -590,6 +600,7 @@ class Welding(FieldFamily):
     characteristic_length_m = 0.1
     n_points = 30 * 16
     tolerance = 0.10
+    equations = EQUATIONS["pp_welding"]
     geometry_params = {"plate_mm": (4.0, 30.0), "heat_input_kj_mm": (0.3, 3.0)}
     operating_params = {"travel_mm_s": (1.0, 20.0), "ambient_c": (0.0, 40.0)}
     reference = Reference(
@@ -651,6 +662,7 @@ class HotRolling(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 40 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_hotrolling"]
     geometry_params = {"roll_radius_mm": (150.0, 600.0), "entry_mm": (20.0, 250.0), "reduction": (0.05, 0.4),
                        "friction": (0.1, 0.6)}
     operating_params = {"entry_temp_c": (900.0, 1250.0), "speed_m_s": (1.0, 12.0)}
@@ -707,6 +719,7 @@ class Casting(FieldFamily):
     characteristic_length_m = 0.1
     n_points = 40 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_casting"]
     geometry_params = {"thickness_mm": (20.0, 300.0), "conductivity_w_mk": (20.0, 45.0)}
     operating_params = {"superheat_k": (10.0, 120.0), "time_s": (10.0, 900.0), "mould_temp_c": (100.0, 400.0)}
     reference = Reference(
@@ -774,6 +787,7 @@ class Composite(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 40 * 2
     tolerance = 0.05
+    equations = EQUATIONS["pp_composite"]
     geometry_params = {"plies": (4.0, 24.0), "ply_angle_deg": (-45.0, 45.0), "ply_thickness_mm": (0.1, 0.3)}
     operating_params = {"axial_load_mpa": (10.0, 300.0), "bending_moment_n": (0.0, 500.0)}
     reference = Reference(
@@ -858,6 +872,7 @@ class Fatigue(FieldFamily):
     characteristic_length_m = 0.3
     n_points = 50 * 2
     tolerance = 0.10
+    equations = EQUATIONS["pp_fatigue"]
     geometry_params = {"length_mm": (100.0, 500.0), "width_mm": (20.0, 100.0), "notch_radius_mm": (0.5, 8.0),
                        "notch_factor": (1.5, 4.0)}
     operating_params = {"stress_amplitude_mpa": (20.0, 250.0), "cycles": (1e3, 1e6)}
@@ -911,6 +926,7 @@ class Fracture(FieldFamily):
     characteristic_length_m = 0.2
     n_points = 30 * 12
     tolerance = 0.06
+    equations = EQUATIONS["pp_fracture"]
     geometry_params = {"crack_mm": (2.0, 60.0), "plate_mm": (50.0, 400.0), "tip_radius_mm": (0.02, 0.5)}
     operating_params = {"stress_mpa": (10.0, 250.0)}
     reference = Reference(
@@ -966,6 +982,7 @@ class Marine(FieldFamily):
     characteristic_length_m = 10.0
     n_points = 80
     tolerance = 0.08
+    equations = EQUATIONS["pp_marine"]
     geometry_params = {"beam_m": (8.0, 30.0), "draft_m": (2.0, 12.0), "block_coefficient": (0.55, 0.85),
                        "bilge_radius": (0.1, 0.6)}
     operating_params = {"speed_ms": (3.0, 12.0), "froude": (0.1, 0.35)}
@@ -1050,6 +1067,7 @@ class Offshore(FieldFamily):
     characteristic_length_m = 20.0
     n_points = 24 * 12
     tolerance = 0.06
+    equations = EQUATIONS["pp_offshore"]
     geometry_params = {"diameter_m": (0.5, 8.0), "water_depth_m": (10.0, 120.0), "wave_height_m": (0.5, 8.0)}
     operating_params = {"period_s": (4.0, 16.0), "current_ms": (0.0, 2.0)}
     reference = Reference(
@@ -1107,6 +1125,7 @@ class Separator(FieldFamily):
     characteristic_length_m = 2.0
     n_points = 30 * 10
     tolerance = 0.10
+    equations = EQUATIONS["pp_separator"]
     geometry_params = {"vessel_m": (1.5, 8.0), "diameter_m": (0.6, 2.5), "nozzle_mm": (50.0, 300.0)}
     operating_params = {"gas_flow_m3h": (500.0, 20000.0), "droplet_um": (20.0, 400.0), "density_ratio": (0.0005, 0.01)}
     reference = Reference(
@@ -1163,6 +1182,7 @@ class Reactor(FieldFamily):
     characteristic_length_m = 5.0
     n_points = 40 * 4
     tolerance = 0.06
+    equations = EQUATIONS["pp_reactor"]
     geometry_params = {"length_m": (2.0, 30.0), "rate_constant_per_s": (0.01, 2.0), "tube_mm": (20.0, 200.0)}
     operating_params = {"residence_s": (0.5, 120.0), "inlet_temp_c": (150.0, 350.0), "adiabatic_rise_k": (0.0, 80.0)}
     reference = Reference(
@@ -1212,6 +1232,7 @@ class Brain(FieldFamily):
     characteristic_length_m = 1e-4
     n_points = 30 * 8
     tolerance = 0.06
+    equations = EQUATIONS["pp_brain"]
     geometry_params = {"capillary_um": (3.0, 10.0), "tissue_radius_um": (15.0, 60.0), "diffusivity_cm2_s": (1e-5, 4e-5)}
     operating_params = {"arterial_po2_mmhg": (60.0, 120.0), "consumption_ml_o2_ml_s": (0.001, 0.02)}
     reference = Reference(

@@ -147,6 +147,10 @@ class FieldFamily:
     reference: ClassVar[Reference] = Reference("", "", ())
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: the physics the reference solves, written as the equation a person would check it against. It is documentation
+    #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
+    #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
+    equations: ClassVar[tuple[str, ...]] = ()
 
     # ------------------------------------------------------------------------------------------ what a family defines
 

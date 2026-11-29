@@ -84,12 +84,14 @@ def catalogue() -> dict[str, dict[str, Any]]:
                 n: {"title": f.title, "domain": f.domain, "dim": f.dim, "fields": list(f.field_names),
                     "units": list(f.field_units), "n_points": int(f.n_points),
                     "reference": f.reference.implements, "reference_name": f.reference.name,
+                    "equations": list(getattr(f, "equations", ())),
                     "tolerance": float(f.tolerance), "recipes": RECIPES.get(n, {})}
                 for n, f in fams.items()
             }
         except Exception:                               # noqa: BLE001 - a screen must open with a broken install
             _CATALOGUE = {n: {"title": n, "domain": "", "dim": 0, "fields": [], "units": [], "n_points": 0,
-                              "reference": "?", "reference_name": "", "tolerance": 0.05, "recipes": r}
+                              "reference": "?", "reference_name": "", "equations": [],
+                              "tolerance": 0.05, "recipes": r}
                           for n, r in RECIPES.items()}
         return _CATALOGUE
 

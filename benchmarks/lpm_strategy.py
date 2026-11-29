@@ -431,8 +431,77 @@ def _use_cases(pdf: PdfPages) -> None:
     sheet.close()
 
 
+def _fidelity(pdf: PdfPages) -> None:
+    """A pergunta de produto: o modelo que aprende esta família acrescenta alguma coisa?"""
+    from benchmarks.lpm_fidelity import TIERS, by_tier, summary
+
+    numbers = summary()
+    groups = by_tier()
+    sheet = Sheet(pdf, "Estratégia LPM · fidelidade", "3 · Fidelidade")
+    sheet.heading("O que cada família de fato resolve")
+    sheet.paragraph(
+        "Um engenheiro que avalia o campo com cinco linhas de planilha não precisa de um surrogate dele: o modelo "
+        "aprenderia a fórmula, e a fórmula já está escrita. O surrogate paga quando a referência custa minutos ou "
+        "horas, ou quando não há fórmula fechada. Medido contra esse critério, o catálogo não é homogêneo — e a "
+        "diferença não é de qualidade do código, é de **física**: cada família declara no cartão tudo o que ela não "
+        "modela, e o que ela não modela é justamente o que um solver acrescentaria.", size=9.0)
+    rows = []
+    for tier, info in TIERS.items():
+        rows.append([info["title"], str(len(groups.get(tier, []))), info["value"], info["what"]])
+    sheet.table(["classe", "nº", "valor como surrogate", "o que o campo é"], rows, [1.9, 0.35, 1.9, 3.4], size=7.4)
+    sheet.paragraph(
+        f"**{numbers['com_solver']} de {numbers['total']}** famílias têm o campo vindo de um solver — três rodando "
+        f"aqui (OpenFOAM no canal e na cavidade, CalculiX no contato), três lidos de campanha publicada (o RANS de "
+        f"aerofólio, o Ahmed body, o SPE10 do OPM) e uma de validação externa. Outras "
+        f"**{numbers['counts'].get('numérica', 0)}** resolvem uma EDP no próprio processo, mas sobre um modelo menor "
+        f"que o problema. As restantes **{numbers['counts'].get('exata', 0) + numbers['counts'].get('reduzida', 0) + numbers['counts'].get('empírica', 0)}** "
+        f"têm forma fechada: dez delas são exatas para a EDP que resolvem e não ganhariam física com um solver — "
+        f"ganhariam verificação; as outras quarenta e três são o problema real colapsado em 1-D, faixa, rede ou "
+        f"correlação, e é aí que o catálogo perde valor como produto.", size=8.8)
+    sheet.note("Isto não quer dizer que as quarenta e três estejam erradas: cada uma é o modelo de engenharia "
+               "aceito, com a equação impressa no cartão e a suposição declarada. Quer dizer que treinar um modelo "
+               "nelas ensina o modelo a reproduzir uma fórmula — não a resolver o escoamento.")
+    sheet.close()
+
+    sheet = Sheet(pdf, "Estratégia LPM · fidelidade", "3 · Fidelidade")
+    sheet.heading("A troca que vale a pena, em ordem de custo")
+    sheet.paragraph(
+        "Cada linha é uma família que hoje tem fórmula e pode passar a ter solver. O custo é por projeto, medido "
+        "nesta máquina ou estimado pela mesma classe de caso; a coluna da direita diz quantos corpos cabem numa "
+        "tarde de dez núcleos.", size=8.8)
+    cheap = [
+        ("pp_airfoil", "OpenFOAM 2-D RANS, kOmegaSST, y+ < 1", "3 a 20 s", "100 corpos em ~30 min"),
+        ("pp_cantilever", "CalculiX 3-D com a seção real", "≈ 30 s", "100 corpos em ~1 h"),
+        ("pp_billet", "CalculiX ou OpenFOAM axissimétrico com h(T)", "≈ 30 s", "100 corpos em ~1 h"),
+        ("pp_bracket", "CalculiX 3-D com o furo e a ligação", "≈ 1 min", "100 corpos em ~2 h"),
+        ("pp_plate", "CalculiX para a correção de largura finita", "≈ 1 min", "100 corpos em ~2 h"),
+        ("pp_bracket3d", "CalculiX 3-D com pré-carga do parafuso", "≈ 2 min", "60 corpos numa tarde"),
+        ("pp_motor", "magnetoestática 2-D (Elmer/FEMM) com o slot", "10 s a 5 min", "30 a 100 corpos"),
+        ("pp_freesurface", "interFoam 2-D com o ressalto", "1 a 10 min", "20 a 60 corpos"),
+        ("pp_fin", "chtMultiRegionFoam: a convecção resolvida", "2 a 20 min", "10 a 40 corpos"),
+        ("pp_coldplate", "OpenFOAM do canal + condução conjugada", "2 a 20 min", "10 a 40 corpos"),
+        ("pp_valve", "OpenFOAM 3-D compressível do trim", "5 a 40 min", "10 a 20 corpos"),
+        ("pp_separator", "OpenFOAM 3-D com as partículas", "5 a 40 min", "10 a 20 corpos"),
+    ]
+    sheet.table(["família", "o que passaria a ser resolvido", "custo / projeto", "quanto cabe"],
+                [[a, b, c, d] for a, b, c, d in cheap], [1.3, 2.9, 1.2, 1.7], size=7.3)
+    sheet.heading("E o que não cabe", size=10.5)
+    sheet.paragraph(
+        "Aerodinâmica externa em 3-D com Re de milhões — carro, edifício, aeronave — custa de trinta minutos a seis "
+        "horas por projeto. Não é falta de vontade: é a razão pela qual a Luminary existe e vende milhares de "
+        "simulações de alta fidelidade numa nuvem. Aqui, com dez núcleos, esses casos são **espaço de projeto de dez "
+        "a vinte corpos**, ou validação de um caso contra um resultado publicado — que é exatamente o papel do "
+        "SHIFT-Wing no capítulo seguinte.", size=8.8)
+    sheet.paragraph(
+        "A regra que sai daí, e que vale para toda família nova: **se o campo cabe numa fórmula, não é caso de uso de "
+        "surrogate**; se não cabe e custa minutos, roda o solver; se não cabe e custa horas, o espaço de projeto "
+        "encolhe ou roda em nuvem. As quarenta e três reduzidas não precisam ser descartadas — precisam ser "
+        "convertidas, começando pelas de cima da tabela, onde a física que falta é a que o cliente compra.", size=8.8)
+    sheet.close()
+
+
 def _pipeline(pdf: PdfPages) -> None:
-    sheet = Sheet(pdf, "Estratégia LPM · o pipeline", "3 · O pipeline")
+    sheet = Sheet(pdf, "Estratégia LPM · o pipeline", "4 · O pipeline")
     sheet.heading("O pipeline, passo a passo")
     sheet.paragraph(
         "Cinco estágios, cada um lendo o artefato do anterior e escrevendo o seu. A regra que os costura: **nenhum "
@@ -473,7 +542,7 @@ def _pipeline(pdf: PdfPages) -> None:
         sheet.paragraph(f"artefato: {artifact}   ·   portão: {gate}", size=7.8, color=GREY)
     sheet.close()
 
-    sheet = Sheet(pdf, "Estratégia LPM · o pipeline", "3 · O pipeline")
+    sheet = Sheet(pdf, "Estratégia LPM · o pipeline", "4 · O pipeline")
     sheet.heading("Por que a validação vem antes do resto", size=11.5)
     sheet.paragraph(
         "Um pipeline só está provado quando reproduz um resultado que não produziu. As sessenta e nove famílias "
@@ -503,7 +572,7 @@ def _pipeline(pdf: PdfPages) -> None:
 
 
 def _one_command(pdf: PdfPages) -> None:
-    sheet = Sheet(pdf, "Estratégia LPM · um comando", "4 · Um comando")
+    sheet = Sheet(pdf, "Estratégia LPM · um comando", "5 · Um comando")
     sheet.heading("Dar play em tudo")
     sheet.paragraph("A fila é um arquivo JSON com um trabalho por espaço de projeto. Três comandos a governam, e o "
                     "primeiro já faz tudo:", size=9.2)
@@ -551,7 +620,7 @@ def _one_command(pdf: PdfPages) -> None:
 def _luminary(pdf: PdfPages) -> None:
     from pinneapple_neural.lpm_stages.shift import DATASETS
 
-    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "5 · A Luminary")
+    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "6 · A Luminary")
     sheet.heading("Os quinze repositórios, e quais dá para usar")
     sheet.paragraph(
         "A Luminary Cloud publica, sob a organização `luminary-shift` no Hugging Face, quinze repositórios: sete "
@@ -578,7 +647,7 @@ def _luminary(pdf: PdfPages) -> None:
                 [2.6, 0.6, 4.6], size=7.4)
     sheet.close()
 
-    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "5 · A Luminary")
+    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "6 · A Luminary")
     sheet.heading("O caso escolhido: SHIFT-Wing", size=12)
     sheet.paragraph(
         "O `Wing-sample` é oito variantes do *Common Research Model* da NASA — a geometria de referência da comunidade "
@@ -618,7 +687,7 @@ def _luminary(pdf: PdfPages) -> None:
 
 
 def _procedure(pdf: PdfPages) -> None:
-    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "5 · O procedimento")
+    sheet = Sheet(pdf, "Estratégia LPM · benchmark Luminary", "6 · O procedimento")
     sheet.heading("O passo a passo do benchmark")
     steps = [
         ("passo 1 — baixar e compactar (o comando já faz)",
@@ -665,7 +734,7 @@ def _procedure(pdf: PdfPages) -> None:
 
 
 def _next_datasets(pdf: PdfPages) -> None:
-    sheet = Sheet(pdf, "Estratégia LPM · os próximos corpora", "5 · Depois do Wing")
+    sheet = Sheet(pdf, "Estratégia LPM · os próximos corpora", "6 · Depois do Wing")
     sheet.heading("Os outros problemas deles, e o que cada um testa")
     sheet.paragraph(
         "Cada repositório exercita uma parte diferente do pipeline. A ordem abaixo é a de dificuldade de reproduzir o "
@@ -703,7 +772,7 @@ def _next_datasets(pdf: PdfPages) -> None:
 
 
 def _state(pdf: PdfPages) -> None:
-    sheet = Sheet(pdf, "Estratégia LPM · estado e limites", "6 · Estado")
+    sheet = Sheet(pdf, "Estratégia LPM · estado e limites", "7 · Estado")
     sheet.heading("O estado medido, hoje")
     sheet.paragraph(
         "A campanha anterior foi parada a pedido. O que ela deixou medido, e que não muda:", size=9.0)
@@ -744,6 +813,7 @@ def build(out: pathlib.Path) -> pathlib.Path:
         _cover(pdf)
         _executive(pdf)
         _use_cases(pdf)
+        _fidelity(pdf)
         _pipeline(pdf)
         _one_command(pdf)
         _luminary(pdf)

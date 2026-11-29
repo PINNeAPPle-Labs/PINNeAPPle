@@ -39,6 +39,9 @@ REASONS: dict[str, str] = {
     "pinneapple_neural.lpm_families_programme": "the first programme of twenty design spaces; consumed by the lpm "
                                                 "pipeline command line rather than called by a node",
     "pinneapple_neural.lpm_families_advanced": "the second programme of twenty design spaces; same consumer",
+    "pinneapple_neural.lpm_families_solver": "the two design spaces whose reference is a solver (OpenFOAM for the "
+                                              "channel bump, CalculiX for unilateral contact); consumed by the lpm "
+                                              "pipeline and the campaign queue",
     "pinneapple_neural.lpm_families_industry": "the five industrial design spaces; same consumer",
     "pinneapple_neural.lpm_equations": "the LaTeX of each family's governing equation: text the report renders, with "
                                        "no behaviour to cover",

@@ -130,6 +130,12 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                        r"e^{-m^2\pi^2T_v/4}",),
     "pp_thermalstress": (r"\sigma(z)=\frac{E\alpha}{1-\nu}\left(T_m-T(z)\right),\quad "
                          r"T_m=\frac{1}{t}\int_0^tT(z)\,dz",),
+    # ---- alta fidelidade: a referência é o solver ---------------------------------------------------------------
+    "pp_channelbump": (r"\nabla\cdot\mathbf{u}=0,\quad "
+                       r"\rho\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+\mu\nabla^2\mathbf{u},"
+                       r"\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
+    "pp_contact2d": (r"p_n\geq0,\quad g_n\geq0,\quad p_n\,g_n=0,\quad "
+                     r"\left|p_t\right|\leq\mu\,p_n",),
 }
 
 __all__ = ["EQUATIONS"]

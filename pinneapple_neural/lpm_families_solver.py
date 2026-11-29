@@ -1,0 +1,767 @@
+"""Famílias de alta fidelidade: a referência é o solver, não uma fórmula.
+
+As outras cinquenta e seis famílias do catálogo aprendem uma referência que este repositório **escreve** — uma forma
+fechada, uma série, ou um solver pequeno em numpy. Isso é honesto e é rápido, mas não é o que a Luminary faz: lá o
+alvo de um modelo de CFD é um campo que saiu de um solver de CFD. A diferença não é de estilo, é de substância — um
+modelo ajustado a uma fórmula aprendeu a fórmula, e o erro que ele tem é o erro da fórmula, que ninguém mediu.
+
+Estas famílias fecham essa distância: cada projeto é **resolvido** pelo solver que a indústria usa, e o campo que o
+modelo aprende é o que ele escreveu.
+
+| família | solver | caso | campo |
+|---|---|---|---|
+| ``pp_channelbump`` | OpenFOAM ``simpleFoam``, laminar | canal 2-D com um degrau na parede inferior | ``cp`` e ``|U|`` na parede |
+| ``pp_contact2d`` | CalculiX ``ccx`` | bloco plano em contato com uma base rígida | pressão de contato na interface |
+
+Três consequências, e todas mudam o pipeline:
+
+* **o dataset custa segundos por projeto, não milissegundos.** É por isso que o ``break-even`` existe e por que ele
+  passa a dar um número em vez de "nunca paga";
+* **a referência tem o seu próprio erro.** Uma malha grossa não é a equação: :meth:`ChannelBump.mesh_convergence`
+  resolve o mesmo projeto em duas resoluções e devolve a diferença, que é o piso de erro abaixo do qual um held-out
+  não significa nada;
+* **o resultado é cacheado em disco** por projeto, com a assinatura do caso na chave: a mesma chamada não resolve duas
+  vezes, e a campanha pode ser retomada sem pagar de novo o que já foi pago.
+
+Se o solver não está instalado, a família **recusa** — com a mensagem que diz o que instalar — em vez de cair em
+silêncio para uma aproximação. Uma família que devolve um número quando o solver está ausente é pior do que uma
+família que não roda.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .lpm_equations import EQUATIONS
+from .lpm_pipeline import DesignSpec, FieldFamily, Reference
+
+__all__ = ["P5_FAMILIES", "ChannelBump", "ContactBlock", "openfoam_available", "calculix_available", "solver_root"]
+
+#: onde o cache de solves mora: um diretório por projeto, nomeado pela assinatura do caso
+CACHE_ENV = "PINNEAPPLE_LPM_SOLVER_CACHE"
+#: segundos que um caso pode levar antes de ser considerado travado
+CASE_TIMEOUT_S = 900.0
+#: versão do escritor de casos: entra na assinatura do cache, e mudá-la invalida o que já foi resolvido
+CASE_VERSION = 11
+
+
+# ------------------------------------------------------------------------------------------- onde os solvers estão
+def solver_root() -> Path | None:
+    """A instalação do OpenFOAM: ``$FOAM_INST``, o PATH, ou o volume do cask do Homebrew.
+
+    O cask ``gerlero`` monta a distribuição em ``/Volumes/OpenFOAM-<versão>``, que é um DMG: existe enquanto o volume
+    estiver montado, e não existe depois de um reboot. Procurar nos três lugares é o que faz a família funcionar tanto
+    numa instalação por `apt`/`brew` quanto no app do macOS, sem configuração.
+    """
+    environment = os.environ.get("FOAM_INST") or os.environ.get("WM_PROJECT_DIR")
+    if environment and Path(environment).is_dir():
+        return Path(environment)
+    found = shutil.which("blockMesh")
+    if found:
+        # <root>/platforms/<arch>/bin/blockMesh -> <root>
+        return Path(found).resolve().parents[3]
+    for candidate in sorted(Path("/Volumes").glob("OpenFOAM-*"), reverse=True):
+        if (candidate / "etc" / "bashrc").is_file():
+            return candidate
+    return None
+
+
+def openfoam_available() -> bool:
+    root = solver_root()
+    return bool(root and (root / "etc" / "bashrc").is_file())
+
+
+def calculix_available() -> bool:
+    return shutil.which("ccx") is not None or (Path.home() / "ccx-env" / "bin" / "ccx").is_file()
+
+
+def _ccx() -> str:
+    found = shutil.which("ccx")
+    if found:
+        return found
+    local = Path.home() / "ccx-env" / "bin" / "ccx"
+    if local.is_file():
+        return str(local)
+    raise RuntimeError("CalculiX não encontrado: instale o ccx (ou aponte ~/ccx-env/bin/ccx)")
+
+
+def _cache_root() -> Path:
+    return Path(os.environ.get(CACHE_ENV) or Path.home() / ".cache" / "pinneapple" / "lpm-solvers")
+
+
+def _signature(payload: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def _run(command: list[str], cwd: Path, *, shell_prefix: str = "", timeout: float = CASE_TIMEOUT_S) -> str:
+    """Roda um comando no diretório do caso e devolve a saída; erro fatal do solver vira exceção com o log."""
+    if shell_prefix:
+        line = f"{shell_prefix} && " + " ".join(command)
+        process = subprocess.run(["bash", "-lc", line], cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+    else:
+        process = subprocess.run(command, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+    output = (process.stdout or "") + (process.stderr or "")
+    if process.returncode != 0 or "FOAM FATAL" in output:
+        raise RuntimeError(f"{' '.join(command)} falhou em {cwd}:\n{output[-2000:]}")
+    return output
+
+
+# ==================================================================== pp_channelbump: CFD de verdade (OpenFOAM)
+class ChannelBump(FieldFamily):
+    """Canal 2-D com um degrau na parede inferior, resolvido por OpenFOAM: o campo é o que o solver escreveu.
+
+    O caso é o de um escoamento laminar incompressível em um canal cuja parede inferior sobe e desce — um obstáculo
+    retangular que o fluido tem de contornar. A pergunta é a que um projeto faz: **quanto a parede sente** — a pressão
+    que o degrau carrega e a velocidade que o fluido tem junto dela. O campo que o modelo aprende é ``cp`` e ``|U|``
+    nos pontos da parede, e os dois saem do ``simpleFoam``.
+
+    O que esta família **não** contém: turbulência (o regime é laminar, Re abaixo de ~800), a terceira dimensão (a
+    fatia é de 1 mm com patches ``empty``), a transferência de calor, e a esteira turbulenta que um degrau real tem. E
+    não contém a malha: :meth:`mesh_convergence` mede a diferença entre duas resoluções, e esse número é o piso de
+    erro da referência — sem ele, um held-out de 0,02 pode estar medindo a malha, não o modelo.
+    """
+
+    name = "pp_channelbump"
+    title = "Canal com degrau (OpenFOAM simpleFoam): Cp e velocidade na parede"
+    domain = "fluids / CFD laminar incompressível, OpenFOAM simpleFoam"
+    dim = 2
+    field_names = ("cp", "speed_m_s")
+    field_units = ("-", "m/s")
+    field_scale = (1.0, 0.1)
+    characteristic_length_m = 0.05
+    n_points = 48
+    tolerance = 0.05
+    equations = EQUATIONS["pp_channelbump"]
+    #: o canal tem tamanho fixo; o que varia é o obstáculo e o escoamento
+    geometry_params = {"blockage": (0.10, 0.40), "bump_length_ratio": (0.5, 2.0)}
+    operating_params = {"inlet_velocity_m_s": (0.02, 0.15), "reynolds": (60.0, 300.0)}
+    reference = Reference(
+        name="steady 2-D laminar incompressible Navier-Stokes solved by OpenFOAM simpleFoam",
+        citation=("OpenFOAM v2606 (openfoam.com), simpleFoam with the SIMPLE algorithm; Patankar (1980), Numerical "
+                  "Heat Transfer and Fluid Flow, ch. 6; Ferziger & Perić, Computational Methods for Fluid Dynamics "
+                  "(4th ed., 2020) ch. 5 and 7"),
+        assumptions=("regime laminar e estacionário: sem modelo de turbulência, Re até 800",
+                     "bidimensional: a fatia tem 1 mm de espessura e os patches são ``empty``",
+                     "fluido newtoniano e incompressível, com viscosidade constante",
+                     "sem transferência de calor e sem efeitos de parede além do no-slip"),
+        implements="solver",
+    )
+
+    # -- geometria -----------------------------------------------------------------------------------------------
+    def channel_height(self) -> float:
+        """A altura do canal, em metros: o comprimento de referência é este, e o bloqueio é relativo a ele."""
+        return 0.02
+
+    def _shape(self, spec: DesignSpec) -> dict[str, float]:
+        height = self.channel_height()
+        blockage = float(spec.geometry["blockage"])
+        return {"H": height, "b": blockage * height, "lb": float(spec.geometry["bump_length_ratio"]) * height,
+                "x0": 3.0 * height, "L": 10.0 * height}
+
+    def _kinematics(self, spec: DesignSpec) -> dict[str, float]:
+        """A viscosidade vem do Reynolds que o projeto pede: ``nu = U H / Re``."""
+        speed = float(spec.operating["inlet_velocity_m_s"])
+        reynolds = float(spec.operating["reynolds"])
+        return {"U0": speed, "nu": speed * self.channel_height() / reynolds}
+
+    def sample_geometry(self, rng: np.random.Generator) -> dict[str, float]:
+        return {name: float(rng.uniform(*bounds)) for name, bounds in self.geometry_params.items()}
+
+    def validate(self, spec: DesignSpec) -> str:
+        shape, flow = self._shape(spec), self._kinematics(spec)
+        if shape["b"] <= 0.0 or shape["lb"] <= 0.0:
+            return "o degrau não tem altura ou comprimento"
+        if shape["x0"] + shape["lb"] >= 9.0 * shape["H"]:
+            return "o degrau encosta na saída: não há esteira a medir"
+        if not 10.0 <= float(spec.operating["reynolds"]) <= 350.0:
+            return (f"Re = {spec.operating['reynolds']:.0f} fora da faixa desta família: acima de ~300 o escoamento "
+                    f"atrás do degrau desprende vórtices e um solve estacionário não é o escoamento")
+        if flow["nu"] <= 0.0:
+            return "viscosidade não positiva"
+        if not openfoam_available():
+            return ("OpenFOAM não encontrado: instale o OpenFOAM (cask gerlero no macOS, apt no Linux) ou aponte "
+                    "FOAM_INST para a instalação")
+        return ""
+
+    # -- o caso OpenFOAM -----------------------------------------------------------------------------------------
+    def _case_files(self, spec: DesignSpec, *, cells: tuple[int, int, int, int] | None = None) -> dict[str, str]:
+        """Os dicionários do caso, escritos a partir do projeto. ``cells`` permite refinar sem mudar a geometria."""
+        shape, flow = self._shape(spec), self._kinematics(spec)
+        height, bump, length_bump = shape["H"], shape["b"], shape["lb"]
+        x0, length = shape["x0"], shape["L"]
+        thickness = 0.001
+        nx1, nx2, nx3, ny = cells or (56, 40, 100, 32)
+        ny1 = max(4, round(ny * bump / height))
+
+        xs = [0.0, x0, x0 + length_bump, length]
+        ys = [0.0, bump, height]
+        blocks = [
+            (xs[0], xs[1], ys[0], ys[1], nx1, ny1),
+            (xs[0], xs[1], ys[1], ys[2], nx1, ny - ny1),
+            (xs[1], xs[2], ys[1], ys[2], nx2, ny - ny1),
+            (xs[2], xs[3], ys[0], ys[1], nx3, ny1),
+            (xs[2], xs[3], ys[1], ys[2], nx3, ny - ny1),
+        ]
+        corners = sorted({(a, c) for (a, _, c, _, _, _) in blocks} | {(b_, c) for (_, b_, c, _, _, _) in blocks}
+                         | {(a, d) for (a, _, _, d, _, _) in blocks} | {(b_, d) for (_, b_, _, d, _, _) in blocks})
+        index = {point: i for i, point in enumerate(corners)}
+        count = len(corners)
+        vertices = [f"({x} {y} 0)" for (x, y) in corners] + [f"({x} {y} {thickness})" for (x, y) in corners]
+        hexes = []
+        for (xa, xb, ya, yb, nxb, nyb) in blocks:
+            a, c, d, e = index[(xa, ya)], index[(xb, ya)], index[(xb, yb)], index[(xa, yb)]
+            # a grade de cada bloco empurra as células para o lado de onde o campo é lido: no piso, para baixo; nas
+            # faixas de cima, para a face do degrau. Sem isso a diferença entre duas malhas fica em 5 %, que é maior
+            # que qualquer held-out que se queira medir
+            grade = 0.45 if ya == 0.0 else 2.2
+            hexes.append(f"hex ({a} {c} {d} {e} {a + count} {c + count} {d + count} {e + count}) "
+                         f"({nxb} {nyb} 1) simpleGrading (1 {grade} 1)")
+
+        def covered(xa: float, xb: float, ya: float, yb: float, side: str) -> bool:
+            if side in ("left", "right"):
+                edge = xa if side == "left" else xb
+                return any((b_[0] == edge if side == "right" else b_[1] == edge)
+                           and b_[2] <= ya + 1e-12 and b_[3] >= yb - 1e-12 for b_ in blocks)
+            edge = ya if side == "bottom" else yb
+            return any((b_[3] == edge if side == "bottom" else b_[2] == edge)
+                       and b_[0] <= xa + 1e-12 and b_[1] >= xb - 1e-12 for b_ in blocks)
+
+        inlet, outlet, walls = [], [], []
+        for (xa, xb, ya, yb, _, _) in blocks:
+            for side in ("left", "right", "bottom", "top"):
+                if covered(xa, xb, ya, yb, side):
+                    continue
+                if side == "left":
+                    face = [index[(xa, ya)], index[(xa, yb)], index[(xa, yb)] + count, index[(xa, ya)] + count]
+                    (inlet if abs(xa) < 1e-12 else walls).append(face)
+                elif side == "right":
+                    face = [index[(xb, ya)], index[(xb, yb)], index[(xb, yb)] + count, index[(xb, ya)] + count]
+                    (outlet if abs(xb - length) < 1e-12 else walls).append(face)
+                elif side == "bottom":
+                    walls.append([index[(xa, ya)], index[(xb, ya)], index[(xb, ya)] + count, index[(xa, ya)] + count])
+                else:
+                    walls.append([index[(xa, yb)], index[(xb, yb)], index[(xb, yb)] + count, index[(xa, yb)] + count])
+
+        sensors = np.concatenate([self._sensor_points(spec), self._reference_points(spec)])
+        probe_text = " ".join(f"({x:.6f} {y:.6f} {thickness / 2:.6f})" for x, y in sensors)
+        header = ("FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {cls};\n    object {obj};\n}}\n")
+        block_mesh = (header.format(cls="dictionary", obj="blockMeshDict") +
+                      "scale 1;\nvertices\n(\n" + "\n".join(vertices) + "\n);\nblocks\n(\n" + "\n".join(hexes) +
+                      "\n);\ndefaultPatch\n{\n    name frontAndBack;\n    type empty;\n}\nboundary\n(\n" +
+                      self._patch("inlet", "patch", inlet) + self._patch("outlet", "patch", outlet) +
+                      self._patch("walls", "wall", walls) + ");\n")
+        velocity = (header.format(cls="volVectorField", obj="U") +
+                    "dimensions [0 1 -1 0 0 0 0];\ninternalField uniform (0 0 0);\nboundaryField\n{\n" +
+                    f"    inlet {{ type fixedValue; value uniform ({flow['U0']} 0 0); }}\n"
+                    "    outlet { type zeroGradient; }\n    walls { type noSlip; }\n"
+                    "    frontAndBack { type empty; }\n}\n")
+        pressure = (header.format(cls="volScalarField", obj="p") +
+                    "dimensions [0 2 -2 0 0 0 0];\ninternalField uniform 0;\nboundaryField\n{\n"
+                    "    inlet { type zeroGradient; }\n    outlet { type fixedValue; value uniform 0; }\n"
+                    "    walls { type zeroGradient; }\n    frontAndBack { type empty; }\n}\n")
+        transport = (header.format(cls="dictionary", obj="transportProperties") +
+                     f"transportModel Newtonian;\nnu [0 2 -1 0 0 0 0] {flow['nu']};\n")
+        turbulence = header.format(cls="dictionary", obj="turbulenceProperties") + "simulationType laminar;\n"
+        control = (header.format(cls="dictionary", obj="controlDict") + """
+application     simpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         2000;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   1000;
+writeFormat     ascii;
+writePrecision  8;
+runTimeModifiable true;
+
+functions
+{
+    probes
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    writeTime;
+        fields          (p U);
+        probeLocations  ( __PROBES__ );
+    }
+}
+""".replace("__PROBES__", probe_text))
+        schemes = header.format(cls="dictionary", obj="fvSchemes") + """
+ddtSchemes { default steadyState; }
+gradSchemes { default Gauss linear; }
+divSchemes { default none; div(phi,U) Gauss limitedLinearV 1; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+laplacianSchemes { default Gauss linear corrected; }
+interpolationSchemes { default linear; }
+snGradSchemes { default corrected; }
+"""
+        solution = header.format(cls="dictionary", obj="fvSolution") + """
+solvers
+{
+    p { solver GAMG; smoother DICGaussSeidel; tolerance 1e-10; relTol 0.01; }
+    U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-10; relTol 0.01; }
+}
+SIMPLE { nNonOrthogonalCorrectors 1; residualControl { p 1e-4; U 1e-5; } }
+relaxationFactors { fields { p 0.2; } equations { U 0.5; } }
+"""
+        return {"system/blockMeshDict": block_mesh, "0/U": velocity, "0/p": pressure,
+                "constant/transportProperties": transport, "constant/turbulenceProperties": turbulence,
+                "system/controlDict": control, "system/fvSchemes": schemes, "system/fvSolution": solution}
+
+    @staticmethod
+    def _patch(name: str, kind: str, faces: list[list[int]]) -> str:
+        body = "\n".join("            (" + " ".join(str(v) for v in face) + ")" for face in faces)
+        return f"    {name}\n    {{\n        type {kind};\n        faces\n        (\n{body}\n        );\n    }}\n"
+
+    def _sensor_points(self, spec: DesignSpec) -> np.ndarray:
+        """O contorno do degrau — face de barlavento, topo e face de sotavento —, em ordem.
+
+        É o corpo, não a parede do canal: três segmentos, e as normais dizem qual é qual. O arrasto de forma do
+        obstáculo é a integral de pressão nas duas faces verticais, e para isso as duas têm de estar no campo. Os
+        pontos ficam 10 µm **dentro** do fluido: a sonda do OpenFOAM interpola na célula que contém o ponto, e um ponto
+        exatamente sobre a face não pertence a célula nenhuma.
+        """
+        shape = self._shape(spec)
+        shallow = self.n_points // 4
+        broad = self.n_points - 2 * shallow
+        # o recuo é uma fração da menor célula da região: um ponto a 10 µm da face cai numa célula cuja espessura é
+        # décimos de milímetro, e um ponto exatamente no canto não pertence a célula nenhuma — a sonda devolve lixo
+        cells_x = shape["lb"] / 28.0
+        cells_y = shape["b"] / max(4.0, round(24 * shape["b"] / shape["H"]))
+        inset = 0.25 * min(cells_x, cells_y)
+        start, stop = 0.02 * shape["b"], 0.98 * shape["b"]
+        upstream = np.stack([np.full(shallow, shape["x0"] - inset),
+                             np.linspace(start, stop, shallow)], axis=1)
+        top = np.stack([np.linspace(shape["x0"] + 0.02 * shape["lb"], shape["x0"] + 0.98 * shape["lb"], broad),
+                        np.full(broad, shape["b"] + inset)], axis=1)
+        downstream = np.stack([np.full(shallow, shape["x0"] + shape["lb"] + inset),
+                               np.linspace(stop, start, shallow)], axis=1)
+        return np.concatenate([upstream, top, downstream])
+
+    def _reference_points(self, spec: DesignSpec) -> np.ndarray:
+        """Dois pontos longe do degrau, no piso: a pressão deles é a referência local do coeficiente."""
+        shape = self._shape(spec)
+        return np.asarray([[1.0 * shape["H"], 0.25 * shape["b"]],
+                           [9.0 * shape["H"], 0.25 * shape["b"]]])
+
+    def _segment_masks(self, points: np.ndarray) -> dict[str, np.ndarray]:
+        """Quais pontos são de qual face: é o que dá sentido à integral de pressão."""
+        count = len(points)
+        shallow = count // 4
+        masks = np.zeros((count, 3), dtype=bool)
+        masks[:shallow, 0] = True                    # barlavento
+        masks[shallow:count - shallow, 1] = True     # topo
+        masks[count - shallow:, 2] = True            # sotavento
+        return {"upstream": masks[:, 0], "top": masks[:, 1], "downstream": masks[:, 2]}
+
+    # -- resolver e ler ------------------------------------------------------------------------------------------
+    def _solve(self, spec: DesignSpec, *, cells: tuple[int, int, int, int] | None = None) -> tuple[float, np.ndarray]:
+        """Resolve o caso (ou lê do cache) e devolve ``(segundos, campo (P, 2))``."""
+        root = solver_root()
+        if root is None:
+            raise RuntimeError("OpenFOAM não encontrado: a família pp_channelbump não pode inventar o campo")
+        signature = _signature({"family": self.name, "geometry": spec.geometry, "operating": spec.operating,
+                                "case": CASE_VERSION, "cells": list(cells or ())})
+        directory = _cache_root() / self.name / signature
+        field_path = directory / "field.npy"
+        seconds_path = directory / "seconds.json"
+        if field_path.is_file():
+            return float(json.loads(seconds_path.read_text())["seconds"]), np.load(field_path)
+
+        directory.mkdir(parents=True, exist_ok=True)
+        case = Path(tempfile.mkdtemp(prefix="case-", dir=directory))
+        try:
+            for name, text in self._case_files(spec, cells=cells).items():
+                target = case / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+            prefix = f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+            started = time.monotonic()
+            _run(["blockMesh"], case, shell_prefix=prefix)
+            output = _run(["simpleFoam"], case, shell_prefix=prefix)
+            seconds = time.monotonic() - started
+            converged = "SIMPLE solution converged" in output
+            field = self._read_probes(case, spec)
+            if not np.all(np.isfinite(field)) or float(np.max(np.abs(field))) > 1e6:
+                # uma sonda fora da malha devolve lixo, e lixo num dataset é pior que um caso que falha
+                raise RuntimeError(f"o campo de {spec.label or self.name} não é finito: as sondas saíram da malha "
+                                   f"(máx {float(np.max(np.abs(field))):.3g})")
+            np.save(field_path, field)
+            seconds_path.write_text(json.dumps({"seconds": seconds, "cells": cells or "default",
+                                                "converged": converged}), encoding="utf-8")
+            return seconds, field
+        finally:
+            shutil.rmtree(case, ignore_errors=True)
+
+    def _read_probes(self, case: Path, spec: DesignSpec) -> np.ndarray:
+        """Lê a última linha de ``postProcessing/probes``: uma coluna por sonda em ``p``, três por sonda em ``U``."""
+        directory = case / "postProcessing" / "probes"
+        pressure_files = sorted(directory.glob("*/p"))
+        velocity_files = sorted(directory.glob("*/U"))
+        if not pressure_files or not velocity_files:
+            raise RuntimeError(f"as sondas não escreveram em {case}: o caso não convergiu")
+
+        def last_row(path: Path) -> np.ndarray:
+            """A última linha de dados. O arquivo de ``U`` escreve vetores como ``(x y z)``, o de ``p`` escalares."""
+            rows = [line for line in path.read_text(encoding="utf-8").splitlines()
+                    if line.strip() and not line.lstrip().startswith("#")]
+            if not rows:
+                raise RuntimeError(f"{path} está vazio: o solver não chegou a escrever")
+            tokens = rows[-1].replace("(", " ").replace(")", " ").split()
+            return np.asarray([float(value) for value in tokens])
+
+        pressure = last_row(pressure_files[-1])[1:]                 # a primeira coluna é o tempo
+        velocity = last_row(velocity_files[-1])[1:].reshape(-1, 3)
+        speed = np.linalg.norm(velocity, axis=1)
+        speed_inlet = float(spec.operating["inlet_velocity_m_s"])
+        # os dois últimos pontos são as referências: o coeficiente é local, e o nível absoluto (a perda de carga do
+        # canal inteiro, que depende da malha em toda a extensão) sai da conta
+        reference = float(np.mean(pressure[self.n_points:]))
+        body = pressure[: self.n_points] - reference
+        cp = body / (0.5 * speed_inlet ** 2)
+        return np.stack([cp, speed[: self.n_points]], axis=1)
+
+    # -- a família -----------------------------------------------------------------------------------------------
+    def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        points = self._sensor_points(spec)
+        masks = self._segment_masks(points)
+        normals = np.zeros((len(points), 2))
+        normals[masks["upstream"]] = (-1.0, 0.0)      # a face olha para montante
+        normals[masks["top"]] = (0.0, 1.0)
+        normals[masks["downstream"]] = (1.0, 0.0)     # e esta para jusante
+        return points, normals
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        return self._solve(spec)[1]
+
+    def solve_report(self, spec: DesignSpec) -> dict[str, Any]:
+        """O que o solve custou e se ele **convergiu** — um caso que parou no limite de iterações não é referência.
+
+        É o que separa "o solver rodou" de "o solver resolveu": um escoamento que não fecha em regime estacionário
+        produz um campo finito e sem significado, e o cartão tem de poder dizer qual dos dois foi.
+        """
+        _, _ = self._solve(spec)
+        signature = _signature({"family": self.name, "case": CASE_VERSION, "geometry": spec.geometry,
+                                "operating": spec.operating, "cells": []})
+        path = _cache_root() / self.name / signature / "seconds.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    def mesh_convergence(self, spec: DesignSpec) -> dict[str, float]:
+        """A diferença entre duas malhas — o erro da própria referência, que o held-out do modelo não pode superar.
+
+        Um held-out de 0,01 contra uma referência que muda 0,03 quando a malha refina está medindo a malha. Este é o
+        número que nenhuma forma fechada precisa ter e todo solver precisa declarar.
+        """
+        coarse, _ = self._solve(spec)
+        fine = self._solve(spec, cells=(80, 56, 150, 48))[1]
+        reference = self._solve(spec)[1]
+        difference = float(np.linalg.norm(fine[:, 0] - reference[:, 0])
+                            / max(float(np.linalg.norm(reference[:, 0])), 1e-12))
+        return {"coarse_seconds": coarse, "refined_relative_l2_on_cp": difference}
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """O arrasto de forma do degrau e o pico de sucção no seu topo.
+
+        ``C_D = (1/H) [∫_{barlavento} C_p dy − ∫_{sotavento} C_p dy]`` é a integral que um engenheiro lê: a força que
+        o obstáculo custa por unidade de largura, com o sinal certo em cada face. Ela depende do campo inteiro, então
+        um modelo que acerta a forma do Cp e erra a integral aparece aqui.
+        """
+        shape, values = self._shape(spec), np.asarray(field, dtype=np.float64).reshape(-1, 2)
+        masks = self._segment_masks(np.asarray(points))
+        pressure = values[:, 0]
+        # a integral de Cp em cada face vertical: a média sobre os pontos da face vezes a altura do degrau
+        upstream = float(np.mean(pressure[masks["upstream"]])) * shape["b"] if masks["upstream"].any() else 0.0
+        downstream = float(np.mean(pressure[masks["downstream"]])) * shape["b"] if masks["downstream"].any() else 0.0
+        return {"cd_bump": (upstream - downstream) / self.channel_height(),
+                "cp_suction_peak": float(pressure[masks["top"]].min()) if masks["top"].any() else float("nan"),
+                "cp_gap": float(pressure.max() - pressure.min())}
+
+
+# ================================================================== pp_contact2d: contato de verdade (CalculiX)
+class ContactBlock(FieldFamily):
+    """Bloco pressionado contra uma base rígida por uma face levemente inclinada, resolvido por CalculiX.
+
+    O caso é de elasticidade plana com contato unilateral: o bloco tem a face inferior com uma cunha de ângulo
+    pequeno, de modo que o fechamento do contato começa por um lado e caminha para o outro à medida que a carga sobe.
+    O campo que o modelo aprende é a **pressão de contato ao longo da interface** — a distribuição que um projeto de
+    assentamento, de vedação ou de apoio precisa, e que não é uniforme quando a face não é paralela.
+
+    O que esta família **não** contém: plasticidade (o material é elástico linear), o atrito dependente da velocidade,
+    o desgaste, a deformação da base (ela é rígida) e a terceira dimensão. O erro da referência é o da malha e o da
+    tolerância do solve, e as duas têm medida própria: :meth:`equilibrium_error` cobra que a força devolvida pelo
+    contato seja a aplicada — ela tem de fechar por estática, não por otimismo — e a convergência de malha segue o
+    mesmo caminho do CFD.
+    """
+
+    name = "pp_contact2d"
+    title = "Contato com cunha (CalculiX ccx): pressão de contato ao longo da interface"
+    domain = "structures / contato unilateral e fricção, CalculiX ccx"
+    dim = 2
+    field_names = ("contact_pressure_mpa",)
+    field_units = ("MPa",)
+    field_scale = (50.0,)
+    characteristic_length_m = 0.10              # largura nominal da interface, o comprimento que o modelo vê
+    n_points = 41                               # um ponto por nó escravo: a interpolação é a do solver, sem suavizar
+    tolerance = 0.06
+    equations = EQUATIONS["pp_contact2d"]
+    geometry_params = {"height_mm": (20.0, 80.0), "width_ratio": (0.5, 3.0), "tilt_um": (0.2, 10.0)}
+    operating_params = {"indentation_um": (0.5, 40.0), "friction": (0.1, 0.6), "youngs_gpa": (1.0, 210.0)}
+    reference = Reference(
+        name="2-D plane strain unilateral contact with Coulomb friction, solved by CalculiX ccx",
+        citation=("CalculiX CrunchiX 2.23 (Dhondt), *CONTACT PAIR with the augmented Lagrangian method; Johnson, "
+                  "Contact Mechanics (1985) ch. 4 and 5; Wriggers, Computational Contact Mechanics (2nd ed., 2006)"),
+        assumptions=("elasticidade linear plana: sem plasticidade, dano ou fluência",
+                     "atrito de Coulomb com coeficiente constante",
+                     "base rígida: a deformação dela não entra no campo",
+                     "carregamento estático e monotônico, aplicado como deslocamento prescrito no topo"),
+        implements="solver",
+    )
+
+    def sample_geometry(self, rng: np.random.Generator) -> dict[str, float]:
+        return {name: float(rng.uniform(*bounds)) for name, bounds in self.geometry_params.items()}
+
+    def validate(self, spec: DesignSpec) -> str:
+        if not calculix_available():
+            return "CalculiX não encontrado: instale o ccx (ou aponte ~/ccx-env/bin/ccx)"
+        if (float(spec.geometry["height_mm"]) <= 0.0 or float(spec.geometry["tilt_um"]) < 0.0
+                or float(spec.operating["indentation_um"]) <= 0.0):
+            return "geometria ou carga não positiva"
+        if not 0.0 <= float(spec.operating["friction"]) <= 1.0:
+            return "coeficiente de atrito fora de [0, 1]"
+        # a interface fecha onde a indentação vence a folga. Com a cunha quase toda aberta sobram poucos nós em
+        # contato e a integral da pressão nesses nós erra até 8% contra a reação — a referência deixa de ser
+        # referência antes do modelo errar. O corte é na razão entre as duas, e é barato de conferir sem resolver
+        if float(spec.geometry["tilt_um"]) > 1.6 * float(spec.operating["indentation_um"]):
+            return "interface aberta demais: a indentação não fecha nem 60% da cunha"
+        return ""
+
+    def _block(self, spec: DesignSpec) -> dict[str, float]:
+        height = float(spec.geometry["height_mm"])
+        width = float(spec.geometry["width_ratio"]) * height
+        # a folga da cunha é um desalinhamento em micrômetros, não um ângulo: o ângulo seria da ordem de 0,01° para a
+        # face fechar dentro de uma indentação de 10 µm, e um número desses não se lê nem se sorteia num espaço de
+        # projeto. Com ``height·width·tan(θ)`` a folga saía em milímetros e o bloco nunca encostava
+        return {"height": height, "width": width, "gap": float(spec.geometry["tilt_um"]) * 1e-3}
+
+    def _along_mm(self, spec: DesignSpec) -> np.ndarray:
+        """A posição dos pontos na interface, em mm — a unidade em que o deck do ccx é escrito."""
+        return np.linspace(0.0, self._block(spec)["width"], self.n_points)
+
+    def _sensor_points(self, spec: DesignSpec) -> np.ndarray:
+        along = self._along_mm(spec) * 1e-3                     # o contrato do catálogo é em metros
+        return np.stack([along, np.zeros_like(along)], axis=1)
+
+    def _deck(self, spec: DesignSpec, *, cells: tuple[int, int] | None = None) -> str:
+        """O deck do ccx: dois corpos com malhas próprias (nós não compartilhados), contato e carga no topo."""
+        block = self._block(spec)
+        width, height, gap = block["width"], block["height"], block["gap"]
+        nx, ny = cells or (40, 16)
+        modulus = float(spec.operating["youngs_gpa"]) * 1000.0          # GPa -> MPa
+        indentation = float(spec.operating["indentation_um"]) * 1e-3     # µm -> mm
+        friction = float(spec.operating["friction"])
+
+        nodes: list[str] = []
+        index: dict[tuple[str, int, int], int] = {}
+
+        def add(x: float, y: float) -> int:
+            nodes.append(f"{len(nodes) + 1}, {x:.8f}, {y:.8f}, 0.0")
+            return len(nodes)
+
+        for j in range(ny + 1):                                        # base: y de -h a 0
+            for i in range(nx + 1):
+                index[("b", i, j)] = add(width * i / nx, -height + height * j / ny)
+        for j in range(ny + 1):                                        # bloco: fundo inclinado, topo plano
+            for i in range(nx + 1):
+                x = width * i / nx
+                index[("t", i, j)] = add(x, gap * (1.0 - x / width) + height * j / ny)
+
+        bottom_elements, top_elements = [], []
+        for j in range(ny):
+            for i in range(nx):
+                for part, target in (("b", bottom_elements), ("t", top_elements)):
+                    n1, n2 = index[(part, i, j)], index[(part, i + 1, j)]
+                    n3, n4 = index[(part, i + 1, j + 1)], index[(part, i, j + 1)]
+                    target.append((n1, n2, n3, n4))
+        bottom_ids = list(range(1, len(bottom_elements) + 1))
+        top_ids = [k + len(bottom_elements) for k in range(1, len(top_elements) + 1)]
+        slave = [index[("t", i, 0)] for i in range(nx + 1)]
+        master = [top_ids[k] for k in range(len(top_ids)) if bottom_ids[k] < 0]   # preenchido abaixo
+        master = [bottom_ids[k] for k, (_, _, _, _) in enumerate(bottom_elements) if k >= (ny - 1) * nx]
+        top_nodes = [index[("t", i, ny)] for i in range(nx + 1)]
+        fixed = [index[("b", i, 0)] for i in range(nx + 1)]
+
+        lines = ["*NODE, NSET=NALL", *nodes]
+        lines += ["*ELEMENT, TYPE=CPE4, ELSET=EBOT"]
+        lines += [f"{bottom_ids[k]}, {a}, {b}, {c}, {d}" for k, (a, b, c, d) in enumerate(bottom_elements)]
+        lines += ["*ELEMENT, TYPE=CPE4, ELSET=ETOP"]
+        lines += [f"{top_ids[k]}, {a}, {b}, {c}, {d}" for k, (a, b, c, d) in enumerate(top_elements)]
+        lines += ["*SOLID SECTION, ELSET=EBOT, MATERIAL=M", "1.0,",
+                  "*SOLID SECTION, ELSET=ETOP, MATERIAL=M", "1.0,",
+                  "*MATERIAL, NAME=M", "*ELASTIC", f"{modulus:.6f}, 0.3"]
+        lines += ["*NSET, NSET=FIX"] + [", ".join(str(n) for n in fixed[i:i + 16]) for i in range(0, len(fixed), 16)]
+        lines += ["*NSET, NSET=TOP"] + [", ".join(str(n) for n in top_nodes[i:i + 16])
+                                        for i in range(0, len(top_nodes), 16)]
+        # apoios: a base não se move; o bloco não escapa pela esquerda nem gira
+        lines += ["*BOUNDARY", "FIX, 1, 2", f"{slave[0]}, 1, 1", f"{top_nodes[0]}, 1, 1"]
+        lines += ["*SURFACE, NAME=SLAVE, TYPE=NODE"] + [str(n) for n in slave]
+        lines += ["*SURFACE, NAME=MASTER, TYPE=ELEMENT"] + [f"{k}, S3" for k in master]
+        lines += ["*SURFACE INTERACTION, NAME=SI", "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR",
+                  f"{modulus / 10.0:.6g}, 0.0"]
+        if friction > 0.0:                                   # o ccx recusa coeficiente nulo: sem atrito, sem cartão
+            # o segundo parâmetro é a inclinação de aderência (a rigidez tangencial do contato), *não* um limite de
+            # tensão: com 1e12 o nó fica preso por uma mola praticamente rígida em x e o solve oscila entre dois
+            # estados com correção de 0,39 µm — nunca converge. A mesma ordem da rigidez normal resolve
+            lines += ["*FRICTION", f"{friction:.4f}, {modulus / 10.0:.6g}"]
+        lines += ["*STEP, NAME=PRESS, NLGEOM=NO, INC=200", "*STATIC", "0.05, 1.0, 1.0E-4, 0.2"]
+        lines += ["*CONTACT PAIR, INTERACTION=SI, TYPE=NODE TO SURFACE", "SLAVE, MASTER"]
+        # carga por deslocamento: o topo desce uma indentação prescrita, e o contato devolve a força. Com carga por
+        # força o bloco flutua em y enquanto o vão está aberto — rigidez singular, e o solve vai a cutback atrás de
+        # cutback. Com deslocamento o corpo está sempre posicionado, e a força é o resultado que se lê
+        lines += ["*BOUNDARY"]                     # o ccx rampa linearmente uma condição prescrita dentro do passo
+        lines += [f"{node}, 2, 2, {-indentation:.8f}" for node in top_nodes]
+        lines += ["*NODE PRINT, NSET=TOP", "RF", "*CONTACT PRINT", "CDIS, CSTR", "*NODE FILE", "U, RF",
+                  "*END STEP"]
+        return "\n".join(lines) + "\n"
+
+    def _solve_raw(self, spec: DesignSpec, *, cells: tuple[int, int] | None = None) -> dict[str, Any]:
+        """Resolve (ou lê do cache) e devolve o dicionário de contato por nó mais o relatório do solve."""
+        nx, ny = cells or (40, 16)
+        signature = _signature({"family": self.name, "case": CASE_VERSION, "geometry": spec.geometry,
+                                "operating": spec.operating, "cells": [nx, ny]})
+        directory = _cache_root() / self.name / signature
+        result_path = directory / "contact.json"
+        if result_path.is_file():
+            return json.loads(result_path.read_text(encoding="utf-8"))
+        directory.mkdir(parents=True, exist_ok=True)
+        case = Path(tempfile.mkdtemp(prefix="case-", dir=directory))
+        try:
+            (case / "job.inp").write_text(self._deck(spec, cells=cells), encoding="utf-8")
+            started = time.monotonic()
+            output = _run([_ccx(), "-i", "job"], case)
+            seconds = time.monotonic() - started
+            contact, reaction = self._read_contact(case / "job.dat")
+            result = {"seconds": seconds, "converged": "Job finished" in output, "nodes": contact,
+                      "reaction_n": reaction, "width": self._block(spec)["width"],
+                      # a base ocupa os primeiros (nx+1)(ny+1) nós; o escravo em x = 0 é o primeiro do bloco de cima
+                      "slave0": (nx + 1) * (ny + 1) + 1, "nx": nx}
+            result_path.write_text(json.dumps(result), encoding="utf-8")
+            return result
+        finally:
+            shutil.rmtree(case, ignore_errors=True)
+
+    @staticmethod
+    def _read_contact(dat: Path) -> tuple[dict[int, float], float]:
+        """A pressão de contato e a reação vertical do **último** instante. Sem os dois blocos é erro, não zero.
+
+        A reação vem do ``*NODE PRINT`` do topo: é a força que o apoio prescrito devolveu, medida pelo solver. Ela é
+        a checagem independente do campo — a integral da pressão tem de dar a mesma força, e uma leitura torta do
+        bloco de contato não sobrevive a essa comparação.
+        """
+        if not dat.is_file():
+            raise RuntimeError("o ccx não escreveu o .dat: o caso não terminou")
+        pressures: list[dict[int, float]] = []
+        forces: list[float] = []
+        current: dict[int, float] | None = None
+        tally: float | None = None
+        for line in dat.read_text(encoding="utf-8", errors="replace").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("contact stress"):
+                current, tally = {}, None
+                pressures.append(current)
+                continue
+            if stripped.startswith("forces (fx,fy,fz) for set TOP"):
+                current, tally = None, 0.0
+                forces.append(0.0)
+                continue
+            if not stripped:
+                continue
+            parts = stripped.replace(",", " ").split()
+            head = parts[0].lstrip("-").replace(".", "").replace("E", "").replace("+", "")
+            if not head.isdigit():                     # cabeçalhos e o "total"/"max"/"min" que fecham um bloco
+                if stripped.startswith(("relative contact", "total", "max", "min", "1PSTEP")):
+                    current = None
+                continue
+            try:
+                if current is not None:
+                    current[int(float(parts[0]))] = float(parts[1])
+                elif tally is not None:
+                    tally += float(parts[2])
+                    forces[-1] = tally
+            except (IndexError, ValueError):
+                continue
+        if not pressures or not pressures[-1]:
+            raise RuntimeError("o .dat do ccx não trouxe bloco de pressão de contato")
+        if not forces:
+            raise RuntimeError("o .dat do ccx não trouxe a reação do topo (*NODE PRINT, RF)")
+        return pressures[-1], abs(forces[-1])
+
+    def _profile(self, spec: DesignSpec, result: dict[str, Any]) -> np.ndarray:
+        """A pressão de contato na grade de pontos, a partir do bloco do ccx.
+
+        O ccx lista só os nós escravos que entraram na superfície de contato. Ancorar a grade no menor id e preencher
+        os ausentes com zero parecia natural e estava errado: o nó da ponta direita, com os vizinhos a 48 MPa, saía
+        com 0 MPa e o campo ganhava um degrau que não existe. A interpolação é feita **sobre os nós que existem**, e
+        um trecho realmente aberto continua zero, porque ali os nós existem e vêm com pressão nula
+        """
+        nodes = {int(k): float(v) for k, v in result["nodes"].items()}
+        nx, first = int(result["nx"]), int(result["slave0"])
+        present = np.asarray(sorted(nodes), dtype=float)
+        if present.size < 2:
+            return np.zeros(self.n_points)
+        positions = float(result["width"]) * (present - first) / nx
+        values = np.asarray([nodes[int(k)] for k in present], dtype=float)
+        return np.interp(self._along_mm(spec), positions, values)
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        """A pressão nos pontos da interface, lida dos nós escravos pela posição em x."""
+        return self._profile(spec, self._solve_raw(spec))[:, None]
+
+    def solve_report(self, spec: DesignSpec) -> dict[str, Any]:
+        result = self._solve_raw(spec)
+        return {"seconds": result["seconds"], "converged": result["converged"]}
+
+    def mesh_convergence(self, spec: DesignSpec) -> dict[str, float]:
+        """A diferença da pressão de contato entre duas malhas — o erro da própria referência."""
+        coarse = self._profile(spec, self._solve_raw(spec))
+        fine = self._profile(spec, self._solve_raw(spec, cells=(64, 24)))
+        difference = float(np.linalg.norm(fine - coarse) / max(float(np.linalg.norm(coarse)), 1e-12))
+        return {"coarse_seconds": self._solve_raw(spec)["seconds"], "refined_relative_l2_on_pressure": difference}
+
+    def equilibrium_error(self, spec: DesignSpec) -> float:
+        """O desequilíbrio: a força que a pressão de contato soma contra a reação que o solver mediu, relativa."""
+        field = self.field(spec)[:, 0]                           # MPa
+        along = self._along_mm(spec)
+        reacted = float(np.trapezoid(field, along))              # MPa·mm = N na espessura de 1 mm
+        applied = float(self._solve_raw(spec)["reaction_n"])     # N, do *NODE PRINT do topo
+        return abs(reacted - applied) / max(applied, 1e-12)
+
+    def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        return self._sensor_points(spec), np.tile(np.array([0.0, -1.0]), (self.n_points, 1))
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """A força total de contato por unidade de largura, em N/m — ela tem de fechar com a reação do apoio."""
+        values = np.asarray(field, dtype=np.float64).reshape(-1)[: len(points)]
+        return float(1e3 * np.trapezoid(values, self._along_mm(spec)))      # MPa·mm = N por mm de espessura -> N/m
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """A pressão de pico, onde ela está e quanto da interface fechou — os números de um assentamento."""
+        values = np.asarray(field, dtype=np.float64).reshape(-1)[: len(points)]
+        along = self._along_mm(spec)
+        threshold = 1e-3 * max(float(values.max()), 1e-12)
+        closed = along[values > threshold]
+        return {"peak_pressure_mpa": float(values.max()),
+                "mean_pressure_mpa": float(values.mean()),
+                "peak_position_mm": float(along[int(np.argmax(values))]),
+                "closed_fraction": float(closed.size) / max(len(values), 1)}
+
+
+P5_FAMILIES = (ChannelBump, ContactBlock)

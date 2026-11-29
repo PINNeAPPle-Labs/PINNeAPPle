@@ -14,15 +14,22 @@ import math
 import numpy as np
 import pytest
 
+from pinneapple_neural.lpm_families_solver import calculix_available, openfoam_available
 from pinneapple_neural.lpm_pipeline import build, draw, families
 
 CATALOGUE = families()
 NAMES = sorted(CATALOGUE)
+#: as duas famílias cuja referência é um solver: sem o binário não há campo a conferir, e o teste tem de dizer isso
+#: em vez de falhar — o catálogo continua válido numa máquina sem OpenFOAM nem CalculiX
+SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available()}
+PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="o solver da referência não está "
+                                                                              "instalado nesta máquina"))
+          if name in SOLVER else name for name in NAMES]
 #: the families whose outline follows the design, so their point count is a property of the design and not a constant
 LEGACY = {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}
 
 
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", PARAMS)
 def test_every_family_in_the_catalogue_draws_builds_and_answers(name):
     family = CATALOGUE[name]
     specs = family.specs()[:1] if family.specs() is not None else draw(family, 1, 1, seed=3)
@@ -41,7 +48,7 @@ def test_every_family_in_the_catalogue_draws_builds_and_answers(name):
     assert len(family.field_scale) == family.n_fields
 
 
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", PARAMS)
 def test_every_family_refuses_a_design_it_cannot_represent(name):
     """``validate`` returns a sentence or nothing — and the two cannot be confused, which is why it is not a bool."""
     family = CATALOGUE[name]

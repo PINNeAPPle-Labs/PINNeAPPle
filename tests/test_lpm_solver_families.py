@@ -1,0 +1,113 @@
+"""As duas famílias cuja referência é um solver: o que o campo tem de mostrar para valer como referência.
+
+Todo o resto do catálogo fecha a referência numa forma que este repositório implementa — e é por isso que um erro de
+sinal ou de fator aparece como um campo errado contra a fórmula. Estas duas não têm fórmula do outro lado: a
+referência é o OpenFOAM e o CalculiX, então o que se confere aqui é o que um solver pode errar sem avisar — não
+convergiu, a malha move o campo, ou o campo não fecha com a estática do caso.
+
+Os dois testes correm alguns segundos de verdade (um caso de CFD e quatro de contato) porque conferir um solver com
+um número inventado não confere nada.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from pinneapple_neural.lpm_families_solver import (
+    ChannelBump,
+    ContactBlock,
+    calculix_available,
+    openfoam_available,
+)
+from pinneapple_neural.lpm_pipeline import DesignSpec
+
+needs_openfoam = pytest.mark.skipif(not openfoam_available(), reason="o OpenFOAM não está instalado nesta máquina")
+needs_calculix = pytest.mark.skipif(not calculix_available(), reason="o CalculiX não está instalado nesta máquina")
+
+
+def _bump() -> DesignSpec:
+    return DesignSpec({"blockage": 0.25, "bump_length_ratio": 1.2},
+                      {"inlet_velocity_m_s": 0.08, "reynolds": 160.0})
+
+
+def _contact(tilt_um: float, indentation_um: float) -> DesignSpec:
+    return DesignSpec({"height_mm": 40.0, "width_ratio": 1.0, "tilt_um": tilt_um},
+                      {"indentation_um": indentation_um, "friction": 0.3, "youngs_gpa": 200.0})
+
+
+# ----------------------------------------------------------------------------------------------- o canal com degrau
+@needs_openfoam
+def test_the_channel_bump_field_comes_from_a_converged_case_and_the_case_is_the_one_it_declares():
+    """Um caso que parou no limite de iterações devolve um campo finito e sem significado — ele não pode passar."""
+    family = ChannelBump()
+    spec = _bump()
+    field = family.field(spec)
+    report = family.solve_report(spec)
+    assert report["converged"], "o caso do OpenFOAM não convergiu: o campo não é referência"
+    assert field.shape == (family.n_points, family.n_fields)
+    assert np.all(np.isfinite(field))
+    assert float(np.std(field)) > 1e-6, "o Cp não varia ao longo do degrau"
+
+
+@needs_openfoam
+def test_the_channel_bump_is_where_the_mesh_stops_moving_it():
+    """O erro da malha não pode ser maior que a tolerância que a família promete ao modelo."""
+    family = ChannelBump()
+    convergence = family.mesh_convergence(_bump())
+    assert convergence["refined_relative_l2_on_cp"] < family.tolerance, convergence
+
+
+@needs_openfoam
+def test_the_bump_costs_drag_and_the_suction_sits_on_its_top():
+    """A integral do Cp em cada face é a força que o degrau custa; o pico de sucção é no topo, não na parede."""
+    family = ChannelBump()
+    spec = _bump()
+    points, _ = family.points_and_normals(spec)
+    metrics = family.engineering_metrics(spec, points, family.field(spec))
+    assert metrics["cd_bump"] > 0.0, metrics
+    assert metrics["cp_suction_peak"] < 0.0, metrics
+    assert np.isfinite(metrics["cp_gap"])
+
+
+# -------------------------------------------------------------------------------------------------- o contato
+@needs_calculix
+def test_the_contact_pressure_closes_with_the_reaction_the_solver_measured():
+    """A pressão de contato tem de fechar por estática com a reação do apoio, não com otimismo."""
+    family = ContactBlock()
+    spec = _contact(tilt_um=5.0, indentation_um=15.0)
+    field = family.field(spec)
+    assert family.solve_report(spec)["converged"]
+    assert float(field.min()) >= 0.0, "pressão de contato negativa: contato unilateral não puxa"
+    assert family.equilibrium_error(spec) < 0.05, family.equilibrium_error(spec)
+
+
+@needs_calculix
+def test_a_tilted_seat_loads_one_edge_and_a_flat_one_loads_the_whole_face():
+    """A cunha concentra a pressão onde a folga fecha; a face paralela carrega a interface inteira e por igual."""
+    family = ContactBlock()
+    # a cunha só fica parcialmente fechada quando a folga é maior que a indentação — o limite que ``validate`` guarda
+    tilted, flat = _contact(tilt_um=8.0, indentation_um=6.0), _contact(tilt_um=0.0, indentation_um=20.0)
+    tilted_field = family.field(tilted)[:, 0]
+    flat_field = family.field(flat)[:, 0]
+    # na cunha, o lado aberto não encosta: é o lado da folga que fica sem carga
+    assert tilted_field[0] < 0.2 * tilted_field[-1], (tilted_field[0], tilted_field[-1])
+    # e a face paralela é praticamente uniforme, que é o que uma sapata alinhada faz
+    assert np.ptp(flat_field) < 0.35 * float(np.mean(flat_field)), (float(np.ptp(flat_field)), float(np.mean(flat_field)))
+    # crescer a indentação carrega mais, com o mesmo material
+    deeper = family.field(_contact(tilt_um=0.0, indentation_um=30.0))[:, 0]
+    assert float(np.mean(deeper)) > float(np.mean(flat_field))
+
+
+@needs_calculix
+def test_the_contact_refuses_a_seat_that_is_almost_all_open():
+    """Poucos nós em contato fazem a própria integral da referência errar 8% — a família recusa antes disso."""
+    family = ContactBlock()
+    assert family.validate(_contact(tilt_um=10.0, indentation_um=2.0))
+    assert not family.validate(_contact(tilt_um=5.0, indentation_um=10.0))
+
+
+@needs_calculix
+def test_the_contact_field_does_not_move_with_the_mesh():
+    family = ContactBlock()
+    convergence = family.mesh_convergence(_contact(tilt_um=4.0, indentation_um=20.0))
+    assert convergence["refined_relative_l2_on_pressure"] < 0.05, convergence

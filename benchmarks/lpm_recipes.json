@@ -65,7 +65,9 @@
   "pp_cht": 0.002,
   "pp_aeroelastic": 0.003,
   "pp_poroelastic": 0.002,
-  "pp_thermalstress": 0.001
+  "pp_thermalstress": 0.001,
+  "pp_channelbump": 6.0,
+  "pp_contact2d": 1.0
  },
  "train_seconds_per_design_epoch": 0.017986,
  "order": [
@@ -132,7 +134,9 @@
   "pp_cht",
   "pp_aeroelastic",
   "pp_poroelastic",
-  "pp_thermalstress"
+  "pp_thermalstress",
+  "pp_channelbump",
+  "pp_contact2d"
  ],
  "families": {
   "pp_fin": {
@@ -1018,6 +1022,34 @@
    }
   },
   "pp_thermalstress": {
+   "full": {
+    "geometries": 120,
+    "conditions": 2,
+    "epochs": 350,
+    "width": 128
+   },
+   "smoke": {
+    "geometries": 2,
+    "conditions": 1,
+    "epochs": 5,
+    "width": 32
+   }
+  },
+  "pp_channelbump": {
+   "full": {
+    "geometries": 60,
+    "conditions": 2,
+    "epochs": 350,
+    "width": 128
+   },
+   "smoke": {
+    "geometries": 2,
+    "conditions": 1,
+    "epochs": 5,
+    "width": 32
+   }
+  },
+  "pp_contact2d": {
    "full": {
     "geometries": 120,
     "conditions": 2,

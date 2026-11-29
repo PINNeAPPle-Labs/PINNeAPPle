@@ -51,14 +51,46 @@ def solve_seconds(family: Any, specs: Any, *, repeat: int = 3) -> float | None:
     specs = list(specs) if isinstance(specs, (list, tuple)) else [specs]
     if not specs:
         return None
-    family.field(specs[0])                                      # aquecimento
-    times = []
-    for k in range(max(repeat, 1)):
-        spec = specs[(k + 1) % len(specs)]
-        started = time.perf_counter()
-        family.field(spec)
-        times.append(time.perf_counter() - started)
+    # uma família cuja referência é um solver guarda o campo em disco. Na segunda rodada o mesmo corpo vem do cache e
+    # o solver parece instantâneo — foi o que aconteceu com o `pp_channelbump`: 5,4 s na primeira medida e "nunca paga"
+    # na seguinte, com o mesmo caso. Medir com um cache vazio é a única forma de medir o solver
+    restore = _isolate_solver_cache(family)
+    try:
+        family.field(specs[0])                                  # aquecimento
+        times = []
+        for k in range(max(repeat, 1)):
+            spec = specs[(k + 1) % len(specs)]
+            started = time.perf_counter()
+            family.field(spec)
+            times.append(time.perf_counter() - started)
+    finally:
+        restore()
     return statistics.median(times) if times else None
+
+
+def _isolate_solver_cache(family: Any) -> Any:
+    """Aponta o cache do solver para um diretório vazio enquanto a medida roda; devolve o que desfaz."""
+    import os
+    import tempfile
+
+    try:
+        from pinneapple_neural import lpm_families_solver as solver
+
+        env = getattr(solver, "CACHE_ENV", None)
+        if not env or getattr(family.reference, "implements", "") != "solver":
+            return lambda: None
+    except Exception:                                   # noqa: BLE001 - sem o módulo não há cache a isolar
+        return lambda: None
+    previous = os.environ.get(env)
+
+    def restore() -> None:
+        if previous is None:
+            os.environ.pop(env, None)
+        else:
+            os.environ[env] = previous
+
+    os.environ[env] = tempfile.mkdtemp(prefix="lpm-breakeven-")
+    return restore
 
 
 def inference_seconds(model: Any, design: Any, *, repeat: int = 3) -> float | None:

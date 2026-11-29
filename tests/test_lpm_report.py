@@ -55,6 +55,20 @@ def test_the_snapshot_is_what_the_refinement_is_compared_against(tmp_path):
     assert document["rows"][0]["refined"] == [10, 11]
 
 
+def test_the_control_round_is_read_from_its_own_record_and_not_from_the_refinement(tmp_path):
+    """O grupo de controle escreve em ``refinement-control.json``: dois arquivos, dois números, uma comparação."""
+    _card(tmp_path, "pp_billet", held=0.20, refined=[90, 91])
+    model = tmp_path / "pp_billet" / "model"
+    (model / "refinement.json").write_text(
+        json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.20}), encoding="utf-8")
+    (model / "refinement-control.json").write_text(
+        json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.22,
+                    "policy": "random control"}), encoding="utf-8")
+    row = lpm_report.collect(tmp_path)["rows"][0]
+    assert row["control"]["held_out_relative_l2"] == 0.22
+    assert row["refinement"]["held_out_relative_l2"] == 0.20      # o controle não sobrescreve a rodada guiada
+
+
 def test_the_pdf_is_written_and_carries_the_comparison_it_was_given(tmp_path):
     _card(tmp_path, "pp_wing3d", held=0.36)
     (tmp_path / "report").mkdir(exist_ok=True)

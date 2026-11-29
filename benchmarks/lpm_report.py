@@ -1633,6 +1633,64 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "absoluto é o de uma máquina ocupada, e o que a conta usa é a razão entre solver e inferência, medida sob "
             "a mesma carga.", small))
 
+    # ---------------------------------------------------- a referência que é um solver, e o que ela cobra no cartão
+    solver_names = ("pp_channelbump", "pp_contact2d")
+    measured = [row for row in document["rows"] if row["family"] in solver_names and not row.get("planned")]
+    if measured:
+        story.append(Paragraph("A referência que é um solver: o OpenFOAM e o CalculiX do outro lado", h2))
+        story.append(Paragraph(
+            "Todo o resto do catálogo mede contra uma forma que este repositório fecha — uma série, uma integral, uma "
+            "EDO. Isso é o que torna cada número conferível, e é também o limite da alegação: um modelo ajustado a uma "
+            "forma aprende a forma. As duas famílias desta seção têm o <b>solver</b> do outro lado. O campo que o "
+            "modelo aprende é o que o OpenFOAM devolveu para o canal com degrau e o que o CalculiX devolveu para a "
+            "pressão de contato, e o pipeline que as produziu é o mesmo das outras — o que muda é de onde vem a "
+            "verdade e quanto ela custa.", body))
+        recipes = json.loads(Path(__file__).with_name("lpm_recipes.json").read_text(encoding="utf-8"))
+        field_seconds = recipes.get("field_seconds") or {}
+        data = [["família", "referência", "corpos", "held-out", "campo\nconstante", "tolerância", "s/campo"]]
+        for row in measured:
+            held = row.get("held_out")
+            seconds = field_seconds.get(row["family"])
+            data.append([row["family"],
+                         "OpenFOAM" if row["family"] == "pp_channelbump" else "CalculiX",
+                         str(row.get("n_geometries") or "—"),
+                         _score(held), _score(row.get("baseline")), _score(row.get("tolerance")),
+                         f"{float(seconds):.1f}" if seconds else "—"])
+        story.append(table(data, [32, 24, 16, 22, 24, 22, 18]))     # larguras em mm: a soma tem de caber no quadro
+        story.append(Paragraph(
+            "O custo não é detalhe: <b>7 s por campo</b> de CFD e <b>1 s</b> por campo de contato, contra 1 a 60 ms "
+            "das formas fechadas. Ele entra na fila como <code>field_seconds</code>, e o ponto de equilíbrio da seção "
+            "anterior passa a ter, nessas duas famílias, um número que finalmente pode fechar — é justamente onde o "
+            "surrogate tem o que substituir.", small))
+        story.append(Paragraph("O que muda no cartão quando a referência é um solver", h3))
+        story.append(Paragraph(
+            "Três coisas passam a ser <i>medidas</i> em vez de supostas, e nenhuma delas existe para uma forma fechada. "
+            "<b>(1)</b> A referência tem erro próprio: <code>mesh_convergence</code> roda uma segunda malha e compara — "
+            "<b>0,018</b> na pressão de contato e <b>0,03 a 0,04</b> no <i>C<sub>p</sub></i>. Um held-out abaixo disso "
+            "está medindo a malha, não a física, e por isso o número aparece ao lado do held-out. <b>(2)</b> O campo "
+            "fecha por estática: <code>equilibrium_error</code> integra a pressão de contato e compara com a "
+            "<i>reação que o próprio solve imprimiu</i> no apoio prescrito — <b>1,9%</b> no pior projeto aceito. É o "
+            "que substitui \"a fórmula está certa\". <b>(3)</b> O caso tem de ter <i>convergido</i>: um escoamento que "
+            "para no limite de iterações devolve um campo finito e sem significado, e o cartão diz qual dos dois foi.",
+            body))
+        story.append(Paragraph("Quatro erros que só o solver mostra", h3))
+        story.append(Paragraph(
+            "Nenhum deles aparece num erro L2: todos devolvem campo finito, suave e plausível. O <i>C<sub>p</sub></i> "
+            "global (pressão absoluta) fazia a convergência de malha parar em 5%, porque o número medido era a queda de "
+            "pressão do canal e não o degrau — subtrair uma sonda de referência longe do degrau trouxe para 3 a 4%. A "
+            "folga da cunha escrita como <i>height·width·tan(θ)</i> saía em milímetros para 0,3°, então o bloco nunca "
+            "encostava e o caso ia a cutback atrás de cutback. O segundo parâmetro do <code>*FRICTION</code> é a "
+            "inclinação de aderência e não um limite de tensão: a 10<sup>12</sup> o nó fica preso por uma mola rígida "
+            "em <i>x</i> e o solve oscila entre dois estados com correção de 0,39 µm, sem convergir nunca. E o "
+            "<code>ccx</code> só lista os nós escravos que encostaram: ancorar a grade no menor id <b>invertia</b> o "
+            "campo na cunha — erro de equilíbrio a 480% —, enquanto preencher o nó ausente com zero punha um degrau de "
+            "48 MPa para 0 na ponta. A interpolação passou a ser sobre os nós que existem.", body))
+        story.append(Paragraph(
+            "O mesmo rigor vale para o espaço de projeto: <code>validate</code> recusa a interface que fecha menos de "
+            "60% do comprimento, porque ali a integral da própria referência erra 8%. Uma referência que erra antes do "
+            "modelo não é referência, e o espaço de projeto é o que o modelo representa — não o que parece mais "
+            "interessante sortear.", body))
+
     # ---------------------------------------------------- profundidade: o que quatro vezes mais corpos compram, medido
     depth = document.get("depth") or {}
     depth_rows = depth.get("rows") or []

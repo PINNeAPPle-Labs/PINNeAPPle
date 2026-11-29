@@ -66,7 +66,7 @@
   "pp_aeroelastic": 0.003,
   "pp_poroelastic": 0.002,
   "pp_thermalstress": 0.001,
-  "pp_channelbump": 6.0,
+  "pp_channelbump": 7.3,
   "pp_contact2d": 1.0
  },
  "train_seconds_per_design_epoch": 0.017986,

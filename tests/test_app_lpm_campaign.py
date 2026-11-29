@@ -47,6 +47,13 @@ def campaign(tmp_path, monkeypatch):
         yield client, tmp_path
 
 
+def api_catalogue():
+    """The catalogue the app serves, which is the panel's: the count is never written down here."""
+    from benchmarks import lpm_monitor
+
+    return lpm_monitor.catalogue()
+
+
 def test_health_says_which_campaign_it_reads(campaign):
     client, root = campaign
     body = client.get("/health").json()
@@ -57,7 +64,7 @@ def test_the_page_is_the_panel_and_its_state_is_the_campaign(campaign):
     client, root = campaign
     assert "Large Physics Model" in client.get("/").text
     state = client.get("/state.json").json()
-    assert state["summary"]["families"] == 11                    # every design space, always
+    assert state["summary"]["families"] == len(api_catalogue())   # every design space, always
     row = next(r for r in state["families"] if r["name"] == "pp_wing3d")
     assert row["held_out"] == 0.31 and row["refinement"]["added"] == 40
     assert state["queue"]["present"] is True

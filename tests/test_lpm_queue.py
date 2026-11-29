@@ -100,3 +100,57 @@ def test_a_command_that_cannot_start_is_a_failed_job_not_a_dead_queue(tmp_path):
     first, second = json.loads(path.read_text(encoding="utf-8"))["jobs"]
     assert first["status"] == "failed" and "could not start" in first["detail"]
     assert second["status"] == "done"                # no dependency, so the queue walked on
+
+
+# ------------------------------------------------------------------ the gate: what earns the work that builds on it
+def _card(out, family, *, held=None, tolerance=0.10, baseline=0.90):
+    directory = out / family / "model"
+    directory.mkdir(parents=True, exist_ok=True)
+    card = {"schema": "pinneapple.lpm.family_card/1", "family": {"name": family}}
+    if held is not None:
+        card["held_out"] = {"relative_l2": held, "tolerance": tolerance,
+                            "constant_field_baseline_relative_l2": baseline}
+    (directory / "card.json").write_text(json.dumps(card), encoding="utf-8")
+
+
+def test_a_card_earns_the_next_stage_only_inside_its_tolerance_and_above_the_constant_field(tmp_path):
+    _card(tmp_path, "pp_boa", held=0.06)
+    _card(tmp_path, "pp_ruim", held=0.36)
+    _card(tmp_path, "pp_media", held=0.90, tolerance=0.95, baseline=0.90)   # inside the tolerance, but the
+    # constant field is no worse: a number that only says "below 0.95" says nothing
+    _card(tmp_path, "pp_vazia")
+    assert lpm_queue.card_gate(tmp_path, "pp_boa")[0] == "ready"
+    assert lpm_queue.card_gate(tmp_path, "pp_ruim")[0] == "skipped"
+    assert "0.360" in lpm_queue.card_gate(tmp_path, "pp_ruim")[1]
+    assert lpm_queue.card_gate(tmp_path, "pp_media")[0] == "skipped"
+    assert "constant field" in lpm_queue.card_gate(tmp_path, "pp_media")[1]
+    assert lpm_queue.card_gate(tmp_path, "pp_nada")[0] == "blocked"
+    assert lpm_queue.card_gate(tmp_path, "pp_vazia")[0] == "blocked"
+
+
+def test_a_job_that_requires_a_family_skips_instead_of_running_on_top_of_it(tmp_path):
+    out = tmp_path / "campaign"
+    out.mkdir()
+    _card(out, "pp_ruim", held=0.36)
+    ran = out / "ran.txt"
+    jobs = [{"id": "novo", "command": ["/bin/sh", "-c", f"echo novo >> {ran}"], "requires": ["pp_ruim"]},
+            {"id": "outro", "command": ["/bin/sh", "-c", f"echo outro >> {ran}"], "requires": ["pp_ausente"]},
+            {"id": "livre", "command": ["/bin/sh", "-c", f"echo livre >> {ran}"]}]
+    path = _queue(tmp_path, jobs)
+    lpm_queue.run_queue(out, path, report=False, echo=_quiet)
+    statuses = {job["id"]: job for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]}
+    assert statuses["novo"]["status"] == "skipped" and "tolerance" in statuses["novo"]["detail"]
+    assert statuses["outro"]["status"] == "blocked" and "no card" in statuses["outro"]["detail"]
+    assert statuses["livre"]["status"] == "done"
+    assert ran.read_text(encoding="utf-8").split() == ["livre"]      # only the ungated job actually ran
+
+
+def test_the_gate_lets_the_job_through_when_the_card_earned_it(tmp_path):
+    out = tmp_path / "campaign"
+    out.mkdir()
+    _card(out, "pp_boa", held=0.06)
+    ran = out / "ran.txt"
+    path = _queue(tmp_path, [{"id": "segue", "command": ["/bin/sh", "-c", f"echo ok >> {ran}"],
+                              "requires": ["pp_boa"]}])
+    assert lpm_queue.run_queue(out, path, report=False, echo=_quiet) == 0
+    assert ran.read_text(encoding="utf-8").split() == ["ok"]

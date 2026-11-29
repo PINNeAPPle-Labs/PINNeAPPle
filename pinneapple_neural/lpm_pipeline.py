@@ -370,9 +370,13 @@ def families() -> dict[str, FieldFamily]:
     here produced.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
+    from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
     from .lpm_real_data import RansAirfoil
 
-    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil())}
+    # the first eleven in the order the campaign runs them, then the industrial catalogue: each one a design space
+    # with its own reference, and the same five stages behind every one of them
+    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(),
+                                MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())}
 
 
 def _family_by_name(name: str) -> FieldFamily:

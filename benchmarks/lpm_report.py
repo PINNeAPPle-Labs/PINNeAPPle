@@ -27,7 +27,8 @@ __all__ = ["EXPERIMENTS", "PIPELINE", "Snapshot", "collect", "describe_experimen
 
 #: the order the campaign runs its design spaces in, so the table reads the way the night went
 ORDER = ("pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans",
-         "pp_wing3d", "pp_nozzle3d", "pp_fin3d", "pp_exchanger3d", "pp_bracket3d")
+         "pp_wing3d", "pp_nozzle3d", "pp_fin3d", "pp_exchanger3d", "pp_bracket3d",
+         "pp_motor", "pp_coldplate", "pp_turbine", "pp_aircraft", "pp_car")
 
 #: The pipeline the campaign is meant to be, stage by stage. The descriptions are the document's; where each stage
 #: lives and how far it got are read off the repository and the files, so a stage that is still only a module says so.
@@ -154,6 +155,27 @@ def _read(path: Path) -> dict[str, Any] | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def _catalogue() -> dict[str, dict[str, Any]]:
+    """What each design space is, from the families themselves — so a planned one is described before it runs.
+
+    It reuses the panel's catalogue (:mod:`benchmarks.lpm_monitor`) instead of importing the families again: the module
+    already caches it, and a report only needs the prose — title, domain, field, reference — for the spaces that have
+    no card yet. A broken install yields an empty catalogue, and the section says only what the files say.
+    """
+    try:
+        from benchmarks import lpm_monitor
+
+        return lpm_monitor.catalogue()
+    except Exception:                                   # noqa: BLE001 - a report must open with a broken install
+        return {}
+
+
+def _planned(catalogue: dict[str, dict[str, Any]], known: set[str]) -> list[tuple[str, dict[str, Any]]]:
+    """The design spaces with no card yet, in the order the campaign runs them and then the rest."""
+    rest = [name for name in catalogue if name not in ORDER]
+    return [(name, catalogue[name]) for name in [*ORDER, *rest] if name in catalogue and name not in known]
 
 
 def _commit(repo: Path) -> str:
@@ -300,6 +322,19 @@ def collect(out: Path) -> dict[str, Any]:
         if not row["refined"]:
             row["refined"] = list(manifest.get("refined_geometries") or [])
         row["rounds"] = list(manifest.get("refinement") or [])
+    # the design spaces that have a reference and no card yet: a campaign is also what it has not run, and a table
+    # that only lists what finished hides the half a reader is deciding about
+    planned = [{**{"family": name, "title": info.get("title") or name, "held_out": None, "baseline": None,
+                   "tolerance": info.get("tolerance"), "verdict": "planned", "beats_baseline": None,
+                   "n_designs": ((info.get("recipes") or {}).get("full") or {}).get("geometries"),
+                   "n_geometries": ((info.get("recipes") or {}).get("full") or {}).get("geometries"),
+                   "n_holdout": None, "n_points": info.get("n_points"), "split": {}, "p90": None, "refined": [],
+                   "refinement": None, "domain": info.get("domain") or "", "field": ", ".join(info.get("fields") or []),
+                   "reference": info.get("reference_name") or "", "geometry_params": {}, "operating_params": {},
+                   "dim": info.get("dim"), "decision": "", "ood": {"measured": False}, "rounds": []},
+               "planned": True}
+              for name, info in _planned(_catalogue(), {row["family"] for row in rows_data})]
+    rows_data += planned
 
     document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
                 "rows": rows_data, "before": before, "comparisons": comparisons,
@@ -583,11 +618,13 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     scored = [r for r in rows if r["held_out"] is not None]
     inside = [r for r in scored if r["tolerance"] is not None and r["held_out"] <= r["tolerance"]]
     better = [r for r in scored if r["baseline"] is not None and r["held_out"] < r["baseline"]]
+    planned = [row for row in rows if row.get("planned")]
     story.append(Paragraph(
-        f"{len(rows)} espaços de projeto, {len(scored)} com modelo medido. "
-        f"<b>{len(better)}</b> batem o campo constante (prever a média do treino) e <b>{len(inside)}</b> cabem "
-        f"na tolerância que a própria família declarou. A coluna <i>held-out</i> é o erro relativo L2 global em "
-        f"corpos que o modelo nunca viu, separados <i>por geometria</i>.", body))
+        f"{len(rows)} espaços de projeto, {len(scored)} com modelo medido e {len(planned)} ainda sem cartão "
+        f"(o desenho de cada um está na seção <i>O que cada espaço de projeto testa</i>). "
+        f"<b>{len(better)}</b> medidos batem o campo constante (prever a média do treino) e <b>{len(inside)}</b> "
+        f"cabem na tolerância que a própria família declarou. A coluna <i>held-out</i> é o erro relativo L2 global "
+        f"em corpos que o modelo nunca viu, separados <i>por geometria</i>.", body))
     story.append(Spacer(1, 6))
 
     # ---------------------------------------------------------------------------------------------- the pipeline
@@ -654,7 +691,8 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "Os onze espaços abaixo são o <b>E1</b> em detalhe: cada um é uma física diferente, resolvida por uma "
         "referência diferente, e é a referência — não o modelo — que define o que o número quer dizer.", body))
     verdicts = {"inside tolerance": "medido · dentro", "over tolerance": "medido · acima",
-                "not fitted yet": "sem modelo", "measured, no tolerance": "medido · sem tolerância"}
+                "not fitted yet": "sem modelo", "measured, no tolerance": "medido · sem tolerância",
+                "planned": "planejado"}
     data = [["família", "domínio", "o que a referência resolve", "parâmetros e campo previsto", "estado"]]
     for row in rows:
         geometry = list((row.get("geometry_params") or {}).keys())
@@ -789,7 +827,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     document = collect(args.out.expanduser())
-    if not document["rows"]:
+    if not any(not row.get("planned") for row in document["rows"]):
         print(f"{args.out}: no card.json under any family; nothing to report yet")
         return 2
     if args.json:

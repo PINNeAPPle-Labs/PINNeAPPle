@@ -58,10 +58,12 @@ def test_the_snapshot_is_what_the_refinement_is_compared_against(tmp_path):
 def test_the_control_round_is_read_from_its_own_record_and_not_from_the_refinement(tmp_path):
     """O grupo de controle escreve em ``refinement-control.json``: dois arquivos, dois números, uma comparação."""
     _card(tmp_path, "pp_billet", held=0.20, refined=[90, 91])
-    model = tmp_path / "pp_billet" / "model"
-    (model / "refinement.json").write_text(
+    (tmp_path / "pp_billet" / "model" / "refinement.json").write_text(
         json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.20}), encoding="utf-8")
-    (model / "refinement-control.json").write_text(
+    # o controle roda numa cópia do run: o registro dele mora no diretório `-control`, não ao lado do guiado
+    control = tmp_path / "pp_billet-control" / "model"
+    control.mkdir(parents=True)
+    (control / "refinement-control.json").write_text(
         json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.22,
                     "policy": "random control"}), encoding="utf-8")
     row = lpm_report.collect(tmp_path)["rows"][0]

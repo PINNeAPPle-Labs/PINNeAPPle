@@ -347,8 +347,11 @@ def collect(out: Path) -> dict[str, Any]:
 
     rows_data = [row.as_dict() for row in rows]
     catalogue = _catalogue()
+    # o controle roda numa cópia do run, então o registro dele mora em `<família>-control/model/`; um registro ao
+    # lado do modelo guiado também é aceito, para quem rodar o controle no mesmo run
     controls = {name: value for name in order
-                if (value := _read(out / name / "model" / "refinement-control.json"))}
+                if (value := (_read(out / name / "model" / "refinement-control.json")
+                              or _read(out / f"{name}-control" / "model" / "refinement-control.json")))}
     for row in rows_data:
         row["control"] = controls.get(row["family"])
         manifest = manifests.get(row["family"]) or {}
@@ -596,6 +599,17 @@ def _comparison_table(comparison: dict[str, Any], table: Any, number: Any) -> An
                      number(row.get("nearest_shape")) if row.get("nearest_shape") is not None else "—",
                      row.get("n_designs") if row.get("n_designs") is not None else "—", verdict])
     return table(data, [30, 14, 12, 12, 18, 16, 13, 40])
+
+
+def _duration(seconds: float | None) -> str:
+    """Um tempo legível na escala que ele tem: um solver analítico leva microssegundos e "0,0 ms" não diz nada."""
+    if seconds is None:
+        return "—"
+    if seconds < 1e-3:
+        return f"{seconds * 1e6:.0f} µs"
+    if seconds < 1.0:
+        return f"{seconds * 1e3:.1f} ms"
+    return f"{seconds:.2f} s"
 
 
 def _family_of(filename: str, document: dict[str, Any]) -> str | None:
@@ -1378,14 +1392,18 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         for name, row in with_control:
             control = row["control"]
             after = row["refinement"].get("held_out_relative_l2", row["held_out"])
-            got, random = number(after), number(control.get("held_out_relative_l2"))
+            got, random = number(after, 4), number(control.get("held_out_relative_l2"), 4)
+            spread = (""
+                      if after is None or control.get("held_out_relative_l2") in (None, 0.0) else
+                      f" ({(100 * (after - control['held_out_relative_l2']) / control['held_out_relative_l2']):+.2f}% "
+                      "da guiada contra o aleatório)")
             verdict = ("a aquisição ganhou" if (after is not None and control.get("held_out_relative_l2") is not None
                                                 and after < control["held_out_relative_l2"]) else
                        "o aleatório ganhou" if (after is not None and control.get("held_out_relative_l2") is not None)
                        else "sem os dois números")
             story.append(Paragraph(
                 f"<b>o controle da aquisição — {name}</b>: a rodada guiada pela confiança fechou em {got} e a rodada "
-                f"com o mesmo número de corpos escolhidos ao acaso em {random}; {verdict}. É esta comparação que diz "
+                f"com o mesmo número de corpos escolhidos ao acaso em {random}; {verdict}{spread}. É esta comparação que diz "
                 "se o ganho do refinamento veio da aquisição ou de ter mais corpos, e ela é a única que separa as "
                 "duas coisas.", small))
         story.append(Paragraph(
@@ -1551,15 +1569,16 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         never = []
         for name, row in measured_cost.items():
             if row.get("breakeven_queries") is None:
-                data.append([name, f"{row['solve_s'] * 1e3:.1f} ms" if row.get("solve_s") else "—",
-                             f"{row['inference_s'] * 1e3:.1f} ms" if row.get("inference_s") else "—",
+                data.append([name, _duration(row.get("solve_s")), _duration(row.get("inference_s")),
                              "—", "—", "—", "—"])
                 if row.get("solve_s"):
                     never.append(name)
                 continue
             estimate = "~" if row.get("dataset_estimated") else ""
-            data.append([name, f"{row['solve_s'] * 1e3:.1f} ms", f"{row['inference_s'] * 1e3:.1f} ms",
-                         f"{(row.get('speedup') or 0):.0f}×", f"{estimate}{row['dataset_s'] / 3600:.2f} h",
+            speedup = float(row.get("speedup") or 0.0)
+            data.append([name, _duration(row["solve_s"]), _duration(row["inference_s"]),
+                         f"{speedup:.0f}×" if speedup >= 10 else f"{speedup:.1f}×",
+                         f"{estimate}{row['dataset_s'] / 3600:.2f} h",
                          f"{row['train_s'] / 3600:.2f} h", f"{row['breakeven_queries']:.0f}"])
         story.append(table(data, [30, 24, 26, 18, 22, 20, 22]))
         story.append(Paragraph(

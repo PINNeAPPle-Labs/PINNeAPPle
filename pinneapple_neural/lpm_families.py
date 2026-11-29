@@ -29,6 +29,7 @@ import math
 
 import numpy as np
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["AIRFOIL", "BRACKET", "EXCHANGER", "FIN", "NOZZLE"]
@@ -60,6 +61,7 @@ class FinHeatSink(FieldFamily):
     characteristic_length_m = 0.05
     n_points = 96
     tolerance = 0.05
+    equations = EQUATIONS["pp_fin"]
     geometry_params = {"n_fins": (6.0, 18.0), "fin_thickness_m": (0.001, 0.0025),
                        "fin_pitch_m": (0.005, 0.010), "fin_height_m": (0.010, 0.045),
                        "base_depth_m": (0.030, 0.080), "base_thickness_m": (0.003, 0.010)}
@@ -286,6 +288,7 @@ class JoukowskiAirfoil(FieldFamily):
     characteristic_length_m = 0.5
     n_points = 120
     tolerance = 0.05
+    equations = EQUATIONS["pp_airfoil"]
     geometry_params = {"thickness_x_c_m": (-0.090, -0.010), "camber_y_c_m": (0.0, 0.060)}
     operating_params = {"alpha_deg": (-4.0, 14.0)}
     reference = Reference(
@@ -346,6 +349,7 @@ class ConicalNozzle(FieldFamily):
     characteristic_length_m = 0.25
     n_points = 100
     tolerance = 0.02
+    equations = EQUATIONS["pp_nozzle"]
     geometry_params = {"area_ratio_exit": (2.0, 25.0), "chamber_ratio": (2.5, 12.0),
                        "throat_radius_m": (0.020, 0.080), "half_angle_deg": (8.0, 30.0)}
     operating_params = {"gamma": (1.15, 1.30), "r_gas_j_kg_k": (250.0, 400.0)}
@@ -439,6 +443,7 @@ class ShellTubeExchanger(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 80
     tolerance = 0.02
+    equations = EQUATIONS["pp_exchanger"]
     geometry_params = {"tube_od_m": (0.010, 0.025), "n_tubes": (20.0, 160.0), "shell_id_m": (0.10, 0.35),
                        "length_m": (0.6, 3.5), "baffle_spacing_m": (0.05, 0.25)}
     operating_params = {"m_dot_shell_kg_s": (0.5, 3.5), "m_dot_tube_kg_s": (4.0, 12.0)}
@@ -568,6 +573,7 @@ class LoadedBracket(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 96
     tolerance = 0.05
+    equations = EQUATIONS["pp_bracket"]
     geometry_params = {"leg_a_m": (0.40, 1.60), "leg_b_m": (0.30, 1.20), "leg_thickness_m": (0.05, 0.20)}
     operating_params = {"load_n": (1.0e3, 3.0e4), "angle_deg": (-60.0, 60.0), "e_gpa": (60.0, 210.0)}
     reference = Reference(

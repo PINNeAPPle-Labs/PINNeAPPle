@@ -85,13 +85,21 @@ def campaign_alive(out: Path) -> bool:
     return True
 
 
-def card_gate(out: Path, family: str) -> tuple[str, str]:
+def card_gate(out: Path, family: str, criterion: str = "tolerance") -> tuple[str, str]:
     """Whether a family's card earns the work that builds on it: ``(status, detail)``.
 
-    Earning it means the model was measured on bodies it never saw, came inside the tolerance the family declared
-    *before* measuring, and beat the constant field. A job that declares ``requires`` therefore never runs on top of a
-    family that did not get there — it is skipped with the number that stopped it, because a queue that carries on
-    regardless is how a campaign ends up with five models nothing was ever verified against.
+    Two criteria, because two different claims are worth gating on:
+
+    * ``"tolerance"`` (the default) — measured on bodies it never saw, **inside the tolerance the family declared before
+      measuring**, and better than the constant field. This is the family's own bar, and it means "the design space is
+      where it said it would be".
+    * ``"baseline"`` — measured on bodies it never saw, and better than the constant field. A weaker claim, and the
+      honest one for work that does not build on that family's physics: a model at 0.34 against a baseline of 0.95 has
+      learnt something real, even if it missed a tolerance of 0.10.
+
+    Either way a job that declares ``requires`` never runs on top of a family that did not get there — it is skipped
+    with the number that stopped it, because a queue that carries on regardless is how a campaign ends up with models
+    nothing was ever verified against.
     """
     path = out / family / "model" / "card.json"
     if not path.is_file():
@@ -106,12 +114,22 @@ def card_gate(out: Path, family: str) -> tuple[str, str]:
     baseline = held.get("constant_field_baseline_relative_l2")
     if value is None:
         return "blocked", f"{family}'s card carries no held-out measurement"
-    if tolerance is not None and float(value) > float(tolerance):
-        return "skipped", f"{family} is at {float(value):.3f} against a tolerance of {float(tolerance):.3f}"
     if baseline is not None and float(value) >= float(baseline):
         return "skipped", f"{family} is at {float(value):.3f}, no better than the constant field's {float(baseline):.3f}"
-    return "ready", f"{family} at {float(value):.3f}" + (f" inside {float(tolerance):.3f}"
-                                                          if tolerance is not None else "")
+    if criterion == "tolerance" and tolerance is not None and float(value) > float(tolerance):
+        return "skipped", f"{family} is at {float(value):.3f} against a tolerance of {float(tolerance):.3f}"
+    if criterion not in ("tolerance", "baseline"):
+        return "blocked", f"{criterion!r} is not a criterion this queue knows (tolerance, baseline)"
+    verdict = (f" inside {float(tolerance):.3f}" if criterion == "tolerance" and tolerance is not None
+               else f", past the constant field's {float(baseline):.3f}" if baseline is not None else "")
+    return "ready", f"{family} at {float(value):.3f}{verdict}"
+
+
+def _requirement(out: Path, item: Any) -> tuple[str, str]:
+    """One entry of a job's ``requires``: a family's name, or the family and the criterion it has to meet."""
+    if isinstance(item, dict):
+        return card_gate(out, str(item.get("family", "")), str(item.get("criterion", "tolerance")))
+    return card_gate(out, str(item))
 
 
 def run_job(job: dict[str, Any], out: Path, *, echo=None) -> tuple[str, str]:
@@ -144,12 +162,54 @@ def run_job(job: dict[str, Any], out: Path, *, echo=None) -> tuple[str, str]:
     return "failed", f"exit {finished.returncode}, log {log}{f' — {tail[-200:]}' if tail else ''}"
 
 
+def _reload(path: Path, current: dict[str, Any]) -> dict[str, Any]:
+    """The queue as the file now says, because a person edits it while the runner works.
+
+    The runner wakes up between jobs and re-reads its own list, so a job added, retitled or gated overnight is picked
+    up without restarting the process — and a file being half-written by an editor is not: an unreadable queue leaves
+    the runner on the copy it has, and the next job re-reads it.
+    """
+    try:
+        return load(path)
+    except (OSError, ValueError):
+        return current
+
+
+def _record(queue_path: Path, document: dict[str, Any], job: dict[str, Any]) -> dict[str, Any]:
+    """Write one job's state into the queue *as the file now is*: an edit made while it ran is not overwritten.
+
+    Saving the runner's own copy would be simpler and would delete every job a person appended during a two-hour fit,
+    which is the one moment a person edits a queue. So the file is read again, the job is replaced by id, and the rest
+    of the file — including what the runner has not seen — is written back untouched.
+    """
+    document = _reload(queue_path, document)
+    jobs = document.setdefault("jobs", [])
+    for index, existing in enumerate(jobs):
+        if existing.get("id") == job.get("id"):
+            jobs[index] = job
+            break
+    else:
+        jobs.append(job)
+    document["updated_at"] = _now()
+    save(queue_path, document)
+    return document
+
+
 def run_queue(out: Path, queue_path: Path, *, idle_s: float = 60.0, report: bool = True, echo=print) -> int:
     """Work through the queue; ``0`` when everything that could run, ran."""
     document = load(queue_path)
     jobs = document["jobs"]
     failures = 0
-    for job in jobs:
+    index = 0
+    while index < len(jobs):
+        # the list is index-based and re-read before every job, so an edit lands at the next one and never mid-job —
+        # and a job appended while this one runs is one the same process will get to
+        document = _reload(queue_path, document)
+        jobs = document["jobs"]
+        if index >= len(jobs):
+            break
+        job = jobs[index]
+        index += 1
         if job.get("status") in ("done", "skipped"):
             continue
         waiting = [dep for dep in job.get("depends_on") or []
@@ -157,30 +217,30 @@ def run_queue(out: Path, queue_path: Path, *, idle_s: float = 60.0, report: bool
         if waiting:
             job["status"] = "blocked"
             job["detail"] = f"waiting for {', '.join(waiting)}"
-            save(queue_path, document)
+            document = _record(queue_path, document, job)
             echo(f"{job['id']}: blocked on {', '.join(waiting)}; not run")
             continue
-        gates = [card_gate(out, family) for family in job.get("requires") or []]
+        gates = [_requirement(out, item) for item in job.get("requires") or []]
         unmet = [detail for status, detail in gates if status == "skipped"]
         if unmet:
             job |= {"status": "skipped", "finished_at": _now(), "detail": "; ".join(unmet)}
-            save(queue_path, document)
+            document = _record(queue_path, document, job)
             echo(f"{job['id']}: skipped — {'; '.join(unmet)}")
             continue
         pending = [detail for status, detail in gates if status == "blocked"]
         if pending:
             job |= {"status": "blocked", "detail": "; ".join(pending)}
-            save(queue_path, document)
+            document = _record(queue_path, document, job)
             echo(f"{job['id']}: blocked — {'; '.join(pending)}")
             continue
         while campaign_alive(out):
             echo(f"{job['id']}: a campaign holds {out}/.campaign.lock; waiting {idle_s:.0f}s")
             time.sleep(idle_s)
         job |= {"status": "running", "started_at": _now(), "finished_at": None, "detail": ""}
-        save(queue_path, document)
+        document = _record(queue_path, document, job)
         status, detail = run_job(job, out, echo=echo)
         job |= {"status": status, "finished_at": _now(), "detail": detail}
-        save(queue_path, document)
+        document = _record(queue_path, document, job)
         echo(f"{job['id']}: {status} — {detail}")
         failures = failures + 1 if status == "failed" else 0
         if report and document.get("report"):
@@ -190,7 +250,7 @@ def run_queue(out: Path, queue_path: Path, *, idle_s: float = 60.0, report: bool
             break
     document["updated_at"] = _now()
     save(queue_path, document)
-    return 0 if all(job.get("status") in ("done", "skipped", "blocked") for job in jobs) else 1
+    return 0 if all(job.get("status") in ("done", "skipped", "blocked") for job in document["jobs"]) else 1
 
 
 def _run_report(report: dict[str, Any], out: Path, *, echo) -> None:

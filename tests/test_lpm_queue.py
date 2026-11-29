@@ -154,3 +154,66 @@ def test_the_gate_lets_the_job_through_when_the_card_earned_it(tmp_path):
                               "requires": ["pp_boa"]}])
     assert lpm_queue.run_queue(out, path, report=False, echo=_quiet) == 0
     assert ran.read_text(encoding="utf-8").split() == ["ok"]
+
+
+def test_a_requirement_can_ask_for_the_weaker_claim_and_say_so_in_the_record(tmp_path):
+    """A model at 0.34 against a constant field of 0.95 has learnt something, even having missed a tolerance of 0.10:
+    a job that does not build on that family's physics can say which claim it is waiting for."""
+    out = tmp_path / "campaign"
+    out.mkdir()
+    _card(out, "pp_wing", held=0.345, tolerance=0.10, baseline=0.953)
+    strict, weaker = ({"id": "estrito", "command": ["/usr/bin/true"],
+                       "requires": [{"family": "pp_wing", "criterion": "tolerance"}]},
+                      {"id": "folgado", "command": ["/usr/bin/true"],
+                       "requires": [{"family": "pp_wing", "criterion": "baseline"}]})
+    path = _queue(tmp_path, [strict, weaker])
+    lpm_queue.run_queue(out, path, report=False, echo=_quiet)
+    jobs = {job["id"]: job for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]}
+    assert jobs["estrito"]["status"] == "skipped" and "tolerance" in jobs["estrito"]["detail"]
+    assert jobs["folgado"]["status"] == "done"
+    assert lpm_queue.card_gate(out, "pp_wing", "baseline")[0] == "ready"
+    assert lpm_queue.card_gate(out, "pp_wing", "inventado")[0] == "blocked"
+
+
+def test_a_job_added_to_the_file_while_the_queue_runs_is_picked_up(tmp_path):
+    """The queue is the record, and a person edits it: a job appended between two jobs runs in the same process.
+
+    The campaign runs for a day; a queue that has to be restarted to accept a job is a queue that is restarted at the
+    wrong moment. The first job here rewrites the file with a third one, and the runner reads it before the next.
+    """
+    out = tmp_path / "campaign"
+    out.mkdir()
+    trace = out / "trace.txt"
+    path = _queue(tmp_path, [{"id": "a", "command": ["/usr/bin/true"]}, {"id": "b", "command": ["/usr/bin/true"]}])
+    appended = (
+        "import json, pathlib\n"
+        f"p = pathlib.Path({str(path)!r})\n"
+        "d = json.loads(p.read_text())\n"
+        "d['jobs'].append({'id': 'c', 'command': ['/bin/sh', '-c', "
+        f"'echo c >> {trace}']}})\n"
+        "p.write_text(json.dumps(d))\n"
+    )
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["jobs"][0]["command"] = [__import__("sys").executable, "-c", appended]
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+    assert lpm_queue.run_queue(out, path, report=False, echo=_quiet) == 0
+    statuses = {job["id"]: job["status"] for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]}
+    assert statuses == {"a": "done", "b": "done", "c": "done"}
+    assert trace.read_text(encoding="utf-8").split() == ["c"]
+
+
+def test_a_half_written_queue_does_not_stop_the_runner(tmp_path):
+    """An editor that truncates the file and then writes it is one bad read away from a dead campaign, so it is not."""
+    out = tmp_path / "campaign"
+    out.mkdir()
+    trace = out / "trace.txt"
+    path = _queue(tmp_path, [{"id": "a", "command": ["/usr/bin/true"]}, {"id": "b", "command": ["/usr/bin/true"]}])
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["jobs"][0]["command"] = ["/bin/sh", "-c", f"printf '{{' > {path}; echo a >> {trace}"]
+    document["jobs"][1]["depends_on"] = ["a"]
+    path.write_text(json.dumps(document), encoding="utf-8")
+    lpm_queue.run_queue(out, path, report=False, echo=_quiet)
+    assert trace.read_text(encoding="utf-8").split() == ["a"]
+    statuses = {job["id"]: job["status"] for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]}
+    assert statuses == {"a": "done", "b": "done"}      # the unreadable file did not stop job b

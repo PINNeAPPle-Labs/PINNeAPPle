@@ -147,6 +147,10 @@ class FieldFamily:
     reference: ClassVar[Reference] = Reference("", "", ())
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: the physics the reference solves, written as the equation a person would check it against. It is documentation
+    #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
+    #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
+    equations: ClassVar[tuple[str, ...]] = ()
 
     # ------------------------------------------------------------------------------------------ what a family defines
 
@@ -370,13 +374,16 @@ def families() -> dict[str, FieldFamily]:
     here produced.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
+    from .lpm_families_advanced import P2_FAMILIES
     from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
+    from .lpm_families_programme import P1_FAMILIES
     from .lpm_real_data import RansAirfoil
 
-    # the first eleven in the order the campaign runs them, then the industrial catalogue: each one a design space
-    # with its own reference, and the same five stages behind every one of them
-    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(),
-                                MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())}
+    # the first eleven in the order the campaign runs them, then the two programmes: each one a design space with its
+    # own reference, and the same five stages behind every one of them
+    industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES))
+    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 
 def _family_by_name(name: str) -> FieldFamily:

@@ -61,10 +61,12 @@ def test_the_five_families_are_registered_and_describe_themselves():
         assert len(described["field_scale"]) == fam.n_fields
         assert described["reference"]["name"] and described["reference"]["citation"]
         assert described["reference"]["assumptions"], "a reference without assumptions is an overclaim"
-    # a family says whether its target is a closed form or a solver, because the two are different claims
-    numerical = {"pp_bracket", "pp_airfoil_rans", "pp_turbine", "pp_aircraft", "pp_car"}
-    assert all(fams[k].reference.implements == "solver" for k in numerical)
-    assert all(fams[k].reference.implements == "analytic" for k in fams if k not in numerical)
+    # a family says whether its target is a closed form or a solver, because the two are different claims — and the
+    # catalogue is read from the families, so adding one never leaves this test behind
+    assert {f.reference.implements for f in fams.values()} == {"analytic", "solver"}
+    assert all(fams[k].reference.implements == "solver"
+               for k in ("pp_bracket", "pp_airfoil_rans", "pp_turbine", "pp_aircraft", "pp_car", "pp_capacitor"))
+    assert all(fams[k].reference.implements == "analytic" for k in ("pp_fin", "pp_nozzle", "pp_motor"))
     # the published corpora carry their licence and where they came from; the ones generated here do not need to
     for name in ("pp_airfoil_rans", "pp_car"):
         assert fams[name].reference.licence and fams[name].reference.provenance

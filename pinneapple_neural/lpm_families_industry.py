@@ -28,6 +28,7 @@ import numpy as np
 from pinneapple_design.aero.airframe import Airframe
 from pinneapple_design.aero.panel import airfoil_nodes, panel_solve
 
+from .lpm_equations import EQUATIONS
 from .lpm_families_3d import N_PER_SIDE, Wing3D, _beta
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
@@ -121,6 +122,7 @@ class MagnetMotor(FieldFamily):
     characteristic_length_m = 0.05
     n_points = 180
     tolerance = 0.08
+    equations = EQUATIONS["pp_motor"]
     geometry_params = {"rotor_radius_mm": (40.0, 80.0), "magnet_mm": (3.0, 8.0), "airgap_mm": (0.5, 2.0),
                        "magnet_frac": (0.60, 1.00)}
     geometry_features = {"poles": (4.0, 12.0)}
@@ -242,6 +244,7 @@ class ColdPlate(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 20 * 14
     tolerance = 0.06
+    equations = EQUATIONS["pp_coldplate"]
     geometry_params = {"length_mm": (80.0, 160.0), "width_mm": (40.0, 100.0), "channel_width_mm": (2.0, 6.0),
                        "channel_height_mm": (3.0, 10.0), "base_mm": (2.0, 8.0)}
     geometry_features = {"n_channels": (5.0, 15.0)}
@@ -374,6 +377,7 @@ class WindTurbine(FieldFamily):
     characteristic_length_m = 50.0
     n_points = 6 * 2 * N_PER_SIDE
     tolerance = 0.12
+    equations = EQUATIONS["pp_turbine"]
     geometry_params = {"radius_m": (30.0, 80.0), "root_chord_m": (2.0, 5.0), "tip_chord_m": (0.3, 1.2),
                        "twist_root_deg": (10.0, 25.0), "pitch_deg": (-2.0, 6.0)}
     geometry_features = {"blades": (2.0, 4.0)}
@@ -539,6 +543,7 @@ class AhmedBody(FieldFamily):
     characteristic_length_m = 1.044                  # the body's length, which is the campaign's non-dimensional scale
     n_points = 1751
     tolerance = 0.15
+    equations = EQUATIONS["pp_car"]
     geometry_params = {"slant_deg": (0.0, 40.0), "clearance_mm": (30.0, 80.0)}
     operating_params = {"speed_ms": (20.0, 60.0)}
     reference = Reference(
@@ -678,6 +683,7 @@ class Aircraft(Wing3D):
                        "htail_volume": (0.50, 0.95), "tail_arm_frac": (0.80, 0.95)}
     operating_params = {"alpha_deg": (-2.0, 6.0), "mach": (0.15, 0.60)}
     tolerance = 0.10
+    equations = EQUATIONS["pp_aircraft"]
     reference = Reference(
         name="3-D vortex lattice over wing and horizontal tail, each surface's sections solved by the 2-D Hess-Smith "
              "panel method, Prandtl-Glauert compressibility",

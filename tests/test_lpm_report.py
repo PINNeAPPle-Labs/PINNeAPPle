@@ -2,8 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 
 from benchmarks import lpm_report
+
+# o render fotorrealista dos corpos 3-D tem o seu próprio teste (benchmarks/lpm_report._render_geometry); um
+# PDF de teste não paga vinte ciclos de Cycles para conferir que o documento abre
+os.environ.setdefault("PINNEAPPLE_LPM_RENDER", "0")
 
 
 def _card(out, family: str, *, held: float | None, baseline: float | None = 0.9, tolerance: float = 0.05,
@@ -85,7 +90,7 @@ def test_every_experiment_is_described_even_when_it_has_not_run(tmp_path):
     assert set(experiments) == {spec["id"] for spec in lpm_report.EXPERIMENTS}
     for item in experiments.values():
         assert item["state"] and item["question"] and item["measure"] and item["answer"]
-    assert "1 de 1" in experiments["E1"]["state"]                   # what was measured
+    assert experiments["E1"]["state"].startswith("1 de ")           # one measured, and the catalogue counted after it
     assert "na fila" in experiments["E3"]["state"]                   # what was only queued
     assert experiments["E3"]["reading"] == "—"                       # and no number is invented for it
     assert "não rodou" in experiments["E4"]["state"]                 # not even queued
@@ -134,3 +139,76 @@ def test_each_family_carries_what_it_tests_and_which_reference_defines_it(tmp_pa
     assert list(row["operating_params"]) == ["alpha_deg", "mach"]
     assert row["field"] == "cp"
 
+
+
+# ------------------------------------------------------------------- a física, a geometria e o campo, no documento
+def test_every_row_carries_the_equation_its_reference_solves(tmp_path):
+    """Um número sem a grandeza que ele mede não diz nada: a equação vem da família, não de uma tabela paralela."""
+    _card(tmp_path, "pp_wing3d", held=0.36)
+    _card(tmp_path, "pp_plate", held=None)
+    rows = {row["family"]: row for row in lpm_report.collect(tmp_path)["rows"]}
+    assert rows["pp_wing3d"]["equations"] and r"\Gamma" in rows["pp_wing3d"]["equations"][0]
+    assert rows["pp_plate"]["equations"] and r"\sigma_{\theta\theta}" in rows["pp_plate"]["equations"][0]
+    planned = [row for row in rows.values() if row.get("planned")]
+    assert planned and all(row["equations"] for row in planned)     # inclusive o que ainda não rodou
+
+
+def test_the_geometry_of_a_family_is_drawn_from_the_family_itself(tmp_path):
+    """A figura da geometria é o que a família desenha: o teste falha se o desenho deixar de ser o que o dataset tem."""
+    from benchmarks import lpm_report
+
+    families = lpm_report._families()
+    assert families, "o registro não importou"
+    pages = lpm_report._chart_geometries(families, ["pp_wing3d", "pp_plate", "pp_pipeflow"], tmp_path / "g")
+    assert len(pages) == 1 and pages[0].name.startswith("geometrias-2d")   # só as 2-D passam pelo desenho
+    assert pages[0].stat().st_size > 5000
+    wing = lpm_report._shape(families["pp_wing3d"])
+    assert wing["dim"] == 3 and wing["points"].shape[1] == 3      # as três coordenadas, não uma projeção
+    plate = lpm_report._shape(families["pp_plate"])
+    assert plate["dim"] == 2 and plate["x"].size == plate["y"].size > 3
+
+
+def test_an_elongated_family_keeps_its_shape_readable(tmp_path):
+    """O pp_eddycurrent é uma faixa de 380:1: com aspecto igual ela vira uma linha de um pixel, e a miniatura deixa de
+    mostrar que aquilo é uma geometria. O aspecto fica livre, e o rótulo diz que ficou."""
+    from benchmarks import lpm_report
+
+    families = lpm_report._families()
+    pages = lpm_report._chart_geometries(families, ["pp_eddycurrent", "pp_plate"], tmp_path / "g")
+    assert len(pages) == 1 and pages[0].stat().st_size > 5000
+    assert families["pp_eddycurrent"].n_points == 80
+
+
+def test_the_three_panels_are_drawn_from_the_view_the_fit_left_behind(tmp_path):
+    """Referência, previsão e erro saem do view.json: o painel não pode discordar do número do cartão."""
+    directory = tmp_path / "pp_wing3d" / "model"
+    directory.mkdir(parents=True)
+    points = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+    (directory / "view.json").write_text(json.dumps({
+        "family": "pp_wing3d", "fields": ["cp"], "units": ["-"],
+        "samples": [{"label": "held-out 7", "held_out": True, "relative_l2": 0.2, "points": points,
+                     "target": {"cp": [-1.0, 0.0, 0.5, 1.0]}, "pred": {"cp": [-0.9, 0.1, 0.4, 0.8]}}]}),
+        encoding="utf-8")
+    (directory / "card.json").write_text(json.dumps({"family": {"name": "pp_wing3d"}}), encoding="utf-8")
+    views = lpm_report._views(tmp_path, [{"family": "pp_wing3d", "title": "asa"}])
+    assert len(views) == 1 and views[0]["sample"]["relative_l2"] == 0.2
+    image = lpm_report._chart_field(views[0], tmp_path / "campos" / "pp_wing3d.png")
+    assert image and image.stat().st_size > 5000
+
+
+def test_the_two_catalogues_are_explained_where_a_reader_looks_for_them(tmp_path):
+    """O critério de cada catálogo vai para o PDF com o nome de quem o adota — não fica só no JSON da fila."""
+    _card(tmp_path, "pp_wing3d", held=0.3447, tolerance=0.10, baseline=0.953)
+    _queue(tmp_path, {"id": "pp_car-rigor", "status": "skipped", "title": "car — catálogo rigor",
+                      "detail": "pp_wing3d is at 0.345 against a tolerance of 0.100"},
+             {"id": "pp_car-baseline", "status": "pending", "title": "car — catálogo baseline"})
+    document = json.loads((tmp_path / "queue" / "queue.json").read_text(encoding="utf-8"))
+    document["catalogues"] = {"rigor": {"title": "Catálogo rigor", "criterion": "tolerance",
+                                        "means": "a alegação forte", "admits": "as 45", "today": "não admitido"},
+                              "baseline": {"title": "Catálogo baseline", "criterion": "baseline",
+                                           "means": "a alegação honesta", "admits": "as 45", "today": "admitido"}}
+    (tmp_path / "queue" / "queue.json").write_text(json.dumps(document), encoding="utf-8")
+    collected = lpm_report.collect(tmp_path)
+    assert set(collected["queue"]["catalogues"]) == {"rigor", "baseline"}
+    pdf = lpm_report.build_pdf(collected, tmp_path / "out" / "relatorio.pdf")
+    assert pdf.is_file() and pdf.read_bytes()[:5] == b"%PDF-"

@@ -94,6 +94,10 @@ def _ccx() -> str:
     raise RuntimeError("CalculiX não encontrado: instale o ccx (ou aponte ~/ccx-env/bin/ccx)")
 
 
+class CaseNotConverged(RuntimeError):
+    """O solver rodou e parou sem convergir: o campo existe, é finito, e não é referência de nada."""
+
+
 def _cache_root() -> Path:
     return Path(os.environ.get(CACHE_ENV) or Path.home() / ".cache" / "pinneapple" / "lpm-solvers")
 
@@ -375,7 +379,13 @@ relaxationFactors { fields { p 0.2; } equations { U 0.5; } }
         field_path = directory / "field.npy"
         seconds_path = directory / "seconds.json"
         if field_path.is_file():
-            return float(json.loads(seconds_path.read_text())["seconds"]), np.load(field_path)
+            recorded = json.loads(seconds_path.read_text())
+            if not recorded.get("converged", True):
+                # um caso que parou no limite de iterações devolve um campo finito e sem significado. Ele não vira
+                # referência, e nem o cache o serve: 16 de 743 casos do canal não convergiram e estavam entrando no
+                # dataset como se fossem solução
+                raise CaseNotConverged(f"{spec.label or self.name}: o caso não convergiu em {recorded.get('seconds')}s")
+            return float(recorded["seconds"]), np.load(field_path)
 
         directory.mkdir(parents=True, exist_ok=True)
         case = Path(tempfile.mkdtemp(prefix="case-", dir=directory))
@@ -390,6 +400,10 @@ relaxationFactors { fields { p 0.2; } equations { U 0.5; } }
             output = _run(["simpleFoam"], case, shell_prefix=prefix)
             seconds = time.monotonic() - started
             converged = "SIMPLE solution converged" in output
+            if not converged:
+                seconds_path.write_text(json.dumps({"seconds": seconds, "cells": cells or "default",
+                                                    "converged": False}), encoding="utf-8")
+                raise CaseNotConverged(f"{spec.label or self.name}: o simpleFoam parou sem convergir em {seconds:.1f}s")
             field = self._read_probes(case, spec)
             if not np.all(np.isfinite(field)) or float(np.max(np.abs(field))) > 1e6:
                 # uma sonda fora da malha devolve lixo, e lixo num dataset é pior que um caso que falha

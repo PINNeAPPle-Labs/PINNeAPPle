@@ -298,3 +298,30 @@ def test_a_python_shifted_field_is_not_an_excuse_for_a_gate_that_never_ran():
     report = surface_gates(family, spec, reference.copy(), reference, tolerance=0.05,
                            points=points / family.characteristic_length_m)
     assert all(result.status == "passed" for result in report.results), report.summary()
+
+
+class _Flaky(_Bump):
+    """A família que reprova em um projeto — o solver que não converge, ou a malha que não fecha."""
+
+    name = "pp_flaky"
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        if spec.geometry["amp"] > 0.55:
+            raise RuntimeError("o caso não convergiu")
+        return super().field(spec)
+
+
+def test_a_design_the_reference_cannot_solve_is_recorded_and_the_rest_is_written(tmp_path):
+    """O manifesto diz o que ficou de fora e por quê; o dataset é o que sobrou, que é a verdade.
+
+    Sem isso, uma família cujo solver reprova 2% dos casos perde a campanha inteira no primeiro projeto ruim — ou,
+    pior, grava o campo reprovado como se fosse referência (foi o que aconteceu com 16 de 743 casos do canal).
+    """
+    family = _Flaky()
+    manifest = generate_dataset(family, tmp_path / "d", n_geometries=12, conditions_per_geometry=1, seed=0)
+    assert manifest["n_failed"] > 0, manifest
+    assert manifest["n_designs"] == len(manifest["designs"]) > 0
+    assert manifest["n_designs"] + manifest["n_failed"] == 12
+    assert all("convergiu" in item["reason"] for item in manifest["failed"])
+    already = {record["label"] for record in manifest["designs"]}
+    assert not already & {item["label"] for item in manifest["failed"]}

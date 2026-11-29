@@ -134,3 +134,25 @@ def test_the_breakeven_measures_the_solver_and_not_its_cache():
     second = solve_seconds(family, specs, repeat=1)
     assert first and second
     assert second > 0.2 * first, (first, second)
+
+
+@needs_openfoam
+def test_a_case_that_did_not_converge_is_not_served_from_the_cache(tmp_path, monkeypatch):
+    """16 de 743 casos do canal rodaram sem convergir e o campo deles entrava no dataset como se fosse solução.
+
+    O cache guarda o campo e o veredito; servir o campo sem olhar o veredito é o mesmo erro na segunda rodada, e é o
+    que este teste prende: um caso reprovado levanta, não devolve.
+    """
+    from pinneapple_neural import lpm_families_solver as solver
+
+    family = ChannelBump()
+    spec = _bump()
+    monkeypatch.setattr(solver, "_cache_root", lambda: tmp_path)
+    signature = solver._signature({"family": family.name, "geometry": spec.geometry, "operating": spec.operating,
+                                   "case": solver.CASE_VERSION, "cells": []})
+    directory = tmp_path / family.name / signature
+    directory.mkdir(parents=True)
+    np.save(directory / "field.npy", np.zeros((family.n_points, family.n_fields)))
+    (directory / "seconds.json").write_text('{"seconds": 12.0, "cells": "default", "converged": false}')
+    with pytest.raises(solver.CaseNotConverged):
+        family.field(spec)

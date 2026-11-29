@@ -127,9 +127,19 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         specs = draw(family, n_geometries, conditions_per_geometry, seed)
     specs = list(specs)
     records, fields_total, points_total = [], 0, 0
+    failed: list[dict[str, str]] = []
     per_geometry: dict[int, int] = {}
     for position, spec in enumerate(specs, start=1):
-        record, values, points = _write_design(family, spec, designs_dir, radii, cache_local)
+        try:
+            record, values, points = _write_design(family, spec, designs_dir, radii, cache_local)
+        except Exception as exc:                       # noqa: BLE001
+            # um projeto que a referência não resolve não derruba os outros 959: ele entra no manifesto como falha,
+            # com a razão, e o dataset é o que sobrou — que é a verdade. Sem isso, uma família cujo solver reprova
+            # 2% dos casos perde a campanha inteira (ou, pior, grava o campo reprovado)
+            failed.append({"label": spec.label, "reason": f"{exc.__class__.__name__}: {exc}"})
+            if verbose:
+                print(f"  {spec.label}: falhou ({failed[-1]['reason']})")
+            continue
         records.append(record)
         fields_total += values
         points_total += points
@@ -148,13 +158,16 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         "n_geometries": len(per_geometry),
         "conditions_per_geometry": int(conditions_per_geometry),
         "n_designs": len(records),
+        "n_failed": len(failed),
+        "failed": failed,
         "n_points": points_total,
         "n_values": fields_total,
         "seconds": round(time.monotonic() - started, 3),
         "designs": records,
         "local": {"radii": list(radii), "cached": bool(cache_local)},
         "note": ("every field in this dataset was produced by the family's own reference (see "
-                 "family.reference); no solver was run unless that reference says implements=solver"),
+                 "family.reference); no solver was run unless that reference says implements=solver. A design whose "
+                 "reference failed is listed in `failed` with the reason and is not in the dataset"),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     if progress_every_s > 0:

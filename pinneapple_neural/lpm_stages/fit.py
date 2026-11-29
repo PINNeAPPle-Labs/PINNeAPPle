@@ -402,12 +402,12 @@ def _evidence(model: LargePhysicsModel, family: Any, pairs: list[tuple[Design, d
             if result.value is not None and (entry["value"] is None or result.value > entry["value"]):
                 entry["value"], entry["detail"] = result.value, result.detail
         for name, values in engineering_report(family, spec, predicted, reference, points=points).items():
+            # fica o corpo com o pior erro, não a média entre corpos: ``cl`` de dois corpos diferentes não se somam, e
+            # uma média deles seria um número que não pertence a geometria nenhuma
             previous = metrics.get(name)
+            worse = previous is None or values["error"] > previous["error"]
             metrics[name] = ({"reference": values["reference"], "predicted": values["predicted"],
-                              "error": values["error"]} if previous is None else
-                             {"reference": (previous["reference"] + values["reference"]) / 2,
-                              "predicted": (previous["predicted"] + values["predicted"]) / 2,
-                              "error": max(previous["error"], values["error"])})
+                              "error": values["error"], "design": spec.label} if worse else previous)
     declared = bool(gates) or bool(metrics)
     return {"sampled_designs": sampled, "gates": gates, "engineering": metrics,
             "note": ("pior dos corpos amostrados; um portão só passa se passar em todos"

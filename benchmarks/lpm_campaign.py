@@ -469,6 +469,11 @@ def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int,
     summary = train(dataset, root, epochs=epochs, seed=seed, init_from=parent, resume=True,
                     progress_every_s=progress_every_s,
                     batch_designs=min(24, max(4, manifest["n_geometries"] + len(specs))),
+                    # o refit herda o split do cartão, teste travado incluído: sem isto o warm fit mediria o held-out
+                    # inteiro, e a rodada de refinamento seria a primeira leitura de um teste que devia continuar
+                    # fechado — o número continuaria saindo, e a alegação deixaria de ser verdadeira
+                    holdout_fraction=float(split.get("holdout_fraction", 0.25)),
+                    locked_fraction=float(split.get("locked_fraction") or 0.0),
                     **{key: config[key] for key in ("width", "code", "n_heads", "n_freq", "backbone",
                                                     "attn_layers", "attn_heads") if key in config})
     added = [s.geometry_id for s in specs] or recovered      # o que esta rodada pôs no dataset, com ou sem proposta

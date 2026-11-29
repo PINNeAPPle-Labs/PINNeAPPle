@@ -651,6 +651,21 @@ family itself (lift against ρUΓ, the area-Mach round trip, ε-NTU against its 
 and mesh convergence of the FEM). `tests/test_lpm_catalogue.py` adds the three gates every family in the catalogue
 must pass before it can hold a dataset.
 
+Quatro ganchos opcionais são o caminho do campo até o número que o engenheiro lê. Todos devolvem vazio/`None` por
+padrão, e o cartão registra "não declarado" em vez de zero:
+
+```python
+    def engineering_metrics(self, spec, points, field):  # {"cl": ..., "r_th_k_per_w": ...}
+    def field_integral(self, spec, points, field):       # a quantidade que tem de somar exato (portão de conservação)
+    def field_boundaries(self, spec, points):            # [(nome, máscara, valor)] onde o campo é conhecido
+    def field_residual(self, spec, points, field):       # a equação do campo, normalizada por ela mesma
+```
+
+Eles são chamados com o **alvo** e com a **previsão** nos mesmos pontos, então a comparação é de números e não de
+campos: um modelo pode acertar o L2 e errar 20 % da sustentação. Uma família que declara os quatro tem os quatro
+portões medidos a cada fit; uma que não declara nenhum fica com "not run, com a razão", e isso é uma afirmação sobre
+a evidência, não uma nota boa.
+
 ## The industrial catalogue
 
 Five more design spaces live in `pinneapple_neural/lpm_families_industry.py`, built the same way and answering the

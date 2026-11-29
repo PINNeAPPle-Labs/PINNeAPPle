@@ -347,7 +347,10 @@ def collect(out: Path) -> dict[str, Any]:
 
     rows_data = [row.as_dict() for row in rows]
     catalogue = _catalogue()
+    controls = {name: value for name in order
+                if (value := _read(out / name / "model" / "refinement-control.json"))}
     for row in rows_data:
+        row["control"] = controls.get(row["family"])
         manifest = manifests.get(row["family"]) or {}
         if not row["refined"]:
             row["refined"] = list(manifest.get("refined_geometries") or [])
@@ -1277,7 +1280,7 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "medir.", body))
     story.append(Spacer(1, 4))
 
-    data = [["família", "held-out", "± sementes", "campo const.", "tolerância", "veredito", "corpos", "travado", "eng."]]
+    data = [["família", "held-out", "± sem.", "campo const.", "tolerância", "veredito", "corpos", "travado", "eng."]]
 
     for row in rows:
         seed_spread = (row.get("repetitions") or {}).get("sd")
@@ -1288,7 +1291,7 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                      number(row["baseline"]), "—" if row["tolerance"] is None else number(row["tolerance"], 2),
                      row["verdict"], f"{row['n_geometries'] or '—'} / {row['n_designs'] or '—'}",
                      number(locked), "—" if worst is None else f"{100 * worst:.1f}%"])
-    story.append(table(data, [22, 14, 14, 16, 14, 26, 16, 14, 16]))
+    story.append(table(data, [22, 14, 13, 16, 15, 26, 16, 14, 15]))
     story.append(Paragraph(
         "corpos = geometrias / projetos (uma geometria tem vários pontos de operação). <b>± sementes</b> = o desvio do "
         "erro de held-out entre repetições do mesmo split, quando a família foi treinada com mais de uma: um número "
@@ -1296,11 +1299,22 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "teste que nenhuma decisão desta campanha consultou, medido uma vez; onde está vazio, o held-out inteiro é "
         "validação e o cartão diz isso. <b>eng.</b> = o pior erro relativo das métricas de engenharia que a família "
         "declara (sustentação, resistência térmica), porque um modelo pode acertar o campo em L2 e errar o número que "
-        "o cliente lê.", small))
+        "o cliente lê — e um erro relativo sobre uma grandeza de referência quase nula (o arrasto de pressão de um "
+        "perfil, que é pequeno por construção) é grande sem ser grave: a métrica e o valor de referência estão no "
+        "cartão, lado a lado.", small))
 
+    # a acurácia é a coluna held-out da tabela principal: repeti-la aqui só faria a tabela dos portões parecer
+    # longa, e o que esta seção existe para mostrar é o que a tabela principal não mostra
     gate_rows = [(row["family"], name, entry) for row in rows
                  for name, entry in ((row.get("evidence") or {}).get("gates") or {}).items()
-                 if entry.get("status") != "not run"]
+                 if entry.get("status") != "not run" and name != "accuracy"]
+    # o exemplo sai dos dados: o primeiro portão que não é de acurácia e que rodou vira a frase
+    conservation_phrase = ""
+    for family, name, entry in gate_rows:
+        if name != "accuracy":
+            conservation_phrase = (f" O que ela mostra é o que o L2 não mostra: em <font face='Courier'>{family}</font> "
+                                   f"o portão de {name} saiu <b>{entry.get('status')}</b> — {entry.get('detail', '')}.")
+            break
     if gate_rows:
         story.append(Paragraph("Os portões que correram", h3))
         data = [["família", "portão", "estado", "valor", "o que foi perguntado"]]
@@ -1312,9 +1326,10 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         story.append(Paragraph(
             "Os portões de :mod:`pinneapple_veriphysics.surrogate_gates` esperam um bundle estruturado; num campo de "
             "superfície em nuvem de pontos, conservação, contorno e resíduo só são perguntas legítimas quando a "
-            "<i>família</i> declara a quantidade conservada, o valor de contorno ou a equação. É por isso que a tabela "
-            "é curta e que o resto sai “não aplicável, com a razão” em vez de “passou”: um portão que ninguém "
-            "perguntou não é evidência.", small))
+            "<i>família</i> declara a quantidade conservada, o valor de contorno ou a equação. A acurácia fica na "
+            "tabela principal, na coluna held-out, e não se repete aqui. É por isso que a tabela é curta e que o resto "
+            "sai “não aplicável, com a razão” em vez de “passou”: um portão que ninguém perguntou não é evidência."
+            + conservation_phrase, small))
 
     chart = _chart_scores(rows, assets / "scores.png")
     if chart:
@@ -1359,6 +1374,20 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                          number(after), number(row["tolerance"], 2), gain])
         story.append(table(data, [26, 18, 20, 16, 14, 16, 16, 14]))
         stamp = document.get("before_stamp") or "?"
+        with_control = [(row["family"], row) for row in refined if row.get("control")]
+        for name, row in with_control:
+            control = row["control"]
+            after = row["refinement"].get("held_out_relative_l2", row["held_out"])
+            got, random = number(after), number(control.get("held_out_relative_l2"))
+            verdict = ("a aquisição ganhou" if (after is not None and control.get("held_out_relative_l2") is not None
+                                                and after < control["held_out_relative_l2"]) else
+                       "o aleatório ganhou" if (after is not None and control.get("held_out_relative_l2") is not None)
+                       else "sem os dois números")
+            story.append(Paragraph(
+                f"<b>o controle da aquisição — {name}</b>: a rodada guiada pela confiança fechou em {got} e a rodada "
+                f"com o mesmo número de corpos escolhidos ao acaso em {random}; {verdict}. É esta comparação que diz "
+                "se o ganho do refinamento veio da aquisição ou de ter mais corpos, e ela é a única que separa as "
+                "duas coisas.", small))
         story.append(Paragraph(
             f"<b>antes</b> = o snapshot <font face='Courier'>{stamp}</font>, medido no held-out que o cartão dele "
             "declara — split por geometria, semente fixa, o número de corpos na coluna <i>corpos</i>; <b>depois</b> = o "
@@ -1519,25 +1548,32 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "afirmação sobre a inferência, não sobre o projeto.", body))
     else:
         data = [["família", "T_solver", "T_inferência", "speedup", "T_dataset", "T_treino", "N*"]]
+        never = []
         for name, row in measured_cost.items():
             if row.get("breakeven_queries") is None:
-                data.append([name, number(row.get("solve_s"), 4) if row.get("solve_s") else "—",
-                             number(row.get("inference_s"), 4) if row.get("inference_s") else "—",
-                             "—", "—", "—", row.get("note", "—")])
+                data.append([name, f"{row['solve_s'] * 1e3:.1f} ms" if row.get("solve_s") else "—",
+                             f"{row['inference_s'] * 1e3:.1f} ms" if row.get("inference_s") else "—",
+                             "—", "—", "—", "—"])
+                if row.get("solve_s"):
+                    never.append(name)
                 continue
             estimate = "~" if row.get("dataset_estimated") else ""
             data.append([name, f"{row['solve_s'] * 1e3:.1f} ms", f"{row['inference_s'] * 1e3:.1f} ms",
                          f"{(row.get('speedup') or 0):.0f}×", f"{estimate}{row['dataset_s'] / 3600:.2f} h",
                          f"{row['train_s'] / 3600:.2f} h", f"{row['breakeven_queries']:.0f}"])
-        story.append(table(data, [30, 22, 24, 18, 22, 20, 24]))
+        story.append(table(data, [30, 24, 26, 18, 22, 20, 22]))
         story.append(Paragraph(
+            ("Sem <i>N*</i>: " + ", ".join(never) + " — a inferência não é mais rápida que a referência da família, e "
+             "para essas o surrogate nunca paga o próprio custo. " if never else "") +
             "O tempo do solver é a mediana de corpos **diferentes** (repetir o mesmo projeto mediria o cache da "
             "família), e o da inferência é a mediana de consultas ao modelo carregado. <i>N*</i> é o número de "
             "consultas até o custo acumulado do modelo igualar o do solver direto: abaixo dele, um laço de varredura "
-            "com o solver ganha; acima, o modelo. Uma família cuja referência é fechada (o aerofólio de Joukowski "
-            "resolve em décimos de milissegundo) aparece sem <i>N*</i>, e isso é a resposta, não uma lacuna: para uma "
-            "referência analítica o surrogate nunca se paga. <b>~</b> marca o custo do dataset estimado por "
-            "<i>n_designs × T_solver</i>, porque o registro da campanha não guardou o tempo medido da etapa.", small))
+            "com o solver ganha; acima, o modelo. Uma referência fechada (o aerofólio de Joukowski resolve em décimos "
+            "de milissegundo) aparece sem <i>N*</i>, e isso é a resposta, não uma lacuna. <b>~</b> marca o custo do "
+            "dataset estimado por <i>n_designs × T_solver</i>, porque o registro da campanha não guardou o tempo medido "
+            "da etapa. Os tempos são de parede, medidos na máquina que também estava rodando a campanha: o número "
+            "absoluto é o de uma máquina ocupada, e o que a conta usa é a razão entre solver e inferência, medida sob "
+            "a mesma carga.", small))
 
     story.append(Paragraph("Fila", h2))
     jobs = (document.get("queue") or {}).get("jobs") or []

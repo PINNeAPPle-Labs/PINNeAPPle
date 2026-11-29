@@ -174,6 +174,24 @@ def test_the_engineering_metric_is_the_number_the_field_integrates_to():
     assert worse["peak"]["reference"] == pytest.approx(float(field.max()))
 
 
+# ---------------------------------------------------------------------------------------- o refit e o teste travado
+def test_the_refit_of_a_refinement_round_keeps_the_locked_test_closed(tmp_path, monkeypatch):
+    """O warm fit herda o split do cartão: sem isto a rodada de refinamento seria a primeira leitura do teste travado."""
+    from benchmarks import lpm_campaign
+
+    _, card = _trained(tmp_path, monkeypatch, locked_fraction=0.5)
+    locked = card["split"]["n_locked_designs"]
+    assert locked > 0
+    family = _Bump()
+    round_out = lpm_campaign.refine_family(family.name, family, tmp_path / "d", tmp_path / "run", 2,
+                                           seed=0, epochs=1)
+    assert round_out.get("added", 0) >= 0
+    after = json.loads((tmp_path / "run" / "model" / "card.json").read_text())
+    assert after["split"]["n_locked_designs"] == locked
+    assert after["locked_test"] is not None
+    assert after["locked_test"]["used_for_selection"] is False
+
+
 # ---------------------------------------------------------------------------------------- o ponto de equilíbrio
 def test_the_breakeven_says_when_there_is_no_breakeven_at_all():
     """Uma inferência mais lenta que o solver não paga nunca, e a conta tem de dizer isso em vez de dividir por zero."""

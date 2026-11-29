@@ -307,6 +307,16 @@ coisa que ele descreve, nunca de uma tabela paralela:
   tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para mostrar. O render é cacheado em
   `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o corpo não muda entre campanhas);
   `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
+
+Uma família que **escreve a geometria** — duas caixas, um cone de revolução, uma esfera de direções — entrega também a
+malha, por `FieldFamily.geometry_mesh(spec) -> (vertices, triângulos)`, e o render usa ela: um cone descrito por 128
+pontos renderiza como uma explosão de pastilhas, e o cone que eles sustentam é um bocal. `pinneapple_neural/lpm_meshes.py`
+tem as grades de que essas malhas são feitas (`grid_shell` para uma superfície estruturada, `weld` para colar as quinas
+de uma malha montada em blocos, `merge` para um corpo de várias partes), e `render_view` diz de que lado o corpo se
+deixa ver (o eixo do bocal é x: a vista é `side`, não `iso`). A legenda de cada figura diz se ela veio da malha da
+família ou da nuvem de pontos — a diferença entre um CAD e um retrato da amostra não fica escondida. Hoje três famílias
+declaram malha (`pp_bracket3d`, `pp_nozzle3d`, `pp_antenna`); as outras nove continuam pela nuvem, e o teste cobra que
+seja `None` explícito e não uma malha inventada.
 - **as equações**, em LaTeX, de `pinneapple_neural/lpm_equations.py` (`FieldFamily.equations` aponta para lá), compostas
   pelo mathtext do matplotlib e postas na tabela como figuras. Um modelo ajustado à equação errada treina perfeitamente
   e não serve para nada, então a equação fica ao lado do número desde o começo — e um teste renderiza as 56 para que

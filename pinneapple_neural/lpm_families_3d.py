@@ -444,6 +444,23 @@ class Bracket3D(FieldFamily):
         p2, n2 = _box_grid(up[0], up[1], 4)
         return np.concatenate([p1, p2]), np.concatenate([n1, n2])
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """As duas chapas como malha fechada: seis retângulos por caixa, na mesma grade 4 x 4 dos pontos.
+
+        O suporte é a união de duas caixas, e uma caixa tem superfície escrita à mão: seis blocos de ``n x n`` pontos,
+        cada um um retângulo. A malha usa os mesmos pontos que o modelo vê e só acrescenta a vizinhança — o corpo fica
+        fechado, e um render de um corpo fechado é um corpo.
+        """
+        from .lpm_meshes import grid_shell, merge, weld
+
+        foot, up = self._plates(spec)
+        blocks = []
+        for low, high in (foot, up):
+            points, _ = _box_grid(low, high, 4)
+            faces = np.vstack([grid_shell(4, 4, offset=block * 16) for block in range(6)])
+            blocks.append(weld(points, faces))          # as seis faces compartilham as quinas: solda e fecha
+        return merge(*blocks)
+
     def _mesh_size(self, spec: DesignSpec) -> float:
         """Half the plate thickness, so bending has elements through it, but never finer than a twentieth of the arm:
         the quadratic tet solve is direct and its cost grows fast with the element count."""
@@ -519,6 +536,7 @@ class ScarfedNozzle3D(FieldFamily):
     n_points = 16 * 8
     tolerance = 0.03
     equations = EQUATIONS["pp_nozzle3d"]
+    render_view = "side"                                # o eixo do bocal é x: a vista de perfil mostra o alargamento
     geometry_params = {"area_ratio_exit": (2.0, 20.0), "throat_radius_m": (0.020, 0.080),
                        "half_angle_deg": (10.0, 25.0), "scarf_deg": (0.0, 18.0)}
     operating_params = {"gamma": (1.15, 1.30)}
@@ -574,6 +592,18 @@ class ScarfedNozzle3D(FieldFamily):
         base = np.stack([np.full(self.N_TH, -tan_half / scale), np.cos(th) / scale, np.sin(th) / scale], axis=1)
         normals = -np.broadcast_to(base[None, :, :], (self.N_AX, self.N_TH, 3)).reshape(-1, 3)
         return points, normals
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A parede como malha: a grade ``(N_AX, N_TH)`` que já produz os pontos, com a costura fechada.
+
+        O bocal é um cone de revolução, então os pontos da amostra **são** a superfície: o que faltava era dizer quais
+        são vizinhos. Sem isso o render de 128 pontos é uma explosão de pastilhas; com isso é o cone que eles
+        sustentam — aberto na garganta e na saída, que é a geometria de verdade.
+        """
+        from .lpm_meshes import grid_shell
+
+        points, _ = self.points_and_normals(spec)
+        return points, grid_shell(self.N_AX, self.N_TH, wrap=True)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         from pinneapple_physics.closed_form.compressible import isentropic_ratios

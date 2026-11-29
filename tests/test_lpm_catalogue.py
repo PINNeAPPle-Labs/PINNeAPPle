@@ -175,3 +175,46 @@ def test_every_equation_is_latex_that_compiles():
                 pytest.fail(f"{family}: a equação não compila em mathtext ({exc})")
             finally:
                 plt.close(figure)
+
+
+# ------------------------------------------------------------------------------ a malha, quando a família sabe a sua
+def _boundary_edges(faces: np.ndarray) -> int:
+    """Arestas que só um triângulo usa: zero é uma superfície fechada, e o número é onde ela está aberta."""
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    return int((counts == 1).sum())
+
+
+@pytest.mark.parametrize("name", ["pp_bracket3d", "pp_nozzle3d", "pp_antenna"])
+def test_a_family_that_knows_its_body_hands_over_a_mesh_and_not_only_points(name):
+    """O corpo que a família escreve — duas caixas, um cone, uma esfera — é uma malha, e o render tem de usar ela.
+
+    O teste cobra as três propriedades que fazem a diferença numa figura: os vértices são finitos, os índices existem,
+    e a superfície é o que a geometria é — fechada para o suporte e para a esfera, aberta nas duas pontas do bocal.
+    """
+    from benchmarks.lpm_campaign import families_by_name
+
+    family = families_by_name()[name]
+    spec = family.specs()[0] if family.specs() is not None else draw(family, 1, 1, seed=11)[0]
+    mesh = family.geometry_mesh(spec)
+    assert mesh is not None, f"{name} deveria saber a própria malha"
+    vertices, faces = mesh
+    assert vertices.ndim == 2 and vertices.shape[1] == 3 and np.all(np.isfinite(vertices))
+    assert faces.ndim == 2 and faces.shape[1] == 3
+    assert faces.min() >= 0 and faces.max() < len(vertices)
+    assert len(faces) > 50
+    open_edges = _boundary_edges(np.asarray(faces))
+    expected = 16 if name == "pp_nozzle3d" else 0        # o bocal é aberto na garganta e na saída: 8 + 8 arestas
+    assert open_edges == expected, f"{name}: {open_edges} arestas de borda, esperava {expected}"
+
+
+def test_every_other_family_says_it_has_no_mesh_instead_of_inventing_one():
+    """O gancho é opcional e o silêncio dele é explícito: quem não sabe a malha devolve ``None``."""
+    from benchmarks.lpm_campaign import families_by_name
+
+    for name, family in families_by_name().items():
+        if name in {"pp_bracket3d", "pp_nozzle3d", "pp_antenna"}:
+            continue
+        spec = None if family.specs() is None else family.specs()[:1]
+        drawn = draw(family, 1, 1, seed=13)[0] if spec is None else spec[0]
+        assert family.geometry_mesh(drawn) is None, f"{name} inventou uma malha que não tem"

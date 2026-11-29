@@ -518,6 +518,18 @@ class Antenna(FieldFamily):
         points = np.stack([np.sin(t) * np.cos(ph), np.sin(t) * np.sin(ph), np.cos(t)], axis=-1).reshape(-1, 3)
         return points, points.copy()
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A esfera de direções como malha: a grade de 24 em polar por 16 em azimute, com os polos fechados.
+
+        A "geometria" desta família é a esfera em que o ganho é medido, e ela é uma esfera de verdade — 24 x 16
+        direções, com a costura em azimute e os dois polos onde o quadrilátero degenera em triângulo. Desenhada como
+        nuvem, ela é uma casca de pontos; como malha, é a esfera em que a antena foi medida.
+        """
+        from .lpm_meshes import grid_shell, weld
+
+        points, _ = self.points_and_normals(spec)
+        return weld(points, grid_shell(24, 16, wrap=True, pole_rows=(0, 23)))   # os 16 pontos do polo são um só
+
     def field(self, spec: DesignSpec) -> np.ndarray:
         g, op = spec.geometry, spec.operating
         points = np.asarray(self.points_and_normals(spec)[0])

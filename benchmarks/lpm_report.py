@@ -592,6 +592,14 @@ def _view_axes(points: Any) -> tuple[Any, Any, Any, str]:
     return points[:, first], points[:, second], np.arange(points.shape[0]), f"{'xyz'[first]}{'xyz'[second]}"
 
 
+def _design(family: Any) -> Any:
+    """One design of a family: its own published design when it has one, else one drawn with the campaign's seed."""
+    from pinneapple_neural.lpm_pipeline import draw
+
+    specs = family.specs()
+    return specs[0] if specs else draw(family, 1, 1, seed=3)[0]
+
+
 def _shape(family: Any) -> dict[str, Any] | None:
     """One design of a family, in the shape it is drawn in: its published design, else one drawn with the seed.
 
@@ -603,12 +611,10 @@ def _shape(family: Any) -> dict[str, Any] | None:
     """
     import numpy as np
 
-    from pinneapple_neural.lpm_pipeline import build, draw
+    from pinneapple_neural.lpm_pipeline import build
 
     try:
-        specs = family.specs()
-        spec = specs[0] if specs else draw(family, 1, 1, seed=3)[0]
-        points = build(family, spec).points.numpy()
+        points = build(family, _design(family)).points.numpy()
     except Exception:                                   # noqa: BLE001 - a family that cannot draw is named, not fatal
         return None
     if points.ndim != 2 or points.shape[0] < 3:
@@ -672,13 +678,18 @@ def _patches(points: Any, *, neighbours: int = 4, scale: float = 2.0) -> tuple[A
     return quads, normals, cloud
 
 
-def _render_geometry(family: str, shape: dict[str, Any], path: Path, *, stamp: float) -> Path | None:
+def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, str] | None:
     """Um render fotorrealista do corpo, pelo módulo do Studio — e o cache que o torna possível num relatório.
 
     O desenho de pontos respondia "que forma tem?" e não respondia "que corpo é esse": a asa saía como traços e o
     suporte como poeira. O Studio (:mod:`pinneapple_tools.visualization.studio`) desenha o mesmo corpo com material,
-    luz e sombra — Cycles, pelo binário do Blender em headless — a partir da malha de pastilhas orientadas que
-    :func:`_patches` constrói dos próprios pontos da família.
+    luz e sombra — Cycles, pelo binário do Blender em headless.
+
+    A malha vem da família quando ela sabe a própria geometria (:meth:`FieldFamily.geometry_mesh`: as duas chapas do
+    suporte, o cone do bocal, a esfera da antena), e só então do cloud, como pastilhas orientadas. A diferença aparece:
+    um cone descrito por 128 pontos renderiza como uma explosão de pastilhas, e o cone que eles sustentam é um bocal.
+    O segundo elemento do retorno diz qual dos dois foi usado, porque a legenda do relatório não pode afirmar CAD
+    quando desenhou uma nuvem.
 
     Um relatório é reconstruído depois de **cada** trabalho da fila, e um render custa dezenas de segundos; por isso o
     PNG fica em disco e só é refeito quando o código que desenha muda (:func:`benchmarks.lpm_figures._code_stamp`) ou
@@ -686,26 +697,43 @@ def _render_geometry(family: str, shape: dict[str, Any], path: Path, *, stamp: f
     """
     import numpy as np
 
-    if path.is_file() and path.stat().st_mtime >= stamp:
-        return path
+    name = family.name
+    note = path.with_suffix(".source")
+    material = "painted_steel"                          # o azul fosco da marca: o metal escovado lava os facetas
+    try:
+        source = "mesh" if family.geometry_mesh(_design(family)) is not None else "cloud"
+    except Exception:                                   # noqa: BLE001 - a family without the hook is a cloud
+        source = "cloud"
+    marker = f"{source}|{material}"
+    if (path.is_file() and path.stat().st_mtime >= stamp
+            and note.is_file() and note.read_text(encoding="utf-8").strip() == marker):
+        return path, source
     try:
         from pinneapple_tools.visualization.studio import Scene
         from pinneapple_tools.visualization.studio.blender import render_headless
 
-        quads, _, _ = _patches(shape["points"], scale=4.0)
-        verts = np.asarray(quads, dtype=float).reshape(-1, 3)
-        cells = np.arange(len(quads) * 4).reshape(len(quads), 4)
-        faces = cells[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3)     # dois triângulos por pastilha
-        scene = Scene.from_arrays(verts, faces, name=family, material="brushed_steel")
+        mesh = family.geometry_mesh(_design(family)) if source == "mesh" else None
+        if mesh is not None:
+            verts, faces = np.asarray(mesh[0], dtype=float)[:, :3], np.asarray(mesh[1], dtype=np.int64)
+        else:
+            quads, _, _ = _patches(_shape(family)["points"], scale=4.0)
+            verts = np.asarray(quads, dtype=float).reshape(-1, 3)
+            cells = np.arange(len(quads) * 4).reshape(len(quads), 4)
+            faces = cells[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3)     # dois triângulos por pastilha
+        scene = Scene.from_arrays(verts, faces, name=name, material=material)
         path.parent.mkdir(parents=True, exist_ok=True)
-        render_headless(scene, str(path), size=(720, 540), samples=24)
+        # "documentary": 50 mm, tudo em foco e centrado — a figura é um retrato do corpo, não uma foto de produto;
+        # a vista vem da família, que é quem sabe de que lado o corpo se deixa ver
+        render_headless(scene, str(path), size=(720, 540), samples=24, camera="documentary",
+                        view=getattr(family, "render_view", "iso"))
+        note.write_text(marker, encoding="utf-8")
     except Exception:                                   # noqa: BLE001 - sem Blender o relatório não pode morrer
         return None
-    return path
+    return path, source
 
 
 def _render_geometries(families: dict[str, Any], names: list[str], directory: Path,
-                       *, stamp: float) -> list[tuple[str, Path]]:
+                       *, stamp: float) -> list[tuple[str, Path, str]]:
     """The 3-D families as renders, in the campaign's order; anything that cannot be drawn is left out, not faked.
 
     O render roda no cache do usuário (``~/.cache/pinneapple/lpm-renders``) e não no diretório de assets: um ciclo de
@@ -720,15 +748,16 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
         return []
     cache = Path(os.environ.get("PINNEAPPLE_LPM_RENDER_CACHE")
                  or Path.home() / ".cache" / "pinneapple" / "lpm-renders")
-    rendered: list[tuple[str, Path]] = []
+    rendered: list[tuple[str, Path, str]] = []
     for name in names:
         family = families.get(name)
         shape = _shape(family) if family is not None else None
         if shape is None or shape["dim"] != 3:
             continue
-        image = _render_geometry(name, shape, cache / f"{name}.png", stamp=stamp)
-        if image is None:
+        outcome = _render_geometry(family, cache / f"{name}.png", stamp=stamp)
+        if outcome is None:
             continue
+        image, source = outcome
         local = directory / f"{name}.png"
         try:                                            # o PDF guarda a figura ao lado dele, para ser reproduzível
             if not local.is_file() or local.stat().st_mtime < image.stat().st_mtime:
@@ -736,7 +765,7 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
                 shutil.copyfile(image, local)
         except OSError:
             local = image
-        rendered.append((name, local))
+        rendered.append((name, local, source))
     return rendered
 
 
@@ -1108,22 +1137,29 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         for start in range(0, len(rendered), per_page):
             chunk = rendered[start:start + per_page]
             cells: list[list[Any]] = [[], []]
-            for name, image in chunk:
+            for name, image, source in chunk:
                 cells[0].append(figure(image, 52.0, 42.0))
-                cells[1].append(Paragraph(name, small))
+                cells[1].append(Paragraph(f"{name}<br/><font color='#6b6b6b'>"
+                                          f"{'malha da família' if source == 'mesh' else 'nuvem de pontos'}</font>",
+                                          small))
             if len(chunk) < per_page:
                 cells[0] += [""] * (per_page - len(chunk))
                 cells[1] += [""] * (per_page - len(chunk))
             grid = Table(cells, colWidths=[56 * mm] * per_page,
-                         rowHeights=[None, 8 * mm])
+                         rowHeights=[None, 11 * mm])
             grid.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
                                       ("LEFTPADDING", (0, 0), (-1, -1), 1), ("RIGHTPADDING", (0, 0), (-1, -1), 1),
                                       ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
             story += [Spacer(1, 4), grid]
+        from_mesh = [name for name, _, source in rendered if source == "mesh"]
+        from_cloud = [name for name, _, source in rendered if source != "mesh"]
         story.append(Paragraph(
-            f"{len(rendered)} corpos renderizados em Cycles a partir da malha de pastilhas orientadas; o render é um "
-            "retrato do corpo, não uma malha que a família entregue — a superfície vem da nuvem de pontos e da normal "
-            "local, e nenhuma geometria é inventada.", small))
+            f"{len(rendered)} corpos renderizados em Cycles. {len(from_mesh)} deles a partir da <b>malha que a própria "
+            f"família escreve</b> (<font face='Courier'>FieldFamily.geometry_mesh</font> — as duas chapas do suporte, o "
+            f"cone do bocal, a esfera da antena: corpos fechados ou abertos como a geometria é); os outros "
+            f"{len(from_cloud)} a partir de uma superfície de pastilhas orientadas construída sobre a nuvem de pontos, "
+            "porque a família não declara malha. A etiqueta sob cada figura diz qual dos dois foi usado: nenhuma "
+            "geometria é inventada, e a diferença entre um CAD e um retrato da amostra não fica escondida.", small))
     elif any((families.get(name) is not None and (_shape(families[name]) or {}).get("dim") == 3) for name in names):
         story.append(Paragraph(
             "Os renders 3-D não foram gerados nesta execução (<font face='Courier'>PINNEAPPLE_LPM_RENDER=0</font>): "

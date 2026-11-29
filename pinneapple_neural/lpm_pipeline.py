@@ -151,12 +151,26 @@ class FieldFamily:
     #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
     #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
     equations: ClassVar[tuple[str, ...]] = ()
+    #: the camera the report renders this body from — a key of the Studio's ``VIEWS``. A cone with its axis along x
+    #: photographed from "iso" is photographed from the throat and reads as a rock; from "side" it reads as a nozzle.
+    #: The family knows the body, so the family says where to stand; "iso" is the three-quarter default.
+    render_view: ClassVar[str] = "iso"
 
     # ------------------------------------------------------------------------------------------ what a family defines
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """Surface points ``(P, dim)`` in metres and outward unit normals ``(P, dim)``."""
         raise NotImplementedError
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray] | None:
+        """The surface as ``(vertices (N, 3), triangles (M, 3))`` when the family knows the body as a mesh.
+
+        A point cloud is what the model learns; a mesh is what the body *is*. A family that writes its geometry down —
+        two boxes, a surface of revolution, a sphere of directions — can hand both over, and a viewer then draws the
+        body instead of inferring a surface from the samples. ``None`` by default: the caller falls back to the points,
+        which is what most families have (see :mod:`pinneapple_neural.lpm_meshes` for the grids these are made of).
+        """
+        return None
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         """The target field at those points, ``(P, len(field_names))``."""

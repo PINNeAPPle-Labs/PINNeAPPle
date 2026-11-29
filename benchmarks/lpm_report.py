@@ -770,11 +770,16 @@ def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, st
     note = path.with_suffix(".source")
     material = "painted_steel"                          # o azul fosco da marca: o metal escovado lava os facetas
     view = getattr(family, "render_view", "iso")        # a vista vem da família, que sabe de que lado o corpo se deixa ver
+    # só o CAD: uma família que não sabe a própria malha não vira render. A nuvem de pontos desenhada como pastilhas
+    # produzia corpos que não existem — o tubo saía como explosão de quadrados, a asa como poeira —, e uma figura que
+    # mente sobre a geometria é pior que figura nenhuma. Essas famílias ficam com o desenho plano de `_chart_geometries`
     try:
-        source = "mesh" if family.geometry_mesh(_design(family)) is not None else "cloud"
-    except Exception:                                   # noqa: BLE001 - a family without the hook is a cloud
-        source = "cloud"
-    marker = f"{source}|{material}|{view}"
+        if family.geometry_mesh(_design(family)) is None:
+            return None
+        source = "mesh"
+    except Exception:                                   # noqa: BLE001 - sem o gancho não há CAD a desenhar
+        return None
+    marker = f"{source}|{material}|{view}|cinematic"
     if (path.is_file() and path.stat().st_mtime >= stamp
             and note.is_file() and note.read_text(encoding="utf-8").strip() == marker):
         return path, source
@@ -782,18 +787,13 @@ def _render_geometry(family: Any, path: Path, *, stamp: float) -> tuple[Path, st
         from pinneapple_tools.visualization.studio import Scene
         from pinneapple_tools.visualization.studio.blender import render_headless
 
-        mesh = family.geometry_mesh(_design(family)) if source == "mesh" else None
-        if mesh is not None:
-            verts, faces = np.asarray(mesh[0], dtype=float)[:, :3], np.asarray(mesh[1], dtype=np.int64)
-        else:
-            quads, _, _ = _patches(_shape(family)["points"], scale=4.0)
-            verts = np.asarray(quads, dtype=float).reshape(-1, 3)
-            cells = np.arange(len(quads) * 4).reshape(len(quads), 4)
-            faces = cells[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3)     # dois triângulos por pastilha
+        mesh = family.geometry_mesh(_design(family))
+        verts, faces = np.asarray(mesh[0], dtype=float)[:, :3], np.asarray(mesh[1], dtype=np.int64)
         scene = Scene.from_arrays(verts, faces, name=name, material=material)
         path.parent.mkdir(parents=True, exist_ok=True)
-        # "documentary": 50 mm, tudo em foco e centrado — a figura é um retrato do corpo, não uma foto de produto;
-        render_headless(scene, str(path), size=(720, 540), samples=24, camera="documentary", view=view)
+        # "cinematic" é o preset de produção do Studio (512 amostras, 4K) e "documentary" é a lente de 50 mm com tudo
+        # em foco: o corpo é um retrato técnico, não uma foto de produto
+        render_headless(scene, str(path), quality="cinematic", camera="documentary", view=view)
         note.write_text(marker, encoding="utf-8")
     except Exception:                                   # noqa: BLE001 - sem Blender o relatório não pode morrer
         return None
@@ -810,7 +810,6 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
     porque um teste não paga vinte renders para conferir que o PDF abre — e a legenda diz que foram omitidas.
     """
     import os
-    import shutil
 
     if os.environ.get("PINNEAPPLE_LPM_RENDER", "1") == "0":
         return []
@@ -826,11 +825,18 @@ def _render_geometries(families: dict[str, Any], names: list[str], directory: Pa
         if outcome is None:
             continue
         image, source = outcome
-        local = directory / f"{name}.png"
+        local = directory / f"{name}.jpg"
         try:                                            # o PDF guarda a figura ao lado dele, para ser reproduzível
             if not local.is_file() or local.stat().st_mtime < image.stat().st_mtime:
                 directory.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(image, local)
+                # o render cinematográfico sai em 4K e pesa ~7 MB: no documento, 1800 px de largura em JPEG é a mesma
+                # figura com um décimo do peso, e o cache continua guardando o 4K para quem quiser reimprimir
+                from PIL import Image
+
+                with Image.open(image) as shot:
+                    if shot.width > 1800:
+                        shot = shot.resize((1800, round(1800 * shot.height / shot.width)), Image.LANCZOS)
+                    shot.convert("RGB").save(local, quality=92)
         except OSError:
             local = image
         rendered.append((name, local, source))
@@ -864,6 +870,25 @@ def _equation_image(latex: str, path: Path, *, size: float = 9.0) -> Path | None
     return path
 
 
+def _has_cad(family: Any) -> bool:
+    """A família sabe a própria malha? É o que separa o CAD da nuvem de pontos."""
+    try:
+        return family.geometry_mesh(_design(family)) is not None
+    except Exception:                                   # noqa: BLE001 - sem o gancho não há CAD
+        return False
+
+
+def _project(points: Any) -> dict[str, Any]:
+    """Um corpo 3-D no plano dos dois eixos principais, para o desenho — declarado como projeção, não como render."""
+    import numpy as np
+
+    points = np.asarray(points, dtype=float)[:, :3]
+    centred = points - points.mean(axis=0)
+    _, _, vt = np.linalg.svd(centred, full_matrices=False)
+    plane = centred @ vt[:2].T
+    return {"dim": 2, "x": plane[:, 0], "y": plane[:, 1], "label": f"projeção · {len(points)} pts"}
+
+
 def _chart_geometries(families: dict[str, Any], names: list[str], directory: Path) -> list[Path]:
     """One drawing per 2-D design space, twelve to a page: the shape behind the parameter names.
 
@@ -880,8 +905,15 @@ def _chart_geometries(families: dict[str, Any], names: list[str], directory: Pat
     for name in names:                                  # a card can name a family this install does not have
         family = families.get(name)
         shape = _shape(family) if family is not None else None
-        if shape is not None and shape["dim"] <= 2:
+        if shape is None:
+            continue
+        if shape["dim"] <= 2:
             shapes.append((name, shape))
+        elif not _has_cad(family):
+            # um corpo 3-D sem malha própria não vira render (a nuvem desenhada como pastilhas mentia sobre a
+            # geometria), mas também não fica sem figura: entra como **projeção** declarada do que a família entrega,
+            # no plano dos dois eixos principais, e a legenda diz que é projeção
+            shapes.append((name, _project(shape["points"])))
     if not shapes:
         return []
     directory.mkdir(parents=True, exist_ok=True)
@@ -1102,6 +1134,19 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         f"cabem na tolerância que a própria família declarou. A coluna <i>held-out</i> é o erro relativo L2 global "
         f"em corpos que o modelo nunca viu, separados <i>por geometria</i>.", body))
     story.append(Spacer(1, 6))
+
+    if not scored:
+        # campanha zerada: o documento é o **plano** — cada espaço de projeto, o tamanho que vai rodar, a referência
+        # que o gera e a geometria —, e ele é reconstruído depois de cada trabalho da fila, então os números entram
+        # sozinhos conforme as famílias terminam
+        pending_jobs = [job for job in (document.get("queue") or {}).get("jobs") or []
+                        if job.get("status") in (None, "pending", "running")]
+        story.append(Paragraph(
+            f"<b>A campanha começou agora.</b> Nenhuma família tem cartão ainda: {len(pending_jobs)} trabalhos estão "
+            f"na fila, do primeiro ao último, e este documento é reconstruído depois de cada um — o que está abaixo é "
+            f"o <b>plano completo</b>, com o tamanho que cada espaço de projeto vai rodar, a referência que gera o "
+            f"campo, a geometria que o modelo vê e o que cada número vai significar quando chegar.", body))
+        story.append(Spacer(1, 6))
 
     # ---------------------------------------------------------------------------------------------- the pipeline
     story.append(PageBreak())
@@ -1822,9 +1867,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     document = collect(args.out.expanduser())
-    if not any(not row.get("planned") for row in document["rows"]):
-        print(f"{args.out}: no card.json under any family; nothing to report yet")
-        return 2
     if args.json:
         args.json.write_text(json.dumps(document, indent=1, default=str), encoding="utf-8")
     pdf = build_pdf(document, args.pdf, assets=args.assets)

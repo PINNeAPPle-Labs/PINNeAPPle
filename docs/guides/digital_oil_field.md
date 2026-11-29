@@ -30,3 +30,7 @@ print(assess_esp("P-04", vibration_mm_s=7.4))
 ## Future integration
 
 To achieve fuller feature parity with the reference demo, future PRs can add: Three.js visualization, equipment hierarchy and 3-D animations; physics-based reservoir/black-oil or OPM Flow solver adapters, SCADA ingestion and provenance; waterflood/production coupling; field-level constrained optimisation; physically calibrated ESP diagnostics and uncertainty; VeriPhysics validation dossiers. Keep browser-facing visualization outside the scientific simulation core.
+
+## Physical reservoir extension
+
+Run `python examples/oilfield_reservoir_demo.py --html reservoir.html` (optional `pip install plotly`). This is a 1-D incompressible Darcy/Corey solver with schematic 3-D visualization, not a full 3-D reservoir. VeriPhysics records internal checks; independent reference and expert approval are still missing. Train synthetic ESP vibration forecasts with `python examples/train_oilfield_esp.py --epochs 30`. Run `python -m pytest tests/pinneapple_simulation/test_oilfield_reservoir.py -q`. Tests and training have not been executed in this integration session.

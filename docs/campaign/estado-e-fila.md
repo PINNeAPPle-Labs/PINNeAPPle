@@ -1,6 +1,6 @@
 # Estado e fila — o resumo operacional
 
-Gerado em 2026-11-29 18:32. A lista de itens vive em `benchmarks/lpm_fila.py`; este
+Gerado em 2026-11-29 18:36. A lista de itens vive em `benchmarks/lpm_fila.py`; este
 documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 
 ## O que vai rodar

@@ -392,9 +392,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     path = build(args.out.expanduser())
     print(f"{path}  ({path.stat().st_size / 1e6:.1f} MB)")
+    # a cópia do repositório é escrita **sempre**: um PDF em Downloads que fica velho enquanto o do repositório
+    # avança é a forma mais fácil de alguém ler um número que não vale mais
+    do_repositorio = pathlib.Path(__file__).resolve().parents[1] / "docs" / "campaign" / "estado-e-fila.pdf"
+    if do_repositorio.resolve() != path.resolve():
+        build(do_repositorio)
+        print(f"{do_repositorio}  (cópia do repositório)")
     if args.md:
         args.md.expanduser().write_text(documento(), encoding="utf-8")
         print(f"{args.md.expanduser()}  ({len(documento())} caracteres)")
+    else:
+        (do_repositorio.parent / "estado-e-fila.md").write_text(documento(), encoding="utf-8")
     return 0
 
 

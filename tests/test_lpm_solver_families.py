@@ -116,3 +116,21 @@ def test_the_contact_field_does_not_move_with_the_mesh():
     family = ContactBlock()
     convergence = family.mesh_convergence(_contact(tilt_um=4.0, indentation_um=20.0))
     assert convergence["refined_relative_l2_on_pressure"] < 0.05, convergence
+
+
+@needs_calculix
+def test_the_breakeven_measures_the_solver_and_not_its_cache():
+    """Duas medidas seguidas do mesmo caso não podem divergir por um fator de mil: a segunda é o solver de novo.
+
+    O `pp_channelbump` mediu 5,4 s e depois "nunca paga o próprio custo", com o mesmo caso, porque o corpo já estava no
+    cache do solver. O ponto de equilíbrio é o argumento comercial do método; medido em cima do cache, ele diz o
+    contrário do que acontece.
+    """
+    from benchmarks.lpm_breakeven import solve_seconds
+
+    family = ContactBlock()
+    specs = [_contact(tilt_um=3.0, indentation_um=12.0), _contact(tilt_um=1.0, indentation_um=9.0)]
+    first = solve_seconds(family, specs, repeat=1)
+    second = solve_seconds(family, specs, repeat=1)
+    assert first and second
+    assert second > 0.2 * first, (first, second)

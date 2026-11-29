@@ -144,6 +144,12 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                        r"\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+"
                        r"\frac{1}{\mathrm{Re}}\nabla^{2}\mathbf{u},\quad "
                        r"\left.\mathbf{u}\right|_{y=H}=(U,0),\quad \mathrm{Re}=\frac{UL}{\nu}",),
+    # ---- validação externa: o campo foi resolvido fora daqui, na plataforma da Luminary ----------------------------------
+    "pp_shift_wing": (r"\nabla\cdot\left(\rho\mathbf{u}\right)=0,\quad "
+                      r"\nabla\cdot\left(\rho\mathbf{u}\otimes\mathbf{u}\right)=-\nabla p+"
+                      r"\nabla\cdot\left[\left(\mu+\mu_t\right)\left(\nabla\mathbf{u}+"
+                      r"\nabla\mathbf{u}^{T}-\frac{2}{3}\nabla\cdot\mathbf{u}\,\mathbf{I}\right)\right],\quad "
+                      r"C_p=\frac{p-p_\infty}{\frac{1}{2}\rho_\infty U_\infty^{2}}",),
 }
 
 __all__ = ["EQUATIONS"]

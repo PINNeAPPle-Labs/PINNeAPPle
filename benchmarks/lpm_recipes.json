@@ -69,7 +69,8 @@
   "pp_channelbump": 7.3,
   "pp_contact2d": 1.0,
   "pp_reservoir_opm": 0.002,
-  "pp_cavity_ghia": 6.1
+  "pp_cavity_ghia": 6.1,
+  "pp_shift_wing": 0.05
  },
  "train_seconds_per_design_epoch": 0.017986,
  "order": [
@@ -140,7 +141,8 @@
   "pp_channelbump",
   "pp_contact2d",
   "pp_reservoir_opm",
-  "pp_cavity_ghia"
+  "pp_cavity_ghia",
+  "pp_shift_wing"
  ],
  "families": {
   "pp_fin": {
@@ -1094,6 +1096,11 @@
     "epochs": 5,
     "width": 32
    }
+  },
+  "pp_shift_wing": {
+   "geometries": null,
+   "conditions": 1,
+   "epochs": 600
   }
  }
 }

@@ -427,7 +427,9 @@ def families() -> dict[str, FieldFamily]:
     (:mod:`pinneapple_neural.lpm_families`); ``pp_airfoil_rans`` fits the same model on a **published** OpenFOAM
     campaign instead (:mod:`pinneapple_neural.lpm_real_data`), and ``pp_reservoir_opm`` on a campaign of ours read back
     from the OPM Flow dataset (:mod:`pinneapple_neural.lpm_real_reservoir`) — the methodology shown on data nobody here
-    produced, and then on data we did.
+    produced, and then on data we did. ``pp_shift_wing`` is the outside check on the other side:
+    :mod:`pinneapple_neural.lpm_shift_wing` reads the Luminary Cloud's SHIFT-Wing corpus, solved on their platform,
+    and the number it produces is the pipeline measured against a solver that owes this repository nothing.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
     from .lpm_families_advanced import P2_FAMILIES
@@ -438,6 +440,7 @@ def families() -> dict[str, FieldFamily]:
     from .lpm_families_space import P3_FAMILIES
     from .lpm_real_data import RansAirfoil
     from .lpm_real_reservoir import P6_FAMILIES
+    from .lpm_shift_wing import P7_FAMILIES
 
     # the first eleven in the order the campaign runs them, then the programmes: each one a design space with its own
     # reference, and the same five stages behind every one of them. The space and multiphysics programmes are the ones
@@ -446,7 +449,7 @@ def families() -> dict[str, FieldFamily]:
     # They are registered here so that `--families` and the queue find them by the same name as everything else.
     industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
     programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES, *P5_FAMILIES,
-                                        *P6_FAMILIES))
+                                        *P6_FAMILIES, *P7_FAMILIES))
     return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 

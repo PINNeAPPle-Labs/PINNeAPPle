@@ -17,6 +17,7 @@ import pytest
 from pinneapple_neural.lpm_families_solver import calculix_available, openfoam_available
 from pinneapple_neural.lpm_pipeline import build, draw, families
 from pinneapple_neural.lpm_real_reservoir import dataset_root as reservoir_root
+from pinneapple_neural.lpm_shift_wing import compact_path as shift_wing_path
 
 CATALOGUE = families()
 NAMES = sorted(CATALOGUE)
@@ -25,7 +26,8 @@ NAMES = sorted(CATALOGUE)
 #: sem o dataset do reservatório
 SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available(),
           "pp_cavity_ghia": openfoam_available(),
-          "pp_reservoir_opm": (reservoir_root() / "dataset.npz").is_file()}
+          "pp_reservoir_opm": (reservoir_root() / "dataset.npz").is_file(),
+          "pp_shift_wing": shift_wing_path().is_file()}
 PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="a referência desta família não está "
                                                                               "disponível nesta máquina"))
           if name in SOLVER else name for name in NAMES]
@@ -258,6 +260,8 @@ def test_the_remaining_families_say_they_have_no_mesh_instead_of_inventing_one()
     for name, family in families_by_name().items():
         if name in meshed:
             continue
+        if name in SOLVER and not SOLVER[name]:
+            continue                     # sem o dado da referência não há projeto a construir (ver SOLVER acima)
         spec = None if family.specs() is None else family.specs()[:1]
         drawn = draw(family, 1, 1, seed=13)[0] if spec is None else spec[0]
         assert family.geometry_mesh(drawn) is None, f"{name} inventou uma malha que não tem"

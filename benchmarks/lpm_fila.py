@@ -41,7 +41,7 @@ class Item:
     porque_aqui: str
     quanto: str
     pronto_quando: str
-    estado: str = "espera"          # rodando | pronto | espera | decisao
+    estado: str = "espera"          # rodando | espera | feito | decisao
     depende: str = ""
     onde: str = ""
 
@@ -83,22 +83,27 @@ PIPELINES: tuple[dict[str, str], ...] = (
 # ---------------------------------------------------------------------------
 
 FILA: tuple[Item, ...] = (
-    Item(0, "shift_wing", "Terminar o treino da asa (Luminary)",
-         "o primeiro modelo da comparação externa, rodando 600 épocas sobre os 81 casos do acervo",
-         "está em execução e é ele que produz o número da comparação; parar agora perderia 4 horas",
-         "termina por volta das 21:20", "o cartão com o erro fora da amostra escrito nele",
-         estado="rodando", onde="python -m benchmarks.lpm_campaign --families pp_shift_wing --scale full"),
-    Item(1, "ood_shift_wing", "Religar o alarme no modelo da asa",
-         "recalcular a referência do alarme de fora da faixa com o modelo que acabou de ser treinado — o alarme "
-         "media só o formato da peça, e num caso em que o formato é sempre o mesmo (o carro) ele ficava sem "
-         "referência e nunca tocava",
-         "custa cinco minutos e é o que decide se o número da asa pode ser usado: um modelo que não avisa quando não "
-         "sabe entrega o erro com cara de resultado",
-         "5 minutos de máquina", "as dez sondas de fora da faixa medidas, com o número de acusadas escrito no cartão",
-         depende="0", onde="python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_shift_wing"),
+    Item(0, "shift_wing", "Treino da asa (Luminary) — FEITO",
+         "o primeiro modelo da comparação externa: 600 épocas sobre os 81 casos do acervo, em 3,4 horas",
+         "produziu o número da comparação: erro de **0,368** fora da amostra contra 0,911 de quem só repete a média "
+         "— aprendeu 60 % do que havia para aprender, e **não** chegou ao padrão de 0,15",
+         "3,4 h de máquina (concluído em 29/11, 20:23)",
+         "cartão escrito com o número: 0,368 de erro em 14 desenhos de teste", estado="feito",
+         onde="~/lpm-campaign/pp_shift_wing/model/card.json"),
+    Item(1, "ood_shift_wing", "Alarme da asa — FEITO",
+         "recalcular a referência do alarme de fora da faixa no modelo treinado; o alarme antigo media só o formato "
+         "da peça e ficava sem referência quando o formato era sempre o mesmo",
+         "medido depois da correção, calibrando na validação e medindo no teste: acusa **5 dos 14** desenhos de "
+         "teste, e os cinco têm, de fato, uma condição de operação fora da faixa treinada — nenhum falso alarme entre "
+         "os nove que estão dentro, e nenhum dos que estão fora passou sem alarme. No carro, o mesmo comando acusa "
+         "**os 4 de 10** que estão fora (a 60 m/s, acima do máximo treinado de 59,75)",
+         "5 min de máquina (feito)",
+         "cartão com o número de acusados e a referência reconstruída (53 assinaturas)",
+         estado="feito", depende="0", onde="python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_shift_wing"),
     Item(2, "ood_todas", "Religar o alarme nos outros modelos já treinados",
-         "o mesmo comando, um por modelo: asa, carro, aerofólio, bocal, cavidade",
-         "mesma razão do item 1, e é barato enquanto o resto da fila espera",
+         "o mesmo comando, um por modelo: aerofólio, bocal, cavidade e os demais já treinados",
+         "mesma razão do item 1, e é barato enquanto o resto da fila espera: sem isso, cada número já publicado vale "
+         "menos do que aparenta",
          "10 minutos de máquina", "todos os cartões com o número de sondas acusadas medido, nenhum com referência "
          "vazia", depende="1", onde="python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/*"),
     Item(3, "car", "Fazer o carro caber no padrão",
@@ -107,56 +112,71 @@ FILA: tuple[Item, ...] = (
          "como caso de solver, não de modelo",
          "1 hora de máquina", "erro fora da amostra ≤ 0,15, ou a decisão escrita de mudar o padrão (com o motivo)",
          depende="2", onde="python -m benchmarks.lpm_campaign --families pp_car --scale full"),
-    Item(4, "elmer", "Fazer o eletromagnetismo rodar de ponta a ponta",
+    Item(4, "wing_padrao", "Entender por que a asa decora o treino",
+         "o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o "
+         "espaço de projeto",
+         "é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O "
+         "caminho é regularização e representação do campo, não tempo de máquina",
+         "1 dia de investigação + 3 a 4 h de máquina por tentativa",
+         "erro fora da amostra ≤ 0,15, ou a decisão escrita de que o campo não é aprendível com 53 desenhos",
+         depende="1", onde="pinneapple_neural/lpm.py (capacidade) e benchmarks/lpm_shift_wing.py (dado)"),
+    Item(5, "wing_sondas", "Definir as sondas de fora da faixa da asa",
+         "a família da asa não declara nenhuma sonda, então o cartão diz `0 de 0` — o alarme funciona, mas não há "
+         "como provar isso no papel",
+         "as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é "
+         "justamente a asa que vai à comparação externa",
+         "meio dia de trabalho", "a família declarando sondas sabidamente fora, e o cartão com `N de M` medido",
+         depende="4", onde="pinneapple_neural/lpm_shift_wing.py (ood_probes)"),
+    Item(6, "elmer", "Fazer o eletromagnetismo rodar de ponta a ponta",
          "escrever o caso do Elmer (arquivo .sif) a partir das dimensões, como já é feito para o escoamento e a "
          "estrutura, e conferir contra um caso com fórmula fechada (indutância de um solenoide)",
          "o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o "
          "terceiro escopo do gêmeo sair do papel",
          "meio dia de trabalho", "um caso escrito, resolvido e comparado com a fórmula, com o erro ao lado",
-         depende="2", onde="app/gemeo/artefatos.py (na API)"),
-    Item(5, "opm", "Fazer o reservatório rodar",
+         onde="app/gemeo/artefatos.py (na API)"),
+    Item(7, "opm", "Fazer o reservatório rodar",
          "construir a imagem do OPM Flow e rodar o caso de referência SPE10",
          "é o quarto escopo do gêmeo e o único que não roda hoje; a compilação é longa mas não depende de mais nada",
          "1 a 2 dias de máquina", "o SPE10 rodando e a curva de produção comparada com a da literatura",
-         depende="2", onde="imagem a construir a partir do opm-simulators"),
-    Item(6, "wing3d", "Converter a asa tridimensional (6 conversões, a 1ª)",
+         onde="imagem a construir a partir do opm-simulators"),
+    Item(8, "wing3d", "Converter a asa tridimensional (1ª de 6 conversões)",
          "geometria paramétrica, malha e campo para a asa 3-D — o modelo da Luminary que mais perto está do que já "
          "rodamos",
          "é a conversão que valida o caminho 3-D inteiro; as outras cinco repetem o que ela ensinar",
          "3 a 5 horas de máquina", "caso resolvido, conferido contra a literatura, com o campo guardado",
-         depende="5", onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(7, "pump", "Converter a bomba (2ª de 6)",
+         onde="pinneapple_neural/lpm_families_3d.py"),
+    Item(9, "pump", "Converter a bomba (2ª de 6)",
          "o escoamento dentro de uma bomba, com o rotor girando",
          "tem uma conferência limpa (a curva de altura versus vazão), que é o que se cobra de uma máquina hidráulica",
-         "4 a 6 horas de máquina", "curva de altura comparada com a do catálogo do fabricante", depende="6",
+         "4 a 6 horas de máquina", "curva de altura comparada com a do catálogo do fabricante", depende="8",
          onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(8, "coldplate", "Converter a placa fria (3ª de 6)",
+    Item(10, "coldplate", "Converter a placa fria (3ª de 6)",
          "o resfriamento de uma bateria: calor passando do sólido para o líquido",
          "é o caso de dois materiais ao mesmo tempo, e a bateria é um dos nove modelos deles",
-         "3 a 5 horas de máquina", "temperatura de parede comparada com a de um ensaio publicado", depende="7",
+         "3 a 5 horas de máquina", "temperatura de parede comparada com a de um ensaio publicado", depende="9",
          onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(9, "marine", "Converter o casco (4ª de 6)",
+    Item(11, "marine", "Converter o casco (4ª de 6)",
          "o escoamento em volta de um casco de submarino, com a esteira",
          "geometria mais difícil que as anteriores, e a verificação é a resistência medida em tanque",
-         "4 a 6 horas de máquina", "resistência comparada com a de um modelo de tanque publicado", depende="8",
+         "4 a 6 horas de máquina", "resistência comparada com a de um modelo de tanque publicado", depende="10",
          onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(10, "aircraft", "Converter a aeronave inteira (5ª de 6)",
-         "a aeronave completa, que cobre **dois** dos nove modelos deles: a asa-corporpo e o míssil",
+    Item(12, "aircraft", "Converter a aeronave inteira (5ª de 6)",
+         "a aeronave completa, que cobre **dois** dos nove modelos deles: a asa-corpo e o míssil",
          "entra aqui porque o míssil deles é o mesmo programa com outro corpo — converter esta família resolve dois "
          "nomes da comparação de uma vez",
-         "5 a 8 horas de máquina", "campo de pressão conferido contra dado publicado, corpo e asa", depende="9",
+         "5 a 8 horas de máquina", "campo de pressão conferido contra dado publicado, corpo e asa", depende="11",
          onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(11, "carcrash", "Converter a colisão (6ª de 6)",
+    Item(13, "carcrash", "Converter a colisão (6ª de 6)",
          "o impacto de um veículo contra uma barreira, com deformação permanente",
          "é o mais caro e o menos parecido com os outros: dinâmica explícita, não escoamento nem estrutura estática",
          "8 a 12 horas de máquina", "deformação e força de impacto comparadas com as de um ensaio publicado",
-         depende="10", onde="pinneapple_neural/lpm_families_3d.py"),
-    Item(12, "missile", "Criar a família do míssil",
+         depende="12", onde="pinneapple_neural/lpm_families_3d.py"),
+    Item(14, "missile", "Criar a família do míssil",
          "corpo esbelto com aletas, em ângulo de ataque alto — a nona família deles, que não temos",
-         "depende da família da aeronave (item 10), que empresta a malha e o caso de verificação",
+         "depende da família da aeronave (item 12), que empresta a malha e o caso de verificação",
          "1 dia de trabalho + 2 a 6 horas por caso", "família no catálogo com geometria, referência, tolerância e o "
-         "campo verificado", depende="10", onde="pinneapple_neural/lpm_roadmap.py (EXTRAS) e lpm_families_3d.py"),
-    Item(13, "licenca", "Decidir o que se publica",
+         "campo verificado", depende="12", onde="pinneapple_neural/lpm_roadmap.py (EXTRAS) e lpm_families_3d.py"),
+    Item(15, "licenca", "Decidir o que se publica",
          "o acervo de referência é de uso não comercial: serve para medir, não para virar produto",
          "a regra já está no código (um modelo tocado por ele só pode ser declarado `validation-only`); o que falta é "
          "uma decisão de gente, e ela não bloqueia nenhum item acima",
@@ -185,12 +205,13 @@ def resumo() -> dict[str, Any]:
         if faixa:
             horas += float(faixa.group(2))
     return {"n": len(FILA), "rodando": len(por_estado("rodando")), "esperando": len(por_estado("espera")),
-            "decisao": len(por_estado("decisao")), "horas_estimadas_no_topo": horas}
+            "feitos": len(por_estado("feito")), "decisao": len(por_estado("decisao")),
+            "horas_estimadas_no_topo": horas}
 
 
 def linhas() -> list[dict[str, str]]:
     """A fila em linguagem comum, para a tabela do PDF: ordem, o que é, por quê e quanto custa."""
-    simbolo = {"rodando": "agora", "espera": "na fila", "decisao": "decisão"}
+    simbolo = {"rodando": "agora", "espera": "na fila", "feito": "feito", "decisao": "decisão"}
     return [{"n": str(i.n), "o_que": i.titulo, "porque": i.porque_aqui, "quanto": i.quanto,
              "estado": simbolo.get(i.estado, i.estado)} for i in FILA]
 
@@ -204,7 +225,8 @@ def markdown() -> str:
         "Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra",
         "na lista e aparece aqui — sem ninguém reescrever o documento à mão.",
         "",
-        f"**Hoje:** {r['n']} itens — {r['rodando']} rodando, {r['esperando']} na fila, {r['decisao']} esperando decisão",
+        f"**Hoje:** {r['n']} itens — {r['feitos']} feitos, {r['rodando']} rodando, {r['esperando']} na fila, "
+        f"{r['decisao']} esperando decisão",
         "de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o que custa minutos e muda a confiança",
         "no que já foi medido, depois o que fecha o único caso tridimensional com dado real, depois o que faz os outros",
         "escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão, não máquina.",
@@ -218,7 +240,8 @@ def markdown() -> str:
         partes.append(f"| {p['nome']} | {p['para']} | {p['hoje']} | {p['tempo']} |")
     partes += ["", "## A fila", ""]
     for item in FILA:
-        marca = {"rodando": "**rodando agora**", "espera": "na fila", "decisao": "decisão"}[item.estado]
+        marca = {"rodando": "**rodando agora**", "espera": "na fila", "feito": "**feito**",
+                 "decisao": "decisão"}[item.estado]
         partes += [
             f"### {item.n}. {item.titulo} — {marca}",
             "",
@@ -240,7 +263,7 @@ def markdown() -> str:
     partes += [
         "## O que não está nesta fila, e por quê",
         "",
-        "- **Ligar o Elmer e o OPM no gêmeo** já está no item 4 e no item 5: a detecção dos dois existe, o que falta é o",
+        "- **Ligar o Elmer e o OPM no gêmeo** já está no item 6 e no item 7: a detecção dos dois existe, o que falta é o",
         "  gerador de caso do Elmer e a imagem do OPM.",
         "- **Mais famílias de gêmeo** (novos sistemas com gabarito) não entram antes de os quatro escopos rodarem: um",
         "  gabarito novo sobre um escopo que não roda multiplica promessa, não capacidade.",

@@ -30,7 +30,31 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-__all__ = ["rebuild", "main"]
+__all__ = ["rebuild", "_divisoes", "main"]
+
+
+def _divisoes(designs: list[Any], registros: list[dict[str, Any]]) -> tuple[list[Any], list[Any], list[Any], bool]:
+    """Separa treino, validação e teste — calibração e medida em conjuntos distintos sempre que o manifesto deixa.
+
+    Três divisões existem por um motivo: o limiar do alarme é ajustado na validação e o número que vai para o cartão
+    é medido no teste. Somar as duas ("tudo o que não é treino") calibra e mede no mesmo conjunto e infla o resultado
+    sem que nada pareça errado. Quando o manifesto não tem validação separada — como o carro, que só tem treino e
+    teste — a calibração cai no próprio conjunto medido, que é a regra do estágio de treino, e o último valor diz
+    isso em vez de deixar o número passar por limpo.
+    """
+    def do(split: str) -> list[Any]:
+        return [d for d, r in zip(designs, registros, strict=True) if r.get("split") == split]
+
+    treino, validacao, teste = do("train"), do("validation"), do("test")
+    if not validacao:
+        validacao = [d for d, r in zip(designs, registros, strict=True)
+                     if r.get("split") not in ("train", "test")]
+    compartilhado = not validacao
+    if compartilhado:                       # sem validação: calibra no teste, e o relatório declara
+        validacao = list(teste)
+    if not teste:
+        teste, compartilhado = list(validacao), True
+    return treino, validacao, teste, compartilhado
 
 
 def _familia(nome: str) -> Any:
@@ -55,11 +79,11 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
     cartao_path = raiz / "model" / "card.json"
     cartao = json.loads(cartao_path.read_text(encoding="utf-8"))
     designs, manifesto = load_dataset(raiz / "dataset")
-    registros = manifesto["designs"]
-    treino = [d for d, r in zip(designs, registros, strict=True) if r.get("split") == "train"]
-    fora = [d for d, r in zip(designs, registros, strict=True) if r.get("split") != "train"]
+    treino, validacao, teste, compartilhado = _divisoes(designs, manifesto["designs"])
     if not treino:
         raise ValueError(f"{raiz}: o manifesto não marca nenhum desenho como treino")
+    if not validacao or not teste:
+        raise ValueError(f"{raiz}: o manifesto não tem desenho fora do treino para calibrar nem medir")
 
     modelo = load_model(raiz)
     antes = {"codigos": int(modelo.train_codes.shape[0]), "dimensao": int(modelo.train_codes.shape[1])}
@@ -67,16 +91,17 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
     depois = {"codigos": int(modelo.train_codes.shape[0]), "dimensao": int(modelo.train_codes.shape[1])}
 
     # o limiar é calibrado na validação, como no treino: é o que impede o alarme de gritar com o corpo normal
-    limiar = modelo.calibrate_ood(fora)
+    limiar = modelo.calibrate_ood(validacao)
     familia = _familia(str(cartao["family"]["name"]))
-    relatorio = _ood_report(modelo, familia, fora)
+    relatorio = _ood_report(modelo, familia, teste)
     relatorio["threshold"] = limiar
     relatorio["rebuilt"] = {
         "when": datetime.now(UTC).isoformat(timespec="seconds"),
         "why": "a referência do OOD é a assinatura (geometria + parâmetros) dos desenhos de treino; sem os parâmetros, "
                "uma família que varre o parâmetro sobre uma nuvem de pontos fixa colapsa a referência e o alarme "
                "nunca dispara",
-        "training_designs": len(treino), "holdout_designs": len(fora),
+        "training_designs": len(treino), "threshold_on": len(validacao), "evaluated_on": len(teste),
+        "calibration_is_the_measure": compartilhado,
         "signatures_before": antes, "signatures_after": depois,
         "weights": "intocados: o erro de held-out do cartão continua sendo o da rodada",
     }

@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 14 itens — 1 rodando, 12 na fila, 1 esperando decisão
+**Hoje:** 16 itens — 2 feitos, 0 rodando, 13 na fila, 1 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o que custa minutos e muda a confiança
 no que já foi medido, depois o que fecha o único caso tridimensional com dado real, depois o que faz os outros
 escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão, não máquina.
@@ -19,27 +19,27 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 ## A fila
 
-### 0. Terminar o treino da asa (Luminary) — **rodando agora**
+### 0. Treino da asa (Luminary) — FEITO — **feito**
 
-**O que é.** o primeiro modelo da comparação externa, rodando 600 épocas sobre os 81 casos do acervo
+**O que é.** o primeiro modelo da comparação externa: 600 épocas sobre os 81 casos do acervo, em 3,4 horas
 
-**Por que aqui.** está em execução e é ele que produz o número da comparação; parar agora perderia 4 horas
+**Por que aqui.** produziu o número da comparação: erro de **0,368** fora da amostra contra 0,911 de quem só repete a média — aprendeu 60 % do que havia para aprender, e **não** chegou ao padrão de 0,15
 
-**Quanto custa.** termina por volta das 21:20
+**Quanto custa.** 3,4 h de máquina (concluído em 29/11, 20:23)
 
-**Sai da fila quando.** o cartão com o erro fora da amostra escrito nele
+**Sai da fila quando.** cartão escrito com o número: 0,368 de erro em 14 desenhos de teste
 
-**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --scale full`
+**Onde.** `~/lpm-campaign/pp_shift_wing/model/card.json`
 
-### 1. Religar o alarme no modelo da asa — na fila
+### 1. Alarme da asa — FEITO — **feito**
 
-**O que é.** recalcular a referência do alarme de fora da faixa com o modelo que acabou de ser treinado — o alarme media só o formato da peça, e num caso em que o formato é sempre o mesmo (o carro) ele ficava sem referência e nunca tocava
+**O que é.** recalcular a referência do alarme de fora da faixa no modelo treinado; o alarme antigo media só o formato da peça e ficava sem referência quando o formato era sempre o mesmo
 
-**Por que aqui.** custa cinco minutos e é o que decide se o número da asa pode ser usado: um modelo que não avisa quando não sabe entrega o erro com cara de resultado
+**Por que aqui.** medido depois da correção, calibrando na validação e medindo no teste: acusa **5 dos 14** desenhos de teste, e os cinco têm, de fato, uma condição de operação fora da faixa treinada — nenhum falso alarme entre os nove que estão dentro, e nenhum dos que estão fora passou sem alarme. No carro, o mesmo comando acusa **os 4 de 10** que estão fora (a 60 m/s, acima do máximo treinado de 59,75)
 
-**Quanto custa.** 5 minutos de máquina
+**Quanto custa.** 5 min de máquina (feito)
 
-**Sai da fila quando.** as dez sondas de fora da faixa medidas, com o número de acusadas escrito no cartão
+**Sai da fila quando.** cartão com o número de acusados e a referência reconstruída (53 assinaturas)
 
 **Depende de.** item 0
 
@@ -47,9 +47,9 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 ### 2. Religar o alarme nos outros modelos já treinados — na fila
 
-**O que é.** o mesmo comando, um por modelo: asa, carro, aerofólio, bocal, cavidade
+**O que é.** o mesmo comando, um por modelo: aerofólio, bocal, cavidade e os demais já treinados
 
-**Por que aqui.** mesma razão do item 1, e é barato enquanto o resto da fila espera
+**Por que aqui.** mesma razão do item 1, e é barato enquanto o resto da fila espera: sem isso, cada número já publicado vale menos do que aparenta
 
 **Quanto custa.** 10 minutos de máquina
 
@@ -73,7 +73,35 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Onde.** `python -m benchmarks.lpm_campaign --families pp_car --scale full`
 
-### 4. Fazer o eletromagnetismo rodar de ponta a ponta — na fila
+### 4. Entender por que a asa decora o treino — na fila
+
+**O que é.** o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o espaço de projeto
+
+**Por que aqui.** é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina
+
+**Quanto custa.** 1 dia de investigação + 3 a 4 h de máquina por tentativa
+
+**Sai da fila quando.** erro fora da amostra ≤ 0,15, ou a decisão escrita de que o campo não é aprendível com 53 desenhos
+
+**Depende de.** item 1
+
+**Onde.** `pinneapple_neural/lpm.py (capacidade) e benchmarks/lpm_shift_wing.py (dado)`
+
+### 5. Definir as sondas de fora da faixa da asa — na fila
+
+**O que é.** a família da asa não declara nenhuma sonda, então o cartão diz `0 de 0` — o alarme funciona, mas não há como provar isso no papel
+
+**Por que aqui.** as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é justamente a asa que vai à comparação externa
+
+**Quanto custa.** meio dia de trabalho
+
+**Sai da fila quando.** a família declarando sondas sabidamente fora, e o cartão com `N de M` medido
+
+**Depende de.** item 4
+
+**Onde.** `pinneapple_neural/lpm_shift_wing.py (ood_probes)`
+
+### 6. Fazer o eletromagnetismo rodar de ponta a ponta — na fila
 
 **O que é.** escrever o caso do Elmer (arquivo .sif) a partir das dimensões, como já é feito para o escoamento e a estrutura, e conferir contra um caso com fórmula fechada (indutância de um solenoide)
 
@@ -83,11 +111,9 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** um caso escrito, resolvido e comparado com a fórmula, com o erro ao lado
 
-**Depende de.** item 2
-
 **Onde.** `app/gemeo/artefatos.py (na API)`
 
-### 5. Fazer o reservatório rodar — na fila
+### 7. Fazer o reservatório rodar — na fila
 
 **O que é.** construir a imagem do OPM Flow e rodar o caso de referência SPE10
 
@@ -97,11 +123,9 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** o SPE10 rodando e a curva de produção comparada com a da literatura
 
-**Depende de.** item 2
-
 **Onde.** `imagem a construir a partir do opm-simulators`
 
-### 6. Converter a asa tridimensional (6 conversões, a 1ª) — na fila
+### 8. Converter a asa tridimensional (1ª de 6 conversões) — na fila
 
 **O que é.** geometria paramétrica, malha e campo para a asa 3-D — o modelo da Luminary que mais perto está do que já rodamos
 
@@ -111,11 +135,9 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** caso resolvido, conferido contra a literatura, com o campo guardado
 
-**Depende de.** item 5
-
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 7. Converter a bomba (2ª de 6) — na fila
+### 9. Converter a bomba (2ª de 6) — na fila
 
 **O que é.** o escoamento dentro de uma bomba, com o rotor girando
 
@@ -125,11 +147,11 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** curva de altura comparada com a do catálogo do fabricante
 
-**Depende de.** item 6
+**Depende de.** item 8
 
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 8. Converter a placa fria (3ª de 6) — na fila
+### 10. Converter a placa fria (3ª de 6) — na fila
 
 **O que é.** o resfriamento de uma bateria: calor passando do sólido para o líquido
 
@@ -139,11 +161,11 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** temperatura de parede comparada com a de um ensaio publicado
 
-**Depende de.** item 7
+**Depende de.** item 9
 
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 9. Converter o casco (4ª de 6) — na fila
+### 11. Converter o casco (4ª de 6) — na fila
 
 **O que é.** o escoamento em volta de um casco de submarino, com a esteira
 
@@ -153,13 +175,13 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** resistência comparada com a de um modelo de tanque publicado
 
-**Depende de.** item 8
+**Depende de.** item 10
 
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 10. Converter a aeronave inteira (5ª de 6) — na fila
+### 12. Converter a aeronave inteira (5ª de 6) — na fila
 
-**O que é.** a aeronave completa, que cobre **dois** dos nove modelos deles: a asa-corporpo e o míssil
+**O que é.** a aeronave completa, que cobre **dois** dos nove modelos deles: a asa-corpo e o míssil
 
 **Por que aqui.** entra aqui porque o míssil deles é o mesmo programa com outro corpo — converter esta família resolve dois nomes da comparação de uma vez
 
@@ -167,11 +189,11 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** campo de pressão conferido contra dado publicado, corpo e asa
 
-**Depende de.** item 9
+**Depende de.** item 11
 
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 11. Converter a colisão (6ª de 6) — na fila
+### 13. Converter a colisão (6ª de 6) — na fila
 
 **O que é.** o impacto de um veículo contra uma barreira, com deformação permanente
 
@@ -181,25 +203,25 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 **Sai da fila quando.** deformação e força de impacto comparadas com as de um ensaio publicado
 
-**Depende de.** item 10
+**Depende de.** item 12
 
 **Onde.** `pinneapple_neural/lpm_families_3d.py`
 
-### 12. Criar a família do míssil — na fila
+### 14. Criar a família do míssil — na fila
 
 **O que é.** corpo esbelto com aletas, em ângulo de ataque alto — a nona família deles, que não temos
 
-**Por que aqui.** depende da família da aeronave (item 10), que empresta a malha e o caso de verificação
+**Por que aqui.** depende da família da aeronave (item 12), que empresta a malha e o caso de verificação
 
 **Quanto custa.** 1 dia de trabalho + 2 a 6 horas por caso
 
 **Sai da fila quando.** família no catálogo com geometria, referência, tolerância e o campo verificado
 
-**Depende de.** item 10
+**Depende de.** item 12
 
 **Onde.** `pinneapple_neural/lpm_roadmap.py (EXTRAS) e lpm_families_3d.py`
 
-### 13. Decidir o que se publica — decisão
+### 15. Decidir o que se publica — decisão
 
 **O que é.** o acervo de referência é de uso não comercial: serve para medir, não para virar produto
 
@@ -213,7 +235,7 @@ escopos do gêmeo rodarem, depois a linha longa, e por último o que é decisão
 
 ## O que não está nesta fila, e por quê
 
-- **Ligar o Elmer e o OPM no gêmeo** já está no item 4 e no item 5: a detecção dos dois existe, o que falta é o
+- **Ligar o Elmer e o OPM no gêmeo** já está no item 6 e no item 7: a detecção dos dois existe, o que falta é o
   gerador de caso do Elmer e a imagem do OPM.
 - **Mais famílias de gêmeo** (novos sistemas com gabarito) não entram antes de os quatro escopos rodarem: um
   gabarito novo sobre um escopo que não roda multiplica promessa, não capacidade.

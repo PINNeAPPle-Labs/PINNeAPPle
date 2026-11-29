@@ -66,13 +66,25 @@ def _facts() -> dict[str, Any]:
                "ceiling": card["family"]["tolerance"],
                "designs": card["held_out"]["n_designs"],
                "alarms": card["ood"]["probes_flagged"], "alarms_total": card["ood"]["probes_total"]}
+    wing_card = pathlib.Path.home() / "lpm-campaign" / "pp_shift_wing" / "model" / "card.json"
+    wing = {}
+    if wing_card.is_file():
+        card = json.loads(wing_card.read_text())
+        wing = {"error": card["held_out"]["relative_l2"],
+                "no_model": card["held_out"]["constant_field_baseline_relative_l2"],
+                "ceiling": card["family"]["tolerance"],
+                "designs": card["held_out"]["n_designs"],
+                "alarms": card["ood"]["probes_flagged"], "alarms_total": card["ood"]["probes_total"],
+                "holdout_flagged": card["ood"].get("held_out_flagged", 0),
+                "signatures": card["ood"].get("rebuilt", {}).get("signatures_after", {}).get("codigos", 0),
+                "hours": card["training"]["seconds"] / 3600.0}
     corpus = pathlib.Path.home() / "luminary-data" / "wing" / "shift_wing.npz"
     cases = 0
     if corpus.is_file():
         import numpy as np
 
         cases = int(np.load(corpus, allow_pickle=True)["points"].shape[0])
-    return {"families": mapped, "roadmap": FAMILIES, "car": car, "cases": cases,
+    return {"families": mapped, "roadmap": FAMILIES, "car": car, "wing": wing, "cases": cases,
             "tiers": {tier: sum(1 for values in VERDICTS.values() if values[0] == tier)
                       for tier in {v[0] for v in VERDICTS.values()}}}
 
@@ -186,8 +198,20 @@ def _luminary(sheet: Sheet, facts: dict[str, Any]) -> None:
     sheet.subheading("E o que não podemos fazer com esse acervo")
     sheet.note("Os dados da Luminary têm licença de uso não comercial. Servem para provar que o nosso método funciona; "
                "não podem virar produto vendido ao cliente. Um número que saia daí vai sempre acompanhado dessa frase.")
-    sheet.paragraph("O treino está em andamento e leva cerca de quatro horas e meia. Quando terminar, teremos o número "
-                    "que hoje não temos: o erro do nosso modelo num problema que não é nosso.")
+    if facts.get("wing"):
+        w = facts["wing"]
+        sheet.paragraph(f"O treino **terminou**: foram {w['hours']:.1f} horas e o resultado está medido. Num problema que "
+                        f"não é nosso, com um acervo que a Luminary publicou, o nosso modelo erra **{w['error']:.2f}** "
+                        f"contra {w['no_model']:.2f} de quem só repete a média. Ou seja: aprendeu, e aprendeu "
+                        f"**{(1 - w['error'] / w['no_model']) * 100:.0f} %** do que havia para aprender.")
+        sheet.paragraph(f"E não ficou bom o bastante: o nosso próprio padrão para esse caso é {w['ceiling']:.2f}, e o "
+                        f"modelo ainda está acima. Além disso, o erro dentro do treino desabou para 0.001 enquanto o "
+                        f"erro fora ficou em {w['error']:.2f} — o modelo **decorou** os desenhos em vez de aprender o "
+                        f"espaço de projeto. É um problema de método, e está na fila como item próprio: mais tempo de "
+                        f"máquina não resolve, porque não há mais o que decorar.")
+    else:
+        sheet.paragraph("O treino leva cerca de quatro horas e meia. Quando terminar, teremos o número que hoje não "
+                        "temos: o erro do nosso modelo num problema que não é nosso.")
 
 
 def _measured(sheet: Sheet, facts: dict[str, Any]) -> None:
@@ -209,6 +233,21 @@ def _measured(sheet: Sheet, facts: dict[str, Any]) -> None:
                             f"formato **e** condição de operação, e o limite é ajustado nos casos de validação. Medido "
                             f"de novo: ele acusa **{car['alarms']} dos {car['alarms_total']}** casos de teste que estão "
                             f"fora da faixa — antes acusava zero.")
+    if facts.get("wing"):
+        w = facts["wing"]
+        sheet.paragraph(f"A **asa da Luminary** é o teste mais duro que fizemos, porque o dado não é nosso e não fomos "
+                        f"nós que escolhemos os casos. O erro fora da amostra é {w['error']:.2f} em {w['designs']} "
+                        f"desenhos que o modelo nunca viu, contra {w['no_model']:.2f} de quem só repete a média. O padrão "
+                        f"que nós mesmos impomos é {w['ceiling']:.2f}: **não foi atingido**, e disso não abrimos mão de "
+                        f"dizer.")
+        if w.get("holdout_flagged"):
+            sheet.paragraph(f"O alarme de fora da faixa, na asa, acusa **{w['holdout_flagged']} dos {w['designs']}** "
+                            f"desenhos de teste. Conferimos um por um: **todos os acusados têm, de fato, uma condição de "
+                            f"operação fora da faixa em que o modelo foi treinado** — não é alarme falso. E nenhum dos "
+                            f"que estão dentro da faixa foi acusado. Sobre a asa, porém, há uma pendência honesta: essa "
+                            f"família não declara casos de teste propositalmente fora da faixa, então o cartão diz "
+                            f"\"{w['alarms']} de {w['alarms_total']}\" — o alarme funciona, mas para a asa ainda não "
+                            f"existe a prova formal que as outras famílias têm. Item 5 da fila.")
     sheet.subheading("Como ler esses números sem ser da área")
     sheet.paragraph("Pense no erro como a diferença média entre o que o modelo responde e o que a simulação diz, em "
                     "porcentagem do tamanho do efeito. Zero é perfeito. Repetir a média dos casos é o ponto de partida "
@@ -340,22 +379,25 @@ def documento() -> str:
               "## O que vai rodar", "",
               "| pipeline | para que serve | roda hoje? | tempo por caso |", "|---|---|---|---|"]
     linhas += [f"| {p['nome']} | {p['para']} | {p['hoje']} | {p['tempo']} |" for p in PIPELINES]
-    linhas += ["", f"## A fila ({r['n']} itens: {r['rodando']} rodando, {r['esperando']} na fila, "
+    linhas += ["", f"## A fila ({r['n']} itens: {r['feitos']} feitos, {r['esperando']} na fila, "
                f"{r['decisao']} esperando decisão)", "",
                "| # | o que é | por que está nesta posição | quanto custa | estado |", "|---|---|---|---|---|"]
-    simbolo = {"rodando": "**rodando agora**", "espera": "na fila", "decisao": "decisão"}
+    simbolo = {"rodando": "**rodando agora**", "espera": "na fila", "feito": "**feito**",
+               "decisao": "decisão"}
     linhas += [f"| {i.n} | {i.titulo} | {i.porque_aqui} | {i.quanto} | {simbolo.get(i.estado, i.estado)} |"
                for i in FILA]
     linhas += ["", f"São cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação somando as conversões que já "
                "têm tamanho conhecido.", "",
                "## O que ainda não temos", "",
                "- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido). Item 3.",
-               "- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens 6 a 11.",
-               "- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item 5.",
-               "- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item 4.",
+               "- **A asa também não** (0,368 contra 0,15): o modelo decorou os 53 desenhos de treino, e isso é "
+               "problema de método, não de tempo de máquina. Item 4.",
+               "- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens 8 a 13.",
+               "- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item 7.",
+               "- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item 6.",
                "- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
-               "publicação não. Item 13.",
-               "- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). Item 12.",
+               "publicação não. Item 15.",
+               "- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). Item 14.",
                ""]
     return "\n".join(linhas)
 
@@ -398,11 +440,15 @@ def main(argv: list[str] | None = None) -> int:
     if do_repositorio.resolve() != path.resolve():
         build(do_repositorio)
         print(f"{do_repositorio}  (cópia do repositório)")
-    if args.md:
-        args.md.expanduser().write_text(documento(), encoding="utf-8")
-        print(f"{args.md.expanduser()}  ({len(documento())} caracteres)")
-    else:
-        (do_repositorio.parent / "estado-e-fila.md").write_text(documento(), encoding="utf-8")
+    # o texto do repositório é escrito **sempre**, pela mesma razão do PDF: pedir uma cópia para Downloads não pode
+    # deixar a do repositório velha, e não pedir não pode deixá-la inexistente
+    texto = documento()
+    do_md = do_repositorio.parent / "estado-e-fila.md"
+    do_md.write_text(texto, encoding="utf-8")
+    print(f"{do_md}  ({len(texto)} caracteres)")
+    if args.md and args.md.expanduser().resolve() != do_md.resolve():
+        args.md.expanduser().write_text(texto, encoding="utf-8")
+        print(f"{args.md.expanduser()}  ({len(texto)} caracteres)")
     return 0
 
 

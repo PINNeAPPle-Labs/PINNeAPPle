@@ -6,6 +6,8 @@ sabe quando terminou; é o tipo de linha que fica anos na lista.
 """
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from benchmarks import lpm_fila as F
@@ -15,7 +17,7 @@ def test_every_item_carries_the_four_things_a_queue_needs():
     for item in F.FILA:
         assert item.titulo and item.o_que and item.porque_aqui and item.quanto and item.pronto_quando, item.id
         assert len(item.porque_aqui) > 40, f"{item.id}: o motivo tem de dizer o que destrava, não que é importante"
-        assert item.estado in ("rodando", "espera", "decisao"), item.id
+        assert item.estado in ("rodando", "espera", "feito", "decisao"), item.id
 
 
 def test_the_order_has_no_gaps_and_the_dependencies_point_at_real_items():
@@ -28,9 +30,21 @@ def test_the_order_has_no_gaps_and_the_dependencies_point_at_real_items():
             assert int(item.depende) < item.n, f"{item.id} depende do futuro ({item.depende})"
 
 
-def test_exactly_one_item_is_running_and_it_is_the_first():
+def test_what_is_done_is_marked_done_and_carries_the_measured_number():
+    """Um item "feito" sem o número medido é um item que ninguém consegue conferir depois."""
+    feitos = F.por_estado("feito")
+    assert feitos, "a asa já foi treinada e o alarme já foi religado"
+    for item in feitos:
+        assert re.search(r"\d", item.porque_aqui), f"{item.id}: feito sem número medido"
+        assert item.pronto_quando, item.id
+
+
+def test_the_only_running_item_is_the_head_of_the_queue():
+    """Pode não haver nenhum rodando; o que não pode é haver um rodando que não seja o primeiro."""
     rodando = F.por_estado("rodando")
-    assert len(rodando) == 1 and rodando[0].n == 0
+    assert len(rodando) <= 1
+    if rodando:
+        assert rodando[0].n == 0
 
 
 def test_the_four_pipelines_are_declared_with_their_state_today():
@@ -54,7 +68,7 @@ def test_the_document_and_the_pdf_rows_come_from_the_same_list():
 def test_the_summary_counts_match_the_list():
     r = F.resumo()
     assert r["n"] == len(F.FILA)
-    assert r["rodando"] + r["esperando"] + r["decisao"] == r["n"]
+    assert r["feitos"] + r["rodando"] + r["esperando"] + r["decisao"] == r["n"]
     assert r["horas_estimadas_no_topo"] > 0, "a fila tem horas de máquina declaradas"
 
 

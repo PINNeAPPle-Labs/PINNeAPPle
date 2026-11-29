@@ -50,11 +50,11 @@ rather than rebuilt.
 
 | Area | In the code today | Status |
 |---|---|---|
-| History-aware validated domain | [`validated_domain.py`](../../pinneapple_veriphysics/validated_domain.py): joint parameter evidence, radius, per-model binding. No state, no trajectory | **Partial** — geometry only |
-| Thermodynamic verification | `pinneapple_check` PC101–PC105 (mass, divergence, energy, momentum, conserved total) and `pinneapple_physics` conservation projections. Nothing on free energy, dissipation or entropy production of a constitutive law | **Partial** — fields only |
-| Constitutive verification | — | **Missing** |
-| Bring your own model | [`study_models.py`](../../pinneapple_analysis/study_models.py): `from_function` (any framework, NumPy black box), `from_onnx` (graph, no user code), `from_zoo` (torch, with gradients); `surrogate/deploy.py` exports `onnx-int8` | **Partial** — black box yes, stateful protocol and white-box API no |
-| Virtual testing laboratory | [`validation_lab.py`](../../pinneapple_veriphysics/validation_lab.py) runs `pinneapple check` over results and models. No material test protocols | **Missing** |
+| History-aware validated domain | [`history_domain.py`](../../pinneapple_veriphysics/history_domain.py): state coverage, path coverage under DTW or Fréchet, admissible transitions, the verdict after each state. [`validated_domain.py`](../../pinneapple_veriphysics/validated_domain.py) keeps the parametric box | **First cut** — states and paths; the deployed, running version is not wired yet |
+| Thermodynamic verification | [`thermodynamics.py`](../../pinneapple_veriphysics/thermodynamics.py): Clausius–Duhem, second law, entropy production, first law, stress against the declared free energy, monotone internal variables, residual map along a path. `pinneapple_check` PC101–PC105 keep the field-level conservation | **First cut** — scalar dissipation of a declared ψ; the report is not yet a section of the dossier |
+| Constitutive verification | objectity and tangent are covered by the adapter audit; yield surface, flow rule, hardening law and Kuhn–Tucker are not | **Partial** |
+| Bring your own model | [`model_adapter.py`](../../pinneapple_veriphysics/model_adapter.py): torch (analytic Jacobian), ONNX, remote endpoint, any callable, a model with state, plus the `StudyModel` bridge and `check_model` auditing the declarations | **Implemented** — TensorFlow and JAX go through the callable adapter for now, black box |
+| Virtual testing laboratory | one protocol, uniaxial stress, in [`constitutive_reference.py`](../../pinneapple_veriphysics/constitutive_reference.py) (`uniaxial_stress_step`); the rest of the list is not built | **Partial** — 1 of 12 protocols |
 | Stress testing and falsification | `pinneapple_analysis.validation.arena` (#707): differential evolution, CMA-ES, evasion and false-alarm search, mutation score, ROC/AUC, replayable cases. [`metamorphic.py`](../../pinneapple_analysis/validation/metamorphic.py): symmetry, similarity, invariance, monotonicity. [`robustness.py`](../../pinneapple_veriphysics/robustness.py): extrapolation shells, ensemble spread, weight sensitivity | **Mostly exists** — for fields |
 | Solver compatibility | `pinneapple_analysis.verification.convergence` (order, Richardson, GCI) for discretisations. Nothing on Newton compatibility of a learned tangent | **Partial** |
 | Uncertainty | `pinneapple_analysis.uncertainty`: `conformal.py`, `quantile.py`, `residual_bound.py`; ensemble spread in `robustness.py`. No trajectory propagation, no risk-coverage curve | **Partial** |
@@ -63,8 +63,12 @@ rather than rebuilt.
 | Multiscale | — | **Missing** |
 | Runtime guard | `pinneapple_physics.physics_audit` monitor (OK / WARN / ALARM), `pinneapple_analysis.trust.drift.DriftMonitor` (#114) on served traffic, `darcy_checks` drift monitor. No stateful rollback | **Partial** |
 
-The shape of the gap is therefore consistent: the library knows how to check a *result*, and how to check a
-*point*. It does not know how to check a *trajectory*, an *internal state*, or a *transition*. That is the front.
+The shape of the gap was consistent: the library knew how to check a *result*, and how to check a *point*. It did
+not know how to check a *trajectory*, an *internal state*, or a *transition*. The first implementation (2026-11-28,
+see the changelog fragment) closes the three P0 foundations of that gap — the adapter, the history domain and the
+thermodynamic engine — and nothing else. It is exercised against the reference J2 law of
+[`constitutive_reference.py`](../../pinneapple_veriphysics/constitutive_reference.py) and against synthetic
+histories; **no neural constitutive model has been through it yet**, which is the next thing the front has to do.
 
 ## 3. The twelve modules
 
@@ -76,16 +80,16 @@ demo), P1 (makes it a product) and P2 (breadth). Status is as declared in §2.
 
 | Feature | What it would do | Status |
 |---|---|---|
-| Trajectory-aware OOD detection | Flag a loading history outside the validated set | missing |
-| State-space validation | Validate regions of physical state space, not only of inputs | missing |
-| Internal state validation | Validate material internal variables | missing |
-| Loading path validation | Validate the histories themselves | missing |
+| Trajectory-aware OOD detection | Flag a loading history outside the validated set | implemented |
+| State-space validation | Validate regions of physical state space, not only of inputs | implemented |
+| Internal state validation | Validate material internal variables | partial — the variables the model declares, not a learned latent state |
+| Loading path validation | Validate the histories themselves | implemented |
 | History embedding | Represent histories in a latent space | missing |
-| Trajectory distance metrics | DTW, Fréchet and physics-weighted distances between paths | missing |
+| Trajectory distance metrics | DTW, Fréchet and physics-weighted distances between paths | implemented (DTW and Fréchet; no physics-weighted distance yet) |
 | History-aware uncertainty | Uncertainty conditioned on previous states | missing |
-| Dynamic validated domain | Re-evaluate the domain as the system evolves | missing (the domain is frozen at construction) |
+| Dynamic validated domain | Re-evaluate the domain as the system evolves | implemented as `assess_prefixes`; not wired to a running deployment |
 | Temporal error accumulation | Track how error grows along a trajectory | partial — the physics audit monitor tracks persistence within a run |
-| State transition validation | Check that a transition between states is admissible | missing |
+| State transition validation | Check that a transition between states is admissible | implemented (largest normalised step) |
 
 Build on `ValidatedDomain` rather than beside it: the same evidence policy, with the state vector added to the key
 and the transition recorded as part of the evidence.
@@ -94,16 +98,16 @@ and the transition recorded as part of the evidence.
 
 | Feature | What it would do | Status |
 |---|---|---|
-| First law checker | Energy conservation | partial — PC103 / PC105 on fields |
-| Second law checker | Non-negative entropy production | missing |
-| Clausius–Duhem validator | Dissipation inequality `σ : ε̇ − ψ̇ ≥ 0` under the declared hypotheses | missing |
-| Free energy validator | Consistency of the free-energy function | missing |
-| Entropy production checker | Production rate along a history | missing |
-| Dissipation validator | Flags negative dissipation | missing |
-| Irreversibility checker | Detects an "irreversible" process running backwards | missing |
-| Thermodynamic potential consistency | Potentials, forces and fluxes consistent with each other | missing |
-| Thermodynamic residual maps | Space and time map of violations | partial — residual maps exist for PDEs, not for thermodynamics |
-| Thermodynamic compliance report | Report against the declared physical hypotheses | partial — the dossier and evidence report are the container, without a thermodynamic section |
+| First law checker | Energy conservation | implemented — mechanical, with the thermal terms when declared; PC103 / PC105 keep the field-level version |
+| Second law checker | Non-negative entropy production | implemented |
+| Clausius–Duhem validator | Dissipation inequality `σ : ε̇ − ψ̇ ≥ 0` under the declared hypotheses | implemented |
+| Free energy validator | Consistency of the free-energy function | implemented — stress against ∂ψ/∂ε, and ψ along the path |
+| Entropy production checker | Production rate along a history | implemented for the Fourier form and for any rate the caller measures |
+| Dissipation validator | Flags negative dissipation | implemented |
+| Irreversibility checker | Detects an "irreversible" process running backwards | partial — monotone internal variables only |
+| Thermodynamic potential consistency | Potentials, forces and fluxes consistent with each other | implemented for the stress/potential pair; not for arbitrary conjugate pairs |
+| Thermodynamic residual maps | Space and time map of violations | implemented — the dissipation map is kept per state |
+| Thermodynamic compliance report | Report against the declared physical hypotheses | partial — a `CheckReport` with the hypotheses attached; not yet a section of the dossier |
 
 The engine must be architecture-independent: a model that *claims* to embed the second law still gets checked from
 outside. The verification cannot be the training.
@@ -112,18 +116,18 @@ outside. The verification cannot be the training.
 
 | Feature | What it would do | Status |
 |---|---|---|
-| Stress–strain consistency | Strain path in, stress path out, checked against a reference law | missing |
-| Material objectivity | Indifference to the reference frame | partial — the `Symmetry` metamorphic relation is the mechanism, never applied to a constitutive law |
+| Stress–strain consistency | Strain path in, stress path out, checked against a reference law | partial — the reference J2 law is the oracle; no metric against a reference model yet |
+| Material objectivity | Indifference to the reference frame | partial — the `Symmetry` metamorphic relation is the mechanism, not applied to constitutive laws yet |
 | Material symmetry | Isotropy and anisotropy | missing |
-| Stress symmetry | Tensor symmetry when the formulation requires it | missing |
-| Yield surface validation | The yield surface is where the model says it is | missing |
+| Stress symmetry | Tensor symmetry when the formulation requires it | missing — one comparison, not yet a check |
+| Yield surface validation | The yield surface is where the model says it is | partial — `J2Material.yield_function` on the reference; no check for a black box |
 | Flow rule verification | Normality or the declared non-associated rule | missing |
 | Hardening law verification | Isotropic, kinematic, combined | missing |
 | Kuhn–Tucker conditions | Complementarity | missing |
-| Constitutive tangent verification | Algorithmic tangent against autodiff and finite differences | missing |
+| Constitutive tangent verification | Algorithmic tangent against autodiff and finite differences | partial — the adapter audits an analytic Jacobian; no algorithmic-tangent check across a step |
 | Material stability checker | Stability criteria appropriate to the formulation | missing |
 | Polyconvexity assessment | Structural or numerical assessment where it applies | missing |
-| Internal variable evolution | The evolution equations of the internal variables | missing |
+| Internal variable evolution | The evolution equations of the internal variables | partial — monotonicity, not the evolution law itself |
 
 The algorithmic tangent is the bridge to FEM:
 
@@ -138,16 +142,16 @@ exactly the failure a customer reports as "the solver diverges with our material
 
 | Feature | What it would do | Status |
 |---|---|---|
-| PyTorch adapter | Validate external torch modules | partial — `from_function` (black box) or `from_zoo` (gradients) |
-| TensorFlow / Keras adapter | Validate TF models | partial — only through `from_function` |
-| JAX adapter | Differentiable JAX models | partial — only through `from_function` |
-| ONNX adapter | Exported graphs | exists — `StudyModel.from_onnx` |
-| NumPy / callable adapter | Arbitrary Python functions | exists — `StudyModel.from_function` |
-| Remote model adapter | Models behind an API | missing |
-| Black-box validation | No architecture access | exists |
-| White-box validation | Gradients and internal states | partial — torch gradients, only for zoo models |
-| Stateful model protocol | An interface for models with memory | missing |
-| Custom physics contracts | User-declared physical requirements | missing |
+| PyTorch adapter | Validate external torch modules | implemented — analytic Jacobian from autograd, float64 |
+| TensorFlow / Keras adapter | Validate TF models | partial — through the callable adapter, black box |
+| JAX adapter | Differentiable JAX models | partial — through the callable adapter, black box |
+| ONNX adapter | Exported graphs | implemented |
+| NumPy / callable adapter | Arbitrary Python functions | implemented |
+| Remote model adapter | Models behind an API | implemented — `POST {"x": ...} -> {"y": ...}`, no credentials handled here |
+| Black-box validation | No architecture access | implemented |
+| White-box validation | Gradients and internal states | partial — analytic gradients for torch; the tangent of a stateful step is not exposed |
+| Stateful model protocol | An interface for models with memory | implemented |
+| Custom physics contracts | User-declared physical requirements | missing — still a proposal, see §3.10 |
 
 This is the commercially decisive module: it decouples VeriPhysics from "models trained with PINNeAPPle". The
 adapter should be one object — inputs, outputs, state, gradients, units — and each of the twelve checks above should
@@ -157,7 +161,9 @@ consume that object and nothing else.
 
 Uniaxial tension, compression, pure shear, biaxial loading, cyclic loading, non-proportional multiaxial loading,
 creep, stress relaxation, ratcheting, temperature-dependent loading, load–unload–reversal, and a generator of
-physically admissible random histories. **All missing.**
+physically admissible random histories. **One of the twelve exists**: `J2Material.uniaxial_stress_step`, which solves
+the lateral strain so that the lateral stress is zero — the test a machine runs, and the condition the closed-form
+answer assumes. The other eleven are missing.
 
 The output is a report comparing the model against analytical solutions, classical constitutive laws (§5) or
 experimental data, over a fixed protocol set, so two models can be compared on the same evidence.
@@ -456,6 +462,13 @@ non-proportionally, and along trajectories outside the training set.
 The claim the experiment has to test, not assume: **thermodynamic consistency does not by itself imply predictive
 validity**, and external verification adds evidence the architecture cannot give. If the third model does not beat
 the second on the false acceptance rate, the front has not earned its place and the document should say so.
+
+A miniature of the experiment already runs: [`examples/constitutive_trust`](../../examples/constitutive_trust/README.md)
+compares a stateless linear surrogate with the reference J2 law on a held-out non-proportional path, through the same
+adapter audit, dissipation inequality and history-aware domain. The surrogate is exact on the training path
+(0.00 MPa) and 55.75 MPa wrong on the held-out one, with 28 states violating the dissipation inequality against 0 for
+the reference; the domain marks the held-out path unsupported for both. It is two models, not three, and the
+surrogate is linear rather than neural — the honest version of the table above still needs a trained network.
 
 ## 12. What this front does not claim
 

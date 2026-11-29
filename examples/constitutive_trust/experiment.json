@@ -1,0 +1,84 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/constitutive_trust",
+ "title": "Can you trust your neural material model?",
+ "description": "Two models of the same elastoplastic material on a held-out cyclic non-proportional path: a stateless linear surrogate and the J2 reference law, both through the same verification layer (adapter audit, dissipation inequality, history-aware domain).",
+ "domain": "solid mechanics",
+ "methods": [],
+ "modules": [
+  "pinneapple_veriphysics",
+  "pinneapple_veriphysics.constitutive_reference",
+  "pinneapple_veriphysics.history_domain",
+  "pinneapple_veriphysics.model_adapter"
+ ],
+ "params": {},
+ "scripts": [
+  "01_neural_material_trust.py"
+ ],
+ "metrics": [
+  {
+   "name": "Stress RMSE, linear surrogate, training path",
+   "value": 0.0,
+   "unit": "MPa",
+   "how": "40-state monotonic uniaxial-stress path; a linear-hardening response is linear in strain, so a linear fit is exact on it to machine precision"
+  },
+  {
+   "name": "Stress RMSE, linear surrogate, held-out path",
+   "value": 55.75,
+   "unit": "MPa",
+   "how": "40-state cyclic non-proportional path, RMSE over all nine stress components"
+  },
+  {
+   "name": "Stress RMSE, J2 reference, held-out path",
+   "value": 0.0,
+   "unit": "MPa",
+   "how": "the reference law scanned by the same code; residual at machine precision (4e-13 MPa)"
+  },
+  {
+   "name": "States violating the dissipation inequality, linear surrogate",
+   "value": 28,
+   "unit": "state(s)",
+   "how": "sigma : de/dt - dpsi/dt with the elastic free energy the surrogate declares, over 39 increments"
+  },
+  {
+   "name": "States violating the dissipation inequality, J2 reference",
+   "value": 0,
+   "unit": "state(s)",
+   "how": "same scan with the free energy of the reference law, over 39 increments"
+  }
+ ],
+ "checks": [
+  {
+   "name": "history-aware domain, held-out path",
+   "passed": false,
+   "detail": "UNSUPPORTED (history_coverage_gap) for both models: the path was never in the evidence"
+  },
+  {
+   "name": "adapter audit, linear surrogate",
+   "passed": true,
+   "detail": "4 of 6 checks ran and passed; gradients and the stateful protocol were not applicable"
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/constitutive_trust/01_neural_material_trust.py",
+  "guide": "docs/strategy/history_aware_verification.md",
+  "docs": [
+   "docs/core_concepts/veriphysics.md"
+  ]
+ },
+ "references": [],
+ "status": "curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "609056a23"
+ },
+ "quality": {}
+}

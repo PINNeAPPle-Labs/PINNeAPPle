@@ -109,7 +109,7 @@ class Sheet:
             wrapped = []
             for text, width in zip(cells, columns, strict=True):
                 text = str(text).replace("**", "")
-                chars = max(6, int(width / (size * CHAR_W)))
+                chars = max(6, int(0.92 * width / (size * CHAR_W)))
                 wrapped.append(textwrap.wrap(str(text), chars) or [""])
             height = 0.0125 * max(len(w) for w in wrapped) + 0.006
             if shade:
@@ -127,7 +127,7 @@ class Sheet:
 
         whole = 0.012
         for row in [headers] + rows:
-            counts = [max(6, int(w / (size * CHAR_W))) for w in columns]
+            counts = [max(6, int(0.92 * w / (size * CHAR_W))) for w in columns]
             whole += 0.0125 * max(len(textwrap.wrap(str(c).replace("**", ""), n) or [""])
                                   for c, n in zip(row, counts, strict=True)) + 0.006
         if whole < (TOP - BOTTOM) * 0.75 and self.y - whole < BOTTOM:
@@ -136,7 +136,7 @@ class Sheet:
         y = draw_row(headers, self.y, True, False)
         self.fig.add_artist(plt.Line2D([LEFT, RIGHT], [y + 0.004, y + 0.004], color=BLUE, linewidth=0.6))
         for index, row in enumerate(rows):
-            char_counts = [max(6, int(w / (size * CHAR_W))) for w in columns]
+            char_counts = [max(6, int(0.92 * w / (size * CHAR_W))) for w in columns]
             needed = 0.0125 * max(len(textwrap.wrap(str(c), n) or [""])
                                   for c, n in zip(row, char_counts, strict=True)) + 0.012
             if y - needed < BOTTOM:
@@ -223,7 +223,7 @@ def _wing_render(axis) -> None:
         return
     points = np.asarray(points)[:, [0, 2, 1]]          # x = eixo do escoamento, z = vertical
     scatter = axis.scatter(points[:, 0], points[:, 1], points[:, 2], c=cp, s=1.1, cmap="RdBu_r",
-                           vmin=-1.6, vmax=0.7, linewidths=0)
+                           vmin=-1.2, vmax=0.6, linewidths=0)
     axis.view_init(elev=20, azim=-72)
     center = points.mean(axis=0)
     half = 0.55 * np.ptp(points, axis=0).max()
@@ -604,7 +604,7 @@ def _luminary(pdf: PdfPages) -> None:
                   "integrado aqui sobre o VTP"],
                  ["acordo da integral", "1,6 % em Cd, 1,9 % em Cl", "as duas linhas acima"]],
                 [1.9, 4.2, 1.7], size=7.6)
-    sheet.figure(_wing_render, 0.29, projection="3d")
+    sheet.figure(_wing_render, 0.22, projection="3d")
     sheet.paragraph("O Cp do caso 1 do SHIFT-Wing, desenhado a partir do corpus compactado: azul é sucção no bordo "
                     "de ataque e no dorso da asa, vermelho é a estagnação no nariz da fuselagem. É este campo que as "
                     "duas metades do benchmark vão tentar reproduzir — o nosso solver e o nosso modelo.",

@@ -878,6 +878,13 @@ the model is asked to learn. Measured, same recipe, same split, same seed:
 The family still does not reach its declared 0.06 — the aggregate is pulled by a tail (p90 0.38) — but half of the
 bodies are already below it, and the engineering quantities now sit within the error of a screening calculation.
 
+The tail has a name: the five worst held-out bodies all have `indentation/tilt < 1.2`, the seat that is only just
+closed. There the field is a thin sliver whose edge moves with the load, and the model misses where the edge is. That
+is a reason to look at the representation — the same lesson the depth study gives from the other side — and **not** a
+reason to shrink the design space: `validate` already refuses the seats that close less than 60% of the interface
+because the *reference* is off there, and these five have 33% open, which the mesh resolves in thirteen elements. The
+model is what is not resolving it.
+
 ### What the next solver-backed families would be
 
 The other 59 design spaces keep their closed form, and for most of them that is not a shortcut: Terzaghi's series and

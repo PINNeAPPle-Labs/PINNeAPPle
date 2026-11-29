@@ -51,7 +51,10 @@ do alarme, contagem de famílias convertidas. O que não tiver número fica aber
 - **Onde.** O cabeçalho de `benchmarks/lpm_shift_wing.py`, a procedência no `.npz` e o campo `licence` do cartão.
 - **Critério de pronto.** O cartão de `pp_shift_wing` diz a licença do dado e o que o modelo pode e não pode ser
   usado para; e não existe artefato publicado que redistribua o acervo.
-- **Estado.** aberto — falta a nota de licença no cartão e a decisão do que se publica.
+- **Estado.** a **regra já está no código**: `pinneapple_neural/lpm_stages/shift.py` fixa `USAGE = "validation-only"`,
+  `require_validation_usage` recusa qualquer outro uso e `lpm_stages/card.py` não escreve cartão com uso fora de
+  `validation-only`. Falta o que é decisão, não código: o que se publica a partir do modelo, e a nota de licença na
+  página do relatório.
 
 ## 5. Não temos caso de míssil
 
@@ -63,7 +66,10 @@ do alarme, contagem de famílias convertidas. O que não tiver número fica aber
   e depois no catálogo com o mesmo contrato das outras.
 - **Critério de pronto.** Família no catálogo com geometria paramétrica, solver nomeado, campo, referência e
   tolerância — antes de qualquer treino.
-- **Estado.** aberto (não está no roadmap como família).
+- **Estado.** metade feita: entrou em `pinneapple_neural/lpm_roadmap.py` como `EXTRAS["missile"]` (solver, entradas,
+  saídas, custo e o porquê), separado das 68 da referência para não corromper a comparação. Falta a família no
+  catálogo: geometria paramétrica do corpo esbelto, caso de verificação contra a literatura (força lateral) e a
+  malha — as três dependem de rodar o solver, e não cabem num lote de código.
 
 ## O que já está na fila de execução e não é destes cinco
 

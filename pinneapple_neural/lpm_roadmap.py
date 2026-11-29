@@ -323,11 +323,32 @@ FAMILIES: dict[str, dict[str, Any]] = {
 }
 
 
+#: As famílias que o produto precisa e a lista de referência **não** tem.
+#:
+#: Estão separadas de :data:`FAMILIES` de propósito: aquelas 68 são o mapa de referência, e uma lista que cresce por
+#: decisão nossa não pode mais ser comparada com ele. O míssil é o caso que o dono do produto levantou: o mapa tem
+#: avião e asa, e o corpo esbelto com aletas é outro programa — mesmo solver, outra geometria paramétrica, outro
+#: regime (ângulo de ataque alto e escoamento cruzado).
+EXTRAS: dict[str, dict[str, Any]] = {
+    "missile": {
+        "ours": "", "main": "OpenFOAM (simpleFoam / rhoCentralFoam)", "alt": "SU2",
+        "inputs": "corpo (ogiva, alongamento, diâmetro), conjunto de aletas, ângulo de ataque, Mach, altitude",
+        "outputs": "pressão e atrito superficial, coeficientes por painel (corpo, aletas), margem estática",
+        "cost": "2 a 6 h", "complexity": "alta", "phase": 1, "priority": "P1",
+        "why": "o SHIFT-Missile da Luminary é o nono modelo deles e o único dos nove que não temos: corpo esbelto "
+               "com aletas em AoA alto não é a asa com outro parâmetro, é outra geometria e outro regime",
+        "blocked_by": "a geometria paramétrica e o caso de verificação (força lateral contra a literatura) precisam "
+                      "ser montados antes de qualquer treino",
+    },
+}
+
+
 def by_name(name: str) -> dict[str, Any]:
     """A família do roadmap, ou ``KeyError`` com as que existem."""
-    if name not in FAMILIES:
-        raise KeyError(f"{name!r} não está no roadmap; são {len(FAMILIES)}: {', '.join(sorted(FAMILIES))}")
-    return {"name": name, **FAMILIES[name]}
+    if name not in FAMILIES and name not in EXTRAS:
+        raise KeyError(f"{name!r} não está no roadmap; são {len(FAMILIES)} da referência e "
+                       f"{len(EXTRAS)} nossos: {', '.join(sorted(list(FAMILIES) + list(EXTRAS)))}")
+    return {"name": name, **(FAMILIES.get(name) or EXTRAS[name])}
 
 
 def stages(name: str) -> list[dict[str, str]]:
@@ -360,7 +381,8 @@ def summary() -> dict[str, Any]:
     phases: dict[int, int] = {}
     for entry in FAMILIES.values():
         phases[entry["phase"]] = phases.get(entry["phase"], 0) + 1
-    return {"n_families": len(FAMILIES), "n_mapped": len(mapped), "n_new": len(FAMILIES) - len(mapped),
+    return {"n_families": len(FAMILIES), "n_extras": len(EXTRAS), "extras": sorted(EXTRAS),
+            "n_mapped": len(mapped), "n_new": len(FAMILIES) - len(mapped),
             "by_phase": dict(sorted(phases.items())),
             "mapped_to_a_missing_family": missing_catalogue,
             "solvers": sorted({entry["main"] for entry in FAMILIES.values()})}

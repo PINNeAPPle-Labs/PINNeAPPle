@@ -1671,6 +1671,21 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
              "as outras famílias que pagam o próprio custo o fazem em 300 a 1,2 milhão de consultas, porque a "
              "referência delas também é rápida." if payback else
              "o ponto de equilíbrio da seção anterior ainda não foi medido para elas."), small))
+        depth_rows = {row["family"]: row for row in (document.get("depth") or {}).get("rows") or []}
+        growth = depth_rows.get("pp_channelbump")
+        if growth and growth.get("exponent") is not None:
+            shallow, deep = growth["shallow"], growth["deep"]
+            median = (document.get("depth") or {}).get("median_exponent")
+            story.append(Paragraph(
+                f"E ela é a que mais responde a mais corpos: <b>{shallow['n_geometries']} → {deep['n_geometries']}</b> "
+                f"levou o held-out de <b>{shallow['relative_l2']:.3f}</b> para <b>{deep['relative_l2']:.3f}</b>, um "
+                f"expoente de <b>{growth['exponent']:.2f}</b> contra a mediana de {median:.2f} das famílias de forma "
+                f"fechada. Não é o ritmo de cobertura (0,5): nesse ritmo, quatro vezes mais corpos poriam o erro em "
+                f"0,048 e dentro da tolerância. É meio caminho — o suficiente para dizer que o platô do catálogo não é "
+                f"propriedade do pipeline, é da referência. Chegar a 0,05 por essa curva custaria cerca de 1.300 corpos, "
+                f"umas 2,7 h de CFD; e o <i>c<sub>d</sub></i> de engenharia, medido num projeto sorteado, ficou em "
+                f"10% contra os 6,2% da rodada pequena — a grandeza integrada não melhora junto com o campo, e um "
+                f"número só não conta a história.", body))
         story.append(Paragraph("O que muda no cartão quando a referência é um solver", h3))
         story.append(Paragraph(
             "Três coisas passam a ser <i>medidas</i> em vez de supostas, e nenhuma delas existe para uma forma fechada. "

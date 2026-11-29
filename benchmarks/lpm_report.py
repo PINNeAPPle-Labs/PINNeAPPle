@@ -23,11 +23,128 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-__all__ = ["Snapshot", "collect", "build_pdf", "main"]
+__all__ = ["EXPERIMENTS", "PIPELINE", "Snapshot", "collect", "describe_experiments", "build_pdf", "main"]
 
 #: the order the campaign runs its design spaces in, so the table reads the way the night went
 ORDER = ("pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans",
          "pp_wing3d", "pp_nozzle3d", "pp_fin3d", "pp_exchanger3d", "pp_bracket3d")
+
+#: The pipeline the campaign is meant to be, stage by stage. The descriptions are the document's; where each stage
+#: lives and how far it got are read off the repository and the files, so a stage that is still only a module says so.
+PIPELINE = (
+    {"stage": "0", "name": "A pergunta",
+     "what": "A pergunta de engenharia vira uma especificação estruturada: qual corpo, em que condições de operação, "
+             "qual grandeza, e com que tolerância a resposta precisa sair. O <font face='Courier'>pinneapple_intent"
+             "</font> escreve essa especificação; daí para a frente o pipeline não pergunta mais nada.",
+     "gives": "especificação: família, faixas, campo, tolerância",
+     "where": "<font face='Courier'>lpm_stages/intent.py</font><br/><font face='Courier'>pinneapple_intent</font>"},
+    {"stage": "1", "name": "O espaço",
+     "what": "As faixas de cada parâmetro de forma e de operação são amostradas — hoje em rede latina (LHS/Sobol), com "
+             "semente registrada. A mesma porta aceita amostragem <b>ativa</b>: o próximo corpo é escolhido onde a "
+             "confiança calibrada do estágio 6 está mais perto do limiar de decisão. É o que a segunda rodada do "
+             "refinamento executa.",
+     "gives": "projetos (corpo &times; condição) e, na rodada ativa, os corpos novos",
+     "where": "<font face='Courier'>lpm_stages/space.py</font><br/>laço: <font face='Courier'>lpm_campaign --refine "
+              "N</font>"},
+    {"stage": "2", "name": "A geometria",
+     "what": "Cada projeto vira um corpo por <font face='Courier'>pinneapple_design.geometry.morph</font>, e a checagem "
+             "de validade recusa o que a referência não sabe representar — <i>antes</i> de gastar uma simulação com "
+             "ele. A malha de superfície e as features de vizinhança são construídas aqui.",
+     "gives": "malha + normais + features por projeto",
+     "where": "<font face='Courier'>lpm_stages/geometry.py</font>"},
+    {"stage": "3", "name": "A referência",
+     "what": "Cada família traz a própria referência — um vortex-lattice 3-D, um tubo com erosão, um método de "
+             "trocador — e ela é rodada sobre o corpo para escrever o alvo. O dataset guarda o campo dividido pela "
+             "escala da família, a semente, o commit e o esquema, e é escrito projeto a projeto com progresso em "
+             "disco (um dataset interrompido é retomado, não refeito).",
+     "gives": "<font face='Courier'>dataset.jsonl</font> +<br/><font face='Courier'>manifest.json</font>",
+     "where": "<font face='Courier'>lpm_stages/dataset.py</font>"},
+    {"stage": "4", "name": "As âncoras",
+     "what": "Medições reais ou de literatura entram como <b>evidência</b>, nunca como treino: são o que impede o "
+             "modelo de ser validado contra si mesmo. Uma âncora diz “neste corpo, nesta condição, medimos este "
+             "número”, e o cartão registra a distância até ela e o que não foi medido.",
+     "gives": "casos de validação com fonte, incerteza e lacunas",
+     "where": "<font face='Courier'>lpm_stages/anchors.py</font><br/><font face='Courier'>veriphysics"
+              ".validation_case</font>"},
+    {"stage": "5", "name": "O treino",
+     "what": "O modelo é um operador condicionado: entram a geometria (nuvem de pontos com normais), os parâmetros de "
+             "operação normalizados e os pontos de consulta; sai o campo na superfície. O padrão é o "
+             "<font face='Courier'>LargePhysicsModel</font> (atenção sobre raios múltiplos); a mesma porta aceita "
+             "DoMINO e GeoTransolver do PhysicsNeMo. O refit parte do checkpoint anterior (<i>warm start</i>) e grava "
+             "progresso retomável a cada bloco.",
+     "gives": "checkpoint + curvas + <font face='Courier'>progress.json</font>",
+     "where": "<font face='Courier'>lpm.fit</font><br/><font face='Courier'>lpm_stages/training.py</font><br/>laço: "
+              "<font face='Courier'>lpm_stages/fit.py</font>"},
+    {"stage": "6", "name": "A confiança",
+     "what": "O que o número vale: erro relativo L2 global em corpos que o modelo nunca viu, sempre ao lado do "
+             "<b>campo constante</b> (prever a média do treino), com p90 e pior projeto. A confiança é calibrada nos "
+             "projetos de treino e vira uma política de decisão — usar / revisar / recusar. Os portões de física "
+             "(conservação, contorno, resíduo) entram quando a família os define, e dizem “não se aplica” quando não.",
+     "gives": "L2, p90, baseline, ensemble, OOD e a decisão",
+     "where": "<font face='Courier'>lpm_stages/trust.py</font>"},
+    {"stage": "7", "name": "O cartão",
+     "what": "Tudo acima vira um cartão versionado — família, dataset, split, semente, treino, held-out, confiança, "
+             "commit — e o registro indexa os cartões, para a pergunta “qual modelo cobre este corpo?” ter resposta.",
+     "gives": "<font face='Courier'>card.json</font> + índice do registro",
+     "where": "<font face='Courier'>lpm_stages/card.py</font><br/><font face='Courier'>registry.py</font>"},
+    {"stage": "8", "name": "A entrega",
+     "what": "O Studio e o painel leem o cartão; a resposta sai com o campo <b>e</b> o veredito, nunca o campo "
+             "sozinho. É também onde entra o outro lado do que um modelo vale: um corpus externo (SHIFT/Luminary) "
+             "lido do disco só para previsão, sob a licença que ele carrega.",
+     "gives": "tela, PDF, comparação externa e o aviso de licença",
+     "where": "<font face='Courier'>apps/lpm_campaign</font><br/><font face='Courier'>lpm_report.py</font><br/>"
+              "<font face='Courier'>lpm_stages/shift.py</font>"},
+)
+
+#: the decision a card records, in the language of the document that carries it
+DECISIONS = {"not_verified_until_independent_review": "não verificado até revisão independente"}
+
+#: What the campaign is testing, one entry per question. A question is described whether or not it has run: the
+#: description is the document's, and the state beside it is read off the files, never assumed.
+EXPERIMENTS = (
+    {"id": "E1", "kind": "fit", "title": "Ajuste por família — o modelo de operador",
+     "question": "Um operador condicionado aprende o campo de uma família a partir da geometria e das condições de "
+                 "operação — e continua certo em corpos que nunca viu?",
+     "measure": "Erro relativo L2 global no held-out, separado <b>por geometria</b> (nenhum corpo do treino aparece no "
+                "held-out), sempre ao lado do campo constante, mais o p90 e o pior projeto.",
+     "answer": "Bater o campo constante é o piso; caber na tolerância que a própria família declarou é o alvo. Um "
+               "resultado abaixo do piso é um modelo que ainda não aprendeu nada além da média."},
+    {"id": "E2", "kind": "refine", "title": "Refinamento ativo — o segundo giro do estágio 1",
+     "question": "Com um orçamento fixo de simulações novas, escolher os corpos onde a confiança calibrada está mais "
+                 "perto do limiar de decisão reduz o erro mais do que sortear corpos novos?",
+     "measure": "Os <i>N</i> corpos propostos entram no dataset marcados como refinados, ficam <b>sempre no treino</b> "
+                "(nunca no held-out) e o fit é refeito a partir do checkpoint anterior. Compara-se o L2 no mesmo "
+                "held-out antes e depois.",
+     "answer": "Ganho nulo ou negativo também é resposta: significa que a confiança não ordena onde o modelo erra, e "
+               "que a próxima rodada deve mudar o critério, não o número de corpos."},
+    {"id": "E3", "kind": "shift", "title": "Corpus externo — o que sobrevive fora do nosso espaço",
+     "question": "O modelo vale fora do espaço em que foi ajustado? Os corpos e as condições vêm de outro provedor e "
+                 "nunca entraram no treino.",
+     "measure": "L2 relativo caso a caso, com o campo constante <i>daquele corpus</i> como piso. Quando o campo vem "
+                "em pascal, a conversão para Cp usa o q<sub>&infin;</sub> e o p<sub>&infin;</sub> do próprio caso — "
+                "nada é assumido. A licença <font face='Courier'>cc-by-nc-4.0</font> limita o uso a validação.",
+     "answer": "Não é para bater o número do provedor (ele não publica um): é para saber quanto da nossa precisão "
+               "sobrevive à troca de espaço, e quanto do erro é do modelo e quanto é do domínio novo."},
+    {"id": "E4", "kind": "domino", "title": "A arquitetura da Luminary no nosso espaço",
+     "question": "A diferença entre o nosso resultado e o deles é do modelo ou da arquitetura?",
+     "measure": "O DoMINO do PhysicsNeMo — a arquitetura que eles declaram — treinado no <i>nosso</i> dataset, com o "
+                "mesmo split, o mesmo held-out e o mesmo baseline.",
+     "answer": "Se o DoMINO empatar com o nosso sob o mesmo orçamento, a arquitetura não é o gargalo e o próximo ganho "
+               "está no dado ou na referência, não no modelo."},
+    {"id": "E5", "kind": "refit", "title": "Escala do refit — pp_airfoil com 900 corpos",
+     "question": "Quanto rende, e quanto custa, triplicar o dataset de uma família que ficou acima da tolerância?",
+     "measure": "Refit retomado do último checkpoint com 900 corpos: erro no mesmo held-out, segundos por época em "
+                "MPS, e o ponto em que a curva de perda para de cair.",
+     "answer": "Se o erro não cair com o triplo do dado, o gargalo não é volume — é a referência ou o espaço, e "
+               "insistir em mais corpos só gasta noite."},
+    {"id": "E6", "kind": "trust", "title": "Confiança e portões — o modelo sabe o que não sabe",
+     "question": "A confiança calibrada marca o que o modelo não viu, e os portões de física pegam o que o erro médio "
+                 "esconde?",
+     "measure": "Sondas fora do espaço contra o held-out, taxa de acerto do sinalizador de OOD, o espalhamento do "
+                "ensemble e os portões que a família define — registrados no cartão, não recalculados no relatório.",
+     "answer": "A confiança só vale se separar os dois grupos; se o held-out e as sondas se confundem, o cartão diz "
+               "“revisar” e a resposta não sai como se fosse confiável."},
+)
 
 
 def _read(path: Path) -> dict[str, Any] | None:
@@ -70,6 +187,34 @@ class Snapshot:
         return bool(self.held)
 
     @property
+    def meta(self) -> dict[str, Any]:
+        """The family block of the card: what this design space is, in the card's own words."""
+        return dict(self.card.get("family") or {})
+
+    @property
+    def domain(self) -> str:
+        return str(self.meta.get("domain") or "")
+
+    @property
+    def field(self) -> str:
+        names = self.meta.get("field_names") or []
+        units = self.meta.get("field_units") or []
+        return ", ".join(f"{name}{f' [{unit}]' if unit and unit != '-' else ''}"
+                         for name, unit in zip(names, units, strict=False)) or "—"
+
+    @property
+    def reference(self) -> str:
+        return str((self.meta.get("reference") or {}).get("name") or "")
+
+    @property
+    def geometry_params(self) -> dict[str, Any]:
+        return dict(self.meta.get("geometry_params") or {})
+
+    @property
+    def operating_params(self) -> dict[str, Any]:
+        return dict(self.meta.get("operating_params") or {})
+
+    @property
     def relative_l2(self) -> float | None:
         value = self.held.get("relative_l2")
         return None if value is None else float(value)
@@ -100,13 +245,20 @@ class Snapshot:
 
     def as_dict(self) -> dict[str, Any]:
         dataset = dict(self.card.get("dataset") or {})
+        ood = dict(self.card.get("ood") or {})
         return {"family": self.family, "title": self.title, "held_out": self.relative_l2, "baseline": self.baseline,
                 "tolerance": self.tolerance, "verdict": self.verdict, "beats_baseline": self.beats_baseline,
                 "n_designs": dataset.get("n_designs"), "n_geometries": dataset.get("n_geometries"),
                 "n_holdout": self.held.get("n_designs"), "n_points": self.held.get("n_points"),
                 "split": dict(self.card.get("split") or {}),
                 "p90": self.held.get("relative_l2_p90"), "refined": dataset.get("refined_geometries") or [],
-                "refinement": self.refinement or None}
+                "refinement": self.refinement or None,
+                "domain": self.domain, "field": self.field, "reference": self.reference,
+                "geometry_params": self.geometry_params, "operating_params": self.operating_params,
+                "dim": self.meta.get("dim"), "decision": str((self.card.get("trust") or {}).get("decision") or ""),
+                # the per-design OOD probes are three hundred entries per card: the summary is what a table can use
+                "ood": {"probes_flagged": ood.get("probes_flagged"), "probes_total": ood.get("probes_total"),
+                        "held_out_flagged": ood.get("held_out_flagged"), "measured": bool(ood)}}
 
 
 def collect(out: Path) -> dict[str, Any]:
@@ -136,9 +288,155 @@ def collect(out: Path) -> dict[str, Any]:
     queue = None
     for candidate in (out / "queue" / "queue.json", out / "queue.json"):
         queue = queue or _read(candidate)
-    return {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
-            "rows": [row.as_dict() for row in rows], "before": before, "comparisons": comparisons,
-            "queue": queue or {"jobs": []}, "commit": _commit(Path(__file__).resolve().parent.parent)}
+    # the progress a fit or a refit leaves in its own directory: what is running now, and how far it got
+    progress = {name: value for name in order if (value := _read(out / name / "model" / "progress.json"))}
+    # the dataset manifest knows about a refinement round before the card does: the card is written at the end of the
+    # fit, so a round in flight is only in the manifest — and that is exactly the state a report has to show
+    manifests = {name: value for name in order if (value := _read(out / name / "dataset" / "manifest.json"))}
+
+    rows_data = [row.as_dict() for row in rows]
+    for row in rows_data:
+        manifest = manifests.get(row["family"]) or {}
+        if not row["refined"]:
+            row["refined"] = list(manifest.get("refined_geometries") or [])
+        row["rounds"] = list(manifest.get("refinement") or [])
+
+    document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
+                "rows": rows_data, "before": before, "comparisons": comparisons,
+                "progress": progress, "queue": queue or {"jobs": []},
+                "commit": _commit(Path(__file__).resolve().parent.parent)}
+    document["pipeline"] = [dict(stage) for stage in PIPELINE]
+    document["experiments"] = describe_experiments(document)
+    return document
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# the experiments: every question the campaign asks, and what the files say about it today
+# --------------------------------------------------------------------------------------------------------------------
+def _jobs(document: dict[str, Any], *needles: str) -> list[dict[str, Any]]:
+    """The queued jobs whose id or title mentions one of the needles — how an experiment finds its own work."""
+    jobs = (document.get("queue") or {}).get("jobs") or []
+    return [job for job in jobs
+            if any(needle in f"{job.get('id', '')} {job.get('title', '')}".lower() for needle in needles)]
+
+
+def _queue_phrase(jobs: list[dict[str, Any]]) -> str:
+    if not jobs:
+        return ""
+    words = {"running": "rodando", "done": "concluído", "pending": "na fila", "blocked": "bloqueado",
+             "failed": "falhou", "skipped": "pulado"}
+    grouped: dict[str, list[str]] = {}
+    for job in jobs:
+        grouped.setdefault(str(job.get("status") or "pending"), []).append(str(job.get("id") or job.get("title")))
+    return "; ".join(f"{words.get(status, status)}: {', '.join(ids)}" for status, ids in grouped.items())
+
+
+def _score(value: Any) -> str:
+    return "—" if value is None else f"{float(value):.3f}"
+
+
+def describe_experiments(document: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each experiment with the state and the reading the files support — including the ones that have not run."""
+    rows = document["rows"]
+    scored = [row for row in rows if row["held_out"] is not None]
+    better = [row for row in scored if row["baseline"] is not None and row["held_out"] < row["baseline"]]
+    inside = [row for row in scored if row["tolerance"] is not None and row["held_out"] <= row["tolerance"]]
+    progress = document.get("progress") or {}
+    described = []
+    for spec in EXPERIMENTS:
+        state, reading = _state(spec["kind"], document, rows, scored, better, inside, progress)
+        described.append({**spec, "state": state, "reading": reading})
+    return described
+
+
+def _state(kind: str, document: dict[str, Any], rows: list[dict[str, Any]], scored: list[dict[str, Any]],
+           better: list[dict[str, Any]], inside: list[dict[str, Any]],
+           progress: dict[str, Any]) -> tuple[str, str]:
+    """``(state, reading)`` for one experiment, read off the campaign — never assumed from what was planned."""
+    if kind == "fit":
+        if not scored:
+            return "não rodou", "—"
+        best = min(scored, key=lambda row: row["held_out"])
+        worst = max(scored, key=lambda row: row["held_out"])
+        return (f"{len(scored)} de {len(rows)} famílias medidas · {len(better)} batem o campo constante · "
+                f"{len(inside)} dentro da tolerância",
+                f"melhor {best['family']} {_score(best['held_out'])} · pior {worst['family']} "
+                f"{_score(worst['held_out'])}")
+
+    if kind == "refine":
+        done = [row for row in rows if row["refinement"]]
+        running = [row for row in rows if row["refined"] and not row["refinement"]]
+        queued = _jobs(document, "refine")
+        pieces = []
+        if done:
+            pieces.append(f"{len(done)} rodada(s) concluída(s): " + ", ".join(row["family"] for row in done))
+        if running:
+            walked = []
+            for row in running:
+                step = progress.get(row["family"]) or {}
+                round_ = (row.get("rounds") or [{}])[-1]
+                threshold = round_.get("threshold")
+                where = (f"época {step.get('done', '?')}/{step.get('total', '?')}" if step.get("done") is not None
+                         else "sem progresso gravado")
+                proposals = (f"{len(row['refined'])} corpos novos no limiar {threshold}"
+                             if row["refined"] and threshold is not None else f"{len(row['refined'])} corpos novos")
+                walked.append(f"{row['family']} ({where}, {proposals})")
+            pieces.append("em andamento: " + ", ".join(walked))
+        queued_ids = {str(job.get("id")) for job in queued}
+        if queued:
+            pieces.append("fila: " + ", ".join(sorted(queued_ids)))
+        named = {row["family"] for row in done + running}
+        queued_families = {family for family in (row["family"] for row in rows)
+                           if any(family in job_id for job_id in queued_ids)}
+        rest = [row["family"] for row in rows if row["family"] not in named | queued_families]
+        if rest:
+            pieces.append(f"{len(rest)} famílias sem rodada")
+        gains = []
+        for row in done:
+            before = (document.get("before") or {}).get(row["family"])
+            after = row["refinement"].get("held_out_relative_l2", row["held_out"])
+            if before is not None and after is not None:
+                gains.append(f"{row['family']} {_score(before)} → {_score(after)}")
+        return (" · ".join(pieces) or "não rodou", "; ".join(gains) or
+                ("o número sai quando a rodada fechar" if running else "—"))
+
+    if kind == "shift":
+        comparisons = document.get("comparisons") or []
+        if comparisons:
+            readings = []
+            for comparison in comparisons:
+                rows_ = comparison.get("rows") or []
+                readings.append(", ".join(f"{row.get('model', '?')} {_score(row.get('relative_l2'))}"
+                                          for row in rows_))
+            return (f"{len(comparisons)} corpus externo(s) medido(s)", "; ".join(readings))
+        queued = _jobs(document, "shift")
+        return (_queue_phrase(queued) or "não rodou", "—")
+
+    if kind in ("domino", "refit"):
+        needle = "domino" if kind == "domino" else "airfoil"
+        queued = _jobs(document, needle)
+        if kind == "refit":
+            airfoil = next((row for row in rows if row["family"] == "pp_airfoil"), None)
+            reading = (f"pp_airfoil hoje: {_score(airfoil['held_out'])} com "
+                       f"{airfoil['n_designs'] or '?'} projetos" if airfoil and airfoil["held_out"] is not None
+                       else "—")
+            return (_queue_phrase(queued) or "não rodou", reading)
+        return (_queue_phrase(queued) or "não rodou", "—")
+
+    if kind == "trust":
+        with_ood = [row for row in rows if (row.get("ood") or {}).get("measured")]
+        decisions: dict[str, int] = {}
+        for row in with_ood:
+            decision = DECISIONS.get(str(row.get("decision") or ""), str(row.get("decision") or "sem decisão"))
+            decisions[decision] = decisions.get(decision, 0) + 1
+        flagged = sum(int(row["ood"].get("held_out_flagged") or 0) for row in with_ood)
+        reading = " · ".join(f"{count} cartões com “{decision}”" for decision, count in sorted(decisions.items()))
+        if with_ood:
+            reading += f" · {flagged} projeto(s) de held-out sinalizados como fora do espaço"
+        return (f"medido em {len(with_ood)} de {len(rows)} cartões", reading or "—")
+
+    return "—", "—"
+
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -240,6 +538,8 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
                         spaceAfter=2)
     h2 = ParagraphStyle("h2", parent=style["Heading2"], fontName="Helvetica-Bold", fontSize=11.5, textColor=accent,
                         spaceBefore=10, spaceAfter=4)
+    h3 = ParagraphStyle("h3", parent=style["Heading2"], fontName="Helvetica-Bold", fontSize=9.8, textColor=ink,
+                        spaceBefore=9, spaceAfter=2)
     cell = ParagraphStyle("cell", parent=body, fontSize=7.4, leading=9, alignment=0, textColor=ink)
     head = ParagraphStyle("head", parent=cell, fontName="Helvetica-Bold", textColor=colors.white)
 
@@ -290,7 +590,95 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         f"corpos que o modelo nunca viu, separados <i>por geometria</i>.", body))
     story.append(Spacer(1, 6))
 
+    # ---------------------------------------------------------------------------------------------- the pipeline
+    story.append(PageBreak())
+    story.append(Paragraph("O pipeline proposto", h1))
+    story.append(Paragraph(
+        "Uma família de modelos não é um treino: é um caminho de nove etapas em que cada uma entrega um artefato que a "
+        "seguinte consome — e em que a etapa 6 volta para a 1. É isso que separa um surrogate ajustado uma vez de um "
+        "modelo que decide onde aprender. Abaixo, o que cada etapa faz, o que ela entrega e onde ela está hoje no "
+        "repositório.", body))
+    story.append(Spacer(1, 3))
+    story.append(Paragraph(
+        "<b>0</b> pergunta &rarr; <b>1</b> espaço &rarr; <b>2</b> geometria &rarr; <b>3</b> referência &rarr; "
+        "<b>4</b> âncoras &rarr; <b>5</b> treino &rarr; <b>6</b> confiança &rarr; <b>7</b> cartão &rarr; "
+        "<b>8</b> entrega, com o retorno <b>6 &rarr; 1</b>: a confiança medida vira a próxima amostra.", body))
+    story.append(Spacer(1, 4))
+
+    data = [["etapa", "o que faz", "o que entrega", "onde está hoje"]]
+    for stage in document.get("pipeline") or []:
+        data.append([f"<b>{stage['stage']}</b><br/>{stage['name']}", stage["what"], stage["gives"],
+                     stage["where"]])
+    story.append(table(data, [18, 70, 30, 56]))
+    story.append(Paragraph("A descrição completa, e o que ainda não é etapa, está em "
+                           "<font face='Courier'>pinneapple_neural/lpm_stages/__init__.py</font>: a escrita do dataset e "
+                           "o laço de treino ficam em <font face='Courier'>lpm_pipeline</font> até a etapa ser "
+                           "extraída — de propósito, porque a campanha roda neles.", small))
+
+    story.append(Paragraph("O que o pipeline garante, em qualquer família", h2))
+    for guarantee in (
+            "O held-out é separado <b>por geometria</b>: nenhum corpo do treino aparece nele, então o número medido não "
+            "é memória do treino.",
+            "Toda medição sai ao lado do <b>campo constante</b> (prever a média do treino): um erro só é pequeno em "
+            "relação a alguma coisa.",
+            "A confiança é calibrada nos projetos de treino e vira uma <b>política de decisão</b> registrada no "
+            "cartão — usar, revisar ou recusar.",
+            "Os <b>portões de física</b> (conservação, contorno, resíduo) entram quando a família os define e dizem "
+            "“não se aplica” quando não — nunca são omitidos em silêncio.",
+            "Cada cartão carrega <b>semente, split, tolerância e commit</b>; um número sem esses quatro não pode ser "
+            "reproduzido nem datado.",
+            "O que vem de fora (<font face='Courier'>SHIFT</font>) é lido do disco e <b>nunca entra em treino</b>, e "
+            "traz a licença junto: <font face='Courier'>cc-by-nc-4.0</font> vale para validação, não para entrega.",
+            "Um fit interrompido é <b>retomado</b> do progresso em disco, não refeito — por isso a fila sobrevive a "
+            "fechar o terminal."):
+        story.append(Paragraph("&bull; " + guarantee, body))
+
+    # ------------------------------------------------------------------------------------------- the experiments
+    story.append(PageBreak())
+    story.append(Paragraph("Os experimentos", h1))
+    story.append(Paragraph(
+        "Cada experimento é uma pergunta com um critério de resposta declarado antes de rodar — inclusive os que ainda "
+        "não rodaram ou não terminaram, porque saber o que se ia testar é metade do resultado. O <b>estado</b> ao pé de "
+        "cada um é lido dos arquivos da campanha (cartões, rodadas de refinamento, fila, progresso em disco), não do "
+        "que estava planejado.", body))
+    for experiment in document.get("experiments") or []:
+        story.append(Paragraph(f"{experiment['id']} &middot; {experiment['title']}", h3))
+        story.append(Paragraph("<b>Pergunta.</b> " + str(experiment["question"]), body))
+        story.append(Paragraph("<b>Como se mede.</b> " + str(experiment["measure"]), body))
+        story.append(Paragraph("<b>O que conta como resposta.</b> " + str(experiment["answer"]), body))
+        story.append(Paragraph(f"<b>Estado.</b> {experiment['state']} &middot; <i>{experiment['reading']}</i>",
+                               small))
+
+    story.append(Paragraph("O que cada espaço de projeto testa", h2))
+    story.append(Paragraph(
+        "Os onze espaços abaixo são o <b>E1</b> em detalhe: cada um é uma física diferente, resolvida por uma "
+        "referência diferente, e é a referência — não o modelo — que define o que o número quer dizer.", body))
+    verdicts = {"inside tolerance": "medido · dentro", "over tolerance": "medido · acima",
+                "not fitted yet": "sem modelo", "measured, no tolerance": "medido · sem tolerância"}
+    data = [["família", "domínio", "o que a referência resolve", "parâmetros e campo previsto", "estado"]]
+    for row in rows:
+        geometry = list((row.get("geometry_params") or {}).keys())
+        conditions = list((row.get("operating_params") or {}).keys())
+        data.append([row["family"], row.get("domain") or "—", row.get("reference") or "—",
+                     "<b>forma:</b> " + ", ".join(geometry[:8]) + ("…" if len(geometry) > 8 else "") +
+                     "<br/><b>operação:</b> " + (", ".join(conditions) or "—") +
+                     "<br/><b>campo:</b> " + (row.get("field") or "—"),
+                     verdicts.get(row["verdict"], row["verdict"])])
+    story.append(table(data, [24, 28, 40, 66, 16]))
+    story.append(Paragraph("geometria e operação vêm do bloco <font face='Courier'>family</font> de cada cartão, com as "
+                           "faixas de cada parâmetro; a citação e as premissas da referência também estão lá "
+                           "(<font face='Courier'>&lt;campanha&gt;/&lt;família&gt;/model/card.json</font>).", small))
+
+    story.append(PageBreak())
+    story.append(Paragraph("Resultado por família", h1))
+    story.append(Paragraph(
+        "O que o <b>E1</b> mediu até agora. A coluna <i>held-out</i> é o erro relativo L2 global em corpos que o modelo "
+        "nunca viu; <i>campo const.</i> é o piso; <i>tolerância</i> é o alvo que a própria família declarou antes de "
+        "medir.", body))
+    story.append(Spacer(1, 4))
+
     data = [["família", "held-out", "campo const.", "tolerância", "veredito", "corpos", "refinados"]]
+
     for row in rows:
         data.append([row["family"], number(row["held_out"]), number(row["baseline"]),
                      "—" if row["tolerance"] is None else number(row["tolerance"], 2), row["verdict"],

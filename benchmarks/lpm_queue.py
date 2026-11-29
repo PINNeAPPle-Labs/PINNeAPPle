@@ -320,7 +320,37 @@ def plan(out: Path, *, families: list[str] | None = None, scale: str = "full",
             "command": [python, "-m", "benchmarks.lpm_campaign", "--out", str(out), "--families", name,
                         "--scale", scale],
             "skip_if": str(out / name / "model" / "card.json")})
-    return {"schema": QUEUE_SCHEMA, "created_at": _now(), "order": ordered, "jobs": jobs}
+    return {"schema": QUEUE_SCHEMA, "created_at": _now(), "order": ordered, "jobs": jobs,
+            "roadmap": roadmap_items()}
+
+
+def roadmap_items() -> list[dict[str, Any]]:
+    """As 68 famílias do roadmap, na ordem em que a fila as vai pegar — **depois** do que já está planejado.
+
+    Elas entram no documento como trabalho, não como comando: o que falta em cada uma não é rodar o que existe (a
+    receita atual treinaria sobre a fórmula, que é o erro que a revisão corrigiu), é converter o campo para o solver
+    principal ou criar a família. Por isso cada item carrega o estado real e o que o destrava, e o runner os ignora
+    — eles não são ``jobs``, são a fila de trabalho que a campanha alimenta quando a conversão acontece.
+    """
+    from pinneapple_neural.lpm_fidelity import VERDICTS
+    from pinneapple_neural.lpm_roadmap import FAMILIES
+
+    items = []
+    for name, entry in FAMILIES.items():
+        ours = entry["ours"]
+        if not ours:
+            state, why = "criar", f"a família não existe no catálogo: criar com {entry['main']}"
+        elif ours not in VERDICTS:
+            state, why = "criar", f"{ours} está no roadmap mas não no catálogo: conferir o mapeamento"
+        elif VERDICTS[ours][0] in ("solver", "campanha", "validação"):
+            state, why = "pronta", f"o campo de {ours} já vem de {entry['main']}"
+        else:
+            state, why = "converter", f"{ours} responde por {VERDICTS[ours][0]}; o campo tem de vir de {entry['main']}"
+        items.append({"id": f"roadmap-{name}", "title": f"{name}: {entry['main']}", "kind": "roadmap",
+                      "family": ours or "", "state": state, "why": why, "phase": entry["phase"],
+                      "priority": entry["priority"], "cost": entry["cost"], "complexity": entry["complexity"]})
+    rank = {"P0": 0, "P1": 1, "P2": 2}
+    return sorted(items, key=lambda item: (item["phase"], rank.get(item["priority"], 9)))
 
 
 def merge(planned: dict[str, Any], existing: dict[str, Any] | None) -> dict[str, Any]:
@@ -337,7 +367,8 @@ def merge(planned: dict[str, Any], existing: dict[str, Any] | None) -> dict[str,
         ordered.append(known.get(job["id"], job))
         seen.add(job["id"])
     ordered.extend(job for job in document.get("jobs", []) if job.get("id") not in seen)
-    document.update({"schema": QUEUE_SCHEMA, "jobs": ordered, "updated_at": _now()})
+    document.update({"schema": QUEUE_SCHEMA, "jobs": ordered, "updated_at": _now(),
+                     "roadmap": planned.get("roadmap", document.get("roadmap", []))})
     return document
 
 
@@ -379,6 +410,14 @@ def main(argv: list[str] | None = None) -> int:
         for job in planned["jobs"]:
             print(f"  {states.get(job['id'], 'pending'):8s} {job['id']}")
         print(f"{queue_path}: {len(document['jobs'])} trabalhos na fila ({len(planned['jobs'])} planejados)")
+        items = document.get("roadmap", [])
+        if items:
+            contagem: dict[str, int] = {}
+            for item in items:
+                contagem[item["state"]] = contagem.get(item["state"], 0) + 1
+            print(f"roadmap anexado: {len(items)} famílias — " + ", ".join(f"{k} {v}" for k, v in sorted(contagem.items())))
+            for item in items[:5]:
+                print(f"  {item['priority']} {item['title'][:58]:58s} {item['state']:10s} {item['why'][:60]}")
         return 0
     if args.status:
         document = load(queue_path)

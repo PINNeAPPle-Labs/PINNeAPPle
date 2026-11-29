@@ -80,9 +80,15 @@ def _case_ids(api: list[dict[str, Any]]) -> list[str]:
 
 
 def _download(url: str, destination: Path, headers: dict[str, str], *, retries: int = 3) -> int:
-    """Baixa um arquivo (sem cache do ``huggingface_hub``: o mesmo byte não pode existir duas vezes no disco)."""
+    """Baixa um arquivo **atomicamente** e devolve o tamanho.
+
+    O destino é escrito por último: o download vai para ``<arquivo>.part`` e só vira o nome final quando fecha inteiro.
+    Sem isso, um ``kill`` no meio de 240 MB deixa um arquivo que ``is_file()`` considera pronto — e a compactação
+    seguinte morre com "o arquivo termina dentro de um <DataArray>", que foi exatamente o que aconteceu com o caso 9.
+    """
     import requests
 
+    partial = destination.with_suffix(destination.suffix + ".part")
     for attempt in range(retries):
         try:
             with requests.get(url, headers=headers, timeout=300, stream=True) as response:
@@ -90,11 +96,13 @@ def _download(url: str, destination: Path, headers: dict[str, str], *, retries: 
                     raise RuntimeError(f"HTTP {response.status_code} em {url.rsplit('/', 2)[-2]}/"
                                        f"{url.rsplit('/', 1)[-1]}")
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                with destination.open("wb") as handle:
+                with partial.open("wb") as handle:
                     for chunk in response.iter_content(1 << 22):
                         handle.write(chunk)
+            os.replace(partial, destination)
             return destination.stat().st_size
         except Exception:                                    # noqa: BLE001 - rede: a terceira desiste
+            partial.unlink(missing_ok=True)
             if attempt == retries - 1:
                 raise
             time.sleep(2.0 * (attempt + 1))
@@ -127,6 +135,23 @@ def _area_sample(surface: Any, n_points: int, rng: np.random.Generator) -> tuple
     return sampled, normals[pick], (1.0 - u - v, u, v, pick)
 
 
+def _numbers(payload: dict[str, Any]) -> dict[str, float]:
+    """Os valores numéricos de um ``params.json``, venham eles como número ou como texto.
+
+    A Luminary escreve a geometria em **texto** (``"AR": "9.3"``) e as condições como número. Um filtro
+    ``isinstance(v, float)`` jogava fora justamente a geometria — a razão de aspecto, o enflechamento, a envergadura e a
+    corda média —, e a família morria em ``'AR' is not in list`` quando ia treinar. Converter o que converte é ler o
+    arquivo como ele é, não como se gostaria que fosse.
+    """
+    out: dict[str, float] = {}
+    for key, value in payload.items():
+        try:
+            out[str(key)] = float(value)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 def compact_case(directory: Path, n_points: int, seed: int) -> dict[str, Any]:
     """Um caso cru -> ``points``, ``normals``, ``cp`` e o resumo do que veio junto (parâmetros, forças, procedência)."""
     from pinneapple_data.ashton.vtk_xml import read_surface
@@ -147,8 +172,8 @@ def compact_case(directory: Path, n_points: int, seed: int) -> dict[str, Any]:
 
     return {"points": sampled.astype(np.float32), "normals": normals.astype(np.float32),
             "cp": cp.astype(np.float32),
-            "params": {k: float(v) for k, v in params.items() if isinstance(v, (int, float))},
-            "forces": {k: float(v) for k, v in forces.items() if isinstance(v, (int, float))},
+            "params": _numbers(params),
+            "forces": _numbers(forces),
             "provenance": {"dataset": REPO, "case": directory.name, "licence": "cc-by-nc-4.0",
                            "n_surface_points": int(surface.points.shape[0]), "n_cells": int(surface.n_cells),
                            "q_inf": q_inf, "p_inf": float(params["pressure"]),
@@ -204,9 +229,24 @@ def build(root: Path | None = None, *, samples: int | None = None, n_points: int
     print(f"{len(cases)} casos em luminary-shift/{REPO}, {n_points} pontos por caso")
 
     rows: list[dict[str, Any]] = []
+    skipped: list[dict[str, str]] = []
+    base = f"https://huggingface.co/datasets/luminary-shift/{REPO}/resolve/main/{CASE_DIR}"
+
     for index, case in enumerate(cases, 1):
         directory = scratch / case
         surface_file = directory / SURFACE
+
+        def fetch(case: str = case, directory: Path = directory, surface_file: Path = surface_file) -> int:
+            """Baixa a superfície e os sidecars deste caso; devolve o tamanho do ``.vtp``.
+
+            Os argumentos têm valor padrão de propósito: sem eles a função fecharia sobre a variável do laço, e a
+            iteração seguinte mudaria o que ela baixa (``B023``).
+            """
+            size = _download(f"{base}/{case}/{SURFACE}", surface_file, headers)
+            for sidecar in SIDECARS:
+                _download(f"{base}/{case}/{sidecar}", directory / sidecar, headers)
+            return size
+
         done_row = _load_row(directory)
         if done_row is not None and not force:
             rows.append(done_row)
@@ -214,28 +254,52 @@ def build(root: Path | None = None, *, samples: int | None = None, n_points: int
             continue
         if not surface_file.is_file():
             started = time.time()
-            url = (f"https://huggingface.co/datasets/luminary-shift/{REPO}/resolve/main/"
-                   f"{CASE_DIR}/{case}/{SURFACE}")
-            size = _download(url, surface_file, headers)
-            for sidecar in SIDECARS:
-                _download(f"https://huggingface.co/datasets/luminary-shift/{REPO}/resolve/main/"
-                          f"{CASE_DIR}/{case}/{sidecar}", directory / sidecar, headers)
+            size = fetch()
             print(f"  [{index}/{len(cases)}] {case}: {size / 1e6:.0f} MB em {time.time() - started:.0f} s")
         elif index % 10 == 0:
             print(f"  [{index}/{len(cases)}] {case}: já estava em disco")
-        row = {"case": case, **compact_case(directory, n_points, seed=index)}
+        try:
+            compacted = compact_case(directory, n_points, seed=index)
+        except Exception as exc:                        # noqa: BLE001 - um arquivo cortado é um download que falhou
+            # o caso 9 desta campanha ficou cortado por um kill no meio do download: o arquivo existia e não era o
+            # arquivo. Um arquivo em disco que não abre não é cache, é lixo — apaga e baixa de novo, uma vez.
+            print(f"  [{index}/{len(cases)}] {case}: {type(exc).__name__} ao ler o caso; baixando de novo")
+            for stale in [surface_file, *(directory / sidecar for sidecar in SIDECARS)]:
+                stale.unlink(missing_ok=True)
+            started = time.time()
+            try:
+                fetch()
+                compacted = compact_case(directory, n_points, seed=index)
+                print(f"  [{index}/{len(cases)}] {case}: refeito em {time.time() - started:.0f} s")
+            except Exception as again:                  # noqa: BLE001 - um caso que não abre duas vezes é do dado
+                # o caso 82 tem 236 MB, cabeçalho válido e 1,59 milhão de pontos — e o leitor devolve zero. Não é
+                # rede, é o arquivo deles. Um caso entre oitenta e dois não derruba a régua: ele sai do corpus com o
+                # motivo escrito, que é o que o cartão publica.
+                reason = f"{type(again).__name__}: {again}"
+                print(f"  [{index}/{len(cases)}] {case}: FORA do corpus — {reason}")
+                skipped.append({"case": case, "reason": reason})
+                for stale in [surface_file, *(directory / sidecar for sidecar in SIDECARS)]:
+                    stale.unlink(missing_ok=True)
+                continue
+        row = {"case": case, **compacted}
         _save_row(directory, {key: value for key, value in row.items() if key != "case"})
         rows.append(row)
         surface_file.unlink()                            # o cru não fica: o compactado já o contém
         for sidecar in SIDECARS:
             (directory / sidecar).unlink(missing_ok=True)
 
-    _write(destination, rows)
+    if skipped:
+        print(f"{len(skipped)} caso(s) fora do corpus: {', '.join(s['case'] for s in skipped)}")
+    _write(destination, rows, skipped)
     return destination
 
 
-def _write(path: Path, rows: list[dict[str, Any]]) -> None:
-    """Grava o experimento num ``.npz``: arrays empilhados + um JSON com parâmetros, forças e procedência."""
+def _write(path: Path, rows: list[dict[str, Any]], skipped: list[dict[str, str]] | None = None) -> None:
+    """Grava o experimento num ``.npz``: arrays empilhados + um JSON com parâmetros, forças e procedência.
+
+    Os casos que ficaram de fora vão junto, com o motivo: um corpus que esconde o que não entrou é um corpus
+    que mente sobre a cobertura dele.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     param_names = sorted({k for row in rows for k in row["params"]})
     force_names = sorted({k for row in rows for k in row["forces"]})
@@ -250,7 +314,8 @@ def _write(path: Path, rows: list[dict[str, Any]]) -> None:
         param_names=np.array(param_names),
         force_names=np.array(force_names),
         provenance=np.array(json.dumps({"dataset": REPO, "licence": "cc-by-nc-4.0",
-                                        "usage": "validation-only", "cases": [r["provenance"] for r in rows]})),
+                                        "usage": "validation-only", "cases": [r["provenance"] for r in rows],
+                                        "skipped": skipped or []}, ensure_ascii=False)),
     )
     print(f"{path}: {len(rows)} casos, {path.stat().st_size / 1e6:.1f} MB")
 

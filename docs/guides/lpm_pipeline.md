@@ -866,6 +866,23 @@ O(1) everywhere, which is the same reason the channel learns `C_p` and not `p`. 
 (they multiply the ratio by the case's reference stress), and so does the integral that closes with the support
 reaction. Nothing about the solver changed.
 
+### What the next solver-backed families would be
+
+The other 59 design spaces keep their closed form, and for most of them that is not a shortcut: Terzaghi's series and
+the Timoshenko-Goodier profile *are* the solution of the PDE, and no solver would say anything different. The ones worth
+promoting are the ones whose closed form is an approximation of the physics it names:
+
+| family | what its form leaves out | solver |
+|---|---|---|
+| `pp_fin3d`, `pp_exchanger3d` | constant `h`, no radiation, no axial conduction in the tubes | OpenFOAM `buoyantSimpleFoam` / `chtMultiRegionFoam` |
+| `pp_bracket3d`, `pp_plate`, `pp_cantilever` | linear 2-D or coarse-tet elasticity on one load case | CalculiX `ccx` (`*STATIC`) |
+| `pp_nozzle`, `pp_nozzle3d` | quasi-1-D: no boundary layer, no shock train | OpenFOAM `rhoCentralFoam` |
+| `pp_welding`, `pp_hotrolling`, `pp_casting` | moving source and phase change only as an analytic factor | `ccx` thermal + `OpenFOAM` for the flow |
+| `pp_airfoil`, `pp_wing3d` | potential flow, no separation at all | OpenFOAM `simpleFoam`/`pimpleFoam` at the declared Re |
+
+Each of them is a day of deck work plus the per-design cost this section just measured (seconds, not milliseconds), so
+the order in the table is the order of what the closed form leaves out, not what is easiest to write.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or

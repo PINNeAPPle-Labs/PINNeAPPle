@@ -773,6 +773,48 @@ pressure drop, not its absolute pressure; the cold plate's rise, not its tempera
 120 mmHg; the wake's deficit, not the free stream. The mean of a field is a number a model learns in one epoch, and a
 campaign whose target is 95 % mean measures nothing.
 
+## The space and multiphysics collections: eight subsystems and four couplings
+
+Two more modules extend the catalogue past an industrial component and into a *vehicle* and into a *coupling*:
+
+`pinneapple_neural/lpm_families_space.py` — **Space & Propulsion**, the subsystems of a launch vehicle, because the
+whole rocket is not a design space and the parts are:
+
+| family | question | reference |
+|---|---|---|
+| `pp_thermalshield` | how hot does the shield get through its thickness during entry? | Sutton-Graves stagnation flux into the semi-infinite solid (exact similarity solution, `ierfc`) |
+| `pp_cryotank` | how much heat reaches the propellant through the insulation? | radial conduction through a spherical shell in series with external convection |
+| `pp_spacethermal` | how hot does the radiator panel run from the equipment to the tip? | 1-D radiating fin, `ktwT'' = 2εσ(T⁴ − T_s⁴)w`, solved by secant linearisation |
+| `pp_slosh` | how high does the propellant surface move, and at what frequency? | linear sloshing modes, `ω² = gk tanh(kh)`, `k = ε/R` with `J₁'(ε) = 0` |
+
+`pinneapple_neural/lpm_families_multiphysics.py` — **Multiphysics**, where the second field exists *because of* the
+first, and the gate is the coupling rather than either field:
+
+| family | coupling | reference |
+|---|---|---|
+| `pp_cht` | convection + wall conduction | counterflow recuperator as a coupled 3N linear system (three temperature fields, axial wall conduction) |
+| `pp_aeroelastic` | aerodynamics + elasticity | elliptic spanload on an Euler-Bernoulli beam with Saint-Venant torsion, and the divergence speed |
+| `pp_poroelastic` | porous flow + deformation | Terzaghi's 1-D consolidation, exact Fourier series |
+| `pp_thermalstress` | temperature + elasticity | Timoshenko-Goodier thermal stress in a fully restrained plate |
+
+These eight are the ones that made the evidence hooks a property of the catalogue instead of a property of three
+families: seven declare a conserved quantity, six an exact boundary value, six the residual of the equation the field
+obeys, and twelve an engineering quantity. `tests/test_lpm_evidence.py` pins those counts, so a hook that quietly
+degrades into `return field` fails a test before it reaches a report.
+
+Two of them exist because the reference was wrong in a way the L2 could not see, and the gate did:
+
+- `pp_cryotank` had the sign of the radial profile inverted, and the field came out at **−235 K** — finite, smooth,
+  Laplace-residual perfect, physically impossible. The spherical shell heats *outwards*; the conservation gate
+  (`Q = 4πk r² dT/dr` the same at every radius) and a monotonicity test now pin it.
+- `pp_thermalshield` wrote the surface rise as `√(t/(πα))` where the solution says `√(αt/π)` — a factor of α. The field
+  was right and the declared boundary was wrong, so the *boundary* gate failed at 8,4 × 10⁶ relative while the accuracy
+  gate passed at zero. Two families, two gates, two bugs that a held-out L2 would have called a success.
+
+The thermal shield also carries the honest limit of a semi-infinite reference: a passive solid cannot swallow
+150 W/cm² for a minute without ablating, so `validate` rejects any design whose surface would pass 2500 K or whose
+thermal front would reach the back face. The design space is what the model represents, not what looks impressive.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or

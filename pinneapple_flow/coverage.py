@@ -30,8 +30,22 @@ REASONS: dict[str, str] = {
                                       "pipeline command line rather than called by a node",
     "pinneapple_neural.lpm_families_3d": "the same design spaces in three dimensions; consumed by the lpm pipeline "
                                          "command line rather than called by a node",
+    "pinneapple_neural.lpm_families_space": "the space and propulsion design spaces (thermal shield, cryogenic tank, "
+                                            "radiator panel, sloshing); consumed by the lpm pipeline command line",
+    "pinneapple_neural.lpm_families_multiphysics": "the coupled design spaces (conjugate heat, aeroelasticity, "
+                                                   "consolidation, thermal stress); consumed by the same command line",
     "pinneapple_neural.lpm_pipeline": "the dataset / fit / card pipeline, run as a command line: its stages are "
                                       "driven by run() and train(), which take a design space, not a form",
+    "pinneapple_neural.lpm_families_programme": "the first programme of twenty design spaces; consumed by the lpm "
+                                                "pipeline command line rather than called by a node",
+    "pinneapple_neural.lpm_families_advanced": "the second programme of twenty design spaces; same consumer",
+    "pinneapple_neural.lpm_families_industry": "the five industrial design spaces; same consumer",
+    "pinneapple_neural.lpm_equations": "the LaTeX of each family's governing equation: text the report renders, with "
+                                       "no behaviour to cover",
+    "pinneapple_neural.lpm_meshes": "the mesh primitives a family writes its body with (grids, welds, volumes); "
+                                    "exercised through the families that build a mesh, not by a node",
+    "pinneapple_neural.lpm_stages": "the five stages split out of the pipeline (dataset, fit, space, gates, trust); "
+                                    "driven by the lpm pipeline command line",
     "pinneapple_neural.lpm_real_data": "a published simulation campaign read through the dataset loader; its gates "
                                        "report what passed, which data_gates() prints outside a node",
     # compatibility shims and infrastructure

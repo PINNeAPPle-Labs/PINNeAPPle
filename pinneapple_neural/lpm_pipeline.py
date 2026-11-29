@@ -431,13 +431,17 @@ def families() -> dict[str, FieldFamily]:
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
     from .lpm_families_advanced import P2_FAMILIES
     from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
+    from .lpm_families_multiphysics import P4_FAMILIES
     from .lpm_families_programme import P1_FAMILIES
+    from .lpm_families_space import P3_FAMILIES
     from .lpm_real_data import RansAirfoil
 
-    # the first eleven in the order the campaign runs them, then the two programmes: each one a design space with its
-    # own reference, and the same five stages behind every one of them
+    # the first eleven in the order the campaign runs them, then the three programmes: each one a design space with its
+    # own reference, and the same five stages behind every one of them. The space and multiphysics programmes are the
+    # ones a subsystem of a launch vehicle and a coupled pair of phenomena need, and they are registered here so that
+    # `--families` and the queue find them by the same name as everything else.
     industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
-    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES))
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES))
     return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 

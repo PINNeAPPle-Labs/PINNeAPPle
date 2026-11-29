@@ -109,6 +109,27 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                    r"T=T_{\mathrm{in}}+\Delta T_{ad}\left(1-e^{-kx/u}\right)",),
     "pp_brain": (r"p_{O_2}(r)=p_{O_2,c}-\frac{M}{4D\alpha}\left(R_t^2-r^2\right)-"
                  r"\frac{Mr_c^2}{2D\alpha}\ln\frac{r}{r_c}",),
+
+    # ---- Space & Propulsion: os subsistemas de um veículo lançador -------------------------------------------
+    "pp_thermalshield": (r"q''=C\sqrt{\frac{\rho}{R_n}}V^3,\quad "
+                         r"T=T_0+\frac{2q''}{k}\sqrt{\alpha t}\;\mathrm{ierfc}\left(\frac{x}{2\sqrt{\alpha t}}\right)",),
+    "pp_cryotank": (r"\dot Q=\frac{T_\infty-T_c}{\frac{r_2-r_1}{4\pi k r_1r_2}+\frac{1}{4\pi r_2^2h}},\quad "
+                    r"T(r)=T_c+\frac{\dot Q}{4\pi k}\left(\frac{1}{r}-\frac{1}{r_1}\right)",),
+    "pp_spacethermal": (r"ktw\frac{d^2T}{dx^2}=2\varepsilon\sigma\left(T^4-T_s^4\right)w,\quad "
+                        r"-ktw\left.\frac{dT}{dx}\right|_{0}=P+\alpha_sS wL",),
+    "pp_slosh": (r"\omega^2=gk\tanh(kh),\quad k=\frac{\varepsilon}{R},\quad "
+                 r"J_1'\left(\varepsilon\right)=0,\quad \eta=A\,J_1(kr)\cos\theta",),
+    # ---- Multiphysics: o acoplamento como campo --------------------------------------------------------------
+    "pp_cht": (r"C_h\frac{dT_h}{dx}=-h\left(T_h-T_w\right),\quad C_c\frac{dT_c}{dx}=h\left(T_c-T_w\right),\quad "
+               r"k_wt_w\frac{d^2T_w}{dx^2}+h\left(T_h-T_w\right)+h\left(T_c-T_w\right)=0",),
+    "pp_aeroelastic": (r"L'(y)=q\,c_0\,2\pi\alpha\sqrt{1-\left(\frac{2y}{b}\right)^2},\quad "
+                       r"EI\,w''=M(y),\quad GJ\,\theta''=\tau(y),\quad "
+                       r"U_D=\sqrt{\frac{\pi^2GJ}{2\rho b^2c^2ea}}",),
+    "pp_poroelastic": (r"\frac{\partial u}{\partial t}=c_v\frac{\partial^2u}{\partial z^2},\quad "
+                       r"u=\sum_{m=1,3,\dots}\frac{4p_0}{m\pi}\sin\frac{m\pi z}{2H}"
+                       r"e^{-m^2\pi^2T_v/4}",),
+    "pp_thermalstress": (r"\sigma(z)=\frac{E\alpha}{1-\nu}\left(T_m-T(z)\right),\quad "
+                         r"T_m=\frac{1}{t}\int_0^tT(z)\,dz",),
 }
 
 __all__ = ["EQUATIONS"]

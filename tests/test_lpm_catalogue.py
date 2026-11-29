@@ -251,3 +251,170 @@ def test_the_remaining_families_say_they_have_no_mesh_instead_of_inventing_one()
         drawn = draw(family, 1, 1, seed=13)[0] if spec is None else spec[0]
         assert family.geometry_mesh(drawn) is None, f"{name} inventou uma malha que não tem"
     assert "pp_car" not in meshed                            # e o caso real está coberto, não esquecido
+
+
+# ------------------------------------------------------- Space & Propulsion e Multiphysics: a referência, por fora
+def test_the_thermal_shield_surface_temperature_is_the_closed_form_and_the_energy_is_what_went_in():
+    """``T(0) = T₀ + 2q''√(αt/π)/k`` e ``ρc∫(T−T₀)dx = q''t``: as duas fechadas, conferidas contra o campo.
+
+    A primeira pegou um erro de ``√(αt/π)`` escrito como ``√(t/(πα))`` — um fator de α, invisível num gráfico e
+    grosseiro no portão de contorno. A segunda é a conservação: a solução de fluxo constante guarda exatamente o
+    calor que entrou, e nenhum outro perfil guarda.
+    """
+    import math
+
+    from pinneapple_neural.lpm_families_space import ThermalShield
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = ThermalShield()
+    spec = DesignSpec({"thickness_mm": 60.0, "conductivity_w_mk": 0.8, "density_kg_m3": 700.0,
+                       "specific_heat_j_kgk": 1200.0, "nose_radius_m": 0.6},
+                      {"speed_km_s": 3.0, "freestream_density_kg_m3": 1.0e-4, "initial_temp_k": 300.0,
+                       "time_s": 40.0})
+    assert not family.validate(spec)
+    points, _ = family.points_and_normals(spec)
+    field = family.field(spec)
+    alpha = 0.8 / (700.0 * 1200.0)
+    flux = 1.83e-4 * math.sqrt(1.0e-4 / 0.6) * 3000.0 ** 3
+    surface = 300.0 + 2.0 * flux * math.sqrt(alpha * 40.0 / math.pi) / 0.8
+    assert field[0, 0] == pytest.approx(surface, rel=1e-9)
+    assert field[-1, 0] - field[0, 0] < 0.0                       # o fundo está mais frio que a face
+    absorbed = family.field_integral(spec, points, field)
+    # o trapézio em 96 pontos custa 0,1 %: o portão de conservação compara previsão e alvo *na mesma quadratura*,
+    # então o viés se cancela e o que sobra é o do modelo — aqui a conta é contra a fechada, com a folga da regra
+    assert absorbed == pytest.approx(flux * 40.0, rel=3e-3)
+
+
+def test_the_cryogenic_tank_warms_outwards_and_carries_the_same_heat_at_every_radius():
+    """Um casco esférico em regime permanente: ``Q = 4πk r² dT/dr`` é o mesmo número em toda seção, e T sobe para fora.
+
+    O sinal já esteve trocado e o campo dava −235 K — um número finito, um resíduo de Laplace impecável e um corpo
+    impossível. Este teste é o que separa os dois casos.
+    """
+    from pinneapple_neural.lpm_families_space import CryoTank
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = CryoTank()
+    spec = DesignSpec({"insulation_mm": 80.0, "tank_radius_m": 1.2, "conductivity_w_mk": 0.02},
+                      {"ambient_k": 300.0, "cryo_k": 20.0, "convection_w_m2k": 10.0})
+    points, _ = family.points_and_normals(spec)
+    field = family.field(spec)
+    assert np.all(np.diff(field[:, 0]) > 0.0), "a temperatura tem de crescer de dentro para fora"
+    assert field[0, 0] == pytest.approx(20.0) and 20.0 < field[-1, 0] < 300.0
+    carrier = family.field_integral(spec, points, field)
+    assert carrier == pytest.approx(family.engineering_metrics(spec, points, field)["heat_leak_w"], rel=2e-2)
+
+
+def test_the_radiator_root_is_the_hot_end_and_the_panel_radiates_what_it_receives():
+    """O calor entra na raiz: a raiz é o ponto mais quente, e o que as duas faces irradiam é o que entrou."""
+    from pinneapple_neural.lpm_families_space import SpacecraftThermal
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = SpacecraftThermal()
+    spec = DesignSpec({"panel_length_m": 1.0, "panel_width_m": 1.0, "thickness_mm": 4.0,
+                       "conductivity_w_mk": 250.0, "emissivity": 0.85},
+                      {"dissipation_w": 600.0, "solar_flux_w_m2": 400.0, "absorptivity": 0.2, "sink_k": 200.0})
+    points, _ = family.points_and_normals(spec)
+    field = family.field(spec)
+    assert np.argmax(field[:, 0]) == 0, "a raiz é o ponto mais quente"
+    assert np.all(np.diff(field[:, 0]) <= 1e-9)
+    inflow = 600.0 + 0.2 * 400.0 * 1.0 * 1.0
+    # 2 % é o trapézio na raiz, onde o gradiente é grande: o portão compara previsão e alvo na mesma quadratura
+    assert family.field_integral(spec, points, field) == pytest.approx(inflow, rel=3e-2)
+
+
+def test_the_sloshing_frequency_is_the_handbook_one_for_a_unit_tank():
+    """R = 1 m e h = 2 m: ω = √(gk tanh kh) com k = 1,8412 dá 0,676 Hz — o número que se confere numa tabela."""
+    import math
+
+    from pinneapple_neural.lpm_families_space import Slosh
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = Slosh()
+    spec = DesignSpec({"tank_radius_m": 1.0, "fill_fraction": 1.0}, {"amplitude_m": 0.01})
+    assert not family.validate(spec)
+    wavenumber = 1.8411837813406593
+    omega = math.sqrt(9.80665 * wavenumber * math.tanh(wavenumber * 2.0)) / (2.0 * math.pi)
+    points, _ = family.points_and_normals(spec)
+    metrics = family.engineering_metrics(spec, points, family.field(spec))
+    assert metrics["omega_hz"] == pytest.approx(omega, rel=1e-9)
+    assert metrics["omega_hz"] == pytest.approx(0.676, rel=2e-3)
+
+
+def test_the_recuperator_keeps_both_inlets_and_hands_over_the_same_heat_on_both_sides():
+    """Num trocador sem perdas, o calor que a corrente quente perde é o que a fria ganha — e as entradas são dadas."""
+    from pinneapple_neural.lpm_families_multiphysics import ConjugateHeat
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = ConjugateHeat()
+    spec = DesignSpec({"length_m": 0.8, "wall_thickness_mm": 2.0, "wall_conductivity_w_mk": 180.0,
+                       "channel_height_mm": 4.0},
+                      {"hot_inlet_c": 600.0, "cold_inlet_c": 80.0, "hot_velocity_m_s": 8.0,
+                       "cold_velocity_m_s": 8.0})
+    assert not family.validate(spec)
+    points, _ = family.points_and_normals(spec)
+    field = family.field(spec)
+    hot, cold, wall = field[:, 0], field[:, 1], field[:, 2]
+    assert hot[0] == pytest.approx(600.0) and cold[-1] == pytest.approx(80.0)
+    _, _, capacity_hot, capacity_cold = family._properties(spec)
+    given = capacity_hot * (hot[0] - hot[-1])
+    taken = capacity_cold * (cold[0] - cold[-1])
+    assert given > 0.0 and taken == pytest.approx(given, rel=0.2)   # 20 % vai para a condução axial da parede
+    assert wall[0] > cold[0] and wall[-1] < hot[-1]
+
+
+def test_the_wing_is_clamped_at_the_root_and_free_at_the_tip():
+    """Flecha nula e torção máxima no engaste; nenhuma torção na ponta livre. A ordem é a da viga, não a do desenho."""
+    from pinneapple_neural.lpm_families_multiphysics import Aeroelastic
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = Aeroelastic()
+    spec = DesignSpec({"span_m": 12.0, "chord_m": 1.5, "ei_n_m2": 6.0e7, "gj_n_m2": 4.0e5, "ea_offset": 0.08},
+                      {"speed_fraction": 0.5, "alpha_deg": 6.0, "air_density_kg_m3": 1.1})
+    assert not family.validate(spec)
+    field = family.field(spec)
+    deflection, twist = field[:, 0], field[:, 1]
+    assert deflection[0] == pytest.approx(0.0, abs=1e-12)
+    assert np.all(np.diff(deflection) >= 0.0), "a flecha cresce da raiz para a ponta"
+    assert twist[-1] == pytest.approx(0.0, abs=1e-9), "a ponta é livre: não há torção ali"
+    assert twist[0] < 0.0, "a carga atrás do eixo elástico torce a asa para baixo"
+    points, _ = family.points_and_normals(spec)
+    speeds = family.engineering_metrics(spec, points, field)
+    assert speeds["margin"] == pytest.approx(0.5)
+
+
+def test_the_consolidation_starts_at_the_full_load_and_drains_from_the_top():
+    """``u(z,0) = p₀`` no interior, ``u(0,t) = 0`` no dreno, e menos pressão quanto mais tempo passa."""
+    from pinneapple_neural.lpm_families_multiphysics import Poroelastic
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = Poroelastic()
+    geometry = {"layer_m": 6.0, "cv_m2_s": 1.0e-7, "mv_1_per_mpa": 0.2}
+    early = DesignSpec(geometry, {"load_kpa": 200.0, "time_days": 10.0})
+    late = DesignSpec(geometry, {"load_kpa": 200.0, "time_days": 200.0})
+    assert not family.validate(early) and not family.validate(late)
+    start, stop = family.field(early)[:, 0], family.field(late)[:, 0]
+    assert start[0] == pytest.approx(0.0) and stop[0] == pytest.approx(0.0)
+    assert start[len(start) // 2] > stop[len(stop) // 2] > 0.0
+    points, _ = family.points_and_normals(early)
+    assert family.engineering_metrics(early, points, start)["degree_of_consolidation"] < \
+        family.engineering_metrics(late, points, stop)["degree_of_consolidation"]
+
+
+def test_the_restrained_plate_carries_no_net_force_and_a_nonzero_moment():
+    """A tensão térmica é self-equilibrada: ``∫σ dz = 0`` e ``∫σ(z−t/2)dz ≠ 0`` — é o momento que a distribuição carrega."""
+    from pinneapple_neural.lpm_families_multiphysics import ThermalStress
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    family = ThermalStress()
+    spec = DesignSpec({"thickness_mm": 25.0, "youngs_gpa": 200.0, "alpha_1e6_per_k": 12.0, "poisson": 0.3,
+                       "gradient_curve": 0.3},
+                      {"delta_t_k": 150.0})
+    assert not family.validate(spec)
+    points, _ = family.points_and_normals(spec)
+    field = family.field(spec)[:, 0]
+    zeta = np.linspace(0.0, 1.0, len(field))
+    assert np.trapezoid(field, zeta) == pytest.approx(0.0, abs=2.0)          # a força resultante é nula
+    assert abs(family.field_integral(spec, points, field[:, None])) > 1.0    # o momento não é
+    boundary = family.field_boundaries(spec, points)[0]
+    assert float(field[0]) == pytest.approx(boundary[2], rel=1e-12)

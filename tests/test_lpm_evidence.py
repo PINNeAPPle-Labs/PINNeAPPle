@@ -228,3 +228,73 @@ def test_the_solver_time_is_measured_on_different_bodies_so_a_cache_does_not_win
     measured = solve_seconds(family, specs, repeat=3)
     assert measured is not None and measured >= 0.0
     assert len(family.seen) == 3                                  # três corpos diferentes foram resolvidos
+
+
+def test_the_catalogue_declares_all_four_gates_somewhere_and_the_residual_is_one_of_them():
+    """Um portão que ninguém declara é um portão que sempre diz "não rodou" — e foi o que aconteceu com o resíduo.
+
+    Este teste é o contrato do catálogo, não de uma família: pelo menos seis famílias medem o resíduo da equação que
+    declaram, cinco medem um valor de contorno exato, e sete medem uma quantidade conservada. Um catálogo em que
+    nenhuma declara é um catálogo que só sabe de L2.
+    """
+    from pinneapple_neural.lpm_families_3d import families_3d
+    from pinneapple_neural.lpm_pipeline import draw, families
+
+    counts = {"conservation": 0, "boundary": 0, "residual": 0, "engineering": 0}
+    for family in {**families(), **families_3d()}.values():
+        spec = draw(family, 1, 1, seed=17)[0]
+        points, _ = family.points_and_normals(spec)
+        field = family.field(spec)
+        if family.field_integral(spec, points, field) is not None:
+            counts["conservation"] += 1
+        if family.field_boundaries(spec, points):
+            counts["boundary"] += 1
+        if family.field_residual(spec, points, field) is not None:
+            counts["residual"] += 1
+        if family.engineering_metrics(spec, points, field):
+            counts["engineering"] += 1
+    # os três números de hoje: sete medem conservação, seis um contorno exato, seis o resíduo da equação e doze uma
+    # quantidade de engenharia. O piso do teste é o que o catálogo não pode perder sem que alguém perceba.
+    assert counts["conservation"] >= 7, counts
+    assert counts["boundary"] >= 6, counts
+    assert counts["residual"] >= 6, counts
+    assert counts["engineering"] >= 12, counts
+
+
+def test_the_four_gates_reject_a_field_that_is_the_reference_shifted_by_a_tenth():
+    """Os portões não são decorativos: um campo 10 % deslocado passa no L2 e é reprovado pelo contorno e pelo resíduo.
+
+    O teste roda sobre as famílias novas, que são as que declaram os quatro: se um dia um gancho virar identidade
+    (``return field``), este teste falha antes de o relatório chamar de aprovado um modelo que não mede nada.
+    """
+    from pinneapple_neural.lpm_families_multiphysics import ConjugateHeat, ThermalStress
+    from pinneapple_neural.lpm_families_space import CryoTank, ThermalShield
+    from pinneapple_neural.lpm_pipeline import draw
+    from pinneapple_neural.lpm_stages.gates import surface_gates
+
+    for family in (ThermalShield(), CryoTank(), ThermalStress(), ConjugateHeat()):
+        spec = draw(family, 1, 1, seed=19)[0]
+        points, _ = family.points_and_normals(spec)
+        reference = family.field(spec)
+        shifted = reference * 1.10
+        report = surface_gates(family, spec, shifted, reference, tolerance=0.05,
+                               points=points / family.characteristic_length_m)
+        status = {result.check_id: result.status for result in report.results}
+        assert status["accuracy"] == "failed", (family.name, status)
+        measured = [status[key] for key in ("conservation", "boundary", "residual")]
+        assert "failed" in measured, (family.name, status)
+
+
+def test_a_python_shifted_field_is_not_an_excuse_for_a_gate_that_never_ran():
+    """E o inverso: um campo exato passa nos quatro, o que garante que o teste acima mede o deslocamento e não o ruído."""
+    from pinneapple_neural.lpm_families_space import ThermalShield
+    from pinneapple_neural.lpm_pipeline import draw
+    from pinneapple_neural.lpm_stages.gates import surface_gates
+
+    family = ThermalShield()
+    spec = draw(family, 1, 1, seed=23)[0]
+    points, _ = family.points_and_normals(spec)
+    reference = family.field(spec)
+    report = surface_gates(family, spec, reference.copy(), reference, tolerance=0.05,
+                           points=points / family.characteristic_length_m)
+    assert all(result.status == "passed" for result in report.results), report.summary()

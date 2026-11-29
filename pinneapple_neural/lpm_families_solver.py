@@ -594,8 +594,8 @@ class ContactBlock(FieldFamily):
         bottom_ids = list(range(1, len(bottom_elements) + 1))
         top_ids = [k + len(bottom_elements) for k in range(1, len(top_elements) + 1)]
         slave = [index[("t", i, 0)] for i in range(nx + 1)]
-        master = [top_ids[k] for k in range(len(top_ids)) if bottom_ids[k] < 0]   # preenchido abaixo
-        master = [bottom_ids[k] for k, (_, _, _, _) in enumerate(bottom_elements) if k >= (ny - 1) * nx]
+        # a superfície mestra é a **fileira de cima** dos elementos da base (S3 é a aresta superior do CPE4)
+        master = [bottom_ids[k] for k in range((ny - 1) * nx, len(bottom_elements))]
         top_nodes = [index[("t", i, ny)] for i in range(nx + 1)]
         fixed = [index[("b", i, 0)] for i in range(nx + 1)]
 

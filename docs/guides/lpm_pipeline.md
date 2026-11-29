@@ -947,6 +947,43 @@ A campaign that began before the gate existed keeps datasets without a verdict. 
 <dir>` walks each `manifest.json`, asks the family for the geometry again and writes `gate_audit.json` beside it —
 reusing the same gate, without re-solving any field.
 
+## The three routes: calculator, solver, surrogate
+
+A design space answers a customer's case in one of three ways, and they are not the same product:
+
+| route | what it does | when it is the right answer | cost per design |
+|---|---|---|---|
+| `calculator` | evaluates the family's reference **now**, for the design the customer describes | the field fits in a formula — there is no model to fit and no solver to wait for | instant |
+| `solver` | runs OpenFOAM, CalculiX or OPM Flow on that one case | there is no formula, and the customer needs the real flow | seconds to hours |
+| `surrogate` | queries the model trained over the whole design space | the customer wants to explore thousands of variants in seconds | milliseconds |
+
+The rule that decides which of them exists is in `pinneapple_neural/lpm_fidelity.py`: **a field that fits in a formula
+is not a surrogate use case** — a model fitted to a formula reproduces a formula. Today 7 of the 69 families have their
+field from a solver (three run here, three read a published campaign, one is the outside validation corpus), 34 are the
+real problem collapsed into 1-D/network/strip theory, 10 are the exact closed form of a complete PDE, 9 are
+correlations and 9 are a PDE solved in-process on a reduced model.
+
+`python -m pinneapple_neural.lpm_routes` prints, family by family, which routes exist, which are `planned` (with the
+backend that would make them real and why they are not) and what each costs.
+
+### Running a reference directly, with no model in the middle
+
+`pinneapple_neural/lpm_direct.py` is the other pipeline: one design in, the reference's own field out — a formula when
+the family has one, a solver run when it has one. Same interface for both, because the caller should not have to know.
+
+```bash
+python -m pinneapple_neural.lpm_direct --list                       # what answers today
+python -m pinneapple_neural.lpm_direct --family pp_plate \
+    --design '{"hole_mm": 8, "plate_width_mm": 200, "thickness_mm": 4}' --operating '{"tension_mpa": 100}'
+python -m pinneapple_neural.lpm_direct --family pp_cavity_ghia \
+    --design '{"aspect": 1.0}' --operating '{"reynolds": 400}' --out /tmp/cavity   # runs OpenFOAM
+```
+
+The result carries `route`, `backend`, the measured `seconds`, the engineering numbers, the field's summary and the
+reference's own assumptions and licence — so a report can say which of the three produced the number. A design outside
+the reference's range is refused with the family's own reason, and a case above the budget is refused **before** it
+runs, with the command that would run it.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or
@@ -954,6 +991,8 @@ reusing the same gate, without re-solving any field.
   linear 2-D elasticity. Each family lists its own assumptions.
 - The models are only as good as their data. A design space of a few dozen bodies is a smoke test; the held-out error
   falls with the number of bodies, which is what generating the full datasets is for.
-- Three families have a solver on the other side (`pp_channelbump`, `pp_contact2d`, `pp_reservoir_opm`); the rest do
-  not, and for those nothing here validates a model against a solver run or a test. That is an independent review, and
-  the card's `trust.not_measured` says so.
+- Six families have a solver on the other side (`pp_channelbump`, `pp_cavity_ghia`, `pp_contact2d`, `pp_airfoil_rans`,
+  `pp_car`, `pp_reservoir_opm`), plus the outside corpus `pp_shift_wing`; the rest do not, and for those nothing here
+  validates a model against a solver run or a test. That is an independent review, and the card's
+  `trust.not_measured` says so. `pinneapple_neural.lpm_fidelity` names, for each of them, what would make it a real
+  solution and what that costs.

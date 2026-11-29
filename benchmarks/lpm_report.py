@@ -1162,7 +1162,7 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
 
     story.append(Paragraph("O que cada espaço de projeto testa", h2))
     story.append(Paragraph(
-        "Os onze espaços abaixo são o <b>E1</b> em detalhe: cada um é uma física diferente, resolvida por uma "
+        f"Os {len(rows)} espaços abaixo são o <b>E1</b> em detalhe: cada um é uma física diferente, resolvida por uma "
         "referência diferente, e é a referência — não o modelo — que define o que o número quer dizer.", body))
     verdicts = {"inside tolerance": "medido · dentro", "over tolerance": "medido · acima",
                 "not fitted yet": "sem modelo", "measured, no tolerance": "medido · sem tolerância",
@@ -1180,6 +1180,25 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     story.append(Paragraph("geometria e operação vêm do bloco <font face='Courier'>family</font> de cada cartão, com as "
                            "faixas de cada parâmetro; a citação e as premissas da referência também estão lá "
                            "(<font face='Courier'>&lt;campanha&gt;/&lt;família&gt;/model/card.json</font>).", small))
+    story.append(Paragraph("As duas coleções novas: subsistemas e acoplamentos", h3))
+    story.append(Paragraph(
+        "As oito famílias mais recentes não são mais um componente industrial: são os <b>subsistemas de um veículo "
+        "lançador</b> (<font face='Courier'>pp_thermalshield</font>, <font face='Courier'>pp_cryotank</font>, "
+        "<font face='Courier'>pp_spacethermal</font>, <font face='Courier'>pp_slosh</font>) e os <b>acoplamentos</b> em "
+        "que o segundo campo existe por causa do primeiro (<font face='Courier'>pp_cht</font>, "
+        "<font face='Courier'>pp_aeroelastic</font>, <font face='Courier'>pp_poroelastic</font>, "
+        "<font face='Courier'>pp_thermalstress</font>). O foguete inteiro não é um espaço de projeto; os subsistemas "
+        "são, e um modelo multifísico não é o que prevê duas grandezas, é o que aprende como uma move a outra.", body))
+    story.append(Paragraph(
+        "Elas são também as que transformaram os ganchos de verificação em propriedade do catálogo: sete declaram uma "
+        "quantidade que tem de fechar (<font face='Courier'>ρc∫(T−T₀)dx = q''t</font> no escudo, "
+        "<font face='Courier'>Q = 4πk r² dT/dr</font> constante no isolamento, o calor irradiado igual ao que entra no "
+        "painel, o calor que a corrente quente entrega no recuperador, o excesso de pressão que resta no solo, o "
+        "momento da tensão térmica), seis um valor de contorno exato (a face aquecida, a parede criogênica, as duas "
+        "entradas do trocador, o topo drenado, a face fria da placa) e seis o resíduo da equação que o campo obedece (a "
+        "similaridade do escudo, o Laplace radial, a aleta radiativa, o balanço da corrente quente, a equação de Bessel "
+        "do modo de sloshing, <font face='Courier'>EI w'' = M</font> da asa). O que elas pegaram está na seção dos "
+        "portões: dois erros de sinal e de fator que o erro L2 do campo não via.", body))
 
     # ------------------------------------------------------------------------------------- as geometrias, desenhadas
     story.append(PageBreak())
@@ -1324,15 +1343,21 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     gate_rows = [(row["family"], name, entry) for row in rows
                  for name, entry in ((row.get("evidence") or {}).get("gates") or {}).items()
                  if entry.get("status") != "not run" and name != "accuracy"]
-    # o exemplo sai dos dados: o primeiro portão que não é de acurácia e que rodou vira a frase
+    gate_rows.sort(key=lambda item: (item[0], item[1]))
+    families_with_gate = len({family for family, _, _ in gate_rows})
+    # o exemplo sai dos dados: o primeiro portão que falhou vira a frase — um portão que passou não ensina nada aqui
     conservation_phrase = ""
     for family, name, entry in gate_rows:
-        if name != "accuracy":
+        if entry.get("status") == "failed":
             conservation_phrase = (f" O que ela mostra é o que o L2 não mostra: em <font face='Courier'>{family}</font> "
-                                   f"o portão de {name} saiu <b>{entry.get('status')}</b> — {entry.get('detail', '')}.")
+                                   f"o portão de {name} saiu <b>reprovado</b> — {entry.get('detail', '')}.")
             break
     if gate_rows:
         story.append(Paragraph("Os portões que correram", h3))
+        story.append(Paragraph(
+            f"{len(gate_rows)} portões rodaram em {families_with_gate} famílias. Um portão só entra nesta tabela quando "
+            "a família declara a quantidade que ele pergunta; o que ninguém declarou continua fora, e o texto do fim "
+            "da seção diz o que ele cobraria.", small))
         data = [["família", "portão", "estado", "valor", "o que foi perguntado"]]
         for family, name, entry in gate_rows:
             data.append([family, name, entry.get("status", "—"),
@@ -1526,8 +1551,10 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     story.append(Paragraph("O que ela pediu, e onde cada pedido está agora:", body))
     seeded = [row for row in rows if row.get("repetitions")]
     locked = [row for row in rows if row.get("locked_test")]
+    gated = [row for row in rows
+             if any(entry.get("status") != "not run"
+                    for entry in ((row.get("evidence") or {}).get("gates") or {}).values())]
     engineered = [row for row in rows if (row.get("evidence") or {}).get("engineering")]
-    gated = [row for row in rows if (row.get("evidence") or {}).get("gates")]
     story.append(Paragraph(
         "• <b>um piso mais forte que o campo constante</b> — o campo emprestado dos corpos mais parecidos do treino "
         f"{neighbour_phrase}; "
@@ -1555,6 +1582,14 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
         "de verdade nas duas ou três que o cliente usa, com dados de maior fidelidade); <b>Fase 3 — industrialização</b> "
         "(custo, speedup, break-even, cartão de limitações assinado); <b>Fase 4 — modelos de fundação</b>, com o "
         "corpus de que hoje não se dispõe.", body))
+    story.append(Paragraph(
+        f"<b>Onde a fase 1 está:</b> as sete pendências que a revisão apontou estão implementadas e medindo — protocolo "
+        f"no número, sementes ({len(seeded)} famílias com a barra), teste travado ({len(locked)} famílias), controle da "
+        f"aquisição ativa (uma família, e o controle ganhou do guiado), métricas de engenharia ({len(engineered)} "
+        f"famílias), portões do VeriPhysics ({len(gated)} famílias respondem a pelo menos um) e o ponto de equilíbrio "
+        "por família. O que a fase 1 <i>mostra</i> é o que a fase 2 tem de resolver: a média das famílias bate o campo "
+        "constante com folga e não chega à tolerância que ela mesma declarou — 240 corpos não são o suficiente para um "
+        "espaço de projeto de seis dimensões, e é isso que o próximo orçamento de dados tem de comprar.", body))
 
     story.append(Paragraph("Ponto de equilíbrio: com quantas consultas o modelo se paga", h2))
     measured_cost = document.get("breakeven") or {}

@@ -43,6 +43,8 @@ REPO = "Wing-sample"
 CASE_DIR = "OnShape_luminary_crm_version001"
 SURFACE = "merged_surfaces.vtp"
 SIDECARS = ("params.json", "forces.json", "metadata.json")
+#: o caso já compactado, guardado ao lado do cru para que uma queda não custe o download inteiro
+ROW_FILE = "compact_row.npz"
 
 #: o campo que a família aprende. O ``Wing-sample`` traz pressão em pascal (o ``Wall Shear Stress`` está lá também,
 #: mas em três componentes e com sinal): a comparação de campo é em :math:`C_p`, que é o que a literatura publica
@@ -154,6 +156,29 @@ def compact_case(directory: Path, n_points: int, seed: int) -> dict[str, Any]:
                            "air_density": float(params["air_density"]), "seed": seed}}
 
 
+def _save_row(directory: Path, row: dict[str, Any]) -> None:
+    """Grava **um** caso compactado ao lado do cru, para que uma queda não custe os outros.
+
+    O ``build`` empilha as linhas em memória e só escreve o ``.npz`` no fim; se o processo morrer na última volta, o
+    download inteiro se perde — foi o que aconteceu com setenta e nove casos. Cada caso compactado passa a ser um
+    arquivo de 700 kB que o build seguinte aproveita, e a retomada custa o que falta, não o que já foi feito.
+    """
+    np.savez_compressed(directory / ROW_FILE, points=row["points"], normals=row["normals"], cp=row["cp"],
+                        summary=np.array(json.dumps({"params": row["params"], "forces": row["forces"],
+                                                     "provenance": row["provenance"]}, ensure_ascii=False)))
+
+
+def _load_row(directory: Path) -> dict[str, Any] | None:
+    """O caso já compactado, quando ele está ao lado do cru."""
+    path = directory / ROW_FILE
+    if not path.is_file():
+        return None
+    stored = np.load(path, allow_pickle=True)
+    summary = json.loads(str(stored["summary"]))
+    return {"points": stored["points"], "normals": stored["normals"], "cp": stored["cp"],
+            "params": summary["params"], "forces": summary["forces"], "provenance": summary["provenance"]}
+
+
 def build(root: Path | None = None, *, samples: int | None = None, n_points: int = 2048,
           scratch: Path | None = None, force: bool = False) -> Path:
     """Baixa e compacta ``samples`` casos, um de cada vez, e devolve o caminho do ``.npz``.
@@ -182,6 +207,11 @@ def build(root: Path | None = None, *, samples: int | None = None, n_points: int
     for index, case in enumerate(cases, 1):
         directory = scratch / case
         surface_file = directory / SURFACE
+        done_row = _load_row(directory)
+        if done_row is not None and not force:
+            rows.append(done_row)
+            print(f"  [{index}/{len(cases)}] {case}: compactado de uma rodada anterior")
+            continue
         if not surface_file.is_file():
             started = time.time()
             url = (f"https://huggingface.co/datasets/luminary-shift/{REPO}/resolve/main/"
@@ -193,7 +223,9 @@ def build(root: Path | None = None, *, samples: int | None = None, n_points: int
             print(f"  [{index}/{len(cases)}] {case}: {size / 1e6:.0f} MB em {time.time() - started:.0f} s")
         elif index % 10 == 0:
             print(f"  [{index}/{len(cases)}] {case}: já estava em disco")
-        rows.append({"case": case, **compact_case(directory, n_points, seed=index)})
+        row = {"case": case, **compact_case(directory, n_points, seed=index)}
+        _save_row(directory, {key: value for key, value in row.items() if key != "case"})
+        rows.append(row)
         surface_file.unlink()                            # o cru não fica: o compactado já o contém
         for sidecar in SIDECARS:
             (directory / sidecar).unlink(missing_ok=True)

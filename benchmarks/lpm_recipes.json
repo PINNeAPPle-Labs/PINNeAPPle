@@ -73,7 +73,7 @@
   "pp_cavity_ghia": 6.1,
   "pp_shift_wing": 0.05
  },
- "train_seconds_per_design_epoch": 0.017986,
+ "train_seconds_per_design_epoch": 0.4402,
  "order": [
   "pp_fin",
   "pp_airfoil",

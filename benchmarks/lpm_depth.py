@@ -92,6 +92,34 @@ def compare(shallow_root: Path, deep_root: Path, families: list[str] | None = No
                      "o gargalo não é orçamento de simulação")}
 
 
+def curve(roots: list[Path], families: list[str] | None = None) -> dict[str, Any]:
+    """A curva de uma família em **três ou mais** escalas: os pontos e o expoente entre cada par vizinho.
+
+    Duas escalas dizem se o erro cai; três dizem se ele para de cair. Com dois pontos, um expoente de 0,21 tanto pode
+    ser a inclinação de uma reta quanto a média de uma curva que já achatou — e a diferença entre as duas decide se vale
+    gerar mais corpos ou se o próximo esforço é noutro lugar.
+    """
+    names = families or sorted({path.parent.parent.name for path in roots[-1].glob("*/model/card.json")})
+    out: dict[str, Any] = {}
+    for name in names:
+        points = []
+        for root in roots:
+            summary = _summary(_card(root, name))
+            if summary is None:
+                continue
+            points.append({"n_geometries": summary["n_geometries"], "relative_l2": summary["relative_l2"],
+                           "tolerance": summary["tolerance"]})
+        if len(points) < 3:
+            continue
+        points.sort(key=lambda p: p["n_geometries"])
+        steps = [{"from": a["n_geometries"], "to": b["n_geometries"],
+                  "exponent": slope({"n_geometries": a["n_geometries"], "relative_l2": a["relative_l2"]},
+                                    {"n_geometries": b["n_geometries"], "relative_l2": b["relative_l2"]})}
+                 for a, b in zip(points, points[1:], strict=False)]
+        out[name] = {"points": points, "steps": steps}
+    return out
+
+
 def table(document: dict[str, Any]) -> str:
     """Uma tabela de terminal: as duas escalas, o expoente e se a tolerância foi atingida."""
     rows = document.get("rows") or []
@@ -119,6 +147,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     document = compare(args.shallow.expanduser(), args.deep.expanduser(), args.families)
+    if args.also:
+        roots = [args.shallow.expanduser(), args.deep.expanduser(), *[p.expanduser() for p in args.also]]
+        curves = curve(roots, args.families)             # ``curve`` ordena os pontos por número de corpos
+        if curves:
+            document["curves"] = curves
+            for name, entry in curves.items():
+                points = " -> ".join(f"{p['n_geometries']}:{p['relative_l2']:.4f}" for p in entry["points"])
+                steps = ", ".join(f"{s['exponent']:.2f}" for s in entry["steps"] if s["exponent"] is not None)
+                print(f"  curva {name}: {points} (expoentes {steps})")
     print(table(document))
     if document.get("median_exponent") is not None:
         print(f"\nexpoente mediano: p = {document['median_exponent']:.2f} "

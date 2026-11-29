@@ -66,3 +66,23 @@ def test_a_campaign_without_cards_says_it_has_nothing_rather_than_printing_an_em
     document = lpm_depth.compare(tmp_path / "shallow", tmp_path / "deep")
     assert document["rows"] == [] and document["median_exponent"] is None
     assert lpm_depth.table(document) == "nenhuma família medida nas duas escalas"
+
+
+def test_three_scales_say_whether_the_error_stops_falling(tmp_path):
+    """Duas escalas dão a inclinação média; três dizem se ela já achatou — e é isso que decide o próximo orçamento."""
+    _card(tmp_path / "a", "pp_algo", held=0.16, bodies=60)
+    _card(tmp_path / "b", "pp_algo", held=0.08, bodies=240)     # p = 0,5: cobertura
+    _card(tmp_path / "c", "pp_algo", held=0.075, bodies=960)    # e aqui o erro para de cair
+    curves = lpm_depth.curve([tmp_path / "a", tmp_path / "b", tmp_path / "c"])
+    steps = curves["pp_algo"]["steps"]
+    assert len(steps) == 2
+    assert steps[0]["exponent"] == pytest.approx(0.5, abs=0.02)
+    assert steps[1]["exponent"] < 0.1, steps
+    assert [p["n_geometries"] for p in curves["pp_algo"]["points"]] == [60, 240, 960]
+
+
+def test_two_scales_are_not_a_curve(tmp_path):
+    """Com dois pontos não há curva a declarar: quem quiser a curva dá a terceira escala."""
+    _card(tmp_path / "a", "pp_algo", held=0.16, bodies=60)
+    _card(tmp_path / "b", "pp_algo", held=0.08, bodies=240)
+    assert lpm_depth.curve([tmp_path / "a", tmp_path / "b"]) == {}

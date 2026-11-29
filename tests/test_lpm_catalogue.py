@@ -16,14 +16,17 @@ import pytest
 
 from pinneapple_neural.lpm_families_solver import calculix_available, openfoam_available
 from pinneapple_neural.lpm_pipeline import build, draw, families
+from pinneapple_neural.lpm_real_reservoir import dataset_root as reservoir_root
 
 CATALOGUE = families()
 NAMES = sorted(CATALOGUE)
-#: as duas famílias cuja referência é um solver: sem o binário não há campo a conferir, e o teste tem de dizer isso
-#: em vez de falhar — o catálogo continua válido numa máquina sem OpenFOAM nem CalculiX
-SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available()}
-PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="o solver da referência não está "
-                                                                              "instalado nesta máquina"))
+#: as famílias cuja referência é um solver ou a campanha de outro: sem o binário ou sem o dado não há campo a conferir,
+#: e o teste tem de dizer isso em vez de falhar — o catálogo continua válido numa máquina sem OpenFOAM, sem CalculiX e
+#: sem o dataset do reservatório
+SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available(),
+          "pp_reservoir_opm": (reservoir_root() / "dataset.npz").is_file()}
+PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="a referência desta família não está "
+                                                                              "disponível nesta máquina"))
           if name in SOLVER else name for name in NAMES]
 #: the families whose outline follows the design, so their point count is a property of the design and not a constant
 LEGACY = {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}

@@ -26,15 +26,19 @@ import numpy as np
 import torch
 
 from ..lpm import Design
+from .validity import DESIGN_GATE_SCHEMA
 
 if TYPE_CHECKING:                                       # the annotations are strings; this is for the readers of them
     from ..lpm_pipeline import DesignSpec
 
-#: the two schemas this module writes; re-exported by the pipeline so a caller has one place to import from
+#: the two schemas this module writes; re-exported by the pipeline so a caller has one place to import from.
+#: ``DESIGN_GATE_SCHEMA`` is :mod:`pinneapple_neural.lpm_stages.validity`'s, re-exported here because it is the dataset
+#: that records the verdict
 DATASET_SCHEMA = "pinneapple.lpm.dataset/1"
 PROGRESS_SCHEMA = "pinneapple.lpm.progress/1"
 
-__all__ = ["DATASET_SCHEMA", "PROGRESS_SCHEMA", "extend_dataset", "generate_dataset", "load_dataset"]
+__all__ = ["DATASET_SCHEMA", "DESIGN_GATE_SCHEMA", "PROGRESS_SCHEMA", "extend_dataset", "generate_dataset",
+           "load_dataset"]
 
 
 # ---------------------------------------------------------------------------------------------------------- stage 3
@@ -70,12 +74,34 @@ def _progress(path: Path, *, kind: str, family: str, started_at: str, started: f
     _write_progress(path, payload)
 
 
+def _gate_of(exc: BaseException) -> str:
+    """Qual portão recusou o projeto — a geometria que não é um corpo, o solver que não convergiu, ou a referência.
+
+    A distinção é o que faz o ``failed`` do manifesto ser útil: "recusado pela geometria" pede um sampler melhor, e
+    "não convergiu" pede um caso melhor. Somados no mesmo número, os dois escondem o problema que importa.
+    """
+    from .validity import GeometryRejected
+
+    if isinstance(exc, GeometryRejected):
+        return "geometry"
+    if type(exc).__name__ == "CaseNotConverged":
+        return "solver"
+    return "reference"
+
+
 def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float, ...],
                   cache_local: bool) -> tuple[dict[str, Any], int, int]:
     """Build one design, write it as an ``.npz``, and return its manifest record with the value and point counts."""
     from ..lpm_pipeline import build  # the second stage, which is where a design is made
+    from .validity import require as require_design_gate
 
     design = build(family, spec)
+    # o portão da geometria, antes de qualquer coisa ir para o disco: a nuvem (e a malha, quando a família escreve uma,
+    # e a malha do solver, quando ele sabe dizê-lo) tem de ser um corpo. Ele recebe os pontos em metros — o `build`
+    # normalizou pelo comprimento da família, então aqui eles voltam, e a ida e volta em float32 não move nenhum
+    # limiar: as regras são de ordens de grandeza, não de dígitos
+    gate = require_design_gate(family, spec, design.points.numpy() * float(family.characteristic_length_m),
+                               design.normals.numpy())
     if cache_local:
         from ..lpm import multiscale_neighbourhood
         # once per design, at the moment the geometry is fixed: the fit reads these instead of rebuilding the
@@ -88,7 +114,12 @@ def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float,
              params=design.params.numpy(), target=design.target.numpy(),
              **({"local": design.local.numpy()} if design.local is not None else {}))
     record = {**spec.as_dict(), "file": f"designs/{name}", "sha256": _sha256(path),
-              "n_points": int(design.points.shape[0]), "n_fields": int(design.target.shape[1])}
+              "n_points": int(design.points.shape[0]), "n_fields": int(design.target.shape[1]),
+              "design_gate": gate.get("metrics") or {}}
+    if gate.get("notes"):
+        # o que o portão viu e não recusou: uma nuvem que é uma curva, normais nulas, pontos repetidos na costura. Vai
+        # escrito porque um dataset cujo defeito conhecido está no manifesto é diferente de um que esconde o defeito
+        record["gate_notes"] = list(gate["notes"])
     return record, int(design.target.numel()), int(design.points.shape[0])
 
 
@@ -136,7 +167,7 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
             # um projeto que a referência não resolve não derruba os outros 959: ele entra no manifesto como falha,
             # com a razão, e o dataset é o que sobrou — que é a verdade. Sem isso, uma família cujo solver reprova
             # 2% dos casos perde a campanha inteira (ou, pior, grava o campo reprovado)
-            failed.append({"label": spec.label, "reason": f"{exc.__class__.__name__}: {exc}"})
+            failed.append({"label": spec.label, "gate": _gate_of(exc), "reason": f"{exc.__class__.__name__}: {exc}"})
             if verbose:
                 print(f"  {spec.label}: falhou ({failed[-1]['reason']})")
             continue
@@ -160,14 +191,18 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         "n_designs": len(records),
         "n_failed": len(failed),
         "failed": failed,
+        "design_gate": DESIGN_GATE_SCHEMA,
+        "n_rejected_by_geometry": sum(1 for item in failed if item.get("gate") == "geometry"),
         "n_points": points_total,
         "n_values": fields_total,
         "seconds": round(time.monotonic() - started, 3),
         "designs": records,
         "local": {"radii": list(radii), "cached": bool(cache_local)},
         "note": ("every field in this dataset was produced by the family's own reference (see "
-                 "family.reference); no solver was run unless that reference says implements=solver. A design whose "
-                 "reference failed is listed in `failed` with the reason and is not in the dataset"),
+                 "family.reference); no solver was run unless that reference says implements=solver. Every design "
+                 "passed the geometry gate first (design_gate: the point cloud, the family's mesh when it writes one, "
+                 "and the solver's own mesh verdict); a design a gate refused is listed in `failed` with the gate that "
+                 "refused it and the reason, and is not in the dataset"),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     if progress_every_s > 0:

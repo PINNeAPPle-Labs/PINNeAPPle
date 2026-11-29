@@ -1,4 +1,4 @@
-"""As equações das 56 famílias em LaTeX: o que cada referência resolve, na forma em que se lê e se confere.
+"""As equações do catálogo em LaTeX: o que cada referência resolve, na forma em que se lê e se confere.
 
 Fica num módulo e não espalhado pelas classes porque é a única parte do catálogo que é *texto matemático*: o relatório
 renderiza cada linha com o mathtext do matplotlib, e uma equação que não compila aparece como erro na hora de gerar o
@@ -136,6 +136,10 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                        r"\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
     "pp_contact2d": (r"p_n\geq0,\quad g_n\geq0,\quad p_n\,g_n=0,\quad "
                      r"\left|p_t\right|\leq\mu\,p_n,\quad \bar p=\frac{p_n}{E\,\delta/h}",),
+    # ---- dado de campanha: o campo é o que o solver escreveu, não uma forma que este repositório fecha -------------
+    "pp_reservoir_opm": (r"\frac{\partial}{\partial t}\left(\frac{\phi S_\alpha}{B_\alpha}\right)="
+                         r"\nabla\cdot\left(\frac{k\,k_{r\alpha}}{\mu_\alpha B_\alpha}\nabla p\right)+q_\alpha,"
+                         r"\quad \alpha\in\left\{w,g\right\}",),
 }
 
 __all__ = ["EQUATIONS"]

@@ -821,12 +821,22 @@ Every family above has a closed form on the other side: a series, an integral, a
 what makes them checkable — and it is also the limit of the claim, because a model fitted to a form learns the form.
 `pinneapple_neural/lpm_families_solver.py` adds two families whose reference is the **solver**: OpenFOAM for the
 channel, CalculiX for the contact. The field the model learns is what the solver returned, which is the same kind of
-pipeline a surrogate for real work has to live on.
+pipeline a surrogate for real work has to live on. `pinneapple_neural/lpm_real_reservoir.py` adds a third, and it is
+the hardest of the three on purpose: its reference is a **campaign we ran** — eleven SPE10 Model 1 scenarios solved by
+OPM Flow 2026.04, read back from the dataset the campaign wrote (see `PINNEAPPLE_LPM_RESERVOIR`).
 
 | family | case | solver | what the field is |
 |---|---|---|---|
 | `pp_channelbump` | channel with a bump in it, Re 60–300 | OpenFOAM `simpleFoam`, five-block conforming mesh | `C_p` along the bump contour |
 | `pp_contact2d` | block pressed onto a rigid base, face with a micro-metre out-of-parallelism | CalculiX `ccx`, `*CONTACT PAIR` with Coulomb friction | contact pressure along the interface |
+| `pp_reservoir_opm` | a 100 × 1 × 20 slice of SPE10 Model 1, eleven injection scenarios over 5.4 years | OPM Flow 2026.04 (`simr-opm:2026.04`) | pressure (MPa) and the two saturations in 400 of the 2,000 cells |
+
+The reservoir is the first family where **the geometry does not change**: the grid is the same in all eleven scenarios,
+so the point cloud is identical for every design and the model learns the field from the operating point, the time and
+three scalars summarising the permeability realisation. Two scenarios with the same three scalars have different
+fields, and that difference is the floor of the family's error. It is in the catalogue because a real surrogate rarely
+gets a case where the geometry carries all the information — and because the card should say so rather than let the
+held-out number imply otherwise.
 
 Three things change when the reference is a solver, and all three are in the card:
 
@@ -902,6 +912,38 @@ promoting are the ones whose closed form is an approximation of the physics it n
 Each of them is a day of deck work plus the per-design cost this section just measured (seconds, not milliseconds), so
 the order in the table is the order of what the closed form leaves out, not what is easiest to write.
 
+## The gate every design passes before it is written
+
+A field is only a reference if the geometry that produced it is a body. `pinneapple_neural/lpm_stages/validity.py` is
+that check, and the dataset stage runs it on **every** design — not on a sample, not on the first one of each body —
+before anything reaches the disk. Three layers, in the order the problem would appear:
+
+| layer | what it looks at | what refuses the design |
+|---|---|---|
+| the cloud | the surface points and normals every family returns | a non-finite value, a wrong shape, a cloud collapsed to a single point, and an extent that is not a plausible fraction of the declared `characteristic_length_m` (a unit error) |
+| the mesh | `geometry_mesh`, for the families that write their body | a zero-area triangle, a non-manifold edge, a face index that points at a vertex that does not exist |
+| the solver's mesh | `mesh_quality`, for the families whose reference meshes the body | OpenFOAM `checkMesh` not saying "Mesh OK", a CalculiX CPE4 with a non-positive signed area, an element with sides past 50:1 |
+
+Two severities, and the difference is the design of the gate. A **reason** refuses the design and lands in the
+manifest's `failed` with the gate that refused it (`geometry`, `solver` or `reference`). A **note** does not refuse
+anything and is written beside the design in `gate_notes`: a polar grid's repeated point at its axis, a family whose
+field lives on a line and therefore declares `dim = 2` with one flat axis (seventeen of them do), a family with zero
+normals because it has no surface, an open patch instead of a closed solid (six of the catalogue's meshes are patches),
+and the two that a **welded assembly** produces by construction — faces that land exactly on top of each other
+(`pp_fin3d` welds eight fins onto a base: 564 intersecting pairs, 508 of them coincident) and a face wound inside out
+(`pp_bracket3d`, 36 edges). Banning a family over a property it declares in every design would close the catalogue
+instead of improving it — and hiding the measurement would be worse than the defect.
+
+The gate found one on its first run: `pp_antenna`'s sphere of directions had 32 zero-area triangles after the pole rows
+were welded, which left it with 34 non-manifold edges and 33 shells instead of a closed sphere. `lpm_meshes.weld` now
+drops a triangle that collapses in the weld, and the sphere is watertight again. The manifest records the verdict:
+`design_gate` names the schema, `n_rejected_by_geometry` counts the refusals, and each design carries its own
+`design_gate` metrics (aspect, extent over length, rank, spacing, and the mesh counts when there is a mesh).
+
+A campaign that began before the gate existed keeps datasets without a verdict. `python -m benchmarks.lpm_audit --out
+<dir>` walks each `manifest.json`, asks the family for the geometry again and writes `gate_audit.json` beside it —
+reusing the same gate, without re-solving any field.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or
@@ -909,6 +951,6 @@ the order in the table is the order of what the closed form leaves out, not what
   linear 2-D elasticity. Each family lists its own assumptions.
 - The models are only as good as their data. A design space of a few dozen bodies is a smoke test; the held-out error
   falls with the number of bodies, which is what generating the full datasets is for.
-- Two families have a solver on the other side (`pp_channelbump`, `pp_contact2d`); the rest do not, and for those
-  nothing here validates a model against a solver run or a test. That is an independent review, and the card's
-  `trust.not_measured` says so.
+- Three families have a solver on the other side (`pp_channelbump`, `pp_contact2d`, `pp_reservoir_opm`); the rest do
+  not, and for those nothing here validates a model against a solver run or a test. That is an independent review, and
+  the card's `trust.not_measured` says so.

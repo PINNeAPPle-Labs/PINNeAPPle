@@ -425,8 +425,9 @@ def families() -> dict[str, FieldFamily]:
 
     Five generate their fields from a reference this repository implements
     (:mod:`pinneapple_neural.lpm_families`); ``pp_airfoil_rans`` fits the same model on a **published** OpenFOAM
-    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), which is how the methodology is shown on data nobody
-    here produced.
+    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), and ``pp_reservoir_opm`` on a campaign of ours read back
+    from the OPM Flow dataset (:mod:`pinneapple_neural.lpm_real_reservoir`) — the methodology shown on data nobody here
+    produced, and then on data we did.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
     from .lpm_families_advanced import P2_FAMILIES
@@ -436,6 +437,7 @@ def families() -> dict[str, FieldFamily]:
     from .lpm_families_solver import P5_FAMILIES
     from .lpm_families_space import P3_FAMILIES
     from .lpm_real_data import RansAirfoil
+    from .lpm_real_reservoir import P6_FAMILIES
 
     # the first eleven in the order the campaign runs them, then the programmes: each one a design space with its own
     # reference, and the same five stages behind every one of them. The space and multiphysics programmes are the ones
@@ -443,7 +445,8 @@ def families() -> dict[str, FieldFamily]:
     # is a **solver** — OpenFOAM for the channel, CalculiX for the contact — and not a form this repository closes.
     # They are registered here so that `--families` and the queue find them by the same name as everything else.
     industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
-    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES, *P5_FAMILIES))
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES, *P5_FAMILIES,
+                                        *P6_FAMILIES))
     return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 

@@ -1,12 +1,13 @@
 """Famílias de alta fidelidade: a referência é o solver, não uma fórmula.
 
-As outras cinquenta e seis famílias do catálogo aprendem uma referência que este repositório **escreve** — uma forma
+As outras cinquenta e nove famílias do catálogo aprendem uma referência que este repositório **escreve** — uma forma
 fechada, uma série, ou um solver pequeno em numpy. Isso é honesto e é rápido, mas não é o que a Luminary faz: lá o
 alvo de um modelo de CFD é um campo que saiu de um solver de CFD. A diferença não é de estilo, é de substância — um
 modelo ajustado a uma fórmula aprendeu a fórmula, e o erro que ele tem é o erro da fórmula, que ninguém mediu.
 
 Estas famílias fecham essa distância: cada projeto é **resolvido** pelo solver que a indústria usa, e o campo que o
-modelo aprende é o que ele escreveu.
+modelo aprende é o que ele escreveu. A terceira fonte de campo resolvido é uma campanha nossa, lida do dataset que ela
+escreveu (:mod:`pinneapple_neural.lpm_real_reservoir`).
 
 | família | solver | caso | campo |
 |---|---|---|---|
@@ -117,6 +118,36 @@ def _run(command: list[str], cwd: Path, *, shell_prefix: str = "", timeout: floa
     if process.returncode != 0 or "FOAM FATAL" in output:
         raise RuntimeError(f"{' '.join(command)} falhou em {cwd}:\n{output[-2000:]}")
     return output
+
+
+def _parse_cpe4(deck: str) -> tuple[np.ndarray, np.ndarray]:
+    """Os nós e os elementos CPE4 lidos do texto do deck, na ordem — o que o ``ccx`` vai ler, não uma segunda cópia.
+
+    Devolve ``(nodes (N,3), elements (E,4))`` com os ids do deck. Só as seções ``*NODE`` e ``*ELEMENT, TYPE=CPE4``
+    contam: ``*NODE PRINT`` é saída, não malha, e um ``*ELEMENT`` de outro tipo não é o elemento que a família mede.
+    """
+    nodes: list[list[float]] = []
+    elements: list[list[int]] = []
+    mode = ""
+    for line in deck.splitlines():
+        text = line.strip()
+        if not text:
+            continue
+        if text.startswith("*"):
+            upper = text.upper()
+            if upper.startswith("*NODE") and "PRINT" not in upper and "FILE" not in upper:
+                mode = "node"
+            elif upper.startswith("*ELEMENT") and "CPE4" in upper:
+                mode = "element"
+            else:
+                mode = ""
+            continue
+        tokens = text.split(",")
+        if mode == "node" and len(tokens) >= 3:
+            nodes.append([float(tokens[1]), float(tokens[2]), float(tokens[3]) if len(tokens) > 3 else 0.0])
+        elif mode == "element" and len(tokens) >= 5:
+            elements.append([int(float(t)) for t in tokens[1:5]])
+    return np.asarray(nodes, dtype=float), np.asarray(elements, dtype=int)
 
 
 # ==================================================================== pp_channelbump: CFD de verdade (OpenFOAM)
@@ -482,6 +513,59 @@ relaxationFactors { fields { p 0.2; } equations { U 0.5; } }
                             / max(float(np.linalg.norm(reference[:, 0])), 1e-12))
         return {"coarse_seconds": coarse, "refined_relative_l2_on_cp": difference}
 
+    def mesh_quality(self, spec: DesignSpec, *, cells: tuple[int, int, int, int] | None = None) -> dict[str, Any]:
+        """O ``checkMesh`` do OpenFOAM sobre a malha que **este** projeto gera, não sobre uma malha de exemplo.
+
+        O portão de geometria do pipeline confere a nuvem de sondas; ele não vê a malha de blocos que o ``blockMesh``
+        constrói a partir do degrau. Aqui ela é construída e medida pelo próprio preprocessador (aspecto, não
+        ortogonalidade, assimetria) e o veredito é o do OpenFOAM: reprovada a malha, o campo que sairia dela não entra
+        no dataset. Custa ~2 s (blockMesh mais checkMesh) contra os ~5 s do caso inteiro, e o veredito fica no cache
+        junto do caso.
+        """
+        root = solver_root()
+        if root is None:                                  # sem OpenFOAM a família não resolve de qualquer forma
+            return {"ok": True, "reasons": [], "metrics": {"check_mesh": "not run (no OpenFOAM)"}}
+        signature = _signature({"family": self.name, "mesh": CASE_VERSION, "geometry": spec.geometry,
+                                "operating": spec.operating, "cells": list(cells or ())})
+        directory = _cache_root() / self.name / "mesh" / signature
+        cached = directory / "quality.json"
+        if cached.is_file():
+            return json.loads(cached.read_text(encoding="utf-8"))
+        directory.mkdir(parents=True, exist_ok=True)
+        case = Path(tempfile.mkdtemp(prefix="mesh-", dir=directory))
+        try:
+            for name, text in self._case_files(spec, cells=cells).items():
+                target = case / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+            prefix = f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+            _run(["blockMesh"], case, shell_prefix=prefix)
+            output = _run(["checkMesh"], case, shell_prefix=prefix)
+        finally:
+            shutil.rmtree(case, ignore_errors=True)
+        ok = "Mesh OK" in output
+        metrics: dict[str, Any] = {"check_mesh": "Mesh OK" if ok else "failed"}
+        for line in output.splitlines():
+            text = line.strip()
+            for key, label in (("Max aspect ratio", "aspect_ratio"), ("Max skewness", "skewness")):
+                if text.startswith(key):
+                    value = text.split("=")[-1].split()[0].strip(".")
+                    try:
+                        metrics[label] = float(value)
+                    except ValueError:
+                        pass
+            if text.startswith("Mesh non-orthogonality Max"):
+                try:
+                    metrics["non_orthogonality"] = float(text.split("Max:")[1].split()[0])
+                except (IndexError, ValueError):
+                    pass
+        reasons = [] if ok else ["o checkMesh do OpenFOAM reprovou a malha deste projeto: "
+                                 + "; ".join(line.strip() for line in output.splitlines()
+                                             if "Failed" in line or "***" in line)[:300]]
+        verdict = {"ok": ok, "reasons": reasons, "metrics": metrics}
+        cached.write_text(json.dumps(verdict), encoding="utf-8")
+        return verdict
+
     def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
         """O arrasto de forma do degrau e o pico de sucção no seu topo.
 
@@ -778,6 +862,37 @@ class ContactBlock(FieldFamily):
         # o campo é a razão adimensional: a força sai ao multiplicar pela tensão de referência do caso
         stress = values * self._reference_stress(spec)
         return float(1e3 * np.trapezoid(stress, self._along_mm(spec)))      # MPa·mm -> N/m
+
+    def mesh_quality(self, spec: DesignSpec, *, cells: tuple[int, int] | None = None) -> dict[str, Any]:
+        """A qualidade dos CPE4 do deck que vai para o ``ccx``: área com sinal, proporção de lados, elemento invertido.
+
+        O ``ccx`` não tem um ``checkMesh``: ele aceita o deck e o que acontece com um elemento invertido é um corte no
+        incremento, que aparece depois como "não convergiu" — sem dizer que a causa é a malha. Aqui a malha é lida do
+        **próprio texto do deck** (não de uma segunda construção que poderia divergir dele) e medida em Python, o que
+        custa milissegundos.
+        """
+        nx, ny = cells or (40, 16)
+        nodes, elements = _parse_cpe4(self._deck(spec, cells=cells))
+        if elements.size == 0:
+            return {"ok": False, "reasons": ["o deck não tem elementos CPE4 para conferir"], "metrics": {}}
+        corners = nodes[elements - 1]                                  # (E, 4, 3) na ordem do elemento
+        x, y = corners[:, :, 0], corners[:, :, 1]
+        rolled_x, rolled_y = np.roll(x, -1, axis=1), np.roll(y, -1, axis=1)
+        area = 0.5 * np.sum(x * rolled_y - rolled_x * y, axis=1)      # área com sinal, regra do laço
+        edges = np.linalg.norm(np.roll(corners, -1, axis=1) - corners, axis=2)
+        ratio = edges.max(axis=1) / np.maximum(edges.min(axis=1), 1e-12)
+        metrics = {"elements": int(len(elements)), "nodes": int(len(nodes)),
+                   "min_area_mm2": float(area.min()), "area_ratio": float(area.min() / max(area.max(), 1e-30)),
+                   "max_edge_ratio": float(ratio.max()), "cells": [nx, ny]}
+        reasons: list[str] = []
+        if float(area.min()) <= 0.0:
+            reasons.append(f"{int((area <= 0.0).sum())} elemento(s) invertido(s): área com sinal {float(area.min()):.3g}")
+        elif float(area.min() / max(area.max(), 1e-30)) < 1e-4:
+            reasons.append(f"o menor elemento tem {float(area.min() / area.max()):.3g} da área do maior: a malha é "
+                           f"quase degenerada naquele canto")
+        if float(ratio.max()) > 50.0:
+            reasons.append(f"um elemento tem lados na razão {float(ratio.max()):.3g}: o CPE4 fica mal condicionado")
+        return {"ok": not reasons, "reasons": reasons, "metrics": metrics}
 
     def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
         """A pressão de pico, onde ela está e quanto da interface fechou — os números de um assentamento."""

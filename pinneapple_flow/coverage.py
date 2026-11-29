@@ -49,6 +49,8 @@ REASONS: dict[str, str] = {
                                     "exercised through the families that build a mesh, not by a node",
     "pinneapple_neural.lpm_stages": "the five stages split out of the pipeline (dataset, fit, space, gates, trust); "
                                     "driven by the lpm pipeline command line",
+    "pinneapple_neural.lpm_real_reservoir": "a campaign of ours (SPE10 no OPM Flow) read back from its dataset: a "
+                                            "design space, consumed by the same command line",
     "pinneapple_neural.lpm_real_data": "a published simulation campaign read through the dataset loader; its gates "
                                        "report what passed, which data_gates() prints outside a node",
     # compatibility shims and infrastructure

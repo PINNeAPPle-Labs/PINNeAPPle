@@ -73,11 +73,18 @@ def weld(vertices: np.ndarray, faces: np.ndarray, *, decimals: int = 9) -> tuple
     As faces de uma caixa são escritas uma a uma e cada uma tem os seus próprios vértices nos cantos; sem soldar, o
     corpo tem uma aresta de borda em cada quina e não é fechado, por mais que os pontos coincidam. ``decimals`` é a
     tolerância em casas decimais — os vértices vêm da mesma expressão, então coincidem exatamente.
+
+    Um triângulo que **colapsa** na solda (dois dos seus três cantos viram o mesmo vértice) deixa de existir: ele não
+    tem área, e mantê-lo faz a malha deixar de ser fechada naquele ponto. Era o que acontecia na esfera de direções da
+    antena, onde a fileira do polo vira um vértice só: 32 triângulos de área zero, 34 arestas não-manifold e a esfera
+    aberta em 33 cascas. Soldados e descartados, ela fica fechada, com uma casca e volume positivo.
     """
     vertices = np.asarray(vertices, dtype=float)
     faces = np.asarray(faces, dtype=np.int64)
     _, first, inverse = np.unique(np.round(vertices, decimals), axis=0, return_index=True, return_inverse=True)
-    return vertices[first], inverse.ravel()[faces]
+    welded = inverse.ravel()[faces]
+    collapsed = ((welded[:, 0] == welded[:, 1]) | (welded[:, 1] == welded[:, 2]) | (welded[:, 0] == welded[:, 2]))
+    return vertices[first], welded[~collapsed]
 
 
 def vertex_areas(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:

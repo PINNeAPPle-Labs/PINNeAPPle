@@ -1177,6 +1177,11 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
     for guarantee in (
             "O held-out é separado <b>por geometria</b>: nenhum corpo do treino aparece nele, então o número medido não "
             "é memória do treino.",
+            "Toda variação gerada passa por um <b>portão de geometria</b> antes de ser escrita: a nuvem de pontos, a "
+            "malha quando a família escreve uma e a malha que o solver montou (<font face='Courier'>checkMesh</font> no "
+            "OpenFOAM, os jacobianos do CalculiX). O que é recusado aparece no manifesto com o portão que recusou; o "
+            "que é defeito conhecido e não fatal — uma nuvem que é uma curva, uma normal nula — vai medido ao lado do "
+            "projeto em vez de escondido.",
             "Toda medição sai ao lado do <b>campo constante</b> (prever a média do treino): um erro só é pequeno em "
             "relação a alguma coisa.",
             "A confiança é calibrada nos projetos de treino e vira uma <b>política de decisão</b> registrada no "
@@ -1679,25 +1684,26 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "a mesma carga.", small))
 
     # ---------------------------------------------------- a referência que é um solver, e o que ela cobra no cartão
-    solver_names = ("pp_channelbump", "pp_contact2d")
+    solver_names = {"pp_channelbump": "OpenFOAM", "pp_contact2d": "CalculiX", "pp_reservoir_opm": "OPM Flow"}
     measured = [row for row in document["rows"] if row["family"] in solver_names and not row.get("planned")]
     if measured:
-        story.append(Paragraph("A referência que é um solver: o OpenFOAM e o CalculiX do outro lado", h2))
+        story.append(Paragraph("A referência que é um solver — e, no reservatório, uma campanha inteira", h2))
         story.append(Paragraph(
             "Todo o resto do catálogo mede contra uma forma que este repositório fecha — uma série, uma integral, uma "
             "EDO. Isso é o que torna cada número conferível, e é também o limite da alegação: um modelo ajustado a uma "
-            "forma aprende a forma. As duas famílias desta seção têm o <b>solver</b> do outro lado. O campo que o "
-            "modelo aprende é o que o OpenFOAM devolveu para o canal com degrau e o que o CalculiX devolveu para a "
-            "pressão de contato, e o pipeline que as produziu é o mesmo das outras — o que muda é de onde vem a "
-            "verdade e quanto ela custa.", body))
+            "forma aprende a forma. As famílias desta seção têm o <b>solver</b> do outro lado, e um pipeline idêntico ao "
+            "das outras: o campo é o que o OpenFOAM devolveu para o canal com degrau, o que o CalculiX devolveu para a "
+            "pressão de contato e o que o OPM Flow devolveu para a fatia do SPE10. A terceira é a mais dura, e a mais "
+            "honesta sobre o que o método não faz: a malha é a mesma nos onze cenários, então não há geometria para o "
+            "modelo ver — o que varia é a realização de permeabilidade, que chega só como três escalares, e é o piso "
+            "do erro dela.", body))
         recipes = json.loads(Path(__file__).with_name("lpm_recipes.json").read_text(encoding="utf-8"))
         field_seconds = recipes.get("field_seconds") or {}
         data = [["família", "referência", "corpos", "held-out", "campo\nconstante", "tolerância", "s/campo"]]
         for row in measured:
             held = row.get("held_out")
             seconds = field_seconds.get(row["family"])
-            data.append([row["family"],
-                         "OpenFOAM" if row["family"] == "pp_channelbump" else "CalculiX",
+            data.append([row["family"], solver_names[row["family"]],
                          str(row.get("n_geometries") or "—"),
                          _score(held), _score(row.get("baseline")), _score(row.get("tolerance")),
                          f"{float(seconds):.1f}" if seconds else "—"])

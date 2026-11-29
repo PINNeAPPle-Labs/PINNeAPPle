@@ -66,8 +66,12 @@ def test_the_control_round_is_read_from_its_own_record_and_not_from_the_refineme
     (control / "refinement-control.json").write_text(
         json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.22,
                     "policy": "random control"}), encoding="utf-8")
-    row = lpm_report.collect(tmp_path)["rows"][0]
+    (control / "card.json").write_text(json.dumps({"held_out": {"relative_l2": 0.22}}), encoding="utf-8")
+    document = lpm_report.collect(tmp_path)
+    row = document["rows"][0]
     assert row["control"]["held_out_relative_l2"] == 0.22
+    # a cópia do controle não é uma família: ela tem cartão e não pode aparecer na tabela como se fosse uma
+    assert [r["family"] for r in document["rows"] if not r.get("planned")] == ["pp_billet"]
     assert row["refinement"]["held_out_relative_l2"] == 0.20      # o controle não sobrescreve a rodada guiada
 
 

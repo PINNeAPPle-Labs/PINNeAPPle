@@ -300,7 +300,9 @@ class Snapshot:
 
 def collect(out: Path) -> dict[str, Any]:
     """Every family's row, the outside comparisons, the queue and the snapshot the refinement is compared against."""
-    families = sorted({p.parent.parent.name for p in out.glob("*/model/card.json")})
+    # `<família>-control` é a cópia onde o grupo de controle da aquisição roda: ela tem cartão, e não é uma família
+    families = sorted({p.parent.parent.name for p in out.glob("*/model/card.json")
+                       if not p.parent.parent.name.endswith("-control")})
     order = [name for name in ORDER if name in families] + [name for name in families if name not in ORDER]
     rows = [Snapshot(name, _read(out / name / "model" / "card.json"), _read(out / name / "model" / "refinement.json"))
             for name in order]

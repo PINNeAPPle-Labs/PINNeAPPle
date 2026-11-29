@@ -448,6 +448,7 @@ The full recipe, as estimated from the measured cost of one reference evaluation
 | `pp_nozzle3d` | 400 × 4 | 32 s | 3.6 h | closed form per sector, milliseconds |
 | `pp_exchanger3d` | 250 × 2 | 6 min | 1.5 h | 3-D immersed heat, ~0.7 s per design |
 | `pp_bracket3d` | 150 × 1 | 38 min | 0.5 h | P2 tet mesh and direct solve, ~15 s per design |
+| `pp_reservoir_opm` | the campaign's 539 designs (11 scenarios × 49 steps) | 3 s (reads `dataset.npz`) | ~1.4 h | no design space of ours either, and no geometry in it: the grid is fixed |
 
 About 28 hours in all on one machine, and the two 3-D solids are half of the wall clock even though they are the two
 with the fewest designs. Put `--out` outside the repository: the datasets are the bulk of it.

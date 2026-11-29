@@ -55,3 +55,11 @@ The design rule is the one of every `pinneapple_analysis.verification` module: t
 renders ones that exist. A check that was not run shows up as "not run", and the score says how much of it was covered.
 
 Not here: the job queue, the HTTP API, billing and the web app. They belong to the Veriphysics product, which imports this package.
+
+## Where this is going
+
+Everything above checks a **result**: a field, a run, a point in the input space. A model with memory — plasticity,
+fatigue, creep, batteries, hysteresis, a digital twin of a process — needs the checks to see the internal state and
+the path that led to it: two trajectories ending in the same state can deserve different trust. The proposed front
+that extends this package in that direction, its twelve modules, the capabilities that already exist and the ones
+that do not, is in [History-aware verification](../strategy/history_aware_verification.md).

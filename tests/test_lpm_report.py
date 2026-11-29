@@ -232,3 +232,19 @@ def test_the_two_catalogues_are_explained_where_a_reader_looks_for_them(tmp_path
     assert set(collected["queue"]["catalogues"]) == {"rigor", "baseline"}
     pdf = lpm_report.build_pdf(collected, tmp_path / "out" / "relatorio.pdf")
     assert pdf.is_file() and pdf.read_bytes()[:5] == b"%PDF-"
+
+
+def test_the_depth_study_reaches_the_document_with_both_scales_and_the_exponent(tmp_path):
+    """O estudo de profundidade é um número medido, não uma opinião: as duas escalas e o expoente vão para o PDF."""
+    _card(tmp_path, "pp_cht", held=0.1217, tolerance=0.05)
+    (tmp_path / "report").mkdir(exist_ok=True)
+    (tmp_path / "report" / "depth.json").write_text(json.dumps({
+        "schema": "pinneapple.lpm.depth/1", "median_exponent": 0.62,
+        "rows": [{"family": "pp_cht",
+                  "shallow": {"relative_l2": 0.1217, "n_geometries": 120, "tolerance": 0.05},
+                  "deep": {"relative_l2": 0.0451, "n_geometries": 480, "tolerance": 0.05},
+                  "exponent": 0.62, "within_tolerance": True}]}), encoding="utf-8")
+    document = lpm_report.collect(tmp_path)
+    assert document["depth"]["rows"][0]["deep"]["n_geometries"] == 480
+    pdf = lpm_report.build_pdf(document, tmp_path / "out" / "relatorio.pdf")
+    assert pdf.is_file() and pdf.read_bytes()[:5] == b"%PDF-"

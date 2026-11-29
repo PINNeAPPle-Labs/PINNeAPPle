@@ -341,6 +341,8 @@ def collect(out: Path) -> dict[str, Any]:
         queue = queue or _read(candidate)
     # o ponto de equilíbrio medido (benchmarks.lpm_breakeven): o custo do modelo contra o custo do solver
     breakeven = _read(out / "report" / "breakeven.json") or {}
+    # o estudo de profundidade (benchmarks.lpm_depth): a mesma família em duas escalas de dataset, e o expoente
+    depth = _read(out / "report" / "depth.json") or {}
     # the progress a fit or a refit leaves in its own directory: what is running now, and how far it got
     progress = {name: value for name in order if (value := _read(out / name / "model" / "progress.json"))}
     # the dataset manifest knows about a refinement round before the card does: the card is written at the end of the
@@ -381,7 +383,7 @@ def collect(out: Path) -> dict[str, Any]:
     document = {"built_at": datetime.now(UTC).isoformat(timespec="seconds"), "out": str(out), "families": rows,
                 "rows": rows_data, "before": before, "before_stamp": before_stamp, "before_designs": before_designs,
                 "comparisons": comparisons,
-                "progress": progress, "queue": queue or {"jobs": []}, "breakeven": breakeven,
+                "progress": progress, "queue": queue or {"jobs": []}, "breakeven": breakeven, "depth": depth,
                 "commit": _commit(Path(__file__).resolve().parent.parent)}
     document["pipeline"] = [dict(stage) for stage in PIPELINE]
     document["experiments"] = describe_experiments(document)
@@ -1630,6 +1632,43 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "da etapa. Os tempos são de parede, medidos na máquina que também estava rodando a campanha: o número "
             "absoluto é o de uma máquina ocupada, e o que a conta usa é a razão entre solver e inferência, medida sob "
             "a mesma carga.", small))
+
+    # ---------------------------------------------------- profundidade: o que quatro vezes mais corpos compram, medido
+    depth = document.get("depth") or {}
+    depth_rows = depth.get("rows") or []
+    if depth_rows:
+        story.append(Paragraph("Profundidade: o que quatro vezes mais corpos compram", h2))
+        story.append(Paragraph(
+            "A pergunta que a revisão deixou em aberto tem duas respostas possíveis e opostas: <b>faltam dados</b> ou "
+            "<b>falta arquitetura</b>. Uma é orçamento de simulação, a outra é pesquisa, e a decisão não pode sair de "
+            "uma opinião. A mesma família foi medida duas vezes — mesmo split, mesmo modelo, mesma semente, <i>n</i> "
+            "corpos e 4<i>n</i> corpos — e o que se lê é o expoente de <i>erro ∝ n<sup>−p</sup></i>: <b>p = 0,5</b> é o "
+            "que se espera de um ajuste limitado por cobertura (quatro vezes mais corpos dividem o erro por dois); "
+            "<b>p ≈ 0</b> é um platô, e nele o próximo esforço tem de ir para o modelo, não para o orçamento.", body))
+        data = [["família", "corpos", "held-out", "p", "tolerância", "dentro"]]
+        for row in depth_rows:
+            shallow, deep = row.get("shallow") or {}, row["deep"]
+            bodies = f"{shallow.get('n_geometries', '—')} → {deep.get('n_geometries', '—')}"
+            error = (f"{number(shallow.get('relative_l2'), 4)} → <b>{number(deep['relative_l2'], 4)}</b>"
+                     if shallow.get("relative_l2") is not None else number(deep["relative_l2"], 4))
+            exponent = "—" if row.get("exponent") is None else f"{row['exponent']:.2f}"
+            inside = row.get("within_tolerance")
+            data.append([row["family"], bodies, error, exponent, number(deep.get("tolerance"), 3),
+                         "—" if inside is None else ("<b>sim</b>" if inside else "não")])
+        story.append(table(data, [32, 26, 38, 16, 24, 18]))
+        median = depth.get("median_exponent")
+        verdict = ""
+        if median is not None:
+            verdict = (f"Expoente mediano <b>p = {median:.2f}</b>: "
+                       + ("o erro cai com os dados, e o caminho até a tolerância é comprar simulação — é a fase 2 do "
+                          "roteiro. " if median > 0.25 else
+                          "mais dados não movem o erro, e o gargalo está no modelo, não no orçamento de simulação. "))
+        story.append(Paragraph(
+            verdict +
+            "Duas escalas e um expoente é o mínimo que se pode chamar de medida, e é dito assim: o número é a taxa "
+            "média entre as duas escalas, não um ajuste — ele separa “cai” de “não cai”, que é a decisão em jogo. A "
+            "tolerância de cada família continua a que foi declarada antes da primeira medição; o que muda é o número "
+            "ao lado dela.", small))
 
     story.append(Paragraph("Fila", h2))
     jobs = (document.get("queue") or {}).get("jobs") or []

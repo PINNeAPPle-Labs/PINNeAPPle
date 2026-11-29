@@ -1,6 +1,6 @@
 """As rotas de cada espaço de projeto: calculadora, solver ou surrogate — e qual delas responde a pergunta do cliente.
 
-O catálogo tem sessenta e nove espaços de projeto e três formas de responder a um caso, que não são a mesma coisa e
+O catálogo tem setenta espaços de projeto e três formas de responder a um caso, que não são a mesma coisa e
 não servem ao mesmo cliente:
 
 ``calculator``
@@ -75,6 +75,7 @@ class Route:
 #: no próprio processo (painéis, diferenças finitas) têm backend ``inprocess`` e a nota diz o que falta na física.
 _BACKEND_OF: dict[str, str] = {
     "pp_channelbump": "openfoam", "pp_cavity_ghia": "openfoam", "pp_contact2d": "calculix",
+    "pp_airfoil_cfd": "openfoam",
     "pp_airfoil": "openfoam", "pp_nozzle": "openfoam", "pp_nozzle3d": "openfoam", "pp_fin": "openfoam",
     "pp_coldplate": "openfoam", "pp_exchanger": "openfoam", "pp_freesurface": "openfoam", "pp_valve": "openfoam",
     "pp_pipeerosion": "openfoam", "pp_separator": "openfoam", "pp_reactor": "openfoam",

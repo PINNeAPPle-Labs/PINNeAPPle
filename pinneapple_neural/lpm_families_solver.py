@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -45,7 +46,8 @@ import numpy as np
 from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
-__all__ = ["P5_FAMILIES", "ChannelBump", "ContactBlock", "openfoam_available", "calculix_available", "solver_root"]
+__all__ = ["P5_FAMILIES", "AirfoilRans", "ChannelBump", "ContactBlock", "openfoam_available", "calculix_available",
+           "solver_root"]
 
 #: onde o cache de solves mora: um diretório por projeto, nomeado pela assinatura do caso
 CACHE_ENV = "PINNEAPPLE_LPM_SOLVER_CACHE"
@@ -1249,4 +1251,348 @@ relaxationFactors { fields { p 0.3; } equations { U 0.7; } }
                 "v_peak_x": float(x[i_v])}
 
 
-P5_FAMILIES = (ChannelBump, ContactBlock, CavityGhia)
+# ============================================================== pp_airfoil_cfd: aerofólio 2-D com RANS de verdade
+def _naca_shape(thickness_pct: float, camber_pct: float, camber_pos: float) -> np.ndarray:
+    """As seis ordenadas CST de um NACA de quatro dígitos, com os dígitos podendo ser fracionários.
+
+    É a mesma construção de :func:`pinneapple_design.aero.geometry.naca4`, sem o passo pelo código de quatro dígitos:
+    o cliente informa a espessura em %, a curvatura em % e onde ela está, e o que sai é a geometria que o escritor de
+    casos do O-grid espera. Em ``(12, 0, 0.4)`` isto devolve exatamente ``REFERENCE["NACA 0012"]`` da campanha, que
+    é o que o teste da família confere — a parametrização nova tem de conter as formas verificadas, não parecer-se
+    com elas.
+    """
+    from pinneapple_design.aero.geometry import fit_cst
+
+    m, p, t = camber_pct / 100.0, camber_pos, thickness_pct / 100.0
+    if not 0.0 < p < 1.0:
+        raise ValueError(f"a posição da curvatura tem de estar entre 0 e 1 do bordo de ataque, não {p:g}")
+    b = np.linspace(0, np.pi, 200)
+    x = 0.5 * (1 - np.cos(b))
+    yt = 5 * t * (0.2969 * np.sqrt(x) - 0.1260 * x - 0.3516 * x ** 2 + 0.2843 * x ** 3 - 0.1036 * x ** 4)
+    if m > 0:
+        fore = x < p
+        yc = np.where(fore, m / p ** 2 * (2 * p * x - x ** 2), m / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * x - x ** 2))
+        dy = np.where(fore, 2 * m / p ** 2 * (p - x), 2 * m / (1 - p) ** 2 * (p - x))
+    else:
+        yc = dy = np.zeros_like(x)
+    theta = np.arctan(dy)
+    return fit_cst(x - yt * np.sin(theta), yc + yt * np.cos(theta), x + yt * np.sin(theta), yc - yt * np.cos(theta))
+
+
+def _campaign_dir() -> Path | None:
+    """Onde a campanha publicada de aerofólios escreveu as corridas NACA — a régua da verificação."""
+    from pinneapple_hub.zoo import cache_dir
+
+    base = cache_dir() / "datasets" / "airfoil_rans_cst_re4e6_fields"
+    versions = sorted((p for p in base.glob("*") if (p / "naca_reference.npz").is_file()), reverse=True)
+    return versions[0] if versions else None
+
+
+class AirfoilRans(FieldFamily):
+    """Aerofólio NACA de quatro dígitos resolvido pelo **OpenFOAM** — a forma reduzida do ``pp_airfoil`` com a física.
+
+    O ``pp_airfoil`` devolve o ``Cp`` do potencial exato de Joukowski: correto para o problema dele, e um problema que
+    **não é** o de um aerofólio real, porque não tem camada limite, não separa e não tem arrasto de atrito. Esta
+    família é a conversão que o catálogo devia a esse caso de uso: a malha em O de 228 painéis por 88 níveis, a
+    primeira célula a ``4e-6`` de corda (``y+ ~ 1`` a ``Re 4e6``), o ``simpleFoam`` com ``kOmegaSST`` e o ``Cp`` lido
+    das células junto à parede — o mesmo construtor de caso da campanha publicada de aerofólios do repositório
+    (:mod:`pinneapple_design.aero`), com a geometria vindo dos parâmetros do cliente em vez de um sorteio.
+
+    **A verificação não é a convergência.** O ``Cl`` e o ``Cd`` que o caso devolve são comparados, quando o projeto cai
+    numa das quatro formas NACA que a campanha rodou, com a corrida que a campanha escreveu para a mesma forma e o
+    mesmo ângulo (:meth:`campaign_error`): é solver contra solver no mesmo caso, e o número que sai é a distância entre
+    a resposta de agora e a que está publicada.
+
+    O espaço de projeto é o do NACA de quatro dígitos — espessura, curvatura e onde ela está — e a condição: ângulo de
+    ataque e Reynolds. A verificação vale em ``Re 4e6``, que é o Reynolds da campanha e o da malha; em outro Reynolds a
+    malha continua resolvendo, mas a régua publicada não é daquele ponto, e o cartão diz isso.
+    """
+
+    name = "pp_airfoil_cfd"
+    title = "Aerofólio NACA de quatro dígitos: Cp na superfície, do RANS 2-D do OpenFOAM"
+    domain = "aerodynamics / CFD turbulento 2-D, verificado contra a campanha publicada de aerofólios do PINNeAPPle"
+    dim = 2
+    field_names = ("cp",)
+    field_units = ("-",)
+    field_scale = (4.0,)
+    characteristic_length_m = 1.0                        # corda 1: é o comprimento que a malha e o Re usam
+    n_points = 228                                       # os painéis da parede do O-grid (112 + 4 + 112)
+    tolerance = 0.10
+    equations = EQUATIONS["pp_airfoil_cfd"]
+    #: os três dígitos, contínuos: espessura em %, curvatura em %, e a posição da curvatura em fração da corda
+    geometry_params = {"thickness_pct": (9.0, 18.0), "camber_pct": (0.0, 6.0), "camber_pos": (0.2, 0.6)}
+    operating_params = {"alpha_deg": (-4.0, 14.0), "reynolds_million": (2.0, 6.0)}
+    #: níveis do O-grid na direção da parede; o resto da malha é o da campanha (112 por superfície, 4 no bordo)
+    nj = 88
+    #: iterações do `simpleFoam`; o caso da campanha converge bem antes disto (resíduo 1e-6 em p e 1e-7 em U)
+    iterations = 1200
+    #: os veredictos do solver que ainda são um campo de referência. O caso que oscila mais que isto é recusado: um
+    #: `Cl` que anda 2 % entre uma iteração e a seguinte não é o campo de nenhum projeto, é uma média a escolher
+    USABLE = ("converged", "steady-ish", "nearly-steady")
+    #: o Reynolds da campanha: é nele que a régua publicada vale
+    verification_reynolds = 4.0e6
+    reference = Reference(
+        name="steady 2-D incompressible RANS, OpenFOAM simpleFoam kOmegaSST, verified against the PINNeAPPle campaign",
+        citation=("PINNeAPPle airfoil campaign, dataset airfoil_rans_cst_re4e6_fields (cc-by-4.0): 436 runs on a "
+                  "20064-cell O-grid, simpleFoam kOmegaSST, chord 1, U = 1, Cp = 2p; OpenFOAM v2606 aqui, mesma "
+                  "malha e mesmo solver, um caso por projeto"),
+        assumptions=("turbulento, incompressível, 2-D (uma célula de espessura com patches empty) e estacionário: um "
+                     "aerofólio real em ângulo alto separa e a resposta estacionária deixa de existir",
+                     "a fronteira externa fica a 200 cordas: mais perto, a sustentação falsifica o arrasto (a 25 "
+                     "cordas o Cd sai 48 % alto a 10 graus)",
+                     "a malha tem 228 painéis de parede por 88 níveis, com a primeira célula em y+ ~ 1; um projeto "
+                     "cujo Cp mude entre duas resoluções não é uma resposta, é uma malha (mesh_convergence mede)",
+                     "a verificação contra a campanha vale em Re 4e6 e nas quatro formas NACA que ela rodou; fora "
+                     "disso o campo é do solver e a régua publicada não é daquele ponto",
+                     "a transição não é modelada: o kOmegaSST é totalmente turbulento, e a este Reynolds isso é "
+                     "comparável com o que a campanha fez, não com um ensaio de túnel de baixa turbulência"),
+        implements="solver",
+        licence="o caso é escrito e resolvido aqui, a cada projeto; a régua de verificação é a campanha cc-by-4.0",
+    )
+
+    # -- o caso ---------------------------------------------------------------------------------------------------
+    def _shape(self, spec: DesignSpec) -> np.ndarray:
+        return _naca_shape(float(spec.geometry["thickness_pct"]), float(spec.geometry["camber_pct"]),
+                           float(spec.geometry["camber_pos"]))
+
+    def _grid(self, nj: int | None = None):
+        from pinneapple_design.aero.mesh import GridSpec
+
+        return GridSpec(nj=int(nj if nj is not None else self.nj))
+
+    def _reynolds(self, spec: DesignSpec) -> float:
+        return float(spec.operating.get("reynolds_million", 4.0)) * 1.0e6
+
+    def validate(self, spec: DesignSpec) -> str:
+        """A faixa dos parâmetros, e a única coisa que a geometria não pode ser: uma superfície que se cruza."""
+        for key, bounds in self.geometry_params.items():
+            value = float(spec.geometry.get(key, np.nan))
+            if not np.isfinite(value) or not bounds[0] <= value <= bounds[1]:
+                return f"{key} = {value:g} fora de [{bounds[0]:g}, {bounds[1]:g}]"
+        for key, bounds in self.operating_params.items():
+            value = float(spec.operating.get(key, np.nan))
+            if not np.isfinite(value) or not bounds[0] <= value <= bounds[1]:
+                return f"{key} = {value:g} fora de [{bounds[0]:g}, {bounds[1]:g}]"
+        from pinneapple_design.aero.geometry import valid
+
+        ok, why = valid(self._shape(spec))
+        return "" if ok else f"a geometria não é um aerofólio: {why}"
+
+    def _wall_geometry(self, spec: DesignSpec, nj: int | None = None) -> dict[str, np.ndarray]:
+        """A geometria da parede do O-grid: centros de face, comprimentos e a normal (``n_body``, para dentro)."""
+        from pinneapple_design.aero.case import wall_geometry
+        from pinneapple_design.aero.mesh import grid_points
+
+        return wall_geometry(grid_points(self._shape(spec), self._grid(nj)))
+
+    def _wall(self, spec: DesignSpec, nj: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Os 228 centros de face da parede e a normal **para fora** do corpo, na ordem fechada do O-grid."""
+        geometry = self._wall_geometry(spec, nj)
+        return geometry["centre"], -geometry["n_body"]      # ``n_body`` aponta para dentro do corpo
+
+    def _signature(self, spec: DesignSpec) -> str:
+        return _signature({"family": self.name, "geometry": {k: round(float(v), 6) for k, v in spec.geometry.items()},
+                           "operating": {k: round(float(v), 6) for k, v in spec.operating.items()},
+                           "case": CASE_VERSION, "nj": self.nj, "iterations": self.iterations})
+
+    def _run_case(self, case: Path, spec: DesignSpec, nj: int) -> dict[str, Any]:
+        """Escreve, roda e lê um caso: devolve o relatório do solver e o ``Cp`` da parede."""
+        from pinneapple_design.aero.case import read_coefficients, write_case
+        from pinneapple_design.aero.mesh import grid_points
+
+        shape, grid = self._shape(spec), self._grid(nj)
+        reynolds, alpha = self._reynolds(spec), float(spec.operating["alpha_deg"])
+        write_case(str(case), shape, alpha, reynolds=reynolds, iterations=self.iterations, grid=grid)
+        root = solver_root()
+        if root is None:
+            raise RuntimeError("OpenFOAM não encontrado: a família pp_airfoil_cfd não pode inventar o campo")
+        prefix = f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+        started = time.monotonic()
+        output = _run(["simpleFoam"], case, shell_prefix=prefix)
+        seconds = time.monotonic() - started
+        coefficients = read_coefficients(str(case), grid_points(shape, grid), 1.0 / reynolds, alpha, grid.ni)
+        if "Cl" not in coefficients:
+            raise RuntimeError(f"o caso de {spec.label or self.name} não escreveu nenhum campo: veja {case}/log")
+        report = {"seconds": round(seconds, 2), "backend": "openfoam simpleFoam kOmegaSST", "reynolds": reynolds,
+                  "nj": int(nj), "cp": np.asarray(coefficients["wall"]["Cp"], dtype=float),
+                  **{key: coefficients[key] for key in ("Cl", "Cd", "Cm", "Cd_pressure", "iterations", "Cl_osc",
+                                                        "Cd_osc", "Cm_osc")}}
+        # o mesmo veredicto do construtor de casos da campanha: convergiu, quase parado, ou oscilando
+        if "SIMPLE solution converged" in output:
+            status = "converged"
+        elif coefficients["Cl_osc"] < 2e-3 and coefficients["Cd_osc"] < 5e-5:
+            status = "steady-ish"
+        elif coefficients["Cl_osc"] < 0.02 and coefficients["Cd_osc"] < 1e-3:
+            status = "nearly-steady"
+        else:
+            status = "unsteady"
+        report["status"] = status
+        report["converged"] = status in self.USABLE
+        return report
+
+    def _solve(self, spec: DesignSpec) -> tuple[float, np.ndarray]:
+        """Resolve (ou lê do cache) e devolve ``(segundos, Cp (228, 1))`` — o par que a família assina."""
+        reason = self.validate(spec)
+        if reason:
+            raise ValueError(f"{spec.label or self.name}: {reason}")
+        signature = self._signature(spec)
+        directory = _cache_root() / self.name / signature
+        field_path, report_path = directory / "field.npy", directory / "report.json"
+        if field_path.is_file() and report_path.is_file():
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            if not report.get("converged", True):
+                raise CaseNotConverged(f"{spec.label or self.name}: o caso saiu {report.get('status')} "
+                                       f"(Cl oscilando {report.get('Cl_osc'):.2%}) em {report.get('seconds')}s; "
+                                       f"cache em {directory}")
+            return float(report["seconds"]), np.load(field_path)
+
+        directory.mkdir(parents=True, exist_ok=True)
+        case = Path(tempfile.mkdtemp(prefix="case-", dir=directory))
+        try:
+            report = self._run_case(case, spec, self.nj)
+            field = report.pop("cp")[:, None]
+            if not np.all(np.isfinite(field)):
+                raise RuntimeError(f"o Cp de {spec.label or self.name} saiu não finito")
+            np.save(field_path, field)
+            report_path.write_text(json.dumps(report, indent=1), encoding="utf-8")
+            if not report.get("converged", False):
+                raise CaseNotConverged(f"{spec.label or self.name}: o caso saiu {report.get('status')} "
+                                       f"(Cl oscilando {report.get('Cl_osc'):.2%}) em {report['seconds']}s: este "
+                                       f"campo não é referência de nada, e o projeto é recusado em vez de médio")
+            return float(report["seconds"]), field
+        finally:
+            shutil.rmtree(case, ignore_errors=True)
+
+    def _report(self, spec: DesignSpec) -> dict[str, Any]:
+        self._solve(spec)
+        path = _cache_root() / self.name / self._signature(spec) / "report.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    # -- a família -----------------------------------------------------------------------------------------------
+    def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        return self._wall(spec)
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        return self._solve(spec)[1]
+
+    def solve_report(self, spec: DesignSpec) -> dict[str, Any]:
+        return self._report(spec)
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """O que se lê de um aerofólio: sustentação, arrasto, momento, a razão entre eles e o pico de sucção.
+
+        O campo que chega aqui já passou pelo ``build``, que o dividiu por ``field_scale``; os números de engenharia
+        são do ``Cp`` de verdade, então a escala volta antes de qualquer conta — um ``cp_min`` normalizado seria um
+        número que ninguém confere contra a literatura.
+        """
+        report = self._report(spec)
+        cp = np.asarray(field, dtype=np.float64).reshape(-1) * float(self.field_scale[0])
+        out = {"cl": float(report.get("Cl", np.nan)), "cd": float(report.get("Cd", np.nan)),
+               "cm_quarter_chord": float(report.get("Cm", np.nan)),
+               "cd_pressure": float(report.get("Cd_pressure", np.nan)), "cp_min": float(cp.min()),
+               "cp_max": float(cp.max()), "cl_pressure": self.field_integral(spec, points, field)}
+        out["lift_to_drag"] = out["cl"] / out["cd"] if out["cd"] else float("nan")
+        return out
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float:
+        """A **sustentação de pressão** do projeto, integrada do campo que a família devolve.
+
+        É a conta que o próprio solver faz por dentro — ``Σ Cp · n · L`` na parede, girada para a direção da
+        sustentação — e é por isso que ela é a métrica e não o L2 do campo: um modelo pode acertar o ``Cp`` ponto a
+        ponto e errar a área sob ele. O número tem de sair a menos do atrito do ``Cl`` que o caso reporta; quando não
+        sai, um dos dois está errado, e é essa a conferência. O campo normalizado volta à escala física antes de
+        integrar, e ``n_body`` aponta para dentro do corpo porque é para dentro que a pressão empurra.
+        """
+        geometry = self._wall_geometry(spec)
+        length = np.asarray(geometry["length"], dtype=float)
+        inward = np.asarray(geometry["n_body"], dtype=float)
+        cp = np.asarray(field, dtype=np.float64).reshape(-1) * float(self.field_scale[0])
+        alpha = math.radians(float(spec.operating["alpha_deg"]))
+        lift = np.array([-math.sin(alpha), math.cos(alpha)])
+        return float(((cp[:, None] * inward) * length[:, None]).sum(0) @ lift)
+
+    # -- a verificação: solver contra solver, no mesmo caso ------------------------------------------------------
+    def campaign_error(self, spec: DesignSpec) -> dict[str, Any]:
+        """A distância entre este campo e a corrida que a campanha publicou para a mesma forma e o mesmo ângulo.
+
+        Só há o que comparar quando o projeto cai numa das quatro formas que a campanha rodou e num dos ângulos que ela
+        rodou; fora disso devolve ``None`` nos números e a nota de por quê, em vez de comparar com o vizinho mais
+        próximo — que é como se fabrica um erro que parece bom. A comparação é ponto a ponto no ``Cp`` da parede (228
+        painéis, a mesma ordem de malha) e relativa à norma do campo publicado.
+        """
+        directory = _campaign_dir()
+        if directory is None:
+            return {"available": False, "note": "a campanha de aerofólios não está no cache do zoo"}
+        data = np.load(directory / "naca_reference.npz")
+        thickness = float(spec.geometry["thickness_pct"])
+        camber, position = float(spec.geometry["camber_pct"]), float(spec.geometry["camber_pos"])
+        alpha = float(spec.operating["alpha_deg"])
+        # o projeto só é uma das quatro formas da campanha se os três parâmetros forem os dígitos dela
+        code = {(0.0, 12.0): "NACA 0012", (2.0, 12.0): "NACA 2412", (4.0, 12.0): "NACA 4412",
+                (4.0, 15.0): "NACA 4415"}.get((round(camber, 6), round(thickness, 6)))
+        if code is None or abs(position - 0.4) > 1e-9:
+            return {"available": False, "note": "só as quatro formas NACA da campanha (0012, 2412, 4412, 4415, todas "
+                                                "com a curvatura em 0.4) têm régua publicada; este projeto não é uma"}
+        alpha_deg = np.asarray(data["naca_reference__alpha_deg"], dtype=float)
+        shape_id = [str(value) for value in data["naca_reference__shape_id"]]
+        rows = [i for i, name in enumerate(shape_id) if name == code and abs(float(alpha_deg[i]) - alpha) <= 1e-9]
+        if not rows:
+            angles = sorted({float(alpha_deg[i]) for i, name in enumerate(shape_id) if name == code})
+            return {"available": False,
+                    "note": f"a campanha não rodou {code} em {alpha:g} graus (ela rodou {angles[0]:g} a "
+                            f"{angles[-1]:g} de 2 em 2)"}
+        closest = rows[0]
+        ids = [str(value) for value in data["naca_reference__run_id"]]
+        # o p da campanha é a pressão cinemática da célula junto à parede, e lá Cp = 2p (q = 1/2): é a mesma conta
+        reference_cp = 2.0 * np.asarray(data["naca_reference__p"][closest][: self.n_points], dtype=float)
+        reference_cl = float(data["naca_reference__Cl"][closest])
+        reference_cd = float(data["naca_reference__Cd"][closest])
+        ours = self.field(spec).reshape(-1)
+        if ours.shape != reference_cp.shape:
+            return {"available": False, "note": f"o campo tem {ours.shape[0]} painéis e a campanha "
+                                                f"{reference_cp.shape[0]}: são malhas diferentes"}
+        report = self._report(spec)
+        return {"available": True, "run": ids[closest], "status": str(data["naca_reference__status"][closest]),
+                "cp_l2_relative": float(np.linalg.norm(ours - reference_cp) / max(np.linalg.norm(reference_cp), 1e-12)),
+                "cl_relative": float((report.get("Cl", np.nan) - reference_cl) / reference_cl) if reference_cl
+                else float("nan"),
+                "cd_relative": float((report.get("Cd", np.nan) - reference_cd) / reference_cd) if reference_cd
+                else float("nan"),
+                "cl_reference": reference_cl, "cd_reference": reference_cd,
+                "note": "solver contra solver: o caso é reescrito e resolvido aqui, e a régua é a corrida publicada"}
+
+    def mesh_convergence(self, spec: DesignSpec) -> dict[str, float]:
+        """O erro da própria malha: o mesmo projeto com 30 e com 198 níveis, contra os 88 do campo.
+
+        Os três níveis têm os mesmos 228 painéis de parede (a discretização ao redor vem de ``n_surf``, que não muda),
+        então a comparação é no mesmo ponto, sem interpolar: o que se mede é exatamente a dependência que a malha tem
+        na direção normal à parede, que é a que decide o atrito. A malha fina roda sem cache, porque é outro caso.
+        """
+        coarse = self._solve_many(spec, 30)
+        reference = self.field(spec).reshape(-1)
+        refined = self._solve_many(spec, 198)
+        out = {}
+        for label, values in (("30", coarse), ("198", refined)):
+            out[f"relative_l2_nj{label}"] = float(np.linalg.norm(values - reference)
+                                                  / max(float(np.linalg.norm(reference)), 1e-12))
+        out["seconds_nj30"] = self._last_seconds
+        return out
+
+    #: segundos do último caso resolvido por ``_solve_many`` (o estudo de malha roda dois seguidos)
+    _last_seconds: float = 0.0
+
+    def _solve_many(self, spec: DesignSpec, nj: int) -> np.ndarray:
+        """``Cp`` na parede com outra resolução normal, para o estudo de convergência (sem cache: é outro caso)."""
+        directory = Path(tempfile.mkdtemp(prefix="refined-", dir=_cache_root() / self.name))
+        case = directory / "case"
+        case.mkdir(parents=True, exist_ok=True)
+        try:
+            report = self._run_case(case, spec, nj)
+            self._last_seconds = float(report["seconds"])
+            return np.asarray(report["cp"], dtype=float).reshape(-1)
+        finally:
+            shutil.rmtree(directory, ignore_errors=True)
+
+
+P5_FAMILIES = (ChannelBump, ContactBlock, CavityGhia, AirfoilRans)
+

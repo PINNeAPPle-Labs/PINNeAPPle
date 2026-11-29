@@ -21,6 +21,9 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
     "pp_bracket": (r"\mathbf{K}\mathbf{u}=\mathbf{f},\quad "
                    r"\sigma_{vm}=\sqrt{\sigma_1^2-\sigma_1\sigma_2+\sigma_2^2}",),
     "pp_airfoil_rans": (r"C_p=\frac{2p}{\rho U^2}",),
+    "pp_airfoil_cfd": (r"\nabla\cdot\mathbf{u}=0,\quad \mathbf{u}\cdot\nabla\mathbf{u}=-\nabla p+\nabla\cdot\left["
+                       r"\left(\nu+\nu_t\right)\left(\nabla\mathbf{u}+\nabla\mathbf{u}^{T}\right)\right],\quad "
+                       r"C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
     "pp_wing3d": (r"\mathbf{A}\,\Gamma=\mathbf{b}(\alpha),\quad "
                   r"C_p=\frac{C_{p,\mathrm{sec}}\left(c_l\right)}{\sqrt{1-M^2}}",),
     "pp_nozzle3d": (r"\frac{p}{p_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-\frac{\gamma}{\gamma-1}},\quad "

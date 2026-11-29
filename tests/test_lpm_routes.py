@@ -20,7 +20,7 @@ ALL = {**families(), **families_3d()}
 
 def test_every_family_in_the_catalogue_declares_the_three_routes():
     data = catalogue()
-    assert data["n_families"] == len(ALL) == 69
+    assert data["n_families"] == len(ALL) == 70
     for name, entry in data["families"].items():
         kinds = {route["kind"] for route in entry["routes"]}
         assert kinds == set(KINDS), name

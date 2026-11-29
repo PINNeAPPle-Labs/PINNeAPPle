@@ -8,6 +8,7 @@
   "pp_exchanger": 0.02,
   "pp_bracket": 0.06,
   "pp_airfoil_rans": 0.05,
+  "pp_airfoil_cfd": 100.0,
   "pp_wing3d": 0.06,
   "pp_nozzle3d": 0.02,
   "pp_fin3d": 1.6,
@@ -80,6 +81,7 @@
   "pp_exchanger",
   "pp_bracket",
   "pp_airfoil_rans",
+  "pp_airfoil_cfd",
   "pp_wing3d",
   "pp_nozzle3d",
   "pp_fin3d",
@@ -206,6 +208,20 @@
     "geometries": 200,
     "conditions": 2,
     "epochs": 600,
+    "width": 128
+   },
+   "smoke": {
+    "geometries": 2,
+    "conditions": 1,
+    "epochs": 5,
+    "width": 32
+   }
+  },
+  "pp_airfoil_cfd": {
+   "full": {
+    "geometries": 120,
+    "conditions": 3,
+    "epochs": 700,
     "width": 128
    },
    "smoke": {

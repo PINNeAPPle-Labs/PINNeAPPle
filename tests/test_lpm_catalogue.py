@@ -10,6 +10,7 @@ checked first.
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 import pytest
@@ -26,6 +27,9 @@ NAMES = sorted(CATALOGUE)
 #: sem o dataset do reservatório
 SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available(),
           "pp_cavity_ghia": openfoam_available(),
+          # o aerofólio RANS custa ~100 s por caso: o portão dele roda com PINNEAPPLE_SLOW_GATES=1, e fora disso a
+          # família continua coberta por tests/test_lpm_airfoil_cfd.py, que confere a geometria sem resolver nada
+          "pp_airfoil_cfd": openfoam_available() and bool(os.environ.get("PINNEAPPLE_SLOW_GATES")),
           "pp_reservoir_opm": (reservoir_root() / "dataset.npz").is_file(),
           "pp_shift_wing": shift_wing_path().is_file()}
 PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="a referência desta família não está "

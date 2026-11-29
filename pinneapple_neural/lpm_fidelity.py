@@ -74,6 +74,8 @@ VERDICTS: dict[str, tuple[str, str, str, str]] = {
     "pp_channelbump": ("solver", "—", "≈ 30 s (2-D laminar)", "manter: é a régua do solver"),
     "pp_cavity_ghia": ("solver", "—", "6,1 s (2-D laminar)", "manter: é a régua do solver"),
     "pp_contact2d": ("solver", "—", "≈ 20 s (CalculiX, contato)", "manter: é a régua do contato"),
+    "pp_airfoil_cfd": ("solver", "—", "≈ 100 s (2-D RANS, 20064 células, medido)",
+                       "manter: a conversão do pp_airfoil, verificada contra a campanha publicada"),
     # --- campanhas publicadas: custo zero, física de terceiro --------------------------------------------------
     "pp_airfoil_rans": ("campanha", "—", "leitura", "manter"),
     "pp_car": ("campanha", "3-D RANS turbulento próprio, 3 a 6 h/projeto", "leitura", "manter, e escolher 10 a 20 corpos"),
@@ -117,8 +119,8 @@ VERDICTS: dict[str, tuple[str, str, str, str]] = {
     "pp_slosh": ("exata", "interFoam 3-D com a amplitude finita", "10 min a 1 h/projeto", "manter a linear; a não linear é outra família"),
     "pp_offshore": ("exata", "OpenFOAM 3-D com ondas reais (waves2Foam)", "10 min a 1 h/projeto", "manter a linear"),
     # --- modelos reduzidos: aqui está o valor a recuperar ------------------------------------------------------
-    "pp_airfoil": ("reduzida", "OpenFOAM 2-D RANS kOmegaSST com y+ < 1", "3 a 20 s/projeto",
-                   "trocar: é a troca de maior valor por real"),
+    "pp_airfoil": ("reduzida", "OpenFOAM 2-D RANS kOmegaSST com y+ < 1", "leitura",
+                   "convertida: o caso de uso é a pp_airfoil_cfd; esta fica como régua de potencial dela"),
     "pp_aeroelastic": ("reduzida", "OpenFOAM 3-D + viga acoplada (ou CalculiX acoplado)", "10 min a 1 h/projeto",
                        "trocar a aerodinâmica; a viga pode ficar analítica"),
     "pp_nozzle": ("reduzida", "rhoCentralFoam 2-D axissimétrico com a garganta real", "10 s a 2 min/projeto",

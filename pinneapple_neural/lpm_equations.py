@@ -140,6 +140,10 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
     "pp_reservoir_opm": (r"\frac{\partial}{\partial t}\left(\frac{\phi S_\alpha}{B_\alpha}\right)="
                          r"\nabla\cdot\left(\frac{k\,k_{r\alpha}}{\mu_\alpha B_\alpha}\nabla p\right)+q_\alpha,"
                          r"\quad \alpha\in\left\{w,g\right\}",),
+    "pp_cavity_ghia": (r"\nabla\cdot\mathbf{u}=0,\quad "
+                       r"\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+"
+                       r"\frac{1}{\mathrm{Re}}\nabla^{2}\mathbf{u},\quad "
+                       r"\left.\mathbf{u}\right|_{y=H}=(U,0),\quad \mathrm{Re}=\frac{UL}{\nu}",),
 }
 
 __all__ = ["EQUATIONS"]

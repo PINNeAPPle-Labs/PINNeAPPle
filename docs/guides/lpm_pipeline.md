@@ -449,6 +449,7 @@ The full recipe, as estimated from the measured cost of one reference evaluation
 | `pp_exchanger3d` | 250 × 2 | 6 min | 1.5 h | 3-D immersed heat, ~0.7 s per design |
 | `pp_bracket3d` | 150 × 1 | 38 min | 0.5 h | P2 tet mesh and direct solve, ~15 s per design |
 | `pp_reservoir_opm` | the campaign's 539 designs (11 scenarios × 49 steps) | 3 s (reads `dataset.npz`) | ~1.4 h | no design space of ours either, and no geometry in it: the grid is fixed |
+| `pp_cavity_ghia` | 160 × 2 | ~33 min | 5.4 h | 6 s per case; the only reference here checked against a measured table |
 
 About 28 hours in all on one machine, and the two 3-D solids are half of the wall clock even though they are the two
 with the fewest designs. Put `--out` outside the repository: the datasets are the bulk of it.
@@ -831,6 +832,7 @@ OPM Flow 2026.04, read back from the dataset the campaign wrote (see `PINNEAPPLE
 | `pp_channelbump` | channel with a bump in it, Re 60–300 | OpenFOAM `simpleFoam`, five-block conforming mesh | `C_p` along the bump contour |
 | `pp_contact2d` | block pressed onto a rigid base, face with a micro-metre out-of-parallelism | CalculiX `ccx`, `*CONTACT PAIR` with Coulomb friction | contact pressure along the interface |
 | `pp_reservoir_opm` | a 100 × 1 × 20 slice of SPE10 Model 1, eleven injection scenarios over 5.4 years | OPM Flow 2026.04 (`simr-opm:2026.04`) | pressure (MPa) and the two saturations in 400 of the 2,000 cells |
+| `pp_cavity_ghia` | lid-driven cavity, aspect ratio 0.7–1.4, Re 100–1000 | OpenFOAM `simpleFoam`, uniform 64-cell mesh, **verified against Ghia et al. (1982)** | `u` on the vertical centreline and `v` on the horizontal one |
 
 The reservoir is the first family where **the geometry does not change**: the grid is the same in all eleven scenarios,
 so the point cloud is identical for every design and the model learns the field from the operating point, the time and

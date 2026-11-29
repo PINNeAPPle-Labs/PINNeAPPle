@@ -68,7 +68,8 @@
   "pp_thermalstress": 0.001,
   "pp_channelbump": 7.3,
   "pp_contact2d": 1.0,
-  "pp_reservoir_opm": 0.002
+  "pp_reservoir_opm": 0.002,
+  "pp_cavity_ghia": 6.1
  },
  "train_seconds_per_design_epoch": 0.017986,
  "order": [
@@ -138,7 +139,8 @@
   "pp_thermalstress",
   "pp_channelbump",
   "pp_contact2d",
-  "pp_reservoir_opm"
+  "pp_reservoir_opm",
+  "pp_cavity_ghia"
  ],
  "families": {
   "pp_fin": {
@@ -1075,6 +1077,20 @@
    "smoke": {
     "geometries": null,
     "conditions": null,
+    "epochs": 5,
+    "width": 32
+   }
+  },
+  "pp_cavity_ghia": {
+   "full": {
+    "geometries": 160,
+    "conditions": 2,
+    "epochs": 350,
+    "width": 128
+   },
+   "smoke": {
+    "geometries": 2,
+    "conditions": 1,
     "epochs": 5,
     "width": 32
    }

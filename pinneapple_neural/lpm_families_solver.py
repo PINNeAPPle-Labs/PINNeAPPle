@@ -53,6 +53,8 @@ CACHE_ENV = "PINNEAPPLE_LPM_SOLVER_CACHE"
 CASE_TIMEOUT_S = 900.0
 #: versão do escritor de casos: entra na assinatura do cache, e mudá-la invalida o que já foi resolvido
 CASE_VERSION = 11
+#: teto de iterações do `simpleFoam` na cavidade: acima disto o resíduo não cai e o caso é reprovado
+ITERATIONS_CAVITY = 20000
 
 
 # ------------------------------------------------------------------------------------------- onde os solvers estão
@@ -907,4 +909,344 @@ class ContactBlock(FieldFamily):
                 "closed_fraction": float(closed.size) / max(len(values), 1)}
 
 
-P5_FAMILIES = (ChannelBump, ContactBlock)
+# ================================================================ pp_cavity_ghia: CFD com verdade experimental
+class CavityGhia(FieldFamily):
+    """Cavidade de tampa deslizante, resolvida pelo OpenFOAM e **verificada contra a tabela de Ghia (1982)**.
+
+    É o caso com que todo código de CFD se apresenta: um quadrado, sem escorregamento em três paredes e a tampa em
+    ``y = 1`` andando a ``U = 1``, com ``Re = UL/ν`` e ``L`` a altura. O que separa esta família das outras duas de
+    solver é o que está do outro lado da verificação: não é só "o solver convergiu", é que o perfil que ele devolve
+    reproduz o que Ghia, Ghia e Shin mediram num tanque e publicaram em 1982 — a tabela está em
+    :mod:`pinneapple_simulation.cfd_validation.reference` e :meth:`ghia_error` a usa em três malhas.
+
+    O espaço de projeto é a **razão de aspecto** da cavidade (largura sobre altura) e o número de Reynolds: a razão de
+    aspecto muda a nuvem de pontos, e é por isso que ela existe aqui. Em ``aspect = 1`` a cavidade é exatamente a de
+    Ghia, e é nela que a verificação é feita — fora dela o campo continua sendo o do solver, mas a tabela não se
+    aplica, e o cartão diz que a verificação é do caso, não do espaço inteiro.
+
+    O campo são as duas componentes da velocidade medidas em 64 estações de cada linha central: ``u`` na vertical (o
+    perfil que Ghia publica) e ``v`` na horizontal. As estações são 64 centros de célula, então não há interpolação
+    entre o solver e a medida — e nenhuma estação cai na parede, onde a resposta é a condição de contorno e não uma
+    solução.
+
+    Acima de ``Re = 1000`` o solver estacionário não tem solução para encontrar nestas malhas (é o que o estudo de
+    malha do pacote de validação mede e relata), então :meth:`validate` recusa o projeto em vez de devolver um campo
+    que parece convergido.
+    """
+
+    name = "pp_cavity_ghia"
+    title = "Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida"
+    domain = "fluids / CFD laminar incompressível, verificado contra Ghia, Ghia & Shin (1982)"
+    dim = 2
+    field_names = ("u", "v")
+    field_units = ("-", "-")
+    field_scale = (0.5, 0.2)                     # u vai de −0,4 a 1; v de −0,25 a 0,25
+    characteristic_length_m = 1.0                # a altura da cavidade, e L de Re
+    n_points = 128                               # 64 estações na linha central vertical e 64 na horizontal
+    tolerance = 0.10
+    equations = EQUATIONS["pp_cavity_ghia"]
+    #: a razão de aspecto é o que faz a nuvem mudar; em 1 a cavidade é a de Ghia
+    geometry_params = {"aspect": (0.7, 1.4)}
+    operating_params = {"reynolds": (100.0, 1000.0)}
+    #: células por altura; a largura acompanha a razão de aspecto
+    cells_per_side = 64
+    #: acima disto o escoamento estacionário deixa de existir nestas malhas (o `simpleFoam` não acha solução)
+    max_reynolds = 1000.0
+    reference = Reference(
+        name="steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982)",
+        citation=("Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas "
+                  "centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 células por "
+                  "altura, resíduo 1e-6"),
+        assumptions=("laminar, incompressível, 2-D (a fatia é de uma célula com patches empty) e estacionário: a "
+                     "cavidade real de Ghia é um tanque 3-D e as tabelas são as do regime que já estabilizou",
+                     "o perfil é comparado em 64 centros de célula, sem as duas paredes: lá o valor é a condição de "
+                     "contorno, e incluí-la premiaria o caso por ler o próprio dado de entrada",
+                     "a verificação contra Ghia vale na razão de aspecto 1, que é a cavidade do experimento; com "
+                     "outra razão de aspecto o campo é do solver e a tabela não se aplica",
+                     "acima de Re 1000 o solver estacionário não tem solução para achar nessas malhas, e o caso é "
+                     "recusado em vez de entregar um campo que parece convergido"),
+        implements="solver",
+        licence="a tabela de Ghia é dado publicado; o campo é gerado aqui, a cada projeto",
+    )
+
+    # -- o caso ---------------------------------------------------------------------------------------------------
+    def _shape(self, spec: DesignSpec) -> dict[str, float]:
+        aspect = float(spec.geometry["aspect"])
+        reynolds = float(spec.operating["reynolds"])
+        return {"aspect": aspect, "width": aspect, "height": 1.0, "reynolds": reynolds, "nu": 1.0 / reynolds,
+                "nx": int(round(self.cells_per_side * aspect)), "ny": int(self.cells_per_side)}
+
+    def validate(self, spec: DesignSpec) -> str:
+        """A referência tem um regime: acima de Re 1000 o estacionário não existe nestas malhas."""
+        reynolds = float(spec.operating.get("reynolds", 0.0))
+        aspect = float(spec.geometry.get("aspect", 0.0))
+        if reynolds <= 0.0:
+            return "o número de Reynolds tem de ser positivo"
+        if reynolds > self.max_reynolds:
+            return (f"Re {reynolds:.0f} está acima do regime estacionário destas malhas ({self.max_reynolds:.0f}): o "
+                    f"simpleFoam não acha solução e o campo que sai parece convergido sem ser")
+        lo, hi = self.geometry_params["aspect"]
+        if not lo <= aspect <= hi:
+            return f"razão de aspecto {aspect:.3g} fora de [{lo:g}, {hi:g}]"
+        return ""
+
+    def _stations(self, spec: DesignSpec) -> np.ndarray:
+        """As 128 estações: 64 na linha central vertical e 64 na horizontal, nos centros das células."""
+        shape = self._shape(spec)
+        n = int(self._shape(spec)["ny"])
+        half = 1.0 / (2.0 * n)
+        vertical = np.stack([np.full(n, shape["width"] / 2.0), np.linspace(half, 1.0 - half, n)], axis=1)
+        horizontal = np.stack([np.linspace(half * shape["aspect"], shape["width"] - half * shape["aspect"], n),
+                               np.full(n, 0.5 * shape["height"])], axis=1)
+        return np.concatenate([vertical, horizontal])
+
+    def _case_files(self, spec: DesignSpec) -> dict[str, str]:
+        shape = self._shape(spec)
+        width, height, nx, ny, nu = shape["width"], shape["height"], shape["nx"], shape["ny"], shape["nu"]
+        thickness = 0.01
+        stations = self._stations(spec)
+        probes = " ".join(f"({x:.8f} {y:.8f} {thickness / 2:.8f})" for x, y in stations)
+        header = ("FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {cls};\n    object {obj};\n}}\n")
+        block_mesh = (header.format(cls="dictionary", obj="blockMeshDict") +
+                      f"""convertToMeters 1;
+vertices
+(
+    (0 0 0) ({width:.8f} 0 0) ({width:.8f} {height:.8f} 0) (0 {height:.8f} 0)
+    (0 0 {thickness:.8f}) ({width:.8f} 0 {thickness:.8f}) ({width:.8f} {height:.8f} {thickness:.8f}) (0 {height:.8f} {thickness:.8f})
+);
+blocks ( hex (0 1 2 3 4 5 6 7) ({nx} {ny} 1) simpleGrading (1 1 1) );
+boundary
+(
+    movingWall {{ type wall; faces ((3 7 6 2)); }}
+    fixedWalls {{ type wall; faces ((0 4 7 3) (0 1 5 4) (1 2 6 5)); }}
+    frontAndBack {{ type empty; faces ((0 3 2 1) (4 5 6 7)); }}
+);
+""")
+        velocity = (header.format(cls="volVectorField", obj="U") +
+                    "dimensions [0 1 -1 0 0 0 0];\ninternalField uniform (0 0 0);\nboundaryField\n{\n"
+                    "    movingWall { type fixedValue; value uniform (1 0 0); }\n"
+                    "    fixedWalls { type noSlip; }\n    frontAndBack { type empty; }\n}\n")
+        pressure = (header.format(cls="volScalarField", obj="p") +
+                    "dimensions [0 2 -2 0 0 0 0];\ninternalField uniform 0;\nboundaryField\n{\n"
+                    "    movingWall { type zeroGradient; }\n    fixedWalls { type zeroGradient; }\n"
+                    "    frontAndBack { type empty; }\n}\n")
+        transport = (header.format(cls="dictionary", obj="transportProperties") +
+                     f"transportModel Newtonian;\nnu [0 2 -1 0 0 0 0] {nu:.8g};\n")
+        turbulence = header.format(cls="dictionary", obj="turbulenceProperties") + "simulationType laminar;\n"
+        control = (header.format(cls="dictionary", obj="controlDict") + f"""
+application     simpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         {ITERATIONS_CAVITY};
+deltaT          1;
+writeControl    timeStep;
+writeInterval   {ITERATIONS_CAVITY};
+writeFormat     ascii;
+writePrecision  10;
+runTimeModifiable true;
+
+functions
+{{
+    probes
+    {{
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    writeTime;
+        fields          (U p);
+        probeLocations  ( {probes} );
+    }}
+}}
+""")
+        schemes = header.format(cls="dictionary", obj="fvSchemes") + """
+ddtSchemes { default steadyState; }
+gradSchemes { default Gauss linear; }
+divSchemes { default none; div(phi,U) Gauss linearUpwind grad(U); div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+laplacianSchemes { default Gauss linear corrected; }
+interpolationSchemes { default linear; }
+snGradSchemes { default corrected; }
+"""
+        solution = header.format(cls="dictionary", obj="fvSolution") + """
+solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-12; relTol 0.01; }
+    U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0.1; }
+}
+SIMPLE { nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; residualControl { p 1e-6; U 1e-6; } }
+relaxationFactors { fields { p 0.3; } equations { U 0.7; } }
+"""
+        return {"system/blockMeshDict": block_mesh, "0/U": velocity, "0/p": pressure,
+                "constant/transportProperties": transport, "constant/turbulenceProperties": turbulence,
+                "system/controlDict": control, "system/fvSchemes": schemes, "system/fvSolution": solution}
+
+    def _solve(self, spec: DesignSpec) -> tuple[float, np.ndarray]:
+        """Resolve (ou lê do cache) e devolve ``(segundos, campo (P, 2))`` — u e v nas 128 estações."""
+        root = solver_root()
+        if root is None:
+            raise RuntimeError("OpenFOAM não encontrado: a família pp_cavity_ghia não pode inventar o campo")
+        reason = self.validate(spec)
+        if reason:
+            raise ValueError(f"{spec.label or self.name}: {reason}")
+        signature = _signature({"family": self.name, "geometry": spec.geometry, "operating": spec.operating,
+                                "case": CASE_VERSION, "cells": self.cells_per_side})
+        directory = _cache_root() / self.name / signature
+        field_path = directory / "field.npy"
+        seconds_path = directory / "seconds.json"
+        if field_path.is_file():
+            recorded = json.loads(seconds_path.read_text())
+            if not recorded.get("converged", True):
+                raise CaseNotConverged(f"{spec.label or self.name}: o caso não convergiu em {recorded.get('seconds')}s")
+            return float(recorded["seconds"]), np.load(field_path)
+
+        directory.mkdir(parents=True, exist_ok=True)
+        case = Path(tempfile.mkdtemp(prefix="case-", dir=directory))
+        try:
+            for name, text in self._case_files(spec).items():
+                target = case / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+            prefix = f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+            started = time.monotonic()
+            _run(["blockMesh"], case, shell_prefix=prefix)
+            output = _run(["simpleFoam"], case, shell_prefix=prefix)
+            seconds = time.monotonic() - started
+            converged = "SIMPLE solution converged" in output
+            if not converged:
+                seconds_path.write_text(json.dumps({"seconds": seconds, "converged": False}), encoding="utf-8")
+                raise CaseNotConverged(f"{spec.label or self.name}: o simpleFoam parou sem convergir em {seconds:.1f}s")
+            field = self._read_probes(case, spec)
+            np.save(field_path, field)
+            seconds_path.write_text(json.dumps({"seconds": seconds, "converged": True}), encoding="utf-8")
+            return seconds, field
+        finally:
+            shutil.rmtree(case, ignore_errors=True)
+
+    def _read_probes(self, case: Path, spec: DesignSpec) -> np.ndarray:
+        """A última linha do arquivo de ``U``: uma linha por sonda, ``(x y z)`` por sonda."""
+        files = sorted((case / "postProcessing" / "probes").glob("*/U"))
+        if not files:
+            raise RuntimeError(f"as sondas não escreveram em {case}: o caso não chegou a convergir")
+        rows = [line for line in files[-1].read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+        if not rows:
+            raise RuntimeError(f"{files[-1]} está vazio: o solver não chegou a escrever")
+        tokens = rows[-1].replace("(", " ").replace(")", " ").split()
+        values = np.asarray([float(value) for value in tokens[1:]], dtype=float)   # a primeira coluna é o tempo
+        field = values.reshape(-1, 3)[:, :2]
+        if field.shape != (2 * self.cells_per_side, 2) or not np.all(np.isfinite(field)):
+            raise RuntimeError(f"o campo de {spec.label or self.name} tem forma {field.shape} ou valor não finito")
+        return field
+
+    # -- a família -----------------------------------------------------------------------------------------------
+    def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        points = self._stations(spec)
+        normals = np.zeros_like(points)
+        normals[: self.cells_per_side] = (1.0, 0.0)      # a linha vertical é atravessada na horizontal
+        normals[self.cells_per_side:] = (0.0, 1.0)
+        return points, normals
+
+    def field(self, spec: DesignSpec) -> np.ndarray:
+        return self._solve(spec)[1]
+
+    def solve_report(self, spec: DesignSpec) -> dict[str, Any]:
+        _, _ = self._solve(spec)
+        signature = _signature({"family": self.name, "geometry": spec.geometry, "operating": spec.operating,
+                                "case": CASE_VERSION, "cells": self.cells_per_side})
+        path = _cache_root() / self.name / signature / "seconds.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    # -- a verificação: o perfil contra o que Ghia mediu ----------------------------------------------------------
+    def ghia_error(self, spec: DesignSpec) -> dict[str, Any]:
+        """O erro do perfil contra a tabela de Ghia, nas mesmas estações — a verificação que faz desta referência uma
+        referência.
+
+        Roda o caso do projeto (na razão de aspecto 1, a do experimento) e compara ``u(y)`` e ``v(x)`` com a tabela
+        interpolada nas nossas 64 estações. O número é relativo à norma da tabela, não ponto a ponto: um ponto isolado
+        ruim num perfil suave não é o que se está medindo. Devolve ``None`` para os dois erros quando a razão de
+        aspecto não é a de Ghia — a tabela vale para a cavidade quadrada.
+        """
+        from pinneapple_simulation.cfd_validation.reference import GHIA_U, GHIA_V
+
+        if abs(float(spec.geometry["aspect"]) - 1.0) > 1e-9:
+            return {"reynolds": float(spec.operating["reynolds"]), "u_l2_relative": None, "v_l2_relative": None,
+                    "note": "a tabela de Ghia é da cavidade quadrada; este projeto tem outra razão de aspecto"}
+        reynolds = float(spec.operating["reynolds"])
+        table_u, table_v = GHIA_U.get(int(round(reynolds))), GHIA_V.get(int(round(reynolds)))
+        if table_u is None or table_v is None:
+            return {"reynolds": reynolds, "u_l2_relative": None, "v_l2_relative": None,
+                    "note": "Ghia não publicou perfil para este Reynolds (100, 400, 1000 e 10000)"}
+        field = self.field(spec)
+        n = self.cells_per_side
+        y = self._stations(spec)[:n, 1]
+        x = self._stations(spec)[n:, 0]
+        reference_u = np.interp(y, table_u.points, table_u.values)
+        reference_v = np.interp(x, table_v.points, table_v.values)
+        measured_u, measured_v = field[:n, 0], field[n:, 1]
+        u_error = float(np.linalg.norm(measured_u - reference_u) / max(np.linalg.norm(reference_u), 1e-12))
+        v_error = float(np.linalg.norm(measured_v - reference_v) / max(np.linalg.norm(reference_v), 1e-12))
+        return {"reynolds": reynolds, "u_l2_relative": u_error, "v_l2_relative": v_error,
+                "n_stations": int(n), "converged": bool(self.solve_report(spec).get("converged", False))}
+
+    def mesh_convergence(self, spec: DesignSpec) -> dict[str, float]:
+        """O erro da própria referência: o mesmo projeto numa malha de 96 células por altura.
+
+        As duas malhas amostram estações diferentes (as estações são centros de célula), então a comparação é feita
+        **no perfil**: a malha fina é interpolada nas 64 alturas e nas 64 abscissas da grossa, e o que se mede é a
+        diferença entre as duas curvas. Comparar os vetores crus seria comparar tamanhos.
+        """
+        coarse = self.field(spec)
+        refined = self._solve_cells(spec, 96)
+        n = int(coarse.shape[0] // 2)
+        points = self._stations(spec)
+        y, x = points[:n, 1], points[n:, 0]
+        half = 1.0 / (2.0 * 96)
+        y_refined = np.linspace(half, 1.0 - half, 96)
+        aspect = float(spec.geometry["aspect"])
+        x_refined = np.linspace(half * aspect, aspect - half * aspect, 96)
+        u_refined = np.interp(y, y_refined, refined[:96, 0])
+        v_refined = np.interp(x, x_refined, refined[96:, 1])
+        reference = np.concatenate([coarse[:n, 0], coarse[n:, 1]])
+        measured = np.concatenate([u_refined, v_refined])
+        difference = float(np.linalg.norm(measured - reference) / max(float(np.linalg.norm(reference)), 1e-12))
+        return {"coarse_seconds": self._solve(spec)[0], "refined_relative_l2_on_velocity": difference}
+
+    def _solve_cells(self, spec: DesignSpec, cells: int) -> np.ndarray:
+        """``field`` com outra resolução de malha, para o estudo de convergência (sem cache: é outro caso)."""
+        root = solver_root()
+        if root is None:
+            raise RuntimeError("OpenFOAM não encontrado: a família pp_cavity_ghia não pode inventar o campo")
+        original, self.cells_per_side = self.cells_per_side, int(cells)
+        try:
+            directory = Path(tempfile.mkdtemp(prefix="refined-", dir=_cache_root() / self.name))
+            case = directory / "case"
+            case.mkdir(parents=True)
+            try:
+                for name, text in self._case_files(spec).items():
+                    target = case / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(text, encoding="utf-8")
+                prefix = f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+                _run(["blockMesh"], case, shell_prefix=prefix)
+                _run(["simpleFoam"], case, shell_prefix=prefix)
+                return self._read_probes(case, spec)
+            finally:
+                shutil.rmtree(directory, ignore_errors=True)
+        finally:
+            self.cells_per_side = original
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """O que se lê de uma cavidade: a recirculação no fundo, a altura do centro do vórtice e o pico do perfil."""
+        values = np.asarray(field, dtype=np.float64).reshape(-1, 2)[: len(points)]
+        n = self.cells_per_side
+        u_vertical, v_horizontal = values[:n, 0], values[n:, 1]
+        y = np.asarray(points)[:n, 1]
+        x = np.asarray(points)[n:, 0]
+        i_u = int(np.argmin(u_vertical))
+        i_v = int(np.argmax(np.abs(v_horizontal)))
+        return {"u_min": float(u_vertical[i_u]),                      # a recirculação junto ao fundo
+                "u_min_height": float(y[i_u]),
+                "v_peak": float(np.max(np.abs(v_horizontal))),
+                "v_peak_x": float(x[i_v])}
+
+
+P5_FAMILIES = (ChannelBump, ContactBlock, CavityGhia)

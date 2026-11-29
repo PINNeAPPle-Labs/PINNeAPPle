@@ -24,6 +24,7 @@ NAMES = sorted(CATALOGUE)
 #: e o teste tem de dizer isso em vez de falhar — o catálogo continua válido numa máquina sem OpenFOAM, sem CalculiX e
 #: sem o dataset do reservatório
 SOLVER = {"pp_channelbump": openfoam_available(), "pp_contact2d": calculix_available(),
+          "pp_cavity_ghia": openfoam_available(),
           "pp_reservoir_opm": (reservoir_root() / "dataset.npz").is_file()}
 PARAMS = [pytest.param(name, marks=pytest.mark.skipif(not SOLVER[name], reason="a referência desta família não está "
                                                                               "disponível nesta máquina"))

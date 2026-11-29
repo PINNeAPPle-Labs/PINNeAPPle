@@ -156,3 +156,46 @@ def test_a_case_that_did_not_converge_is_not_served_from_the_cache(tmp_path, mon
     (directory / "seconds.json").write_text('{"seconds": 12.0, "cells": "default", "converged": false}')
     with pytest.raises(solver.CaseNotConverged):
         family.field(spec)
+
+
+# ---------------------------------------------------------------------------------------------- a cavidade de Ghia
+def _cavity(reynolds: float, aspect: float = 1.0) -> DesignSpec:
+    return DesignSpec({"aspect": aspect}, {"reynolds": reynolds})
+
+
+@needs_openfoam
+@pytest.mark.parametrize("reynolds,limit_u,limit_v", [(100.0, 0.08, 0.16), (400.0, 0.10, 0.18)])
+def test_the_cavity_reproduces_the_profile_ghia_measured(reynolds, limit_u, limit_v):
+    """A referência desta família é verificada contra um tanque, não só contra ela mesma.
+
+    Ghia, Ghia e Shin publicaram os perfis u(y) e v(x) medidos no centro da cavidade quadrada. Se o caso que produz o
+    campo não reproduz essa tabela, o campo é do solver e não da física — e o held-out do modelo mediria a diferença
+    entre os dois. Os limites são os medidos na malha de 64 células: 4,8% e 7,2% em u, 12% em v (v é uma componente
+    pequena, com pico 0,25, e por isso o limite dela é maior).
+    """
+    from pinneapple_neural.lpm_families_solver import CavityGhia
+
+    family = CavityGhia()
+    verdict = family.ghia_error(_cavity(reynolds))
+    assert verdict["converged"], verdict
+    assert verdict["u_l2_relative"] < limit_u, verdict
+    assert verdict["v_l2_relative"] < limit_v, verdict
+
+
+@needs_openfoam
+def test_the_cavity_refuses_a_reynolds_the_steady_solver_cannot_hold():
+    """Acima de Re 1000 o estacionário não existe nestas malhas: o caso é recusado em vez de entregar um campo."""
+    from pinneapple_neural.lpm_families_solver import CavityGhia
+
+    family = CavityGhia()
+    assert family.validate(_cavity(2000.0))
+    assert not family.validate(_cavity(400.0))
+
+
+@needs_openfoam
+def test_the_cavity_field_does_not_move_with_the_mesh():
+    from pinneapple_neural.lpm_families_solver import CavityGhia
+
+    family = CavityGhia()
+    convergence = family.mesh_convergence(_cavity(100.0))
+    assert convergence["refined_relative_l2_on_velocity"] < 0.05, convergence

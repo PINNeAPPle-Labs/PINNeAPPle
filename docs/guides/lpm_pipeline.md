@@ -864,7 +864,19 @@ contact pressure scales with `E·δ/h`, so across a design space from 4 GPa to 2
 the gradient and the model returns the mean for them. The field the model learns is now `p/(E·δ/h)`, dimensionless and
 O(1) everywhere, which is the same reason the channel learns `C_p` and not `p`. The engineering metrics stay in MPa
 (they multiply the ratio by the case's reference stress), and so does the integral that closes with the support
-reaction. Nothing about the solver changed.
+reaction. Nothing about the solver changed, and the same solver cases came from the cache: what changed is the field
+the model is asked to learn. Measured, same recipe, same split, same seed:
+
+| | pressure in MPa | `p/(E·δ/h)` |
+|---|---|---|
+| held-out | 0.343 | **0.183** |
+| median per design | 0.334 | **0.090** |
+| bodies worse than the mean (of 60) | 8 | **1** |
+| error of the peak pressure | 131% | **10.4%** |
+| error of the mean pressure | 155% | **17.2%** |
+
+The family still does not reach its declared 0.06 — the aggregate is pulled by a tail (p90 0.38) — but half of the
+bodies are already below it, and the engineering quantities now sit within the error of a screening calculation.
 
 ### What the next solver-backed families would be
 

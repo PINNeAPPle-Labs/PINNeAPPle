@@ -1,6 +1,6 @@
 # Estado e fila — o resumo operacional
 
-Gerado em 2026-11-29 23:29. A lista de itens vive em `benchmarks/lpm_fila.py`; este
+Gerado em 2026-11-30 00:03. A lista de itens vive em `benchmarks/lpm_fila.py`; este
 documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 
 ## O que vai rodar
@@ -12,7 +12,7 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | Eletromagnetismo (Elmer) | campo magnético, corrente e a perda que aquece motores, bobinas e barramentos | roda dentro de um contentor (a imagem está instalada); falta a peça que escreve o caso a partir das dimensões | 1 minuto por caso, estimado |
 | Reservatório (OPM Flow) | quanto óleo e água saem de um campo ao longo dos anos, e com que pressão | NÃO roda: o programa não tem imagem pronta nem pacote para este sistema; o caminho é compilá-lo | 10 minutos por cenário, estimado |
 
-## A fila (18 itens: 5 feitos, 12 na fila, 1 esperando decisão)
+## A fila (18 itens: 6 feitos, 11 na fila, 1 esperando decisão)
 
 | # | o que é | por que está nesta posição | quanto custa | estado |
 |---|---|---|---|---|
@@ -21,10 +21,10 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | 2 | Alarme religado no carro e no reservatório — FEITO | no carro, acusa **os 4 de 10** que estão fora (60 m/s contra o máximo treinado de 59,75) e nenhum dos que estão dentro; no reservatório, acusa **os 98 de 98**, e a razão é medida: o conjunto de teste inteiro está fora da caixa treinada, então o número publicado dele é erro de extrapolação, não de interpolação | 15 min de máquina (feito) | **feito** |
 | 3 | Divisão reconstruída nos quatro manifestos — FEITO | `benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm alarme reconstruído | meio dia de trabalho (feito) | **feito** |
 | 4 | O alarme passou a ver forma — FEITO | decidido por medição, não por opinião: `lpm_probe_error.py` mede o erro do modelo **na própria sonda** e compara com o held-out. No aerofólio a curvatura 3× erra **5,8×** o held-out e a espessura 4× erra 22,6× — eram casos em que o modelo degrada e o alarme não acusava. No dissipador (1,4×) e no bocal (1,9×) o modelo se comporta como num corpo comum, e ali a sonda é que promete mais novidade do que o corpo entrega | meio dia de máquina (feito) | **feito** |
-| 5 | Fazer o carro caber no padrão | é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido como caso de solver, não de modelo | 1 hora de máquina | na fila |
-| 6 | Entender por que a asa decora o treino | é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina | 1 dia de investigação + 3 a 4 h de máquina por tentativa | na fila |
-| 7 | Definir as sondas de fora da faixa da asa | as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é justamente a asa que vai à comparação externa | meio dia de trabalho | na fila |
-| 8 | Fazer o eletromagnetismo rodar de ponta a ponta | o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o terceiro escopo do gêmeo sair do papel | meio dia de trabalho | na fila |
+| 5 | O carro não se move com mais treino — o teto é de dado | é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e 50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo | novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão | na fila |
+| 6 | A asa melhora com mais época — a hipótese de 'decorou' caiu | a conclusão anterior (item escrito à mão: 'decorou, mais época não resolve') estava **errada** e custou a noite; a medição mostra que o caminho é orçamento de treino, e a pergunta virou quanto — com 150 épocas custando 6,7 min nesta máquina, a curva inteira é barata | rodada de 1.200 épocas (em execução) + 1 h de análise | na fila |
+| 7 | A asa não pode ter sondas — e isso está agora escrito no código | o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** na rodada de 600 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada | feito (meia hora de leitura de código e documentação) | **feito** |
+| 8 | Fazer o eletromagnetismo rodar de ponta a ponta | o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o terceiro escopo do gêmeo sair do papel. **Verificado em 30/11**: a imagem `openeuler/elmer` tem `ElmerSolver` e `ElmerGrid` em `/opt/elmer/bin` e **nenhum `.sif` de exemplo** — a sintaxe do solver de magnetostática tem de ser escrita e depurada no contêiner, não copiada; por isso não foi começada na madrugada, quando uma tentativa pela metade deixaria o gerador pior do que não ter | meio dia de trabalho (com o contêiner à mão para depurar a sintaxe) | na fila |
 | 9 | Fazer o reservatório rodar | é o quarto escopo do gêmeo e o único que não roda hoje; a compilação é longa mas não depende de mais nada | 1 a 2 dias de máquina | na fila |
 | 10 | Converter a asa tridimensional (1ª de 6 conversões) | é a conversão que valida o caminho 3-D inteiro; as outras cinco repetem o que ela ensinar | 3 a 5 horas de máquina | na fila |
 | 11 | Converter a bomba (2ª de 6) | tem uma conferência limpa (a curva de altura versus vazão), que é o que se cobra de uma máquina hidráulica | 4 a 6 horas de máquina | na fila |

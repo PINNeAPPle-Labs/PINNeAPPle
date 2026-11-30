@@ -102,19 +102,19 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm_real_data.py (o acervo do carro)`
 
-### 6. Entender por que a asa decora o treino — CURVA MEDIDA — na fila
+### 6. A asa melhora com mais época — a hipótese de 'decorou' caiu — na fila
 
-**O que é.** o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o espaço de projeto. Em 30/11 roda a curva: 150 e 300 épocas contra as 600 da rodada original
+**O que é.** medido em 30/11, a mesma receita com três comprimentos: 150 épocas dão **0,604** fora da amostra, 600 dão **0,368**, com a perda de treino descendo de 0,0062 para 0,0010 nos dois casos — as duas medidas caem juntas, então o modelo está aprendendo devagar, não decorando. A rodada de 1.200 épocas roda na sequência
 
-**Por que aqui.** é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina
+**Por que aqui.** a conclusão anterior (item escrito à mão: 'decorou, mais época não resolve') estava **errada** e custou a noite; a medição mostra que o caminho é orçamento de treino, e a pergunta virou quanto — com 150 épocas custando 6,7 min nesta máquina, a curva inteira é barata
 
-**Quanto custa.** 1 dia de investigação + 3 a 4 h de máquina por tentativa
+**Quanto custa.** rodada de 1.200 épocas (em execução) + 1 h de análise
 
-**Sai da fila quando.** erro fora da amostra ≤ 0,15, ou a decisão escrita de que o campo não é aprendível com 53 desenhos
+**Sai da fila quando.** erro fora da amostra ≤ 0,15, ou o ponto em que a curva platôa, escrito com número
 
 **Depende de.** item 1
 
-**Onde.** `pinneapple_neural/lpm.py (capacidade) e benchmarks/lpm_shift_wing.py (dado)`
+**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 1200`
 
 ### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 

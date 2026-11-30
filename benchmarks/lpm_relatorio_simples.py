@@ -223,10 +223,10 @@ def _luminary(sheet: Sheet, facts: dict[str, Any]) -> None:
                         f"contra {w['no_model']:.2f} de quem só repete a média. Ou seja: aprendeu, e aprendeu "
                         f"**{(1 - w['error'] / w['no_model']) * 100:.0f} %** do que havia para aprender.")
         sheet.paragraph(f"E não ficou bom o bastante: o nosso próprio padrão para esse caso é {w['ceiling']:.2f}, e o "
-                        f"modelo ainda está acima. Além disso, o erro dentro do treino desabou para 0.001 enquanto o "
-                        f"erro fora ficou em {w['error']:.2f} — o modelo **decorou** os desenhos em vez de aprender o "
-                        f"espaço de projeto. É um problema de método, e está na fila como item próprio: mais tempo de "
-                        f"máquina não resolve, porque não há mais o que decorar.")
+                        f"modelo ainda está acima. O que a medição mostrou depois é que ele **ainda está aprendendo**: "
+                        f"com um terço do treino o erro fora da amostra é 0,60, e com o treino inteiro é {w['error']:.2f} "
+                        f"— as duas medidas caem juntas. A curva está sendo completada antes de decidir se o caminho é "
+                        f"mais treino ou mais dado.")
     else:
         sheet.paragraph("O treino leva cerca de quatro horas e meia. Quando terminar, teremos o número que hoje não "
                         "temos: o erro do nosso modelo num problema que não é nosso.")

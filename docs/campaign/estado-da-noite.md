@@ -11,8 +11,9 @@ Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — ma
 | # | rodada | comando | por quê |
 |---|---|---|---|
 | 1 | carro, 1.200 épocas, largura 192 | `lpm_campaign --families pp_car --stage train --epochs 1200 --width 192 --force` | está em 0,203 contra 0,15 exigidos (item 5) |
-| 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | em 600 épocas o modelo decorou (perda de treino 0,001, held-out 0,368 — item 6) |
-| 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto da curva, para saber onde o erro fora da amostra começa a subir |
+| 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | o primeiro ponto da curva — **deu 0,604** |
+| 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
+| 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto: a curva ainda sobe |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
@@ -23,6 +24,12 @@ Quando terminar: `python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car ~/l
 novo nasce com a referência do treino e vale medir de novo), e comparar held-out contra tolerância nos dois cartões.
 
 ## Resultados que já chegaram
+
+**Asa, a curva (parcial)** — a hipótese registrada no item 6 ("decorou o treino, mais época não resolve") está
+**errada**, e a medição é clara: 150 épocas dão **0,604** fora da amostra e 600 dão **0,368**, com a perda de treino
+descendo junto (0,0062 → 0,0010). As duas caem juntas: o modelo está aprendendo devagar, não decorando. A rodada de
+1.200 épocas roda na sequência para achar onde a curva platôa. Custo medido nesta máquina: 6,7 min para 150 épocas,
+2,7 s/época — a curva inteira é barata, e o item 6 foi reescrito.
 
 **Carro (23:55, código 0)** — 1.200 épocas e largura 192, contra a receita de 400 épocas e largura 128:
 

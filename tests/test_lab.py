@@ -227,6 +227,33 @@ def test_repo_results_import_and_dataset_catalog(tmp_path):
     assert "`repo_results` / `strouhal`" in text and "-g source=" in text
 
 
+def test_repo_results_coldplate_keeps_the_studys_own_verdict(tmp_path):
+    """The FNO cold plate was rejected by its own study. The import has to reproduce that, not round it up: the
+    check records come from the result file, so the run ends in failed_validation and the numbers stay visible."""
+    r = run("repo_results", {"source": "coldplate_fno"}, root=str(tmp_path))
+    assert r.status == "failed_validation", r.status
+    v = json.load(open(os.path.join(r.dir, "validation.json")))
+    by = {c["name"]: c for c in v}
+    assert by["coldplate_reference_relative_l2"]["passed"], "the surrogate does reproduce the solver to 2.5 %"
+    assert not by["coldplate_flux_balance_net_boundary_flux_source"]["passed"]
+    assert by["coldplate_flux_balance_net_boundary_flux_source"]["max"] == 0.02, "the limit comes from the study"
+    assert r.metrics["solver_ms_per_layout"] > r.metrics["infer_ms_per_layout"]
+
+
+def test_repo_results_imports_the_stack_examples_with_their_own_checks(tmp_path):
+    """Eighteen stack examples each commit a summary with their own checks and a decision. Importing them one by one
+    lets the lab mirror those decisions: an approved stack completes, a rejected one ends in failed_validation with
+    the exact checks the study failed, not a rounded-off pass."""
+    root = str(tmp_path)
+    ok = run("repo_results", {"source": "nvidia_robotsim_pick_and_place"}, root=root)
+    assert ok.status == "completed"
+    assert len(json.load(open(os.path.join(ok.dir, "validation.json")))) == 12
+    rej = run("repo_results", {"source": "nvidia_omniverse_physicsnemo_coldplate"}, root=root)
+    assert rej.status == "failed_validation"
+    checks = json.load(open(os.path.join(rej.dir, "validation.json")))
+    assert len(checks) == 7 and sum(1 for c in checks if not c["passed"]) == 3
+
+
 def test_server_routes_auth_and_downloads(tmp_path):
     import base64
     import threading

@@ -21,6 +21,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 
 import numpy as np
 
@@ -499,6 +500,88 @@ def _weather(ctx):
           "weather_")
 
 
+# ---------------------------------------------------------------------------------------------- surrogates
+_KINDS = ("reference", "baseline", "physics", "generalization", "verification", "sanity")
+
+
+def _coldplate(ctx):
+    """The FNO cold-plate surrogate, imported with its own study's verdict: the certified residual bounds fail.
+
+    Nothing here recomputes a check: the record carries the value, the limit and the study's own ``passed``, so the
+    lab shows a rejected model as rejected instead of hiding it or turning it into a pass.
+    """
+    s = _json("examples/fno_coldplate/results/summary.json")
+    ctx.input("setup", {"model": s["model"], "padding": s["padding"], "parameters": s["fno_parameters"],
+                        "train_steps": s["train_steps"], "training": s["training"], "same_data_as": s["same_data_as"]})
+    ctx.metric("test_rel_l2", s["test_rel_l2"])
+    ctx.metric("max_hotspot_error_K", s["max_hotspot_error_K"])
+    ctx.metric("infer_ms_per_layout", s["infer_ms_per_layout"])
+    ctx.metric("solver_ms_per_layout", s["solver_ms_per_layout"])
+    ds = ctx.dataset("checks", description="The study's own checks of the cold-plate FNO, one row per check")
+    for c in s["checks"]:
+        name = "coldplate_" + re.sub(r"[^\w.]+", "_", c["name"]).strip("_").lower()[:60]
+        kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
+        if c.get("value") is not None and c.get("limit") is not None:
+            kw["max"] = c["limit"]
+        ctx.check(name, bool(c["passed"]), value=c.get("value"), detail=c.get("detail", ""), **kw)
+        ds.add(check=c["name"], kind=c.get("kind", ""), value=c.get("value"), limit=c.get("limit"),
+               passed=bool(c["passed"]))
+    ctx.log(f"the study's own decision on this surrogate is {s['decision']}: the certified energy and L2 residual "
+            "bounds and the flux balance fail, so the lab records a failed run rather than a curated pass")
+    _figs(ctx, ["examples/fno_coldplate/results/fields.png", "examples/fno_coldplate/results/checks.png"],
+          "coldplate_")
+
+
+# ---------------------------------------------------------------------------------------------- stack examples
+# The 18 NVIDIA-stack examples commit a results/summary.json carrying the study's own checks (value, limit, verdict)
+# and a decision. One case per stack, so the lab mirrors each decision instead of averaging them into one run.
+_NVIDIA = {
+    "01_omniverse_pump_pipeline": "Pump and pipeline twin: operating point, pressure range and safe closure time",
+    "02_physicsnemo_plume_rollout": "Plume forecast with an FNO rollout: one-step error, trust horizon and mass drift",
+    "03_robotsim_pick_and_place": "Pick-and-place arm: tracking error, peak torque, stress and energy/replay order",
+    "04_worldmodel_physics_video": "Physics-consistent synthetic video, judged by physics rather than pixels",
+    "05_brep_plate_with_hole": "Exact CAD of a plate with a hole: stress concentration against Heywood and Richardson",
+    "06_model_services_zoo": "Zoo models served as services: validity envelope, latency and two worked cases",
+    "07_omniverse_physicsnemo_coldplate": "Cold plate across Omniverse and PhysicsNeMo (the study's own decision is REJECT)",
+    "08_robotsim_physicsnemo_learned_dynamics": "Learned arm dynamics replayed in the robot simulator",
+    "09_worldmodel_physicsnemo_state": "A world model that keeps the physics, checked on its state",
+    "10_brep_physicsnemo_heatsink": "Heat-sink design from exact geometry through a PhysicsNeMo surrogate",
+    "11_model_services_physicsnemo_operator": "A PhysicsNeMo operator served with its physics checks",
+    "12_omniverse_robotsim_arm": "One arm scene shared by Omniverse and the robot simulator",
+    "13_omniverse_worldmodel_inspection": "Synthetic inspection data as USD scene variations",
+    "14_brep_omniverse_bracket": "Exact CAD of a bracket carried into Omniverse",
+    "15_model_services_brep_bracket": "From a sentence to an exact, checked bracket",
+    "16_omniverse_physicsnemo_brep_heatsink": "A verified heat sink in Omniverse, from exact geometry",
+    "17_omniverse_robotsim_worldmodel_perception": "Robot perception from synthetic camera data",
+    "18_all_stacks_heatsink_cell": "A heat-sink work cell using every stack at once",
+}
+
+
+def _nvidia(name):
+    """One stack example, with the checks it recorded itself: the file's value, limit and verdict, nothing recomputed."""
+    def run_(ctx):
+        d = _json(f"examples/nvidia/{name}/results/summary.json")
+        title = _NVIDIA[name]
+        ctx.input("stack", {"example": f"examples/nvidia/{name}", "decision": d.get("decision", ""),
+                            "fields": sorted(k for k in d if k not in ("checks",))})
+        for k, v in d.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(float(v)):
+                ctx.metric(k, float(v))
+        ds = ctx.dataset("checks", description=f"{title}: the study's own checks, one row per check")
+        for c in d.get("checks", []):
+            check_name = re.sub(r"[^\w.]+", "_", c.get("name", "check")).strip("_").lower()[:60]
+            kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
+            if c.get("value") is not None and c.get("limit") is not None:
+                kw["max"] = c["limit"]
+            ctx.check(check_name, bool(c.get("passed")), value=c.get("value"), detail=c.get("detail", ""), **kw)
+            ds.add(check=c.get("name", ""), value=c.get("value"), limit=c.get("limit"),
+                   passed=bool(c.get("passed")))
+        ctx.log(f"the study's own decision on this stack example is {d.get('decision', 'not recorded')}; the checks "
+                "above are its records, imported as written")
+        _figs(ctx, sorted(glob.glob(_p(f"examples/nvidia/{name}/results/*.png")))[:4], f"{name}_")
+    return run_
+
+
 SOURCES = {
     "prius_pmsm": "2004 Toyota Prius interior-PM motor, nonlinear 2-D FEA: torque against current angle vs the "
                   "published curve of Yang et al. (2013), second code GetDP, cogging, step skew, tolerances",
@@ -525,6 +608,8 @@ SOURCES = {
                            "floor shear",
     "benchmark_arena": "Benchmark arena: equal-budget methods on viscous Burgers (exact Cole-Hopf data) in five regimes",
     "weather_era5": "ERA5 64 x 32 global weather model (phase 1): heat-dome forecast and z500 skill previews",
+    "coldplate_fno": "Cold-plate heat sink, 2-D Fourier neural operator surrogate: the study's own certified residual "
+                     "bounds, flux balance and positivity checks, imported with its verdict (REJECT)",
 }
 
 SCRIPTS = {
@@ -549,6 +634,7 @@ SCRIPTS = {
     "free_surface_trough": ["examples/handoff_cases/free_surface_trough/simulation/trough_case.py"],
     "benchmark_arena": ["apps/benchmark_arena/run_public_benchmarks.py"],
     "weather_era5": ["examples/weather_forecasting/run_use_cases.py"],
+    "coldplate_fno": ["examples/fno_coldplate/run.py"],
 }
 
 LIMITATIONS = {
@@ -591,6 +677,11 @@ LIMITATIONS = {
     "weather_era5": ["phase 1 only; the model's skill against persistence and climatology is quoted in the README but "
                      "no committed file holds it, so the lab records no check: commit horizon.json from "
                      "run_use_cases.py to curate it"],
+    "coldplate_fno": ["the study rejected this surrogate: the certified energy and L2 residual bounds (0.16 and 0.25 "
+                      "against limits of 0.10 and 0.05) and the flux balance fail, so its lab run ends in "
+                      "failed_validation, which is what the study's own decision says",
+                      "one layout family, one mesh; the surrogate was trained on the layouts of "
+                      "examples/nvidia/07_omniverse_physicsnemo_coldplate"],
 }
 
 # the short lines seals and showcase tiles print for each item's headline check (see Experiment.check_labels)
@@ -627,9 +718,19 @@ CHECK_LABELS = {
                                               "pt": "velocidade no loop \u2265 limite anal\u00edtico (Newton)"},
 }
 
+for _name, _desc in _NVIDIA.items():
+    _case = "nvidia_" + _name.split("_", 1)[1]
+    SOURCES[_case] = f"NVIDIA-stack example {_name.replace('_', ' ')}: {_desc}"
+    SCRIPTS[_case] = [f"examples/nvidia/{_name}/run.py"]
+    LIMITATIONS[_case] = ["the checks are the study's own records, imported as written: a stack whose decision is "
+                          "REVIEW or REJECT ends its lab run in failed_validation",
+                          "the deployment is simulated (USD scene, stand-in services), not a live Omniverse or "
+                          "PhysicsNeMo installation"]
+
 RUN = {"prius_pmsm": _prius_pmsm, "prius_end_effects": _prius_end_effects, "prius_thermal_demag": _prius_thermal_demag,
        "prius_drive": _prius_drive, "em_verification": _em_verification, "motor_spm": _motor_spm,
        "airfoil_handoff": _airfoil_handoff, "airliner_cfd": _airliner, "lunar_rover": _lunar_rover,
        "near_random_forecasting": _near_random, "design_from_intent": _design_from_intent,
        "topology_optimization": _topology, "free_surface_trough": _free_surface, "benchmark_arena": _arena,
-       "weather_era5": _weather}
+       "weather_era5": _weather, "coldplate_fno": _coldplate,
+       **{"nvidia_" + n.split("_", 1)[1]: _nvidia(n) for n in _NVIDIA}}

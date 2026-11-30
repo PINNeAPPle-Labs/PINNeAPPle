@@ -315,6 +315,13 @@ E as duas perguntas que 2027 herda **sem resposta**, nomeadas com o número ao l
 tolerância de 0,15, e o `pp_fin` em 0,198 contra 0,05 — com a evidência de que no `pp_fin` o limitador não é a
 representação (as quatro empatam em 4 %).
 
+### O que fica aberto está em `retomada-2027.md`
+
+O documento de retomada lista, item por item, o que não foi fechado: as cinco famílias fora da tolerância (com o
+diagnóstico e o primeiro passo de cada uma), as 33 falhas do repositório que **já existiam antes** desta campanha
+(confirmadas num worktree no commit `d82279e4b`), as quatro de ambiente, a tela de representações com uma semente só,
+o vigia de versão que registra mas não bloqueia, os 51 ganchos de engenharia e as armadilhas que custaram tempo.
+
 ### As falhas que sobram fora do LPM são de ambiente, não de código
 
 Rodando o repositório inteiro, quatro testes falham — `test_hub_flow_e2e`, `test_hub_flow_link`, `test_interop_hub` e

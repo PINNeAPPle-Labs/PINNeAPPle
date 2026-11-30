@@ -156,6 +156,11 @@ warp = [
 newton = [
   "newton>=1.6",
 ]
+# The shared Julia bridge (pinneapple_simulation.julia, #506): juliacall brings Julia itself and installs the pinned
+# environment (DifferentialEquations.jl, ModelingToolkit.jl) on first use -- nothing else is needed here.
+julia = [
+  "juliacall>=0.9.30",
+]
 # Positional astronomy (pinneapple_physics.astro): SGP4 satellites, the public-domain JPL DE421 kernel, and skyfield
 # as an independent cross-check in the validation suite
 sky = [

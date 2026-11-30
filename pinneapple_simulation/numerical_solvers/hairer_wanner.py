@@ -229,7 +229,20 @@ DEFAULT_TOLERANCES = ((1e-4, 1e-7), (1e-6, 1e-9), (1e-8, 1e-11), (1e-10, 1e-13))
 
 
 def _error(y: np.ndarray, ref: np.ndarray) -> float:
-    """The worst relative L2 error over the states: ``max_i ||y_i - ref_i|| / ||ref_i||``."""
+    """The relative L2 error over the whole trajectory: ``||y - ref|| / ||ref||`` (Frobenius, all states, all times).
+
+    The norm is taken over the trajectory and not per state, which is the convention of a work-precision diagram and
+    the only one that stays meaningful here: Robertson's ``y2`` decays to 1e-5 and ``y3`` to 5e-6, so a per-state
+    relative error is dominated by the two states that carry almost nothing -- it reads three orders of magnitude
+    larger than the error the solver actually made, and it moves with the rounding of those two components rather
+    than with the tolerance. :func:`_error_per_state` reports that stricter figure beside it for the record.
+    """
+    diff = state_matrix(y) - state_matrix(ref)
+    return float(np.linalg.norm(diff) / np.linalg.norm(state_matrix(ref)))
+
+
+def _error_per_state(y: np.ndarray, ref: np.ndarray) -> float:
+    """The worst per-state relative L2 error: ``max_i ||y_i - ref_i|| / ||ref_i||`` (see :func:`_error`)."""
     diff = state_matrix(y) - state_matrix(ref)
     norm = np.linalg.norm(state_matrix(ref), axis=1)
     norm = np.where(norm > 0, norm, np.finfo(float).tiny)
@@ -341,6 +354,7 @@ def _row(name: str, backend: str, alg: str, rtol: float, atol: float, run: dict,
     row = {
         "problem": name, "backend": backend, "alg": alg, "rtol": float(rtol), "atol": float(atol),
         "error": _error(run["y"], ref) if run["success"] else float("inf"),
+        "error_per_state": _error_per_state(run["y"], ref) if run["success"] else float("inf"),
         "wall_s": float(wall), "solve_s": float(run.get("runtime_s", wall)),
         "nf": int(run.get("nf", 0)), "n_steps": int(run.get("n_steps", 0)),
         "success": bool(run["success"]), "n_states": prob.n_states,

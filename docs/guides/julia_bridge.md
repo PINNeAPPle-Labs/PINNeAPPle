@@ -168,9 +168,13 @@ result = benchmark()             # scipy, julia (Python right-hand side), julia 
 print(result.markdown())         # the table, and a note for anything that was not measured here
 ```
 
-The error is the worst relative L2 error over the states against a reference computed in the same run at
-`rtol=1e-13` (SciPy's Radau, cross-checked against Julia's `Rodas5P`; `result.reference_agreement` reports their
-difference) -- never a quoted number. The two Julia rows answer different questions: `julia` calls the same Python
+The error is the relative L2 norm of the whole trajectory, ``||y - ref|| / ||ref||``, against a reference computed
+in the same run at `rtol=1e-13` (SciPy's Radau, cross-checked against Julia's `Rodas5P`; `result.reference_agreement`
+reports their difference) -- never a quoted number. The norm is taken over all states and times rather than per
+state: Robertson's `y2` falls to 1e-5 and `y3` to 5e-6, so a per-state relative error is dominated by the components
+that carry almost nothing -- it reads about three orders of magnitude larger than the error the solver made and moves
+with their rounding instead of with the tolerance. The stricter per-state figure is kept beside it in every row as
+`error_per_state`, for the record. The two Julia rows answer different questions: `julia` calls the same Python
 right-hand side SciPy calls, so the difference from the SciPy row is what the bridge costs per step; `julia (Julia
 source)` hands the right-hand side over as source, which is the solver without the crossing.
 

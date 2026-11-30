@@ -366,8 +366,8 @@ def test_the_benchmark_table_is_measured():
     for backend in ("scipy", "julia (Julia source)"):
         for name in ("robertson", "hires"):
             rows = sorted((row for row in result.rows if row["backend"] == backend and row["problem"] == name),
-                          key=lambda row: row["rtol"])
-            assert rows[-1]["error"] < rows[0]["error"], (backend, name, rows)
+                          key=lambda row: row["rtol"])           # ascending: rows[0] is the tightest tolerance
+            assert rows[0]["error"] < rows[-1]["error"], (backend, name, rows)
     assert "| problem |" in result.table()
 
 

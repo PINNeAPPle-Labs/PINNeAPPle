@@ -616,7 +616,7 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
         freeze_geometry: bool = False, seed: int = 0, batch_designs: int | None = None,
         device=None, on_epoch: Callable[[int, float], None] | None = None,
         checkpoint_dir: str | Path | None = None, checkpoint_every_s: float = 900.0,
-        loss: str = "mse") -> list[float]:
+        loss: str = "mse", weight_decay: float = 0.0) -> list[float]:
     """Train (or fine-tune with ``freeze_geometry=True``) on a list of designs.
 
     Bagging: each ensemble head sees its own bootstrap resample of the designs (fixed per call),
@@ -648,7 +648,8 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
         raise ValueError(f"loss must be 'mse' or 'relative', not {loss!r}")
     for p in model.geo.parameters():
         p.requires_grad_(not freeze_geometry)
-    opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr)
+    opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr,
+                           weight_decay=float(weight_decay or 0.0))
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     n, H = len(designs), len(model.heads)
     counts = torch.stack([torch.bincount(torch.randint(0, n, (n,), generator=g), minlength=n) for _ in range(H)])
@@ -660,7 +661,7 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     size = n if batch_designs is None else max(1, min(int(batch_designs), n))
     chunks = [list(range(i, min(i + size, n))) for i in range(0, n, size)]
     recipe = {"n_designs": n, "epochs": int(epochs), "batch_designs": size, "lr": float(lr), "seed": int(seed),
-              "freeze_geometry": bool(freeze_geometry), "loss": loss}
+              "freeze_geometry": bool(freeze_geometry), "loss": loss, "weight_decay": float(weight_decay or 0.0)}
     state_path = None if checkpoint_dir is None else Path(checkpoint_dir) / "fit.pt"
     hist: list[float] = []
     first = 1

@@ -48,6 +48,27 @@ alarme tinha nomeado e não conseguia fechar por falta de um descritor de forma.
 A perda de treino subiu de 0,0096 para 0,0041 no mesmo orçamento, e isso não é o mérito: era o sintoma. Com a
 geometria no condicionamento, o modelo tem o que aprender; sem ela, só tinha o que decorar.
 
+## Arquitetura, perda e representação, na mesma divisão e no mesmo orçamento
+
+`benchmarks/lpm_car_variants.py`, 150 épocas, semente 0, o mesmo dataset (a 150 épocas nada está convergido — o que se
+compara é a **direção** de cada decisão, não o valor final):
+
+| variante | o que muda | held-out | dentro do envelope |
+|---|---|---|---|
+| `largura64` | largura 64 em vez de 128 | **0,1729** | 0,1704 |
+| `perda_relativa` | erro de cada desenho dividido pela energia do próprio alvo | **0,1890** | 0,1856 |
+| `baseline` | a receita do catálogo | 0,2142 | 0,2087 |
+| `mlp` | backbone MLP no lugar de atenção | 0,2396 | 0,2321 |
+| `sem_geometria` | o condicionamento volta a ser só a velocidade | _a rodar_ | _a rodar_ |
+
+As duas decisões que ajudam apontam para o mesmo lado, e é o lado que o diagnóstico previu: **com 34 corpos, o modelo
+tem capacidade demais**. Menos largura melhora 19 % no mesmo orçamento; uma perda que não deixa os desenhos de campo
+grande dominarem o gradiente melhora 12 %. Trocar atenção por MLP piora 12 %, então a atenção não é o problema.
+
+Isso não substitui a correção da representação: nenhuma dessas variantes, sozinha, chega perto do que os descritores de
+corpo fizeram (0,1304 com a receita do catálogo). O que elas dizem é o que fazer **depois** — e que a próxima rodada de
+2027 deve começar por largura menor e perda relativa, não por mais época.
+
 ## O que fica registrado de qualquer forma
 
 - O erro dentro do envelope é a afirmação que a tolerância faz; o agregado mistura os quatro corpos a 60 m/s, que

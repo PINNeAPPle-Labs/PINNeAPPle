@@ -210,6 +210,48 @@ class FieldFamily:
         """Designs outside the trained family, as ``(name, spec)``. Empty when the family has none."""
         return []
 
+    def extrapolation_probes(self, margin: float = 0.25) -> list[tuple[str, DesignSpec]]:
+        """One project per parameter, pushed ``margin`` beyond the box the family declares.
+
+        São as sondas que **têm** de ser acusadas: uma sonda de fora da caixa que passe pelo alarme é um falso
+        negativo, e é a falha que importa — o alarme existe para avisar que o modelo está sendo perguntado sobre outro
+        regime. Diferente de :meth:`ood_probes`, que é o que a família escolheu como caso difícil, estas são geradas
+        do próprio contrato: para cada parâmetro de condicionamento, o limite superior mais ``margin`` vezes o vão, com
+        os outros no meio da faixa. Assim toda família que declara caixa tem sondas, sem ninguém escrevê-las à mão.
+
+        Uma família de acervo publicado devolve vazio: a geometria dela é o índice de um caso, não um número que se
+        possa empurrar para fora da caixa sem inventar um corpo que o solver nunca resolveu.
+
+        As sondas cobrem **a geometria e o ponto de operação**: os dois são o que o modelo é perguntado, um pela nuvem
+        de pontos e o outro pelo vetor de condicionamento. Um descritor derivado (uma razão entre duas medidas) não tem
+        caixa própria e não gera sonda — empurrá-lo seria empurrar as duas medidas que o definem.
+        """
+        if "case" in self.geometry_params:
+            return []
+        caixas = {**self.geometry_params, **self.operating_params, **self.geometry_features}
+        if not caixas:
+            return []
+        meio_geo = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.geometry_params.items()}
+        meio_op = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.operating_params.items()}
+        probes: list[tuple[str, DesignSpec]] = []
+        for name, (lo, hi) in caixas.items():
+            beyond = float(hi) + margin * (float(hi) - float(lo))
+            geometry, operating = dict(meio_geo), dict(meio_op)
+            if name in geometry:
+                geometry[name] = beyond
+            elif name in operating:
+                operating[name] = beyond
+            else:                                   # descritor derivado: não tem caixa própria para empurrar
+                continue
+            # o sorteio do meio passa pela mesma conversão que um projeto normal: uma família que deriva chaves
+            # (pp_fin arredonda o número de aletas e deriva a largura da base) recusaria o projeto sem elas
+            geometry = self.geometry_from_unit(geometry)
+            if name in geometry:
+                geometry[name] = beyond
+            probes.append((f"{name} {margin:.0%} above the declared maximum", DesignSpec(
+                geometry=geometry, operating=operating, geometry_id=-1, label=f"{self.name}:probe:{name}", split="")))
+        return probes
+
     def specs(self) -> list[DesignSpec] | None:
         """The designs of a **real-data** family: one per run of the published dataset.
 

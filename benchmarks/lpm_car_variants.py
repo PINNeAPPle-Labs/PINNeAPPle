@@ -36,21 +36,32 @@ VARIANTS: dict[str, dict[str, Any]] = {
 
 
 def _without_features(dataset_dir: Path, dest: Path) -> Path:
-    """Uma cópia do dataset com o condicionamento reduzido ao ponto de operação.
+    """Uma cópia do dataset em que os descritores de corpo não carregam informação.
 
-    É o experimento da representação geométrica ao contrário: mede quanto do ganho veio dos descritores de corpo.
-    A cópia é do manifesto e dos `.npz` com o mesmo conteúdo, menos as colunas extras de ``params``.
+    É o experimento da representação geométrica ao contrário: mede quanto do ganho veio dos descritores. As colunas
+    dos descritores **continuam existindo** e viram uma constante (a média da coluna): assim o modelo tem a mesma
+    arquitetura e o mesmo número de entradas, e a única coisa que muda é a informação. Apagar as colunas mudaria
+    também a capacidade, e aí o controle mediria duas coisas.
     """
     import numpy as np
 
     dest.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((dataset_dir / "manifest.json").read_text(encoding="utf-8"))
     keep = len(manifest["family"].get("operating_params") or {})
+    params: dict[str, np.ndarray] = {}
+    for record in manifest["designs"]:
+        with np.load(dataset_dir / record["file"]) as data:
+            params[record["file"]] = np.array(data["params"])
+    colunas = np.stack(list(params.values()))
+    media = colunas[:, keep:].mean(0) if colunas.shape[1] > keep else np.zeros(0)
     for record in manifest["designs"]:
         with np.load(dataset_dir / record["file"]) as data:
             arrays = {k: data[k] for k in data.files}
-        arrays["params"] = arrays["params"][:keep]
-        np.savez_compressed(dest / record["file"], **arrays)
+        if media.size:
+            arrays["params"] = np.concatenate([params[record["file"]][:keep], media]).astype(np.float32)
+        destino = dest / record["file"]
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(destino, **arrays)
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return dest
 

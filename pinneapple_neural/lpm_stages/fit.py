@@ -308,9 +308,33 @@ def _ood_report(model: LargePhysicsModel, family: FieldFamily,
                        "extrapolates": bool(report.get("extrapolates")),
                        "reasons": [str(r) for r in report.get("reasons") or []]})
     scores = sorted(r["ood_score"] for r in inside)
+    # as sondas formais de extrapolação: geradas do contrato da família (cada parâmetro empurrado para fora da caixa
+    # declarada), não escolhidas por ninguém. Uma que passe é falso negativo, e é a contagem que importa: o alarme
+    # existe para dizer que o modelo está sendo perguntado sobre outro regime.
+    formal = []
+    for name, spec in family.extrapolation_probes():
+        try:
+            report = model.ood(build(family, spec))
+        except Exception as exc:                                   # noqa: BLE001 - uma sonda recusada não derruba o cartão
+            # a referência da própria família pode recusar o projeto sonda (o Teertstra do dissipador não cobre o
+            # Reynolds que a velocidade a 25 % acima do máximo pede). Isso não é falha do alarme: é a informação de
+            # que, naquele braço, não existe verdade contra a qual medir. Fica escrito com o motivo.
+            formal.append({"name": name, "ood": None, "ood_score": None, "extrapolates": None,
+                           "buildable": False, "reason": f"{type(exc).__name__}: {exc}"})
+            continue
+        formal.append({"name": name, "ood": bool(report["ood"]), "ood_score": float(report["ood_score"]),
+                       "extrapolates": bool(report.get("extrapolates")), "buildable": True,
+                       "reasons": [str(r) for r in report.get("reasons") or []]})
+    buildable = [entry for entry in formal if entry.get("buildable")]
+    missed = [entry["name"] for entry in buildable if not entry["ood"]]
     return {
         "probes": probes,
         "held_out": inside,
+        "extrapolation_probes": formal,
+        "extrapolation_probes_total": len(formal),
+        "extrapolation_probes_buildable": len(buildable),
+        "extrapolation_probes_flagged": len(buildable) - len(missed),
+        "extrapolation_false_negatives": missed,
         "probes_flagged": sum(1 for p in probes if p["ood"]),
         "probes_total": len(probes),
         "held_out_flagged": sum(1 for r in inside if r["ood"]),
@@ -525,7 +549,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           attn_heads: int = 4, batch_designs: int = 32, radii: tuple[float, float, float] = (0.1, 0.4, 1.2),
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
-          replicates: int = 1, evidence_designs: int = 4, loss: str = "mse") -> dict[str, Any]:
+          replicates: int = 1, evidence_designs: int = 4, loss: str = "mse",
+          weight_decay: float = 0.0) -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -614,7 +639,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         (Path(out_dir) / "model").mkdir(parents=True, exist_ok=True)
     history = fit(model, train_designs, epochs=epochs, lr=lr, seed=seed,
                   batch_designs=min(batch_designs, len(train_designs)), device=dev, on_epoch=on_epoch,
-                  checkpoint_dir=(Path(out_dir) / "model") if resume else None, loss=loss)
+                  checkpoint_dir=(Path(out_dir) / "model") if resume else None, loss=loss,
+                  weight_decay=weight_decay)
     seconds = time.monotonic() - started
     if progress_every_s > 0:
         _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
@@ -626,6 +652,21 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     # o limiar do alarme é escolhido na validação, antes de medir: um limite fixo ou grita com o normal ou nunca toca
     model.calibrate_ood(hold_designs)
     held = evaluate(model, _family(family_info["name"]), hold_designs, train_designs)
+    # o erro no próprio treino, medido e não deduzido da perda: a perda é a do objetivo (com a escala do alvo e o
+    # bootstrap), e a diferença treino−teste é uma afirmação sobre generalização que só se faz comparando a mesma
+    # conta nos dois conjuntos. Uma amostra do treino basta para a ordem de grandeza e não custa o fit de novo.
+    sample_idx = _stride(len(train_designs), min(len(train_designs), max(8, evidence_designs * 6)))
+    sample = [train_designs[i] for i in sample_idx] or train_designs
+    train_report = evaluate(model, _family(family_info["name"]), sample, None)
+    generalization = {
+        "train_relative_l2": train_report["relative_l2"],
+        "held_out_relative_l2": held["relative_l2"],
+        "gap": (None if train_report["relative_l2"] is None or held["relative_l2"] is None
+                else held["relative_l2"] - train_report["relative_l2"]),
+        "n_train_evaluated": len(sample), "n_train_designs": len(train_designs),
+        "note": "a mesma conta nos dois conjuntos; a perda de treino não serve para isto, porque carrega a escala do "
+                "alvo e o peso do bootstrap",
+    }
     ood = _ood_report(model, _family(family_info["name"]), hold_designs)
     tolerance = float(family_info.get("tolerance", 0.05))
     # a tolerância é uma afirmação sobre interpolação; quando parte do conjunto de teste cai fora do envelope de
@@ -700,7 +741,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   "parameters": sum(p.numel() for p in model.parameters())},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
                      "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
-                     "loss": loss, "seconds": round(seconds, 3), "device": str(dev)},
+                     "loss": loss, "weight_decay": float(weight_decay or 0.0),
+                     "seconds": round(seconds, 3), "device": str(dev)},
+        "generalization": generalization,
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,
@@ -764,6 +807,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "gates": {name: entry["status"] for name, entry in evidence["gates"].items()},
         "ensemble_std_mean": held["spread"]["mean_std"],
         "ood_probes_flagged": f"{ood['probes_flagged']}/{ood['probes_total']}",
+        "extrapolation_probes_flagged": f"{ood['extrapolation_probes_flagged']}/{ood['extrapolation_probes_total']}",
+        "generalization": generalization,
         "within_tolerance": within, "seconds": round(seconds, 1), "device": str(dev),
         "model": str(out / "model" / "model.pt"), "card": str(out / "model" / "card.json"),
     }

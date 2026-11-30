@@ -11,11 +11,11 @@ are not trained but computed, as the values for which the current approximation 
 from __future__ import annotations
 
 from .cases import SQUARE_CASES, manufactured_S, manufactured_S3, square_cubic, square_exponential
-from .global_relation import CompletionResult, CompletionRule, SquareGlobalRelation
+from .global_relation import CompletionResult, CompletionRule, SquareCase, SquareGlobalRelation
 from .square import SideTrace, SquareConstruction, SquareTraces, gate
 
 __all__ = [
     "SquareConstruction", "SquareTraces", "SideTrace", "gate",
-    "SquareGlobalRelation", "CompletionResult", "CompletionRule",
+    "SquareGlobalRelation", "SquareCase", "CompletionResult", "CompletionRule",
     "square_cubic", "square_exponential", "SQUARE_CASES", "manufactured_S", "manufactured_S3",
 ]

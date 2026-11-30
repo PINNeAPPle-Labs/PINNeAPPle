@@ -3,10 +3,10 @@
 Este documento é **gerado** de `benchmarks/lpm_evidencia.py`: os cartões que estão em disco viram tabela, e
 a tabela vira texto. Um cartão novo entra na lista e aparece aqui sem ninguém reescrever o Markdown.
 
-**Corte:** 2026-11-30 13:59 UTC · **fontes:** `lpm-campaign`, `2026-11-29`
+**Corte:** 2026-11-30 18:34 UTC · **fontes:** `lpm-campaign`, `2026-11-29`
 
-**88 cartões**, de **69 famílias**. O melhor cartão de cada família fica dentro da
-tolerância dela em **10** caso(s), e 1 deles respondem pelo subconjunto **dentro do envelope** de treino; **12** cartões (de qualquer família e de qualquer rodada) passam, e **87** batem o
+**89 cartões**, de **69 famílias**. O melhor cartão de cada família fica dentro da
+tolerância dela em **10** caso(s), e 1 deles responde pelo subconjunto **dentro do envelope** de treino; **13** cartões (de qualquer família e de qualquer rodada) passam, e **88** batem o
 campo constante — que é a conta que separa "o modelo aprendeu" de "o modelo existe".
 
 **68 família(s) têm cartão anterior ao registro da base** (`tolerance_basis`): nele o
@@ -42,6 +42,7 @@ lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a rece
 | `pp_buildingwind` | 2026-11-29 | 120 | 350 | 0.2683 | 0.991 | 0.06 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_cantilever` | 2026-11-29 | 150 | 350 | 0.5882 | 1.000 | 0.04 | não | não declarada | 0.30 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_capacitor` | 2026-11-29 | 100 | 350 | 0.2443 | 0.871 | 0.06 | não | não declarada | — | — | — | 0 |
+| `pp_car` | lpm-campaign | 44 | 400 | 0.1303 | 0.882 | 0.14 | sim | envelope (0.1335) | 0.00 | — | accuracy:passed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_car` | lpm-campaign | 44 | 400 | 0.2004 | 0.882 | 0.17 | sim | envelope (0.1658) · agregado não | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_car` | lpm-campaign | 44 | 400 | 0.2031 | 0.882 | 0.15 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_car` | 2026-11-29 | 44 | 400 | 0.2032 | 0.882 | 0.15 | não | não declarada | — | — | — | 0 |
@@ -96,7 +97,7 @@ lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a rece
 | `pp_separator` | 2026-11-29 | 120 | 350 | 0.0349 | 0.540 | 0.10 | sim | não declarada | 0.00 | — | accuracy:passed, boundary:not run, conservation:not run, residual:not run | 0 |
 | `pp_shift_wing` | lpm-campaign | 81 | 1200 | 0.2991 | 0.911 | 0.15 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:passed, residual:not run | 3 |
 | `pp_shift_wing` | lpm-campaign | 81 | 2400 | 0.3176 | 0.911 | 0.15 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:failed, residual:not run | 3 |
-| `pp_shift_wing` | lpm-campaign | 81 | 2400 | 0.3176 | 0.911 | 0.15 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:failed, residual:not run | 3 |
+| `pp_shift_wing` | lpm-campaign | 81 | 600 | 0.3474 | 0.911 | 0.15 | não | envelope (0.3600) · agregado não | 0.00 | — | accuracy:failed, boundary:not run, conservation:passed, residual:not run | 3 |
 | `pp_shift_wing` | lpm-campaign | 81 | 600 | 0.3684 | 0.911 | 0.15 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:passed, residual:not run | 3 |
 | `pp_slosh` | 2026-11-29 | 480 | 350 | 0.0263 | 1.000 | 0.06 | sim | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:failed | 3 |
 | `pp_slosh` | 2026-11-29 | 120 | 350 | 0.0445 | 1.000 | 0.06 | sim | não declarada | 0.25 | — | accuracy:passed, boundary:not run, conservation:not run, residual:failed | 3 |
@@ -125,7 +126,7 @@ lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a rece
 - `pp_airfoil_rans` — held-out **0.0545** contra tolerância 0.10, baseline 0.959, 100 corpos, 700 épocas
 - `pp_spacethermal` — held-out **0.0549** contra tolerância 0.06, baseline 0.308, 480 corpos, 350 épocas
 - `pp_cavity_ghia` — held-out **0.0873** contra tolerância 0.10, baseline 0.979, 160 corpos, 350 épocas
-- `pp_car` — held-out **0.2004** contra tolerância 0.17, baseline 0.882, 44 corpos, 400 épocas
+- `pp_car` — held-out **0.1303** contra tolerância 0.14, baseline 0.882, 44 corpos, 400 épocas
 
 ## Como regenerar
 

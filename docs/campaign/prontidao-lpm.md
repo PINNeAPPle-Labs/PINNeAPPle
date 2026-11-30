@@ -11,8 +11,10 @@ Ele não substitui a fila (`docs/campaign/lpm-fila.md`, gerada de `benchmarks/lp
 **Em quatro linhas.** O código está pronto e não tem mock: 70 famílias, cinco estágios, 470 testes verdes, solver
 que recusa em vez de inventar. O que falta não é mais modelagem — é **revisão** (35 commits sem PR), **integração**
 (o pin da API não vê o catálogo), **evidência no repositório** (84 cartões moram em `~/lpm-archive`), **ambiente e
-dependências travados** e **o protocolo de 2027 escrito**. Nove famílias cumprem a própria tolerância; 51 ainda têm
-só o portão de acurácia. Nada disso é descoberta nova: é o que a campanha já sabia, agora medido e localizado.
+dependências travados** e **o protocolo de 2027 escrito**. **Dez famílias** cumprem a própria tolerância em 89
+cartões indexados; 51 ainda têm só o portão de acurácia. Nada disso é descoberta nova: é o que a campanha já sabia,
+agora medido e localizado — e o número de famílias dentro da tolerância subiu de nove para dez com a correção do
+carro, que passou a medir 0,130 contra um padrão de 0,14.
 
 ## O que foi lido e o que foi executado
 

@@ -56,8 +56,6 @@ def _inference_ms(model: Any, design: Any, repeats: int = 5) -> float | None:
 def compare(family: str, encoders: tuple[str, ...], out: Path, *, epochs: int = 150, seed: int = 0,
             device: str | None = None, rebuild: bool = False) -> dict[str, Any]:
     """Uma família, todas as representações; devolve o que cada uma mediu."""
-    import torch
-
     from pinneapple_neural.lpm_pipeline import _family_by_name, generate_dataset, train
     from pinneapple_neural.lpm_stages.dataset import load_dataset
 
@@ -72,13 +70,14 @@ def compare(family: str, encoders: tuple[str, ...], out: Path, *, epochs: int = 
         destino = out / family / f"encoder-{encoder}"
         try:
             summary = train(dataset, destino, epochs=epochs, seed=seed, encoder=encoder, device=device,
-                            progress_every_s=0.0)
+                            progress_every_s=30.0)
         except Exception as exc:                                   # noqa: BLE001 - uma representação não derruba a tela
             linhas[encoder] = {"error": f"{type(exc).__name__}: {exc}"}
             continue
         from pinneapple_neural.lpm_stages.fit import load_model
 
         modelo = load_model(destino, device="cpu")
+        cartao = json.loads((destino / "model" / "card.json").read_text(encoding="utf-8"))
         codificador = sum(p.numel() for p in modelo.geo.parameters())
         ms = _inference_ms(modelo, hold[0]) if hold else None
         erro = summary.get("held_out_relative_l2")
@@ -94,12 +93,11 @@ def compare(family: str, encoders: tuple[str, ...], out: Path, *, epochs: int = 
             "device": str(summary.get("device")),
             "epochs": epochs,
             "within_tolerance": summary.get("within_tolerance"),
-            "tolerance": (summary.get("tolerance") or {}).get("tolerance")
-                         if isinstance(summary.get("tolerance"), dict) else summary.get("tolerance"),
+            "tolerance": (cartao.get("held_out") or {}).get("tolerance"),
+            "tolerance_basis": (cartao.get("held_out") or {}).get("tolerance_basis"),
         }
         _log(f"{family}/{encoder}: held-out {erro if erro is None else round(float(erro), 4)} "
              f"({ms if ms is None else round(ms, 1)} ms por corpo)")
-    del torch
     return {"family": family, "epochs": epochs, "seed": seed, "encoders": linhas}
 
 

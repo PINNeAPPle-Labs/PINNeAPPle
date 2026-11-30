@@ -64,6 +64,29 @@ Isto não é cosmético: o `pp_shift_wing` é a única família de comparação 
 para as outras — e é também a que tinha o pior alarme (`recall` 0,60 em `extrapolacao-e-cobertura.md`). Parte da
 explicação estava aqui.
 
+## A cauda: o p90 conta uma história que a média esconde
+
+O erro médio esconde a forma da distribuição, e a razão entre o p90 e a média é um diagnóstico barato:
+
+| família | desenhos de teste | média | p90 | p90 / média | descritores de corpo |
+|---|---|---|---|---|---|
+| `pp_airfoil` | 900 | 0,108 | **0,599** | **5,6** | nenhum |
+| `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 1,6 | três |
+| `pp_nozzle` | 400 | 0,042 | 0,062 | 1,5 | nenhum |
+| `pp_fin` | 300 | 0,204 | 0,261 | 1,3 | nenhum |
+| `pp_shift_wing` | 14 | 0,318 | 0,400 | 1,3 | três |
+| `pp_car` | 10 | 0,130 | 0,153 | 1,2 | dois |
+| `pp_cavity_ghia` | 80 | 0,087 | 0,102 | 1,2 | nenhum |
+
+Todas as famílias ficam entre 1,2 e 1,6 — uma cauda de distribuição normal —, menos o `pp_airfoil`, em **5,6**: um em
+cada dez corpos held-out erra seis vezes a média. E o `pp_airfoil` é o que tem **novecentas formas distintas e nenhum
+descritor de corpo**: a única coisa que diz ao modelo de que aerofólio se trata é a nuvem de pontos, lida por uma
+média. É a mesma classe de defeito que o carro tinha, em menor grau porque ali a nuvem pelo menos muda de corpo para
+corpo.
+
+O experimento que isso nomeia — declarar descritores de forma (coeficientes CST, espessura, curvatura) para o
+`pp_airfoil` e medir se o p90 cai — está na lista de candidatos, não no que foi feito.
+
 ## O que passou, e uma nota sobre a contagem de treino
 
 `pp_reservoir_opm` e `pp_shift_wing` declaram, por escrito, que **validação entra no treino** depois que o ajuste

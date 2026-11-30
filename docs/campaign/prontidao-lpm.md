@@ -271,36 +271,21 @@ Três defeitos reais encontrados e corrigidos, cada um com teste:
 O item 6 fecha com isso. O que continua em aberto é o que a campanha já sabia: os ganchos de engenharia das famílias
 sem métrica, Elmer, OPM e o protocolo travado de 2027.
 
-### O que ainda não fecha: a suíte LPM inteira cai por SIGPIPE
+### A suíte LPM inteira caiu por SIGPIPE — e o defeito era um teste
 
-Rodando os 34 arquivos de uma vez, o `pytest` morre com **exit 141** por volta de 40 % da coleta — e cada arquivo
-rodado sozinho passa (`34/34`, o único `exit=1` era o teste novo da auditoria de extrapolação, consertado depois). A
-execução individual soma cerca de treze minutos e reproduz o resultado da suíte; a conjunta não chega ao fim.
+Rodando os 34 arquivos de uma vez, o `pytest` morria com **exit 141** por volta de 40 % da coleta, enquanto cada
+arquivo sozinho passava (34/34). A saída ia para arquivo, então não era o cano do `tail`; e o ponto de parada dependia
+da ordem.
 
-O que se sabe: o sinal é SIGPIPE no **próprio processo** (a saída foi para arquivo, não para um cano, então não é o
-`tail`), e o ponto de parada depende da ordem — nenhum arquivo isolado o produz. O que não se sabe: quem fecha o cano.
-Fechar isso exige instrumentar o processo, e é o tipo de investigação que custa um dia e não muda número nenhum da
-campanha.
+A execução verbosa deu o nome: `tests/test_lpm_figures.py::test_the_panel_serves_a_figure_and_refuses_one_it_has_not_got`,
+o único teste da suíte que abre um **soquete**. O caso do 404 lia o código de erro e abandonava a resposta sem fechar o
+corpo; o servidor seguia escrevendo num soquete que o cliente já tinha largado, e o sinal subia até o processo. Fechar
+o corpo do erro e o servidor inteiro (`server_close`) resolveu.
 
-O que foi feito: o portão local passa a rodar por arquivo (`for f in tests/test_lpm_*.py; do pytest "$f"; done`), que é
-o que o CI morto por billing faria de todo modo, e o resultado fica registrado. **Não está consertado** — está contido,
-e está dito.
+**Suíte completa: 557 passam, 15 pulam, `exit=0`, em 2 min 12 s.** Antes, o portão local rodava por arquivo porque era
+o único jeito de terminar; agora roda de uma vez.
 
-### Atualização de 30/11, 15h — o fecho das sequências
-
-| frente | estado | número |
-|---|---|---|
-| os sete modelos | **7 de 7 passam** nas nove checagens, depois do reajuste da asa | `modelos-verificados.md`, `modelos-lpm.json` |
-| o alarme da asa | falsos positivos 4 → **0** com a caixa certa; os 2 falsos negativos são desenhos 0,5 % e 2,3 % fora do envelope | `extrapolacao-e-cobertura.md` |
-| "extrapolação" na campanha | em cinco das sete famílias **todos** os desenhos rotulados saem do envelope por menos de 5 %; só o `pp_reservoir_opm` extrapola de verdade (51,7 %) | idem, seção do excesso |
-| a cauda do aerofólio | p90 de 0,599 é **denominador**, não geometria: erro absoluto plano em α (correlação +0,00) | `modelos-verificados.md` |
-| as representações | quatro medidas; o carro não discrimina (malha compartilhada); o `pp_fin` responde | `representacoes.md` |
-| regressão científica | 9 + 3 + 5 + 5 testes de auditoria, mais 22 invariantes que rodam contra a campanha em disco | `tests/test_lpm_model_audit.py`, `test_lpm_boxes.py`, `test_lpm_campaign_snapshot.py` |
-
-Duas coisas ficaram medidamente em aberto, e não por falta de tempo:
-
-- **o `pp_shift_wing` não cabe na tolerância de 0,15** (0,347 com as 600 épocas da receita). O cartão anterior tinha
-  2400 épocas — um número que não está na receita do repositório — e 0,318. A família que serve de régua externa
-  precisa de mais dado ou de mais orçamento, e isso é decisão de 2027;
-- **a tela das representações numa família com geometria variável** está rodando; a do carro não vale como veredicto
-  porque todos os corpos compartilham a malha e o código de geometria é o mesmo nas quatro.
+Enquanto isso, uma segunda falha apareceu na mesma execução e não era do pipeline de modelos:
+`apps/lpm_campaign/Dockerfile` não tinha `USER` e o contêiner do painel rodava como **root** — o arquivo entrou depois
+do endurecimento dos outros e a suíte de segurança do repositório pegou. Passa a usar o mesmo idioma dos demais
+(`USER 10001:0`, `/data` gravável pelo grupo).

@@ -35,9 +35,10 @@ construção — o oposto de auditar.
 | `pp_fin` | 0,204 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | `pp_nozzle` | 0,042 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | `pp_reservoir_opm` | 0,157 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
-| `pp_shift_wing` | 0,318 | ok | ok | **FALHA** | ok | **FALHA** | ok | ok | ok | ok |
+| `pp_shift_wing` | 0,347 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
-Seis de sete passam. A sétima falha por um motivo nomeado, e as duas linhas vermelhas dela são o mesmo defeito.
+**Sete de sete passam**, depois do reajuste do `pp_shift_wing` com a caixa corrigida. Antes dele a sétima falhava em
+duas linhas — `declared_box` e `normalization` —, e era o mesmo defeito.
 
 ## O defeito: a caixa declarada do `pp_shift_wing` não contém o acervo
 
@@ -59,6 +60,13 @@ duas colunas ficaram de uma leitura anterior.
 Corrigido em `pinneapple_neural/lpm_shift_wing.py` com os limites medidos em `specs()`, e preso por
 `tests/test_lpm_boxes.py`, que compara **toda família de dado real com o próprio acervo** e todo cartão de campanha em
 disco com o seu manifesto. É a diferença entre corrigir e não voltar a acontecer.
+
+O reajuste com a caixa certa deu **0,347** de held-out, contra 0,318 do modelo anterior — e a comparação não é de
+maçã com maçã: o cartão anterior foi ajustado com **2400 épocas**, um valor que não está em `benchmarks/lpm_recipes.json`
+e que ninguém reproduz a partir do repositório; o novo usa as **600** da receita. Num orçamento igual não há como
+comparar sem refazer os dois, e o que se ganhou não aparece no erro médio: os **falsos positivos do alarme caíram de 4
+para 0**, porque o escore de fora da faixa passou a ser medido numa caixa que contém o dado. Detalhe em
+`extrapolacao-e-cobertura.md`.
 
 Isto não é cosmético: o `pp_shift_wing` é a única família de comparação externa da campanha — a que serve de régua
 para as outras — e é também a que tinha o pior alarme (`recall` 0,60 em `extrapolacao-e-cobertura.md`). Parte da

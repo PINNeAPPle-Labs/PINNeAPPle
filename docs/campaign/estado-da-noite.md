@@ -22,11 +22,34 @@ Os cartões anteriores estão preservados em `~/lpm-campaign/<família>/model-an
 Quando terminar: `python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car ~/lpm-campaign/pp_shift_wing` (o cartão
 novo nasce com a referência do treino e vale medir de novo), e comparar held-out contra tolerância nos dois cartões.
 
+## Resultados que já chegaram
+
+**Carro (23:55, código 0)** — 1.200 épocas e largura 192, contra a receita de 400 épocas e largura 128:
+
+| | receita antiga | rodada da noite |
+|---|---|---|
+| erro fora da amostra | 0,203 | **0,202** |
+| p90 | 0,236 | 0,250 |
+| campo constante | 0,882 | 0,882 |
+| tolerância | 0,15 | 0,15 — **não passa** |
+| perda de treino | 0,2226 → 0,00968 | 0,2704 → 0,00911 |
+| tempo | 5 min | 25 min |
+
+Três vezes mais época e 50 % mais largura **não moveram o erro**, e a perda de treino parou no mesmo lugar nos dois.
+O teto é o acervo (34 geometrias de treino), não a máquina — o item 5 da fila foi reescrito com isso, e o caminho
+passou a ser mais corpo simulado (ou renegociar o padrão), não mais treino.
+
+O alarme do modelo novo foi reconstruído: 4 de 10 corpos de teste acusados (os mesmos), e carga contra cartão confere.
+
 ## Feito nesta madrugada
 
 - **Item 3 — divisão reconstruída nos quatro manifestos**, com prova: `benchmarks/lpm_split_backfill.py` recalcula a
   divisão pela regra do treino e só grava se as contagens do cartão baterem e o erro fora da amostra sair idêntico ao
   publicado (diferenças de 1,9e-7 a 3,3e-8 nos quatro).
+- **Item 7 — a asa não pode ter sondas, e agora está escrito.** A superfície dela vem do acervo publicado **pelo
+  índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em que
+  resolveu. O papel das sondas é cumprido pelos 14 corpos de teste (5 acusados na rodada de 600 épocas). Uma sonda de
+  condição seria pior que nenhuma — o alvo seria o Cp da condição original.
 - **Item 4 — o alarme passou a ver forma.** Decidido por medição, não por opinião: `benchmarks/lpm_probe_error.py`
   mede o erro do modelo **na própria sonda** e compara com o held-out. No aerofólio a curvatura 3× erra 5,8× o
   held-out e a espessura 4× erra 22,6× — casos em que o modelo degrada e o alarme não acusava. Entrou um descritor

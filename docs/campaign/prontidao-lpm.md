@@ -1,0 +1,226 @@
+# Prontidão da campanha LPM — auditoria de 30/11/2026
+
+Corte: **30/11/2026, 10h30** (America/Sao_Paulo). Prazo da campanha: **16/12/2026**. O que este documento
+faz é o que a campanha pediu: auditar código, experimentos, datasets, manifestos, modelos, testes e integrações,
+e dizer componente por componente o que está pronto, o que está pela metade e o que não começou — contra os doze
+critérios de conclusão, não contra a intenção.
+
+Ele não substitui a fila (`docs/campaign/lpm-fila.md`, gerada de `benchmarks/lpm_fila.py`): a fila diz o que falta
+*em ordem*; este documento diz o que **existe hoje** e com que evidência.
+
+**Em quatro linhas.** O código está pronto e não tem mock: 70 famílias, cinco estágios, 470 testes verdes, solver
+que recusa em vez de inventar. O que falta não é mais modelagem — é **revisão** (35 commits sem PR), **integração**
+(o pin da API não vê o catálogo), **evidência no repositório** (84 cartões moram em `~/lpm-archive`), **ambiente e
+dependências travados** e **o protocolo de 2027 escrito**. Nove famílias cumprem a própria tolerância; 51 ainda têm
+só o portão de acurácia. Nada disso é descoberta nova: é o que a campanha já sabia, agora medido e localizado.
+
+## O que foi lido e o que foi executado
+
+| repositório | onde | estado |
+|---|---|---|
+| `PINNeAPPle` (biblioteca) | `~/Documents/GitHub/lpm-five`, branch `feat/lpm-cad-mesh`, HEAD `11edb8f60` | 35 commits à frente de `origin/feat/lpm-cad-mesh`, nenhum no PR |
+| `pinneapple-engineering-api` (Studio/API) | `~/Documents/GitHub/pinneapple-labs/pinneapple-engineering-api` | pin `2812914f4`, sem os módulos `lpm_routes`/`lpm_direct` |
+| `veriphysics` (produto) | `~/Documents/GitHub/pinneapple-labs/veriphysics` | nenhuma menção a LPM |
+| evidência em disco | `~/lpm-archive/2026-11-29/`, `~/lpm-campaign/` | 84 cartões, 69 famílias distintas |
+
+Executado nesta auditoria, não lido de relatório:
+
+- `pytest tests/test_lpm_*.py` → **1 falhou, 470 passaram, 3 pulados, 157 s**;
+- `pytest` dos três arquivos LPM da API → **18 passaram, 13 pulados** (os pulos são o pin sem `lpm_routes`);
+- `python -m pinneapple_flow coverage` → **falha**, 8 módulos sem nó nem razão;
+- inventário programático de `families()` + `families_3d()` (70 famílias), dos ganchos de engenharia, das rotas
+  (`catalogue()`) e dos 84 cartões;
+- reprodução do defeito antigo do `pp_shift_wing` (`'AR' is not in list`): **não reproduz**, está consertado.
+
+Não executado (e por isso não afirmado): a suíte inteira do repositório, os benchmarks de profundidade e
+break-even (números lidos de `~/lpm-archive/2026-11-29/campaign/report/`), o portão lento do aerofólio CFD.
+
+## 1. Inventário medido
+
+| o que | número |
+|---|---|
+| famílias de projeto no catálogo | **70** — 65 em `families()`, 5 em `families_3d()` |
+| módulos `lpm_*.py` na biblioteca | 22, mais 15 arquivos em `lpm_stages/` |
+| scripts de benchmark LPM | 22, mais `benchmarks/lpm_recipes.json` (receita das 70) |
+| arquivos de teste LPM | 29 (`tests/test_lpm_*.py`), 474 casos, 470 verdes |
+| documentação | guia de 1.012 linhas + 4 documentos de campanha |
+| cartões de modelo em disco | **84**, cobrindo **69 das 70 famílias** |
+| famílias dentro da tolerância | **9 de 69** (0,0118 a 0,0873) |
+| famílias com métrica de engenharia | 18 de 70 |
+| famílias com gancho de conservação / contorno / resíduo | 11 / 6 / 6 |
+| rotas de calculadora prontas | 47 prontas, 23 planejadas |
+| rotas de solver prontas | **8** prontas, 62 planejadas |
+| famílias com campo de solver ao vivo | 8 (`pp_airfoil_rans`, `pp_car`, `pp_channelbump`, `pp_contact2d`, `pp_cavity_ghia`, `pp_airfoil_cfd`, `pp_reservoir_opm`, `pp_shift_wing`) |
+
+Resultado por família, do arquivo (o melhor cartão de cada uma; tolerância da própria família):
+
+| faixa | famílias |
+|---|---|
+| dentro da tolerância (9) | `pp_brain` 0,012 · `pp_nozzle3d` 0,015 · `pp_offshore` 0,018 · `pp_slosh` 0,026 · `pp_separator` 0,035 · `pp_battery` 0,038 · `pp_airfoil_rans` 0,055 · `pp_spacethermal` 0,055 · `pp_cavity_ghia` 0,087 |
+| entre a tolerância e 2× (16) | `pp_heatpump` 0,051/0,05 · `pp_semiconductor` 0,063/0,05 · `pp_cryotank` 0,063/0,05 · `pp_antenna` 0,066/0,06 · `pp_channelbump` 0,072/0,05 · `pp_billet` 0,074/0,06 · `pp_thermalstress` 0,078/0,05 · `pp_cht` 0,090/0,05 · `pp_refrigeration` 0,090/0,05 · `pp_poroelastic` 0,104/0,06 · `pp_reactor` 0,107/0,06 · `pp_cardiac` 0,118/0,10 · `pp_casting` 0,139/0,08 · `pp_reservoir_opm` 0,157/0,10 · `pp_turbine` 0,194/0,12 · `pp_car` 0,200/0,17 |
+| mais de 2× a tolerância (44) | de `pp_nozzle` 0,044/0,02 até `pp_reservoir` 2,89/0,05 e `pp_marine` 0,999 contra baseline 1,000 |
+
+O ponto que esses números carregam: **68 das 69 famílias com cartão batem o campo constante** — só o
+`pp_reservoir` (0,76 de baseline, 2,89 de erro) não bate —, e **nove cumprem o que prometem**. A distância entre
+esses dois fatos é o objeto da campanha e está declarada no cartão de cada uma, não escondida.
+
+## 2. Matriz de prontidão por componente
+
+Legenda: **✔** atende e há evidência executada · **◐** parcial ou não verificado nesta auditoria · **✖** não atende.
+
+Critérios, na ordem da checklist: 1 implementação real sem mocks · 2 testes unitários · 3 testes de integração ·
+4 benchmark mínimo · 5 evidência armazenada · 6 falhas e limitações documentadas · 7 código revisado ·
+8 documentação · 9 dependências versionadas · 10 reprodutibilidade · 11 VeriPhysics · 12 configuração 2027.
+
+| componente | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Núcleo do pipeline** (`lpm.py`, `lpm_stages/`) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ◐ | ✖ | ◐ | ◐ | ✖ |
+| **Catálogo de 70 famílias** (7 módulos) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
+| **Referências e solvers** (OpenFOAM, CalculiX, OPM, Elmer, Luminary) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | ✖ | ✖ | ◐ | ✖ |
+| **Dados e acervos** (publicado, nosso, não comercial) | ✔ | ✔ | ✔ | ✔ | ◐ | ✔ | ✖ | ✔ | ◐ | ◐ | ◐ | ✖ |
+| **Treino e protocolo** (split, locked, réplicas, checkpoint) | ✔ | ✔ | ✔ | ✔ | ◐ | ✔ | ✖ | ✔ | ✖ | ◐ | ◐ | ✖ |
+| **VeriPhysics** (portões, âncoras, confiança) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
+| **Avaliação** (held-out, baseline, OOD, engenharia, break-even, profundidade) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
+| **Operação de campanha** (runner, fila, painel, figuras, vigias) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | — | ✖ |
+| **Relatórios** (guia, fila, PDF, relatório simples) | ✔ | ✔ | ◐ | — | ✔ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
+| **API/Studio** (`engineering-api`) | ◐ | ✔ | ✖ | ◐ | ◐ | ✔ | ✔ | ◐ | ◐ | ◐ | ◐ | ✖ |
+| **Testes** (unitário e integração) | ✔ | ✔ | ◐ | — | — | ◐ | — | — | — | — | — | — |
+| **Portões de repositório** (cobertura, exemplo, CI) | — | — | — | — | — | — | — | ✖ | — | — | — | — |
+| **Publicação e licenças** | ✔ | ✔ | — | — | ◐ | ✔ | ✖ | ✔ | — | — | ◐ | ✖ |
+
+Três colunas explicam quase toda linha: **7 (código revisado)** está ✖ em tudo porque 35 commits com o trabalho
+das últimas 48 h não estão em PR nenhum; **5 (evidência)** é ◐ porque o cartão existe e é bom, mas mora em
+`~/lpm-archive`, fora do git; **12 (configuração 2027)** é ✖ em tudo porque não existe um documento de execução
+para 2027 — nem receita travada por família, nem protocolo de máquina, nem lista de prioridade.
+
+## 3. O que está pronto, e a evidência
+
+Não é pouco, e é tudo executado, não escrito:
+
+- **Os cinco estágios, para 70 espaços de projeto.** `draw → build → write → fit → card`, com split por corpo,
+  semente, tolerância com nota de onde foi medida, e cartão que declara o que não foi medido. O portão de geometria
+  roda em cada projeto antes de escrever (`lpm_stages/validity.py`); o `gate_audit.json` que está em disco registra
+  1.200 projetos de `pp_fin` e 3.600 de `pp_airfoil` conferidos, **0 recusados**.
+- **Nenhum mock no caminho principal.** A busca por `NotImplementedError`, `TODO` e `FIXME` nos 22 módulos devolve
+  só os dois `raise` legítimos da classe-base (`points_and_normals`, `field`). Uma família cujo solver não está
+  instalado **recusa** — `lpm_families_solver.py:410`, "não pode inventar o campo" — e um caso que não convergiu não
+  vira cache nem referência (`CaseNotConverged`, mesma função).
+- **Referência de solver de verdade, com verificação contra terceiro.** `pp_cavity_ghia` contra Ghia (1982),
+  `pp_channelbump` com convergência de malha declarada, `pp_contact2d` com equilíbrio medido contra a reação que o
+  `ccx` imprimiu, `pp_reservoir_opm` lendo a campanha SPE10 do OPM Flow, `pp_shift_wing` contra a Luminary.
+- **Protocolo experimental que se sustenta:** `--replicates`, `--locked`, `--refine-control`, o estudo de
+  profundidade (120 → 480 corpos, expoente mediano p = 0,04), o break-even com solver isolado do cache.
+- **O alarme de fora da faixa foi reconstruído e medido** — e as três falhas que ele tinha (calibrar no conjunto
+  que media, referência colapsada em quase-duplicatas, parâmetro em unidade crua) estão corrigidas com teste.
+- **Degradação honesta na API:** o catálogo responde `501` quando o pin não tem o módulo, em vez de fingir. É o
+  comportamento certo; o problema é que hoje o pin não tem.
+- **Publicação e licença executáveis:** `pinneapple_neural/_licencas.py` recusa pesos de modelo ajustado em acervo
+  não comercial, com teste (`tests/test_lpm_licencas.py`, 5 casos).
+
+## 4. Lacunas, por severidade
+
+### 4.1 Bloqueiam a conclusão até 16/12
+
+1. **35 commits fora de qualquer PR.** `git rev-list origin/feat/lpm-cad-mesh..HEAD` conta exatamente 35, e são o
+   trabalho inteiro da rodada — famílias de solver, Space e Multiphysics, o alarme novo, a licença, as curvas do
+   carro e da asa. O PR #2674 (46 arquivos, +6.338/−324) é de 29/11 01:44 e **para ali**: nada depois dele foi
+   revisado por ninguém.
+2. **O portão de cobertura do repositório está vermelho.**
+   `python -m pinneapple_flow coverage` → `no node and no reason` para `lpm_direct`, `lpm_fidelity`, `lpm_jobs`,
+   `lpm_roadmap`, `lpm_routes`, `lpm_shift_wing`, `lpm_surrogates` e (fora do LPM) `pinneapple_data.ashton`.
+   São sete módulos LPM novos sem entrada em `pinneapple_flow/coverage.py` — os quatro antigos têm. Com CI morto por
+   billing, ninguém viu.
+3. **Um teste vermelho no HEAD.** `tests/test_lpm_fila.py:38` exige número medido em item `feito`; o item 17
+   (`licenca`, marcado feito no último commit) não tem nenhum. Conserto de uma linha, mas é o teste que guarda a
+   regra "feito é o que foi medido".
+4. **A integração com o Studio não é testada contra a biblioteca real.** A API está pinada em `2812914f4`, cuja
+   biblioteca só tem `lpm.py`: **13 dos 31 testes LPM da API pulam** por falta de `lpm_routes`/`lpm_direct`. O
+   código das rotas existe e é bom; o que não existe é a prova de que ele conversa com o catálogo de 70 famílias.
+   Subir o pin depende do merge do #2674 — é o mesmo bloqueio do item 1.
+5. **Não há configuração de execução para 2027.** Nenhum documento diz qual receita roda em 2027, com que
+   orçamento de máquina, em que ordem, e como se retoma. `benchmarks/lpm_recipes.json` tem as receitas, mas não há
+   versão travada, nem protocolo de vigia versionado (os três scripts de vigia — `lpm-campaign-guard.sh`,
+   `lpm-campaign-watch.sh`, `lpm-campaign-start.py` — vivem em `~`, fora do repositório, e o `launchctl list` está
+   vazio).
+
+### 4.2 Comprometem o resultado
+
+6. **O VeriPhysics não é transversal.** Ele entra num estágio dos cinco: os portões de conservação, contorno e
+   resíduo rodam na validação (`lpm_stages/gates.py`), e a âncora vira `ReferenceComparison`
+   (`lpm_stages/anchors.py`). Geometria e malha têm portão próprio (bom, mas é do LPM), a geração de dados registra
+   procedência mas não passa por portão do VeriPhysics, e o treino não tem nenhum. Na prática: **51 das 70 famílias
+   têm só o portão de acurácia** — nenhuma métrica de engenharia, nenhuma conservação, nenhum contorno, nenhum
+   resíduo; as outras 19 declaram ao menos um gancho (18 de engenharia, 11 de conservação, 6 de contorno, 6 de
+   resíduo). É a maior distância entre o que a campanha promete ("VeriPhysics transversal em todas as etapas") e o
+   que o código faz.
+7. **A evidência não está no repositório.** 84 cartões, o `depth.json`, o `breakeven.json`, os relatórios e os
+   caches de solver vivem em `~/lpm-archive/2026-11-29/` e `~/lpm-campaign/`. O que está versionado são os
+   resultados do exemplo (`examples/lpm_five_models/results/`, cinco famílias) e os de `benchmarks/_out/` (escala,
+   RANS real, asa 3-D) — nenhum deles cobre o catálogo de 70. Quem clonar o repositório em 2027 não consegue
+   conferir os números que o guia cita.
+8. **O cartão não registra o ambiente.** Não há versão de Python, de torch, do OpenFOAM nem do `ccx`; há
+   `training.device` e mais nada. E `solver_root()` escolhe a instalação "mais nova" (`sorted(..., reverse=True)`),
+   então duas rodadas com OpenFOAM diferentes assinam o mesmo cache. Para reprodutibilidade demonstrada, falta o
+   campo — e para o cache, falta a versão na assinatura.
+9. **Elmer e OPM não rodam.** O eletromagnetismo (4 famílias: `pp_motor`, `pp_eddycurrent`, `pp_antenna`,
+   `pp_waveguide`) e o reservatório como solver seguem em `planned`; o `pp_reservoir_opm` funciona porque lê o
+   dataset do PINNeAPPle-SimR, não porque saiba rodar o OPM. São os itens 8 e 9 da fila, e são os dois que a fila
+   classifica como "fazer rodar", não "medir".
+10. **`pp_airfoil_cfd` é a única família sem cartão.** É justamente a que tem campo de RANS do OpenFOAM a 100 s por
+    projeto — a referência mais cara do catálogo e a que mais precisaria de surrogate. O teste dela pula sem
+    `PINNEAPPLE_SLOW_GATES=1`.
+11. **Nenhuma dependência está travada.** `pyproject.toml` usa só piso (`torch>=2.2`, `numpy>=1.24`), não há
+    `uv.lock`/`requirements.lock`, e os solvers externos não têm versão declarada. Uma execução de 2027 não é
+    reproduzível por construção.
+12. **A campanha está parada e sem vigia.** O processo de 04:19 morreu no meio do fit da asa (1200 épocas × 3
+    sementes), `.campaign.lock` aponta para o pid 3800 (morto), não existe `.finished`, e os três jobs de
+    `launchctl` desapareceram. O último cartão é do carro, 09:33.
+
+### 4.3 Não bloqueiam
+
+13. O guia tem seção para cada coleção, mas nenhuma para o que a campanha deixou de fora e por quê — isso está
+    só em `estado-da-noite.md`.
+14. `examples/lpm_five_models/experiment.json` está com `status: not curated`, `metrics` e `checks` vazios.
+
+## 5. A checklist, item por item
+
+| # | critério | veredicto | a evidência, ou o que falta |
+|---|---|---|---|
+| 1 | implementação real, sem mocks | **atende** | 0 stubs em 22 módulos; solver ausente recusa em vez de inventar |
+| 2 | testes unitários executados | **atende** | 470 verdes em 157 s |
+| 3 | testes de integração executados | **não atende** | 13 de 31 testes da API pulam pelo pin; nada exercita Studio + catálogo de 70 |
+| 4 | benchmark mínimo executado | **atende** | profundidade, break-even, escala, OOD, tolerância: todos com JSON |
+| 5 | resultados e evidências armazenados | **parcial** | 84 cartões existem, fora do git; 69 de 70 famílias; `pp_airfoil_cfd` sem cartão |
+| 6 | falhas e limitações documentadas | **atende** | cartão (`not_measured`, `trust.decision`), guia § Limits, fila com 9 itens abertos |
+| 7 | código revisado | **não atende** | 35 commits fora de PR; #2674 desatualizado |
+| 8 | documentação atualizada | **parcial** | guia cobre as coleções; faltam os 7 módulos no portão de cobertura e a seção de 2027 |
+| 9 | dependências versionadas | **não atende** | sem lockfile; solvers sem versão; cartão sem ambiente |
+| 10 | reprodutibilidade demonstrada | **parcial** | semente, config e split no cartão; ambiente não; evidência fora do repo |
+| 11 | integração com VeriPhysics | **parcial** | portões reais na validação, 51 famílias só com acurácia |
+| 12 | configuração 2027 preparada | **não atende** | não existe documento, receita travada nem vigia versionado |
+
+## 6. Caminho até 16/12, com o que cabe e o que não cabe
+
+O que é barato e destrava o resto — 1 a 2 dias de trabalho, nenhum de máquina:
+
+1. consertar o item 17 da fila (uma linha) e rodar `tests/test_lpm_fila.py`;
+2. escrever as sete razões em `pinneapple_flow/coverage.py` e rodar o portão;
+3. empurrar os 35 commits, atualizar o #2674 e revisá-lo;
+4. depois do merge, subir o pin da API e rodar os 13 testes que hoje pulam;
+5. consolidar a evidência no repositório: um índice de cartões gerado de `~/lpm-archive` (números e cartões, nunca
+   pesos nem dataset não comercial — é o que a licença permite) e o `depth.json`/`breakeven.json`;
+6. acrescentar `environment` ao cartão (Python, torch, solver e versão) e a versão do solver na assinatura do cache.
+
+O que é caro e precisa ser escolhido — e não cabe todo até 16/12:
+
+| frente | custo medido | cabe até 16/12? |
+|---|---|---|
+| ganchos de engenharia para as 51 famílias sem métrica | ~1 h por família, mais o portão | cabe um terço; o resto exige decidir quais famílias importam |
+| Elmer de ponta a ponta (4 famílias de eletromagnetismo) | dias: sem `.sif` de exemplo, a sintaxe se depura no contêiner | não |
+| OPM Flow rodando local (reservatório como solver) | dias de compilação | não |
+| `pp_airfoil_cfd` treinado | 100 s × 400 corpos ≈ 11 h de CFD + 3 h de treino | sim, com a máquina dedicada |
+| protocolo travado de 2027 | 1 dia de redação, zero de máquina | sim, e é o item de maior retorno |
+
+O que sobra para 2027 é o que a campanha já disse que sobra: **execução computacional em larga escala**. O que não
+pode sobrar para 2027 é a revisão, o pin, a evidência e o protocolo — porque sem eles a execução de 2027 mede outra
+coisa e ninguém vai saber qual.

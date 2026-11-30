@@ -787,7 +787,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                      "tolerance_basis": base_da_tolerancia,
                      "relative_l2_within_basis": medido_para_a_tolerancia,
                      "within_tolerance_aggregate": agregado_dentro},
-        "publication": bloco_de_publicacao(family_info["reference"]["non_commercial"]),
+        # um dataset gerado antes de o campo existir não o traz, e um manifesto antigo não pode impedir um reajuste:
+        # a ausência significa "não declarado", que é o mesmo que a licença livre
+        "publication": bloco_de_publicacao(bool((family_info.get("reference") or {}).get("non_commercial", False))),
         "ensemble_spread": held["spread"],
         "ood": ood,
         # o número que conta, e que nenhuma decisão leu; ausente quando não há split travado

@@ -386,3 +386,29 @@ def test_the_tail_is_reported_on_two_scales_and_the_card_can_be_rechecked(tmp_pa
     esperado = sorted(linha["relative_l2"] * linha["target_norm"] / rms for linha in held["per_design"])
     p90 = esperado[min(int(0.9 * (len(esperado) - 1)), len(esperado) - 1)]
     assert held["relative_l2_p90_shared_scale"] == pytest.approx(p90)
+
+
+def test_a_dataset_from_before_a_card_field_can_still_be_refitted(tmp_path, monkeypatch):
+    """Um manifesto antigo não pode impedir um reajuste.
+
+    O `pp_fin` da campanha foi gerado antes de `reference.non_commercial` existir, e `train` quebrava com KeyError ao
+    montar o cartão — depois de salvar o modelo, o que faz a falha aparecer como um treino que nunca termina. A
+    ausência do campo significa "não declarado", que é o mesmo que a licença livre.
+    """
+    import json
+
+    from pinneapple_neural import lpm_pipeline
+
+    family = _Bump()
+    monkeypatch.setattr(lpm_pipeline, "_family_by_name", lambda name: family)
+    generate_dataset(family, tmp_path / "d", n_geometries=6, conditions_per_geometry=1, seed=0)
+    manifesto = tmp_path / "d" / "manifest.json"
+    dados = json.loads(manifesto.read_text())
+    dados["family"]["reference"].pop("non_commercial", None)
+    manifesto.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+
+    resumo = train(tmp_path / "d", tmp_path / "run", epochs=2, width=16, code=8, n_heads=2, attn_layers=1,
+                   attn_heads=2, batch_designs=4, seed=0, device="cpu")
+    assert resumo["held_out_relative_l2"] is not None
+    cartao = json.loads((tmp_path / "run" / "model" / "card.json").read_text())
+    assert "publication" in cartao

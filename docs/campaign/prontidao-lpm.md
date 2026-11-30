@@ -90,8 +90,9 @@ Critérios, na ordem da checklist: 1 implementação real sem mocks · 2 testes 
 
 Três colunas explicam quase toda linha: **7 (código revisado)** está ✖ em tudo porque 35 commits com o trabalho
 das últimas 48 h não estão em PR nenhum; **5 (evidência)** é ◐ porque o cartão existe e é bom, mas mora em
-`~/lpm-archive`, fora do git; **12 (configuração 2027)** é ✖ em tudo porque não existe um documento de execução
-para 2027 — nem receita travada por família, nem protocolo de máquina, nem lista de prioridade.
+`~/lpm-archive`, fora do git; **12 (configuração 2027)** era ✖ em tudo porque não existia um documento de execução
+para 2027 — nem receita travada por família, nem protocolo de máquina, nem lista de prioridade. O documento passou a
+existir em 30/11 (`protocolo-2027.md`); o que segue aberto é o vigia de versão dos solvers externos.
 
 ## 3. O que está pronto, e a evidência
 
@@ -137,7 +138,8 @@ Não é pouco, e é tudo executado, não escrito:
    biblioteca só tem `lpm.py`: **13 dos 31 testes LPM da API pulam** por falta de `lpm_routes`/`lpm_direct`. O
    código das rotas existe e é bom; o que não existe é a prova de que ele conversa com o catálogo de 70 famílias.
    Subir o pin depende do merge do #2674 — é o mesmo bloqueio do item 1.
-5. **Não há configuração de execução para 2027.** Nenhum documento diz qual receita roda em 2027, com que
+5. ~~Não há configuração de execução para 2027.~~ **Resolvido em 30/11**: `protocolo-2027.md`. O que a nota abaixo
+   dizia segue valendo para o vigia de versão. Nenhum documento dizia qual receita roda em 2027, com que
    orçamento de máquina, em que ordem, e como se retoma. `benchmarks/lpm_recipes.json` tem as receitas, mas não há
    versão travada, nem protocolo de vigia versionado (os três scripts de vigia — `lpm-campaign-guard.sh`,
    `lpm-campaign-watch.sh`, `lpm-campaign-start.py` — vivem em `~`, fora do repositório, e o `launchctl list` está
@@ -197,7 +199,7 @@ Não é pouco, e é tudo executado, não escrito:
 | 9 | dependências versionadas | **não atende** | sem lockfile; solvers sem versão; cartão sem ambiente |
 | 10 | reprodutibilidade demonstrada | **parcial** | semente, config e split no cartão; ambiente não; evidência fora do repo |
 | 11 | integração com VeriPhysics | **parcial** | portões reais na validação, 51 famílias só com acurácia |
-| 12 | configuração 2027 preparada | **não atende** | não existe documento, receita travada nem vigia versionado |
+| 12 | configuração 2027 preparada | **atende em parte** | `docs/campaign/protocolo-2027.md` traz as doze famílias com a receita do repositório, as três sementes, o critério de aceitação e o que invalida uma rodada; falta o **vigia versionado** (versão de OpenFOAM e ccx declarada e conferida no início da rodada) |
 
 ## 6. Caminho até 16/12, com o que cabe e o que não cabe
 

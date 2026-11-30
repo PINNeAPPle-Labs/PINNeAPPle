@@ -128,7 +128,9 @@ FILA: tuple[Item, ...] = (
          estado="feito", depende="3", onde="pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py"),
     Item(5, "car", "O carro não se move com mais treino — o teto é de dado",
          "medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** "
-         "contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois",
+         "contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. "
+         "E o agregado esconde a forma do erro: a **mediana** é 0,159 (no limiar) e dois corpos vão a 0,42 e 0,25, "
+         "com 6 dos 10 acima de 0,15 — não é um erro uniforme que mais dado corrija por média",
          "é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e "
          "50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver "
          "mais desenhos, o carro é vendido como caso de solver, não de modelo",

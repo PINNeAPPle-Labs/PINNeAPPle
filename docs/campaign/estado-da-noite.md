@@ -48,6 +48,11 @@ passou a ser mais corpo simulado (ou renegociar o padrão), não mais treino.
 
 O alarme do modelo novo foi reconstruído: 4 de 10 corpos de teste acusados (os mesmos), e carga contra cartão confere.
 
+**A forma do erro importa mais que a média.** Por corpo: mediana **0,159** (praticamente no limiar de 0,15), máximo
+0,418, e 6 dos 10 acima do limiar. Ou seja, o carro não erra 0,20 em todo mundo — erra perto do padrão na maioria e
+muito em dois corpos. Isso muda o próximo passo do item 5: mais dado uniforme não mira os dois corpos que carregam o
+agregado.
+
 ## Feito nesta madrugada
 
 - **Item 3 — divisão reconstruída nos quatro manifestos**, com prova: `benchmarks/lpm_split_backfill.py` recalcula a

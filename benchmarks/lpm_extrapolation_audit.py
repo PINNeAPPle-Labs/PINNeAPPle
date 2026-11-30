@@ -96,7 +96,37 @@ def coverage(family: Any, train: list[Any], declared: dict[str, list[float]]) ->
     }
 
 
-def audit_family(run_dir: str | Path) -> dict[str, Any]:
+def _fora_do_envelope(params: Any, envelope: tuple[Any, Any], margem: float) -> bool:
+    """O desenho está fora do mínimo/máximo do treino por mais de ``margem`` do vão de cada parâmetro?
+
+    A margem existe porque "fora do envelope" sem ela conta casos que estão **no fio**: no `pp_shift_wing` os cinco
+    desenhos rotulados como extrapolação saem por 0,5 %, 2,1 % e 2,3 % da faixa de `sweep_c4_deg` — três quartos de
+    um por cento de coeficiente não é um regime novo que o treino não viu, é o caso vizinho que a divisão sistemática
+    deixou de fora. Com 5 % de margem sobra um desenho fora, e ele é o que está 10 % além em `span_over_mac`.
+    """
+    lo, hi = envelope
+    vao = (hi - lo).clamp_min(1e-9)
+    return bool(((params < lo - margem * vao) | (params > hi + margem * vao)).any())
+
+
+def _excedente(params: Any, envelope: tuple[Any, Any]) -> float:
+    """Quanto o desenho passa do envelope, em fração do vão do parâmetro que mais passa (0 quando está dentro).
+
+    O rótulo binário "extrapola / não extrapola" esconde a diferença entre sair do envelope por meio por cento e sair
+    por cinquenta: no `pp_shift_wing`, três dos cinco desenhos rotulados saem por 0,5 %, 2,1 % e 2,3 % da faixa de
+    `sweep_c4_deg`. Guardar a distância permite ler o alarme sem escolher uma margem arbitrária — e mostra que o
+    silêncio dele nesses casos é defensável.
+    """
+    import torch
+
+    lo, hi = envelope
+    vao = (hi - lo).clamp_min(1e-9)
+    acima = ((params - hi) / vao).clamp_min(0.0)
+    abaixo = ((lo - params) / vao).clamp_min(0.0)
+    return float(torch.maximum(acima, abaixo).max())
+
+
+def audit_family(run_dir: str | Path, margin: float = 0.0) -> dict[str, Any]:
     """Uma família: os dois erros, a matriz de confusão do alarme e a cobertura da caixa."""
     import torch
 
@@ -124,8 +154,10 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
             alvo = design.target * escala
             erro = float(torch.linalg.vector_norm(previsao - alvo))
             norma = float(torch.linalg.vector_norm(alvo))
-            dentro = envelope is None or bool(((design.params >= envelope[0]) & (design.params <= envelope[1])).all())
-            linhas.append({"extrapolates": not dentro, "relative_l2": erro / norma if norma > 0 else None,
+            dentro = envelope is None or not _fora_do_envelope(design.params, envelope, margin)
+            excedente = 0.0 if envelope is None else _excedente(design.params, envelope)
+            linhas.append({"extrapolates": not dentro, "max_exceedance": excedente,
+                           "relative_l2": erro / norma if norma > 0 else None,
                            "pooled_error": erro, "pooled_target": norma,
                            "flagged": bool(relato["ood"]), "ood_score": float(relato["ood_score"])})
 
@@ -164,6 +196,8 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
     total_dentro = confusao["false_positive"] + confusao["true_negative"]
     return {
         "run": str(root), "family": family.name,
+        "extrapolation_margin": margin,
+        "exceedance": _exceedance_summary(fora),
         "interpolation": _resumo(dentro),
         "extrapolation": _resumo(fora),
         "alarm": {**confusao,
@@ -176,19 +210,34 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
     }
 
 
+def _exceedance_summary(fora: list[dict[str, Any]]) -> dict[str, Any]:
+    """Quanto os desenhos rotulados como extrapolação realmente saem do envelope, em fração do vão."""
+    valores = sorted(x["max_exceedance"] for x in fora)
+    if not valores:
+        return {"n": 0, "note": "nenhum desenho fora do envelope"}
+    meio = valores[len(valores) // 2]
+    return {"n": len(valores), "median": meio, "max": valores[-1],
+            "share_under_5pct": sum(1 for v in valores if v < 0.05) / len(valores),
+            "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="erros separados, matriz de confusão do alarme e cobertura da caixa")
     parser.add_argument("--out", type=Path, required=True, help="diretório de campanha (um subdiretório por família)")
     parser.add_argument("--families", nargs="*", help="nomes (padrão: todas as que têm cartão)")
+    parser.add_argument("--margin", type=float, default=0.0, metavar="FRACTION",
+                        help="quanto além do envelope do treino conta como extrapolação, em fração do vão de cada "
+                             "parâmetro (0 = qualquer excesso; 0.05 = 5 %%)")
     parser.add_argument("--json", type=Path, default=None)
     args = parser.parse_args(argv)
+    a = args
 
     rows: dict[str, Any] = {}
     for root in sorted(p for p in args.out.iterdir() if (p / "model" / "card.json").is_file()):
         if args.families and root.name not in args.families:
             continue
         try:
-            rows[root.name] = audit_family(root)
+            rows[root.name] = audit_family(root, margin=a.margin)
         except Exception as exc:                                  # noqa: BLE001 - uma família não derruba a tabela
             rows[root.name] = {"run": str(root), "error": f"{type(exc).__name__}: {exc}"}
 

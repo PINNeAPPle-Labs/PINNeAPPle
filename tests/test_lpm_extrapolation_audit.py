@@ -142,3 +142,23 @@ def test_the_two_estimators_are_both_there_and_are_not_the_same_number(tmp_path,
         assert bloco["pooled_relative_l2"] == pytest.approx(math.sqrt(erro2 / norma2))
         assert bloco["p90_relative_l2"] is not None
         assert bloco["n"] == len(parcelas)
+
+
+def test_the_exceedance_says_how_far_outside_the_envelope_a_design_is():
+    """O rótulo binário esconde a diferença entre sair do envelope por 0,5 % e por 50 %.
+
+    No `pp_shift_wing`, três dos cinco desenhos rotulados como extrapolação saem por menos de 3 % da faixa de
+    `sweep_c4_deg`. Guardar a distância permite ler o silêncio do alarme nesses casos sem escolher uma margem
+    arbitrária: ele não viu um regime novo, viu o caso vizinho que a divisão sistemática deixou de fora.
+    """
+    from benchmarks.lpm_extrapolation_audit import _excedente
+
+    lo = torch.tensor([0.0, 0.0])
+    hi = torch.tensor([1.0, 2.0])
+    assert _excedente(torch.tensor([0.5, 1.0]), (lo, hi)) == 0.0
+    # meio por cento do vão do primeiro parâmetro
+    assert _excedente(torch.tensor([1.005, 1.0]), (lo, hi)) == pytest.approx(0.005)
+    # 10 % abaixo do limite inferior do segundo, que tem vão 2 (0,2 é 10 % do vão)
+    assert _excedente(torch.tensor([0.5, -0.2]), (lo, hi)) == pytest.approx(0.1)
+    # o maior excesso manda, não a soma
+    assert _excedente(torch.tensor([1.01, 2.02]), (lo, hi)) == pytest.approx(0.01)

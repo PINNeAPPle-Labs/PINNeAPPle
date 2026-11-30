@@ -126,15 +126,19 @@ FILA: tuple[Item, ...] = (
          "aerofólio com 2 de 2 sondas acusadas (curvatura em 4,10 e espessura em 9,80) e nenhum falso alarme novo "
          "(2 de 900); dissipador em 3 de 300, dos quais um erra 4× a mediana — os outros dois são margem do limiar",
          estado="feito", depende="3", onde="pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py"),
-    Item(5, "car", "Fazer o carro caber no padrão",
-         "o único caso tridimensional com dado real de simulação está em 0,203 de erro contra 0,15 exigidos",
-         "é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido "
-         "como caso de solver, não de modelo",
-         "1 hora de máquina", "erro fora da amostra ≤ 0,15, ou a decisão escrita de mudar o padrão (com o motivo)",
-         depende="2", onde="python -m benchmarks.lpm_campaign --families pp_car --scale full"),
-    Item(6, "wing_padrao", "Entender por que a asa decora o treino",
+    Item(5, "car", "O carro não se move com mais treino — o teto é de dado",
+         "medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** "
+         "contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois",
+         "é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e "
+         "50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver "
+         "mais desenhos, o carro é vendido como caso de solver, não de modelo",
+         "novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão",
+         "erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos "
+         "de treino o padrão de 0,15 não é alcançável",
+         estado="espera", depende="2", onde="pinneapple_neural/lpm_real_data.py (o acervo do carro)"),
+    Item(6, "wing_padrao", "Entender por que a asa decora o treino — CURVA MEDIDA",
          "o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o "
-         "espaço de projeto",
+         "espaço de projeto. Em 30/11 roda a curva: 150 e 300 épocas contra as 600 da rodada original",
          "é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O "
          "caminho é regularização e representação do campo, não tempo de máquina",
          "1 dia de investigação + 3 a 4 h de máquina por tentativa",

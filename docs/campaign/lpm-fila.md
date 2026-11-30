@@ -88,23 +88,23 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py`
 
-### 5. Fazer o carro caber no padrão — na fila
+### 5. O carro não se move com mais treino — o teto é de dado — na fila
 
-**O que é.** o único caso tridimensional com dado real de simulação está em 0,203 de erro contra 0,15 exigidos
+**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois
 
-**Por que aqui.** é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido como caso de solver, não de modelo
+**Por que aqui.** é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e 50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo
 
-**Quanto custa.** 1 hora de máquina
+**Quanto custa.** novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão
 
-**Sai da fila quando.** erro fora da amostra ≤ 0,15, ou a decisão escrita de mudar o padrão (com o motivo)
+**Sai da fila quando.** erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos de treino o padrão de 0,15 não é alcançável
 
 **Depende de.** item 2
 
-**Onde.** `python -m benchmarks.lpm_campaign --families pp_car --scale full`
+**Onde.** `pinneapple_neural/lpm_real_data.py (o acervo do carro)`
 
-### 6. Entender por que a asa decora o treino — na fila
+### 6. Entender por que a asa decora o treino — CURVA MEDIDA — na fila
 
-**O que é.** o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o espaço de projeto
+**O que é.** o erro é 0,001 dentro do treino e 0,368 fora: o modelo memorizou os 53 desenhos em vez de aprender o espaço de projeto. Em 30/11 roda a curva: 150 e 300 épocas contra as 600 da rodada original
 
 **Por que aqui.** é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina
 

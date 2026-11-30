@@ -666,6 +666,7 @@
     "tests/test_physical_problem.py",
     "tests/test_physical_problem_units.py",
     "tests/test_physics_audit.py",
+    "tests/test_physics_problem_graph.py",
     "tests/test_physics_case.py",
     "tests/test_physics_check.py",
     "tests/test_physics_check_darcy.py",

@@ -15,7 +15,8 @@ Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — ma
 | 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
 | 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto — **deu 0,299** |
 | 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 — **não cruza: 0,161** |
-| 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 previsto pela curva (rodando desde 02:41) |
+| 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 — **deu 0,318: o piso não existe, é mínimo** |
+| 7 | asa, 1.200 épocas com 3 sementes | `/tmp/cadeia5.py`, solta às 04:20 | separa mínimo real de sorte de inicialização |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
@@ -27,16 +28,25 @@ novo nasce com a referência do treino e vale medir de novo), e comparar held-ou
 
 ## Resultados que já chegaram
 
-**Asa, a curva (três pontos, e o piso)** — a hipótese registrada no item 6 ("decorou o treino, mais época não
-resolve") está **errada**: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368** e 1.200 dão
-**0,299**, com a perda de treino caindo junto (0,0062 → 0,0010). As duas medidas caem juntas: o modelo aprende devagar,
-não decora. Mas a curva desacelera, e desacelera de forma regular — **razão de 0,66 por dobra de época**. Ajustando o
-piso com os três últimos pontos: **0,166**, que é *acima* do padrão de 0,15.
+**Asa, a curva (cinco pontos, e a hipótese do piso caiu)** — 150 épocas dão **0,604** fora da amostra, 300 dão
+**0,473**, 600 dão **0,368**, 1.200 dão **0,299** e 2.400 dão **0,318**. O quinto ponto **derrubou** a extrapolação de
+piso que eu tinha escrito uma hora antes (0,166, prevendo ~0,248 para 2.400). E diz mais que "não era piso":
 
-Isso muda a conclusão do item 6 pela segunda vez na mesma noite, e agora com número: não é "mais época resolve", é
-"mais época converge para um piso que o padrão não alcança". A previsão é testável e a rodada de **2.400 épocas** está
-armada: se o piso for real, ela dá **~0,248**; se der bem abaixo disso, o ajuste era otimista e vale seguir treinando.
-Custo medido: 1.200 épocas em 49 min (2,5 s/época), então a rodada inteira cabe em 1 h.
+| épocas | 600 | 1.200 | 2.400 |
+|---|---|---|---|
+| erro fora da amostra | 0,368 | **0,299** | 0,318 |
+| p90 | — | 0,329 | 0,399 |
+| perda de treino | 0,0010 | 4,1e-4 | **1,3e-4** |
+
+A perda de treino continua caindo enquanto o erro fora da amostra sobe: é **sobreajuste**, e ele começa em algum ponto
+entre 600 e 2.400. Ou seja, o mecanismo da hipótese original ("decora") estava certo e só a posição estava errada — o
+modelo decora depois das 1.200 épocas, não em 600. As três leituras da noite, em ordem: "decorou em 600" (falso), "é
+só treinar mais" (falso), "converge para um piso" (falso). O que sobra de pé é o mecanismo.
+
+Falta separar mínimo real de sorte de inicialização: três sementes nas 1.200 épocas estão rodando desde 04:20 (~2,5 h).
+Se o desvio entre elas for pequeno, 0,299 é o mínimo e a receita da família passa a ser 1.200 épocas; se for da ordem
+de 0,02, os dois pontos estão no mesmo patamar e o caminho é regularização — que a divisão já permite, porque ela
+declara o held-out como conjunto de validação lido pelo refinamento.
 
 O alarme da asa foi reconstruído sobre o modelo de 1.200 épocas: **5 de 14** corpos de teste acusados, os mesmos da
 rodada de 600, todas as condições de operação fora da faixa. A carga confere com o cartão.

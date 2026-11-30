@@ -102,19 +102,19 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm_families_industry.py (AhmedBody)`
 
-### 6. A asa tem um piso acima do padrão — mais época não chega aos 0,15 — **rodando agora**
+### 6. A asa decora depois das 1.200 épocas — a curva tem mínimo, não piso — **rodando agora**
 
-**O que é.** medido em 30/11 com quatro comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368** e 1.200 dão **0,299** (perda de treino 0,0062 → 0,0010 no caminho). A curva desacelera na razão de **0,66 por dobra de época**, e os três últimos pontos ajustam um **piso de 0,166** — acima do padrão de 0,15. A previsão é testável e está armada: 2.400 épocas devem dar **~0,248**
+**O que é.** medido em 30/11 com cinco comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368**, 1.200 dão **0,299** e 2.400 dão **0,318** — pior. A perda de treino continua caindo no caminho (4,1e-4 em 1.200, 1,3e-4 em 2.400) enquanto o erro fora da amostra sobe, e o p90 vai de 0,329 para 0,399: é sobreajuste, e ele começa em algum ponto entre 600 e 2.400. A extrapolação de piso que eu tinha escrito antes (0,166, prevendo 0,248) foi **derrubada pelo quinto ponto**
 
-**Por que aqui.** duas hipóteses caíram por medição, não por opinião. Não 'decorou': a perda de treino e o erro fora da amostra caem juntos. E não é só treinar mais: o piso do ajuste fica acima do padrão, então a conclusão anterior ('mais época resolve') também estava incompleta. Se 2.400 confirmar o piso, o caminho vira acervo — e o número que a noite entrega é qual padrão é honesto para esta família, não o treino mais longo
+**Por que aqui.** três leituras na mesma noite, cada uma derrubada pela medição seguinte: 'decorou em 600' (falso), 'é só treinar mais' (falso), 'converge para um piso' (falso). O que sobrou de pé é o mecanismo: com 67 desenhos de treino o modelo acaba memorizando, então o caminho não é orçamento de época e sim **parada no ponto certo ou regularização** — e a divisão já declara o held-out como conjunto de validação, lido pelo refinamento
 
-**Quanto custa.** rodada de 2.400 épocas (armada, ~1 h nesta máquina) + 1 h de análise
+**Quanto custa.** três sementes nas 1.200 épocas (rodando, ~2,5 h) + 1 h de análise
 
-**Sai da fila quando.** a rodada de 2.400 bate com a previsão de ~0,248 (fecha: o limite é de dado, e o padrão de 0,15 sai escrito como inalcançável com esta receita) ou fica abaixo (o ajuste era otimista e vale seguir treinando — nesse caso o próximo ponto é 4.800)
+**Sai da fila quando.** o desvio entre sementes em 1.200 diz qual dos dois é: se ele for pequeno, 0,299 é o mínimo de verdade e a receita desta família passa a ser 1.200 épocas com o item fechado; se for da ordem de 0,02, 1.200 e 2.400 estão no mesmo patamar e o caminho é regularização, não comprimento
 
 **Depende de.** item 1
 
-**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 2400`
+**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 1200 --replicates 3`
 
 ### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 

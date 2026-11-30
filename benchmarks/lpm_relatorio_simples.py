@@ -223,13 +223,13 @@ def _luminary(sheet: Sheet, facts: dict[str, Any]) -> None:
                         f"contra {w['no_model']:.2f} de quem só repete a média. Ou seja: aprendeu, e aprendeu "
                         f"**{(1 - w['error'] / w['no_model']) * 100:.0f} %** do que havia para aprender.")
         sheet.paragraph(f"E não ficou bom o bastante: o nosso próprio padrão para esse caso é {w['ceiling']:.2f}, e o "
-                        f"modelo está acima. A pergunta era se faltava treino. Foram medidos quatro comprimentos de "
-                        f"treino — 150, 300, 600 e 1.200 épocas — e o erro cai em todos: **0,60, 0,47, 0,37 e "
-                        f"{w['error']:.2f}**. A queda, porém, desacelera numa razão regular: cada dobra de treino "
-                        f"remove só um terço do que falta. Seguindo essa razão, o piso da curva fica em torno de "
-                        f"**0,17** — mais treino melhora, mas não chega ao padrão. A rodada que confirma ou derruba "
-                        f"essa previsão é o item {_n('wing_padrao')} da fila, e o que ele decide é se o caminho é "
-                        f"acervo maior, não máquina.")
+                        f"modelo está acima. A pergunta era se faltava treino, e ela foi respondida com cinco "
+                        f"comprimentos medidos — 150, 300, 600, 1.200 e 2.400 épocas. O erro fora da amostra cai até "
+                        f"**1.200 épocas (0,30)** e depois **sobe (0,32)**, enquanto o erro no próprio treino continua "
+                        f"caindo. Ou seja: em algum ponto entre 600 e 2.400 o modelo deixa de aprender a física e "
+                        f"começa a decorar os 67 desenhos que viu. Mais treino não é o caminho; o caminho é parar no "
+                        f"ponto certo — e a receita desta família passa a ser 1.200 épocas. Item {_n('wing_padrao')} "
+                        f"da fila.")
     else:
         sheet.paragraph("O treino leva cerca de quatro horas e meia. Quando terminar, teremos o número que hoje não "
                         "temos: o erro do nosso modelo num problema que não é nosso.")
@@ -427,8 +427,8 @@ def documento() -> str:
     pendentes = [
         ("car", "- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido), e três vezes mais treino "
                 "não mudou o número: o que falta é corpo simulado."),
-        ("wing_padrao", "- **A asa também não** (0,299 contra 0,15), e a curva indica um piso em torno de 0,17: mais "
-                        "treino melhora, mas não deve chegar ao padrão."),
+        ("wing_padrao", "- **A asa também não** (0,32 contra 0,15), e mais treino piora: o erro fora da amostra é "
+                        "mínimo em 1.200 épocas (0,30) e sobe depois. O caminho é parar no ponto certo."),
         ("geometria_fraca", "- **O alarme ainda erra em parte das formas**: passou a ver geometria (a curvatura de um "
                             "aerofólio deixou de escapar), mas em asa e bocal o sinal é fraco e está medido assim."),
         ("licenca", "- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "

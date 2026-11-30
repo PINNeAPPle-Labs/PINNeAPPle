@@ -14,6 +14,7 @@ Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — ma
 | 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | o primeiro ponto da curva — **deu 0,604** |
 | 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
 | 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto: a curva ainda sobe |
+| 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
@@ -48,10 +49,11 @@ passou a ser mais corpo simulado (ou renegociar o padrão), não mais treino.
 
 O alarme do modelo novo foi reconstruído: 4 de 10 corpos de teste acusados (os mesmos), e carga contra cartão confere.
 
-**A forma do erro importa mais que a média.** Por corpo: mediana **0,159** (praticamente no limiar de 0,15), máximo
-0,418, e 6 dos 10 acima do limiar. Ou seja, o carro não erra 0,20 em todo mundo — erra perto do padrão na maioria e
-muito em dois corpos. Isso muda o próximo passo do item 5: mais dado uniforme não mira os dois corpos que carregam o
-agregado.
+**A forma do erro importa mais que a média, e o agregado estava contaminado.** Os dois piores corpos (0,418 e 0,250)
+são **exatamente os dois que o alarme acusa**, e estão fora da faixa declarada — 60 m/s, um deles também com zero de
+inclinação. Medido só nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15. Falta 0,007, e
+sem sementes repetidas isso não é nem aprovado nem reprovado: as três sementes do carro ficam armadas para depois da
+asa (terceira cadeia, `/tmp/cadeia3.py`).
 
 ## Feito nesta madrugada
 

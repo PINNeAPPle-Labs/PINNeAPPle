@@ -90,7 +90,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ### 5. O carro não se move com mais treino — o teto é de dado — na fila
 
-**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. E o agregado esconde a forma do erro: a **mediana** é 0,159 (no limiar) e dois corpos vão a 0,42 e 0,25, com 6 dos 10 acima de 0,15 — não é um erro uniforme que mais dado corrija por média
+**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. E o agregado esconde a forma do erro: os dois piores corpos (0,418 e 0,250) são **exatamente os que o alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles também com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15 — falta 0,007, e sem sementes repetidas não dá para dizer se é ruído. É o que a rodada de três sementes, armada para depois da asa, decide
 
 **Por que aqui.** é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e 50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo
 

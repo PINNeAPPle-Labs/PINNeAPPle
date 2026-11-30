@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 8 feitos, 1 rodando, 9 na fila, 0 esperando decisão
+**Hoje:** 18 itens — 8 feitos, 0 rodando, 10 na fila, 0 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -102,13 +102,13 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm_families_industry.py (AhmedBody)`
 
-### 6. A asa decora depois das 1.200 épocas — a curva tem mínimo, não piso — **rodando agora**
+### 6. A asa decora depois das 1.200 épocas — a curva tem mínimo, não piso — na fila
 
 **O que é.** medido em 30/11 com cinco comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368**, 1.200 dão **0,299** e 2.400 dão **0,318** — pior. A perda de treino continua caindo no caminho (4,1e-4 em 1.200, 1,3e-4 em 2.400) enquanto o erro fora da amostra sobe, e o p90 vai de 0,329 para 0,399: é sobreajuste, e ele começa em algum ponto entre 600 e 2.400. A extrapolação de piso que eu tinha escrito antes (0,166, prevendo 0,248) foi **derrubada pelo quinto ponto**
 
 **Por que aqui.** três leituras na mesma noite, cada uma derrubada pela medição seguinte: 'decorou em 600' (falso), 'é só treinar mais' (falso), 'converge para um piso' (falso). O que sobrou de pé é o mecanismo: com 67 desenhos de treino o modelo acaba memorizando, então o caminho não é orçamento de época e sim **parada no ponto certo ou regularização** — e a divisão já declara o held-out como conjunto de validação, lido pelo refinamento
 
-**Quanto custa.** três sementes nas 1.200 épocas (rodando, ~2,5 h) + 1 h de análise
+**Quanto custa.** três sementes nas 1.200 épocas + 1 h de análise. **A rodada foi interrompida em 30/11 às 09h** a pedido do dono da máquina, sem nada aproveitável: o cartão só é escrito no fim das três e não havia checkpoint em disco. Retoma-se com `python -m benchmarks.lpm_cadeia --de wing_padrao --destacar ~/lpm-campaign/retomada.log`
 
 **Sai da fila quando.** o desvio entre sementes em 1.200 diz qual dos dois é: se ele for pequeno, 0,299 é o mínimo de verdade e a receita desta família passa a ser 1.200 épocas com o item fechado; se for da ordem de 0,02, 1.200 e 2.400 estão no mesmo patamar e o caminho é regularização, não comprimento
 
@@ -254,7 +254,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **O que é.** o acervo da Luminary é CC-BY-NC-4.0: serve para medir o método, não para virar produto. Decidido em 30/11/2026 e agora legível por máquina, não por leitura de texto: `Reference.non_commercial` marca o acervo, `_licencas.PUBLICACAO_ACERVO_NAO_COMERCIAL` diz o que sai — números, cartões e figuras **sim**; pesos e dataset derivado **não** — e `require_publishable` recusa o resto em vez de confiar em disciplina
 
-**Por que aqui.** sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um modelo da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da Luminary
+**Por que aqui.** sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da Luminary
 
 **Quanto custa.** feito (meia hora)
 

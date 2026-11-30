@@ -150,11 +150,13 @@ FILA: tuple[Item, ...] = (
          "treinar mais' (falso), 'converge para um piso' (falso). O que sobrou de pé é o mecanismo: com 67 desenhos de "
          "treino o modelo acaba memorizando, então o caminho não é orçamento de época e sim **parada no ponto certo ou "
          "regularização** — e a divisão já declara o held-out como conjunto de validação, lido pelo refinamento",
-         "três sementes nas 1.200 épocas (rodando, ~2,5 h) + 1 h de análise",
+         "três sementes nas 1.200 épocas + 1 h de análise. **A rodada foi interrompida em 30/11 às 09h** a pedido do "
+         "dono da máquina, sem nada aproveitável: o cartão só é escrito no fim das três e não havia checkpoint em "
+         "disco. Retoma-se com `python -m benchmarks.lpm_cadeia --de wing_padrao --destacar ~/lpm-campaign/retomada.log`",
          "o desvio entre sementes em 1.200 diz qual dos dois é: se ele for pequeno, 0,299 é o mínimo de verdade e a "
          "receita desta família passa a ser 1.200 épocas com o item fechado; se for da ordem de 0,02, 1.200 e 2.400 "
          "estão no mesmo patamar e o caminho é regularização, não comprimento",
-         estado="rodando", depende="1",
+         estado="espera", depende="1",
          onde="python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 1200 --replicates 3"),
     Item(7, "wing_sondas", "A asa não pode ter sondas — e isso está agora escrito no código",
          "o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo "

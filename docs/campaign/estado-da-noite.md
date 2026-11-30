@@ -1,22 +1,27 @@
 # Estado da noite — 30/11/2026
 
-Registro do que está rodando, do que já foi feito nesta madrugada e do que ficou para a manhã. Se a máquina
-reiniciar, é daqui que se retoma: nada aqui depende de sessão aberta.
+Registro do que rodou, do que foi medido nesta madrugada e do que ficou para a manhã. Se a máquina reiniciar, o
+documento de retomada é outro: [`retomada.md`](retomada.md), que tem o estado de agora e os comandos. Este aqui é o
+registro do que aconteceu.
 
-## Rodando agora
+> **Parado às 09h de 30/11**: a máquina foi pedida de volta e as rodadas foram interrompidas. A rodada de três
+> sementes da asa (linha 7 da tabela abaixo) não deixou nada — o cartão só é escrito no fim das três e não havia
+> checkpoint em disco. Para retomar: `python -m benchmarks.lpm_cadeia --lista`.
+
+## O que rodou (nada roda agora — parado às 09h)
 
 Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — macOS não tem `setsid(1)`), lançada por
 `/tmp/cadeia_noturna.py`. Log: `~/lpm-campaign/rodadas-noturnas.log`.
 
 | # | rodada | comando | por quê |
 |---|---|---|---|
-| 1 | carro, 1.200 épocas, largura 192 | `lpm_campaign --families pp_car --stage train --epochs 1200 --width 192 --force` | está em 0,203 contra 0,15 exigidos (item 5) |
+| 1 | carro, 1.200 épocas, largura 192 | `lpm_campaign --families pp_car --stage train --epochs 1200 --width 192 --force` | estava em 0,203 contra 0,15 exigidos (item 5) |
 | 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | o primeiro ponto da curva — **deu 0,604** |
-| 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
+| 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto — **deu 0,473** |
 | 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto — **deu 0,299** |
-| 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 — **não cruza: 0,161** |
+| 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se o erro dentro da faixa cruza o padrão — **não cruza: 0,166 ponderado** |
 | 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 — **deu 0,318: o piso não existe, é mínimo** |
-| 7 | asa, 1.200 épocas com 3 sementes | `/tmp/cadeia5.py`, solta às 04:20 | separa mínimo real de sorte de inicialização |
+| 7 | asa, 1.200 épocas com 3 sementes | `/tmp/cadeia5.py`, solta às 04:20 | separa mínimo real de sorte de inicialização — **interrompida às 09h, sem resultado** |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.

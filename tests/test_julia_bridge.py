@@ -221,7 +221,7 @@ def test_both_right_hand_sides_are_generated_from_the_one_table():
         source = prob.julia_rhs
         assert source.startswith("(u, p, t) -> [") and source.count(",") >= prob.n_states - 1
         assert len(source.split("], [")[0].split(",")) >= 1
-        rows = source[len("(u, p, t) -> ["):-1].split("], ")               # the equations as written
+        rows = source[len("(u, p, t) -> ["):-1].split(", ")                # one comma between two equations
         for index in range(prob.n_states):
             if any(species == (index + 1,) for terms in prob.equations for _, species in terms):
                 assert f"u[{index + 1}]" in source, name
@@ -304,7 +304,12 @@ def test_forward_sensitivities_match_finite_differences():
     sensitivities = run["s"]
     assert sensitivities.shape == (2, 2, 1)                          # n_states, n_params, n_times
     assert sensitivities[0, 0, 0] == pytest.approx(-t_end * np.exp(-params[0] * t_end), rel=1e-6)
-    assert sensitivities[1, 0, 0] == pytest.approx(t_end * np.exp(-params[0] * t_end), rel=1e-5)
+    # u2(t) = p1/(p2-p1) (e^{-p1 t} - e^{-p2 t}), so du2/dp1 is not t e^{-p1 t}: it is the same shape with the
+    # quotient rule, and the two terms nearly cancel at these parameters (0.0037 against 0.0996 for du1/dp1)
+    p1, p2 = params
+    decayed = np.exp(-p1 * t_end) - np.exp(-p2 * t_end)
+    expected = p2 / (p2 - p1) ** 2 * decayed - p1 / (p2 - p1) * t_end * np.exp(-p1 * t_end)
+    assert sensitivities[1, 0, 0] == pytest.approx(expected, rel=1e-5)
 
     step = 1e-6
     def solve_with(p):

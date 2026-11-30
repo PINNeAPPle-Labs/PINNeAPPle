@@ -97,7 +97,7 @@ import DifferentialEquations as DE
 """A thermal port: the node temperature, and the heat flow into the component (Modelica's HeatPort)."""
 @connector function ThermalPort(; name)
     @variables T(t) q(t)
-    ODESystem(Equation[], t, [T, q], [], name=name)
+    System(Equation[], t, [T, q], []; name=name)     # no equations: the port's unknowns are named explicitly
 end
 
 """A lumped thermal capacity: ``C dT/dt = q``."""
@@ -105,7 +105,7 @@ end
     @named port = ThermalPort()
     @parameters C=C
     eqs = [D(port.T) ~ port.q / C]
-    ODESystem(eqs, t, [], [C], systems=[port], name=name, defaults=Dict(port.T => T0))
+    System(eqs, t; systems=[port], name=name, initial_conditions=Dict(port.T => T0))
 end
 
 """A thermal resistance between two ports: ``q_a = (T_a - T_b)/R``, and the heat is conserved."""
@@ -114,7 +114,7 @@ end
     @named b = ThermalPort()
     @parameters R=R
     eqs = [a.q ~ (a.T - b.T) / R, a.q + b.q ~ 0]
-    ODESystem(eqs, t, [], [R], systems=[a, b], name=name)
+    System(eqs, t; systems=[a, b], name=name)
 end
 
 """A prescribed heat inflow ``Q`` into the network."""
@@ -122,7 +122,7 @@ end
     @named port = ThermalPort()
     @parameters Q=Q
     eqs = [port.q ~ -Q]
-    ODESystem(eqs, t, [], [Q], systems=[port], name=name)
+    System(eqs, t; systems=[port], name=name)
 end
 
 """An ideal temperature: the port is held at ``T_ref``."""
@@ -130,7 +130,7 @@ end
     @named port = ThermalPort()
     @parameters T_ref=T_ref
     eqs = [port.T ~ T_ref]
-    ODESystem(eqs, t, [], [T_ref], systems=[port], name=name)
+    System(eqs, t; systems=[port], name=name)
 end
 
 """A fluid stream leaving the port: it carries ``mdot_cp * (T - T_in)`` away."""
@@ -138,7 +138,7 @@ end
     @named port = ThermalPort()
     @parameters mdot_cp=mdot_cp T_in=T_in
     eqs = [port.q ~ mdot_cp * (port.T - T_in)]
-    ODESystem(eqs, t, [], [mdot_cp, T_in], systems=[port], name=name)
+    System(eqs, t; systems=[port], name=name)
 end
 
 """The circuit: heater -> wall node -> (resistance) -> fluid node -> outlet, with a leak from the wall to ambient."""
@@ -159,7 +159,7 @@ function thermal_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2,
         connect(wall.port, r_leak.a),
         connect(r_leak.b, ambient.port),
     ]
-    @named circuit = ODESystem(connections, t)
+    @named circuit = System(connections, t)
     return structural_simplify(circuit)
 end
 

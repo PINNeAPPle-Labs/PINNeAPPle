@@ -101,10 +101,17 @@ class StiffProblem:
         return "(u, p, t) -> [" + ", ".join(rows) + "]"
 
     def saveat(self, n: int = 25) -> np.ndarray:
-        """Output times: ``t0`` and a geometric grid to ``t_end`` (the states span decades in every problem)."""
+        """``n`` output times, geometric from ``t0`` to ``t_end``: the states span decades in every problem.
+
+        ``t0`` is always the first of them, and there are exactly ``n`` (a geometric grid cannot start at zero, so the
+        grid starts a decade-fraction above it and ``t0`` is prepended).
+        """
         t0, t_end = self.t
-        start = t0 if t0 > 0 else t_end * 1e-9
-        return np.concatenate(([t0], np.geomspace(start, t_end, n)))
+        if n < 2:
+            return np.array([t0], dtype=float)
+        if t0 > 0:
+            return np.geomspace(t0, t_end, n)
+        return np.concatenate(([t0], np.geomspace(t_end * 1e-9, t_end, n - 1)))
 
 
 def _reactions_to_equations(rate_constants: Sequence[float],
@@ -112,11 +119,16 @@ def _reactions_to_equations(rate_constants: Sequence[float],
     """A reaction network as equation terms: every reaction ``rate = k * prod(y[reactant])`` moves one of each
     product into its species and one of each reactant out of it."""
     n_species = max(max(r + p) for r, p in reactions)      # 1-based species indices
-    terms: list[list[Term]] = [[] for _ in range(n_species)]
+    # one term per (species, reactants): a reaction that makes two units of one species contributes 2k, not two
+    # terms of k -- the same equation either way, but the combined form is what the reactions say
+    collected: list[dict[tuple[int, ...], float]] = [{} for _ in range(n_species)]
     for k, (reactants, products) in zip(rate_constants, reactions, strict=False):
         for species, delta in ([(s, 1) for s in products] + [(s, -1) for s in reactants]):
-            terms[species - 1].append((delta * float(k), tuple(reactants)))
-    return tuple(tuple(row) for row in terms)
+            row = collected[species - 1]
+            key = tuple(reactants)
+            row[key] = row.get(key, 0.0) + delta * float(k)
+    return tuple(tuple((coefficient, species) for species, coefficient in row.items() if coefficient)
+                 for row in collected)
 
 
 def _robertson() -> StiffProblem:

@@ -64,7 +64,8 @@ function algorithm(name::AbstractString)
     key = String(name)
     isempty(key) && return nothing
     get!(_ALGORITHMS, key) do
-        Core.eval(DE, Meta.parse(key))       # the names live in DifferentialEquations' namespace
+        alg = Core.eval(DE, Meta.parse(key))     # the names live in DifferentialEquations' namespace
+        alg isa Type ? alg() : alg               # `Rodas5P` is a type: `solve` wants the instance
     end
 end
 
@@ -98,7 +99,7 @@ function _matrix(sol)
 end
 
 function _result(sol, alg_name::AbstractString, elapsed::Float64)
-    stats = sol.destats
+    stats = hasproperty(sol, :stats) ? sol.stats : sol.destats      # `destats` was renamed to `stats`
     return Dict{String,Any}(
         "t" => Float64.(collect(sol.t)),
         "y" => _matrix(sol),
@@ -120,10 +121,40 @@ end
 
 _solve(prob, alg, kw) = alg === nothing ? DE.solve(prob; kw...) : DE.solve(prob, alg; kw...)
 
+"""A right-hand side evaluated from parsed source, callable from already-compiled code.
+
+`Core.eval` defines the function in a newer world than the one the solver was compiled in, so calling it directly
+raises a world-age `MethodError`; `invokelatest` is the entry point Julia documents for exactly this.
+"""
+struct EvaluatedRHS
+    f::Any
+end
+
+(w::EvaluatedRHS)(u, p, t) = Base.invokelatest(w.f, u, p, t)
+
+"""A Jacobian by finite differences of `f`, for a Poisson-solver's worth of evaluations and no AD.
+
+A right-hand side that lives in Python cannot carry dual numbers across the bridge, so the implicit solvers' default
+(`ForwardDiff`) fails on it. This is the same fallback DifferentialEquations documents (`AutoFiniteDiff`) on the
+Jacobian itself, written here so it does not depend on which AD package the environment resolved.
+"""
+function fd_jacobian(u, p, t, f)
+    du = f(u, p, t)
+    J = similar(du, length(du), length(du))
+    for j in eachindex(u)
+        h = sqrt(eps(Float64)) * max(1.0, abs(u[j]))
+        up = copy(u)
+        up[j] += h
+        J[:, j] = (f(up, p, t) .- du) ./ h
+    end
+    return J
+end
+
 """Integrate a Python right-hand side `rhs(t, u)` (`dy/dt` as a sequence of the same length as `u`)."""
 function integrate_python(rhs, u0, tspan, alg_name, reltol, abstol, saveat, maxiters)
     f = (u, p, t) -> pyconvert(Vector{Float64}, rhs(t, u))
-    prob = DE.ODEProblem(f, Vector{Float64}(u0), (Float64(tspan[1]), Float64(tspan[2])))
+    fun = DE.SciMLBase.ODEFunction(f; jac=(u, p, t) -> fd_jacobian(u, p, t, f))
+    prob = DE.ODEProblem(fun, Vector{Float64}(u0), (Float64(tspan[1]), Float64(tspan[2])))
     alg = algorithm(alg_name)
     kw = _options(reltol, abstol, saveat, maxiters)
     started = time()
@@ -134,7 +165,7 @@ end
 """Integrate a right-hand side given as Julia source for `f(u, p, t)`, optionally with forward sensitivities."""
 function integrate_expression(source, u0, tspan, alg_name, reltol, abstol, saveat, maxiters,
                               params, sensitivity_name)
-    f = Core.eval(Main, Meta.parse(String(source)))
+    f = EvaluatedRHS(Core.eval(Main, Meta.parse(String(source))))
     u = Vector{Float64}(u0)
     span = (Float64(tspan[1]), Float64(tspan[2]))
     p = params === nothing ? nothing : Vector{Float64}(params)
@@ -151,7 +182,9 @@ function integrate_expression(source, u0, tspan, alg_name, reltol, abstol, savea
             error("unknown sensitivity $(sensitivity_name): the bridge implements \"forward\"")
         end
         p === nothing && error("forward sensitivities need params: they are taken with respect to them")
-        g = pv -> _matrix(_solve(DE.ODEProblem(f, u, span, pv), alg, kw))
+        # `pv` carries Dual numbers, so the trajectory must stay in their element type: converting to Float64 here
+        # is what "Float64(::Dual)" complains about, and `_matrix` converts
+        g = pv -> Array(_solve(DE.ODEProblem(f, u, span, pv), alg, kw))
         jac = ForwardDiff.jacobian(pv -> vec(g(pv)), p)        # (n * nt, np)
         n, nt = size(result["y"])
         result["s"] = permutedims(reshape(jac, n, nt, length(p)), (1, 3, 2))   # (n, np, nt)

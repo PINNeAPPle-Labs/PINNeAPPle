@@ -182,7 +182,11 @@ class JuliaSession:
         return self.environment / "Manifest.toml"
 
     def resolved_versions(self) -> dict[str, str]:
-        """``{package: version}`` the environment resolved, read from its ``Manifest.toml`` (empty before it exists)."""
+        """``{package: version}`` the environment resolved, read from its ``Manifest.toml`` (empty before it exists).
+
+        A manifest writes each entry as ``[[deps.X]]``, which TOML reads as a one-element list of tables, and an older
+        ``pkg`` wrote ``[deps.X]``, a table: both forms are read, so the report does not depend on the manifest version.
+        """
         import tomllib
 
         path = self.manifest
@@ -190,7 +194,13 @@ class JuliaSession:
             return {}
         with open(path, "rb") as f:
             manifest = tomllib.load(f)
-        return {name: entry.get("version", "") for name, entry in manifest.get("deps", {}).items()}
+        out: dict[str, str] = {}
+        for name, entry in manifest.get("deps", {}).items():
+            if isinstance(entry, list):                             # [[deps.X]]: the entry is the first table
+                entry = entry[0] if entry else {}
+            if isinstance(entry, dict):
+                out[name] = str(entry.get("version", ""))
+        return out
 
     def __repr__(self) -> str:                                    # pragma: no cover - display only
         return f"JuliaSession(version={self.version!r}, environment={str(self.environment)!r})"
@@ -209,9 +219,11 @@ def _prepare_environment(jl: Any, project: Path, environment: Path, *, progress:
         pinned = ", ".join(f"{name} {req}" if req else name for name, req in requirements.items())
         print(f"pinneapple: Julia environment {environment} (pinned: {pinned}); installing what is missing, "
               f"this is a one-time download", flush=True)
-    jl.seval(f"import Pkg; Pkg.activate({json.dumps(str(environment))}); Pkg.instantiate()")
     # `using X` must find the packages of this environment while PythonCall's own project stays active: the
-    # environment goes on the load path, it does not become the active project.
+    # environment is instantiated and then goes on the load path -- it does not stay the active project, or the
+    # bridge's own `using PythonCall` would fail (juliacall's project is what provides it).
+    jl.seval(f"import Pkg; _prev = Base.active_project(); Pkg.activate({json.dumps(str(environment))}); "
+             "Pkg.instantiate(); Pkg.activate(_prev)")
     jl.seval(f"e = {json.dumps(str(environment))}; e in LOAD_PATH || pushfirst!(LOAD_PATH, e)")
 
 

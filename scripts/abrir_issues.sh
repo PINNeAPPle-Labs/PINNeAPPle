@@ -16,9 +16,21 @@ ISSUES="$RAIZ/docs/campaign/issues"
 PUBLICO="PINNeAPPle-Labs/PINNeAPPle"
 SECO="${1:-}"
 
-já_existe() {  # repo, título -> imprime o número se existir
-  gh issue list -R "$1" --state all --search "$2 in:title" --json number,title \
-    --jq ".[] | select(.title == \"$2\") | .number" 2>/dev/null | head -1
+normalizar() {  # título -> forma comparável: minúsculas, só letras, números e espaços simples
+  printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9 ' | tr -s ' '
+}
+
+já_existe() {  # repo, título -> número, se existir
+  # Casa pelo título normalizado e não por `--search "título in:title"`: com títulos longos, travessões e parênteses
+  # a busca não devolve nada, o guarda falha em silêncio e o script abre duplicata. Foi o que aconteceu em 30/11.
+  local repo="$1" alvo busca numero
+  alvo="$(normalizar "$2")"
+  busca="$(printf '%s' "$2" | cut -d' ' -f1-4)"
+  gh issue list -R "$repo" --state all --limit 100 --search "$busca" --json number,title \
+    --jq '.[] | "\(.number)\t\(.title)"' 2>/dev/null |
+    while IFS=$'\t' read -r numero titulo; do
+      if [[ "$(normalizar "$titulo")" == "$alvo" ]]; then printf '%s\n' "$numero"; break; fi
+    done
 }
 
 abrir() {  # repo, título, arquivo
@@ -35,8 +47,16 @@ abrir() {  # repo, título, arquivo
   gh issue create -R "$repo" --title "$titulo" --body-file "$arquivo" | tail -1
 }
 
-comentar() {  # repo, número, arquivo
-  local repo="$1" numero="$2" arquivo="$3"
+comentar() {  # repo, número, arquivo — idempotente pelas primeiras linhas do comentário
+  local repo="$1" numero="$2" arquivo="$3" inicio existentes
+  # normalizar remove as quebras de linha, então o corpo inteiro vira uma linha só e a comparação é substring
+  inicio="$(normalizar "$(head -c 200 "$arquivo")" | cut -c1-60)"
+  existentes="$(normalizar "$(gh issue view "$numero" -R "$repo" --json comments \
+                   --jq '[.comments[].body] | join(" ")')")"
+  if printf '%s' "$existentes" | grep -qF -- "$inicio"; then
+    echo "já comentado $repo#$numero  ($arquivo)"
+    return
+  fi
   if [[ "$SECO" == "--seco" ]]; then
     echo "comentaria $repo#$numero  ($arquivo)"
     return
@@ -51,7 +71,11 @@ abrir "$PUBLICO" \
 abrir "$PUBLICO" \
   "The six 3-D conversions and the missile family (queue items 10-16)" \
   "$ISSUES/publico-02-conversoes-3d-missil.md"
+abrir "$PUBLICO" \
+  "Write the 3-D case writer that unblocks six families (queue items 10-15)" \
+  "$ISSUES/publico-03-escritor-caso-3d.md"
 comentar "$PUBLICO" 1886 "$ISSUES/publico-comentario-1886.md"
+comentar "$PUBLICO" 2727 "$ISSUES/publico-comentario-2727.md"
 
 echo
 echo "as issues do produto (Elmer, OPM) estão no privado: pinneapple-engineering-api/scripts/abrir_issues.sh"

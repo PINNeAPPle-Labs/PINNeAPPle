@@ -161,18 +161,24 @@ function thermal_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2,
         connect(wall.port, r_leak.a),
         connect(r_leak.b, ambient.port),
     ]
+    # the two node temperatures are exposed by name instead of being looked for among the simplified unknowns:
+    # structural simplification renames a state after whichever subsystem it met first, so `wall₊port₊T` is not a
+    # name the caller can rely on. As observed variables they keep the names this model gives them.
+    @variables T_wall(t) T_fluid(t)
+    observed_eqs = [T_wall ~ wall.port.T, T_fluid ~ fluid.port.T]
     # the subsystems have to be named here: `connect` names their ports, and the parent has to be told which
     # systems those names belong to (ModelingToolkit 11 does not infer them from the equations)
-    @named circuit = System(connections, t; systems=[heater, wall, fluid, r_wall, r_leak, ambient, outlet])
-    return structural_simplify(circuit)
+    @named circuit = System(connections, t; systems=[heater, wall, fluid, r_wall, r_leak, ambient, outlet],
+                            observed=observed_eqs)
+    return structural_simplify(circuit), T_wall, T_fluid
 end
 
 """Simulate the circuit and return the unknowns by name."""
 function simulate_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2, R_leak=0.5,
                           T_amb=293.15, mdot_cp=500.0, t_end=1800.0, saveat=nothing, alg_name="Rodas5P",
                           reltol=1e-9, abstol=1e-11)
-    sys = thermal_circuit(; Q=Q, C_wall=C_wall, C_fluid=C_fluid, R_wall=R_wall, R_leak=R_leak,
-                          T_amb=T_amb, mdot_cp=mdot_cp)
+    sys, T_wall, T_fluid = thermal_circuit(; Q=Q, C_wall=C_wall, C_fluid=C_fluid, R_wall=R_wall, R_leak=R_leak,
+                                           T_amb=T_amb, mdot_cp=mdot_cp)
     prob = DE.ODEProblem(sys, [], (0.0, Float64(t_end)))
     alg = Core.eval(DE, Meta.parse(String(alg_name)))
     alg = alg isa Type ? alg() : alg        # `Rodas5P` is a type; `solve` wants the instance
@@ -183,6 +189,8 @@ function simulate_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2
     return Dict{String,Any}(
         "t" => Float64.(collect(sol.t)),
         "names" => String.(string.(unknowns(sys))),
+        "T_wall" => Float64.(collect(sol[T_wall])),
+        "T_fluid" => Float64.(collect(sol[T_fluid])),
         "values" => y isa Matrix{Float64} ? y : Matrix{Float64}(y),
         "retcode" => string(sol.retcode),
         "success" => DE.SciMLBase.successful_retcode(sol),
@@ -229,8 +237,9 @@ def simulate_circuit(params: CircuitParams, *, t_end: float = 1800.0, n_points: 
                      alg: str = "Rodas5P", rtol: float = 1e-9, atol: float = 1e-11) -> dict[str, Any]:
     """Simulate the circuit and return ``{"t", "T_wall", "T_fluid", "success", "steady_state", ...}``.
 
-    The unknown names come back from ModelingToolkit (``wall₊port₊T`` and ``fluid₊port₊T`` after structural
-    simplification); they are renamed here to the node they belong to, which is what the steady-state check compares.
+    The two node temperatures come back under the names the Julia model gives them (``T_wall``, ``T_fluid``), as
+    observed variables: structural simplification renames a state after whichever subsystem it met first, so the raw
+    unknown names are not something to match on. They are reported beside the unknowns, not instead of them.
     """
     saveat = np.linspace(0.0, float(t_end), int(n_points))
     result = _module().simulate_circuit(**{key: float(value) for key, value in asdict(params).items()},
@@ -238,13 +247,11 @@ def simulate_circuit(params: CircuitParams, *, t_end: float = 1800.0, n_points: 
                                         reltol=float(rtol), abstol=float(atol))
     by_name = _values_by_name(result)
     named = {}
+    for node in ("T_wall", "T_fluid"):
+        if node in result:
+            named[node] = np.asarray(result[node], dtype=np.float64)
     for name, values in by_name.items():
-        if "wall" in name:
-            named["T_wall"] = values
-        elif "fluid" in name:
-            named["T_fluid"] = values
-        else:
-            named[name] = values
+        named.setdefault(name, values)
     expected = steady_state(params)
     t = np.asarray(result["t"], dtype=np.float64)
     final = {key: float(named[key][-1]) for key in ("T_wall", "T_fluid") if key in named}

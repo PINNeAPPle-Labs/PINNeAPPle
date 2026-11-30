@@ -134,13 +134,13 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **O que é.** escrever o caso do Elmer (arquivo .sif) a partir das dimensões, como já é feito para o escoamento e a estrutura, e conferir contra um caso com fórmula fechada (indutância de um solenoide)
 
-**Por que aqui.** o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o terceiro escopo do gêmeo sair do papel
+**Por que aqui.** o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o terceiro escopo do gêmeo sair do papel. **Verificado em 30/11**: a imagem `openeuler/elmer` tem `ElmerSolver` e `ElmerGrid` em `/opt/elmer/bin` e **nenhum `.sif` de exemplo** — a sintaxe do solver de magnetostática tem de ser escrita e depurada no contêiner, não copiada; por isso não foi começada na madrugada, quando uma tentativa pela metade deixaria o gerador pior do que não ter
 
-**Quanto custa.** meio dia de trabalho
+**Quanto custa.** meio dia de trabalho (com o contêiner à mão para depurar a sintaxe)
 
 **Sai da fila quando.** um caso escrito, resolvido e comparado com a fórmula, com o erro ao lado
 
-**Onde.** `app/gemeo/artefatos.py (na API)`
+**Onde.** `app/gemeo/artefatos.py (na API); o caso de conferência sugerido é a indutância de um solenoide, `L = mu0 N^2 A / l` no limite de l >> r`
 
 ### 9. Fazer o reservatório rodar — na fila
 

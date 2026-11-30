@@ -151,9 +151,14 @@ FILA: tuple[Item, ...] = (
          "escrever o caso do Elmer (arquivo .sif) a partir das dimensões, como já é feito para o escoamento e a "
          "estrutura, e conferir contra um caso com fórmula fechada (indutância de um solenoide)",
          "o programa já roda no contentor; o que falta é a peça que transforma dimensões em caso — e é ela que faz o "
-         "terceiro escopo do gêmeo sair do papel",
-         "meio dia de trabalho", "um caso escrito, resolvido e comparado com a fórmula, com o erro ao lado",
-         onde="app/gemeo/artefatos.py (na API)"),
+         "terceiro escopo do gêmeo sair do papel. **Verificado em 30/11**: a imagem `openeuler/elmer` tem "
+         "`ElmerSolver` e `ElmerGrid` em `/opt/elmer/bin` e **nenhum `.sif` de exemplo** — a sintaxe do solver de "
+         "magnetostática tem de ser escrita e depurada no contêiner, não copiada; por isso não foi começada na "
+         "madrugada, quando uma tentativa pela metade deixaria o gerador pior do que não ter",
+         "meio dia de trabalho (com o contêiner à mão para depurar a sintaxe)",
+         "um caso escrito, resolvido e comparado com a fórmula, com o erro ao lado",
+         onde="app/gemeo/artefatos.py (na API); o caso de conferência sugerido é a indutância de um solenoide, "
+              "`L = mu0 N^2 A / l` no limite de l >> r"),
     Item(9, "opm", "Fazer o reservatório rodar",
          "construir a imagem do OPM Flow e rodar o caso de referência SPE10",
          "é o quarto escopo do gêmeo e o único que não roda hoje; a compilação é longa mas não depende de mais nada",

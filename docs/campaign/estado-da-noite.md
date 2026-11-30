@@ -1,0 +1,48 @@
+# Estado da noite — 30/11/2026
+
+Registro do que está rodando, do que já foi feito nesta madrugada e do que ficou para a manhã. Se a máquina
+reiniciar, é daqui que se retoma: nada aqui depende de sessão aberta.
+
+## Rodando agora
+
+Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — macOS não tem `setsid(1)`), lançada por
+`/tmp/cadeia_noturna.py`. Log: `~/lpm-campaign/rodadas-noturnas.log`.
+
+| # | rodada | comando | por quê |
+|---|---|---|---|
+| 1 | carro, 1.200 épocas, largura 192 | `lpm_campaign --families pp_car --stage train --epochs 1200 --width 192 --force` | está em 0,203 contra 0,15 exigidos (item 5) |
+| 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | em 600 épocas o modelo decorou (perda de treino 0,001, held-out 0,368 — item 6) |
+| 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto da curva, para saber onde o erro fora da amostra começa a subir |
+
+Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
+a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
+
+Os cartões anteriores estão preservados em `~/lpm-campaign/<família>/model-antes-2026-11-30/` — `--force` sobrescreve.
+
+Quando terminar: `python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car ~/lpm-campaign/pp_shift_wing` (o cartão
+novo nasce com a referência do treino e vale medir de novo), e comparar held-out contra tolerância nos dois cartões.
+
+## Feito nesta madrugada
+
+- **Item 3 — divisão reconstruída nos quatro manifestos**, com prova: `benchmarks/lpm_split_backfill.py` recalcula a
+  divisão pela regra do treino e só grava se as contagens do cartão baterem e o erro fora da amostra sair idêntico ao
+  publicado (diferenças de 1,9e-7 a 3,3e-8 nos quatro).
+- **Item 4 — o alarme passou a ver forma.** Decidido por medição, não por opinião: `benchmarks/lpm_probe_error.py`
+  mede o erro do modelo **na própria sonda** e compara com o held-out. No aerofólio a curvatura 3× erra 5,8× o
+  held-out e a espessura 4× erra 22,6× — casos em que o modelo degrada e o alarme não acusava. Entrou um descritor
+  de forma determinístico (`shape_profile`: D2 + eixos + normais + rotação das normais), padronizado coluna a coluna,
+  como terceiro bloco da assinatura, sem tocar nos pesos da rede. Resultado: aerofólio 2 de 2 sondas acusadas
+  (curvatura 4,10; espessura 9,80) e os mesmos 2 de 900 corpos de teste.
+- **Dois defeitos de carregamento** corrigidos: `load_model` e o warm start não adotavam a largura dos buffers
+  definidos pelos dados, e o rebuild não gravava esses buffers — o cartão dizia 3 de 300 e o modelo recarregado dizia
+  57 de 300. Carga e medição batem agora nos três modelos conferidos.
+
+## O que a noite **não** fez, e por quê
+
+- **Item 8 (Elmer).** A imagem `openeuler/elmer` tem `ElmerSolver` e `ElmerGrid` em `/opt/elmer/bin` e **nenhum
+  `.sif` de exemplo**: a sintaxe do solver de magnetostática teria de ser escrita e depurada no contêiner. Começar
+  isso sem espaço para terminar deixaria um gerador pela metade, que é pior do que não ter — ficou para uma sessão
+  com o contêiner à mão.
+- **Itens 10 a 16 (conversões 3-D e míssil).** Cada uma custa de 3 a 12 h de máquina e a primeira delas ainda não
+  tem caso montado; não cabem numa noite que também roda os dois itens de padrão de aceitação.
+- **Item 17.** É decisão de gente: o que se publica do acervo com licença não comercial.

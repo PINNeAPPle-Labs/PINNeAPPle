@@ -144,13 +144,19 @@ FILA: tuple[Item, ...] = (
          "1 dia de investigação + 3 a 4 h de máquina por tentativa",
          "erro fora da amostra ≤ 0,15, ou a decisão escrita de que o campo não é aprendível com 53 desenhos",
          depende="1", onde="pinneapple_neural/lpm.py (capacidade) e benchmarks/lpm_shift_wing.py (dado)"),
-    Item(7, "wing_sondas", "Definir as sondas de fora da faixa da asa",
-         "a família da asa não declara nenhuma sonda, então o cartão diz `0 de 0` — o alarme funciona, mas não há "
-         "como provar isso no papel",
-         "as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é "
-         "justamente a asa que vai à comparação externa",
-         "meio dia de trabalho", "a família declarando sondas sabidamente fora, e o cartão com `N de M` medido",
-         depende="6", onde="pinneapple_neural/lpm_shift_wing.py (ood_probes)"),
+    Item(7, "wing_sondas", "A asa não pode ter sondas — e isso está agora escrito no código",
+         "o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo "
+         "índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em "
+         "que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui",
+         "o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias "
+         "que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** na rodada de 600 épocas, todas "
+         "com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: "
+         "o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência "
+         "errada",
+         "feito (meia hora de leitura de código e documentação)",
+         "`ood_probes` da família documenta por que devolve zero, e o papel das sondas é cumprido pelos 14 corpos de "
+         "teste — 5 acusados na rodada de 600 épocas, todos com condição fora da faixa",
+         estado="feito", depende="6", onde="pinneapple_neural/lpm_shift_wing.py (ood_probes)"),
     Item(8, "elmer", "Fazer o eletromagnetismo rodar de ponta a ponta",
          "escrever o caso do Elmer (arquivo .sif) a partir das dimensões, como já é feito para o escoamento e a "
          "estrutura, e conferir contra um caso com fórmula fechada (indutância de um solenoide)",

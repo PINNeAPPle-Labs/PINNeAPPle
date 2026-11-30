@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 5 feitos, 0 rodando, 12 na fila, 1 esperando decisão
+**Hoje:** 18 itens — 6 feitos, 0 rodando, 11 na fila, 1 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -116,15 +116,15 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm.py (capacidade) e benchmarks/lpm_shift_wing.py (dado)`
 
-### 7. Definir as sondas de fora da faixa da asa — na fila
+### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 
-**O que é.** a família da asa não declara nenhuma sonda, então o cartão diz `0 de 0` — o alarme funciona, mas não há como provar isso no papel
+**O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
 
-**Por que aqui.** as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é justamente a asa que vai à comparação externa
+**Por que aqui.** o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** na rodada de 600 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada
 
-**Quanto custa.** meio dia de trabalho
+**Quanto custa.** feito (meia hora de leitura de código e documentação)
 
-**Sai da fila quando.** a família declarando sondas sabidamente fora, e o cartão com `N de M` medido
+**Sai da fila quando.** `ood_probes` da família documenta por que devolve zero, e o papel das sondas é cumprido pelos 14 corpos de teste — 5 acusados na rodada de 600 épocas, todos com condição fora da faixa
 
 **Depende de.** item 6
 

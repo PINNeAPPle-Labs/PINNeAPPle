@@ -203,6 +203,25 @@ class ShiftWing(FieldFamily):
         """Os três descritores do corpo, que viajam no ``geometry`` do projeto."""
         return {name: float(spec.geometry[name]) for name in self.geometry_features if name in spec.geometry}
 
+    def ood_probes(self) -> list[tuple[str, DesignSpec]]:
+        """Nenhuma sonda — e não por esquecimento: esta família **não pode** ter uma.
+
+        As outras famílias inventam um corpo fora da faixa (uma seção quatro vezes mais espessa, um dissipador com o
+        triplo de aletas) porque a geometria delas é paramétrica: qualquer número vira superfície. Aqui a superfície
+        vem do acervo publicado **pelo índice do caso** (:meth:`points_and_normals`), e o campo de referência também:
+        só existe o corpo que a Luminary resolveu, na condição em que ela resolveu. Uma sonda de forma exigiria
+        resolver o caso — que é exatamente o que o surrogate substitui.
+
+        Uma sonda de **condição** (o mesmo corpo com outro ângulo de ataque) seria pior que nenhuma: o alvo que o
+        ``build`` devolveria para ela é o Cp da condição original, e `benchmarks/lpm_probe_error.py` mediria o erro
+        contra a referência errada.
+
+        O papel que as sondas cumprem nas outras famílias é cumprido aqui pelos **corpos de teste**: quatorze
+        geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — 5 de 14 na rodada de 600 épocas,
+        todas com condição de operação fora da faixa treinada.
+        """
+        return []
+
     def validate(self, spec: DesignSpec) -> str:
         """O compactado tem de estar aí, e o projeto apontar para um caso que exista."""
         if not compact_path().is_file():

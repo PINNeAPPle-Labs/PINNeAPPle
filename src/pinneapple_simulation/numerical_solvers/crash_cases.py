@@ -207,13 +207,17 @@ def _finish_assembly(nodes, elems, cells, shape, size, pole_radius, pole_offset,
 
 
 def sample_design(rng: np.random.Generator | None = None, n: int = 1) -> list[dict]:
-    """``n`` designs from the design box (Latin-hypercube-like: one random point per stratum of every variable)."""
+    """``n`` designs from the design box, a Latin hypercube: one random point per stratum of every variable, with the
+    strata of each variable permuted independently (without the permutation every variable takes stratum ``s`` in
+    design ``s`` and the seven variables are perfectly correlated — the sweep is a line through the box)."""
     rng = np.random.default_rng() if rng is None else rng
+    n = int(n)
+    perms = {k: (rng.permutation(n) if n > 1 else np.zeros(1, int)) for k in DESIGN_BOUNDS}
     out = []
     for s in range(n):
         d = {}
         for k, (lo, hi) in DESIGN_BOUNDS.items():
-            u = (s + rng.random()) / max(n, 1) if n > 1 else rng.random()
+            u = (perms[k][s] + rng.random()) / max(n, 1)
             d[k] = float(lo + (hi - lo) * u)
         out.append(d)
     return out

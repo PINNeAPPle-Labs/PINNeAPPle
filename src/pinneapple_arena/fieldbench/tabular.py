@@ -119,6 +119,14 @@ def probe_family(factory, x, y, timeout_s: float = 120.0) -> str | None:
         finally:
             conn.close()
 
+    if "fork" not in mp.get_all_start_methods():
+        # Windows has no fork, and spawn cannot pickle the factories (lambdas): probe in this process instead. A fit
+        # error is still reported; only the protection against a crash of the interpreter is lost there.
+        try:
+            factory().fit(x, y)
+            return None
+        except Exception as exc:                                        # noqa: BLE001 - reported, not raised
+            return f"{type(exc).__name__}: {exc}"
     ctx = mp.get_context("fork")
     parent, child = ctx.Pipe(duplex=False)
     proc = ctx.Process(target=_child, args=(child, factory, x, y), daemon=True)

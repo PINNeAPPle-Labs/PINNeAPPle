@@ -1,0 +1,1154 @@
+[
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.80161846265213,
+   "box_thickness": 0.0031300396626671822,
+   "beam_thickness": 0.0021907017678692675,
+   "dp600_yield": 328241895.3323052,
+   "dp1000_yield": 752120806.4731394,
+   "pole_radius": 0.04906626615604938,
+   "pole_offset": -0.025102305893256394
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 24,
+  "qoi": {
+   "peak_wall_force": 1009418.240508081,
+   "peak_deceleration": 116286.4764447473,
+   "peak_internal_energy": 10822.733808681642,
+   "peak_plastic_work": 8906.397112658971,
+   "ke_absorption": 0.9949649659795151,
+   "impact_duration": 0.0008083824372022932
+  },
+  "secs": 231.89965915679932
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.54027928568239,
+   "box_thickness": 0.001907343193388265,
+   "beam_thickness": 0.003352155785701444,
+   "dp600_yield": 396559902.4507058,
+   "dp1000_yield": 755255538.3800505,
+   "pole_radius": 0.05646530766203183,
+   "pole_offset": -0.02361477374456683
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 56,
+  "qoi": {
+   "peak_wall_force": 919564.8712649549,
+   "peak_deceleration": 143666.3679645384,
+   "peak_internal_energy": 9957.462160604347,
+   "peak_plastic_work": 8195.954228955772,
+   "ke_absorption": 0.9885528744305818,
+   "impact_duration": 0.0008278817693117139
+  },
+  "secs": 238.2315559387207
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.54027928568239,
+   "box_thickness": 0.001907343193388265,
+   "beam_thickness": 0.003352155785701444,
+   "dp600_yield": 396559902.4507058,
+   "dp1000_yield": 755255538.3800505,
+   "pole_radius": 0.05646530766203183,
+   "pole_offset": -0.02361477374456683
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 58,
+  "qoi": {
+   "peak_wall_force": 922398.6512721233,
+   "peak_deceleration": 143665.7073219911,
+   "peak_internal_energy": 31616.07779096516,
+   "peak_plastic_work": 8549.1697186953,
+   "ke_absorption": 0.9884440003329406,
+   "impact_duration": 0.0008278817693117139
+  },
+  "secs": 242.35815167427063
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.004727560852253,
+   "box_thickness": 0.0017266016477355617,
+   "beam_thickness": 0.0027513326441269644,
+   "dp600_yield": 458588047.51374584,
+   "dp1000_yield": 696751724.8217472,
+   "pole_radius": 0.042322760551992515,
+   "pole_offset": -0.009834793758189811
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 6,
+  "qoi": {
+   "peak_wall_force": 873358.3111147109,
+   "peak_deceleration": 144892.8145849188,
+   "peak_internal_energy": 9176.86338644837,
+   "peak_plastic_work": 7692.668975546765,
+   "ke_absorption": 0.9929479179018947,
+   "impact_duration": 0.0008194062911486295
+  },
+  "secs": 248.37023329734802
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.004727560852253,
+   "box_thickness": 0.0017266016477355617,
+   "beam_thickness": 0.0027513326441269644,
+   "dp600_yield": 458588047.51374584,
+   "dp1000_yield": 696751724.8217472,
+   "pole_radius": 0.042322760551992515,
+   "pole_offset": -0.009834793758189811
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 4,
+  "qoi": {
+   "peak_wall_force": 874334.5519425725,
+   "peak_deceleration": 144900.99595677014,
+   "peak_internal_energy": 9136.968528653417,
+   "peak_plastic_work": 7702.485481606813,
+   "ke_absorption": 0.9935989256624255,
+   "impact_duration": 0.0008194062911486295
+  },
+  "secs": 249.06981587409973
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.806886213268731,
+   "box_thickness": 0.0025888908340639255,
+   "beam_thickness": 0.001528692498233677,
+   "dp600_yield": 439176742.603029,
+   "dp1000_yield": 713107080.5385605,
+   "pole_radius": 0.08390557960557114,
+   "pole_offset": 0.005647161482927328
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 58,
+  "qoi": {
+   "peak_wall_force": 1033813.1067867548,
+   "peak_deceleration": 116584.3688167173,
+   "peak_internal_energy": 8804.690243122783,
+   "peak_plastic_work": 8199.679024027682,
+   "ke_absorption": 0.9968592106399367,
+   "impact_duration": 0.000796235957248508
+  },
+  "secs": 263.8325855731964
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.806886213268731,
+   "box_thickness": 0.0025888908340639255,
+   "beam_thickness": 0.001528692498233677,
+   "dp600_yield": 439176742.603029,
+   "dp1000_yield": 713107080.5385605,
+   "pole_radius": 0.08390557960557114,
+   "pole_offset": 0.005647161482927328
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 56,
+  "qoi": {
+   "peak_wall_force": 7370172.582597127,
+   "peak_deceleration": 1.6689052103091716e+19,
+   "peak_internal_energy": 3.5435648455426854e+34,
+   "peak_plastic_work": 5.828562422414142e+31,
+   "ke_absorption": 0.5000000000004436,
+   "impact_duration": 0.0007921183828089555
+  },
+  "secs": 264.2409145832062
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.80161846265213,
+   "box_thickness": 0.0031300396626671822,
+   "beam_thickness": 0.0021907017678692675,
+   "dp600_yield": 328241895.3323052,
+   "dp1000_yield": 752120806.4731394,
+   "pole_radius": 0.04906626615604938,
+   "pole_offset": -0.025102305893256394
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 24,
+  "qoi": {
+   "peak_wall_force": 997587.2287817654,
+   "peak_deceleration": 116284.02139371133,
+   "peak_internal_energy": 9605.225453428424,
+   "peak_plastic_work": 8608.669977446927,
+   "ke_absorption": 0.9946741267349689,
+   "impact_duration": 0.0008083824372022932
+  },
+  "secs": 223.3863444328308
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.894900735181947,
+   "box_thickness": 0.0030460509592101074,
+   "beam_thickness": 0.0021328270168010973,
+   "dp600_yield": 354115032.0482712,
+   "dp1000_yield": 687636490.2545769,
+   "pole_radius": 0.08101627584187032,
+   "pole_offset": 0.014774897404155746
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 10,
+  "qoi": {
+   "peak_wall_force": 1200767.6401817522,
+   "peak_deceleration": 152380.4898857401,
+   "peak_internal_energy": 10968.839070703905,
+   "peak_plastic_work": 9694.587227248336,
+   "ke_absorption": 0.9951101960930132,
+   "impact_duration": 0.000807360126429388
+  },
+  "secs": 222.30171084403992
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.894900735181947,
+   "box_thickness": 0.0030460509592101074,
+   "beam_thickness": 0.0021328270168010973,
+   "dp600_yield": 354115032.0482712,
+   "dp1000_yield": 687636490.2545769,
+   "pole_radius": 0.08101627584187032,
+   "pole_offset": 0.014774897404155746
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 10,
+  "qoi": {
+   "peak_wall_force": 1198303.726439375,
+   "peak_deceleration": 152389.56361615728,
+   "peak_internal_energy": 10880.837371024087,
+   "peak_plastic_work": 9665.723428038185,
+   "ke_absorption": 0.9951850807420446,
+   "impact_duration": 0.000807360126429388
+  },
+  "secs": 225.01393961906433
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.3405111480947,
+   "box_thickness": 0.002151892190015125,
+   "beam_thickness": 0.0016179486697809355,
+   "dp600_yield": 365673856.5807889,
+   "dp1000_yield": 633399697.0720487,
+   "pole_radius": 0.07841261539439567,
+   "pole_offset": 0.007696575092914104
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 836002.7424480258,
+   "peak_deceleration": 119351.11622079904,
+   "peak_internal_energy": 6727.814206961031,
+   "peak_plastic_work": 5993.041958161402,
+   "ke_absorption": 0.9950841150738609,
+   "impact_duration": 0.0007889691886541303
+  },
+  "secs": 252.6230251789093
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.3405111480947,
+   "box_thickness": 0.002151892190015125,
+   "beam_thickness": 0.0016179486697809355,
+   "dp600_yield": 365673856.5807889,
+   "dp1000_yield": 633399697.0720487,
+   "pole_radius": 0.07841261539439567,
+   "pole_offset": 0.007696575092914104
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 833735.3539360125,
+   "peak_deceleration": 119352.64806434896,
+   "peak_internal_energy": 6725.39901543364,
+   "peak_plastic_work": 5983.897899225528,
+   "ke_absorption": 0.9950412803033889,
+   "impact_duration": 0.0007889691886541303
+  },
+  "secs": 255.62509870529175
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.775435762722772,
+   "box_thickness": 0.0024394874248832967,
+   "beam_thickness": 0.0019752210058883155,
+   "dp600_yield": 343005508.3238289,
+   "dp1000_yield": 680845447.3484083,
+   "pole_radius": 0.08716194573850194,
+   "pole_offset": 0.020148660379000843
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 64,
+  "qoi": {
+   "peak_wall_force": 1071730.584589229,
+   "peak_deceleration": 162321.57160060585,
+   "peak_internal_energy": 34996.28960088443,
+   "peak_plastic_work": 10113.750475460509,
+   "ke_absorption": 0.9917490346086764,
+   "impact_duration": 0.0008284427588215165
+  },
+  "secs": 239.11560654640198
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.775435762722772,
+   "box_thickness": 0.0024394874248832967,
+   "beam_thickness": 0.0019752210058883155,
+   "dp600_yield": 343005508.3238289,
+   "dp1000_yield": 680845447.3484083,
+   "pole_radius": 0.08716194573850194,
+   "pole_offset": 0.020148660379000843
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 60,
+  "qoi": {
+   "peak_wall_force": 1071833.2305036737,
+   "peak_deceleration": 162327.59778352827,
+   "peak_internal_energy": 10976.76773699293,
+   "peak_plastic_work": 9584.35776763608,
+   "ke_absorption": 0.9921414328571045,
+   "impact_duration": 0.0008284427588215165
+  },
+  "secs": 238.2197184562683
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.97718670069822,
+   "box_thickness": 0.003490108931061474,
+   "beam_thickness": 0.0028758922087953036,
+   "dp600_yield": 322008391.7639469,
+   "dp1000_yield": 633299448.9877394,
+   "pole_radius": 0.04578985886341925,
+   "pole_offset": -0.012043219052683594
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 96,
+  "qoi": {
+   "peak_wall_force": 1057682.2092441905,
+   "peak_deceleration": 115458.37650896318,
+   "peak_internal_energy": 433330.70639512653,
+   "peak_plastic_work": 17807.591671240032,
+   "ke_absorption": 0.9887791038991719,
+   "impact_duration": 0.0008323222649640005
+  },
+  "secs": 203.37340784072876
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.37452445672035,
+   "box_thickness": 0.003345103879741753,
+   "beam_thickness": 0.003222505154109578,
+   "dp600_yield": 417501941.4638194,
+   "dp1000_yield": 727780352.8585485,
+   "pole_radius": 0.07098889318276219,
+   "pole_offset": 0.019775639415540135
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 26,
+  "qoi": {
+   "peak_wall_force": 1482639.5550349765,
+   "peak_deceleration": 142428.89786700148,
+   "peak_internal_energy": 17891.156003538752,
+   "peak_plastic_work": 13785.749759581562,
+   "ke_absorption": 0.988369191931912,
+   "impact_duration": 0.0008250063453544115
+  },
+  "secs": 179.51607155799866
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.97718670069822,
+   "box_thickness": 0.003490108931061474,
+   "beam_thickness": 0.0028758922087953036,
+   "dp600_yield": 322008391.7639469,
+   "dp1000_yield": 633299448.9877394,
+   "pole_radius": 0.04578985886341925,
+   "pole_offset": -0.012043219052683594
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 92,
+  "qoi": {
+   "peak_wall_force": 1048834.7974857278,
+   "peak_deceleration": 115458.44011811714,
+   "peak_internal_energy": 11451.764559066933,
+   "peak_plastic_work": 10782.733797409332,
+   "ke_absorption": 0.9848099719181388,
+   "impact_duration": 0.0008323222649640005
+  },
+  "secs": 184.10268020629883
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.646683020217345,
+   "box_thickness": 0.003234361283175938,
+   "beam_thickness": 0.0027223241171309464,
+   "dp600_yield": 424757412.852038,
+   "dp1000_yield": 772838097.1814294,
+   "pole_radius": 0.039370621258254385,
+   "pole_offset": 0.004651753523869193
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 2,
+  "qoi": {
+   "peak_wall_force": 1136350.8199547955,
+   "peak_deceleration": 117343.31315424072,
+   "peak_internal_energy": 10074.098591309177,
+   "peak_plastic_work": 8917.828183528214,
+   "ke_absorption": 0.995835746277717,
+   "impact_duration": 0.000792623837522206
+  },
+  "secs": 189.1929759979248
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.646683020217345,
+   "box_thickness": 0.003234361283175938,
+   "beam_thickness": 0.0027223241171309464,
+   "dp600_yield": 424757412.852038,
+   "dp1000_yield": 772838097.1814294,
+   "pole_radius": 0.039370621258254385,
+   "pole_offset": 0.004651753523869193
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 1140033.3044971048,
+   "peak_deceleration": 117352.4738404795,
+   "peak_internal_energy": 10070.858710739176,
+   "peak_plastic_work": 8891.66860441571,
+   "ke_absorption": 0.9955279813557609,
+   "impact_duration": 0.000792623837522206
+  },
+  "secs": 189.61433577537537
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.063461751385148,
+   "box_thickness": 0.0016191478384315482,
+   "beam_thickness": 0.0018740707955694554,
+   "dp600_yield": 454029363.54462695,
+   "dp1000_yield": 778504607.9206789,
+   "pole_radius": 0.06827214340679816,
+   "pole_offset": 0.000674591963752004
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 834017.7384799321,
+   "peak_deceleration": 146728.4190296859,
+   "peak_internal_energy": 7246.535250977477,
+   "peak_plastic_work": 6210.262385776393,
+   "ke_absorption": 0.9944534013280855,
+   "impact_duration": 0.0007998556273635406
+  },
+  "secs": 254.5432994365692
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.063461751385148,
+   "box_thickness": 0.0016191478384315482,
+   "beam_thickness": 0.0018740707955694554,
+   "dp600_yield": 454029363.54462695,
+   "dp1000_yield": 778504607.9206789,
+   "pole_radius": 0.06827214340679816,
+   "pole_offset": 0.000674591963752004
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 834017.7384799321,
+   "peak_deceleration": 146728.4190296859,
+   "peak_internal_energy": 7246.535250977477,
+   "peak_plastic_work": 6210.262385776393,
+   "ke_absorption": 0.9944534013280855,
+   "impact_duration": 0.0007998556273635406
+  },
+  "secs": 262.22155690193176
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.37452445672035,
+   "box_thickness": 0.003345103879741753,
+   "beam_thickness": 0.003222505154109578,
+   "dp600_yield": 417501941.4638194,
+   "dp1000_yield": 727780352.8585485,
+   "pole_radius": 0.07098889318276219,
+   "pole_offset": 0.019775639415540135
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 26,
+  "qoi": {
+   "peak_wall_force": 1488840.9933463628,
+   "peak_deceleration": 142434.58083529596,
+   "peak_internal_energy": 15565.513711690743,
+   "peak_plastic_work": 13666.357621405128,
+   "ke_absorption": 0.9884763597937167,
+   "impact_duration": 0.0008250063453544115
+  },
+  "secs": 182.65809106826782
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.426900127925038,
+   "box_thickness": 0.0027148613262438564,
+   "beam_thickness": 0.002349510814407566,
+   "dp600_yield": 387235129.78360426,
+   "dp1000_yield": 736822898.1826328,
+   "pole_radius": 0.052722339100615676,
+   "pole_offset": -0.0025451432671832336
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 1021801.9871875278,
+   "peak_deceleration": 151096.21737779863,
+   "peak_internal_energy": 9425.343032727695,
+   "peak_plastic_work": 8300.161720738857,
+   "ke_absorption": 0.9944852498714727,
+   "impact_duration": 0.0008001615266346156
+  },
+  "secs": 213.77566123008728
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.426900127925038,
+   "box_thickness": 0.0027148613262438564,
+   "beam_thickness": 0.002349510814407566,
+   "dp600_yield": 387235129.78360426,
+   "dp1000_yield": 736822898.1826328,
+   "pole_radius": 0.052722339100615676,
+   "pole_offset": -0.0025451432671832336
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 1020901.0028193289,
+   "peak_deceleration": 151121.13070472737,
+   "peak_internal_energy": 9430.970872644988,
+   "peak_plastic_work": 8316.574505962877,
+   "ke_absorption": 0.9945879660448106,
+   "impact_duration": 0.0008001615266346156
+  },
+  "secs": 213.74483013153076
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.778754438986144,
+   "box_thickness": 0.0023495922832047337,
+   "beam_thickness": 0.0022981406577098217,
+   "dp600_yield": 434346395.1955478,
+   "dp1000_yield": 659749487.2874959,
+   "pole_radius": 0.06018066316382469,
+   "pole_offset": 0.028749932059146548
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 44,
+  "qoi": {
+   "peak_wall_force": 1000628.0614496701,
+   "peak_deceleration": 130007.91004180314,
+   "peak_internal_energy": 10444.531120401158,
+   "peak_plastic_work": 9426.075635077945,
+   "ke_absorption": 0.9955908218195432,
+   "impact_duration": 0.0008197640320129903
+  },
+  "secs": 219.6025674343109
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.778754438986144,
+   "box_thickness": 0.0023495922832047337,
+   "beam_thickness": 0.0022981406577098217,
+   "dp600_yield": 434346395.1955478,
+   "dp1000_yield": 659749487.2874959,
+   "pole_radius": 0.06018066316382469,
+   "pole_offset": 0.028749932059146548
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 42,
+  "qoi": {
+   "peak_wall_force": 2281722.7642359533,
+   "peak_deceleration": 3.962944186300988e+19,
+   "peak_internal_energy": 9.923603936158773e+35,
+   "peak_plastic_work": 3.803739853676152e+33,
+   "ke_absorption": 0.5000000000008105,
+   "impact_duration": 0.0008197640320129903
+  },
+  "secs": 226.80169415473938
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.095232600075962,
+   "box_thickness": 0.0020005340735553593,
+   "beam_thickness": 0.0017310541001021157,
+   "dp600_yield": 384039883.3307342,
+   "dp1000_yield": 623932466.855473,
+   "pole_radius": 0.05829920409070666,
+   "pole_offset": 0.022968769289319464
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 18,
+  "qoi": {
+   "peak_wall_force": 747976.4856648898,
+   "peak_deceleration": 117043.20077849773,
+   "peak_internal_energy": 6647.334087124499,
+   "peak_plastic_work": 5667.692400778053,
+   "ke_absorption": 0.99612980489836,
+   "impact_duration": 0.0007859567111709701
+  },
+  "secs": 251.58258652687073
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.095232600075962,
+   "box_thickness": 0.0020005340735553593,
+   "beam_thickness": 0.0017310541001021157,
+   "dp600_yield": 384039883.3307342,
+   "dp1000_yield": 623932466.855473,
+   "pole_radius": 0.05829920409070666,
+   "pole_offset": 0.022968769289319464
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 16,
+  "qoi": {
+   "peak_wall_force": 745090.9083361006,
+   "peak_deceleration": 117042.51017417875,
+   "peak_internal_energy": 6170.062766282619,
+   "peak_plastic_work": 5532.363716606981,
+   "ke_absorption": 0.9961918753230145,
+   "impact_duration": 0.0007859567111709701
+  },
+  "secs": 254.70700788497925
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.124016246547107,
+   "box_thickness": 0.001764768895039555,
+   "beam_thickness": 0.0034490055609820436,
+   "dp600_yield": 367033557.0743207,
+   "dp1000_yield": 764839205.7585052,
+   "pole_radius": 0.050219419716898715,
+   "pole_offset": -0.014012270729105079
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 821124.2929916494,
+   "peak_deceleration": 141132.83825113974,
+   "peak_internal_energy": 7992.225066927909,
+   "peak_plastic_work": 6259.162722343602,
+   "ke_absorption": 0.9911312650324121,
+   "impact_duration": 0.0008101640165329477
+  },
+  "secs": 235.25289011001587
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.178387708928202,
+   "box_thickness": 0.0029057378578622767,
+   "beam_thickness": 0.0026361724982789537,
+   "dp600_yield": 375396668.21382666,
+   "dp1000_yield": 721090289.4413099,
+   "pole_radius": 0.03168433359431818,
+   "pole_offset": -0.0017049565303855069
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 38,
+  "qoi": {
+   "peak_wall_force": 2271694.299372755,
+   "peak_deceleration": 2.65162703434695e+19,
+   "peak_internal_energy": 1.4418959612135115e+35,
+   "peak_plastic_work": 2.8666370438792902e+32,
+   "ke_absorption": 0.5000000000003293,
+   "impact_duration": 0.0008110722891107844
+  },
+  "secs": 192.49923062324524
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.178387708928202,
+   "box_thickness": 0.0029057378578622767,
+   "beam_thickness": 0.0026361724982789537,
+   "dp600_yield": 375396668.21382666,
+   "dp1000_yield": 721090289.4413099,
+   "pole_radius": 0.03168433359431818,
+   "pole_offset": -0.0017049565303855069
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 52,
+  "qoi": {
+   "peak_wall_force": 931383.1912080736,
+   "peak_deceleration": 125405.54442872852,
+   "peak_internal_energy": 9534.880563129766,
+   "peak_plastic_work": 8772.101034659465,
+   "ke_absorption": 0.9964131126134692,
+   "impact_duration": 0.0008110722891107844
+  },
+  "secs": 191.22011470794678
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.285146643877658,
+   "box_thickness": 0.002955029610738944,
+   "beam_thickness": 0.002458955821712044,
+   "dp600_yield": 412106383.43934923,
+   "dp1000_yield": 667284969.8368225,
+   "pole_radius": 0.06394689625830875,
+   "pole_offset": -0.019506912631760326
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 20,
+  "qoi": {
+   "peak_wall_force": 1182123.6390071255,
+   "peak_deceleration": 116168.81856660091,
+   "peak_internal_energy": 11254.426707727647,
+   "peak_plastic_work": 9687.375010978305,
+   "ke_absorption": 0.9946893321585809,
+   "impact_duration": 0.0008016137075729578
+  },
+  "secs": 193.5638301372528
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 17.312253771853456,
+   "box_thickness": 0.0019560250280625012,
+   "beam_thickness": 0.0031593851611367405,
+   "dp600_yield": 446967849.85347676,
+   "dp1000_yield": 646102159.7340784,
+   "pole_radius": 0.042818507522622264,
+   "pole_offset": -0.017316092736673422
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 28,
+  "qoi": {
+   "peak_wall_force": 935340.1100262644,
+   "peak_deceleration": 135250.40864670288,
+   "peak_internal_energy": 11704.384072511773,
+   "peak_plastic_work": 8706.783089721086,
+   "ke_absorption": 0.9912364251544579,
+   "impact_duration": 0.0008255717807161451
+  },
+  "secs": 222.3581554889679
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.124016246547107,
+   "box_thickness": 0.001764768895039555,
+   "beam_thickness": 0.0034490055609820436,
+   "dp600_yield": 367033557.0743207,
+   "dp1000_yield": 764839205.7585052,
+   "pole_radius": 0.050219419716898715,
+   "pole_offset": -0.014012270729105079
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 827367.1758367835,
+   "peak_deceleration": 141120.32121885743,
+   "peak_internal_energy": 7992.358756406542,
+   "peak_plastic_work": 6261.293223537603,
+   "ke_absorption": 0.9910757701179229,
+   "impact_duration": 0.0008101640165329477
+  },
+  "secs": 235.8010311126709
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 17.312253771853456,
+   "box_thickness": 0.0019560250280625012,
+   "beam_thickness": 0.0031593851611367405,
+   "dp600_yield": 446967849.85347676,
+   "dp1000_yield": 646102159.7340784,
+   "pole_radius": 0.042818507522622264,
+   "pole_offset": -0.017316092736673422
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 22,
+  "qoi": {
+   "peak_wall_force": 940955.8670565443,
+   "peak_deceleration": 135249.48973175173,
+   "peak_internal_energy": 10133.976909742896,
+   "peak_plastic_work": 8650.558471246106,
+   "ke_absorption": 0.9914854231381941,
+   "impact_duration": 0.0008255717807161451
+  },
+  "secs": 220.4951343536377
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.285146643877658,
+   "box_thickness": 0.002955029610738944,
+   "beam_thickness": 0.002458955821712044,
+   "dp600_yield": 412106383.43934923,
+   "dp1000_yield": 667284969.8368225,
+   "pole_radius": 0.06394689625830875,
+   "pole_offset": -0.019506912631760326
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 20,
+  "qoi": {
+   "peak_wall_force": 1171268.5053006997,
+   "peak_deceleration": 116167.72523505462,
+   "peak_internal_energy": 10544.71519384354,
+   "peak_plastic_work": 9491.828701921382,
+   "ke_absorption": 0.9947436938190487,
+   "impact_duration": 0.0008016137075729578
+  },
+  "secs": 200.95118355751038
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.968022791968927,
+   "box_thickness": 0.0022907371696774385,
+   "beam_thickness": 0.0029990579444473184,
+   "dp600_yield": 356067169.3939417,
+   "dp1000_yield": 706420127.6008284,
+   "pole_radius": 0.06700229259152152,
+   "pole_offset": 0.016203151241438167
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 922680.7273759571,
+   "peak_deceleration": 125610.35188179358,
+   "peak_internal_energy": 8156.635044050475,
+   "peak_plastic_work": 6797.980536629692,
+   "ke_absorption": 0.9929491843605713,
+   "impact_duration": 0.0007970206286330178
+  },
+  "secs": 203.74440240859985
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.968922344029938,
+   "box_thickness": 0.0033002374087700934,
+   "beam_thickness": 0.002554593421999282,
+   "dp600_yield": 406996529.4491264,
+   "dp1000_yield": 673768469.442742,
+   "pole_radius": 0.077087470509896,
+   "pole_offset": 0.025954536949915598
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 26,
+  "qoi": {
+   "peak_wall_force": 1550368.1631301453,
+   "peak_deceleration": 1.5960762351383804e+19,
+   "peak_internal_energy": 8.1681804313649375e+34,
+   "peak_plastic_work": 1.3558654235079425e+32,
+   "ke_absorption": 0.5000000000026648,
+   "impact_duration": 0.0008203805899604829
+  },
+  "secs": 201.99642848968506
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.968922344029938,
+   "box_thickness": 0.0033002374087700934,
+   "beam_thickness": 0.002554593421999282,
+   "dp600_yield": 406996529.4491264,
+   "dp1000_yield": 673768469.442742,
+   "pole_radius": 0.077087470509896,
+   "pole_offset": 0.025954536949915598
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 30,
+  "qoi": {
+   "peak_wall_force": 1417588.922860941,
+   "peak_deceleration": 140626.16348505637,
+   "peak_internal_energy": 14144.334517498,
+   "peak_plastic_work": 12732.01280267877,
+   "ke_absorption": 0.9952030776328585,
+   "impact_duration": 0.0008203805899604829
+  },
+  "secs": 201.74154829978943
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.968022791968927,
+   "box_thickness": 0.0022907371696774385,
+   "beam_thickness": 0.0029990579444473184,
+   "dp600_yield": 356067169.3939417,
+   "dp1000_yield": 706420127.6008284,
+   "pole_radius": 0.06700229259152152,
+   "pole_offset": 0.016203151241438167
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 920577.1330166744,
+   "peak_deceleration": 125610.20904968726,
+   "peak_internal_energy": 8157.419914979012,
+   "peak_plastic_work": 6801.614245598728,
+   "ke_absorption": 0.9929667063448819,
+   "impact_duration": 0.0007970206286330178
+  },
+  "secs": 210.76804280281067
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.387590936016785,
+   "box_thickness": 0.0015828355642674987,
+   "beam_thickness": 0.003315099208506365,
+   "dp600_yield": 427832288.3095476,
+   "dp1000_yield": 662817522.6428319,
+   "pole_radius": 0.07469382226467948,
+   "pole_offset": 0.010217037180537236
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 890856.4414618782,
+   "peak_deceleration": 143176.2771105352,
+   "peak_internal_energy": 8530.087100652841,
+   "peak_plastic_work": 6821.399186533304,
+   "ke_absorption": 0.9911105103954283,
+   "impact_duration": 0.0008144036255100992
+  },
+  "secs": 253.0896029472351
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.387590936016785,
+   "box_thickness": 0.0015828355642674987,
+   "beam_thickness": 0.003315099208506365,
+   "dp600_yield": 427832288.3095476,
+   "dp1000_yield": 662817522.6428319,
+   "pole_radius": 0.07469382226467948,
+   "pole_offset": 0.010217037180537236
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 887049.6094600965,
+   "peak_deceleration": 143173.62928256276,
+   "peak_internal_energy": 8530.682367125668,
+   "peak_plastic_work": 6824.108349056353,
+   "ke_absorption": 0.9910171196854674,
+   "impact_duration": 0.0008144036255100992
+  },
+  "secs": 253.39480805397034
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 15.618069792818979,
+   "box_thickness": 0.002232429551975429,
+   "beam_thickness": 0.0030665996983096763,
+   "dp600_yield": 391880005.8943157,
+   "dp1000_yield": 651977594.5516404,
+   "pole_radius": 0.08806332110468915,
+   "pole_offset": -0.021594230123788576
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 1056648.7176496717,
+   "peak_deceleration": 158802.3539723243,
+   "peak_internal_energy": 9527.31347667614,
+   "peak_plastic_work": 7970.56007407522,
+   "ke_absorption": 0.9919992251153661,
+   "impact_duration": 0.0008048492856122089
+  },
+  "secs": 193.07183027267456
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 15.618069792818979,
+   "box_thickness": 0.002232429551975429,
+   "beam_thickness": 0.0030665996983096763,
+   "dp600_yield": 391880005.8943157,
+   "dp1000_yield": 651977594.5516404,
+   "pole_radius": 0.08806332110468915,
+   "pole_offset": -0.021594230123788576
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 0,
+  "qoi": {
+   "peak_wall_force": 1057655.419989396,
+   "peak_deceleration": 158814.96076823887,
+   "peak_internal_energy": 9528.588662536078,
+   "peak_plastic_work": 7974.977362236011,
+   "ke_absorption": 0.9919517752758098,
+   "impact_duration": 0.0008048492856122089
+  },
+  "secs": 192.03909611701965
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 14.236241352034064,
+   "box_thickness": 0.002545117498635847,
+   "beam_thickness": 0.0020093844721283797,
+   "dp600_yield": 334040528.8370626,
+   "dp1000_yield": 740002004.6007128,
+   "pole_radius": 0.0368609518158685,
+   "pole_offset": -0.027870310219414357
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 22,
+  "qoi": {
+   "peak_wall_force": 790798.8922695981,
+   "peak_deceleration": 118508.986760761,
+   "peak_internal_energy": 7889.266337289599,
+   "peak_plastic_work": 6282.384316652869,
+   "ke_absorption": 0.9961199683125064,
+   "impact_duration": 0.0007842380450058086
+  },
+  "secs": 200.2745714187622
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 14.236241352034064,
+   "box_thickness": 0.002545117498635847,
+   "beam_thickness": 0.0020093844721283797,
+   "dp600_yield": 334040528.8370626,
+   "dp1000_yield": 740002004.6007128,
+   "pole_radius": 0.0368609518158685,
+   "pole_offset": -0.027870310219414357
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 26,
+  "qoi": {
+   "peak_wall_force": 758005.9442688195,
+   "peak_deceleration": 118500.28211662127,
+   "peak_internal_energy": 6634.946188772001,
+   "peak_plastic_work": 6002.512456613051,
+   "ke_absorption": 0.995605032920331,
+   "impact_duration": 0.0007842380450058086
+  },
+  "secs": 196.5710518360138
+ },
+ {
+  "version": "old",
+  "design": {
+   "velocity": 16.523155279853366,
+   "box_thickness": 0.0028086488141055663,
+   "beam_thickness": 0.00181842525736622,
+   "dp600_yield": 349060665.2167521,
+   "dp1000_yield": 718958603.7491249,
+   "pole_radius": 0.03356026621361003,
+   "pole_offset": -0.00505077822872586
+  },
+  "flag": true,
+  "reason": "energy_balance",
+  "eroded": 95,
+  "qoi": {
+   "peak_wall_force": 55953523.82428849,
+   "peak_deceleration": 1.7134983850704601e+19,
+   "peak_internal_energy": 2.3584422283033228e+36,
+   "peak_plastic_work": 2.374613571375581e+34,
+   "ke_absorption": 0.4999999999791749,
+   "impact_duration": 0.00017963423588167337
+  },
+  "secs": 202.72230672836304
+ },
+ {
+  "version": "new",
+  "design": {
+   "velocity": 16.523155279853366,
+   "box_thickness": 0.0028086488141055663,
+   "beam_thickness": 0.00181842525736622,
+   "dp600_yield": 349060665.2167521,
+   "dp1000_yield": 718958603.7491249,
+   "pole_radius": 0.03356026621361003,
+   "pole_offset": -0.00505077822872586
+  },
+  "flag": false,
+  "reason": null,
+  "eroded": 86,
+  "qoi": {
+   "peak_wall_force": 729316.1937084789,
+   "peak_deceleration": 123137.10008923279,
+   "peak_internal_energy": 6449.055703002068,
+   "peak_plastic_work": 6161.8182784974315,
+   "ke_absorption": 0.9871541299020318,
+   "impact_duration": 0.0008162130592873559
+  },
+  "secs": 172.2504153251648
+ }
+]

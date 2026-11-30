@@ -20,6 +20,7 @@ Regularization:
 
 Observation operators:
   PointObsOperator          evaluate u at sparse sensor locations
+  BoundaryObsOperator       boundary values / normal derivatives
   LinearObsOperator         y = A u (projections, Radon, …)
   IntegralObsOperator       y = ∫ k(x) u(x) dx
   ComposedObsOperator       stack multiple operators
@@ -148,6 +149,7 @@ from .noise_models import (
 
 # Observation operators
 from .obs_operator import (
+    BoundaryObsOperator,
     ComposedObsOperator,
     IntegralObsOperator,
     LinearObsOperator,
@@ -209,6 +211,7 @@ __all__ = [
     # Observation operators
     "ObsOperatorBase",
     "PointObsOperator",
+    "BoundaryObsOperator",
     "LinearObsOperator",
     "IntegralObsOperator",
     "ComposedObsOperator",

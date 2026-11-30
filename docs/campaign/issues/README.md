@@ -9,7 +9,8 @@ Duas coisas parecidas que não são a mesma: a **campanha** (método, acervos pu
 | `PINNeAPPle-Labs/pinneapple-engineering-api` (privado) | gerador Elmer do gêmeo, OPM no gêmeo, telas e fluxos do Studio | é produto: o código e a receita de build não saem |
 
 Documentação segue a mesma linha: o que descreve o método fica no público (`docs/campaign/`), o que descreve o
-produto fica no privado (`docs/dev/`).
+produto fica no privado (`docs/dev/`). As issues do produto moram no outro repositório, em `docs/dev/issues/`, com o
+script de abertura delas — cada repositório é dono das suas.
 
 ## Abrir
 

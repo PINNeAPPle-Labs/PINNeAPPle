@@ -61,7 +61,8 @@ extrapolam), e a licença do acervo resolvida como política executável (númer
 | a fila inteira, com o porquê de cada posição | [`lpm-fila.md`](lpm-fila.md) (gerado de `benchmarks/lpm_fila.py`) |
 | a madrugada de 29–30/11: o que foi medido e o que caiu | [`estado-da-noite.md`](estado-da-noite.md) |
 | a cadeia executável | `benchmarks/lpm_cadeia.py` |
-| as issues, públicas e privadas | [`issues/`](issues/) e `scripts/abrir_issues.sh` |
+| as issues do método (públicas) | [`issues/`](issues/) e `scripts/abrir_issues.sh` |
+| as issues do produto (privadas) | `pinneapple-engineering-api`, `docs/dev/issues/` |
 | o resumo em linguagem comum (PDF) | [`estado-e-fila.pdf`](estado-e-fila.pdf) |
 
 ## Uma correção que vale carregar

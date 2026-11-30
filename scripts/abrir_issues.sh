@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Abre as issues da campanha nos dois repositórios e comenta o que já existe.
+# Abre as issues do método neste repositório (público) e comenta a que já existe.
 #
-# Por que um script e não uma lista de comandos colada num comentário: são cinco escritas em dois repositórios, e a
-# diferença entre público e privado é uma decisão que precisa ficar registrada em algum lugar que não seja a memória
-# de quem abriu. O critério está em docs/campaign/issues/README.md.
+# Por que um script e não uma lista de comandos colada num comentário: são três escritas, e a diferença entre público e
+# privado é uma decisão que precisa ficar registrada em algum lugar que não seja a memória de quem abriu. O critério
+# está em docs/campaign/issues/README.md. As issues do produto (Elmer, OPM) ficam no repositório privado, com o script
+# dele: pinneapple-engineering-api, docs/dev/issues/.
 #
 # Uso:
 #   scripts/abrir_issues.sh            # abre o que falta (pula o que já existe pelo título)
@@ -13,7 +14,6 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ISSUES="$RAIZ/docs/campaign/issues"
 PUBLICO="PINNeAPPle-Labs/PINNeAPPle"
-PRIVADO="PINNeAPPle-Labs/pinneapple-engineering-api"
 SECO="${1:-}"
 
 já_existe() {  # repo, título -> imprime o número se existir
@@ -53,13 +53,6 @@ abrir "$PUBLICO" \
   "$ISSUES/publico-02-conversoes-3d-missil.md"
 comentar "$PUBLICO" 1886 "$ISSUES/publico-comentario-1886.md"
 
-# --- privado: o produto do Studio ----------------------------------------------------------------
-abrir "$PRIVADO" \
-  "Gêmeo: gerador de caso Elmer (.sif) a partir das dimensões (fila item 8)" \
-  "$ISSUES/privado-01-elmer.md"
-abrir "$PRIVADO" \
-  "Gêmeo: OPM Flow — compilar a imagem e rodar o SPE10 (fila item 9)" \
-  "$ISSUES/privado-02-opm.md"
-
 echo
-echo "pronto. a retomada das rodadas é outra coisa: python -m benchmarks.lpm_cadeia --lista"
+echo "as issues do produto (Elmer, OPM) estão no privado: pinneapple-engineering-api/scripts/abrir_issues.sh"
+echo "a retomada das rodadas é outra coisa: python -m benchmarks.lpm_cadeia --lista"

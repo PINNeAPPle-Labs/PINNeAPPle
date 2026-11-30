@@ -106,8 +106,11 @@ class ProfileEncoder(nn.Module):
 
         self._profile = shape_profile
         self.bins = bins
-        #: D2 (``bins``) + eixos (3) + tamanho (1) + normais (``bins``) + giro (1)
-        self.proj = nn.Sequential(nn.Linear(2 * bins + 5, hidden), nn.GELU(), nn.Linear(hidden, code))
+        # o perfil tem uma coluna por eixo principal, e uma nuvem 2-D tem **dois** eixos: a largura do descritor é
+        # 2·bins + 4 numa família 2-D e 2·bins + 5 numa 3-D. Fixar 2·bins + 5 quebrava no `pp_fin` com
+        # "mat1 and mat2 shapes cannot be multiplied (32x36 and 37x64)" — o erro só aparece no primeiro laço do treino
+        self.profile_dim = 2 * bins + 4 + (1 if d >= 3 else 0)
+        self.proj = nn.Sequential(nn.Linear(self.profile_dim, hidden), nn.GELU(), nn.Linear(hidden, code))
 
     def forward(self, points, normals, mask=None):
         single = points.dim() == 2

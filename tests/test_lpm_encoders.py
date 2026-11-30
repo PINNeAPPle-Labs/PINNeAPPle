@@ -112,3 +112,19 @@ def test_the_model_accepts_every_representation(nome):
 def test_an_unknown_representation_fails_with_the_names_it_knows():
     with pytest.raises(ValueError, match="representação desconhecida"):
         build_encoder("transformer", d=3, code=16)
+
+
+@pytest.mark.parametrize("d", (2, 3))
+def test_every_representation_works_in_two_and_three_dimensions(d):
+    """A largura do perfil de forma depende da dimensão, e o descritor 2-D tem uma coluna a menos.
+
+    `shape_profile` devolve um vetor por eixo principal: dois numa nuvem 2-D, três numa 3-D. Um `profile` com a
+    largura 3-D fixa quebrava no `pp_fin` — família 2-D — com "mat1 and mat2 shapes cannot be multiplied (32x36 and
+    37x64)", e só no primeiro laço do treino, que é o pior lugar possível para descobrir.
+    """
+    enc = build_encoder("profile", d=d, code=16).eval()
+    pontos, normais = _nuvem(n=150, d=d)
+    with torch.no_grad():
+        codigo = enc(pontos, normais)
+    assert codigo.shape == (16,)
+    assert enc.profile_dim == (2 * 16 + 4 + (1 if d >= 3 else 0))

@@ -68,6 +68,10 @@ def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.
     corpos de treino, e uma razão de área 2,4× move 0,51. Este descritor existe porque uma biblioteca não pode
     perguntar "este corpo é novo?" com um indicador que não distingue corpos.
 
+    A largura do vetor depende da dimensão do corpo — ``2·bins + 5`` em 3-D e ``2·bins + 4`` em 2-D —, porque o bloco
+    dos eixos principais tem uma coluna por eixo. Quem empilha perfis de famílias de dimensões diferentes tem de
+    acomodar as duas larguras; dentro de uma família a largura é constante.
+
     Três blocos, todos invariantes a translação e rotação mas **não** a forma:
 
     - **D2** — o histograma das distâncias entre pares de pontos da superfície (Osada et al., 2002), normalizado pela

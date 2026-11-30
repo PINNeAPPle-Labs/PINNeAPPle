@@ -316,6 +316,11 @@ REASONS: dict[str, str] = {
                                               "examples/reproductions/xtfc_schiassi2021 runner, not a flow step",
     "pinneapple_physics.paper_problems_epi": "the compartmental models of the X-TFC parameter-discovery paper, read "
                                              "by the examples/reproductions/schiassi_epi2020 runner, not a flow step",
+    "pinneapple_physics.fokasnets": "the FokasNets construction and its finite Global Relation (arXiv:2611.33549): "
+                                    "the square assembly, its completion solve and the manufactured cases, read by "
+                                    "the examples/reproductions/fokasnets_georgiou2026 runner and by "
+                                    "tests/test_fokasnets.py. The training half lives in "
+                                    "pinneapple_physics.fokasnets.neural, which needs torch",
     "pinneapple_science.report": "writes the committed examples/science folders, manifests and seals "
                                  "(python -m pinneapple_science report)",
     # Evidence, types and checks that cannot be a parameter form. The first four were already unreached on main when

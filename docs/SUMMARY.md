@@ -79,6 +79,7 @@
     * [Choosing a method: PINN, operator, graph network or solver](guides/choosing_a_method.md)
     * [One house theme for every 2-D figure](guides/house_theme.md)
     * [Reproducing a recorded run: reproduced, divergent or refused](guides/reproducing_a_run.md)
+    * [Missing boundary data: the Global Relation inside PINN training](guides/fokasnets.md)
     * [Checking the dimensions of an equation](guides/dimensional_check.md)
     * [A field on any domain: the picture and the VTU](guides/rendering_fields.md)
     * [Post-processing gallery: six reference pictures](guides/postprocessing_gallery.md)

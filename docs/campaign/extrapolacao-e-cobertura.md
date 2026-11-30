@@ -29,31 +29,53 @@ ninguém consegue comparar com o do cartão.
 | `pp_fin` | 300 · **0,204** · 0,140 | 0,261 | — | 0 | 0 | 3 | — | 1,00 |
 | `pp_nozzle` | 399 · 0,042 · 0,039 | 0,062 | 1 · 0,039 | 1 | 0 | 0 | 1,00 | 1,00 |
 | `pp_reservoir_opm` | — | — | 98 · 0,157 | 98 | 0 | 0 | 1,00 | 0,48 |
-| `pp_shift_wing` | 9 · 0,331 · 0,338 | 0,469 | 5 · 0,296 | 3 | **2** | 4 | **0,60** | 0,80 |
+| `pp_shift_wing` | 9 · 0,368 · 0,377 | 0,470 | 5 · 0,301 | 3 | **2** | **0** | **0,60** | 0,80 |
 
 TP/FN/FP são do **alarme** contra o rótulo: verdadeiro positivo é acusar quem extrapola, falso negativo é deixar
-passar, falso positivo é acusar quem estava coberto. A linha do `pp_shift_wing` é a do modelo **anterior** à correção
-da caixa declarada (ver `modelos-verificados.md`): o reajuste com a caixa certa está em curso.
+passar, falso positivo é acusar quem estava coberto. A linha do `pp_shift_wing` é a do modelo **reajustado** com a
+caixa declarada corrigida — a correção levou os falsos positivos de 4 a 0 e não mexeu nos 2 falsos negativos, que são
+desenhos a 0,5 % e 2,3 % fora do envelope (ver a seção do excesso).
+
+## O quanto "fora do envelope" é fora
+
+O rótulo binário — extrapola ou não — esconde a única coisa que decide se o alarme está errado: **quanto**. A
+auditoria passou a guardar, por desenho, a fração do vão do parâmetro que mais passa do mínimo/máximo do treino.
+
+| família | desenhos fora | excesso mediano | excesso máximo | quantos saem por menos de 5 % |
+|---|---|---|---|---|
+| `pp_airfoil` | 2 | 0,011 % | 0,011 % | 100 % |
+| `pp_car` | 4 | 0,65 % | 1,09 % | 100 % |
+| `pp_cavity_ghia` | 1 | 0,25 % | 0,25 % | 100 % |
+| `pp_nozzle` | 1 | 0,06 % | 0,06 % | 100 % |
+| `pp_shift_wing` | 5 | 2,46 % | 10,9 % | 80 % |
+| `pp_reservoir_opm` | 98 | **51,7 %** | 51,7 % | **0 %** |
+
+Isto reorganiza a leitura da tabela acima. Em **cinco das sete famílias, todos** os desenhos rotulados como
+extrapolação saem do envelope por menos de 5 % da faixa — a maioria por menos de 1 %. Os quatro corpos do carro a
+60 m/s são **0,4 %** acima do máximo treinado (59,75 m/s); os dois do aerofólio saem por 0,01 %. Chamar isso de
+extrapolação é uma escolha de vocabulário, não um regime novo: são os vizinhos que a divisão deixou de fora.
+
+**O único caso de extrapolação de verdade na campanha é o `pp_reservoir_opm`** — 98 de 98 desenhos, todos 51,7 % fora
+do envelope (passos de tempo além do horizonte treinado), e o alarme acusa os 98. É também o único cujo erro de 0,157
+é inteiramente erro de extrapolação.
 
 ## O que os números dizem, sem enfeite
 
-- **Cinco dos sete alarmes estão calibrados** (recall 1,00): nenhuma extrapolação passou em silêncio.
-- **`pp_shift_wing` erra dos dois lados**: deixa passar 2 dos 5 desenhos que extrapolam (recall 0,60) **e** acusa 4 dos
-  9 que estavam cobertos. É a única família da comparação externa, e é justamente a que o cartão declara com
-  `probes_total: 0` (ela não define sondas próprias). Este é o buraco a fechar: a família que serve de régua externa é
-  a que tem o alarme mais fraco — e a caixa declarada dela estava errada (ver `modelos-verificados.md`), o que
-  desalinha justamente o escore que o alarme usa.
-- **`pp_fin` tem três falsos positivos** e nenhuma extrapolação no teste. Acusar um desenho coberto ensina quem usa o
-  alarme a ignorá-lo; três em trezentos é 1 % — mas vale ver o que eles são. Os três estão a 1,64 contra limiar 1,5, ou
-  seja, raspando, e **um deles erra 0,434** quando a família inteira está em 0,204: para a
-  pergunta que importa em produção — "vou errar aqui?" — o alarme acertou naquele. O rótulo de extrapolação é sobre a
-  caixa do treino, e um corpo dentro da caixa pode ser difícil por outro motivo. As duas contas medem coisas
-  diferentes: `recall` mede cobertura do espaço de projeto, e a taxa de falso positivo medida no erro mediria risco.
+- **Cinco dos sete alarmes estão calibrados** (recall 1,00). O sexto, `pp_fin`, não tem extrapolação para detectar e
+  acusa 3 de 300 (1 %).
+- **`pp_shift_wing` deixou de acusar quem não devia**: depois da correção da caixa declarada (ver
+  `modelos-verificados.md`), os **4 falsos positivos viraram 0**. Os 2 falsos negativos continuam, e com o excesso
+  medido eles são desenhos a **0,5 % e 2,3 %** do envelope de `sweep_c4_deg` — o alarme não gritar ali é defensável.
+  Com 5 % de margem a família fica com **1** desenho fora (10,9 % além em `span_over_mac`) e o alarme acusa esse:
+  recall 1,00.
+- **`pp_fin` tem três falsos positivos** e nenhuma extrapolação no teste. Os três estão a 1,64 contra limiar 1,5, ou
+  seja, raspando, e **um deles erra 0,434** quando a família inteira está em 0,204: para a pergunta que importa em
+  produção — "vou errar aqui?" — o alarme acertou naquele. O rótulo de extrapolação é sobre a caixa do treino, e um
+  corpo dentro da caixa pode ser difícil por outro motivo.
 - **O erro de extrapolação não é sempre pior.** Em `pp_car` (0,126 contra 0,133) e `pp_nozzle` (0,039 contra 0,042)
   extrapolar custa o mesmo que interpolar; em `pp_airfoil` custa **7,5×** no número do cartão (0,798 contra 0,107) e
-  3× na média por desenho (0,798 contra 0,257) — a diferença entre essas situações é o que um único número agregado
-  escondia. Vale a ressalva do tamanho: são **dois** desenhos de extrapolação no aerofólio, e dois desenhos não fazem
-  uma distribuição.
+  3× na média por desenho (0,798 contra 0,257). Vale a ressalva do tamanho: são **dois** desenhos de extrapolação no
+  aerofólio, e dois desenhos não fazem uma distribuição.
 - **`pp_reservoir_opm` é todo extrapolação** (98 de 98): as entradas de teste são passos de tempo fora do que o treino
   viu, e o erro de 0,157 é um erro de extrapolação inteiro, não uma média.
 

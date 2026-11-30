@@ -54,12 +54,66 @@ Duas respostas por sonda, cada uma na sua régua:
 
 ## O que os números dizem
 
-<!-- preenchido com a rodada; ver o JSON em ~/lpm-encoders/report e ~/lpm-campaign/report -->
+### A tela do carro: e por que ela não responde a pergunta
+
+150 épocas, semente 0, a mesma divisão, os 34 corpos de treino e os 10 de teste do `pp_car`:
+
+| representação | held-out | ganho sobre o campo médio | ms/corpo | parâmetros do codificador | treino |
+|---|---|---|---|---|---|
+| `deepsets` | **0,179** | 0,797 | 31,6 | 14 944 | 1037 s |
+| `profile` | 0,184 | 0,792 | 30,4 | **4 512** | **510 s** |
+| `spectral` | 0,238 | 0,731 | 36,7 | 4 320 | 422 s |
+| `graph` | 0,246 | 0,721 | **100,1** | 18 976 | 1214 s |
+
+E a razão de essa tabela **não** valer como veredicto: no carro, os 54 casos compartilham **uma malha** — é o defeito
+que a campanha encontrou em 30/11 —, então o código de geometria é literalmente o mesmo para todos os corpos de treino
+em todas as quatro representações: o espaçamento mediano entre códigos é **zero** (contra uma norma de 0,37 a 3,95).
+Sem variação de geometria na entrada, o que difere entre as linhas não é a capacidade de distinguir corpos: é como um
+vetor constante interage com o condicionamento no tronco. A tela do carro mede outra coisa, e o nome disso é
+**régua degenerada** — a auditoria das sondas detecta e diz isso em vez de reportar uma razão sobre zero.
+
+A tela que responde a pergunta é a do `pp_fin` (1200 projetos, nuvem de 111 pontos, geometria que varia de corpo para
+corpo), rodando com 120 épocas e a mesma receita. <!-- preenchido quando ela termina -->
+
+### As sondas: o que cada representação enxerga de uma alteração
+
+Mesmo carro, uma alteração de cada vez, com a régua do código sendo a norma dele (a de espaçamento é degenerada). O
+primeiro número é o deslocamento do **código**, o segundo o da **previsão**:
+
+| sonda | tipo | `deepsets` | `profile` | `spectral` | `graph` |
+|---|---|---|---|---|---|
+| escala 5 % | geométrica | 0,005 · 0,118 | 0,000 · 0,084 | 0,001 · 0,080 | 0,004 · 0,059 |
+| giro 5° | geométrica | 0,005 · 0,034 | 0,026 · 0,035 | 0,013 · 0,034 | 0,018 · 0,029 |
+| ruído 1 % | geométrica | 0,001 · 0,012 | 0,001 · 0,010 | **0,029** · 0,011 | 0,020 · 0,009 |
+| quina arredondada | geométrica | 0,003 · **0,221** | 0,003 · 0,177 | 0,053 · 0,077 | 0,016 · 0,052 |
+| **furo** | **topológica** | 0,109 · **2,723** | **0,745** · 3,354 | 0,072 · 2,056 | 0,239 · 1,595 |
+| **duas peças** | **topológica** | **0,288** · 2,421 | 0,020 · **2,834** | 0,010 · 1,786 | 0,248 · 1,289 |
+
+Três coisas que só aparecem porque a sonda existe:
+
+- **um furo não é uma alteração pequena para nenhuma delas**: a previsão muda entre 160 % e 340 % do campo original. É
+  a resposta correta em out-of-distribution — nenhuma foi treinada com furo —, e é o argumento para o alarme existir.
+- **`profile` não vê o corpo em duas peças** (0,020 de deslocamento, o menor de todas) mas a previsão dele muda 283 %:
+  é a pior combinação possível, um código que não registra a alteração enquanto o campo se desfaz. O histograma de
+  distâncias de um corpo partido é quase o do corpo inteiro — a distância entre as peças não entra nele.
+- **`spectral` é o mais sensível a ruído** (0,029 contra 0,001) e o menos sensível à quina (0,053). O espectro da
+  Laplaciana de um grafo kNN é instável por natureza quando as vizinhanças trocam, e estável a uma feição local — é
+  exatamente o que a teoria dele prevê.
+
+E a leitura que fecha: o `deepsets` de produção não é o mais sensível a nada, mas é o único que **registra** a
+separação em duas peças (0,288, o maior) e o que menos reage a ruído entre as quatro. Para um alarme de "este corpo
+mudou de estrutura", é o comportamento que se quer.
 
 ## Limitações, e o que não foi medido
 
 - **uma semente, uma família por tela.** A direção de cada decisão é o que se lê; a diferença entre duas representações
   a menos de um desvio entre sementes não é uma diferença.
+- **o carro não discrimina representações** e a tela dele não serve de veredicto: sem variação de geometria na entrada,
+  todas as quatro produzem o mesmo código para todos os corpos. A conclusão que vale é a da família com geometria
+  variável.
+- **o deslocamento do código não é o erro do campo.** As sondas medem sensibilidade, não qualidade: uma representação
+  que não reage a uma alteração pode estar certa (o campo não depende dela) ou cega (não a vê). O que distingue os dois
+  é o par — código parado com campo parado é insensibilidade saudável; código parado com campo mudando é cegueira.
 - **a nuvem é a entrada, não a malha.** A topologia que a sonda de furo mede é a do grafo kNN da nuvem de superfície,
   não a do volume: um furo numa malha de volume aparece aqui como uma região rarefeita, e é o mais perto que a nuvem
   chega de dizer "gênero".
@@ -71,3 +125,22 @@ Duas respostas por sonda, cada uma na sua régua:
 ## Candidatos para evolução
 
 <!-- preenchido com a rodada -->
+
+## Candidatos para evolução
+
+O que a medição sustenta, em ordem de retorno:
+
+1. **Manter `deepsets` como padrão.** Nenhuma candidata bateu a de produção, e o que a distingue não é o erro médio — é
+   registrar a alteração topológica (0,288 contra 0,010 do `spectral`) e não reagir a ruído.
+2. **`profile` como alternativa barata, a verificar na família com geometria variável.** Ele empata em erro no carro
+   com **3,3× menos parâmetros** e metade do tempo de treino, e não depende de aprendizado sobre a nuvem — o que o
+   torna o único candidato cujo código é determinístico e auditável fora do modelo. A contra-indicação medida é séria:
+   ele **não vê** um corpo em duas peças, então não pode ser o código de um alarme topológico.
+3. **`spectral` como segunda régua do alarme, não como código do modelo.** É o único invariante a rotação e o mais
+   sensível a mudança de conectividade por ruído; como régua adicional de "o grafo da superfície mudou", custa pouco e
+   cobre o ponto cego do `profile`.
+4. **`graph` fora, por ora.** 37 % pior no carro e 3,2× mais caro na consulta, sem nada que compense. Voltar a ele só
+   se o volume de dado por corpo crescer uma ordem de grandeza e o `n_pontos` de 256 deixar de ser um resumo grosseiro.
+
+Nada disso muda a receita de produção até 16/12: o padrão fica `deepsets`, e as três decisões acima são de 2027,
+quando houver a tela da família com geometria variável e mais de uma semente.

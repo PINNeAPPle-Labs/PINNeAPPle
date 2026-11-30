@@ -162,12 +162,22 @@ def probe(run_dir: str | Path, family_name: str, *, design_index: int = 0) -> di
         codigo_base = modelo.geo(base.points, base.normals)
         campo_base = modelo.predict(base)["mean"] * escala_campo
     # o espaçamento típico entre corpos: a régua do deslocamento do código
+    norma_base = float(torch.linalg.vector_norm(codigo_base)) or 1.0
     if codigos.shape[0] > 1:
-        distancias = torch.cdist(codigos, codigos)
+        # em dupla precisão: em simples, o ruído de arredondamento de dois códigos iguais é da ordem de 1e-5, que
+        # passaria por "espaçamento entre corpos" e voltaria a inflar todos os deslocamentos
+        distancias = torch.cdist(codigos.double(), codigos.double())
         fora_diagonal = distancias[~torch.eye(codigos.shape[0], dtype=torch.bool)]
         espacamento = float(fora_diagonal.median())
     else:
-        espacamento = float(torch.linalg.vector_norm(codigo_base)) or 1.0
+        espacamento = norma_base
+    # num acervo onde todos os corpos têm a mesma malha — o carro —, o código de geometria é o mesmo para todos e o
+    # espaçamento entre corpos é ruído numérico: dividir por ele dá números na casa do milhão. A régua passa a ser a
+    # norma do próprio código, e o fato de a régua ser degenerada é ele mesmo um resultado: aquela representação não
+    # distingue os corpos daquele acervo, e tudo o que o modelo sabe do corpo vem do condicionamento
+    # um milésimo da norma: o que separa dois corpos distintos é muito mais que isso, e o que é menos é ruído
+    degenerada = espacamento < 1e-3 * norma_base
+    regua = norma_base if degenerada else espacamento
 
     linhas = []
     with torch.no_grad():
@@ -177,7 +187,7 @@ def probe(run_dir: str | Path, family_name: str, *, design_index: int = 0) -> di
                               target=base.target, local=None)
             codigo = modelo.geo(alterado.points, alterado.normals)
             campo = modelo.predict(alterado)["mean"] * escala_campo
-            d_codigo = float(torch.linalg.vector_norm(codigo - codigo_base)) / max(espacamento, 1e-9)
+            d_codigo = float(torch.linalg.vector_norm(codigo - codigo_base)) / max(regua, 1e-9)
             d_campo = float(torch.linalg.vector_norm(campo - campo_base)) / max(
                 float(torch.linalg.vector_norm(campo_base)), 1e-9)
             linhas.append({"probe": nome, "topological": topologica, "what": descricao,
@@ -185,7 +195,8 @@ def probe(run_dir: str | Path, family_name: str, *, design_index: int = 0) -> di
                            "n_points": int(pontos.shape[0])})
 
     return {"run": str(root), "family": familia.name, "encoder": getattr(modelo, "encoder", "deepsets"),
-            "typical_code_spacing": espacamento, "probes": linhas}
+            "typical_code_spacing": espacamento, "code_norm": norma_base,
+            "spacing_degenerate": degenerada, "ruler": regua, "probes": linhas}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -208,6 +219,10 @@ def main(argv: list[str] | None = None) -> int:
         if "error" in linha:
             print(f"{Path(run).name:28s}  {linha['error'][:60]}")
             continue
+        if linha.get("spacing_degenerate"):
+            print(f"{Path(run).name:28s}  régua degenerada: o código é o mesmo para todos os corpos de treino "
+                  f"(espaçamento {linha['typical_code_spacing']:.2e} contra norma {linha['code_norm']:.2f}); "
+                  f"a régua passa a ser a norma")
         for p in linha["probes"]:
             print(f"{Path(run).name:28s}{linha['encoder']:14s}{p['probe']:12s}"
                   f"{('topológica' if p['topological'] else 'geométrica'):10s}"

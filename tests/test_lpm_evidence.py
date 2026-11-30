@@ -346,3 +346,23 @@ def test_a_design_the_reference_cannot_solve_is_recorded_and_the_rest_is_written
     assert all("convergiu" in item["reason"] for item in manifest["failed"])
     already = {record["label"] for record in manifest["designs"]}
     assert not already & {item["label"] for item in manifest["failed"]}
+
+
+# ---------------------------------------------------------------------------------------- o que gerou o número
+def test_the_card_says_with_what_the_number_was_measured(tmp_path, monkeypatch):
+    """Um cartão sem ambiente é um número sem procedência: em 2027 ninguém sabe com que torch ele saiu.
+
+    O bloco é o mínimo que a pergunta "com o que isto foi medido?" exige — versão do Python, do torch, da plataforma e
+    em que acelerador a rodada aconteceu — e o custo de gravá-lo é uma linha no cartão.
+    """
+    import platform
+
+    import torch
+
+    _, card = _trained(tmp_path, monkeypatch)
+    ambiente = card["environment"]
+    assert ambiente["python"] == platform.python_version()
+    assert ambiente["torch"] == torch.__version__
+    assert ambiente["platform"]
+    assert ambiente["device"] == "cpu" and ambiente["accelerator"] in ("cpu", "mps", "cuda")
+    assert isinstance(ambiente["argv"], list) and all(isinstance(x, str) for x in ambiente["argv"])

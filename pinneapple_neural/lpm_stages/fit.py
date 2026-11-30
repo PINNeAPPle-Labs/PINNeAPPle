@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import json
 import math
+import platform
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -715,6 +717,13 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     card = {
         "schema": CARD_SCHEMA,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        # o que gerou o número: sem isto, um modelo de 2026 não se reproduz em 2027 e ninguém sabe por quê. É o
+        # mínimo que a pergunta "com o que isto foi medido?" exige — versão do Python, do torch, do acelerador.
+        "environment": {"python": platform.python_version(), "torch": torch.__version__,
+                        "platform": platform.platform(), "device": str(dev),
+                        "accelerator": ("mps" if torch.backends.mps.is_available() else
+                                        "cuda" if torch.cuda.is_available() else "cpu"),
+                        "argv": sys.argv[1:]},
         "family": family_info,
         "dataset": {"schema": manifest["schema"], "seed": manifest["seed"],
                     "n_designs": manifest["n_designs"], "n_geometries": manifest["n_geometries"],

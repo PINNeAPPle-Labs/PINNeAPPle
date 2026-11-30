@@ -265,6 +265,23 @@ def test_repo_results_imports_the_naca0012_surrogate_against_the_closed_form(tmp
     checks = json.load(open(os.path.join(r.dir, "validation.json")))
     assert len(checks) == 5 and all(c["kind"] == "reference" for c in checks)
     assert all(c["max"] is not None for c in checks), "every limit comes from the study's own record"
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 3, "the three figures travel with the numbers"
+
+
+def test_repo_results_imports_the_3d_geometry_against_its_manufactured_solutions(tmp_path):
+    """Both halves of the 3-D example have an exact solution because both were built from one, so the checks measure
+    the training and not the model of the physics. The cube misses its own 10 % limit, and the import says so: the
+    run ends in failed_validation with the Laplace checks red and the sphere's green."""
+    r = run("repo_results", {"source": "pinn_3d_geometry"}, root=str(tmp_path))
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    failed = {c["name"] for c in checks if not c["passed"]}
+    assert r.status == "failed_validation", "a study that misses its limit does not become completed on import"
+    assert failed == {"rel_l2_laplace_worst_slice", "rel_l2_laplace_all_slices", "loss_decay_laplace"}, failed
+    assert r.metrics["rel_l2_sphere_radial"] < 1e-5, "the sphere is solved to the round-off of its ansatz"
+    assert 0.10 < r.metrics["rel_l2_laplace_all_slices"] < 0.15
+    assert sum(c["kind"] == "reference" for c in checks) == 4, "four errors against an exact solution"
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 2
 
 
 def test_server_routes_auth_and_downloads(tmp_path):

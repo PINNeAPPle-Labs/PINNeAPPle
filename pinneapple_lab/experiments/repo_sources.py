@@ -619,7 +619,34 @@ def _naca0012(ctx):
     _record_checks(ctx, ds, s.get("checks", []))
     ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the thresholds were set before the "
             "run and the surface Cp is the tightest of them")
-    _figs(ctx, ["naca0012_flow.png", "naca0012_pinn.png", "naca0012_surface_cp.png"], "naca0012_")
+    _figs(ctx, [_NACA + f for f in ("naca0012_flow.png", "naca0012_pinn.png", "naca0012_surface_cp.png")],
+          "naca0012_")
+
+
+# --------------------------------------------------------------------------- 3-D geometry PINNs
+_BS3D = "examples/benchmark_suite/_out/3d_pinn/"
+
+
+def _pinn_3d(ctx):
+    """The 3-D geometry example, with the checks the script recorded against its manufactured solutions.
+
+    Both halves have an exact solution because both were built from one: Laplace in the cube solves the field it was
+    manufactured from, and the sphere solves ``T = 1 - r``. So these are reference checks, and the thresholds were in
+    the script before the run -- 10 % on the cube, 1 % on the sphere, which is loose for a smooth 1-D problem whose
+    boundary values the ansatz enforces exactly.
+    """
+    s = _json(_BS3D + "3d_pinn_summary.json")
+    ctx.input("setup", {"seed": s["seed"], "reference": s["reference"], "training": s["training"],
+                        "grid": s["grid"], "decision": s.get("decision", "")})
+    for key, value in (s.get("measured") or {}).items():
+        if isinstance(value, (int, float)) and np.isfinite(float(value)):
+            ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The 3-D geometry PINNs against their manufactured solutions, one row per "
+                     "check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; both references are exact solutions "
+            "of the equations the networks were trained on")
+    _figs(ctx, [_BS3D + f for f in ("laplace_3d_cross_sections.png", "sphere_heat_3d.png")], "pinn3d_")
 
 
 SOURCES = {
@@ -652,6 +679,9 @@ SOURCES = {
                      "bounds, flux balance and positivity checks, imported with its verdict (REJECT)",
     "naca0012_surrogate": "NACA 0012 at 5 deg, MLP surrogate over the field: velocity and Cp against the exact "
                           "Joukowski potential flow, plus the surface Cp on both sides of the airfoil",
+    "pinn_3d_geometry": "3-D geometry PINNs: Laplace in the unit cube against its manufactured solution and radial "
+                        "conduction in a sphere against T = 1 - r, imported with the verdict they earned (REVIEW: the "
+                        "cube misses its 10 % limit at 12.5 %)",
 }
 
 SCRIPTS = {
@@ -678,6 +708,7 @@ SCRIPTS = {
     "weather_era5": ["examples/weather_forecasting/run_use_cases.py"],
     "coldplate_fno": ["examples/fno_coldplate/run.py"],
     "naca0012_surrogate": ["examples/benchmark_suite/15_naca0012_aerodynamic_surrogate.py"],
+    "pinn_3d_geometry": ["examples/benchmark_suite/17_3d_geometry_pinn.py"],
 }
 
 LIMITATIONS = {
@@ -733,6 +764,21 @@ LIMITATIONS = {
                            "whole surface curve is within 14 %: a field-trained surrogate smooths the one point "
                            "where the potential flow is singular, which is why the curve and not the peak is the "
                            "check"],
+    "pinn_3d_geometry": ["both references are exact solutions of the equations the networks were trained on, so the "
+                         "checks measure the training, not the model of the physics: a good number here says the "
+                         "network fit the problem it was given",
+                         "the cube half ends in failed_validation and the import keeps it that way: the field is 12.5 % "
+                         "off over the three cross-sections against the study's own 10 % limit, and the worst slice "
+                         "(z = 0.25) is 62 % off",
+                         "that 62 % is a small signal, not a worse solution: the manufactured solution peaks at 0.032 "
+                         "on z = 0.25, 0.107 on z = 0.50 and 0.329 on z = 0.75, and the network's absolute error is "
+                         "about 1e-2 on all three, so the relative error follows the amplitude. The slice that is "
+                         "nearly converged (9.7 %) is the one where the field is large",
+                         "the cube is a soft-constrained network (the six faces enter as a penalty) and this run asks "
+                         "100x of the total loss in 5000 epochs while getting 32x; the sphere is solved to 6e-7 "
+                         "because its boundary values are exact by construction",
+                         "the sphere is a 1-D radial solve revolved for the picture; the midplane is not a second "
+                         "calculation"],
 }
 
 # the short lines seals and showcase tiles print for each item's headline check (see Experiment.check_labels)
@@ -745,6 +791,9 @@ CHECK_LABELS = {
                                  "pt": "torque vs FEA publicado (Yang et al. 2013)"},
     "coaxial_capacitor_p1_fem": {"en": "32 cases vs closed forms and published values",
                                  "pt": "32 casos vs formas fechadas e valores publicados"},
+    "rel_l2_laplace_all_slices": {"en": "Laplace in the cube vs its manufactured solution",
+                                  "pt": "Laplace no cubo vs a solução manufaturada",
+                                  "also": ["rel_l2_sphere_radial"]},
     "cd_vs_xfoil_tripped": {"en": "drag vs XFOIL \u00b7 lift slope vs thin-airfoil theory",
                             "pt": "arrasto vs XFOIL \u00b7 inclina\u00e7\u00e3o vs teoria do aerof\u00f3lio fino",
                             "also": ["lift_slope_vs_thin_airfoil_theory"]},
@@ -784,4 +833,5 @@ RUN = {"prius_pmsm": _prius_pmsm, "prius_end_effects": _prius_end_effects, "priu
        "near_random_forecasting": _near_random, "design_from_intent": _design_from_intent,
        "topology_optimization": _topology, "free_surface_trough": _free_surface, "benchmark_arena": _arena,
        "weather_era5": _weather, "coldplate_fno": _coldplate, "naca0012_surrogate": _naca0012,
+       "pinn_3d_geometry": _pinn_3d,
        **{"nvidia_" + n.split("_", 1)[1]: _nvidia(n) for n in _NVIDIA}}

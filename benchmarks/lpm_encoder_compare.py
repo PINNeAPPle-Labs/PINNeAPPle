@@ -72,7 +72,10 @@ def compare(family: str, encoders: tuple[str, ...], out: Path, *, epochs: int = 
             summary = train(dataset, destino, epochs=epochs, seed=seed, encoder=encoder, device=device,
                             progress_every_s=30.0)
         except Exception as exc:                                   # noqa: BLE001 - uma representação não derruba a tela
+            # o erro vai para o log na hora, e não só para o JSON do fim: uma tela que falha em silêncio fica com
+            # diretórios de modelo sem cartão e ninguém sabe por quê, que foi o que aconteceu na primeira rodada
             linhas[encoder] = {"error": f"{type(exc).__name__}: {exc}"}
+            _log(f"{family}/{encoder}: FALHOU — {type(exc).__name__}: {exc}")
             continue
         from pinneapple_neural.lpm_stages.fit import load_model
 

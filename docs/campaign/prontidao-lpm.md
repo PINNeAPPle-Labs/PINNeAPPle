@@ -314,3 +314,23 @@ O critério 12 da lista — "configuração de execução para 2027" — deixou 
 E as duas perguntas que 2027 herda **sem resposta**, nomeadas com o número ao lado: o `pp_shift_wing` em 0,347 contra
 tolerância de 0,15, e o `pp_fin` em 0,198 contra 0,05 — com a evidência de que no `pp_fin` o limitador não é a
 representação (as quatro empatam em 4 %).
+
+### As falhas que sobram fora do LPM são de ambiente, não de código
+
+Rodando o repositório inteiro, quatro testes falham — `test_hub_flow_e2e`, `test_hub_flow_link`, `test_interop_hub` e
+`test_onboarding` — e todos pelo mesmo motivo, com o mesmo rastro:
+
+```
+File ".../demo/run.py", line 24, in <module>
+    import pinneapple as pp
+ModuleNotFoundError: No module named 'pinneapple'
+```
+
+Eles geram um projeto num diretório temporário e o executam como **processo separado**. O pacote importa do diretório
+do repositório (o `cwd` entra no `sys.path`), mas não está instalado (`pip install -e .` nunca rodou nesta máquina — o
+`.venv` do repositório está vazio de propósito, ver a nota de ambiente). Um processo filho iniciado noutro diretório
+não vê o pacote, e o teste falha antes de exercitar o que ele existe para exercitar.
+
+Ou seja: **não são regressões** e não são do pipeline de modelos. O que os conserta é instalar o pacote no ambiente em
+que a suíte roda — uma decisão de ambiente, não uma mudança de código, e o registro fica aqui para que a próxima
+pessoa não gaste uma tarde procurando o defeito no hub.

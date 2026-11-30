@@ -246,3 +246,27 @@ O que é caro e precisa ser escolhido — e não cabe todo até 16/12:
 O que sobra para 2027 é o que a campanha já disse que sobra: **execução computacional em larga escala**. O que não
 pode sobrar para 2027 é a revisão, o pin, a evidência e o protocolo — porque sem eles a execução de 2027 mede outra
 coisa e ninguém vai saber qual.
+
+### Atualização de 30/11, 15h — as quatro sequências de investigação
+
+| frente | o que foi feito | onde está a evidência |
+|---|---|---|
+| o carro parado em 0,20 | o condicionamento era só a velocidade: `AhmedBody` não declarava `geometry_features` e a nuvem de pontos era a mesma nos 54 casos. Com inclinação e folga no vetor, 0,2004 → **0,1304 ± 0,0028** para a meta de 0,15 | `docs/campaign/carro-o-erro-de-0-20.md` |
+| arquitetura, perda e representação | largura 64 e perda relativa melhoram; MLP piora; o controle sem geometria fica em 0,20 a 400 épocas | idem, tabela de variantes |
+| interpolação × extrapolação | os dois erros medidos separados, matriz de confusão do alarme e cobertura da caixa por parâmetro | `benchmarks/lpm_extrapolation_audit.py`, `docs/campaign/extrapolacao-e-cobertura.md` |
+| os sete modelos verificados | nove checagens por cartão, com a divisão **reconstruída**; seis de sete passam | `benchmarks/lpm_model_audit.py`, `docs/campaign/modelos-verificados.md` |
+| as representações de geometria | quatro candidatas no mesmo contrato e seis sondas de alteração | `benchmarks/lpm_encoder_compare.py`, `benchmarks/lpm_encoder_probes.py`, `docs/campaign/representacoes.md` |
+
+Três defeitos reais encontrados e corrigidos, cada um com teste:
+
+- **a caixa declarada do `pp_shift_wing` não continha o acervo**: Reynold declarado de 21,4 a 31,9 milhões para um
+  acervo de 26,0 a 35,8, e span/mac de 7,987 a 9,666 para 5,893 a 9,810. Como a caixa é ao mesmo tempo a régua da
+  normalização, a do escore de fora da faixa e a da cobertura, o erro desalinhava as três e normalizava 51 dos 81
+  desenhos para fora de [0, 1]. `tests/test_lpm_boxes.py` compara toda família real com o próprio acervo;
+- **o `shape_profile` devolvia um vetor mais curto para nuvens de menos de três pontos** (20 colunas contra 37), o que
+  quebrava qualquer pilha de perfis;
+- **o cartão não dizia com o que o número foi medido**: passou a trazer o bloco `environment` (Python, torch,
+  plataforma, acelerador, linha de comando), que era o item 6 em aberto da lista acima.
+
+O item 6 fecha com isso. O que continua em aberto é o que a campanha já sabia: os ganchos de engenharia das famílias
+sem métrica, Elmer, OPM e o protocolo travado de 2027.

@@ -143,10 +143,6 @@ mudou de estrutura", é o comportamento que se quer.
 
 ## Candidatos para evolução
 
-<!-- preenchido com a rodada -->
-
-## Candidatos para evolução
-
 O que a medição sustenta, em ordem de retorno:
 
 1. **Manter `deepsets` como padrão.** Nenhuma candidata bateu a de produção, e o que a distingue não é o erro médio — é

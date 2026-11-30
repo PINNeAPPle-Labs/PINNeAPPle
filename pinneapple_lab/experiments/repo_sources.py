@@ -649,6 +649,63 @@ def _pinn_3d(ctx):
     _figs(ctx, [_BS3D + f for f in ("laplace_3d_cross_sections.png", "sphere_heat_3d.png")], "pinn3d_")
 
 
+# --------------------------------------------------------------------------- classic PINN benchmarks
+_BS16 = "examples/benchmark_suite/_out/common_pinns/"
+
+
+def _common_pinns(ctx):
+    """Burgers, Poisson and heat, with the numbers the script now writes.
+
+    Burgers and heat are measured against their exact solutions; the Burgers reference is the Cole-Hopf integral this
+    script evaluates and checks against the antisymmetry the problem imposes. Poisson has no closed form for two
+    Gaussian sources, so its checks are the properties the exact solution must have, which is weaker and says so.
+    """
+    s = _json(_BS16 + "common_pinns_summary.json")
+    ctx.input("setup", {"seed": s["seed"], "reference": s["reference"], "training": s["training"], "grid": s["grid"],
+                        "decision": s.get("decision", "")})
+    for key, value in (s.get("measured") or {}).items():
+        if isinstance(value, (int, float)) and np.isfinite(float(value)):
+            ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The three classic PINN benchmarks against their exact solutions, or "
+                     "against the properties theirs must have, one row per check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the Poisson checks are the boundary "
+            "and the two symmetries of its source, not a comparison with a solution that does not exist")
+    _figs(ctx, [_BS16 + f for f in ("burgers_1d.png", "heat_2d.png", "poisson_2d.png")], "pinn_")
+
+
+# --------------------------------------------------------------------------- ensembles
+_ENSC = "docs/assets/physics_ensemble/"
+
+
+def _physics_ensemble(ctx):
+    """The five-family ensemble, against the exact advection-diffusion field each case is drawn from.
+
+    The two checks are the two claims the example's own test makes, imported with their thresholds as written: the
+    ensemble beats the best single model in hindsight by a factor of 0.6, and no more than one family loses the
+    regime it was trained on. The weights are learned from earlier cases only, so these are forecast numbers.
+    """
+    s = _json(_ENSC + "five_model_families.summary.json")
+    ctx.input("setup", s["setup"])
+    m = s.get("measured") or {}
+    for key in ("ensemble", "ensemble_over_best_single", "coverage", "families_that_miss_their_own_regime"):
+        if isinstance(m.get(key), (int, float)):
+            ctx.metric(key, float(m[key]))
+    if isinstance(m.get("best_single_in_hindsight"), dict):
+        for k, v in m["best_single_in_hindsight"].items():
+            if isinstance(v, (int, float)):
+                ctx.metric(f"best_single_{k}", float(v))
+    for regime, row in (s.get("per_regime") or {}).items():
+        if isinstance(row.get("ensemble"), (int, float)):
+            ctx.metric(f"ensemble_error_{re.sub(r'[^a-z0-9]+', '_', regime.lower()).strip('_')}"[:60], float(row["ensemble"]))
+    ds = ctx.dataset("checks", description="The five-family ensemble against the exact advection-diffusion solution, "
+                     "one row per check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the families are FNO, GNN, DeepONet, "
+            "PINN and CNN, one regime each, and the ensemble picks between them case by case")
+    _figs(ctx, ["docs/assets/physics_ensemble/five_model_families.gif"], "ensemble_")
+
+
 SOURCES = {
     "prius_pmsm": "2004 Toyota Prius interior-PM motor, nonlinear 2-D FEA: torque against current angle vs the "
                   "published curve of Yang et al. (2013), second code GetDP, cogging, step skew, tolerances",
@@ -679,6 +736,11 @@ SOURCES = {
                      "bounds, flux balance and positivity checks, imported with its verdict (REJECT)",
     "naca0012_surrogate": "NACA 0012 at 5 deg, MLP surrogate over the field: velocity and Cp against the exact "
                           "Joukowski potential flow, plus the surface Cp on both sides of the airfoil",
+    "classic_pinn_benchmarks": "Burgers 1D against its Cole-Hopf solution, the 2-D heat equation against its exact "
+                               "field, and the 2-D Poisson equation against the boundary and symmetries its source "
+                               "imposes",
+    "physics_ensemble": "Five model families (FNO, GNN, DeepONet, PINN, CNN) on periodic advection-diffusion, one "
+                        "regime each, and an ensemble that picks between them case by case against the exact field",
     "pinn_3d_geometry": "3-D geometry PINNs: Laplace in the unit cube against its manufactured solution and radial "
                         "conduction in a sphere against T = 1 - r, imported with the verdict they earned (REVIEW: the "
                         "cube misses its 10 % limit at 12.5 %)",
@@ -709,6 +771,8 @@ SCRIPTS = {
     "coldplate_fno": ["examples/fno_coldplate/run.py"],
     "naca0012_surrogate": ["examples/benchmark_suite/15_naca0012_aerodynamic_surrogate.py"],
     "pinn_3d_geometry": ["examples/benchmark_suite/17_3d_geometry_pinn.py"],
+    "classic_pinn_benchmarks": ["examples/benchmark_suite/16_common_pinn_examples.py"],
+    "physics_ensemble": ["examples/physics_ensemble/five_model_families_gif.py"],
 }
 
 LIMITATIONS = {
@@ -779,6 +843,22 @@ LIMITATIONS = {
                          "because its boundary values are exact by construction",
                          "the sphere is a 1-D radial solve revolved for the picture; the midplane is not a second "
                          "calculation"],
+    "classic_pinn_benchmarks": ["Burgers and heat are compared with exact solutions; the Burgers reference is a "
+                                "quadrature of the Cole-Hopf integral, which the script checks against the "
+                                "antisymmetry the problem imposes (4.5e-16) rather than against itself",
+                                "the Burgers error is measured from t = 0.1: closer to zero the Cole-Hopf kernel is "
+                                "narrower than the quadrature step, and the smeared initial condition is the one "
+                                "part of the field this case does not score",
+                                "Poisson has no closed form for two Gaussian sources, so its three checks are the "
+                                "boundary value and the two symmetries of the source -- necessary conditions, not a "
+                                "comparison with a solution"],
+    "physics_ensemble": ["the reference is the exact advection-diffusion field of each case, and the errors are "
+                         "forecast errors: the weights come from earlier cases only, the current case is scored "
+                         "against a solution the ensemble has not seen",
+                         "the two limits are the example's own test claims, imported as written; nothing here sets "
+                         "a new threshold",
+                         "the other two GIFs in docs/assets/physics_ensemble (multiscale, sensor noise) come from "
+                         "separate scripts that record no numbers yet, so they are not part of this case"],
 }
 
 # the short lines seals and showcase tiles print for each item's headline check (see Experiment.check_labels)
@@ -794,6 +874,11 @@ CHECK_LABELS = {
     "rel_l2_laplace_all_slices": {"en": "Laplace in the cube vs its manufactured solution",
                                   "pt": "Laplace no cubo vs a solução manufaturada",
                                   "also": ["rel_l2_sphere_radial"]},
+    "rel_l2_burgers": {"en": "Burgers vs its Cole-Hopf solution", "pt": "Burgers vs a solução de Cole-Hopf",
+                       "also": ["rel_l2_heat_2d"]},
+    "ensemble_beats_best_single": {"en": "the ensemble beats the best single model",
+                                   "pt": "o ensemble supera o melhor modelo isolado",
+                                   "also": ["families_that_miss_their_own_regime"]},
     "cd_vs_xfoil_tripped": {"en": "drag vs XFOIL \u00b7 lift slope vs thin-airfoil theory",
                             "pt": "arrasto vs XFOIL \u00b7 inclina\u00e7\u00e3o vs teoria do aerof\u00f3lio fino",
                             "also": ["lift_slope_vs_thin_airfoil_theory"]},
@@ -833,5 +918,6 @@ RUN = {"prius_pmsm": _prius_pmsm, "prius_end_effects": _prius_end_effects, "priu
        "near_random_forecasting": _near_random, "design_from_intent": _design_from_intent,
        "topology_optimization": _topology, "free_surface_trough": _free_surface, "benchmark_arena": _arena,
        "weather_era5": _weather, "coldplate_fno": _coldplate, "naca0012_surrogate": _naca0012,
-       "pinn_3d_geometry": _pinn_3d,
+       "pinn_3d_geometry": _pinn_3d, "classic_pinn_benchmarks": _common_pinns,
+       "physics_ensemble": _physics_ensemble,
        **{"nvidia_" + n.split("_", 1)[1]: _nvidia(n) for n in _NVIDIA}}

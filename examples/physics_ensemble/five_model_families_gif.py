@@ -21,6 +21,8 @@ each time the regime changes. Writes ``physics_ensemble.gif`` and prints the err
 """
 from __future__ import annotations
 
+import json
+import os
 import time
 
 import numpy as np
@@ -37,6 +39,8 @@ from pinneapple_physics.ensemble_viz import animate_ensemble
 
 AD = AdvectionDiffusion1D()
 N_MODES = 4
+SEED = 0                       # the five networks start from a random draw; the summary is reproducible only if it is
+                               # fixed before the first one is built
 REGIMES = {"FNO": ((0.8, 1.2), (0.005, 0.02)), "GNN": ((0.3, 0.7), (0.1, 0.3)),
            "DeepONet": ((-0.2, 0.2), (0.02, 0.06)), "PINN": ((-0.7, -0.3), (0.1, 0.3)),
            "CNN": ((-1.2, -0.8), (0.005, 0.02))}
@@ -193,6 +197,7 @@ def main(out="physics_ensemble.gif", scale=1.0, cases_per_regime=16, frames_per_
     it has in its own training regime, before choosing (``PhysicsEnsemble(residual_lookahead=...,
     residual_baseline=...)``); 0 reproduces the GIF in the docs, which reacts only to the errors of earlier cases."""
     t0 = time.time()
+    torch.manual_seed(SEED)
     experts = train_experts(scale)
     print(f"trained FNO, GNN, DeepONet, PINN and CNN in {time.time() - t0:.0f} s")
     rng = np.random.default_rng(seed)
@@ -213,6 +218,49 @@ def main(out="physics_ensemble.gif", scale=1.0, cases_per_regime=16, frames_per_
     path = animate_ensemble(run, refs, out, x=AD.x, times=AD.t, frames_per_case=frames_per_case, regimes=regimes,
                             title="Adaptive ensemble: FNO, GNN, DeepONet, PINN, CNN", dpi=dpi)
     print(f"wrote {path} in {time.time() - t0:.0f} s total")
+
+    # What the run measured, against the two claims this example makes -- the same two its test makes, so the
+    # thresholds below are the repository's, not ones chosen here after seeing the numbers.
+    per_regime = {}
+    for k, r in enumerate(REGIMES):
+        sl = slice(k * cases_per_regime, (k + 1) * cases_per_regime)
+        per_regime[r] = {"ensemble": float(np.mean(run.ensemble_errors[sl])),
+                         **{n: float(np.mean(run.errors[sl, i])) for i, n in enumerate(run.names)},
+                         "chosen_late": run.active[k * cases_per_regime + cases_per_regime - 1]}
+    missed = sum(1 for r in REGIMES if per_regime[r]["chosen_late"] != r)
+    ratio = float(s["ensemble"] / s["best_single_in_hindsight"]["error"])
+    checks = [
+        {"name": "ensemble_beats_best_single", "kind": "reference", "value": ratio, "limit": 0.6,
+         "passed": bool(ratio <= 0.6),
+         "detail": "ensemble error over the error of the best single model in hindsight, on cases whose reference is "
+                   "the exact advection-diffusion solution; the 0.6 is the claim the example's own test makes"},
+        {"name": "families_that_miss_their_own_regime", "kind": "physics", "value": float(missed), "limit": 1.0,
+         "passed": bool(missed <= 1),
+         "detail": "five models, each in-distribution in exactly one regime: at most one may lose its own, the GNN "
+                   "being the weakest, as tests/test_physics_ensemble_gif.py allows"},
+    ]
+    summary = {
+        "study": "Adaptive ensemble of five model families (FNO, GNN, DeepONet, PINN, CNN) on periodic "
+                 "advection-diffusion, one regime each",
+        "seed": SEED,
+        "setup": {"scale": scale, "cases_per_regime": cases_per_regime, "mode": mode, "lookahead": lookahead,
+                  "regimes": {k: {"c": list(v[0]), "nu": list(v[1])} for k, v in REGIMES.items()}},
+        "reference": "the exact periodic advection-diffusion solution of pinneapple_physics.advection_diffusion_1d, "
+                     "one per case",
+        "measured": {"ensemble": float(s["ensemble"]),
+                     "best_single_in_hindsight": s["best_single_in_hindsight"],
+                     "ensemble_over_best_single": ratio,
+                     "coverage": float(s["coverage"]), "switches": s["switches"],
+                     "families_that_miss_their_own_regime": missed},
+        "per_regime": per_regime,
+        "checks": checks,
+        "decision": "ACCEPT" if all(c["passed"] for c in checks) else "REVIEW",
+    }
+    with open(os.path.splitext(path)[0] + ".summary.json", "w") as fh:
+        json.dump(summary, fh, indent=2)
+    print(f"  decision: {summary['decision']}  (ensemble {s['ensemble']:.4f} over best single "
+          f"{s['best_single_in_hindsight']['error']:.4f} = {ratio:.2f}; {missed} of 5 families missed their own "
+          "regime)")
     return run, s
 
 

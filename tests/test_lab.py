@@ -284,6 +284,36 @@ def test_repo_results_imports_the_3d_geometry_against_its_manufactured_solutions
     assert len(os.listdir(os.path.join(r.dir, "figures"))) == 2
 
 
+def test_repo_results_imports_the_classic_pinn_benchmarks(tmp_path):
+    """Burgers against Cole-Hopf and heat against its exact field pass; Poisson misses its boundary check, and the
+    import carries that verdict instead of rounding it away."""
+    r = run("repo_results", {"source": "classic_pinn_benchmarks"}, root=str(tmp_path))
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    failed = {c["name"] for c in checks if not c["passed"]}
+    assert r.status == "failed_validation"
+    assert failed == {"poisson_dirichlet_residual"}, failed
+    assert r.metrics["rel_l2_burgers"] < 0.15
+    assert r.metrics["rel_l2_heat_2d"] < 0.01, "the heat field is smooth and the network gets it to two digits"
+    assert r.metrics["poisson_odd_symmetry_x"] < 0.02 and r.metrics["poisson_even_symmetry_y"] < 0.02
+    assert sum(c["kind"] == "reference" for c in checks) == 2
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 3
+
+
+def test_repo_results_imports_the_five_family_ensemble_with_its_own_two_claims(tmp_path):
+    """The ensemble beats the best single model in hindsight, and no family loses the regime it was trained on --
+    the two claims the example's test makes, imported with their thresholds rather than re-chosen here."""
+    r = run("repo_results", {"source": "physics_ensemble"}, root=str(tmp_path))
+    assert r.status == "completed", [c for c in json.load(open(os.path.join(r.dir, "validation.json")))
+                                     if not c["passed"]]
+    assert r.metrics["ensemble_over_best_single"] <= 0.6
+    assert r.metrics["families_that_miss_their_own_regime"] <= 1
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    assert {c["name"] for c in checks} == {"ensemble_beats_best_single", "families_that_miss_their_own_regime"}
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 1
+
+
 def test_server_routes_auth_and_downloads(tmp_path):
     import base64
     import threading

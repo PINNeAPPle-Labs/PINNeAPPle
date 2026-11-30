@@ -83,7 +83,9 @@ def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.
     """
     pts = points.detach().cpu().float()
     if pts.shape[0] < 3:
-        return torch.zeros(bins + 4, dtype=torch.float32)
+        # a largura do descritor é a do caminho completo — D2 (bins) + eixos (3) + tamanho (1) + normais (bins) +
+        # giro (1) —, e não ``bins + 4``: um vetor mais curto só para o corpo pequeno quebra a pilha que o empilha
+        return torch.zeros(2 * bins + 5, dtype=torch.float32)
     idx = torch.linspace(0, pts.shape[0] - 1, min(n_pontos, pts.shape[0])).long()
     amostra = pts[idx]
     pares = torch.cdist(amostra, amostra)[torch.triu_indices(len(amostra), len(amostra), offset=1).unbind()]
@@ -344,19 +346,29 @@ class LargePhysicsModel(nn.Module):
 
     ``backbone="mlp"`` (default) is the per-query MLP of the first release; ``backbone="attention"``
     adds ``attn_layers`` :class:`PointAttention` blocks so every query reads the surface of its
-    design. Everything else — the geometry code, the ensemble heads, the OOD reference — is shared.
+    design. Everything else — the ensemble heads, the OOD reference — is shared.
+
+    ``encoder`` escolhe como a nuvem de pontos vira código de geometria: ``deepsets`` é a de produção (uma MLP por
+    ponto e média+máximo), e ``profile``, ``spectral`` e ``graph`` são as candidatas de
+    :mod:`pinneapple_neural.lpm_encoders`. A comparação entre elas é medida, não argumentada — ver
+    ``docs/campaign/representacoes.md``.
     """
 
     def __init__(self, dim: int, n_fields: int, n_params: int = 0, radii: Sequence[float] = (0.1, 0.4, 1.2),
                  n_freq: int = 6, width: int = 128, code: int = 32, n_heads: int = 5,
-                 backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2):
+                 backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2,
+                 encoder: str = "deepsets"):
         super().__init__()
         if backbone not in ("mlp", "attention"):
             raise ValueError(f"backbone must be 'mlp' or 'attention', got {backbone!r}")
         self.backbone = backbone
+        #: a representação da nuvem de pontos: ``deepsets`` (a de produção), ``profile``, ``spectral`` ou ``graph``
+        self.encoder = encoder
         self.radii = tuple(radii)
         self.enc = FourierEncoding(n_freq)
-        self.geo = GeometryEncoder(dim, code=code)
+        from .lpm_encoders import build_encoder
+
+        self.geo = build_encoder(encoder, dim, code=code)
         local = self.enc.out_dim(dim) + len(self.radii) * (2 * dim + 1)
         self.trunk = nn.Sequential(nn.Linear(local + code + n_params, width), nn.GELU(),
                                    nn.Linear(width, width), nn.GELU())

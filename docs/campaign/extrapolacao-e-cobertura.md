@@ -52,6 +52,13 @@ acervo publicado não preenche os cantos da caixa (as 4 condições a 60 m/s sã
 defeito do pipeline, mas muda o que se pode prometer: um modelo daquela família vale onde foi treinado, e o cartão
 passa a ter o número.
 
+A cobertura é medida na escala da caixa declarada, e isso a torna refém dela: uma caixa estreita faz a cobertura
+parecer uma coisa que não é. O `pp_shift_wing` declarava Reynold de 21,4 a 31,9 milhões e span/mac de 7,987 a 9,666
+para um acervo de 26,0 a 35,8 e 5,893 a 9,810 — a caixa errada que a auditoria dos modelos (`modelos-verificados.md`)
+encontrou e que foi corrigida em `pinneapple_neural/lpm_shift_wing.py`. **A linha do `pp_shift_wing` nesta tabela é
+anterior à correção**: os 0,83 de cobertura e o `recall` 0,60 saíram de uma normalização que punha 51 dos 81 desenhos
+fora de [0, 1], e a tabela é regerada depois do reajuste.
+
 ## Como regenerar
 
 ```

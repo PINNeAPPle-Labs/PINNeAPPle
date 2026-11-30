@@ -162,6 +162,8 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         radii=tuple(config["radii"]), n_freq=int(config["n_freq"]), width=int(config["width"]),
         code=int(config["code"]), n_heads=int(config["n_heads"]), backbone=str(config["backbone"]),
         attn_heads=int(config["attn_heads"]), attn_layers=int(config["attn_layers"]),
+        # um ``model.pt`` anterior a esta versão não registra a representação, e a dele era a DeepSets
+        encoder=str(config.get("encoder", "deepsets")),
     )
     state = payload["state_dict"]
     if "train_codes" in state:
@@ -550,7 +552,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
           replicates: int = 1, evidence_designs: int = 4, loss: str = "mse",
-          weight_decay: float = 0.0) -> dict[str, Any]:
+          weight_decay: float = 0.0, encoder: str = "deepsets") -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -602,6 +604,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         n_params=len(family_info["operating_params"]) + len(family_info.get("geometry_features", {})),
         radii=radii, n_freq=n_freq, width=width, code=code,
         n_heads=n_heads, backbone=backbone, attn_heads=attn_heads, attn_layers=attn_layers,
+        encoder=encoder,
     ).to(dev)
     if init_from is not None:
         _warm_start(model, Path(init_from), expected={"dim": int(family_info["dim"]),
@@ -703,7 +706,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
               "n_params": (len(family_info["operating_params"])
                            + len(family_info.get("geometry_features", {}))), "radii": list(radii), "n_freq": n_freq,
               "width": width, "code": code, "n_heads": n_heads, "backbone": backbone,
-              "attn_heads": attn_heads, "attn_layers": attn_layers}
+              "attn_heads": attn_heads, "attn_layers": attn_layers, "encoder": encoder}
     torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
                out / "model" / "model.pt")
     repetitions = _replicates(_family(family_info["name"]), train_designs, hold_designs, seed=int(seed),
@@ -741,7 +744,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   "parameters": sum(p.numel() for p in model.parameters())},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
                      "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
-                     "loss": loss, "weight_decay": float(weight_decay or 0.0),
+                     "loss": loss, "weight_decay": float(weight_decay or 0.0), "encoder": encoder,
                      "seconds": round(seconds, 3), "device": str(dev)},
         "generalization": generalization,
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",

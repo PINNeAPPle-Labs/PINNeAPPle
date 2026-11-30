@@ -297,7 +297,7 @@ def _hms(seconds: float) -> str:
 def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: int, force: bool,
                verbose: bool, progress_every_s: float = 5.0, reporter: Reporter | None = None,
                refine: int = 0, replicates: int = 1, locked: float = 0.0,
-               refine_control: int = 0, device: str | None = None) -> dict[str, Any]:
+               refine_control: int = 0, device: str | None = None, encoder: str = "deepsets") -> dict[str, Any]:
     """Generate one family's dataset and/or fit its model, skipping what is already there."""
     from pinneapple_neural.lpm_pipeline import generate_dataset, train
 
@@ -327,7 +327,8 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
         summary = train(dataset, root, epochs=recipe["epochs"], width=recipe["width"], seed=seed,
                         batch_designs=min(24, max(4, recipe["geometries"] or 24)),
                         progress_every_s=progress_every_s, resume=True,
-                        replicates=replicates, locked_fraction=locked, device=device)
+                        replicates=replicates, locked_fraction=locked, device=device,
+                        encoder=encoder)
         result["model"] = {k: summary[k] for k in ("held_out_relative_l2", "constant_field_baseline_relative_l2",
                                                    "ood_probes_flagged", "within_tolerance")}
         result["model"]["locked_test_relative_l2"] = summary.get("locked_test_relative_l2")
@@ -529,6 +530,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conditions", type=int, help="override the recipe's operating points per body")
     parser.add_argument("--epochs", type=int, help="override the recipe's epochs")
     parser.add_argument("--width", type=int, help="override the recipe's model width")
+    parser.add_argument("--encoder", default=None,
+                        help="geometria: deepsets (padrão), profile, spectral ou graph — ver lpm_encoders")
     parser.add_argument("--refine", type=int, default=0, metavar="N",
                         help="after the fit, simulate N more bodies where the model's confidence is closest to the "
                              "decision threshold and refit warm from the round it refined (stage 1)")
@@ -601,7 +604,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = run_family(r["name"], recipe, a.out, a.stage, a.seed, a.force, a.verbose,
                                     progress_every_s=a.progress_every, reporter=reporter, refine=a.refine,
                                     replicates=a.replicates, locked=a.locked,
-                                    refine_control=a.refine_control, device=a.device)
+                                    refine_control=a.refine_control, device=a.device,
+                                    encoder=a.encoder or "deepsets")
                 results.append(result)
                 reporter.finished(r["name"], result)
             except Exception as exc:                    # noqa: BLE001 - one family dying must not stop the night

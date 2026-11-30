@@ -126,11 +126,29 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
             norma = float(torch.linalg.vector_norm(alvo))
             dentro = envelope is None or bool(((design.params >= envelope[0]) & (design.params <= envelope[1])).all())
             linhas.append({"extrapolates": not dentro, "relative_l2": erro / norma if norma > 0 else None,
+                           "pooled_error": erro, "pooled_target": norma,
                            "flagged": bool(relato["ood"]), "ood_score": float(relato["ood_score"])})
 
-    def _media(parcelas: list[dict[str, Any]]) -> float | None:
+    def _resumo(parcelas: list[dict[str, Any]]) -> dict[str, Any]:
+        """Os dois erros: a média dos erros por desenho **e** o L2 agrupado.
+
+        Não são o mesmo número e a diferença não é arredondamento. A média por desenho dá o mesmo peso a um corpo cujo
+        alvo tem norma pequena — onde qualquer desvio é um erro relativo grande — e o agrupado pesa cada desenho pela
+        norma do alvo, que é o que o cartão publica. No `pp_airfoil` são 0,257 e 0,108 para o mesmo modelo: a média por
+        desenho é 2,4× o agrupado porque a cauda de corpos de alvo pequeno entra inteira na primeira conta. Publicar só
+        uma das duas sem dizer qual é publicar um número que ninguém consegue comparar com o do cartão.
+        """
         valores = [p["relative_l2"] for p in parcelas if p["relative_l2"] is not None]
-        return sum(valores) / len(valores) if valores else None
+        erros = sum(p["pooled_error"] for p in parcelas)
+        alvos = sum(p["pooled_target"] for p in parcelas)
+        ordenados = sorted(valores)
+        p90 = ordenados[min(len(ordenados) - 1, int(round(0.9 * (len(ordenados) - 1))))] if ordenados else None
+        return {"n": len(parcelas),
+                "mean_relative_l2": (sum(valores) / len(valores)) if valores else None,
+                "pooled_relative_l2": (erros / alvos) if alvos > 0 else None,
+                "p90_relative_l2": p90,
+                "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é a razão das normas, "
+                        "que é o número do cartão"}
 
     dentro = [linha for linha in linhas if not linha["extrapolates"]]
     fora = [linha for linha in linhas if linha["extrapolates"]]
@@ -144,8 +162,8 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
     total_dentro = confusao["false_positive"] + confusao["true_negative"]
     return {
         "run": str(root), "family": family.name,
-        "interpolation": {"n": len(dentro), "mean_relative_l2": _media(dentro)},
-        "extrapolation": {"n": len(fora), "mean_relative_l2": _media(fora)},
+        "interpolation": _resumo(dentro),
+        "extrapolation": _resumo(fora),
         "alarm": {**confusao,
                   "recall": (confusao["true_positive"] / total_fora) if total_fora else None,
                   "false_positive_rate": (confusao["false_positive"] / total_dentro) if total_dentro else None},
@@ -172,15 +190,16 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:                                  # noqa: BLE001 - uma família não derruba a tabela
             rows[root.name] = {"run": str(root), "error": f"{type(exc).__name__}: {exc}"}
 
-    print(f"{'família':22s}{'interp':>8s}{'extrap':>8s}{'TP':>4s}{'FN':>4s}{'FP':>4s}{'recall':>8s}{'cobertura':>11s}")
+    print(f"{'família':22s}{'interp':>8s}{'extrap':>8s}{'TP':>4s}{'FN':>4s}{'FP':>4s}{'recall':>8s}{'cobertura':>11s}"
+          "   (erro agrupado, o do cartão)")
     for nome, linha in rows.items():
         if "error" in linha:
             print(f"{nome:22s}  {linha['error'][:60]}")
             continue
         alarme = linha["alarm"]
         cobertura = linha["coverage"].get("box_fraction")
-        print(f"{nome:22s}{_fmt(linha['interpolation']['mean_relative_l2']):>8s}"
-              f"{_fmt(linha['extrapolation']['mean_relative_l2']):>8s}"
+        print(f"{nome:22s}{_fmt(linha['interpolation']['pooled_relative_l2']):>8s}"
+              f"{_fmt(linha['extrapolation']['pooled_relative_l2']):>8s}"
               f"{alarme['true_positive']:>4d}{alarme['false_negative']:>4d}{alarme['false_positive']:>4d}"
               f"{_fmt(alarme['recall']):>8s}{(_fmt(cobertura) if cobertura is not None else '—'):>11s}")
 

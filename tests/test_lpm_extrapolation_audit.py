@@ -119,3 +119,25 @@ def test_a_family_whose_test_does_not_extrapolate_says_so_instead_of_inventing_a
         assert linha["alarm"]["recall"] is None
     else:
         assert 0.0 <= linha["alarm"]["recall"] <= 1.0
+
+
+def test_the_two_estimators_are_both_there_and_are_not_the_same_number(tmp_path, monkeypatch):
+    """A média por desenho e o L2 agrupado respondem perguntas diferentes, e o cartão usa o segundo.
+
+    No `pp_airfoil` eles são 0,257 e 0,108 para o mesmo modelo: publicar um sem dizer qual é publicar um número que
+    ninguém consegue comparar com o do cartão. O teste fixa que os dois saem, que o agrupado é a razão das normas, e
+    que um só aparece zerado quando não há desenho daquele lado.
+    """
+    family, root = _run(tmp_path, monkeypatch)
+    linha = audit_family(root)
+    for lado in ("interpolation", "extrapolation"):
+        bloco = linha[lado]
+        parcelas = [d for d in linha["designs"] if d["extrapolates"] == (lado == "extrapolation")]
+        if not parcelas:
+            assert bloco["n"] == 0 and bloco["pooled_relative_l2"] is None
+            continue
+        erros = sum(d["pooled_error"] for d in parcelas)
+        alvos = sum(d["pooled_target"] for d in parcelas)
+        assert bloco["pooled_relative_l2"] == pytest.approx(erros / alvos)
+        assert bloco["p90_relative_l2"] is not None
+        assert bloco["n"] == len(parcelas)

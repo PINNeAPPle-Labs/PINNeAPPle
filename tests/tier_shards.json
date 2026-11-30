@@ -565,6 +565,7 @@
     "tests/test_jax_cfd_solver.py",
     "tests/test_lab.py",
     "tests/test_lab_curation_sources.py",
+    "tests/test_lab_dataset_zarr.py",
     "tests/test_lab_grades.py",
     "tests/test_lab_quality.py",
     "tests/test_lab_seal.py",
@@ -910,6 +911,7 @@
    "blocking": false,
    "ceiling": 0,
    "paths": [
+    "tests/test_app_lpm_campaign.py",
     "tests/test_lpm_3d.py",
     "tests/test_lpm_families_industry.py",
     "tests/test_lpm_catalogue.py",

@@ -64,7 +64,7 @@ Isto não é cosmético: o `pp_shift_wing` é a única família de comparação 
 para as outras — e é também a que tinha o pior alarme (`recall` 0,60 em `extrapolacao-e-cobertura.md`). Parte da
 explicação estava aqui.
 
-## A cauda: o p90 conta uma história que a média esconde
+## A cauda: o p90 do `pp_airfoil` é denominador, não geometria
 
 O erro médio esconde a forma da distribuição, e a razão entre o p90 e a média é um diagnóstico barato:
 
@@ -78,14 +78,27 @@ O erro médio esconde a forma da distribuição, e a razão entre o p90 e a méd
 | `pp_car` | 10 | 0,130 | 0,153 | 1,2 | dois |
 | `pp_cavity_ghia` | 80 | 0,087 | 0,102 | 1,2 | nenhum |
 
-Todas as famílias ficam entre 1,2 e 1,6 — uma cauda de distribuição normal —, menos o `pp_airfoil`, em **5,6**: um em
-cada dez corpos held-out erra seis vezes a média. E o `pp_airfoil` é o que tem **novecentas formas distintas e nenhum
-descritor de corpo**: a única coisa que diz ao modelo de que aerofólio se trata é a nuvem de pontos, lida por uma
-média. É a mesma classe de defeito que o carro tinha, em menor grau porque ali a nuvem pelo menos muda de corpo para
-corpo.
+Todas ficam entre 1,2 e 1,6 — uma cauda de distribuição normal —, menos o `pp_airfoil`, em **5,6**. A primeira leitura
+foi a óbvia: novecentas formas distintas e nenhum descritor de corpo, logo a rede não vê a forma — a mesma classe de
+defeito do carro. **A medição diz outra coisa**, e é o tipo de hipótese que se testa antes de virar tarefa:
 
-O experimento que isso nomeia — declarar descritores de forma (coeficientes CST, espessura, curvatura) para o
-`pp_airfoil` e medir se o p90 cai — está na lista de candidatos, não no que foi feito.
+| ângulo de ataque | n | norma mediana do alvo | erro **absoluto** mediano | erro rel-L2 mediano |
+|---|---|---|---|---|
+| −4° a −2° | 97 | 5,3 | 3,16 | **0,633** |
+| −2° a 0° | 115 | 4,3 | 1,82 | 0,446 |
+| 0° a 2° | 89 | 4,8 | 1,40 | 0,289 |
+| 2° a 6° | 186 | 8,1 | 1,58 | 0,199 |
+| 6° a 10° | 197 | 14,0 | 1,67 | 0,117 |
+| 10° a 14° | 216 | 23,7 | 2,31 | 0,087 |
+
+O erro **absoluto** é praticamente plano em ângulo de ataque (correlação com α: **+0,00**; o relativo é **−0,80**), e a
+norma do alvo cresce com ele (**+0,66**): aos 12° o campo tem norma 23,7, aos −3° tem 5,3. O erro relativo de um corpo
+de alvo pequeno explode sem que o modelo esteja pior nele — em valor absoluto ele está até um pouco melhor.
+
+Ou seja: o p90 alto do `pp_airfoil` é **artefato de denominador**, não representação. A média por desenho é 0,257 e a
+agrupada é 0,108 pelo mesmo motivo. O que isso deixa como tarefa não é acrescentar descritores de forma ao aerofólio —
+é **o p90 do cartão**, que é calculado por desenho e portanto herda o artefato: numa família cuja norma do alvo varia
+por um fator de cinco, ele mede o quanto o alvo é pequeno, não o quanto o modelo erra.
 
 ## O que passou, e uma nota sobre a contagem de treino
 

@@ -98,6 +98,17 @@ from .external_solvers import (
     FEniCSConfig, solve_and_package, dof_to_upd, FEniCSWorkflow,
 )
 
+# ── FMI export (a surrogate or a closed-form engine as an FMI 2.0 Co-Simulation FMU) ──
+try:
+    from . import fmi
+    from .fmi import ExportedFMU, Variable, Validity, export_fmu
+except ImportError:                      # pragma: no cover - the module itself only needs numpy
+    fmi = None                          # type: ignore
+    ExportedFMU = None                  # type: ignore
+    Variable = None                     # type: ignore
+    Validity = None                     # type: ignore
+    export_fmu = None                   # type: ignore
+
 # ── Scenario registry ──────────────────────────────────────────────────────────
 _SCENARIO_MAP: dict[str, Any] = {
     "heat_3d":    HeatConduction3D,
@@ -165,4 +176,6 @@ __all__ = [
     "FMUSimConfig", "simulate_fmu", "fmu_to_upd",
     "OMSimConfig", "simulate_openmodelica", "om_to_upd", "modelica_result_to_upd",
     "FEniCSConfig", "solve_and_package", "dof_to_upd", "FEniCSWorkflow",
+    # FMI export
+    "fmi", "ExportedFMU", "Variable", "Validity", "export_fmu",
 ]

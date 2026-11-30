@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 6 feitos, 0 rodando, 11 na fila, 1 esperando decisão
+**Hoje:** 18 itens — 6 feitos, 1 rodando, 10 na fila, 1 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -88,7 +88,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py`
 
-### 5. O carro não se move com mais treino — o teto é de dado — na fila
+### 5. O carro não se move com mais treino — o teto é de dado — **rodando agora**
 
 **O que é.** medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. E o agregado esconde a forma do erro: os dois piores corpos (0,418 e 0,250) são **exatamente os que o alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles também com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15 — falta 0,007, e sem sementes repetidas não dá para dizer se é ruído. É o que a rodada de três sementes, armada para depois da asa, decide
 
@@ -102,25 +102,25 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm_real_data.py (o acervo do carro)`
 
-### 6. A asa melhora com mais época — a hipótese de 'decorou' caiu — na fila
+### 6. A asa tem um piso acima do padrão — mais época não chega aos 0,15 — na fila
 
-**O que é.** medido em 30/11, a mesma receita com três comprimentos: 150 épocas dão **0,604** fora da amostra, 600 dão **0,368**, com a perda de treino descendo de 0,0062 para 0,0010 nos dois casos — as duas medidas caem juntas, então o modelo está aprendendo devagar, não decorando. A rodada de 1.200 épocas roda na sequência
+**O que é.** medido em 30/11 com quatro comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368** e 1.200 dão **0,299** (perda de treino 0,0062 → 0,0010 no caminho). A curva desacelera na razão de **0,66 por dobra de época**, e os três últimos pontos ajustam um **piso de 0,166** — acima do padrão de 0,15. A previsão é testável e está armada: 2.400 épocas devem dar **~0,248**
 
-**Por que aqui.** a conclusão anterior (item escrito à mão: 'decorou, mais época não resolve') estava **errada** e custou a noite; a medição mostra que o caminho é orçamento de treino, e a pergunta virou quanto — com 150 épocas custando 6,7 min nesta máquina, a curva inteira é barata
+**Por que aqui.** duas hipóteses caíram por medição, não por opinião. Não 'decorou': a perda de treino e o erro fora da amostra caem juntos. E não é só treinar mais: o piso do ajuste fica acima do padrão, então a conclusão anterior ('mais época resolve') também estava incompleta. Se 2.400 confirmar o piso, o caminho vira acervo — e o número que a noite entrega é qual padrão é honesto para esta família, não o treino mais longo
 
-**Quanto custa.** rodada de 1.200 épocas (em execução) + 1 h de análise
+**Quanto custa.** rodada de 2.400 épocas (armada, ~1 h nesta máquina) + 1 h de análise
 
-**Sai da fila quando.** erro fora da amostra ≤ 0,15, ou o ponto em que a curva platôa, escrito com número
+**Sai da fila quando.** a rodada de 2.400 bate com a previsão de ~0,248 (fecha: o limite é de dado, e o padrão de 0,15 sai escrito como inalcançável com esta receita) ou fica abaixo (o ajuste era otimista e vale seguir treinando — nesse caso o próximo ponto é 4.800)
 
 **Depende de.** item 1
 
-**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 1200`
+**Onde.** `python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 2400`
 
 ### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 
 **O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
 
-**Por que aqui.** o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** na rodada de 600 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada
+**Por que aqui.** o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** tanto na rodada de 600 quanto na de 1.200 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada
 
 **Quanto custa.** feito (meia hora de leitura de código e documentação)
 
@@ -270,3 +270,4 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
   gabarito novo sobre um escopo que não roda multiplica promessa, não capacidade.
 - **A tela do gêmeo** não tem pendência: ela desenha as quatro fases e escreve os casos do escoamento e da
   estrutura hoje.
+

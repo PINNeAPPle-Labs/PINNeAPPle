@@ -13,8 +13,9 @@ Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — ma
 | 1 | carro, 1.200 épocas, largura 192 | `lpm_campaign --families pp_car --stage train --epochs 1200 --width 192 --force` | está em 0,203 contra 0,15 exigidos (item 5) |
 | 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | o primeiro ponto da curva — **deu 0,604** |
 | 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
-| 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto: a curva ainda sobe |
+| 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto — **deu 0,299** |
 | 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 |
+| 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 previsto pela curva |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
@@ -26,11 +27,19 @@ novo nasce com a referência do treino e vale medir de novo), e comparar held-ou
 
 ## Resultados que já chegaram
 
-**Asa, a curva (parcial)** — a hipótese registrada no item 6 ("decorou o treino, mais época não resolve") está
-**errada**, e a medição é clara: 150 épocas dão **0,604** fora da amostra e 600 dão **0,368**, com a perda de treino
-descendo junto (0,0062 → 0,0010). As duas caem juntas: o modelo está aprendendo devagar, não decorando. A rodada de
-1.200 épocas roda na sequência para achar onde a curva platôa. Custo medido nesta máquina: 6,7 min para 150 épocas,
-2,7 s/época — a curva inteira é barata, e o item 6 foi reescrito.
+**Asa, a curva (três pontos, e o piso)** — a hipótese registrada no item 6 ("decorou o treino, mais época não
+resolve") está **errada**: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368** e 1.200 dão
+**0,299**, com a perda de treino caindo junto (0,0062 → 0,0010). As duas medidas caem juntas: o modelo aprende devagar,
+não decora. Mas a curva desacelera, e desacelera de forma regular — **razão de 0,66 por dobra de época**. Ajustando o
+piso com os três últimos pontos: **0,166**, que é *acima* do padrão de 0,15.
+
+Isso muda a conclusão do item 6 pela segunda vez na mesma noite, e agora com número: não é "mais época resolve", é
+"mais época converge para um piso que o padrão não alcança". A previsão é testável e a rodada de **2.400 épocas** está
+armada: se o piso for real, ela dá **~0,248**; se der bem abaixo disso, o ajuste era otimista e vale seguir treinando.
+Custo medido: 1.200 épocas em 49 min (2,5 s/época), então a rodada inteira cabe em 1 h.
+
+O alarme da asa foi reconstruído sobre o modelo de 1.200 épocas: **5 de 14** corpos de teste acusados, os mesmos da
+rodada de 600, todas as condições de operação fora da faixa. A carga confere com o cartão.
 
 **Carro (23:55, código 0)** — 1.200 épocas e largura 192, contra a receita de 400 épocas e largura 128:
 

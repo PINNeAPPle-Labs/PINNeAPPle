@@ -223,10 +223,13 @@ def _luminary(sheet: Sheet, facts: dict[str, Any]) -> None:
                         f"contra {w['no_model']:.2f} de quem só repete a média. Ou seja: aprendeu, e aprendeu "
                         f"**{(1 - w['error'] / w['no_model']) * 100:.0f} %** do que havia para aprender.")
         sheet.paragraph(f"E não ficou bom o bastante: o nosso próprio padrão para esse caso é {w['ceiling']:.2f}, e o "
-                        f"modelo ainda está acima. O que a medição mostrou depois é que ele **ainda está aprendendo**: "
-                        f"com um terço do treino o erro fora da amostra é 0,60, e com o treino inteiro é {w['error']:.2f} "
-                        f"— as duas medidas caem juntas. A curva está sendo completada antes de decidir se o caminho é "
-                        f"mais treino ou mais dado.")
+                        f"modelo está acima. A pergunta era se faltava treino. Foram medidos quatro comprimentos de "
+                        f"treino — 150, 300, 600 e 1.200 épocas — e o erro cai em todos: **0,60, 0,47, 0,37 e "
+                        f"{w['error']:.2f}**. A queda, porém, desacelera numa razão regular: cada dobra de treino "
+                        f"remove só um terço do que falta. Seguindo essa razão, o piso da curva fica em torno de "
+                        f"**0,17** — mais treino melhora, mas não chega ao padrão. A rodada que confirma ou derruba "
+                        f"essa previsão é o item {_n('wing_padrao')} da fila, e o que ele decide é se o caminho é "
+                        f"acervo maior, não máquina.")
     else:
         sheet.paragraph("O treino leva cerca de quatro horas e meia. Quando terminar, teremos o número que hoje não "
                         "temos: o erro do nosso modelo num problema que não é nosso.")
@@ -421,22 +424,26 @@ def documento() -> str:
                "decisao": "decisão"}
     linhas += [f"| {i.n} | {i.titulo} | {i.porque_aqui} | {i.quanto} | {simbolo.get(i.estado, i.estado)} |"
                for i in FILA]
+    pendentes = [
+        ("car", "- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido), e três vezes mais treino "
+                "não mudou o número: o que falta é corpo simulado."),
+        ("wing_padrao", "- **A asa também não** (0,299 contra 0,15), e a curva indica um piso em torno de 0,17: mais "
+                        "treino melhora, mas não deve chegar ao padrão."),
+        ("geometria_fraca", "- **O alarme ainda erra em parte das formas**: passou a ver geometria (a curvatura de um "
+                            "aerofólio deixou de escapar), mas em asa e bocal o sinal é fraco e está medido assim."),
+        ("licenca", "- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
+                    "publicação não."),
+        ("missile", "- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave)."),
+    ]
+    feitos = {i.id for i in FILA if i.estado == "feito"}
     linhas += ["", f"São cerca de {r['horas_estimadas_no_topo']:.0f} horas de simulação somando as conversões que já "
                "têm tamanho conhecido.", "",
-               "## O que ainda não temos", "",
-               f"- **O carro ainda não cabe no padrão** (0,20 de erro contra 0,15 exigido). Item {_n('car')}.",
-               f"- **A asa também não** (0,368 contra 0,15): o modelo decorou os 53 desenhos de treino, e isso é "
-               f"problema de método, não de tempo de máquina. Item {_n('wing_padrao')}.",
-               f"- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens {_n('wing3d')} a "
+               "## O que ainda não temos", ""]
+    linhas += [f"{texto} Item {_n(item_id)}." for item_id, texto in pendentes if item_id not in feitos]
+    linhas += [f"- **Seis dos oito casos precisam da simulação tridimensional montada.** Itens {_n('wing3d')} a "
                f"{_n('carcrash')}.",
                f"- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item {_n('opm')}.",
                f"- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item {_n('elmer')}.",
-               f"- **O alarme quase não distingue forma**: só a condição de operação o move. Item "
-               f"{_n('geometria_fraca')}.",
-               f"- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "
-               f"publicação não. Item {_n('licenca')}.",
-               f"- **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). "
-               f"Item {_n('missile')}.",
                ""]
     return "\n".join(linhas)
 

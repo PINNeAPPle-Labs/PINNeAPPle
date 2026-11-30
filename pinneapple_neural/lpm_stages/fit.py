@@ -189,6 +189,7 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
     """
     scales = torch.tensor(family.scales, dtype=torch.float32)
     rows, squared_error, squared_normal, base_error, base_normal = [], 0.0, 0.0, 0.0, 0.0
+    pares: list[tuple[float, float]] = []
     spreads: list[float] = []
     dentro_do_envelope: list[tuple[bool, float, float]] = []
     envelope = None
@@ -209,6 +210,7 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         norm = float(torch.linalg.vector_norm(target))
         squared_error += error ** 2
         squared_normal += norm ** 2
+        pares.append((error, norm))
         if envelope is not None:
             dentro = bool(((design.params >= envelope[0]) & (design.params <= envelope[1])).all())
             dentro_do_envelope.append((dentro, error, norm))
@@ -218,6 +220,9 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         std = report["std"].detach().reshape(-1)
         spreads += [float(v) for v in std]
         rows.append({"relative_l2": error / norm if norm > 0 else None,
+                     # a norma do alvo vai para o cartão porque sem ela o p90 não é reconferível: o erro relativo de
+                     # um alvo pequeno é grande por construção, e quem lê o p90 precisa poder ver o denominador
+                     "target_norm": norm,
                      "max_abs_error": float((pred - target).abs().max()),
                      "mean_std": float(std.mean()), "ood": bool(report["ood"]),
                      "ood_score": float(report["ood_score"]),
@@ -226,12 +231,29 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
                      "extrapolates": bool(report.get("extrapolates")),
                      "ood_reasons": [str(r) for r in report.get("reasons") or []]})
     errors = sorted(r["relative_l2"] for r in rows if r["relative_l2"] is not None)
+    # a cauda, medida de dois jeitos. `errors` divide cada erro pela norma do **próprio** alvo, e numa família cuja
+    # norma do alvo varia por um fator de cinco isso mede o quanto o alvo é pequeno, não o quanto o modelo erra: no
+    # `pp_airfoil` o p90 sai 0,599 contra uma média de 0,108, com o erro **absoluto** plano em ângulo de ataque. A
+    # segunda conta divide pelo alvo RMS do conjunto, que é a mesma escala para todos os desenhos.
+    absolutos = sorted(float(r["max_abs_error"]) for r in rows)
+    norma_rms = math.sqrt(squared_normal / len(pares)) if pares and squared_normal > 0 else 0.0
+    escala_compartilhada = sorted(erro / norma_rms for erro, _ in pares) if norma_rms > 0 else []
     std_t = torch.tensor(spreads) if spreads else torch.zeros(1)
     return {
         "n_designs": len(designs),
         "n_points": sum(int(d.query.shape[0]) for d in designs),
         "relative_l2": math.sqrt(squared_error / squared_normal) if squared_normal > 0 else None,
         "relative_l2_p90": errors[min(int(0.9 * (len(errors) - 1)), len(errors) - 1)] if errors else None,
+        #: A mesma cauda na escala do conjunto — o erro de cada desenho sobre o alvo RMS de **todos** eles. Não
+        #: substitui o de cima (os cartões anteriores só têm aquele) e responde melhor quando os alvos têm tamanhos
+        #: muito diferentes: no `pp_airfoil` o p90 por desenho é 0,599 e a média agrupada 0,108, com o erro absoluto
+        #: plano em ângulo de ataque — ali o primeiro número mede o quanto o alvo é pequeno, não o quanto o modelo erra
+        "relative_l2_p90_shared_scale": (
+            escala_compartilhada[min(int(0.9 * (len(escala_compartilhada) - 1)), len(escala_compartilhada) - 1)]
+            if escala_compartilhada else None),
+        "absolute_error_p90": (absolutos[min(int(0.9 * (len(absolutos) - 1)), len(absolutos) - 1)]
+                               if absolutos else None),
+
         "max_abs_error": max(r["max_abs_error"] for r in rows) if rows else None,
         "constant_field_baseline_relative_l2": (math.sqrt(base_error / base_normal)
                                                 if base_normal > 0 else None),
@@ -756,7 +778,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                      "loss": loss, "weight_decay": float(weight_decay or 0.0), "encoder": encoder,
                      "seconds": round(seconds, 3), "device": str(dev)},
         "generalization": generalization,
-        "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
+        "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "relative_l2_p90_shared_scale",
+                                             "absolute_error_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,
                      "tolerance_scope": escopo,
@@ -769,7 +792,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "ood": ood,
         # o número que conta, e que nenhuma decisão leu; ausente quando não há split travado
         "locked_test": (None if locked is None else
-                        {**{k: locked[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
+                        {**{k: locked[k] for k in ("relative_l2", "relative_l2_p90", "relative_l2_p90_shared_scale",
+                                                   "absolute_error_p90", "max_abs_error",
                                                    "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                          "tolerance": tolerance, "used_for_selection": False,
                          "note": "medido uma vez no fim; a rodada de refinamento e qualquer escolha desta campanha "

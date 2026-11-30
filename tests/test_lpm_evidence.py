@@ -366,3 +366,23 @@ def test_the_card_says_with_what_the_number_was_measured(tmp_path, monkeypatch):
     assert ambiente["platform"]
     assert ambiente["device"] == "cpu" and ambiente["accelerator"] in ("cpu", "mps", "cuda")
     assert isinstance(ambiente["argv"], list) and all(isinstance(x, str) for x in ambiente["argv"])
+
+
+def test_the_tail_is_reported_on_two_scales_and_the_card_can_be_rechecked(tmp_path, monkeypatch):
+    """O p90 por desenho infla quando os alvos têm tamanhos diferentes; o da escala do conjunto não.
+
+    No `pp_airfoil` o primeiro dá 0,599 e a média agrupada 0,108 para o mesmo modelo, com o erro **absoluto** plano em
+    ângulo de ataque: ali o p90 por desenho mede o quanto o alvo é pequeno. O cartão passa a trazer as duas contas e a
+    norma de cada alvo, para que qualquer um reconfaça a segunda em vez de acreditar nela.
+    """
+    import math
+
+    _, card = _trained(tmp_path, monkeypatch)
+    held = card["held_out"]
+    assert "relative_l2_p90_shared_scale" in held and "absolute_error_p90" in held
+    normas = [linha["target_norm"] for linha in held["per_design"]]
+    assert all(n >= 0 for n in normas) and max(normas) > 0
+    rms = math.sqrt(sum(n ** 2 for n in normas) / len(normas))
+    esperado = sorted(linha["relative_l2"] * linha["target_norm"] / rms for linha in held["per_design"])
+    p90 = esperado[min(int(0.9 * (len(esperado) - 1)), len(esperado) - 1)]
+    assert held["relative_l2_p90_shared_scale"] == pytest.approx(p90)

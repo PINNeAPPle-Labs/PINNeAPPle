@@ -61,8 +61,8 @@ extrapolam), e a licença do acervo resolvida como política executável (númer
 | a fila inteira, com o porquê de cada posição | [`lpm-fila.md`](lpm-fila.md) (gerado de `benchmarks/lpm_fila.py`) |
 | a madrugada de 29–30/11: o que foi medido e o que caiu | [`estado-da-noite.md`](estado-da-noite.md) |
 | a cadeia executável | `benchmarks/lpm_cadeia.py` |
-| as issues do método (públicas) | [`issues/`](issues/) e `scripts/abrir_issues.sh` |
-| as issues do produto (privadas) | `pinneapple-engineering-api`, `docs/dev/issues/` |
+| as issues do método (públicas) | [#2726](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/2726) asa, [#2727](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/2727) conversões 3-D |
+| as issues do produto (privadas) | [#994](https://github.com/PINNeAPPle-Labs/pinneapple-engineering-api/issues/994) Elmer, [#995](https://github.com/PINNeAPPle-Labs/pinneapple-engineering-api/issues/995) OPM |
 | o resumo em linguagem comum (PDF) | [`estado-e-fila.pdf`](estado-e-fila.pdf) |
 
 ## Uma correção que vale carregar

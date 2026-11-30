@@ -216,7 +216,11 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         rows.append({"relative_l2": error / norm if norm > 0 else None,
                      "max_abs_error": float((pred - target).abs().max()),
                      "mean_std": float(std.mean()), "ood": bool(report["ood"]),
-                     "ood_score": float(report["ood_score"])})
+                     "ood_score": float(report["ood_score"]),
+                     # por que o alarme tocou: fora da faixa de operação do treino (extrapolação) ou longe na
+                     # assinatura (fora da distribuição). As duas causas somadas escondem uma na outra
+                     "extrapolates": bool(report.get("extrapolates")),
+                     "ood_reasons": [str(r) for r in report.get("reasons") or []]})
     errors = sorted(r["relative_l2"] for r in rows if r["relative_l2"] is not None)
     std_t = torch.tensor(spreads) if spreads else torch.zeros(1)
     return {
@@ -300,7 +304,9 @@ def _ood_report(model: LargePhysicsModel, family: FieldFamily,
     for i, design in enumerate(holdout):
         report = model.ood(design)
         inside.append({"name": f"held-out design {i}", "ood": bool(report["ood"]),
-                       "ood_score": float(report["ood_score"])})
+                       "ood_score": float(report["ood_score"]),
+                       "extrapolates": bool(report.get("extrapolates")),
+                       "reasons": [str(r) for r in report.get("reasons") or []]})
     scores = sorted(r["ood_score"] for r in inside)
     return {
         "probes": probes,
@@ -308,6 +314,12 @@ def _ood_report(model: LargePhysicsModel, family: FieldFamily,
         "probes_flagged": sum(1 for p in probes if p["ood"]),
         "probes_total": len(probes),
         "held_out_flagged": sum(1 for r in inside if r["ood"]),
+        # o alarme tem duas causas e o cartão separa as duas: um desenho fora da faixa de operação extrapola; um
+        # desenho longe na assinatura está fora da distribuição. Somadas, uma escondia a outra — o carro registrava
+        # quatro desenhos "sinalizados" com escore 0,02 contra limiar 1,5 e nenhuma linha dizendo por quê
+        "held_out_extrapolating": sum(1 for r in inside if r.get("extrapolates")),
+        "held_out_flagged_by_distance": sum(1 for r in inside
+                                            if r["ood"] and not r.get("extrapolates")),
         "held_out_ood_score_max": scores[-1] if scores else None,
         "held_out_ood_score_median": scores[len(scores) // 2] if scores else None,
         "threshold": float(getattr(model, "ood_factor", torch.tensor([1.5]))[0]),
@@ -513,7 +525,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           attn_heads: int = 4, batch_designs: int = 32, radii: tuple[float, float, float] = (0.1, 0.4, 1.2),
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
-          replicates: int = 1, evidence_designs: int = 4) -> dict[str, Any]:
+          replicates: int = 1, evidence_designs: int = 4, loss: str = "mse") -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -602,7 +614,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         (Path(out_dir) / "model").mkdir(parents=True, exist_ok=True)
     history = fit(model, train_designs, epochs=epochs, lr=lr, seed=seed,
                   batch_designs=min(batch_designs, len(train_designs)), device=dev, on_epoch=on_epoch,
-                  checkpoint_dir=(Path(out_dir) / "model") if resume else None)
+                  checkpoint_dir=(Path(out_dir) / "model") if resume else None, loss=loss)
     seconds = time.monotonic() - started
     if progress_every_s > 0:
         _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
@@ -688,7 +700,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   "parameters": sum(p.numel() for p in model.parameters())},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
                      "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
-                     "seconds": round(seconds, 3), "device": str(dev)},
+                     "loss": loss, "seconds": round(seconds, 3), "device": str(dev)},
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,

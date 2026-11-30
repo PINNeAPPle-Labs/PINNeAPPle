@@ -211,6 +211,28 @@ O que é barato e destrava o resto — 1 a 2 dias de trabalho, nenhum de máquin
    pesos nem dataset não comercial — é o que a licença permite) e o `depth.json`/`breakeven.json`;
 6. acrescentar `environment` ao cartão (Python, torch, solver e versão) e a versão do solver na assinatura do cache.
 
+### Atualização de 30/11, 12h — os seis itens baratos, fechados
+
+| item | estado | evidência |
+|---|---|---|
+| 1. item 17 da fila | **feito** | `81 casos da asa` no número; `tests/test_lpm_fila.py` 8/8 |
+| 2. razões de cobertura | **feito** | sete módulos LPM e o `pinneapple_data.ashton` em `pinneapple_flow/coverage.py`; o portão sai 0 |
+| 3. commits fora de PR | **feito** | `feat/lpm-cad-mesh` empurrada (`29ab34bc0`); o #2674 foi de 65 commits e está `MERGEABLE` |
+| 4. pin da API | **feito** | `PINNEAPPLE_COMMIT` = `29ab34bc0` na branch `feat/lpm-pin`; os 13 testes que pulavam passam (31/31) |
+| 5. evidência no repositório | **feito** | `benchmarks/lpm_evidencia.py` → `docs/campaign/evidencia-lpm.json` e `.md`, 88 cartões, 69 famílias |
+| 6. ambiente/reprodutibilidade | **parcial** | falta o bloco `environment` no cartão e a versão do solver na assinatura do cache |
+
+E dois defeitos de **registro** que a investigação do carro encontrou, corrigidos com teste:
+
+- o cartão lia `within_tolerance: true` ao lado de 0,200 contra tolerância 0,17 porque o veredicto era sobre o
+  subconjunto dentro do envelope (0,166). Agora `tolerance_basis`, `relative_l2_within_basis` e
+  `within_tolerance_aggregate` dizem qual número respondeu — e o `lpm_tolerance_rebuild` reescreve os cartões antigos;
+- quatro corpos apareciam como "OOD sinalizado" com escore 0,02 contra limiar 1,5, sem que o registro dissesse por
+  quê: a causa era a faixa de operação (60 m/s), não a distância. `ood()` passou a devolver `extrapolates`, e o
+  cartão conta as duas causas separadas. O ponto de equilíbrio do carro também estava usando a **leitura** do campo
+  em disco (1,5 ms) como se fosse o solver: com o custo do caso declarado pela família (523 s), o `pp_car` deixa de
+  "nunca pagar" e passa a pagar em ~45 consultas.
+
 O que é caro e precisa ser escolhido — e não cabe todo até 16/12:
 
 | frente | custo medido | cabe até 16/12? |

@@ -149,6 +149,12 @@ class FieldFamily:
     characteristic_length_m: ClassVar[float] = 1.0
     n_points: ClassVar[int] = 96
     reference: ClassVar[Reference] = Reference("", "", ())
+    #: quanto custa **um caso** do solver da referência, em segundos, quando a família sabe e mediu. Existe para as
+    #: famílias cujo campo vem de uma campanha guardada em disco: ali ``field()`` lê um arquivo, não resolve nada, e
+    #: usar essa leitura como "tempo do solver" no ponto de equilíbrio erra por ordens de grandeza (o carro aparecia
+    #: com 1,5 ms de solver contra 523 s de caso real, e "nunca paga o próprio custo"). ``None`` quando ninguém mediu:
+    #: a conta então usa a leitura, e diz que usou.
+    reference_case_seconds: ClassVar[float | None] = None
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
     #: onde a tolerância foi medida e em que faixa ela vale, escrito com o número. Uma tolerância sem isto é um alvo

@@ -297,7 +297,7 @@ def _hms(seconds: float) -> str:
 def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: int, force: bool,
                verbose: bool, progress_every_s: float = 5.0, reporter: Reporter | None = None,
                refine: int = 0, replicates: int = 1, locked: float = 0.0,
-               refine_control: int = 0) -> dict[str, Any]:
+               refine_control: int = 0, device: str | None = None) -> dict[str, Any]:
     """Generate one family's dataset and/or fit its model, skipping what is already there."""
     from pinneapple_neural.lpm_pipeline import generate_dataset, train
 
@@ -327,7 +327,7 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
         summary = train(dataset, root, epochs=recipe["epochs"], width=recipe["width"], seed=seed,
                         batch_designs=min(24, max(4, recipe["geometries"] or 24)),
                         progress_every_s=progress_every_s, resume=True,
-                        replicates=replicates, locked_fraction=locked)
+                        replicates=replicates, locked_fraction=locked, device=device)
         result["model"] = {k: summary[k] for k in ("held_out_relative_l2", "constant_field_baseline_relative_l2",
                                                    "ood_probes_flagged", "within_tolerance")}
         result["model"]["locked_test_relative_l2"] = summary.get("locked_test_relative_l2")
@@ -542,6 +542,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="hold this fraction of the held-out bodies apart as a locked test, measured once and "
                              "consulted by no decision (0 = the whole held-out is validation)")
     parser.add_argument("--force", action="store_true", help="regenerate and refit even what is already there")
+    parser.add_argument("--device", default=None,
+                        help="cpu, mps ou cuda; sem isto o torch escolhe. Numa máquina com outra carga na GPU, "
+                             "`cpu` é mais rápido que esperar o MPS — e o resultado é o mesmo número")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--threads", type=int, default=max(1, (os.cpu_count() or 4) // 2),
                         help="cap on the torch/BLAS pools, so the machine stays usable; 0 leaves them alone "
@@ -598,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = run_family(r["name"], recipe, a.out, a.stage, a.seed, a.force, a.verbose,
                                     progress_every_s=a.progress_every, reporter=reporter, refine=a.refine,
                                     replicates=a.replicates, locked=a.locked,
-                                    refine_control=a.refine_control)
+                                    refine_control=a.refine_control, device=a.device)
                 results.append(result)
                 reporter.finished(r["name"], result)
             except Exception as exc:                    # noqa: BLE001 - one family dying must not stop the night

@@ -57,6 +57,27 @@ def test_without_a_training_reference_the_detector_says_so_instead_of_pretending
     relatorio = _modelo().ood(_design([0.5, 0.5]))
     assert relatorio["ood"] is False
     assert relatorio["reasons"] == ["no training reference stored"]
+    assert relatorio["extrapolates"] is False
+
+
+def test_the_record_says_which_of_the_two_causes_fired():
+    """Duas causas cabem no mesmo alarme, e o cartão tem de poder separá-las.
+
+    O carro registrava quatro desenhos "sinalizados" com escore 0,02 contra limiar 1,5 — e nenhuma linha dizendo por
+    quê. A causa era a faixa de operação (60 m/s acima de tudo o que o treino cobriu), não a distância: `extrapolates`
+    é esse caso, e o escore fica onde está, pequeno, porque a régua da assinatura não tem o que acusar.
+    """
+    modelo = _modelo()
+    modelo.remember_training_set([_design([i / 10.0, 0.5]) for i in range(6)])
+    modelo.calibrate_ood([_design([0.25, 0.5]), _design([0.75, 0.5])])
+
+    fora_da_faixa = modelo.ood(_design([3.0, 0.5]))
+    assert fora_da_faixa["ood"] is True and fora_da_faixa["extrapolates"] is True
+    assert any("outside the trained range" in r for r in fora_da_faixa["reasons"]), \
+        "quem lê o cartão tem de saber que a causa foi a faixa, e não a distância"
+
+    dentro = modelo.ood(_design([0.35, 0.5]))
+    assert dentro["ood"] is False and dentro["extrapolates"] is False
 
 
 def test_the_threshold_is_calibrated_on_validation_and_never_below_the_floor():

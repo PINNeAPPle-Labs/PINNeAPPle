@@ -440,15 +440,22 @@ class LargePhysicsModel(nn.Module):
         não é treinável e existe só para esta pergunta.
         """
         if len(self.train_codes) < 2:
-            return 0.0, ["no training reference stored"]
+            return 0.0, ["no training reference stored"], False
         x = self._on_device(x)
         code = self.geo(x.points, x.normals)
         tc = self.train_codes
         reasons: list[str] = []
+        # duas causas diferentes cabem no mesmo alarme, e o cartão tem de poder separá-las: um desenho cujo parâmetro
+        # cai fora do que o treino cobriu **extrapola** (o modelo está sendo perguntado sobre outro regime), e um
+        # desenho cuja assinatura está longe é **fora da distribuição** (forma ou arranjo que o acervo não tinha).
+        # Antes as duas viravam `ood: true` com a mesma cara, e um desenho com escore 0,02 contra limiar 1,5 aparecia
+        # sinalizado sem que o registro dissesse por quê.
+        extrapolates = False
         if x.params.numel() and len(self.param_lo):
             out = (x.params < self.param_lo) | (x.params > self.param_hi)
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
+                extrapolates = True
 
         n_forma = int(self.ood_shape_dim)
         n_codigo = code.shape[-1]
@@ -484,7 +491,7 @@ class LargePhysicsModel(nn.Module):
             assinatura = torch.cat([code] + ([params] if params is not None else [])
                                    + ([perfil] if perfil is not None else []))
             nota = float(torch.cdist(assinatura[None], tc)[0].min() / self._reference(tc))
-        return nota, reasons
+        return nota, reasons, extrapolates
 
     def _reference(self, bloco: torch.Tensor, quantil: float = 0.5) -> float:
         """A escala do "longe" num bloco: a distância mediana entre dois desenhos de treino distintos daquele bloco.
@@ -523,13 +530,14 @@ class LargePhysicsModel(nn.Module):
         if len(self.train_codes) < 2:
             # sem referência não há alarme nem absolvição: a resposta é "não sei", e ela não pode virar "está tudo bem"
             return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"],
-                    "threshold": float(self.ood_factor)}
-        score, reasons = self._ood_score(x)
+                    "extrapolates": False, "threshold": float(self.ood_factor)}
+        score, reasons, extrapolates = self._ood_score(x)
         limiar = float(factor if factor is not None else float(self.ood_factor))
         if score > limiar:
             reasons.append(f"the design is {score:.2f}x farther from the training designs than the alarm allows "
                            f"({limiar:.2f}x)")
-        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons, "threshold": limiar}
+        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons, "extrapolates": extrapolates,
+                "threshold": limiar}
 
     @torch.no_grad()
     def calibrate_ood(self, holdout: list[Design], target: float = 0.10, floor: float = 1.5) -> float:
@@ -607,7 +615,8 @@ class LargePhysicsModel(nn.Module):
 def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, lr: float = 2e-3,
         freeze_geometry: bool = False, seed: int = 0, batch_designs: int | None = None,
         device=None, on_epoch: Callable[[int, float], None] | None = None,
-        checkpoint_dir: str | Path | None = None, checkpoint_every_s: float = 900.0) -> list[float]:
+        checkpoint_dir: str | Path | None = None, checkpoint_every_s: float = 900.0,
+        loss: str = "mse") -> list[float]:
     """Train (or fine-tune with ``freeze_geometry=True``) on a list of designs.
 
     Bagging: each ensemble head sees its own bootstrap resample of the designs (fixed per call),
@@ -626,8 +635,17 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     removed when the fit reaches ``epochs``, so a finished run leaves nothing behind to resume. A checkpoint whose
     recipe does not match this call — designs, epochs, batch size, learning rate or seed — is ignored and replaced,
     because resuming a different run's state would report one fit's loss history as another's.
+
+    ``loss`` escolhe o que o gradiente persegue: ``"mse"`` (o padrão) é o erro quadrático médio por desenho, e
+    ``"relative"`` divide o erro de cada desenho pela energia do próprio alvo antes de somar. A diferença aparece
+    quando a norma do campo varia muito entre desenhos: no absoluto, os de alvo grande dominam o gradiente e os de
+    alvo pequeno ficam perto de zero; no relativo, todos pesam igual — que é a métrica que o cartão publica. A
+    perda não muda o número medido, só o que o treino decide olhar; os dois ficam no histórico, e o cartão registra
+    qual rodou.
     """
     g = torch.Generator().manual_seed(seed)
+    if loss not in ("mse", "relative"):
+        raise ValueError(f"loss must be 'mse' or 'relative', not {loss!r}")
     for p in model.geo.parameters():
         p.requires_grad_(not freeze_geometry)
     opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr)
@@ -642,7 +660,7 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     size = n if batch_designs is None else max(1, min(int(batch_designs), n))
     chunks = [list(range(i, min(i + size, n))) for i in range(0, n, size)]
     recipe = {"n_designs": n, "epochs": int(epochs), "batch_designs": size, "lr": float(lr), "seed": int(seed),
-              "freeze_geometry": bool(freeze_geometry)}
+              "freeze_geometry": bool(freeze_geometry), "loss": loss}
     state_path = None if checkpoint_dir is None else Path(checkpoint_dir) / "fit.pt"
     hist: list[float] = []
     first = 1
@@ -679,6 +697,13 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
             err = (((pred - b.target[None]) ** 2) * m).sum(dim=(-1, -2)) / (
                 b.query_mask.sum(-1).clamp_min(1).to(pred.dtype)[None, :] * fields)  # (H, B)
             w = weights[:, idx].to(err.device)
+            if loss == "relative":
+                # a mesma lição do contato, na perda em vez de no campo: um erro quadrático absoluto é dominado pelos
+                # desenhos cujo alvo tem norma grande, e os de alvo pequeno ficam perto de zero no gradiente. Dividir
+                # pela energia de cada desenho faz todos pesarem igual em erro relativo, que é a métrica que o cartão
+                # publica — e a perda passa a ser a média do que se mede, não uma proxy com outro peso
+                energy = (((b.target[None]) ** 2) * m).sum(dim=(-1, -2)) / m.sum(dim=(-1, -2)).clamp_min(1)
+                err = err / (energy + 1e-8)
             chunk = (w * err).sum() / H
             # One backward per chunk and one step per epoch is the same update as summing every chunk and calling
             # backward once — the gradient is additive — but only one chunk's graph is alive at a time. Summing the

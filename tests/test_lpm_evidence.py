@@ -207,6 +207,27 @@ def test_the_breakeven_says_when_there_is_no_breakeven_at_all():
     assert estimated["dataset_s"] == pytest.approx(50.0)
 
 
+def test_a_family_that_reads_a_stored_campaign_declares_the_cost_of_the_case_and_not_of_the_read():
+    """O carro aparecia com 1,5 ms de "solver" — que era a leitura do campo em disco — e "nunca paga o próprio custo".
+
+    A conta certa usa o custo do caso do solver que produziu o acervo, declarado pela família (523 s, medido na
+    campanha: 12,21 h de parede para 84 casos). O módulo registra os dois números e diz qual entrou na conta.
+    """
+    from pinneapple_neural.lpm_families_industry import AhmedBody
+
+    carro = AhmedBody
+    assert carro.reference_case_seconds == pytest.approx(523.1)
+    assert carro.reference.provenance.endswith("ahmed_body.npz in this repository"), \
+        "o campo é lido de um arquivo: por isso a leitura não pode fazer o papel de solve"
+
+    from benchmarks.lpm_breakeven import breakeven
+
+    conta = breakeven(solve_s=carro.reference_case_seconds, inference_s=0.4,
+                      dataset_s=44 * carro.reference_case_seconds, train_s=436.0)
+    assert conta["speedup"] > 1000
+    assert conta["breakeven_queries"] is not None and conta["breakeven_queries"] < 60
+
+
 def test_the_solver_time_is_measured_on_different_bodies_so_a_cache_does_not_win(tmp_path):
     """Repetir o mesmo projeto mediria o cache da família: o aerofólio analítico pareceria instantâneo para sempre."""
     from benchmarks.lpm_breakeven import solve_seconds

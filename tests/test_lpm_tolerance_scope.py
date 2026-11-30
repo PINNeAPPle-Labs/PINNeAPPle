@@ -29,16 +29,31 @@ def test_the_scope_splits_the_two_errors_and_weights_them_like_the_family_metric
 
 
 def test_the_car_declares_a_standard_it_actually_meets_and_says_where_it_was_measured():
-    assert AhmedBody.tolerance == 0.17
+    assert AhmedBody.tolerance == 0.14
     nota = AhmedBody.tolerance_note
-    assert "0,166" in nota and "envelope" in nota and "60 m/s" in nota   # o número medido, e a fronteira
-    assert "0,15" in nota                                                # o padrão antigo, e por que caiu
+    assert "0,1335" in nota and "envelope" in nota and "60 m/s" in nota   # o número medido, e a fronteira
+    assert "0,17" in nota and "defeito de representação" in nota          # o padrão anterior, e por que caiu
 
 
 def test_the_car_card_carries_the_note_and_the_machine_readable_licence_flag():
     descrito = AhmedBody().describe()
-    assert descrito["tolerance"] == 0.17 and descrito["tolerance_note"].startswith("decidido em 30/11/2026")
+    assert descrito["tolerance"] == 0.14 and descrito["tolerance_note"].startswith("decidido em 30/11/2026")
     assert descrito["reference"]["non_commercial"] is False              # o acervo do carro é cc-by-4.0
+
+
+def test_the_car_conditioning_carries_the_body_and_not_only_the_speed():
+    """A malha da campanha é uma só: sem os descritores, o modelo recebe o mesmo corpo 44 vezes.
+
+    Foi o que manteve o erro em 0,20 enquanto 1.200 épocas e três sementes não moviam nada. Estes dois números são o
+    corpo, e é o condicionamento que os leva até a rede.
+    """
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+
+    corpo = DesignSpec(geometry={"slant_deg": 30.0, "clearance_mm": 50.0}, operating={"speed_ms": 60.0},
+                       geometry_id=0, label="pp_car:corpo", split="test")
+    valores = AhmedBody().conditioning(corpo)
+    assert set(valores) == {"speed_ms", "slant_deg", "clearance_mm"}
+    assert valores["slant_deg"] == 30.0 and valores["clearance_mm"] == 50.0
 
 
 # ----------------------------------------------------------------------------------------------------------------

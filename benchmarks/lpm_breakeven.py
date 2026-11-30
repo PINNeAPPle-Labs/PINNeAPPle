@@ -151,14 +151,30 @@ def measure(out: Path, families: dict[str, Any], *, repeat: int = 3, limit: int 
             model = load_model(root)
             # três corpos diferentes para o solver, pelo motivo escrito em solve_seconds: o mesmo projeto mediria cache
             specs = family.specs() if family.specs() is not None else draw(family, 3, 1, seed=11)
+            measured = solve_seconds(family, specs[:3], repeat=repeat)
+            # uma família cujo campo vem de campanha guardada tem dois custos diferentes: o de **ler** o campo do
+            # disco (o que `field()` faz, e o que `solve_seconds` mede) e o do caso do solver que produziu aquele
+            # campo. O carro registrava 1,5 ms de "solver" contra 523 s de caso real, e o ponto de equilíbrio dizia
+            # que o modelo nunca se pagava. Quando a família declara o custo do caso, é ele que entra na conta.
+            declared = getattr(family, "reference_case_seconds", None)
+            n_designs = int(manifest.get("n_designs") or 0) or None
+            dataset_s = _stage_seconds(campaign, name, "dataset")
+            if declared:
+                dataset_s = float(n_designs) * float(declared) if n_designs else dataset_s
+                dataset_source = "declared_case_seconds x n_designs"
+            else:
+                dataset_source = "campaign" if dataset_s is not None else None
             row = breakeven(
-                solve_s=solve_seconds(family, specs[:3], repeat=repeat),
+                solve_s=declared if declared else measured,
                 inference_s=inference_seconds(model, designs[0], repeat=repeat),
-                dataset_s=_stage_seconds(campaign, name, "dataset"),
+                dataset_s=dataset_s,
                 train_s=(card.get("training") or {}).get("seconds"),
-                n_designs=int(manifest.get("n_designs") or 0) or None,
+                n_designs=n_designs,
             )
             row["n_designs"] = int(manifest.get("n_designs") or 0)
+            row["solve_s_measured"] = measured
+            row["solve_source"] = "declared_by_family" if declared else "measured"
+            row["dataset_source"] = dataset_source
             rows[name] = row
         except Exception as exc:                                   # noqa: BLE001 - uma família não derruba a tabela
             rows[name] = {"breakeven_queries": None, "note": f"não medido: {exc.__class__.__name__}: {exc}"}

@@ -36,7 +36,7 @@ CARD_SCHEMA = "pinneapple.lpm.family_card/1"
 VIEW_SCHEMA = "pinneapple.lpm.view/1"
 TRUST = "not_verified_until_independent_review"
 
-__all__ = ["CARD_SCHEMA", "TRUST", "VIEW_SCHEMA", "evaluate", "load_model", "train"]
+__all__ = ["CARD_SCHEMA", "TRUST", "VIEW_SCHEMA", "evaluate", "load_model", "tolerance_record", "train"]
 
 
 # ---------------------------------------------------------------------------------------------------------- stage 4
@@ -232,6 +232,32 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
                    "max_std": float(std_t.max()),
                    "note": "standard deviation between the bagged ensemble heads, not a confidence level"},
         "per_design": rows,
+    }
+
+
+def tolerance_record(held: dict[str, Any], tolerance: float) -> dict[str, Any]:
+    """O veredicto da tolerância, com o número que o sustenta declarado ao lado dele.
+
+    Duas leituras de um cartão são legítimas e não são a mesma: "o modelo cabe no padrão" e "o agregado do teste
+    cabe no padrão". Quando parte do teste extrapola, elas discordam — e o cartão do carro discordava em silêncio:
+    ``within_tolerance: true`` ao lado de 0,200 contra tolerância 0,17, porque o veredicto era sobre os seis corpos
+    dentro do envelope (0,166) e o número ao lado era o agregado. Nada estava errado na medição; o registro é que não
+    dizia sobre o que respondia, e um leitor automático (o índice de evidência, um relatório) escolhia o lado errado.
+
+    Este é o único lugar que decide qual número responde pela tolerância, e devolve os três campos que impedem a
+    leitura ambígua: a base (``inside_envelope`` ou ``aggregate``), o erro nessa base, e o veredicto do agregado
+    separado do veredicto da família.
+    """
+    escopo = held.get("tolerance_scope") or None
+    dentro = escopo.get("relative_l2_inside") if escopo else None
+    base = "inside_envelope" if dentro is not None else "aggregate"
+    aplica = dentro if dentro is not None else held.get("relative_l2")
+    agregado = held.get("relative_l2")
+    return {
+        "tolerance_basis": base,
+        "relative_l2_within_basis": aplica,
+        "within_tolerance": aplica is not None and float(aplica) <= tolerance,
+        "within_tolerance_aggregate": agregado is not None and float(agregado) <= tolerance,
     }
 
 
@@ -597,6 +623,15 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     medido_para_a_tolerancia = (escopo["relative_l2_inside"]
                                 if escopo and escopo["relative_l2_inside"] is not None else held["relative_l2"])
     within = medido_para_a_tolerancia is not None and medido_para_a_tolerancia <= tolerance
+    # dois números, e o cartão diz qual é qual: o agregado de `held_out.relative_l2` e o que a tolerância de fato
+    # compara. Sem isto o cartão do carro lia `within_tolerance: true` ao lado de 0,200 contra tolerância 0,17 e
+    # parecia contradição — não era, mas quem lê não tinha como saber; e um leitor automático (o índice de evidência,
+    # um relatório) escolhia o lado errado. `within_tolerance` continua sendo o veredicto da família (o subconjunto
+    # de dentro, quando há fora), e o agregado ganha o seu próprio, para nunca ser lido como se fosse o outro.
+    veredicto = tolerance_record(held, tolerance)
+    base_da_tolerancia = veredicto["tolerance_basis"]
+    agregado_dentro = veredicto["within_tolerance_aggregate"]
+    within = veredicto["within_tolerance"]
     # o teste travado é medido porque medir é de graça; o que ele *não* faz é voltar para nenhuma decisão deste
     # pipeline, e o cartão carrega isso escrito para que ninguém o use como validação sem saber
     locked = evaluate(model, _family(family_info["name"]), locked_designs, train_designs) if locked_designs else None
@@ -657,7 +692,11 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,
-                     "tolerance_scope": escopo},
+                     "tolerance_scope": escopo,
+                     # qual número respondeu pela tolerância, e o veredicto do outro — nunca implícito
+                     "tolerance_basis": base_da_tolerancia,
+                     "relative_l2_within_basis": medido_para_a_tolerancia,
+                     "within_tolerance_aggregate": agregado_dentro},
         "publication": bloco_de_publicacao(family_info["reference"]["non_commercial"]),
         "ensemble_spread": held["spread"],
         "ood": ood,

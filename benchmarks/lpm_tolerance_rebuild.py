@@ -28,7 +28,7 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
     from benchmarks.lpm_split_backfill import _familia
     from pinneapple_neural._licencas import bloco_de_publicacao
     from pinneapple_neural.lpm_stages.dataset import load_dataset
-    from pinneapple_neural.lpm_stages.fit import evaluate, load_model
+    from pinneapple_neural.lpm_stages.fit import evaluate, load_model, tolerance_record
 
     raiz = Path(run_dir)
     caminho = raiz / "model" / "card.json"
@@ -52,14 +52,14 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
                          f"o cartão é de outro modelo, e reescrever a tolerância nele seria mentir")
 
     escopo = medido["tolerance_scope"]
-    aplica = escopo["relative_l2_inside"] if escopo and escopo["relative_l2_inside"] is not None else medido["relative_l2"]
     antes = {"tolerance": cartao["held_out"].get("tolerance"), "within_tolerance": cartao["held_out"].get("within_tolerance"),
              "scope": cartao["held_out"].get("tolerance_scope")}
 
     cartao["family"]["tolerance"] = familia.tolerance
     cartao["family"]["tolerance_note"] = familia.tolerance_note
     cartao["held_out"]["tolerance"] = familia.tolerance
-    cartao["held_out"]["within_tolerance"] = aplica is not None and aplica <= familia.tolerance
+    veredicto = tolerance_record(medido, familia.tolerance)
+    cartao["held_out"].update(veredicto)
     cartao["held_out"]["tolerance_scope"] = escopo
     cartao["publication"] = bloco_de_publicacao(familia.reference.non_commercial)
 
@@ -78,8 +78,10 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
         caminho.write_text(json.dumps(cartao, indent=2, ensure_ascii=False), encoding="utf-8")
     return {"run": str(raiz), "family": cartao["family"]["name"], "dry_run": dry_run,
             "before": antes, "after": {"tolerance": familia.tolerance,
-                                       "within_tolerance": cartao["held_out"]["within_tolerance"],
-                                       "error_in_scope": aplica, "scope": escopo},
+                                       "within_tolerance": veredicto["within_tolerance"],
+                                       "within_tolerance_aggregate": veredicto["within_tolerance_aggregate"],
+                                       "basis": veredicto["tolerance_basis"],
+                                       "error_in_scope": veredicto["relative_l2_within_basis"], "scope": escopo},
             "publication": cartao["publication"]}
 
 

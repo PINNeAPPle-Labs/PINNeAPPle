@@ -229,9 +229,9 @@ FILA: tuple[Item, ...] = (
          "30/11/2026 e agora legível por máquina, não por leitura de texto: `Reference.non_commercial` marca o acervo, "
          "`_licencas.PUBLICACAO_ACERVO_NAO_COMERCIAL` diz o que sai — números, cartões e figuras **sim**; pesos e "
          "dataset derivado **não** — e `require_publishable` recusa o resto em vez de confiar em disciplina",
-         "sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um modelo da asa "
-         "passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que "
-         "permite publicar o resultado da asa sem esperar resposta da Luminary",
+         "sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da "
+         "asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o "
+         "que permite publicar o resultado da asa sem esperar resposta da Luminary",
          "feito (meia hora)",
          "o cartão de um modelo de acervo não comercial carrega o bloco `publication` com o que sai e o que não sai, "
          "`require_publishable` levanta para pesos e dataset, e o teste cobre os dois lados",

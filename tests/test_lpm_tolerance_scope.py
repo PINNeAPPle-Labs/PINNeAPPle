@@ -39,3 +39,50 @@ def test_the_car_card_carries_the_note_and_the_machine_readable_licence_flag():
     descrito = AhmedBody().describe()
     assert descrito["tolerance"] == 0.17 and descrito["tolerance_note"].startswith("decidido em 30/11/2026")
     assert descrito["reference"]["non_commercial"] is False              # o acervo do carro é cc-by-4.0
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# O registro: qual número responde pela tolerância, dito no cartão em vez de inferido por quem lê.
+# ----------------------------------------------------------------------------------------------------------------
+
+def test_the_record_names_the_number_the_verdict_is_about():
+    """O cartão do carro dizia `within_tolerance: true` ao lado de 0,200 e tolerância 0,17 — e estava certo.
+
+    O veredicto é sobre os 0,166 dos seis corpos dentro do envelope; o 0,200 é o agregado, que mistura os quatro que
+    extrapolam. O que faltava era o registro dizer qual é qual — e é isso que este teste fixa, com os números do
+    cartão real.
+    """
+    from pinneapple_neural.lpm_stages.fit import tolerance_record
+
+    cartao_do_carro = {"relative_l2": 0.20039, "tolerance_scope": {"relative_l2_inside": 0.16577,
+                                                                  "relative_l2_outside": 0.24293,
+                                                                  "n_inside": 6, "n_outside": 4}}
+    registro = tolerance_record(cartao_do_carro, 0.17)
+    assert registro["tolerance_basis"] == "inside_envelope"
+    assert registro["relative_l2_within_basis"] == 0.16577
+    assert registro["within_tolerance"] is True            # dentro do envelope, que é o que a tolerância promete
+    assert registro["within_tolerance_aggregate"] is False  # o agregado não, e o cartão não pode fingir que sim
+
+
+def test_without_a_scope_the_two_verdicts_are_the_same_and_the_basis_says_so():
+    from pinneapple_neural.lpm_stages.fit import tolerance_record
+
+    registro = tolerance_record({"relative_l2": 0.04}, 0.05)
+    assert registro["tolerance_basis"] == "aggregate"
+    assert registro["relative_l2_within_basis"] == 0.04
+    assert registro["within_tolerance"] is True and registro["within_tolerance_aggregate"] is True
+
+    reprovado = tolerance_record({"relative_l2": 0.09}, 0.05)
+    assert reprovado["within_tolerance"] is False and reprovado["within_tolerance_aggregate"] is False
+
+
+def test_a_scope_without_an_inside_number_falls_back_to_the_aggregate_instead_of_inventing_one():
+    """Um escopo que só tem os de fora não pode virar "passou": sem número de dentro, quem responde é o agregado."""
+    from pinneapple_neural.lpm_stages.fit import tolerance_record
+
+    registro = tolerance_record({"relative_l2": 0.30, "tolerance_scope": {"relative_l2_inside": None,
+                                                                         "relative_l2_outside": 0.30,
+                                                                         "n_inside": 0, "n_outside": 3}}, 0.05)
+    assert registro["tolerance_basis"] == "aggregate"
+    assert registro["within_tolerance"] is False
+

@@ -33,7 +33,11 @@ def test_shared_points_with_different_parameters_are_different_signatures():
     treino = [_design([i / 10.0, 0.5]) for i in range(6)]
     modelo.remember_training_set(treino)
     assert len(modelo.train_codes) == 6, "parâmetros diferentes sobre a mesma nuvem de pontos são desenhos diferentes"
-    assert modelo.train_codes.shape[-1] == 8 + 2, "a assinatura é o código de geometria seguido dos parâmetros"
+    from pinneapple_neural.lpm import shape_profile
+
+    n_forma = shape_profile(_design([0.0, 0.0]).points, _design([0.0, 0.0]).normals).numel()
+    assert modelo.train_codes.shape[-1] == 8 + 2 + n_forma, \
+        "a assinatura é o código de geometria, os parâmetros e o perfil de forma"
 
 
 def test_a_design_outside_the_trained_range_is_flagged_and_one_inside_is_not():
@@ -133,3 +137,45 @@ def test_a_block_that_does_not_vary_in_training_does_not_divide_by_zero():
     assert relatorio["ood"] is False and relatorio["ood_score"] < 1.5, relatorio
     fora = modelo.ood(_design([0.35, 9.0], pontos=pontos))
     assert "operating parameters" in " ".join(fora["reasons"]), fora
+
+
+def test_the_shape_profile_sees_a_change_that_the_network_code_does_not():
+    """A medição que motivou o perfil: média sobre pontos não vê arranjo.
+
+    Um corpo com o triplo de aletas muda a distribuição das distâncias entre pares de pontos mesmo quando muda pouco
+    a média das posições. O perfil é determinístico e não tem peso treinável — o mesmo corpo tem de dar o mesmo vetor
+    em qualquer chamada.
+    """
+    from pinneapple_neural.lpm import shape_profile
+
+    def chapa(n: int) -> tuple[torch.Tensor, torch.Tensor]:
+        ys = torch.linspace(0.0, 1.0, n)
+        pontos = torch.stack([torch.zeros(n), ys, torch.zeros(n)], dim=1)
+        return pontos, torch.tensor([[0.0, 1.0, 0.0]] * n)
+
+    poucas, normais = chapa(12)
+    muitas = [torch.stack([torch.full((12,), float(i) * 0.05), torch.linspace(0.0, 1.0, 12), torch.zeros(12)], dim=1)
+              for i in range(6)]
+    muitas = torch.cat(muitas)
+    perfil_poucas = shape_profile(poucas, normais)
+    perfil_muitas = shape_profile(muitas, torch.tensor([[0.0, 1.0, 0.0]] * len(muitas)))
+    assert torch.equal(perfil_poucas, shape_profile(poucas, normais)), "o perfil não pode depender de semente"
+    assert float((perfil_muitas - perfil_poucas).norm()) > 0.1, "seis chapas não podem parecer uma"
+
+
+def test_a_shape_the_model_never_saw_is_flagged_through_the_profile_block():
+    """O alarme atende ao bloco de forma mesmo com a condição de operação familiar.
+
+    O treino tem de variar a forma (de duas a sete chapas): um acervo com **uma** geometria não dá régua de forma a
+    ninguém, e o bloco se cala — que é o comportamento certo, e por isso o teste não pode montar esse caso.
+    """
+    def chapas(n: int) -> list[list[float]]:
+        return torch.cat([torch.stack([torch.full((12,), float(i) * 0.05), torch.linspace(0.0, 1.0, 12),
+                                       torch.zeros(12)], dim=1) for i in range(n)]).tolist()
+
+    modelo = _modelo()
+    treino = [_design([i / 10.0, 0.5], pontos=chapas(2 + i)) for i in range(6)]
+    modelo.remember_training_set(treino)
+    modelo.calibrate_ood([_design([0.25, 0.5], pontos=chapas(3)), _design([0.75, 0.5], pontos=chapas(6))])
+    assert modelo.ood(_design([0.5, 0.5], pontos=chapas(4)))["ood"] is False, "quatro chapas estão entre duas e sete"
+    assert modelo.ood(_design([0.5, 0.5], pontos=chapas(40)))["ood"] is True

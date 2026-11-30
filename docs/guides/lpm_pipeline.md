@@ -593,7 +593,9 @@ family's physical units, with the scale undone.
   near-duplicate beside every entry, and a nearest-neighbour reference collapses to that step and flags everything.
   Shape and condition are measured on **two separate scales** and the alarm answers to whichever passes its own
   threshold: one scale for both, as it was, hides one of them — the airfoil's 36 % section sat at 0.02 of the mixed
-  score because the condition spread (four conditions per body) is what sets the scale. The threshold comes from the
+  score because the condition spread (four conditions per body) is what sets the scale. The shape side carries two
+  vectors: the network's geometry code and `shape_profile` (a deterministic D2 + principal-axes + normal-orientation
+  descriptor, no trainable weight), because the code is a mean over points and a mean does not see arrangement. The threshold comes from the
   **validation** split. `benchmarks/lpm_ood_rebuild.py` rewrites the reference of an
   already-trained model without touching its weights and records `rebuilt.evaluated_on`,
   `rebuilt.calibration_is_the_measure` (true when the manifest has no separate validation, as with `pp_car`) and

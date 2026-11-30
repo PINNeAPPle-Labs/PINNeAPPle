@@ -74,19 +74,19 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `python -m benchmarks.lpm_split_backfill ~/lpm-campaign/*`
 
-### 4. O código de geometria do alarme é cego a parte das mudanças de forma — na fila
+### 4. O código de geometria do alarme é cego a parte das mudanças de forma — EM ANDAMENTO — na fila
 
 **O que é.** medido nas próprias sondas das famílias: triplicar a contagem de aletas move o código **0,07** do espaçamento típico entre corpos de treino, uma razão de área 2,4× move 0,51, e uma curvatura 3× move 0,88 — todas abaixo do limiar de 1,5, então passam como conhecidas; já uma espessura 4× move 9,8 e acusa
 
-**Por que aqui.** é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar
+**Por que aqui.** é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar. Feito até aqui: um descritor de forma determinístico (`shape_profile`, D2 + eixos + normais) entrou na assinatura como terceiro bloco. Numa chapa com 40 aletas contra 2 a 7 de treino ele acusa, e a espessura 4× do aerofólio passou a acusar em 9,8 (antes, com uma régua só, ficava em 0,02). **Não mudou ainda** o veredicto das três sondas reais: curvatura 1,22, aletas 0,90, razão de área 0,11 — todas abaixo do limiar de 1,5, e no fin e no bocal os corpos de fato caem dentro do espalhamento de treino. O resto do item é decidir se o caminho é descritor melhor ou sonda mais dura
 
-**Quanto custa.** 1 dia de trabalho + 1 a 2 h de máquina por modelo
+**Quanto custa.** 1 dia de trabalho + 1 a 2 h de máquina por modelo (meio dia feito)
 
-**Sai da fila quando.** uma sonda de aleta, uma de razão de área e uma de curvatura acusadas, sem aumentar o número de corpos de teste acusados além do que está de fato fora da faixa
+**Sai da fila quando.** uma sonda de aleta, uma de razão de área e uma de curvatura acusadas, sem aumentar o número de corpos de teste acusados além do que está de fato fora da faixa — ou a decisão escrita de que esses três casos não são novidade de forma
 
 **Depende de.** item 3
 
-**Onde.** `pinneapple_neural/lpm.py (GeometryEncoder) e lpm_family*, que definem a nuvem de pontos`
+**Onde.** `pinneapple_neural/lpm.py (shape_profile) e lpm_family*, que definem a nuvem de pontos`
 
 ### 5. Fazer o carro caber no padrão — na fila
 

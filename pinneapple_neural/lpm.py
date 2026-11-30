@@ -51,12 +51,57 @@ __all__ = [
     "ellipse_design_space",
     "fit",
     "multiscale_neighbourhood",
+    "shape_profile",
     "stack_designs",
 ]
 
 #: Tag of the mid-fit checkpoint ``fit`` writes when it is given a ``checkpoint_dir``; it identifies the file's shape,
 #: not a published artefact.
 CHECKPOINT_SCHEMA = "pinneapple.lpm.fit_checkpoint/1"
+
+
+def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.Tensor:
+    """Descritor de forma determinístico, para o alarme de fora da faixa — **não** para a rede.
+
+    O código de geometria da rede é uma média (e um máximo) de uma MLP sobre os pontos, e média sobre pontos não vê
+    arranjo: medido, triplicar a contagem de aletas de um dissipador move o código 0,07 do espaçamento típico entre
+    corpos de treino, e uma razão de área 2,4× move 0,51. Este descritor existe porque uma biblioteca não pode
+    perguntar "este corpo é novo?" com um indicador que não distingue corpos.
+
+    Três blocos, todos invariantes a translação e rotação mas **não** a forma:
+
+    - **D2** — o histograma das distâncias entre pares de pontos da superfície (Osada et al., 2002), normalizado pela
+      maior distância da própria nuvem: conta quanto da superfície está perto de si mesma, que é o que muda quando se
+      triplica o número de aletas ou se engrossa um perfil;
+    - **eixos principais** — os valores singulares normalizados pelo maior (a proporção do corpo) e o tamanho da
+      amostra em milhares de pontos (nesta biblioteca a amostragem é por feição, então a contagem carrega arranjo);
+    - **orientação das normais** — um histograma da componente |n_x|: uma chapa tem uma direção, um corpo aletado tem
+      muitas.
+
+    Custa O(n²) numa subamostra fixa de ``n_pontos`` e não tem peso treinável: dois corpos iguais dão o mesmo vetor
+    em qualquer máquina, e o resultado não depende de semente.
+    """
+    pts = points.detach().cpu().float()
+    if pts.shape[0] < 3:
+        return torch.zeros(bins + 4, dtype=torch.float32)
+    idx = torch.linspace(0, pts.shape[0] - 1, min(n_pontos, pts.shape[0])).long()
+    amostra = pts[idx]
+    pares = torch.cdist(amostra, amostra)[torch.triu_indices(len(amostra), len(amostra), offset=1).unbind()]
+    alcance = pares.max().clamp_min(1e-9)
+    d2 = torch.histc(pares / alcance, bins=bins, min=0.0, max=1.0)
+    d2 = d2 / d2.sum().clamp_min(1e-9)
+    centrado = pts - pts.mean(0)
+    singulares = torch.linalg.svdvals(centrado)[:3]
+    eixos = singulares / singulares.max().clamp_min(1e-9)
+    tamanho = torch.tensor([float(pts.shape[0]) / 1000.0])
+    nrm = normals.detach().cpu().float()
+    if nrm.numel():
+        a = nrm.abs() / nrm.norm(dim=1, keepdim=True).clamp_min(1e-9)
+        orientacao = torch.histc(a[:, 0], bins=bins, min=0.0, max=1.0)
+        orientacao = orientacao / orientacao.sum().clamp_min(1e-9)
+    else:
+        orientacao = torch.zeros(bins)
+    return torch.cat([d2, eixos, tamanho, orientacao])
 
 
 class FourierEncoding(nn.Module):
@@ -323,6 +368,8 @@ class LargePhysicsModel(nn.Module):
         # a régua única da versão anterior; mantida só para um ``model.pt`` antigo continuar carregando (as réguas
         # de forma e condição são medidas na hora, de `train_codes`, e não precisam de buffer)
         self.register_buffer("ood_ref", torch.tensor(0.0))
+        # quantas colunas do fim da assinatura são o perfil de forma de `shape_profile` (0 = checkpoint anterior a ele)
+        self.register_buffer("ood_shape_dim", torch.tensor(0))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
         """Ensemble members for a padded batch: (H, B, Q, f)."""
@@ -376,7 +423,11 @@ class LargePhysicsModel(nn.Module):
         corpo de forma inédita com uma condição conhecida fica *dentro* dessa escala — passa como se fosse conhecido.
         Medido: dois corpos claramente diferentes ficam a 0,007–0,021 no código de geometria, contra ~0,5 do
         espalhamento das condições. Aqui cada bloco é dividido pela **sua própria** escala, e o alarme atende a
-        qualquer um dos dois que passe do limite.
+        qualquer um que passe do limite.
+
+        A forma é medida em **dois** vetores porque o código da rede, sendo uma média sobre pontos, não vê arranjo
+        (medido: triplicar as aletas move o código 0,07 do espaçamento típico). O segundo é :func:`shape_profile`, que
+        não é treinável e existe só para esta pergunta.
         """
         if len(self.train_codes) < 2:
             return 0.0, ["no training reference stored"]
@@ -389,31 +440,38 @@ class LargePhysicsModel(nn.Module):
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
 
-        tem_parametros = bool(x.params.numel()) and tc.shape[-1] > code.shape[-1]
-        if not tem_parametros:
-            # sem parâmetros não há duas réguas: a distância da forma contra a escala da forma
-            ref = self._reference(tc)
-            if ref <= 0.0:
-                return 0.0, reasons
-            return float(torch.cdist(code[None], tc)[0].min() / ref), reasons
-
-        params = x.params.to(code.dtype)
-        if float(self.ood_params_normalized) > 0.5:
-            params = self._normalize_params(params)
-        codigos, parametros = tc[:, :code.shape[-1]], tc[:, code.shape[-1]:]
-        escala_forma = self._reference(codigos)
-        escala_condicao = self._reference(parametros)
+        n_forma = int(self.ood_shape_dim)
+        n_codigo = code.shape[-1]
+        n_condicao = max(0, tc.shape[-1] - n_codigo - n_forma)
+        tem_parametros = bool(x.params.numel()) and n_condicao > 0
+        codigos = tc[:, :n_codigo]
+        perfis = tc[:, n_codigo + n_condicao:] if n_forma else None
+        perfil = shape_profile(x.points, x.normals).to(code.device, code.dtype) if n_forma else None
         nota = 0.0
-        if escala_forma > 0.0:                       # 0 quando o acervo não varia forma: a régua não opina
-            nota = max(nota, float(torch.cdist(code[None], codigos)[0].min() / escala_forma))
-        if escala_condicao > 0.0:
-            nota = max(nota, float(torch.cdist(params[None], parametros)[0].min() / escala_condicao))
+        escala_codigo = self._reference(codigos)
+        if escala_codigo > 0.0:                      # 0 quando o acervo não varia forma: a régua não opina
+            nota = max(nota, float(torch.cdist(code[None], codigos)[0].min() / escala_codigo))
+        if perfil is not None and perfis is not None:
+            escala_perfil = self._reference(perfis)
+            if escala_perfil > 0.0:
+                nota = max(nota, float(torch.cdist(perfil[None], perfis)[0].min() / escala_perfil))
+
+        params = x.params.to(code.dtype) if tem_parametros else None
+        if params is not None:
+            if float(self.ood_params_normalized) > 0.5:
+                params = self._normalize_params(params)
+            parametros = tc[:, n_codigo:n_codigo + n_condicao]
+            escala_condicao = self._reference(parametros)
+            if escala_condicao > 0.0:
+                nota = max(nota, float(torch.cdist(params[None], parametros)[0].min() / escala_condicao))
         if nota == 0.0 and not reasons:
-            # nenhum dos dois blocos varia no treino (o caso de um acervo de um corpo só): volta à régua única
-            nota = float(torch.cdist(torch.cat([code, params])[None], tc)[0].min() / self._reference(tc))
+            # nenhum dos blocos varia no treino (o caso de um acervo de um corpo só): volta à régua única
+            assinatura = torch.cat([code] + ([params] if params is not None else [])
+                                   + ([perfil] if perfil is not None else []))
+            nota = float(torch.cdist(assinatura[None], tc)[0].min() / self._reference(tc))
         return nota, reasons
 
-    def _reference(self, bloco: torch.Tensor) -> float:
+    def _reference(self, bloco: torch.Tensor, quantil: float = 0.5) -> float:
         """A escala do "longe" num bloco: a distância mediana entre dois desenhos de treino distintos daquele bloco.
 
         Já foi o 95º percentil da distância ao vizinho mais próximo, e isso quebra sempre que o acervo repete o mesmo
@@ -422,6 +480,10 @@ class LargePhysicsModel(nn.Module):
         para o passo do tempo, e a referência encolhe até o alarme acusar 98 de 98 desenhos. A mediana entre pares
         não depende de quase-duplicatas: ela mede o tamanho do espaço de projeto, que é a escala em que "longe" faz
         sentido. Um bloco que não varia no treino devolve 0, e quem chama trata 0 como "esta régua não opina".
+
+        ``quantil`` fica exposto porque a régua pode ser o quartil de baixo em vez da mediana, mas o padrão é a
+        mediana: no aerofólio completo, o percentil 25 e a mediana dão o mesmo valor (0,225) porque a distribuição das
+        distâncias entre perfis é degenerada, e um ajuste que não muda nada não deve ser o padrão.
         """
         unicos = torch.unique(bloco.detach().cpu(), dim=0)
         if len(unicos) < 2:
@@ -501,6 +563,11 @@ class LargePhysicsModel(nn.Module):
             self.ood_params_normalized = torch.tensor([1.0], device=dev)
         else:
             self.ood_params_normalized = torch.tensor([0.0], device=dev)
+        # o perfil de forma entra no fim da assinatura: o código da rede é o que ela aprendeu, e este é o que o
+        # alarme consegue ler — ver `shape_profile` para o motivo de não ser o mesmo vetor
+        perfis = torch.stack([shape_profile(d.points, getattr(d, "normals", torch.zeros(0, 3))) for d in designs])
+        stacked = torch.cat([stacked, torch.round(perfis, decimals=6)], dim=1)
+        self.ood_shape_dim = torch.tensor(int(perfis.shape[1]), device=dev)
         self.train_codes = torch.unique(stacked, dim=0).to(dev)
 
     def _normalize_params(self, p: torch.Tensor) -> torch.Tensor:

@@ -302,6 +302,12 @@ hub = [
   "onnxruntime>=1.18",
 ]
 
+# The lab's index on a shared database (pinneapple_lab.remote): Postgres with psycopg. Without it the lab runs on
+# SQLite exactly as before; the object storage side needs fsspec, which is a declared dependency.
+postgres = [
+  "psycopg[binary]>=3.1",
+]
+
 # PINNeAPPle Flow + Flow Studio (pinneapple_flow; python -m pinneapple_flow studio): the store (SQLite by default,
 # Postgres with psycopg), the safe equation parser (SymPy), the local server. LLM planning needs the [llm] extra or
 # a local Ollama server.

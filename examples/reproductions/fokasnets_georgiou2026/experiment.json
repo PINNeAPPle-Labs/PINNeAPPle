@@ -235,9 +235,9 @@
  "lab": {},
  "provenance": {
   "source": "experiment()",
-  "git": "6fe63841a",
-  "created": "2026-11-30T14:31:01Z",
-  "seconds": 0.106,
+  "git": "f7b37da75",
+  "created": "2026-11-30T14:35:23Z",
+  "seconds": 0.197,
   "error": null,
   "environment": {
    "python": "3.11.16",

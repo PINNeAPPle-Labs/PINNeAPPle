@@ -36,13 +36,15 @@ The completion fed with the exact solution in the moments: the accuracy floor of
 | trace error from exact data | 5.15e-13 | 3.1e-12 |
 | condition number of `Jr` at the exact solution | 7.86 | 6.0e3 |
 
-The trace error is the number that matters, and it is two times smaller than the paper's. The condition number is not comparable in magnitude: it is measured here on the row-scaled system of App. B.2 at the exact solution, and the paper does not state the scaling its 6.0e3 refers to.
+The trace error is the number that matters, and it is 6 times smaller than the paper's. The condition number is not comparable in magnitude: it is measured here on the row-scaled system of App. B.2 at the exact solution, and the paper does not state the scaling its 6.0e3 refers to.
 
 ## Ordering the paper claims
 
 - **holds**: Fokas-PINN is the most accurate on the completed trace
 - **holds**: Fokas-PINN is the most accurate on `E_test`
 - **holds**: the two lifted models impose the Dirichlet data exactly
+
+The standard PINN is outside the factor-2 band on `E_test`, `E_interior`, `E_neumann`: it is the baseline this reproduction is least faithful to, and the reported checkpoint is the final iterate rather than the best validation one (TARGETS.md deviation 2).
 
 `E_test` of the Fokas-PINN against the two baselines: 252x better than the PINN and 11x better than the lifted PINN (the paper reports up to 2-5 orders of magnitude on the elliptic problems).
 

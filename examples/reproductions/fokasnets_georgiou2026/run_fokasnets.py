@@ -161,7 +161,8 @@ def report() -> None:
              f"| size `n x m` | {int(runs['construction']['n'])} x {int(runs['construction']['m'])} | 128 x 64 |",
              f"| trace error from exact data | {runs['construction']['trace_error']:.3g} | 3.1e-12 |",
              f"| condition number of `Jr` at the exact solution | {runs['construction']['cond']:.3g} | 6.0e3 |",
-             "", "The trace error is the number that matters, and it is two times smaller than the paper's. The "
+             "", "The trace error is the number that matters, and it is "
+             f"{3.1e-12 / runs['construction']['trace_error']:.0f} times smaller than the paper's. The "
              "condition number is not comparable in magnitude: it is measured here on the row-scaled system of "
              "App. B.2 at the exact solution, and the paper does not state the scaling its 6.0e3 refers to.",
              "", "## Ordering the paper claims", ""]
@@ -177,6 +178,11 @@ def report() -> None:
     for label, ok in claims:
         rows.append(f"- {'**holds**' if ok else 'does not hold'}: {label}")
     ratio = {name: medians[name]["E_test"] / medians["Fokas-PINN"]["E_test"] for name in medians}
+    off = [f"{m}" for m in METRICS if _verdict(medians["PINN"][m], PAPER["PINN"][m]) != "reproduced"]
+    if off:
+        rows += ["", f"The standard PINN is outside the factor-2 band on {', '.join('`' + m + '`' for m in off)}: it "
+                     "is the baseline this reproduction is least faithful to, and the reported checkpoint is the "
+                     "final iterate rather than the best validation one (TARGETS.md deviation 2)."]
     rows += ["", f"`E_test` of the Fokas-PINN against the two baselines: {ratio['PINN']:.0f}x better than the PINN "
                  f"and {ratio['lifted PINN']:.0f}x better than the lifted PINN (the paper reports up to 2-5 orders "
                  "of magnitude on the elliptic problems).", ""]

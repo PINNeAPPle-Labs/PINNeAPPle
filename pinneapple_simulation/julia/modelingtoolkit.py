@@ -96,7 +96,9 @@ import DifferentialEquations as DE
 
 """A thermal port: the node temperature, and the heat flow into the component (Modelica's HeatPort)."""
 @connector function ThermalPort(; name)
-    @variables T(t) q(t)
+    # `connect=Flow` is what tells ModelingToolkit that q is the flow variable of the connector (the one `connect`
+    # sums); without it the circuit comes out unbalanced -- 7 equations and 4 states -- instead of solvable
+    @variables T(t) q(t) [connect=Flow]
     System(Equation[], t, [T, q], []; name=name)     # no equations: the port's unknowns are named explicitly
 end
 
@@ -159,7 +161,9 @@ function thermal_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2,
         connect(wall.port, r_leak.a),
         connect(r_leak.b, ambient.port),
     ]
-    @named circuit = System(connections, t)
+    # the subsystems have to be named here: `connect` names their ports, and the parent has to be told which
+    # systems those names belong to (ModelingToolkit 11 does not infer them from the equations)
+    @named circuit = System(connections, t; systems=[heater, wall, fluid, r_wall, r_leak, ambient, outlet])
     return structural_simplify(circuit)
 end
 
@@ -171,6 +175,7 @@ function simulate_circuit(; Q=1000.0, C_wall=5.0e3, C_fluid=2.0e3, R_wall=1.0e-2
                           T_amb=T_amb, mdot_cp=mdot_cp)
     prob = DE.ODEProblem(sys, [], (0.0, Float64(t_end)))
     alg = Core.eval(DE, Meta.parse(String(alg_name)))
+    alg = alg isa Type ? alg() : alg        # `Rodas5P` is a type; `solve` wants the instance
     kw = (reltol=Float64(reltol), abstol=Float64(abstol))
     kw = saveat === nothing ? kw : (; kw..., saveat=Float64.(saveat))
     sol = DE.solve(prob, alg; kw...)

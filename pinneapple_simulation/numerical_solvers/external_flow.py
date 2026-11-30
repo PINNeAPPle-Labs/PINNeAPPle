@@ -602,6 +602,41 @@ mergePatchPairs ();
         self.run(case, procs, log)
         return self.read(case)
 
+    def mesh_study(self, case: str, densities: Sequence[float], procs: int = 4,
+                   quantities: Sequence[str] = ("CD", "CL"), log: Callable[[str], None] = print,
+                   max_band: float = 0.05) -> dict:
+        """Run the same case on a family of mesh densities and return the GCI band of each coefficient (#437).
+
+        ``densities`` is a ``cells_per_length`` ladder with a constant ratio, coarse first -- the knob this class
+        already documents for a GCI study. Each level is written and solved in ``<case>_m<i>``, so the meshes and
+        their logs stay on disk next to the result. Returns the per-quantity dict of
+        :class:`pinneapple_analysis.verification.mesh_family.MeshFamily` (``gci``, ``order``, ``extrapolated``),
+        raising ``ValueError`` on fewer than three densities, a non-constant ratio, or a coefficient that does not
+        move at all (no error, no order).
+
+        This runs OpenFOAM, so it is a method of the case and not part of any default lab sweep: on a machine without
+        a working ``FOAM_BASHRC`` it raises where :meth:`run` already raises.
+        """
+        from pinneapple_analysis.verification.mesh_family import mesh_family
+
+        densities = [float(d) for d in densities]
+
+        def _at(n: float) -> dict[str, float]:
+            import dataclasses
+            level = dataclasses.replace(self, cells_per_length=n)
+            result = level.solve(f"{case}_m{densities.index(n)}", procs, log)
+            coefficients = result.coefficients
+            return {q: float(coefficients[q]) for q in quantities}
+
+        family = mesh_family(_at, densities, quantities, h_of=lambda n: 1.0 / n)
+        for q in quantities:
+            log(f"  {q}: {family.quantities[q]['values']} -> GCI {family.band(q):.2%}, "
+                f"observed order {family.quantities[q]['order']:.2f}")
+        over = [q for q in quantities if family.band(q) > max_band]
+        if over:
+            log(f"  the band is above {max_band:.0%} for {', '.join(over)}: the finest mesh is not converged yet")
+        return family.quantities
+
     # -------------------------------------------------------------- results
     def force_history(self, case: str, faces: bool = False) -> List[Dict[str, Any]]:
         """Forces at every written iteration (``write_every``): ``[{"iteration", "CD", "CL", "drag_N", "lift_N",

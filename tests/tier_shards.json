@@ -595,6 +595,7 @@
     "tests/test_mc_dropout_reference.py",
     "tests/test_mcp_server.py",
     "tests/test_mesh_curvature.py",
+    "tests/test_mesh_study.py",
     "tests/test_mesh_dynamics_mgn.py",
     "tests/test_mesh_generation.py",
     "tests/test_mesh_primitives_registry.py",

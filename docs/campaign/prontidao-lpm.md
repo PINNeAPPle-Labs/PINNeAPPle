@@ -285,3 +285,22 @@ campanha.
 O que foi feito: o portão local passa a rodar por arquivo (`for f in tests/test_lpm_*.py; do pytest "$f"; done`), que é
 o que o CI morto por billing faria de todo modo, e o resultado fica registrado. **Não está consertado** — está contido,
 e está dito.
+
+### Atualização de 30/11, 15h — o fecho das sequências
+
+| frente | estado | número |
+|---|---|---|
+| os sete modelos | **7 de 7 passam** nas nove checagens, depois do reajuste da asa | `modelos-verificados.md`, `modelos-lpm.json` |
+| o alarme da asa | falsos positivos 4 → **0** com a caixa certa; os 2 falsos negativos são desenhos 0,5 % e 2,3 % fora do envelope | `extrapolacao-e-cobertura.md` |
+| "extrapolação" na campanha | em cinco das sete famílias **todos** os desenhos rotulados saem do envelope por menos de 5 %; só o `pp_reservoir_opm` extrapola de verdade (51,7 %) | idem, seção do excesso |
+| a cauda do aerofólio | p90 de 0,599 é **denominador**, não geometria: erro absoluto plano em α (correlação +0,00) | `modelos-verificados.md` |
+| as representações | quatro medidas; o carro não discrimina (malha compartilhada); o `pp_fin` responde | `representacoes.md` |
+| regressão científica | 9 + 3 + 5 + 5 testes de auditoria, mais 22 invariantes que rodam contra a campanha em disco | `tests/test_lpm_model_audit.py`, `test_lpm_boxes.py`, `test_lpm_campaign_snapshot.py` |
+
+Duas coisas ficaram medidamente em aberto, e não por falta de tempo:
+
+- **o `pp_shift_wing` não cabe na tolerância de 0,15** (0,347 com as 600 épocas da receita). O cartão anterior tinha
+  2400 épocas — um número que não está na receita do repositório — e 0,318. A família que serve de régua externa
+  precisa de mais dado ou de mais orçamento, e isso é decisão de 2027;
+- **a tela das representações numa família com geometria variável** está rodando; a do carro não vale como veredicto
+  porque todos os corpos compartilham a malha e o código de geometria é o mesmo nas quatro.

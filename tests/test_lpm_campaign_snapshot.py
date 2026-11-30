@@ -41,11 +41,20 @@ def test_the_model_beats_the_mean_field(nome, cartao):
 
 
 @pytest.mark.parametrize("nome,cartao", CARTOES, ids=[n for n, _ in CARTOES])
-def test_the_tail_is_not_below_the_mean(nome, cartao):
+def test_the_two_tails_are_both_reported_and_neither_is_negative(nome, cartao):
+    """O p90 por desenho **não** tem de ficar acima do erro agrupado — afirmar isso é confundir os dois estimadores.
+
+    A primeira versão deste teste exigia `relative_l2_p90 >= relative_l2` e o `pp_shift_wing` a quebrou com 0,345
+    contra 0,347: não é defeito do cartão, é a afirmação que era falsa. O agrupado é `sqrt(Σe²/Σn²)` e o p90 é de
+    `e_i/n_i`; numa distribuição de cauda pesada a média pode passar o p90. O que se pode exigir é que os dois estejam
+    lá, que sejam finitos e não negativos — e o `pp_airfoil` mostra por que os dois importam: 0,108 e 0,599.
+    """
     held = cartao["held_out"]
-    if held.get("relative_l2_p90") is None:
-        pytest.skip(f"{nome}: cartão sem p90")
-    assert held["relative_l2_p90"] >= held["relative_l2"] - 1e-9, f"{nome}: p90 abaixo da média agrupada"
+    assert held.get("relative_l2") is not None and held["relative_l2"] >= 0
+    if held.get("relative_l2_p90") is not None:
+        assert held["relative_l2_p90"] >= 0
+    if held.get("relative_l2_p90_shared_scale") is not None:
+        assert held["relative_l2_p90_shared_scale"] >= 0
 
 
 @pytest.mark.parametrize("nome,cartao", CARTOES, ids=[n for n, _ in CARTOES])

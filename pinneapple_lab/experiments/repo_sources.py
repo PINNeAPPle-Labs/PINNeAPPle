@@ -504,6 +504,34 @@ def _weather(ctx):
 _KINDS = ("reference", "baseline", "physics", "generalization", "verification", "sanity")
 
 
+def _record_checks(ctx, ds, checks, *, prefix: str = "") -> int:
+    """Record a study's own check records on the run and in the dataset -- value, limit and verdict as written.
+
+    Nothing is recomputed and no threshold is invented: a record without a boolean verdict is skipped rather than
+    guessed, and the ``limit`` the study applied becomes the check's bound.
+    """
+    n = 0
+    for c in checks:
+        if not isinstance(c, dict):
+            continue
+        verdict = c.get("passed")
+        if isinstance(verdict, bool):
+            passed = verdict
+        elif isinstance(verdict, (int, float)) and float(verdict) in (0.0, 1.0):
+            passed = bool(verdict)          # a numpy verdict serialises as 0/1
+        else:
+            continue                        # no verdict recorded: skipped, never guessed
+        name = (prefix + re.sub(r"[^\w.]+", "_", str(c.get("name", "check"))).strip("_").lower())[:60]
+        kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
+        if c.get("value") is not None and c.get("limit") is not None:
+            kw["max"] = c["limit"]
+        ctx.check(name, passed, value=c.get("value"), detail=c.get("detail", ""), **kw)
+        ds.add(check=c.get("name", ""), kind=c.get("kind", ""), value=c.get("value"),
+               limit=c.get("limit"), passed=passed)
+        n += 1
+    return n
+
+
 def _coldplate(ctx):
     """The FNO cold-plate surrogate, imported with its own study's verdict: the certified residual bounds fail.
 
@@ -518,14 +546,7 @@ def _coldplate(ctx):
     ctx.metric("infer_ms_per_layout", s["infer_ms_per_layout"])
     ctx.metric("solver_ms_per_layout", s["solver_ms_per_layout"])
     ds = ctx.dataset("checks", description="The study's own checks of the cold-plate FNO, one row per check")
-    for c in s["checks"]:
-        name = "coldplate_" + re.sub(r"[^\w.]+", "_", c["name"]).strip("_").lower()[:60]
-        kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
-        if c.get("value") is not None and c.get("limit") is not None:
-            kw["max"] = c["limit"]
-        ctx.check(name, bool(c["passed"]), value=c.get("value"), detail=c.get("detail", ""), **kw)
-        ds.add(check=c["name"], kind=c.get("kind", ""), value=c.get("value"), limit=c.get("limit"),
-               passed=bool(c["passed"]))
+    _record_checks(ctx, ds, s["checks"], prefix="coldplate_")
     ctx.log(f"the study's own decision on this surrogate is {s['decision']}: the certified energy and L2 residual "
             "bounds and the flux balance fail, so the lab records a failed run rather than a curated pass")
     _figs(ctx, ["examples/fno_coldplate/results/fields.png", "examples/fno_coldplate/results/checks.png"],
@@ -568,18 +589,37 @@ def _nvidia(name):
             if isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(float(v)):
                 ctx.metric(k, float(v))
         ds = ctx.dataset("checks", description=f"{title}: the study's own checks, one row per check")
-        for c in d.get("checks", []):
-            check_name = re.sub(r"[^\w.]+", "_", c.get("name", "check")).strip("_").lower()[:60]
-            kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
-            if c.get("value") is not None and c.get("limit") is not None:
-                kw["max"] = c["limit"]
-            ctx.check(check_name, bool(c.get("passed")), value=c.get("value"), detail=c.get("detail", ""), **kw)
-            ds.add(check=c.get("name", ""), value=c.get("value"), limit=c.get("limit"),
-                   passed=bool(c.get("passed")))
+        _record_checks(ctx, ds, d.get("checks", []))
         ctx.log(f"the study's own decision on this stack example is {d.get('decision', 'not recorded')}; the checks "
                 "above are its records, imported as written")
         _figs(ctx, sorted(glob.glob(_p(f"examples/nvidia/{name}/results/*.png")))[:4], f"{name}_")
     return run_
+
+
+# ---------------------------------------------------------------------------------------------- NACA 0012
+_NACA = "examples/benchmark_suite/_out/naca0012/"
+
+
+def _naca0012(ctx):
+    """The NACA 0012 surrogate example, with the checks the script itself recorded against the closed form.
+
+    The reference is the Joukowski potential flow the example computes, so these are reference checks in the strict
+    sense: an exact solution, not a baseline. The thresholds were in the script before the run (10 % on the fields,
+    15 % on the surface Cp) and are imported as written, pass or fail.
+    """
+    s = _json(_NACA + "naca0012_summary.json")
+    ctx.input("setup", {"geometry": s["geometry"], "reference": s["reference"], "surrogate": s["surrogate"],
+                        "training": s["training"], "grid": s["grid"], "decision": s.get("decision", "")})
+    for key, value in s.items():
+        if isinstance(value, (int, float, str)) and not isinstance(value, bool):
+            if isinstance(value, (int, float)) and np.isfinite(float(value)):
+                ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The NACA 0012 surrogate against Joukowski potential flow, one row per "
+                     "check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the thresholds were set before the "
+            "run and the surface Cp is the tightest of them")
+    _figs(ctx, ["naca0012_flow.png", "naca0012_pinn.png", "naca0012_surface_cp.png"], "naca0012_")
 
 
 SOURCES = {
@@ -610,6 +650,8 @@ SOURCES = {
     "weather_era5": "ERA5 64 x 32 global weather model (phase 1): heat-dome forecast and z500 skill previews",
     "coldplate_fno": "Cold-plate heat sink, 2-D Fourier neural operator surrogate: the study's own certified residual "
                      "bounds, flux balance and positivity checks, imported with its verdict (REJECT)",
+    "naca0012_surrogate": "NACA 0012 at 5 deg, MLP surrogate over the field: velocity and Cp against the exact "
+                          "Joukowski potential flow, plus the surface Cp on both sides of the airfoil",
 }
 
 SCRIPTS = {
@@ -635,6 +677,7 @@ SCRIPTS = {
     "benchmark_arena": ["apps/benchmark_arena/run_public_benchmarks.py"],
     "weather_era5": ["examples/weather_forecasting/run_use_cases.py"],
     "coldplate_fno": ["examples/fno_coldplate/run.py"],
+    "naca0012_surrogate": ["examples/benchmark_suite/15_naca0012_aerodynamic_surrogate.py"],
 }
 
 LIMITATIONS = {
@@ -682,6 +725,14 @@ LIMITATIONS = {
                       "failed_validation, which is what the study's own decision says",
                       "one layout family, one mesh; the surrogate was trained on the layouts of "
                       "examples/nvidia/07_omniverse_physicsnemo_coldplate"],
+    "naca0012_surrogate": ["the reference is a closed form (Joukowski potential flow), not an experiment: this checks "
+                           "that the surrogate reproduces the reference, not that the reference is the flight",
+                           "inviscid and incompressible: no boundary layer, no stall, one angle of attack; the "
+                           "surface Cp is the tightening check and sits close to its limit",
+                           "the suction peak is under-predicted (-1.91 against -3.22, 41 % low) even though the "
+                           "whole surface curve is within 14 %: a field-trained surrogate smooths the one point "
+                           "where the potential flow is singular, which is why the curve and not the peak is the "
+                           "check"],
 }
 
 # the short lines seals and showcase tiles print for each item's headline check (see Experiment.check_labels)
@@ -732,5 +783,5 @@ RUN = {"prius_pmsm": _prius_pmsm, "prius_end_effects": _prius_end_effects, "priu
        "airfoil_handoff": _airfoil_handoff, "airliner_cfd": _airliner, "lunar_rover": _lunar_rover,
        "near_random_forecasting": _near_random, "design_from_intent": _design_from_intent,
        "topology_optimization": _topology, "free_surface_trough": _free_surface, "benchmark_arena": _arena,
-       "weather_era5": _weather, "coldplate_fno": _coldplate,
+       "weather_era5": _weather, "coldplate_fno": _coldplate, "naca0012_surrogate": _naca0012,
        **{"nvidia_" + n.split("_", 1)[1]: _nvidia(n) for n in _NVIDIA}}

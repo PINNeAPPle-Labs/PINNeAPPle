@@ -254,6 +254,19 @@ def test_repo_results_imports_the_stack_examples_with_their_own_checks(tmp_path)
     assert len(checks) == 7 and sum(1 for c in checks if not c["passed"]) == 3
 
 
+def test_repo_results_imports_the_naca0012_surrogate_against_the_closed_form(tmp_path):
+    """The example now writes the numbers it used to only draw. The lab reads them as written, against the exact
+    Joukowski flow: five reference checks, and the surface curve is the tight one."""
+    r = run("repo_results", {"source": "naca0012_surrogate"}, root=str(tmp_path))
+    assert r.status == "completed", [c for c in json.load(open(os.path.join(r.dir, "validation.json")))
+                                     if not c["passed"]]
+    assert r.metrics["rel_l2_u"] < 0.10 and r.metrics["rel_l2_cp"] < 0.10
+    assert 0.0 < r.metrics["rel_cp_surface"] < 0.15, "the surface Cp is the check that decides this case"
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    assert len(checks) == 5 and all(c["kind"] == "reference" for c in checks)
+    assert all(c["max"] is not None for c in checks), "every limit comes from the study's own record"
+
+
 def test_server_routes_auth_and_downloads(tmp_path):
     import base64
     import threading

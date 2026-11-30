@@ -227,6 +227,17 @@ def test_repo_results_import_and_dataset_catalog(tmp_path):
     assert "`repo_results` / `strouhal`" in text and "-g source=" in text
 
 
+def test_repo_results_black_hole_records_the_mass_budget(tmp_path):
+    """The mass check needs no truth: the solver's own per-frame rate is in the file, next to the lead at which each
+    model breaks it. The faithful port breaks it at the first frame, the residual one later, which is the finding."""
+    r = run("repo_results", {"source": "bh_forecast"}, root=str(tmp_path))
+    assert r.ok, [c for c in r.checks if not c["passed"]]
+    m = r.metrics
+    assert m["f16_PL0SS0.1_mass_check_first_violation_median"] < m["res16_PL0SS0.1_mass_check_first_violation_median"]
+    assert m["f16_PL0SS0.1_mass_rate_solver"] > 0.0, "the simulation's own rate is the reference, not a guess"
+    assert m["res16_PL0SS0.1_mass_check_never_fires"] >= 1, "some rollouts of the residual model never break it"
+
+
 def test_server_routes_auth_and_downloads(tmp_path):
     import base64
     import threading

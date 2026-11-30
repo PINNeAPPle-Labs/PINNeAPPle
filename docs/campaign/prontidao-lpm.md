@@ -270,3 +270,18 @@ Três defeitos reais encontrados e corrigidos, cada um com teste:
 
 O item 6 fecha com isso. O que continua em aberto é o que a campanha já sabia: os ganchos de engenharia das famílias
 sem métrica, Elmer, OPM e o protocolo travado de 2027.
+
+### O que ainda não fecha: a suíte LPM inteira cai por SIGPIPE
+
+Rodando os 34 arquivos de uma vez, o `pytest` morre com **exit 141** por volta de 40 % da coleta — e cada arquivo
+rodado sozinho passa (`34/34`, o único `exit=1` era o teste novo da auditoria de extrapolação, consertado depois). A
+execução individual soma cerca de treze minutos e reproduz o resultado da suíte; a conjunta não chega ao fim.
+
+O que se sabe: o sinal é SIGPIPE no **próprio processo** (a saída foi para arquivo, não para um cano, então não é o
+`tail`), e o ponto de parada depende da ordem — nenhum arquivo isolado o produz. O que não se sabe: quem fecha o cano.
+Fechar isso exige instrumentar o processo, e é o tipo de investigação que custa um dia e não muda número nenhum da
+campanha.
+
+O que foi feito: o portão local passa a rodar por arquivo (`for f in tests/test_lpm_*.py; do pytest "$f"; done`), que é
+o que o CI morto por billing faria de todo modo, e o resultado fica registrado. **Não está consertado** — está contido,
+e está dito.

@@ -35,7 +35,11 @@ passar, falso positivo é acusar quem estava coberto.
   família da comparação externa, e é justamente a que o cartão declara com `probes_total: 0` (ela não define sondas
   próprias). Este é o buraco a fechar: a família que serve de régua externa é a que tem o alarme mais fraco.
 - **`pp_fin` tem três falsos positivos** e nenhuma extrapolação no teste. Acusar um desenho coberto ensina quem usa o
-  alarme a ignorá-lo; três em doze é ruído suficiente para isso.
+  alarme a ignorá-lo; três em três denominadores de 300 é 1 % — mas vale ver o que eles são. Os três estão a 1,64
+  contra limiar 1,5, ou seja, raspando, e **um deles erra 0,434** quando a família inteira está em 0,140: para a
+  pergunta que importa em produção — "vou errar aqui?" — o alarme acertou naquele. O rótulo de extrapolação é sobre a
+  caixa do treino, e um corpo dentro da caixa pode ser difícil por outro motivo. As duas contas medem coisas
+  diferentes: `recall` mede cobertura do espaço de projeto, e a taxa de falso positivo medida no erro mediria risco.
 - **O erro de extrapolação não é sempre pior.** Em `pp_car` (0,122 contra 0,131) e `pp_nozzle` (igual), extrapolar
   custa o mesmo que interpolar; em `pp_airfoil` custa **3×** (0,794 contra 0,257). A diferença entre essas duas
   situações é o que o número agregado escondia.

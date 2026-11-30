@@ -58,12 +58,17 @@ compara é a **direção** de cada decisão, não o valor final):
 | `largura64` | largura 64 em vez de 128 | **0,1729** | 0,1704 |
 | `perda_relativa` | erro de cada desenho dividido pela energia do próprio alvo | **0,1890** | 0,1856 |
 | `baseline` | a receita do catálogo | 0,2142 | 0,2087 |
+| `sem_geometria` | os descritores continuam no vetor, mas viram constante | 0,2193 | 0,2058 |
 | `mlp` | backbone MLP no lugar de atenção | 0,2396 | 0,2321 |
-| `sem_geometria` | o condicionamento volta a ser só a velocidade | _a rodar_ | _a rodar_ |
 
 As duas decisões que ajudam apontam para o mesmo lado, e é o lado que o diagnóstico previu: **com 34 corpos, o modelo
 tem capacidade demais**. Menos largura melhora 19 % no mesmo orçamento; uma perda que não deixa os desenhos de campo
 grande dominarem o gradiente melhora 12 %. Trocar atenção por MLP piora 12 %, então a atenção não é o problema.
+
+O controle é o que fecha o argumento. A 150 épocas, com e sem os descritores de corpo dão o **mesmo** resultado
+(0,2142 e 0,2193): a essa altura nenhum dos dois aprendeu. A 400 épocas, com descritores dá **0,1304** e sem eles
+**0,2004**. Ou seja: o orçamento de treino só compra alguma coisa quando o modelo sabe de que corpo se trata — o que
+é a explicação de a campanha ter concluído, com razão aparente, que mais época não ajudava.
 
 Isso não substitui a correção da representação: nenhuma dessas variantes, sozinha, chega perto do que os descritores de
 corpo fizeram (0,1304 com a receita do catálogo). O que elas dizem é o que fazer **depois** — e que a próxima rodada de

@@ -125,12 +125,19 @@ class ShiftWing(FieldFamily):
 
     #: a geometria chega ao modelo pela nuvem de pontos; estes três são os números que o corpo tem e a nuvem não diz
     #: sozinha — e são os que a Luminary varia de propósito
+    #:
+    #: Os limites são os dos oitenta e dois casos compactados, medidos em :meth:`specs`, e não uma tabela à parte: a
+    #: caixa declarada é a régua da normalização, do escore de fora da faixa e da cobertura, então um limite que não
+    #: contém o dado desalinha as três. `span_over_mac` declarava (7,987 · 9,666) para um dado de (5,893 · 9,810) e
+    #: `reynolds_mac_million` declarava (21,4 · 31,9) para um dado de (25,99 · 35,83) — 124 % e 44 % do vão fora da
+    #: caixa, o que normalizava 51 dos 81 desenhos para fora de [0,1]. Corrigido em 30/11; o teste
+    #: `tests/test_lpm_boxes.py` compara toda família real com o seu próprio acervo.
     geometry_features = {"ar": (7.5065, 10.9933), "sweep_c4_deg": (25.0548, 37.4730),
-                         "span_over_mac": (7.987, 9.666)}
+                         "span_over_mac": (5.89284, 9.80992)}
     #: o ponto de operação: Mach é o mesmo nos oitenta e dois (0,5) e viaja como constante — um Mach que varia e um
     #: que não varia não podem ter o mesmo tratamento no cartão
-    operating_params = {"alpha_deg": (0.0204, 3.9943), "mach": (0.5, 0.5),
-                        "reynolds_mac_million": (21.4, 31.9)}
+    operating_params = {"alpha_deg": (0.0177, 3.9902), "mach": (0.5, 0.5),
+                        "reynolds_mac_million": (25.9912, 35.8348)}
     reference = Reference(
         name="SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5",
         citation=("Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing "

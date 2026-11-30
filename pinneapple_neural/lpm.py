@@ -320,7 +320,8 @@ class LargePhysicsModel(nn.Module):
         self.register_buffer("ood_factor", torch.tensor([1.5]))
         # 1 quando a assinatura guarda os parâmetros **normalizados pela faixa de treino**, 0 quando cru
         self.register_buffer("ood_params_normalized", torch.tensor([0.0]))
-        # a escala do "longe" medida no treino; 0 = checkpoint antigo, que cai na regra do vizinho mais próximo
+        # a régua única da versão anterior; mantida só para um ``model.pt`` antigo continuar carregando (as réguas
+        # de forma e condição são medidas na hora, de `train_codes`, e não precisam de buffer)
         self.register_buffer("ood_ref", torch.tensor(0.0))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
@@ -368,46 +369,67 @@ class LargePhysicsModel(nn.Module):
 
     @torch.no_grad()
     def _ood_score(self, x: Design) -> tuple[float, list[str]]:
-        """A distância da assinatura deste desenho ao desenho de treino mais próximo, e os motivos de faixa."""
+        """O quanto este desenho está longe do treino, medido em **duas** réguas: a forma e a condição de operação.
+
+        A assinatura é um vetor só, mas somar forma e condição num único número esconde uma das duas: numa família que
+        roda quatro condições por corpo, a distância típica entre desenhos de treino é a distância entre condições, e um
+        corpo de forma inédita com uma condição conhecida fica *dentro* dessa escala — passa como se fosse conhecido.
+        Medido: dois corpos claramente diferentes ficam a 0,007–0,021 no código de geometria, contra ~0,5 do
+        espalhamento das condições. Aqui cada bloco é dividido pela **sua própria** escala, e o alarme atende a
+        qualquer um dos dois que passe do limite.
+        """
         if len(self.train_codes) < 2:
             return 0.0, ["no training reference stored"]
         x = self._on_device(x)
-        g = self.geo(x.points, x.normals)
-        if x.params.numel() and self.train_codes.shape[-1] > g.shape[-1]:
-            p = x.params.to(g.dtype)
-            if float(self.ood_params_normalized) > 0.5:
-                p = self._normalize_params(p)
-            g = torch.cat([g, p], dim=-1)
-        dist = torch.cdist(g[None], self.train_codes)[0].min()
-        ref = self._ood_reference().to(dist.device, dist.dtype)
+        code = self.geo(x.points, x.normals)
+        tc = self.train_codes
         reasons: list[str] = []
         if x.params.numel() and len(self.param_lo):
             out = (x.params < self.param_lo) | (x.params > self.param_hi)
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
-        return float(dist / ref), reasons
 
-    def _ood_reference(self) -> torch.Tensor:
-        """A escala do "longe": a distância mediana entre dois desenhos de treino distintos.
+        tem_parametros = bool(x.params.numel()) and tc.shape[-1] > code.shape[-1]
+        if not tem_parametros:
+            # sem parâmetros não há duas réguas: a distância da forma contra a escala da forma
+            ref = self._reference(tc)
+            if ref <= 0.0:
+                return 0.0, reasons
+            return float(torch.cdist(code[None], tc)[0].min() / ref), reasons
+
+        params = x.params.to(code.dtype)
+        if float(self.ood_params_normalized) > 0.5:
+            params = self._normalize_params(params)
+        codigos, parametros = tc[:, :code.shape[-1]], tc[:, code.shape[-1]:]
+        escala_forma = self._reference(codigos)
+        escala_condicao = self._reference(parametros)
+        nota = 0.0
+        if escala_forma > 0.0:                       # 0 quando o acervo não varia forma: a régua não opina
+            nota = max(nota, float(torch.cdist(code[None], codigos)[0].min() / escala_forma))
+        if escala_condicao > 0.0:
+            nota = max(nota, float(torch.cdist(params[None], parametros)[0].min() / escala_condicao))
+        if nota == 0.0 and not reasons:
+            # nenhum dos dois blocos varia no treino (o caso de um acervo de um corpo só): volta à régua única
+            nota = float(torch.cdist(torch.cat([code, params])[None], tc)[0].min() / self._reference(tc))
+        return nota, reasons
+
+    def _reference(self, bloco: torch.Tensor) -> float:
+        """A escala do "longe" num bloco: a distância mediana entre dois desenhos de treino distintos daquele bloco.
 
         Já foi o 95º percentil da distância ao vizinho mais próximo, e isso quebra sempre que o acervo repete o mesmo
         projeto com pequenas variações — o reservatório guarda um único código de geometria para 539 entradas e varia
         só o passo de tempo, então *todo* desenho de treino tem um quase-duplicado ao lado, o vizinho mais próximo cai
         para o passo do tempo, e a referência encolhe até o alarme acusar 98 de 98 desenhos. A mediana entre pares
         não depende de quase-duplicatas: ela mede o tamanho do espaço de projeto, que é a escala em que "longe" faz
-        sentido.
+        sentido. Um bloco que não varia no treino devolve 0, e quem chama trata 0 como "esta régua não opina".
         """
-        if float(self.ood_ref) > 0.0:
-            return self.ood_ref
-        tc = self.train_codes
-        if len(tc) < 2:                      # referência de um checkpoint antigo, sem o buffer: regra antiga
-            return torch.quantile(torch.cdist(tc, tc).fill_diagonal_(float("inf")).min(1).values, 0.95).clamp_min(1e-8)
-        tc = tc.detach().cpu()               # a referência é aritmética de CPU: o acervo inteiro não cabe em memória de GPU
-        passo = max(1, len(tc) // 1200)
-        amostra = tc[::passo]
-        pares = torch.cdist(amostra, amostra)
-        pares.fill_diagonal_(float("nan"))
-        return torch.nanquantile(pares, 0.5).clamp_min(1e-8)
+        unicos = torch.unique(bloco.detach().cpu(), dim=0)
+        if len(unicos) < 2:
+            return 0.0
+        passo = max(1, len(unicos) // 1200)          # a referência é aritmética de CPU: o acervo não cabe na GPU
+        amostra = unicos[::passo]
+        pares = torch.cdist(amostra, amostra).fill_diagonal_(float("nan"))
+        return float(torch.nanquantile(pares, 0.5))
 
     @torch.no_grad()
     def ood(self, x: Design, factor: float | None = None) -> dict[str, object]:
@@ -480,8 +502,6 @@ class LargePhysicsModel(nn.Module):
         else:
             self.ood_params_normalized = torch.tensor([0.0], device=dev)
         self.train_codes = torch.unique(stacked, dim=0).to(dev)
-        self.ood_ref = torch.tensor(0.0, device=dev)      # recalculado da referência nova que acabou de entrar
-        self.ood_ref = self._ood_reference().detach().to(dev)
 
     def _normalize_params(self, p: torch.Tensor) -> torch.Tensor:
         """O parâmetro como fração da faixa treinada: 0 no mínimo de treino, 1 no máximo, 1,2 fora dela."""

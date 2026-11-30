@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 3 feitos, 0 rodando, 14 na fila, 1 esperando decisão
+**Hoje:** 18 itens — 4 feitos, 0 rodando, 13 na fila, 1 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -60,33 +60,33 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car ~/lpm-campaign/pp_reservoir_opm`
 
-### 3. Quatro modelos não podem ser recalibrados: o manifesto não marca as divisões — na fila
+### 3. Divisão reconstruída nos quatro manifestos — FEITO — **feito**
 
-**O que é.** aerofólio, cavidade, aleta e bocal têm dataset gravado sem dizer quais desenhos são de treino — sem isso não há como reconstruir a referência do alarme sem refazer o dataset
+**O que é.** aerofólio, cavidade, aleta e bocal tinham dataset gravado sem dizer quais desenhos eram de treino
 
-**Por que aqui.** é o que falta para o item 2 valer nos sete modelos em vez de três; enquanto não, quatro cartões seguem com a referência que o treino antigo gravou, e o número de sondas deles não é comparável
+**Por que aqui.** `benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm alarme reconstruído
 
-**Quanto custa.** meio dia de trabalho + 20 min de máquina por modelo
+**Quanto custa.** meio dia de trabalho (feito)
 
-**Sai da fila quando.** os quatro manifestos marcando treino, validação e teste, e os quatro cartões reconstruídos
+**Sai da fila quando.** quatro manifestos marcados e provados, e os quatro cartões reconstruídos
 
 **Depende de.** item 2
 
-**Onde.** `pinneapple_neural/lpm_stages/dataset.py (gravar o split no manifesto)`
+**Onde.** `python -m benchmarks.lpm_split_backfill ~/lpm-campaign/*`
 
-### 4. A assinatura do alarme quase não distingue forma — na fila
+### 4. O código de geometria do alarme é cego a parte das mudanças de forma — na fila
 
-**O que é.** medido: dois corpos claramente diferentes (um chato e um tridimensional) ficam a 0,007 a 0,021 de distância no código de geometria, contra cerca de 0,5 do espalhamento dos parâmetros — ou seja, o alarme hoje é quase todo sobre a condição de operação, e um corpo novo de forma parecida passa como conhecido
+**O que é.** medido nas próprias sondas das famílias: triplicar a contagem de aletas move o código **0,07** do espaçamento típico entre corpos de treino, uma razão de área 2,4× move 0,51, e uma curvatura 3× move 0,88 — todas abaixo do limiar de 1,5, então passam como conhecidas; já uma espessura 4× move 9,8 e acusa
 
-**Por que aqui.** o alarme nasceu para avisar sobre o que o modelo não viu, e o que mais importa num surrogate de campo é justamente a forma; enquanto isso não for medido e corrigido, o alarme cobre metade do risco
+**Por que aqui.** é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar
 
 **Quanto custa.** 1 dia de trabalho + 1 a 2 h de máquina por modelo
 
-**Sai da fila quando.** um teste que acusa um corpo de forma inédita com os parâmetros dentro da faixa, e os sete cartões medidos de novo com o número de corpos inéditos acusados
+**Sai da fila quando.** uma sonda de aleta, uma de razão de área e uma de curvatura acusadas, sem aumentar o número de corpos de teste acusados além do que está de fato fora da faixa
 
 **Depende de.** item 3
 
-**Onde.** `pinneapple_neural/lpm.py (geo) e lpm_family*, que definem a nuvem de pontos`
+**Onde.** `pinneapple_neural/lpm.py (GeometryEncoder) e lpm_family*, que definem a nuvem de pontos`
 
 ### 5. Fazer o carro caber no padrão — na fila
 

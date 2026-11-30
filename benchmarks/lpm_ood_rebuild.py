@@ -135,7 +135,6 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
         estado["state_dict"]["param_hi"] = modelo.param_hi.detach().cpu()
         estado["state_dict"]["ood_factor"] = modelo.ood_factor.detach().cpu()
         estado["state_dict"]["ood_params_normalized"] = modelo.ood_params_normalized.detach().cpu()
-        estado["state_dict"]["ood_ref"] = modelo.ood_ref.detach().cpu()
         tmp = raiz / "model" / "model.pt.novo"
         torch.save(estado, tmp)
         tmp.replace(raiz / "model" / "model.pt")

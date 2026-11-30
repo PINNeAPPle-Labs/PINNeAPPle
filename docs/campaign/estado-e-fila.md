@@ -1,6 +1,6 @@
 # Estado e fila — o resumo operacional
 
-Gerado em 2026-11-29 20:40. A lista de itens vive em `benchmarks/lpm_fila.py`; este
+Gerado em 2026-11-29 21:22. A lista de itens vive em `benchmarks/lpm_fila.py`; este
 documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 
 ## O que vai rodar
@@ -12,15 +12,15 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | Eletromagnetismo (Elmer) | campo magnético, corrente e a perda que aquece motores, bobinas e barramentos | roda dentro de um contentor (a imagem está instalada); falta a peça que escreve o caso a partir das dimensões | 1 minuto por caso, estimado |
 | Reservatório (OPM Flow) | quanto óleo e água saem de um campo ao longo dos anos, e com que pressão | NÃO roda: o programa não tem imagem pronta nem pacote para este sistema; o caminho é compilá-lo | 10 minutos por cenário, estimado |
 
-## A fila (18 itens: 3 feitos, 14 na fila, 1 esperando decisão)
+## A fila (18 itens: 4 feitos, 13 na fila, 1 esperando decisão)
 
 | # | o que é | por que está nesta posição | quanto custa | estado |
 |---|---|---|---|---|
 | 0 | Treino da asa (Luminary) — FEITO | produziu o número da comparação: erro de **0,368** fora da amostra contra 0,911 de quem só repete a média — aprendeu 60 % do que havia para aprender, e **não** chegou ao padrão de 0,15 | 3,4 h de máquina (concluído em 29/11, 20:23) | **feito** |
 | 1 | Alarme da asa — FEITO | medido calibrando na validação e medindo no teste: acusa **5 dos 14** desenhos, e são exatamente os cinco que têm uma condição de operação fora da faixa treinada — nenhum falso alarme e nenhum caso de fora passando | 5 min de máquina (feito) | **feito** |
 | 2 | Alarme religado no carro e no reservatório — FEITO | no carro, acusa **os 4 de 10** que estão fora (60 m/s contra o máximo treinado de 59,75) e nenhum dos que estão dentro; no reservatório, acusa **os 98 de 98**, e a razão é medida: o conjunto de teste inteiro está fora da caixa treinada, então o número publicado dele é erro de extrapolação, não de interpolação | 15 min de máquina (feito) | **feito** |
-| 3 | Quatro modelos não podem ser recalibrados: o manifesto não marca as divisões | é o que falta para o item 2 valer nos sete modelos em vez de três; enquanto não, quatro cartões seguem com a referência que o treino antigo gravou, e o número de sondas deles não é comparável | meio dia de trabalho + 20 min de máquina por modelo | na fila |
-| 4 | A assinatura do alarme quase não distingue forma | o alarme nasceu para avisar sobre o que o modelo não viu, e o que mais importa num surrogate de campo é justamente a forma; enquanto isso não for medido e corrigido, o alarme cobre metade do risco | 1 dia de trabalho + 1 a 2 h de máquina por modelo | na fila |
+| 3 | Divisão reconstruída nos quatro manifestos — FEITO | `benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm alarme reconstruído | meio dia de trabalho (feito) | **feito** |
+| 4 | O código de geometria do alarme é cego a parte das mudanças de forma | é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar | 1 dia de trabalho + 1 a 2 h de máquina por modelo | na fila |
 | 5 | Fazer o carro caber no padrão | é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido como caso de solver, não de modelo | 1 hora de máquina | na fila |
 | 6 | Entender por que a asa decora o treino | é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina | 1 dia de investigação + 3 a 4 h de máquina por tentativa | na fila |
 | 7 | Definir as sondas de fora da faixa da asa | as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é justamente a asa que vai à comparação externa | meio dia de trabalho | na fila |
@@ -44,7 +44,6 @@ São cerca de 48 horas de simulação somando as conversões que já têm tamanh
 - **Seis dos oito casos precisam da simulação tridimensional montada.** Itens 10 a 15.
 - **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item 9.
 - **O Elmer roda, mas ainda não escreve o caso sozinho.** Item 8.
-- **Quatro modelos de alarme não podem ser recalibrados** porque o manifesto do dataset não marca as divisões. Item 3.
 - **O alarme quase não distingue forma**: só a condição de operação o move. Item 4.
 - **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de publicação não. Item 17.
 - **O míssil ainda não é família nossa** (entrou no mapa; depende da aeronave). Item 16.

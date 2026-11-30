@@ -98,3 +98,38 @@ def test_the_score_does_not_depend_on_the_units_the_parameter_is_measured_in():
 
     em_unidades, em_milhoes = nota(1.0), nota(1_000_000.0)
     assert em_milhoes == pytest.approx(em_unidades, rel=0.05), (em_unidades, em_milhoes)
+
+
+def _nuvem(semente: int, n: int = 40) -> list[list[float]]:
+    import random
+
+    r = random.Random(semente)
+    return [[r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.2, 0.2)] for _ in range(n)]
+
+
+def test_a_novel_body_with_a_familiar_condition_is_flagged_on_the_shape_scale():
+    """A falha que o teste do carro não pegava: forma nova, condição conhecida.
+
+    Numa família que roda várias condições por corpo, a distância típica entre desenhos de treino é a distância entre
+    condições — um corpo de forma inédita com uma condição conhecida caberia dentro dessa escala e passaria como
+    conhecido. Medindo cada bloco contra a sua própria escala, a forma nova acusa mesmo com a condição familiar.
+    """
+    modelo = _modelo()
+    treino = [_design([i / 10.0, 0.5], pontos=_nuvem(i)) for i in range(6)]
+    modelo.remember_training_set(treino)
+    modelo.calibrate_ood([_design([0.25, 0.5], pontos=_nuvem(i)) for i in range(6, 9)])
+    familiar = modelo.ood(_design([0.3, 0.5], pontos=_nuvem(0)))
+    nova = modelo.ood(_design([0.3, 0.5], pontos=[[x * 6.0, y, z] for x, y, z in _nuvem(99)]))
+    assert familiar["ood"] is False, familiar
+    assert nova["ood"] is True, nova
+
+
+def test_a_block_that_does_not_vary_in_training_does_not_divide_by_zero():
+    """O reservatório: todas as entradas com o mesmo código de geometria. A régua da forma não opina — a da condição sim."""
+    modelo = _modelo()
+    pontos = _nuvem(7)
+    modelo.remember_training_set([_design([i / 10.0, 0.5], pontos=pontos) for i in range(8)])
+    relatorio = modelo.ood(_design([0.35, 0.5], pontos=pontos))
+    assert relatorio["ood"] is False and relatorio["ood_score"] < 1.5, relatorio
+    fora = modelo.ood(_design([0.35, 9.0], pontos=pontos))
+    assert "operating parameters" in " ".join(fora["reasons"]), fora

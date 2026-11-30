@@ -107,24 +107,25 @@ FILA: tuple[Item, ...] = (
          "três cartões com o número medido, com quantos dos avaliados estão fora da caixa e com o bloco de confiança "
          "dizendo o mesmo que o do alarme",
          estado="feito", depende="1", onde="python -m benchmarks.lpm_ood_rebuild ~/lpm-campaign/pp_car ~/lpm-campaign/pp_reservoir_opm"),
-    Item(3, "manif_sem_split", "Quatro modelos não podem ser recalibrados: o manifesto não marca as divisões",
-         "aerofólio, cavidade, aleta e bocal têm dataset gravado sem dizer quais desenhos são de treino — sem isso não "
-         "há como reconstruir a referência do alarme sem refazer o dataset",
-         "é o que falta para o item 2 valer nos sete modelos em vez de três; enquanto não, quatro cartões seguem com "
-         "a referência que o treino antigo gravou, e o número de sondas deles não é comparável",
-         "meio dia de trabalho + 20 min de máquina por modelo",
-         "os quatro manifestos marcando treino, validação e teste, e os quatro cartões reconstruídos",
-         depende="2", onde="pinneapple_neural/lpm_stages/dataset.py (gravar o split no manifesto)"),
-    Item(4, "geometria_fraca", "A assinatura do alarme quase não distingue forma",
-         "medido: dois corpos claramente diferentes (um chato e um tridimensional) ficam a 0,007 a 0,021 de distância "
-         "no código de geometria, contra cerca de 0,5 do espalhamento dos parâmetros — ou seja, o alarme hoje é "
-         "quase todo sobre a condição de operação, e um corpo novo de forma parecida passa como conhecido",
-         "o alarme nasceu para avisar sobre o que o modelo não viu, e o que mais importa num surrogate de campo é "
-         "justamente a forma; enquanto isso não for medido e corrigido, o alarme cobre metade do risco",
+    Item(3, "manif_sem_split", "Divisão reconstruída nos quatro manifestos — FEITO",
+         "aerofólio, cavidade, aleta e bocal tinham dataset gravado sem dizer quais desenhos eram de treino",
+         "`benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, "
+         "semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai "
+         "idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm "
+         "alarme reconstruído",
+         "meio dia de trabalho (feito)", "quatro manifestos marcados e provados, e os quatro cartões reconstruídos",
+         estado="feito", depende="2", onde="python -m benchmarks.lpm_split_backfill ~/lpm-campaign/*"),
+    Item(4, "geometria_fraca", "O código de geometria do alarme é cego a parte das mudanças de forma",
+         "medido nas próprias sondas das famílias: triplicar a contagem de aletas move o código **0,07** do "
+         "espaçamento típico entre corpos de treino, uma razão de área 2,4× move 0,51, e uma curvatura 3× move 0,88 "
+         "— todas abaixo do limiar de 1,5, então passam como conhecidas; já uma espessura 4× move 9,8 e acusa",
+         "é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte "
+         "da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As "
+         "duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar",
          "1 dia de trabalho + 1 a 2 h de máquina por modelo",
-         "um teste que acusa um corpo de forma inédita com os parâmetros dentro da faixa, e os sete cartões medidos "
-         "de novo com o número de corpos inéditos acusados",
-         depende="3", onde="pinneapple_neural/lpm.py (geo) e lpm_family*, que definem a nuvem de pontos"),
+         "uma sonda de aleta, uma de razão de área e uma de curvatura acusadas, sem aumentar o número de corpos de "
+         "teste acusados além do que está de fato fora da faixa",
+         depende="3", onde="pinneapple_neural/lpm.py (GeometryEncoder) e lpm_family*, que definem a nuvem de pontos"),
     Item(5, "car", "Fazer o carro caber no padrão",
          "o único caso tridimensional com dado real de simulação está em 0,203 de erro contra 0,15 exigidos",
          "é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido "

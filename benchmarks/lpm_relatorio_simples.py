@@ -364,11 +364,10 @@ def _honest(sheet: Sheet, facts: dict[str, Any]) -> None:
         f"compilá-lo, e isso é o item {_n('opm')} da fila.",
         f"**O eletromagnetismo roda, mas ainda não tem a peça que escreve o caso** a partir das dimensões. É o item "
         f"{_n('elmer')}.",
-        f"**O alarme de fora da faixa quase não distingue forma**: medido, dois corpos de formas diferentes ficam a "
-        f"0,021 de distância no código de geometria contra cerca de 0,5 do espalhamento das condições de operação. "
+        f"**O alarme de fora da faixa é cego a parte das mudanças de forma.** Ele já mede a forma e a condição de "
+        f"operação em duas réguas separadas, e acusa uma espessura quatro vezes maior que a treinada; mas triplicar a "
+        f"contagem de aletas move o indicador 7 % do que separa dois corpos comuns, e isso passa como conhecido. "
         f"Item {_n('geometria_fraca')}.",
-        f"**Quatro dos sete modelos treinados não podem ser recalibrados**, porque o manifesto do dataset não marca "
-        f"quais desenhos são de treino. Item {_n('manif_sem_split')}.",
         "**Um acervo de referência não pode virar produto** (licença da Luminary). A regra já está no programa; falta "
         "a decisão do que se publica.",
         "**O míssil ainda não é uma família nossa.** Ele entrou no mapa e depende da família da aeronave, que empresta "
@@ -432,8 +431,6 @@ def documento() -> str:
                f"{_n('carcrash')}.",
                f"- **O OPM Flow não roda** (sem imagem pronta nem pacote; o caminho é compilar). Item {_n('opm')}.",
                f"- **O Elmer roda, mas ainda não escreve o caso sozinho.** Item {_n('elmer')}.",
-               f"- **Quatro modelos de alarme não podem ser recalibrados** porque o manifesto do dataset não marca as "
-               f"divisões. Item {_n('manif_sem_split')}.",
                f"- **O alarme quase não distingue forma**: só a condição de operação o move. Item "
                f"{_n('geometria_fraca')}.",
                f"- **A licença do acervo impede tratá-lo como produto**: a regra já está no código, a decisão de "

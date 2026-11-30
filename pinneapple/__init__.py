@@ -620,6 +620,8 @@ _SUBMODULES = {
     "geom":      "pinneapple_design.geometry",
     "inference": "pinneapple_neural.predictor",
     "pinn":      "pinneapple_physics.pinn_solver",
+    # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
+    "fokasnets": "pinneapple_physics.fokasnets",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
     # advanced

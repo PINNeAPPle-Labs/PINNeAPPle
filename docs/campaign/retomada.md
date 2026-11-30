@@ -42,8 +42,8 @@ que todos dizem "não dá para começar".
 
 | item | bloqueio |
 |---|---|
-| 8 (Elmer) | o gerador `.sif` é do repositório privado; a imagem tem os binários e nenhum `.sif` de exemplo |
-| 9 (OPM) | não há imagem nem pacote; compilar leva 1 a 2 dias, e a receita de build não existe ainda |
+| 8 (Elmer) | caso estático **feito e conferido** em 30/11 (`app/gemeo/elmer.py`, −3,26 % em `l/a = 10`); falta ligar ao pipeline do gêmeo e cobrir harmônico/transiente, no privado |
+| 9 (OPM) | receita de imagem escrita (`docker/opm/Dockerfile`, pacote binário por PPA, não compilação) e **não verificada**: o build falha aqui com "Network is unreachable" ao alcançar o launchpad |
 | 10 a 15 (conversões 3-D) | o extrator da família 3-D ainda não está escrito; a primeira define o que as outras repetem |
 | 16 (míssil) | depende da família da aeronave (item 14) |
 

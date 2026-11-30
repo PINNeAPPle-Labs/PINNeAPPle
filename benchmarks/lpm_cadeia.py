@@ -61,8 +61,9 @@ CADEIA: tuple[Rodada, ...] = (
            horas=9.0),
     Rodada("elmer",
            "o caso de magnetostática tem de ser escrito antes de rodar; mora na API do Studio, não aqui",
-           bloqueio="o gerador .sif é do repositório privado (pinneapple-engineering-api); a imagem openeuler/elmer "
-                    "tem os binários e nenhum .sif de exemplo, então a sintaxe se depura no contêiner",
+           bloqueio="o caso estático ficou pronto em 30/11 (app/gemeo/elmer.py, solenoide conferido contra "
+                    "μ0 N² π r_m²/l com −3,26 % em l/a = 10). O que falta não é máquina nem sintaxe: é ligar o caso "
+                    "ao pipeline do gêmeo e cobrir harmônico e transiente, no repositório privado",
            horas=4.0),
     Rodada("opm",
            "o quarto escopo do gêmeo não roda hoje porque o programa não tem imagem nem pacote",

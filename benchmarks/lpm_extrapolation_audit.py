@@ -130,25 +130,27 @@ def audit_family(run_dir: str | Path) -> dict[str, Any]:
                            "flagged": bool(relato["ood"]), "ood_score": float(relato["ood_score"])})
 
     def _resumo(parcelas: list[dict[str, Any]]) -> dict[str, Any]:
-        """Os dois erros: a média dos erros por desenho **e** o L2 agrupado.
+        """Os dois erros: a média dos erros por desenho **e** o L2 agrupado, que é o do cartão.
 
-        Não são o mesmo número e a diferença não é arredondamento. A média por desenho dá o mesmo peso a um corpo cujo
-        alvo tem norma pequena — onde qualquer desvio é um erro relativo grande — e o agrupado pesa cada desenho pela
-        norma do alvo, que é o que o cartão publica. No `pp_airfoil` são 0,257 e 0,108 para o mesmo modelo: a média por
-        desenho é 2,4× o agrupado porque a cauda de corpos de alvo pequeno entra inteira na primeira conta. Publicar só
-        uma das duas sem dizer qual é publicar um número que ninguém consegue comparar com o do cartão.
+        Não são o mesmo número e a diferença não é arredondamento. O cartão publica
+        ``sqrt(Σ erro² / Σ norma²)`` — um L2 agrupado, com cada desenho pesado pelo tamanho do próprio alvo — e a média
+        por desenho dá o mesmo peso a um corpo de alvo pequeno, onde qualquer desvio é um erro relativo grande. No
+        `pp_airfoil`, para o mesmo modelo: **0,108** no cartão contra **0,258** na média por desenho. Publicar só uma
+        das duas sem dizer qual é publicar um número que ninguém consegue comparar com o do cartão.
         """
+        import math
+
         valores = [p["relative_l2"] for p in parcelas if p["relative_l2"] is not None]
-        erros = sum(p["pooled_error"] for p in parcelas)
-        alvos = sum(p["pooled_target"] for p in parcelas)
+        erro2 = sum(p["pooled_error"] ** 2 for p in parcelas)
+        norma2 = sum(p["pooled_target"] ** 2 for p in parcelas)
         ordenados = sorted(valores)
         p90 = ordenados[min(len(ordenados) - 1, int(round(0.9 * (len(ordenados) - 1))))] if ordenados else None
         return {"n": len(parcelas),
                 "mean_relative_l2": (sum(valores) / len(valores)) if valores else None,
-                "pooled_relative_l2": (erros / alvos) if alvos > 0 else None,
+                "pooled_relative_l2": (math.sqrt(erro2 / norma2)) if norma2 > 0 else None,
                 "p90_relative_l2": p90,
-                "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é a razão das normas, "
-                        "que é o número do cartão"}
+                "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é "
+                        "sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"}
 
     dentro = [linha for linha in linhas if not linha["extrapolates"]]
     fora = [linha for linha in linhas if linha["extrapolates"]]

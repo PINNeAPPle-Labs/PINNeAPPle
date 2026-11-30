@@ -15,36 +15,47 @@ O rótulo não é escolha de ninguém: um desenho extrapola quando algum parâme
 
 ## O que os sete modelos dizem
 
-| família | interpolação (n, erro) | extrapolação (n, erro) | TP | FN | FP | recall | cobertura da caixa |
-|---|---|---|---|---|---|---|---|
-| `pp_airfoil` | 10 · 0,257 | 2 · 0,794 | 2 | 0 | 0 | 1,00 | 1,00 |
-| `pp_car` | 6 · 0,131 | 4 · 0,122 | 4 | 0 | 0 | 1,00 | 0,79 |
-| `pp_cavity_ghia` | 39 · 0,084 | 1 · 0,264 | 1 | 0 | 0 | 1,00 | 0,99 |
-| `pp_fin` | 12 · 0,140 | — | 0 | 0 | 3 | — | 1,00 |
-| `pp_nozzle` | 39 · 0,039 | 1 · 0,039 | 1 | 0 | 0 | 1,00 | 1,00 |
-| `pp_reservoir_opm` | — | 98 · 0,170 | 98 | 0 | 0 | 1,00 | 0,48 |
-| `pp_shift_wing` | 11 · 0,304 | 5 · 0,242 | 3 | **2** | 0 | **0,60** | 0,83 |
+O erro de cada lado é o **L2 agrupado** — `sqrt(Σ erro² / Σ norma²)`, a mesma conta de `evaluate`, e o número que o
+cartão publica. A coluna "média" é a média dos erros **por desenho**, que é outra coisa: ela dá o mesmo peso a um corpo
+de alvo pequeno, onde qualquer desvio é um erro relativo grande. No `pp_airfoil` as duas são 0,107 e 0,257 para o mesmo
+modelo, e no `pp_fin` a relação se inverte (0,204 e 0,140) — publicar uma sem dizer qual é publicar um número que
+ninguém consegue comparar com o do cartão.
+
+| família | interpolação (n · agrupado · média) | p90 | extrapolação (n · agrupado) | TP | FN | FP | recall | cobertura |
+|---|---|---|---|---|---|---|---|---|
+| `pp_airfoil` | 898 · **0,107** · 0,257 | 0,599 | 2 · 0,798 | 2 | 0 | 0 | 1,00 | 1,00 |
+| `pp_car` | 6 · 0,133 · 0,131 | 0,153 | 4 · 0,126 | 4 | 0 | 0 | 1,00 | 0,79 |
+| `pp_cavity_ghia` | 79 · 0,085 · 0,084 | 0,102 | 1 · 0,264 | 1 | 0 | 0 | 1,00 | 0,99 |
+| `pp_fin` | 300 · **0,204** · 0,140 | 0,261 | — | 0 | 0 | 3 | — | 1,00 |
+| `pp_nozzle` | 399 · 0,042 · 0,039 | 0,062 | 1 · 0,039 | 1 | 0 | 0 | 1,00 | 1,00 |
+| `pp_reservoir_opm` | — | — | 98 · 0,157 | 98 | 0 | 0 | 1,00 | 0,48 |
+| `pp_shift_wing` | 9 · 0,331 · 0,338 | 0,469 | 5 · 0,296 | 3 | **2** | 4 | **0,60** | 0,80 |
 
 TP/FN/FP são do **alarme** contra o rótulo: verdadeiro positivo é acusar quem extrapola, falso negativo é deixar
-passar, falso positivo é acusar quem estava coberto.
+passar, falso positivo é acusar quem estava coberto. A linha do `pp_shift_wing` é a do modelo **anterior** à correção
+da caixa declarada (ver `modelos-verificados.md`): o reajuste com a caixa certa está em curso.
 
 ## O que os números dizem, sem enfeite
 
 - **Cinco dos sete alarmes estão calibrados** (recall 1,00): nenhuma extrapolação passou em silêncio.
-- **`pp_shift_wing` tem dois falsos negativos** — o alarme deixa passar 2 dos 5 desenhos que extrapolam. É a única
-  família da comparação externa, e é justamente a que o cartão declara com `probes_total: 0` (ela não define sondas
-  próprias). Este é o buraco a fechar: a família que serve de régua externa é a que tem o alarme mais fraco.
+- **`pp_shift_wing` erra dos dois lados**: deixa passar 2 dos 5 desenhos que extrapolam (recall 0,60) **e** acusa 4 dos
+  9 que estavam cobertos. É a única família da comparação externa, e é justamente a que o cartão declara com
+  `probes_total: 0` (ela não define sondas próprias). Este é o buraco a fechar: a família que serve de régua externa é
+  a que tem o alarme mais fraco — e a caixa declarada dela estava errada (ver `modelos-verificados.md`), o que
+  desalinha justamente o escore que o alarme usa.
 - **`pp_fin` tem três falsos positivos** e nenhuma extrapolação no teste. Acusar um desenho coberto ensina quem usa o
-  alarme a ignorá-lo; três em três denominadores de 300 é 1 % — mas vale ver o que eles são. Os três estão a 1,64
-  contra limiar 1,5, ou seja, raspando, e **um deles erra 0,434** quando a família inteira está em 0,140: para a
+  alarme a ignorá-lo; três em trezentos é 1 % — mas vale ver o que eles são. Os três estão a 1,64 contra limiar 1,5, ou
+  seja, raspando, e **um deles erra 0,434** quando a família inteira está em 0,204: para a
   pergunta que importa em produção — "vou errar aqui?" — o alarme acertou naquele. O rótulo de extrapolação é sobre a
   caixa do treino, e um corpo dentro da caixa pode ser difícil por outro motivo. As duas contas medem coisas
   diferentes: `recall` mede cobertura do espaço de projeto, e a taxa de falso positivo medida no erro mediria risco.
-- **O erro de extrapolação não é sempre pior.** Em `pp_car` (0,122 contra 0,131) e `pp_nozzle` (igual), extrapolar
-  custa o mesmo que interpolar; em `pp_airfoil` custa **3×** (0,794 contra 0,257). A diferença entre essas duas
-  situações é o que o número agregado escondia.
+- **O erro de extrapolação não é sempre pior.** Em `pp_car` (0,126 contra 0,133) e `pp_nozzle` (0,039 contra 0,042)
+  extrapolar custa o mesmo que interpolar; em `pp_airfoil` custa **7,5×** no número do cartão (0,798 contra 0,107) e
+  3× na média por desenho (0,798 contra 0,257) — a diferença entre essas situações é o que um único número agregado
+  escondia. Vale a ressalva do tamanho: são **dois** desenhos de extrapolação no aerofólio, e dois desenhos não fazem
+  uma distribuição.
 - **`pp_reservoir_opm` é todo extrapolação** (98 de 98): as entradas de teste são passos de tempo fora do que o treino
-  viu, e o erro de 0,170 é um erro de extrapolação inteiro, não uma média.
+  viu, e o erro de 0,157 é um erro de extrapolação inteiro, não uma média.
 
 ## A cobertura da caixa
 

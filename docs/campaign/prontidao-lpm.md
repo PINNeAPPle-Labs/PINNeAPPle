@@ -289,3 +289,21 @@ Enquanto isso, uma segunda falha apareceu na mesma execução e não era do pipe
 `apps/lpm_campaign/Dockerfile` não tinha `USER` e o contêiner do painel rodava como **root** — o arquivo entrou depois
 do endurecimento dos outros e a suíte de segurança do repositório pegou. Passa a usar o mesmo idioma dos demais
 (`USER 10001:0`, `/data` gravável pelo grupo).
+
+### O protocolo de 2027, escrito
+
+O critério 12 da lista — "configuração de execução para 2027" — deixou de ser pendência: está em
+`docs/campaign/protocolo-2027.md`, travado em 30/11. O que ele fixa, e por quê:
+
+- **as doze famílias com acervo**, cada uma com a receita de `lpm_recipes.json` e nada improvisado;
+- **três sementes** (`--replicates 3`): uma semente é um número sem barra de erro, e a campanha de 2026 mediu desvio de
+  0,0028 no carro — diferença menor que isso não é diferença;
+- **uma família por vez na máquina**: medido, dois processos na GPU degradam uma das rodadas de 2,4 s/época para 39;
+- **os dois erros relativos nunca comparados entre si**, porque no `pp_airfoil` eles diferem por 2,4×;
+- **quatro condições de aceitação**, nenhuma negociável por família, e a proibição explícita de ajustar a tolerância
+  para caber;
+- **cinco coisas que invalidam uma rodada**, entre elas publicar um número que não esteja no cartão.
+
+E as duas perguntas que 2027 herda **sem resposta**, nomeadas com o número ao lado: o `pp_shift_wing` em 0,347 contra
+tolerância de 0,15, e o `pp_fin` em 0,198 contra 0,05 — com a evidência de que no `pp_fin` o limitador não é a
+representação (as quatro empatam em 4 %).

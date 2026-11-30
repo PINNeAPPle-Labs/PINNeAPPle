@@ -89,6 +89,53 @@ def calculix_available() -> bool:
     return shutil.which("ccx") is not None or (Path.home() / "ccx-env" / "bin" / "ccx").is_file()
 
 
+#: a versão de cada solver, lida uma vez: entra na assinatura do cache de casos e no cartão
+_SOLVERS: dict[str, str] | None = None
+
+
+def _ccx_version(binary: str) -> str:
+    """A versão que o ``ccx`` imprime com ``-v`` ("This is Version 2.23"), ou ``desconhecida``."""
+    try:
+        saida = subprocess.run([binary, "-v"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "desconhecida"
+    for linha in saida.splitlines():
+        if "Version" in linha:
+            return linha.strip()
+    return "desconhecida"
+
+
+def solver_versions() -> dict[str, str]:
+    """A versão de cada solver que escreve os campos — a metade que faltava da reprodutibilidade.
+
+    O `CASE_VERSION` guarda a versão do **escritor de casos**; ele nada diz sobre o solver instalado. Sem isto, duas
+    instalações de OpenFOAM diferentes assinam o mesmo cache e o mesmo cartão, e uma rodada de 2027 que reproduza o
+    acervo de 2026 não tem como saber que reproduziu outro solver. Lida uma vez por processo e nunca inventada: o
+    que não se consegue ler entra como ``desconhecida``, que é diferente de um número.
+    """
+    global _SOLVERS
+    if _SOLVERS is not None:
+        return _SOLVERS
+    versoes: dict[str, str] = {}
+    raiz = solver_root()
+    if raiz is not None:
+        versao = None
+        bashrc = raiz / "etc" / "bashrc"
+        if bashrc.is_file():
+            for linha in bashrc.read_text(encoding="utf-8", errors="replace").splitlines():
+                if linha.strip().startswith("export WM_PROJECT_VERSION="):
+                    versao = linha.split("=", 1)[1].strip().strip("\"'")
+                    break
+        versoes["openfoam"] = versao or raiz.name
+    if calculix_available():
+        try:
+            versoes["calculix"] = _ccx_version(_ccx())
+        except RuntimeError:
+            versoes["calculix"] = "desconhecida"
+    _SOLVERS = versoes
+    return versoes
+
+
 def _ccx() -> str:
     found = shutil.which("ccx")
     if found:
@@ -108,7 +155,13 @@ def _cache_root() -> Path:
 
 
 def _signature(payload: dict[str, Any]) -> str:
-    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    """A chave do cache de um caso: o que ele é, **com que escritor e com que solver** ele foi resolvido.
+
+    As versões dos solvers entram aqui, e não em cada chamada: são o que muda o campo sem mudar o caso, e um cache que
+    as ignora serve um campo de outra instalação como se fosse o desta.
+    """
+    return hashlib.sha256(json.dumps({**payload, "solvers": solver_versions()},
+                                     sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def _run(command: list[str], cwd: Path, *, shell_prefix: str = "", timeout: float = CASE_TIMEOUT_S) -> str:

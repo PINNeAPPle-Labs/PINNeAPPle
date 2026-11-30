@@ -92,7 +92,10 @@ Três colunas explicam quase toda linha: **7 (código revisado)** está ✖ em t
 das últimas 48 h não estão em PR nenhum; **5 (evidência)** é ◐ porque o cartão existe e é bom, mas mora em
 `~/lpm-archive`, fora do git; **12 (configuração 2027)** era ✖ em tudo porque não existia um documento de execução
 para 2027 — nem receita travada por família, nem protocolo de máquina, nem lista de prioridade. O documento passou a
-existir em 30/11 (`protocolo-2027.md`); o que segue aberto é o vigia de versão dos solvers externos.
+existir em 30/11 (`protocolo-2027.md`), e o vigia de versão também: a versão de OpenFOAM e de ccx é lida uma vez,
+entra na assinatura de cada caso em cache, é gravada no manifesto e no cartão, e o cartão diz
+`solvers_match_dataset` — **registra** a divergência em vez de bloquear, porque um acervo antigo continua sendo
+evidência do que mediu.
 
 ## 3. O que está pronto, e a evidência
 
@@ -199,7 +202,7 @@ Não é pouco, e é tudo executado, não escrito:
 | 9 | dependências versionadas | **não atende** | sem lockfile; solvers sem versão; cartão sem ambiente |
 | 10 | reprodutibilidade demonstrada | **parcial** | semente, config e split no cartão; ambiente não; evidência fora do repo |
 | 11 | integração com VeriPhysics | **parcial** | portões reais na validação, 51 famílias só com acurácia |
-| 12 | configuração 2027 preparada | **atende em parte** | `docs/campaign/protocolo-2027.md` traz as doze famílias com a receita do repositório, as três sementes, o critério de aceitação e o que invalida uma rodada; falta o **vigia versionado** (versão de OpenFOAM e ccx declarada e conferida no início da rodada) |
+| 12 | configuração 2027 preparada | **atende** | `docs/campaign/protocolo-2027.md` (doze famílias, três sementes, critério de aceitação, o que invalida uma rodada) e o vigia de versão: `solver_versions()` lê OpenFOAM e ccx, entra na assinatura do cache de casos, fica no manifesto do dataset e no `environment` do cartão, e o cartão registra `solvers_match_dataset` |
 
 ## 6. Caminho até 16/12, com o que cabe e o que não cabe
 

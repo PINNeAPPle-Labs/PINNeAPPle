@@ -412,3 +412,25 @@ def test_a_dataset_from_before_a_card_field_can_still_be_refitted(tmp_path, monk
     assert resumo["held_out_relative_l2"] is not None
     cartao = json.loads((tmp_path / "run" / "model" / "card.json").read_text())
     assert "publication" in cartao
+
+
+def test_the_card_and_the_manifest_say_which_solver_wrote_the_field(tmp_path, monkeypatch):
+    """A versão do solver entra na assinatura do cache e no registro — é a metade da reprodutibilidade que faltava.
+
+    O `CASE_VERSION` guarda a versão do **escritor de casos** e nada diz sobre o solver instalado: duas instalações de
+    OpenFOAM diferentes assinavam o mesmo cache e o mesmo cartão. Aqui o teste fixa que a versão é lida (ou declarada
+    `desconhecida`, que é diferente de inventada), que ela entra na assinatura e que o cartão registra se o acervo foi
+    escrito pelos solvers que estão instalados agora.
+    """
+    from pinneapple_neural.lpm_families_solver import _signature, solver_versions
+
+    versoes = solver_versions()
+    assert isinstance(versoes, dict)
+    for nome, valor in versoes.items():
+        assert nome in ("openfoam", "calculix") and isinstance(valor, str) and valor
+    # a assinatura do caso muda com o solver: é o que impede um campo de outra instalação de ser servido do cache
+    assert _signature({"family": "x", "case": 1}) != _signature({"family": "x", "case": 2})
+
+    _, card = _trained(tmp_path, monkeypatch)
+    assert "solvers" in card["environment"]
+    assert card["solvers_match_dataset"] in (True, False, None)

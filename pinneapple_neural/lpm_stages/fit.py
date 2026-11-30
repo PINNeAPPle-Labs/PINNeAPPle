@@ -29,7 +29,7 @@ import torch
 
 from .._licencas import bloco_de_publicacao
 from ..lpm import Design, LargePhysicsModel, fit
-from .dataset import _progress, load_dataset
+from .dataset import _progress, _solver_versions, load_dataset
 
 if TYPE_CHECKING:                                       # the annotations are strings; this is for the readers of them
     from ..lpm_pipeline import FieldFamily
@@ -263,6 +263,14 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
                    "note": "standard deviation between the bagged ensemble heads, not a confidence level"},
         "per_design": rows,
     }
+
+
+def _solvers_match(dataset_solvers: dict[str, str], installed: dict[str, str]) -> bool | None:
+    """O acervo foi escrito pelos solvers que estão instalados agora? ``None`` quando não há o que comparar."""
+    if not dataset_solvers or not installed:
+        return None
+    comuns = set(dataset_solvers) & set(installed)
+    return all(dataset_solvers[k] == installed[k] for k in comuns) if comuns else None
 
 
 def tolerance_record(held: dict[str, Any], tolerance: float) -> dict[str, Any]:
@@ -609,6 +617,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     if cached and tuple(radii) != cached:
         radii = cached
     family_info = manifest["family"]
+    dataset_solvers = dict((manifest.get("environment") or {}).get("solvers") or {})
     published = _family(family_info["name"]).published_split(manifest["designs"])
     train_idx, hold_idx = published if published is not None else _split_by_geometry(
         manifest, holdout_fraction, seed)
@@ -745,7 +754,10 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                         "platform": platform.platform(), "device": str(dev),
                         "accelerator": ("mps" if torch.backends.mps.is_available() else
                                         "cuda" if torch.cuda.is_available() else "cpu"),
-                        "argv": sys.argv[1:]},
+                        "solvers": _solver_versions(), "argv": sys.argv[1:]},
+        # o acervo foi escrito por um solver; este cartão, por outro? Não bloqueia — registra, porque um número que
+        # saiu de um acervo reescrito por outra instalação não é o mesmo número, e quem lê tem de poder ver
+        "solvers_match_dataset": _solvers_match(dataset_solvers, _solver_versions()),
         "family": family_info,
         "dataset": {"schema": manifest["schema"], "seed": manifest["seed"],
                     "n_designs": manifest["n_designs"], "n_geometries": manifest["n_geometries"],

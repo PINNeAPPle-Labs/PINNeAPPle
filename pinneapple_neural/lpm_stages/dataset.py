@@ -123,6 +123,16 @@ def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float,
     return record, int(design.target.numel()), int(design.points.shape[0])
 
 
+def _solver_versions() -> dict[str, str]:
+    """As versões dos solvers instalados, ou vazio numa família que não usa solver nenhum."""
+    try:
+        from ..lpm_families_solver import solver_versions
+
+        return solver_versions()
+    except Exception:                                          # noqa: BLE001 - sem solver instalado não há versão
+        return {}
+
+
 def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32,
                      conditions_per_geometry: int = 3, seed: int = 0, verbose: bool = False,
                      progress_every_s: float = 0.0, radii: tuple[float, ...] = (0.1, 0.4, 1.2),
@@ -184,6 +194,9 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
     manifest = {
         "schema": DATASET_SCHEMA,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        # com que solver o acervo foi escrito: sem isto, um dataset de 2026 não se distingue de um reajuste feito
+        # sobre outra instalação, e a assinatura do cache deixaria de proteger o que ela existe para proteger
+        "environment": {"solvers": _solver_versions()},
         "family": family.describe(),
         "seed": int(seed),
         "n_geometries": len(per_geometry),

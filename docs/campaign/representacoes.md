@@ -84,11 +84,11 @@ semente 0:
 | `graph` | 0,205 | 0,650 | **12,0** | 18 208 | **486 s** |
 | `profile` | 0,206 | 0,648 | 8,5 | **4 448** | 94 s |
 
-**O spread inteiro é 4 %.** Numa família em que o corpo realmente muda, as quatro representações dão
-praticamente o mesmo erro — contra os 37 % de spread que a tela do carro mostrava. A conclusão que se tira é
-desdesproporcional à pergunta que se fez: **a representação não é o gargalo desta família**. O erro de 0,198 está
+**O spread inteiro é 4 %.** Numa família em que o corpo realmente muda, as quatro representações dão praticamente o
+mesmo erro — contra os 37 % de spread que a tela do carro mostrava. O resultado é menor do que a pergunta que o
+motivou, e é isso que ele tem de dizer: **a representação não é o gargalo desta família**. O erro de 0,198 está
 **4× acima da tolerância de 0,05** do `pp_fin`, e nenhuma das quatro chega perto dela — o que limita ali é outra
-coisa (dado, referência, ou o próprio padrão declarado), não como a nuvem vira código.
+coisa (o dado, a referência, ou o próprio padrão declarado), não como a nuvem vira código.
 
 O que a tabela decide, então, é custo: o `graph` paga **1,4× a consulta e 5× o treino** por 3,5 % de erro a mais, e o
 `profile` empata em erro com **3,3× menos parâmetros** de codificador. Entre quatro empatadas, fica a mais barata de

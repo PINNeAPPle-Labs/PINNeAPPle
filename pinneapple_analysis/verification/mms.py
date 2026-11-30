@@ -297,10 +297,15 @@ class MMSResult:
         p_formal = self.formal_order if formal_order is None else float(formal_order)
         tol = self.tolerance if tolerance is None else float(tolerance)
         p = self.order
-        if not math.isfinite(p):
+        if math.isnan(p):
             return False, (f"no observed order: the {self.norm} error is zero at one of the two finest resolutions "
                            f"({' / '.join(f'{e:.3e}' for e in self.errors[-2:])}); the exact solution is represented "
                            f"too well by this discretisation to measure its order")
+        if p < 0.0:
+            return False, (f"the {self.norm} error grew under refinement "
+                           f"({' -> '.join(f'{e:.3e}' for e in self.errors[-2:])}): the solutions are not converging "
+                           f"to the exact one, which is a failure of the scheme or of the boundary treatment rather "
+                           f"than a low order")
         low, high = p_formal * (1.0 - tol), p_formal * (1.0 + tol) if p_formal else (0.0, 0.0)
         if p < low:
             return False, (f"observed order {p:.3f} is below the formal {p_formal:g} (tolerance {tol:.0%}); the "
@@ -488,19 +493,15 @@ def _fdm_heat_2d(n: int) -> GridSolution:
             value_fn=lambda X, ctx: exact_fn(X[:, 0], X[:, 1], t_end),
         )
 
+    # The initial condition is the exact solution at t=0: the solver's default start (u=0) would dominate the error
+    # and the study would measure that instead of the discretisation.
+    ic = ConditionSpec(name="initial", kind="initial", fields=("u",), selector_type="all",
+                       value_fn=lambda X, ctx: exact_fn(X[:, 0], X[:, 1], 0.0))
     spec = ProblemSpec(
         name="mms_fdm_heat_2d", dim=2, coords=("x", "y"), fields=("u",),
         pde=PDETermSpec(kind="heat", fields=("u",), coords=("x", "y"), params={"alpha": alpha}),
-        conditions=tuple(bc(s) for s in ("xmin", "xmax", "ymin", "ymax")),
+        conditions=tuple(bc(s) for s in ("xmin", "xmax", "ymin", "ymax")) + (ic,),
         domain_bounds={"x": (0.0, 1.0), "y": (0.0, 1.0), "t": (0.0, t_end)},
-    )
-    # The initial condition is the exact solution at t=0; the solver's own default (u=0) would dominate the error.
-    from pinneapple_physics.pde_environment.spec import ConditionSpec as _C
-    ic = _C(name="initial", kind="initial", fields=("u",), selector_type="all",
-            value_fn=lambda X, ctx: exact_fn(X[:, 0], X[:, 1], 0.0))
-    spec = ProblemSpec(
-        name=spec.name, dim=spec.dim, coords=spec.coords, fields=spec.fields, pde=spec.pde,
-        conditions=tuple(spec.conditions) + (ic,), domain_bounds=dict(spec.domain_bounds),
     )
     out = FDMSolver(nx=n, ny=n, nt=400, theta=0.5).solve_from_spec(spec)
     xa = np.asarray(out.extras["coords"]["x"], dtype=float)

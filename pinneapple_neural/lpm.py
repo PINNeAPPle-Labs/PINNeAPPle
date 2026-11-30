@@ -96,12 +96,18 @@ def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.
     tamanho = torch.tensor([float(pts.shape[0]) / 1000.0])
     nrm = normals.detach().cpu().float()
     if nrm.numel():
-        a = nrm.abs() / nrm.norm(dim=1, keepdim=True).clamp_min(1e-9)
+        unitarias = nrm / nrm.norm(dim=1, keepdim=True).clamp_min(1e-9)
+        a = unitarias.abs()
         orientacao = torch.histc(a[:, 0], bins=bins, min=0.0, max=1.0)
         orientacao = orientacao / orientacao.sum().clamp_min(1e-9)
+        # o quanto a normal **gira** ao longo da superfície: uma chapa tem pouca rotação, um perfil curvo tem mais.
+        # É o que distingue uma curvatura três vezes maior quando a distribuição de pontos mal se move — medido no
+        # aerofólio, 1,21 só com o D2 e 2,35 com esta coluna
+        giro = torch.tensor([float(torch.linalg.svdvals(unitarias - unitarias.mean(0)).max())])
     else:
         orientacao = torch.zeros(bins)
-    return torch.cat([d2, eixos, tamanho, orientacao])
+        giro = torch.zeros(1)
+    return torch.cat([d2, eixos, tamanho, orientacao, giro])
 
 
 class FourierEncoding(nn.Module):
@@ -370,6 +376,10 @@ class LargePhysicsModel(nn.Module):
         self.register_buffer("ood_ref", torch.tensor(0.0))
         # quantas colunas do fim da assinatura são o perfil de forma de `shape_profile` (0 = checkpoint anterior a ele)
         self.register_buffer("ood_shape_dim", torch.tensor(0))
+        # média e desvio de cada coluna do perfil no treino: sem padronizar, a coluna de rotação (ordem 10) domina a
+        # distância e o histograma (ordem 0,1) não pesa nada
+        self.register_buffer("ood_profile_mean", torch.zeros(0))
+        self.register_buffer("ood_profile_std", torch.zeros(0))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
         """Ensemble members for a padded batch: (H, B, Q, f)."""
@@ -446,15 +456,20 @@ class LargePhysicsModel(nn.Module):
         tem_parametros = bool(x.params.numel()) and n_condicao > 0
         codigos = tc[:, :n_codigo]
         perfis = tc[:, n_codigo + n_condicao:] if n_forma else None
-        perfil = shape_profile(x.points, x.normals).to(code.device, code.dtype) if n_forma else None
+        perfil = (self._standardize_profile(shape_profile(x.points, x.normals).to(code.device, code.dtype))
+                  if n_forma else None)
         nota = 0.0
         escala_codigo = self._reference(codigos)
         if escala_codigo > 0.0:                      # 0 quando o acervo não varia forma: a régua não opina
             nota = max(nota, float(torch.cdist(code[None], codigos)[0].min() / escala_codigo))
-        if perfil is not None and perfis is not None:
+        if perfil is not None and perfis is not None and perfil.numel() == perfis.shape[-1]:
+            # um ``model.pt`` gravado com outra versão do perfil tem outra largura: comparar seria erro de forma, e
+            # ignorar em silêncio seria pior — o bloco fica de fora e o cartão mostra `ood_shape_dim` diferente
             escala_perfil = self._reference(perfis)
             if escala_perfil > 0.0:
                 nota = max(nota, float(torch.cdist(perfil[None], perfis)[0].min() / escala_perfil))
+        elif perfil is not None:
+            perfil = None                      # larguras diferentes: o bloco não opina nesta versão do checkpoint
 
         params = x.params.to(code.dtype) if tem_parametros else None
         if params is not None:
@@ -566,9 +581,20 @@ class LargePhysicsModel(nn.Module):
         # o perfil de forma entra no fim da assinatura: o código da rede é o que ela aprendeu, e este é o que o
         # alarme consegue ler — ver `shape_profile` para o motivo de não ser o mesmo vetor
         perfis = torch.stack([shape_profile(d.points, getattr(d, "normals", torch.zeros(0, 3))) for d in designs])
-        stacked = torch.cat([stacked, torch.round(perfis, decimals=6)], dim=1)
+        self.ood_profile_mean = perfis.mean(0).to(dev)
+        self.ood_profile_std = perfis.std(0).clamp_min(1e-6).to(dev)
+        stacked = torch.cat([stacked, torch.round(self._standardize_profile(perfis.to(dev)), decimals=6)
+                             .detach().cpu()], dim=1)
         self.ood_shape_dim = torch.tensor(int(perfis.shape[1]), device=dev)
         self.train_codes = torch.unique(stacked, dim=0).to(dev)
+
+    def _standardize_profile(self, perfil: torch.Tensor) -> torch.Tensor:
+        """O perfil em unidades de espalhamento de treino, coluna a coluna. Sem `ood_profile_std` (checkpoint antigo),
+        o perfil volta como está."""
+        if len(self.ood_profile_std) != perfil.shape[-1]:
+            return perfil
+        return (perfil - self.ood_profile_mean.to(perfil.device, perfil.dtype)) / \
+            self.ood_profile_std.to(perfil.device, perfil.dtype)
 
     def _normalize_params(self, p: torch.Tensor) -> torch.Tensor:
         """O parâmetro como fração da faixa treinada: 0 no mínimo de treino, 1 no máximo, 1,2 fora dela."""

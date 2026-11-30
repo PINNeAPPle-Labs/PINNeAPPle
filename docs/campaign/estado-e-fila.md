@@ -1,6 +1,6 @@
 # Estado e fila — o resumo operacional
 
-Gerado em 2026-11-29 23:00. A lista de itens vive em `benchmarks/lpm_fila.py`; este
+Gerado em 2026-11-29 23:29. A lista de itens vive em `benchmarks/lpm_fila.py`; este
 documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 
 ## O que vai rodar
@@ -12,7 +12,7 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | Eletromagnetismo (Elmer) | campo magnético, corrente e a perda que aquece motores, bobinas e barramentos | roda dentro de um contentor (a imagem está instalada); falta a peça que escreve o caso a partir das dimensões | 1 minuto por caso, estimado |
 | Reservatório (OPM Flow) | quanto óleo e água saem de um campo ao longo dos anos, e com que pressão | NÃO roda: o programa não tem imagem pronta nem pacote para este sistema; o caminho é compilá-lo | 10 minutos por cenário, estimado |
 
-## A fila (18 itens: 4 feitos, 13 na fila, 1 esperando decisão)
+## A fila (18 itens: 5 feitos, 12 na fila, 1 esperando decisão)
 
 | # | o que é | por que está nesta posição | quanto custa | estado |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | 1 | Alarme da asa — FEITO | medido calibrando na validação e medindo no teste: acusa **5 dos 14** desenhos, e são exatamente os cinco que têm uma condição de operação fora da faixa treinada — nenhum falso alarme e nenhum caso de fora passando | 5 min de máquina (feito) | **feito** |
 | 2 | Alarme religado no carro e no reservatório — FEITO | no carro, acusa **os 4 de 10** que estão fora (60 m/s contra o máximo treinado de 59,75) e nenhum dos que estão dentro; no reservatório, acusa **os 98 de 98**, e a razão é medida: o conjunto de teste inteiro está fora da caixa treinada, então o número publicado dele é erro de extrapolação, não de interpolação | 15 min de máquina (feito) | **feito** |
 | 3 | Divisão reconstruída nos quatro manifestos — FEITO | `benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm alarme reconstruído | meio dia de trabalho (feito) | **feito** |
-| 4 | O código de geometria do alarme é cego a parte das mudanças de forma — EM ANDAMENTO | é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta é o descritor enxergar. Feito até aqui: um descritor de forma determinístico (`shape_profile`, D2 + eixos + normais) entrou na assinatura como terceiro bloco. Numa chapa com 40 aletas contra 2 a 7 de treino ele acusa, e a espessura 4× do aerofólio passou a acusar em 9,8 (antes, com uma régua só, ficava em 0,02). **Não mudou ainda** o veredicto das três sondas reais: curvatura 1,22, aletas 0,90, razão de área 0,11 — todas abaixo do limiar de 1,5, e no fin e no bocal os corpos de fato caem dentro do espalhamento de treino. O resto do item é decidir se o caminho é descritor melhor ou sonda mais dura | 1 dia de trabalho + 1 a 2 h de máquina por modelo (meio dia feito) | na fila |
+| 4 | O alarme passou a ver forma — FEITO | decidido por medição, não por opinião: `lpm_probe_error.py` mede o erro do modelo **na própria sonda** e compara com o held-out. No aerofólio a curvatura 3× erra **5,8×** o held-out e a espessura 4× erra 22,6× — eram casos em que o modelo degrada e o alarme não acusava. No dissipador (1,4×) e no bocal (1,9×) o modelo se comporta como num corpo comum, e ali a sonda é que promete mais novidade do que o corpo entrega | meio dia de máquina (feito) | **feito** |
 | 5 | Fazer o carro caber no padrão | é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido como caso de solver, não de modelo | 1 hora de máquina | na fila |
 | 6 | Entender por que a asa decora o treino | é o número da comparação externa, e mais épocas não resolvem — a perda de treino já está no chão. O caminho é regularização e representação do campo, não tempo de máquina | 1 dia de investigação + 3 a 4 h de máquina por tentativa | na fila |
 | 7 | Definir as sondas de fora da faixa da asa | as outras famílias declaram entre 8 e 12 sondas; sem elas o alarme da asa não tem como ser auditado, e é justamente a asa que vai à comparação externa | meio dia de trabalho | na fila |

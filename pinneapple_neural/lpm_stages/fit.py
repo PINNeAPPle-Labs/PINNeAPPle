@@ -120,7 +120,21 @@ def _warm_start(model: LargePhysicsModel, source: str | Path, expected: dict[str
         # the codes travel with the weights and the fit replaces them with this dataset's, so the buffer is only
         # sized here to make the load succeed
         model.train_codes = state["train_codes"].clone()
+    _adopt_buffer_shapes(model, state)
     model.load_state_dict(state)
+
+
+def _adopt_buffer_shapes(model: LargePhysicsModel, state: dict[str, Any]) -> None:
+    """Dá ao modelo recém-construído a largura dos buffers que o checkpoint decide.
+
+    A faixa dos parâmetros, o perfil de forma e a sua padronização têm largura definida pelos dados, então nascem com
+    zero colunas num modelo novo. Copiar o estado sem adotar a largura é erro de forma; adotar só o que está vazio não
+    esconde um peso que falte de verdade.
+    """
+    for nome, tensor in state.items():
+        atual = getattr(model, nome, None)
+        if torch.is_tensor(atual) and atual.shape != tensor.shape and atual.numel() == 0:
+            setattr(model, nome, tensor.clone())
 
 
 def _complete_state(model: LargePhysicsModel, state: dict[str, Any]) -> dict[str, Any]:
@@ -153,6 +167,7 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         # the remembered codes are a buffer whose size is the number of distinct training bodies, so it has to be
         # sized from the checkpoint before the state is copied into it
         model.train_codes = state["train_codes"].clone()
+    _adopt_buffer_shapes(model, state)
     model.load_state_dict(_complete_state(model, state))
     model = model.to(torch.device(device) if device is not None else torch.device(
         "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))

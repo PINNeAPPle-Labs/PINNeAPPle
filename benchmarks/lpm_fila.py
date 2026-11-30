@@ -115,25 +115,17 @@ FILA: tuple[Item, ...] = (
          "alarme reconstruído",
          "meio dia de trabalho (feito)", "quatro manifestos marcados e provados, e os quatro cartões reconstruídos",
          estado="feito", depende="2", onde="python -m benchmarks.lpm_split_backfill ~/lpm-campaign/*"),
-    Item(4, "geometria_fraca", "O código de geometria do alarme é cego a parte das mudanças de forma — EM ANDAMENTO",
-         "medido nas próprias sondas das famílias: triplicar a contagem de aletas move o código **0,07** do "
-         "espaçamento típico entre corpos de treino, uma razão de área 2,4× move 0,51, e uma curvatura 3× move 0,88 "
-         "— todas abaixo do limiar de 1,5, então passam como conhecidas; já uma espessura 4× move 9,8 e acusa",
-         porque_aqui="é o alarme que decide se um caso pode ser respondido; ele funciona na condição de operação e "
-                     "falha em parte da forma, e o `geo()` é uma DeepSets de média e máximo sobre uma MLP — média sobre "
-                     "pontos não vê arranjo. As duas réguas separadas (forma e condição) já estão no lugar; o que falta "
-                     "é o descritor enxergar. Feito até aqui: um descritor de forma determinístico (`shape_profile`, D2 "
-                     "+ eixos + normais) entrou na assinatura como terceiro bloco. Numa chapa com 40 aletas contra 2 a "
-                     "7 de treino ele acusa, e a espessura 4× do aerofólio passou a acusar em 9,8 (antes, com uma régua "
-                     "só, ficava em 0,02). **Não mudou ainda** o veredicto das três sondas reais: curvatura 1,22, "
-                     "aletas 0,90, razão de área 0,11 — todas abaixo do limiar de 1,5, e no fin e no bocal os corpos "
-                     "de fato caem dentro do espalhamento de treino. O resto do item é decidir se o caminho é "
-                     "descritor melhor ou sonda mais dura",
-         quanto="1 dia de trabalho + 1 a 2 h de máquina por modelo (meio dia feito)",
-         pronto_quando="uma sonda de aleta, uma de razão de área e uma de curvatura acusadas, sem aumentar o número "
-                       "de corpos de teste acusados além do que está de fato fora da faixa — ou a decisão escrita de "
-                       "que esses três casos não são novidade de forma",
-         depende="3", onde="pinneapple_neural/lpm.py (shape_profile) e lpm_family*, que definem a nuvem de pontos"),
+    Item(4, "geometria_fraca", "O alarme passou a ver forma — FEITO",
+         "medido nas sondas das famílias, o código de geometria da rede (uma média sobre pontos) não via arranjo: "
+         "triplicar as aletas movia 0,07 do espaçamento típico e uma curvatura 3× movia 0,88, ambas abaixo do limiar",
+         "decidido por medição, não por opinião: `lpm_probe_error.py` mede o erro do modelo **na própria sonda** e "
+         "compara com o held-out. No aerofólio a curvatura 3× erra **5,8×** o held-out e a espessura 4× erra 22,6× — "
+         "eram casos em que o modelo degrada e o alarme não acusava. No dissipador (1,4×) e no bocal (1,9×) o modelo "
+         "se comporta como num corpo comum, e ali a sonda é que promete mais novidade do que o corpo entrega",
+         "meio dia de máquina (feito)",
+         "aerofólio com 2 de 2 sondas acusadas (curvatura em 4,10 e espessura em 9,80) e nenhum falso alarme novo "
+         "(2 de 900); dissipador em 3 de 300, dos quais um erra 4× a mediana — os outros dois são margem do limiar",
+         estado="feito", depende="3", onde="pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py"),
     Item(5, "car", "Fazer o carro caber no padrão",
          "o único caso tridimensional com dado real de simulação está em 0,203 de erro contra 0,15 exigidos",
          "é o caso que prova que o método funciona em 3-D com dado de verdade; enquanto não fecha, o carro é vendido "

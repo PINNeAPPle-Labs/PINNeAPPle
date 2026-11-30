@@ -40,11 +40,17 @@ def test_what_is_done_is_marked_done_and_carries_the_measured_number():
 
 
 def test_the_only_running_item_is_the_head_of_the_queue():
-    """Pode não haver nenhum rodando; o que não pode é haver um rodando que não seja o primeiro."""
+    """Pode não haver nenhum rodando; o que não pode é haver um rodando com item esperando à frente dele.
+
+    O item que roda é o primeiro da fila que ainda depende da máquina — o que está atrás dele já saiu (feito) ou não
+    sai por máquina (decisão). Antes esta regra era "o rodando é o item 0"; ela deixou de valer quando os primeiros
+    itens foram fechados e a fila passou a rodar mais adiante.
+    """
     rodando = F.por_estado("rodando")
     assert len(rodando) <= 1
-    if rodando:
-        assert rodando[0].n == 0
+    for item in rodando:
+        adiante = [i for i in F.FILA if i.n < item.n and i.estado == "espera"]
+        assert not adiante, f"{item.id} roda com {[i.id for i in adiante]} esperando à frente"
 
 
 def test_the_four_pipelines_are_declared_with_their_state_today():

@@ -126,21 +126,24 @@ FILA: tuple[Item, ...] = (
          "aerofólio com 2 de 2 sondas acusadas (curvatura em 4,10 e espessura em 9,80) e nenhum falso alarme novo "
          "(2 de 900); dissipador em 3 de 300, dos quais um erra 4× a mediana — os outros dois são margem do limiar",
          estado="feito", depende="3", onde="pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py"),
-    Item(5, "car", "O carro não se move com mais treino — o teto é de dado",
-         "medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** "
-         "contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. "
-         "E o agregado esconde a forma do erro: os dois piores corpos (0,418 e 0,250) são **exatamente os que o "
-         "alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles também com zero de inclinação). Medido só "
-         "nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15 — falta 0,007, e sem sementes "
-         "repetidas não dá para dizer se é ruído. É o que a rodada de três sementes, armada para depois da asa, "
-         "decide",
-         "é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e "
-         "50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver "
-         "mais desenhos, o carro é vendido como caso de solver, não de modelo",
+    Item(5, "car", "O carro não cabe no padrão nem dentro da faixa — e a semente não explica a diferença",
+         "medido em 30/11: as mesmas 34 geometrias de treino, com 1.200 épocas e largura 192, dão **0,202** contra "
+         "0,203 da receita de 400 épocas e largura 128 — a perda de treino para no mesmo 0,009 nos dois. Três "
+         "sementes com a receita de fábrica: **0,2004 / 0,1984 / 0,1959**, média 0,198 e desvio **0,0022**. E o "
+         "agregado esconde a forma do erro: os piores corpos são **exatamente os que o alarme acusa**, e estão fora da "
+         "faixa declarada (60 m/s, um deles com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: "
+         "agregado **0,161**, mediana **0,155**, contra 0,157 no modelo de 1.200 épocas — os dois acima do padrão de "
+         "0,15, e o desvio entre sementes (0,002) é menor que a distância que falta (0,005–0,011). Não é sorte de "
+         "inicialização",
+         "é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: nem época, nem largura, nem "
+         "semente movem o número, então o que falta não é máquina, é **corpo simulado**. O padrão de 0,15 não é "
+         "alcançável com 34 desenhos de treino, e o número honesto desta família hoje é **0,16 dentro da faixa** e "
+         "0,20 no agregado. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo",
          "novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão",
          "erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos "
-         "de treino o padrão de 0,15 não é alcançável",
-         estado="rodando", depende="2", onde="pinneapple_neural/lpm_real_data.py (o acervo do carro)"),
+         "de treino o padrão de 0,15 não é alcançável — **esta segunda parte está medida e escrita**; falta a decisão "
+         "de gente: ampliar o acervo ou declarar 0,16 como o padrão desta família",
+         estado="decisao", depende="2", onde="pinneapple_neural/lpm_families_industry.py (AhmedBody)"),
     Item(6, "wing_padrao", "A asa tem um piso acima do padrão — mais época não chega aos 0,15",
          "medido em 30/11 com quatro comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão "
          "**0,473**, 600 dão **0,368** e 1.200 dão **0,299** (perda de treino 0,0062 → 0,0010 no caminho). A curva "
@@ -154,7 +157,7 @@ FILA: tuple[Item, ...] = (
          "a rodada de 2.400 bate com a previsão de ~0,248 (fecha: o limite é de dado, e o padrão de 0,15 sai escrito "
          "como inalcançável com esta receita) ou fica abaixo (o ajuste era otimista e vale seguir treinando — nesse "
          "caso o próximo ponto é 4.800)",
-         estado="espera", depende="1",
+         estado="rodando", depende="1",
          onde="python -m benchmarks.lpm_campaign --families pp_shift_wing --stage train --epochs 2400"),
     Item(7, "wing_sondas", "A asa não pode ter sondas — e isso está agora escrito no código",
          "o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo "

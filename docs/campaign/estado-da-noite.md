@@ -14,8 +14,8 @@ Cadeia de três treinos, solta em sessão própria (double fork, `setsid` — ma
 | 2 | asa, 150 épocas | `--families pp_shift_wing --epochs 150` | o primeiro ponto da curva — **deu 0,604** |
 | 3 | asa, 300 épocas | `--families pp_shift_wing --epochs 300` | o segundo ponto |
 | 4 | asa, 1.200 épocas | armado por `/tmp/cadeia2.py`, começa quando a cadeia termina | terceiro ponto — **deu 0,299** |
-| 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 |
-| 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 previsto pela curva |
+| 5 | carro com 3 sementes | armado por `/tmp/cadeia3.py`, começa depois da 4 | decide se 0,157 (dentro da faixa) cruza o padrão de 0,15 — **não cruza: 0,161** |
+| 6 | asa, 2.400 épocas | armado por `/tmp/cadeia4.py`, começa depois da 5 | testa o piso de 0,166 previsto pela curva (rodando desde 02:41) |
 
 Ritmo medido: o carro faz **1 época/s** (o estimador da campanha dizia 14,5 h, e estava errado por um fator de 40);
 a asa faz **20,6 s/época**. A cadeia inteira leva cerca de 3 h.
@@ -58,11 +58,24 @@ passou a ser mais corpo simulado (ou renegociar o padrão), não mais treino.
 
 O alarme do modelo novo foi reconstruído: 4 de 10 corpos de teste acusados (os mesmos), e carga contra cartão confere.
 
-**A forma do erro importa mais que a média, e o agregado estava contaminado.** Os dois piores corpos (0,418 e 0,250)
-são **exatamente os dois que o alarme acusa**, e estão fora da faixa declarada — 60 m/s, um deles também com zero de
-inclinação. Medido só nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15. Falta 0,007, e
-sem sementes repetidas isso não é nem aprovado nem reprovado: as três sementes do carro ficam armadas para depois da
-asa (terceira cadeia, `/tmp/cadeia3.py`).
+**A forma do erro importa mais que a média, e o agregado estava contaminado.** Os dois piores corpos de teste são
+**exatamente os dois que o alarme acusa**, e estão fora da faixa declarada — 60 m/s, um deles também com zero de
+inclinação. Separando os 10 corpos de teste pela faixa de treino (velocidade 20,8–59,7 m/s, inclinação 0,4–33,1°):
+6 dentro, 4 fora (os quatro `val_*`, todos a 60 m/s).
+
+**Três sementes (02:40, código 0)** — a receita de fábrica, 400 épocas e largura 128, sementes 0 a 2: **0,2004 /
+0,1984 / 0,1959**, média **0,198**, desvio **0,0022**. Medi o modelo da última semente corpo a corpo:
+
+| | n | agregado | mediana |
+|---|---|---|---|
+| dentro da faixa | 6 | **0,161** | 0,155 |
+| fora da faixa | 4 | 0,235 | — |
+| todos | 10 | 0,196 | — |
+
+Contra 0,157 no modelo de 1.200 épocas e 0,15 de padrão. A distância que falta (0,005 a 0,011) é **maior que o desvio
+entre sementes** (0,002): não é sorte de inicialização. O item 5 fecha a parte que cabia à máquina — o padrão de 0,15
+não é alcançável com 34 desenhos de treino — e passa a esperar decisão: ampliar o acervo ou declarar 0,16 como o padrão
+honesto desta família.
 
 ## Feito nesta madrugada
 

@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 6 feitos, 1 rodando, 10 na fila, 1 esperando decisão
+**Hoje:** 18 itens — 6 feitos, 1 rodando, 9 na fila, 2 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -88,21 +88,21 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py`
 
-### 5. O carro não se move com mais treino — o teto é de dado — **rodando agora**
+### 5. O carro não cabe no padrão nem dentro da faixa — e a semente não explica a diferença — decisão
 
-**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, agora com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — e a perda de treino para no mesmo 0,009 nos dois. E o agregado esconde a forma do erro: os dois piores corpos (0,418 e 0,250) são **exatamente os que o alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles também com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: agregado **0,157** contra o padrão de 0,15 — falta 0,007, e sem sementes repetidas não dá para dizer se é ruído. É o que a rodada de três sementes, armada para depois da asa, decide
+**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — a perda de treino para no mesmo 0,009 nos dois. Três sementes com a receita de fábrica: **0,2004 / 0,1984 / 0,1959**, média 0,198 e desvio **0,0022**. E o agregado esconde a forma do erro: os piores corpos são **exatamente os que o alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: agregado **0,161**, mediana **0,155**, contra 0,157 no modelo de 1.200 épocas — os dois acima do padrão de 0,15, e o desvio entre sementes (0,002) é menor que a distância que falta (0,005–0,011). Não é sorte de inicialização
 
-**Por que aqui.** é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: três vezes mais época e 50 % mais largura não movem nada, então o que falta não é máquina, é **corpo simulado**. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo
+**Por que aqui.** é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: nem época, nem largura, nem semente movem o número, então o que falta não é máquina, é **corpo simulado**. O padrão de 0,15 não é alcançável com 34 desenhos de treino, e o número honesto desta família hoje é **0,16 dentro da faixa** e 0,20 no agregado. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo
 
 **Quanto custa.** novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão
 
-**Sai da fila quando.** erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos de treino o padrão de 0,15 não é alcançável
+**Sai da fila quando.** erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos de treino o padrão de 0,15 não é alcançável — **esta segunda parte está medida e escrita**; falta a decisão de gente: ampliar o acervo ou declarar 0,16 como o padrão desta família
 
 **Depende de.** item 2
 
-**Onde.** `pinneapple_neural/lpm_real_data.py (o acervo do carro)`
+**Onde.** `pinneapple_neural/lpm_families_industry.py (AhmedBody)`
 
-### 6. A asa tem um piso acima do padrão — mais época não chega aos 0,15 — na fila
+### 6. A asa tem um piso acima do padrão — mais época não chega aos 0,15 — **rodando agora**
 
 **O que é.** medido em 30/11 com quatro comprimentos, a mesma receita: 150 épocas dão **0,604** fora da amostra, 300 dão **0,473**, 600 dão **0,368** e 1.200 dão **0,299** (perda de treino 0,0062 → 0,0010 no caminho). A curva desacelera na razão de **0,66 por dobra de época**, e os três últimos pontos ajustam um **piso de 0,166** — acima do padrão de 0,15. A previsão é testável e está armada: 2.400 épocas devem dar **~0,248**
 

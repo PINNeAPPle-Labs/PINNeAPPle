@@ -87,10 +87,14 @@ class Reference:
     #: where the data came from and under what licence, when it is not generated here (a published campaign)
     provenance: str = ""
     licence: str = ""
+    #: a licença não permite uso comercial, e isso não é lido do texto: o cartão aplica a política de publicação de
+    #: :mod:`pinneapple_neural._licencas` a este campo — número sim, peso não
+    non_commercial: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "citation": self.citation, "assumptions": list(self.assumptions),
-                "implements": self.implements, "provenance": self.provenance, "licence": self.licence}
+                "implements": self.implements, "provenance": self.provenance, "licence": self.licence,
+                "non_commercial": self.non_commercial}
 
 
 @dataclass(frozen=True)
@@ -147,6 +151,9 @@ class FieldFamily:
     reference: ClassVar[Reference] = Reference("", "", ())
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: onde a tolerância foi medida e em que faixa ela vale, escrito com o número. Uma tolerância sem isto é um alvo
+    #: escolhido no ar; com isto, é uma afirmação que se pode conferir — e o cartão a imprime ao lado do erro
+    tolerance_note: ClassVar[str] = ""
     #: the physics the reference solves, written as the equation a person would check it against. It is documentation
     #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
     #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
@@ -334,6 +341,7 @@ class FieldFamily:
             "geometry_features": {k: list(v) for k, v in self.geometry_features.items()},
             "reference": self.reference.as_dict(),
             "tolerance": self.tolerance,
+            "tolerance_note": self.tolerance_note,
         }
 
 

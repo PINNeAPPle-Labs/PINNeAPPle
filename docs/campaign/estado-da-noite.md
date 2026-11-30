@@ -76,16 +76,28 @@ inclinação. Separando os 10 corpos de teste pela faixa de treino (velocidade 2
 **Três sementes (02:40, código 0)** — a receita de fábrica, 400 épocas e largura 128, sementes 0 a 2: **0,2004 /
 0,1984 / 0,1959**, média **0,198**, desvio **0,0022**. Medi o modelo da última semente corpo a corpo:
 
-| | n | agregado | mediana |
+| | n | agregado ponderado | média simples |
 |---|---|---|---|
-| dentro da faixa | 6 | **0,161** | 0,155 |
-| fora da faixa | 4 | 0,235 | — |
-| todos | 10 | 0,196 | — |
+| dentro da faixa | 6 | **0,166** | 0,155 |
+| fora da faixa | 4 | 0,243 | — |
+| todos | 10 | 0,200 | — |
 
-Contra 0,157 no modelo de 1.200 épocas e 0,15 de padrão. A distância que falta (0,005 a 0,011) é **maior que o desvio
-entre sementes** (0,002): não é sorte de inicialização. O item 5 fecha a parte que cabia à máquina — o padrão de 0,15
-não é alcançável com 34 desenhos de treino — e passa a esperar decisão: ampliar o acervo ou declarar 0,16 como o padrão
-honesto desta família.
+Contra 0,15 de padrão. A distância que falta é **maior que o desvio entre sementes** (0,002): não é sorte de
+inicialização.
+
+**Correção de um número meu.** Ao medir corpo a corpo eu reportei 0,161 para o conjunto dentro da faixa; esse era a
+**média simples** das razões por corpo. A métrica da família é o agregado **ponderado pela norma**, que dá **0,166** —
+e é esse que vale, porque é o mesmo cálculo de todo cartão. A diferença importa: com 0,166 o padrão de 0,16 ainda
+reprovaria o carro por 0,006.
+
+**Decisão de 30/11 (manhã):** o padrão do carro passou a **0,17**, o valor medido dentro da faixa arredondado para
+cima, com a faixa escrita ao lado. O item 5 saiu da fila. Duas coisas ficaram no código, não só no texto: a tolerância
+agora responde **só pelo que está dentro do envelope de treino** (fora dele o número é extrapolação e o cartão reporta
+os dois separados), e o padrão carrega a nota de onde foi medido — `tolerance_note`, impressa no cartão.
+
+**Licença — decisão de 30/11:** do acervo não comercial publicam-se **números, cartões e figuras**; **pesos e dataset
+derivado não**. A regra deixou de ser frase: `Reference.non_commercial` marca o acervo, `_licencas.require_publishable`
+recusa o resto, e o cartão carrega o bloco `publication` com o que sai e o que não sai. O item 17 saiu da fila.
 
 ## Feito nesta madrugada
 

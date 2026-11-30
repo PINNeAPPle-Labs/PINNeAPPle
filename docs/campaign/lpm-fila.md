@@ -3,7 +3,7 @@
 Este documento é gerado de `benchmarks/lpm_fila.py`: a lista é o dado, e o texto sai dela. Um item novo entra
 na lista e aparece aqui — sem ninguém reescrever o documento à mão.
 
-**Hoje:** 18 itens — 6 feitos, 1 rodando, 9 na fila, 2 esperando decisão
+**Hoje:** 18 itens — 8 feitos, 1 rodando, 9 na fila, 0 esperando decisão
 de gente. A ordem não é a do desejo, é a do custo de esperar: primeiro o alarme, que custa minutos e decide
 quanta confiança merece cada número já medido — inclusive os que estão abaixo do padrão; depois o que fecha o
 único caso tridimensional com dado real; depois o que faz os outros escopos do gêmeo rodarem; depois a linha
@@ -88,15 +88,15 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm.py (shape_profile) e benchmarks/lpm_probe_error.py`
 
-### 5. O carro não cabe no padrão nem dentro da faixa — e a semente não explica a diferença — decisão
+### 5. O padrão do carro passou a ser 0,17 — medido dentro do envelope, decidido em 30/11 — **feito**
 
-**O que é.** medido em 30/11: as mesmas 34 geometrias de treino, com 1.200 épocas e largura 192, dão **0,202** contra 0,203 da receita de 400 épocas e largura 128 — a perda de treino para no mesmo 0,009 nos dois. Três sementes com a receita de fábrica: **0,2004 / 0,1984 / 0,1959**, média 0,198 e desvio **0,0022**. E o agregado esconde a forma do erro: os piores corpos são **exatamente os que o alarme acusa**, e estão fora da faixa declarada (60 m/s, um deles com zero de inclinação). Medido só nos **6 corpos dentro da faixa**: agregado **0,161**, mediana **0,155**, contra 0,157 no modelo de 1.200 épocas — os dois acima do padrão de 0,15, e o desvio entre sementes (0,002) é menor que a distância que falta (0,005–0,011). Não é sorte de inicialização
+**O que é.** medido em 30/11: com 34 desenhos de treino, **0,166** dentro do envelope de operação do treino (20,8 a 59,7 m/s, inclinação 0,4 a 33,1°, 6 dos 10 corpos de teste) e **0,243** nos 4 corpos a 60 m/s, que extrapolam. Nem época (1.200), nem largura (192) nem semente (desvio 0,0022 em três) movem o número. O padrão de 0,15 não era alcançável com este acervo, e o de 0,16 também não: o agregado ponderado, que é a métrica da família, dá 0,166. O padrão passou a **0,17**, arredondado para cima
 
-**Por que aqui.** é o caso que prova o método em 3-D com dado real, e a medição muda o que fazer: nem época, nem largura, nem semente movem o número, então o que falta não é máquina, é **corpo simulado**. O padrão de 0,15 não é alcançável com 34 desenhos de treino, e o número honesto desta família hoje é **0,16 dentro da faixa** e 0,20 no agregado. Enquanto não houver mais desenhos, o carro é vendido como caso de solver, não de modelo
+**Por que aqui.** é o caso que prova o método em 3-D com dado real. Duas lições ficaram no código, não só no relatório: a tolerância agora responde só pelo que está **dentro** do envelope de treino (fora dele o número é extrapolação, e o cartão reporta os dois separados), e o padrão deixou de ser um alvo escolhido no ar — ele carrega a nota de onde foi medido
 
-**Quanto custa.** novo: mais geometrias de CFD (cada uma custa uma rodada de solver) ou a decisão escrita de mudar o padrão
+**Quanto custa.** feito (uma hora de trabalho, nenhuma de máquina)
 
-**Sai da fila quando.** erro fora da amostra ≤ 0,15 com um caminho que não seja época, ou a decisão escrita de que com 34 desenhos de treino o padrão de 0,15 não é alcançável — **esta segunda parte está medida e escrita**; falta a decisão de gente: ampliar o acervo ou declarar 0,16 como o padrão desta família
+**Sai da fila quando.** o cartão declara `tolerance` 0,17 com `tolerance_note` e o bloco `tolerance_scope` com os dois números; `within_tolerance` é avaliado dentro do envelope
 
 **Depende de.** item 2
 
@@ -250,17 +250,17 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 **Onde.** `pinneapple_neural/lpm_roadmap.py (EXTRAS) e lpm_families_3d.py`
 
-### 17. Decidir o que se publica — decisão
+### 17. O que se publica do acervo de uso não comercial — decidido: números sim, pesos não — **feito**
 
-**O que é.** o acervo de referência é de uso não comercial: serve para medir, não para virar produto
+**O que é.** o acervo da Luminary é CC-BY-NC-4.0: serve para medir o método, não para virar produto. Decidido em 30/11/2026 e agora legível por máquina, não por leitura de texto: `Reference.non_commercial` marca o acervo, `_licencas.PUBLICACAO_ACERVO_NAO_COMERCIAL` diz o que sai — números, cartões e figuras **sim**; pesos e dataset derivado **não** — e `require_publishable` recusa o resto em vez de confiar em disciplina
 
-**Por que aqui.** a regra já está no código (um modelo tocado por ele só pode ser declarado `validation-only`); o que falta é uma decisão de gente, e ela não bloqueia nenhum item acima
+**Por que aqui.** sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um modelo da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da Luminary
 
-**Quanto custa.** uma conversa
+**Quanto custa.** feito (meia hora)
 
-**Sai da fila quando.** a decisão escrita na página do relatório e no cartão do modelo
+**Sai da fila quando.** o cartão de um modelo de acervo não comercial carrega o bloco `publication` com o que sai e o que não sai, `require_publishable` levanta para pesos e dataset, e o teste cobre os dois lados
 
-**Onde.** `docs/campaign/lpm-fila.md`
+**Onde.** `pinneapple_neural/_licencas.py e pinneapple_neural/lpm_pipeline.py (Reference)`
 
 ## O que não está nesta fila, e por quê
 

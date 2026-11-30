@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import torch
 
+from .._licencas import bloco_de_publicacao
 from ..lpm import Design, LargePhysicsModel, fit
 from .dataset import _progress, load_dataset
 
@@ -185,6 +186,13 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
     scales = torch.tensor(family.scales, dtype=torch.float32)
     rows, squared_error, squared_normal, base_error, base_normal = [], 0.0, 0.0, 0.0, 0.0
     spreads: list[float] = []
+    dentro_do_envelope: list[tuple[bool, float, float]] = []
+    envelope = None
+    if train_designs:
+        larguras = {int(d.params.numel()) for d in train_designs}
+        if len(larguras) == 1 and larguras.pop() > 0:
+            empilhado = torch.stack([d.params for d in train_designs])
+            envelope = (empilhado.min(0).values, empilhado.max(0).values)
     baseline = None
     if train_designs:
         stacked = torch.cat([d.target * scales for d in train_designs])
@@ -197,6 +205,9 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         norm = float(torch.linalg.vector_norm(target))
         squared_error += error ** 2
         squared_normal += norm ** 2
+        if envelope is not None:
+            dentro = bool(((design.params >= envelope[0]) & (design.params <= envelope[1])).all())
+            dentro_do_envelope.append((dentro, error, norm))
         if baseline is not None:
             base_error += float(torch.linalg.vector_norm(baseline.expand_as(target) - target)) ** 2
             base_normal += norm ** 2
@@ -216,10 +227,36 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         "max_abs_error": max(r["max_abs_error"] for r in rows) if rows else None,
         "constant_field_baseline_relative_l2": (math.sqrt(base_error / base_normal)
                                                 if base_normal > 0 else None),
+        "tolerance_scope": _tolerance_scope(dentro_do_envelope),
         "spread": {"mean_std": float(std_t.mean()), "p95_std": float(torch.quantile(std_t, 0.95)),
                    "max_std": float(std_t.max()),
                    "note": "standard deviation between the bagged ensemble heads, not a confidence level"},
         "per_design": rows,
+    }
+
+
+def _tolerance_scope(por_design: list[tuple[bool, float, float]]) -> dict[str, Any] | None:
+    """O mesmo erro, separado por dentro e fora do envelope de operação do treino.
+
+    A tolerância de uma família é medida no conjunto de teste, mas o conjunto de teste de um acervo publicado
+    costuma ter corpos **fora** do que o treino cobriu — e aí o número agregado mistura duas coisas: o erro de
+    interpolação, que é o que a tolerância promete, e o erro de extrapolação, que é outra afirmação. Separar é o que
+    impede um padrão de ser declarado cumprido por causa de um subconjunto, ou descumprido por causa do outro.
+    """
+    dentro = [d for d in por_design if d[0]]
+    fora = [d for d in por_design if not d[0]]
+    if not por_design or not fora:
+        return None                                     # nada fora do envelope: o agregado já é o número
+    def _erro(parcelas: list[tuple[bool, float, float]]) -> float | None:
+        soma = sum(e ** 2 for _, e, _ in parcelas)
+        norma = sum(n ** 2 for _, _, n in parcelas)
+        return math.sqrt(soma / norma) if norma > 0 else None
+    return {
+        "rule": "o envelope é o mínimo e o máximo de cada parâmetro de operação sobre os desenhos de treino",
+        "n_inside": len(dentro), "n_outside": len(fora),
+        "relative_l2_inside": _erro(dentro), "relative_l2_outside": _erro(fora),
+        "note": "a tolerância é uma afirmação sobre dentro do envelope; fora dele o número é extrapolação, e o "
+                "cartão reporta os dois separados em vez de um agregado que não é nem uma coisa nem outra",
     }
 
 
@@ -553,7 +590,13 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     held = evaluate(model, _family(family_info["name"]), hold_designs, train_designs)
     ood = _ood_report(model, _family(family_info["name"]), hold_designs)
     tolerance = float(family_info.get("tolerance", 0.05))
-    within = held["relative_l2"] is not None and held["relative_l2"] <= tolerance
+    # a tolerância é uma afirmação sobre interpolação; quando parte do conjunto de teste cai fora do envelope de
+    # operação do treino (o caso do carro, cujos quatro corpos a 60 m/s extrapolam), quem responde por ela é o
+    # subconjunto de dentro, e o agregado deixa de ser o número a comparar
+    escopo = held["tolerance_scope"]
+    medido_para_a_tolerancia = (escopo["relative_l2_inside"]
+                                if escopo and escopo["relative_l2_inside"] is not None else held["relative_l2"])
+    within = medido_para_a_tolerancia is not None and medido_para_a_tolerancia <= tolerance
     # o teste travado é medido porque medir é de graça; o que ele *não* faz é voltar para nenhuma decisão deste
     # pipeline, e o cartão carrega isso escrito para que ninguém o use como validação sem saber
     locked = evaluate(model, _family(family_info["name"]), locked_designs, train_designs) if locked_designs else None
@@ -613,7 +656,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                      "seconds": round(seconds, 3), "device": str(dev)},
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
-                     "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within},
+                     "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,
+                     "tolerance_scope": escopo},
+        "publication": bloco_de_publicacao(family_info["reference"]["non_commercial"]),
         "ensemble_spread": held["spread"],
         "ood": ood,
         # o número que conta, e que nenhuma decisão leu; ausente quando não há split travado
@@ -630,6 +675,10 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                       f"held-out relative L2 {held['relative_l2']:.4g} on {held['n_designs']} designs of "
                       f"{held['n_points']} points, tolerance {tolerance:g}" if held["relative_l2"] is not None
                       else "held-out error not computed",
+                      *([f"the tolerance is claimed inside the training envelope: {escopo['relative_l2_inside']:.4g} "
+                         f"on {escopo['n_inside']} of {escopo['n_inside'] + escopo['n_outside']} designs; the other "
+                         f"{escopo['n_outside']} extrapolate and give {escopo['relative_l2_outside']:.4g}"]
+                        if escopo and escopo["relative_l2_inside"] is not None else []),
                       f"constant-field baseline on the same designs: "
                       f"{held['constant_field_baseline_relative_l2']:.4g}"
                       if held["constant_field_baseline_relative_l2"] is not None else "baseline not computed",

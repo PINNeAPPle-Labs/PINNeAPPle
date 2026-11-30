@@ -153,6 +153,7 @@ class ShiftWing(FieldFamily):
         provenance=f"{compact_path()}, compactado de luminary-shift/Wing-sample por "
                    f"benchmarks.lpm_shift_wing.build (a superfície crua não fica no repositório)",
         licence="CC-BY-NC-4.0 (Luminary Cloud, SHIFT-Wing) — uso apenas para validação do pipeline",
+        non_commercial=True,
     )
 
     # -- o espaço de projeto: os casos que a Luminary publicou -----------------------------------------------------

@@ -72,8 +72,27 @@ Sem variação de geometria na entrada, o que difere entre as linhas não é a c
 vetor constante interage com o condicionamento no tronco. A tela do carro mede outra coisa, e o nome disso é
 **régua degenerada** — a auditoria das sondas detecta e diz isso em vez de reportar uma razão sobre zero.
 
-A tela que responde a pergunta é a do `pp_fin` (1200 projetos, nuvem de 111 pontos, geometria que varia de corpo para
-corpo), rodando com 120 épocas e a mesma receita. <!-- preenchido quando ela termina -->
+### A tela do `pp_fin`: onde a geometria varia, e onde a resposta está
+
+1200 projetos, nuvem de 111 pontos, geometria que muda de corpo para corpo, 900 de treino e 300 de teste, 120 épocas,
+semente 0:
+
+| representação | held-out | ganho sobre o campo médio | ms/corpo | parâmetros do codificador | treino |
+|---|---|---|---|---|---|
+| `deepsets` | **0,198** | 0,662 | 8,3 | 14 816 | 91 s |
+| `spectral` | 0,203 | 0,652 | 9,0 | 4 320 | 112 s |
+| `graph` | 0,205 | 0,650 | **12,0** | 18 208 | **486 s** |
+| `profile` | 0,206 | 0,648 | 8,5 | **4 448** | 94 s |
+
+**O spread inteiro é 4 %.** Numa família em que o corpo realmente muda, as quatro representações dão
+praticamente o mesmo erro — contra os 37 % de spread que a tela do carro mostrava. A conclusão que se tira é
+desdesproporcional à pergunta que se fez: **a representação não é o gargalo desta família**. O erro de 0,198 está
+**4× acima da tolerância de 0,05** do `pp_fin`, e nenhuma das quatro chega perto dela — o que limita ali é outra
+coisa (dado, referência, ou o próprio padrão declarado), não como a nuvem vira código.
+
+O que a tabela decide, então, é custo: o `graph` paga **1,4× a consulta e 5× o treino** por 3,5 % de erro a mais, e o
+`profile` empata em erro com **3,3× menos parâmetros** de codificador. Entre quatro empatadas, fica a mais barata de
+manter — e a que já está em produção.
 
 ### As sondas: o que cada representação enxerga de uma alteração
 
@@ -132,15 +151,19 @@ O que a medição sustenta, em ordem de retorno:
 
 1. **Manter `deepsets` como padrão.** Nenhuma candidata bateu a de produção, e o que a distingue não é o erro médio — é
    registrar a alteração topológica (0,288 contra 0,010 do `spectral`) e não reagir a ruído.
-2. **`profile` como alternativa barata, a verificar na família com geometria variável.** Ele empata em erro no carro
-   com **3,3× menos parâmetros** e metade do tempo de treino, e não depende de aprendizado sobre a nuvem — o que o
-   torna o único candidato cujo código é determinístico e auditável fora do modelo. A contra-indicação medida é séria:
-   ele **não vê** um corpo em duas peças, então não pode ser o código de um alarme topológico.
+2. **`profile` como alternativa barata — verificado nas duas famílias.** Empata em erro no carro e no `pp_fin`
+   (0,206 contra 0,198) com **3,3× menos parâmetros** de codificador, e não depende de aprendizado sobre a nuvem — é o
+   único candidato cujo código é determinístico e auditável fora do modelo. A contra-indicação medida continua séria:
+   ele **não vê** um corpo em duas peças (0,020 de deslocamento de código contra 0,288 do `deepsets`), então não pode
+   ser o código de um alarme topológico.
 3. **`spectral` como segunda régua do alarme, não como código do modelo.** É o único invariante a rotação e o mais
    sensível a mudança de conectividade por ruído; como régua adicional de "o grafo da superfície mudou", custa pouco e
    cobre o ponto cego do `profile`.
-4. **`graph` fora, por ora.** 37 % pior no carro e 3,2× mais caro na consulta, sem nada que compense. Voltar a ele só
-   se o volume de dado por corpo crescer uma ordem de grandeza e o `n_pontos` de 256 deixar de ser um resumo grosseiro.
+4. **`graph` fora, por ora.** Empatado em erro com as outras na família com geometria variável, e pagando 1,4× a
+   consulta e 5× o treino por isso. Voltar a ele só se o volume de dado por corpo crescer uma ordem de grandeza e o
+   `n_pontos` de 256 deixar de ser um resumo grosseiro.
 
 Nada disso muda a receita de produção até 16/12: o padrão fica `deepsets`, e as três decisões acima são de 2027,
-quando houver a tela da família com geometria variável e mais de uma semente.
+quando houver mais de uma semente. O resultado que importa desta comparação não é qual ganhou — é que, entre quatro
+representações muito diferentes, o erro muda 4 %: **o gargalo do `pp_fin` está em outro lugar**, e procurá-lo na
+representação seria procurar no lugar errado.

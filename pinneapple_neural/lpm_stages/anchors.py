@@ -20,7 +20,17 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["QUANTITIES", "Anchor", "comparisons", "gate", "measure", "value_of"]
+from pinneapple_veriphysics.usecase import REFERENCE_KINDS as _REFERENCE_KINDS
+
+__all__ = ["ANCHOR_KINDS", "QUANTITIES", "Anchor", "comparisons", "gate", "measure", "value_of"]
+
+#: The kinds of reference an anchor may declare — **the vocabulary the validation case already accepts**
+#: (``ReferenceComparison.kind``), so an anchor can become a VeriPhysics comparison instead of raising at the bridge.
+#: ``"none"`` is deliberately out: a number with no source is not evidence, and :attr:`Anchor.source` already refuses
+#: an empty one. Before this, ``kind`` was free text with a default of ``"experimental data"``, so an anchor declared
+#: ``kind="independent solver"`` — the third kind the LPM campaign actually uses — passed construction and blew up
+#: only when ``comparisons()`` built the record.
+ANCHOR_KINDS: tuple[str, ...] = tuple(kind for kind in _REFERENCE_KINDS if kind != "none")
 
 #: The functionals an anchor may name. A measurement is usually one number, and which one has to be stated: the peak
 #: and the mean of the same field differ by more than most models' error.
@@ -58,6 +68,8 @@ class Anchor:
     def __post_init__(self) -> None:
         if self.quantity not in QUANTITIES:
             raise ValueError(f"unknown quantity {self.quantity!r}; known: {', '.join(sorted(QUANTITIES))}")
+        if self.kind not in ANCHOR_KINDS:
+            raise ValueError(f"unknown reference kind {self.kind!r}; an anchor is one of: {', '.join(ANCHOR_KINDS)}")
         if self.tolerance_pct <= 0:
             raise ValueError("an anchor without a tolerance is a number nobody can be judged against")
         if not self.source:
@@ -103,7 +115,7 @@ def measure(anchor: Anchor, model: Any) -> dict[str, Any]:
     return {"label": anchor.label, "quantity": anchor.quantity, "predicted": predicted, "measured": float(anchor.measured),
             "error_pct": float(error_pct), "tolerance_pct": float(anchor.tolerance_pct),
             "passed": bool(error_pct <= anchor.tolerance_pct), "metric": metric, "unit": anchor.unit,
-            "source": anchor.source, "independent": bool(anchor.independent)}
+            "source": anchor.source, "kind": anchor.kind, "independent": bool(anchor.independent)}
 
 
 def gate(anchors: list[Anchor], model: Any, *, tolerance_pct: float | None = None) -> dict[str, Any]:
@@ -138,7 +150,7 @@ def comparisons(anchors: list[Anchor], model: Any) -> list[Any]:
     out = []
     for anchor, row in zip(anchors, [measure(a, model) for a in anchors], strict=True):
         out.append(ReferenceComparison(
-            evidence_id=anchor.label, kind=anchor.kind if anchor.kind != "none" else "experimental data",
+            evidence_id=anchor.label, kind=anchor.kind,
             metric=f"{anchor.quantity} of field {anchor.field}" + (f" [{anchor.unit}]" if anchor.unit else ""),
             value_pct=row["error_pct"], tolerance_pct=row["tolerance_pct"], independent=anchor.independent,
             description=row["metric"], source=anchor.source, covers=(anchor.quantity,), created_at=anchor.created_at))

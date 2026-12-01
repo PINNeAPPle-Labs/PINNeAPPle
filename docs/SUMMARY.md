@@ -102,6 +102,8 @@
     * [Running a benchmark](guides/running_a_benchmark.md)
     * [Submitting to FluidsBench: the contract, the package and what is checked](guides/fluidsbench.md)
     * [An AirfRANS submission end to end: train, predict, submit](guides/airfrans_fluidsbench.md)
+    * [FluidsBench beyond AirfRANS: what each dataset costs, and what this machine can carry](guides/fluidsbench_datasets.md)
+    * [Running the gate without GitHub Actions](guides/ci_without_actions.md)
     * [Crash and surface-pressure benchmarks, recreated](guides/crash_and_surface_benchmarks.md)
     * [Viscous vortex domains: 2-D Navier-Stokes without a mesh](guides/vortex_domains.md)
     * [FITS, units and sky coordinates: astronomy data as a `PhysicalSample`](guides/astropy_fits.md)

@@ -88,6 +88,28 @@ source does not depend on `y`, so each row of the mesh is a 1-D problem, and the
 is nodally exact in 1-D. Inside the elements the sourced case is second-order, where the degrees of freedom cannot
 see it. Each solve took under 0.2 s.
 
+### The environment, because two OpenMP runtimes in one process is a wall
+
+DOLFINx is only on conda-forge; `torch` from PyPI ships its own `libomp.dylib`. Put the two in one environment and
+the process dies before any of this code runs:
+
+```
+OMP: Error #15: Initializing libomp.dylib, but found libomp.dylib already initialized.
+```
+
+Measured on 01/12/2026: `import torch` alone fails in a conda environment whose `lib/` already holds `llvm-openmp`,
+and `pinneapple_simulation` imports torch on the way to the bridge (`numerical_solvers/base.py`). The recipe that
+works is to take `pytorch` from conda-forge too, so both link the same runtime:
+
+```
+mamba create -n pp-fenicsx -c conda-forge python=3.12 fenics-dolfinx pytorch
+```
+
+`conda install -c conda-forge pytorch` into an environment that already has a pip `torch` leaves a mixed
+`site-packages/torch` behind and can fail mid-link; create the environment with both, or uninstall the pip one first.
+Installing conda-forge `pytorch` also upgrades the PETSc stack, which moved DOLFINx 0.9 to 0.10 here -- worth
+knowing before pinning anything, and harmless now that the bridge spans 0.8 to 0.11.
+
 ## COMSOL is out of scope, and says so
 
 The interface does **not** pretend to cover COMSOL. There is no COMSOL implementation in this repository, and there

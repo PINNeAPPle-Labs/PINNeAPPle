@@ -41,7 +41,7 @@ print(solver.wait().explain())               # converged / diverged / failed, wi
 sample = solver.results().to_upd()           # the neutral scientific schema, provenance included
 ```
 
-## The seven backends
+## The eight backends
 
 | key | wraps | needs |
 |---|---|---|
@@ -51,6 +51,7 @@ sample = solver.results().to_upd()           # the neutral scientific schema, pr
 | `ansys-fluent` | `ansys.runner`, `ansys.journal_builder` | the `fluent` launcher **and a licence** (`ANSYSLMD_LICENSE_FILE` or `LM_LICENSE_FILE`) -- the licence is part of the environment verdict, not a surprise at start |
 | `matlab` | `matlab.runner`, `matlab.mat_io` | `matlab` on `PATH`; the licence is checked by the launcher, so that requirement is reported as unverified rather than as a pass |
 | `solid-fem` | `numerical_solvers.solid_fem` | nothing: it solves in this process (8-node hexahedra with incompatible modes, the element Abaqus calls C3D8I) |
+| `mbdyn` | `external_solvers.mbdyn` (the `.mbd` writer and the `.mov` reader) | `mbdyn` on `PATH` **or a whole command line** in `PINNEAPPLE_MBDYN` -- a rigid-body solver with no package for macOS, conda-forge or Ubuntu 24.04 normally lives in a VM or a container, and a command is what such a solver can be pointed at; it takes a `SolverCase.pendulum` and judges the period against `T = 4 sqrt(L/g) K(sin(theta0/2))` (see below) |
 | `su2` | `external_solvers.su2` (the `.cfg` writer and the `history.csv` reader) | the `SU2_CFD` binary -- `$SU2_RUN`, `PATH`, or `~/su2/bin` from the official release (there is no conda package for macOS); it takes a `SolverCase.compressible_airfoil` and a `.su2` mesh, and the lift is judged against `Cl = 2*pi*alfa/sqrt(1-M^2)` |
 
 The same neutral case goes through more than one backend: a 1 x 0.1 x 0.1 m steel cantilever under a 1 kN tip load
@@ -62,6 +63,49 @@ degrees returns **CL 0.27235** through SU2 against **0.2533** from thin-airfoil 
 and the theory is a lower bound because it ignores thickness), with **CD 0.0014** -- numerical entropy production,
 which is what an Euler solution's drag is in 2-D. The band is declared in the case, and `thin_airfoil_cl` says when the
 closed form stops describing the flow (M above 0,7 or a large angle).
+
+## MBDyn: a solver outside the filesystem, and a reference that is not the textbook one
+
+The eighth backend is the first one that is not about fields: `SolverCase.pendulum` gives a multibody solver a length,
+a mass, gravity and a release angle, and the answer read back is a **trajectory**, not a grid.
+
+The closed form is the interesting part. The textbook `2*pi*sqrt(L/g)` is the **zero-amplitude limit**; at five
+degrees the exact period, `T = 4 sqrt(L/g) K(sin(theta0/2))`, is **0,048 % longer**. That is the same order as the
+error being measured, so a backend judged against the textbook would be judged by an approximation coarser than
+itself. Both numbers come out of `SolverResults.scalars` with their names, and the difference between them sits next
+to the error.
+
+| measured 01/12/2026, L = 1 m, g = 9,80665 m/s2, 5 degrees, dt = 1 ms | |
+|---|---|
+| MBDyn period | **2,007371 s** |
+| exact (elliptic integral) | 2,007365 s |
+| **error** | **0,0003 %** |
+| textbook formula | 2,006409 s -- 0,048 % away from the exact one |
+
+Where the binary lives: MBDyn is not packaged for macOS, for conda-forge, or for Ubuntu 24.04 (`apt-cache` finds
+neither `mbdyn` nor `code-aster` with every component enabled), so it is a **source build** -- measured at 17 min 09 s
+of `make -j4` (49 min 33 s of CPU) on four cores, from the upstream tree at `public.gitlab.polimi.it/DAER/mbdyn`:
+
+```
+apt-get install -y build-essential gfortran libblas-dev liblapack-dev autoconf automake libtool pkg-config
+./autogen.sh && ./configure --prefix=/usr/local --enable-shared --without-mpi --without-metis
+make -j4 && make install && ldconfig
+```
+
+(the default build solves; part of MBDyn's own test suite asks for a linear solver it does not have -- `umfpack`
+needs `libsuitesparse-dev` and `--with-umfpack`, `nox` needs `--with-trilinos`. `tests/invdyn/eqreac/twomasses.mbd`
+runs as built.)
+
+Because such a solver usually lives outside this filesystem, `check_environment()` looks for a **command**, not a
+path:
+
+```
+export PINNEAPPLE_MBDYN="limactl shell opm -- mbdyn"       # or any wrapper that stages the case
+```
+
+and `scripts/mbdyn_remoto.sh` is the wrapper this repository measured with: it copies the case into a Lima VM, runs
+it, brings the artefacts back, and returns the solver's exit code -- which is what the contract uses to decide whether
+the run finished.
 
 ## FEniCSx: the version is part of the environment
 

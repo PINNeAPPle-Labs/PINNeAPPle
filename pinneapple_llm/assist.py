@@ -137,6 +137,11 @@ class LLMAssist:
         whatever provider this assist is configured for (not only Ollama)."""
         return _ChatJSONClient(self)
 
+    def to_hpo_provider(self) -> Any:
+        """An object with the ``generate(prompt=, system=, schema=, ...) -> str`` shape
+        the ``pinneapple_tools.hpo_experiments`` agents call, backed by this assist."""
+        return _GenerateProvider(self)
+
 
 def _response(text: str) -> Any:
     """``LLMResponse`` from problemdesign when importable, a stand-in otherwise."""
@@ -156,6 +161,22 @@ class _ChatJSONClient:
 
     def chat_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
         return self.assist.ask(user, system, "formfill", json_schema=schema)
+
+
+class _GenerateProvider:
+    """``generate``-shaped view of an :class:`LLMAssist`, for the HPO research agents."""
+
+    def __init__(self, assist: LLMAssist, module: str = "pinneapple_tools.hpo_experiments"):
+        self.assist = assist
+        self.module = module
+
+    def generate(self, *, prompt: str, system: str | None = None, schema: Any = None,
+                 temperature: float = 0.2, max_tokens: int = 4096, extra: dict[str, Any] | None = None) -> str:
+        return self.assist.ask_text(
+            prompt, system or "", self.module, json_mode=schema is not None,
+            json_schema=schema if isinstance(schema, dict) else None,
+            max_tokens=max_tokens, temperature=temperature,
+        )
 
 
 def as_assist(

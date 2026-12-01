@@ -30,6 +30,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from .contract import (
+    COMPRESSIBLE_FLOW,
     ENVIRONMENT,
     EXECUTABLE,
     HEAT_TRANSFER,
@@ -53,7 +54,7 @@ from .contract import (
 )
 
 __all__ = ["BackendMissing", "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend",
-           "MatlabBackend", "SolidFEMBackend", "BACKENDS", "BACKEND_CLASSES"]
+           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "BACKENDS", "BACKEND_CLASSES"]
 
 
 class BackendMissing(SolverError):
@@ -840,6 +841,136 @@ class MatlabBackend(ExternalSolver):
                                          "result_file": str(self._mat), "status": "converged"})
 
 
+# ---------------------------------------------------------------------------------------------- compressible flow
+class SU2Backend(ExternalSolver):
+    """Inviscid compressible flow (Euler, Roe) through the SU2 suite, judged against thin-airfoil theory.
+
+    What it takes: a :meth:`~.contract.SolverCase.compressible_airfoil` — the free-stream Mach, the angle of attack and
+    a ``.su2`` mesh in ``case.source``. The ``.cfg`` is written here from those values (the SU2 case *is* that file),
+    ``SU2_CFD`` runs it, and the lift and drag come back from ``history.csv``.
+
+    The check that makes the number an answer rather than an output: a thin symmetric profile at small angle has
+    ``Cl = 2*pi*alfa / sqrt(1 - M^2)``. Measured on the NACA 0012 inviscid TestCases mesh (5.233 points) at M 0,5 and
+    alfa 2 graus: **CL = 0.27235** against **0.2533**, 7,5 % — the theory is a lower bound (it ignores thickness) and
+    the band is declared, not tuned. ``CD = 0.0014``, which is numerical entropy production: an Euler solution has no
+    drag in 2-D, so any lift-and-drag pair whose ``CD`` is not near zero is reporting the solver's own dissipation.
+
+    Out of range: ``thin_airfoil_cl`` says when the closed form stops describing the flow (M above 0,7 or a large
+    angle). A backend that produced a 40 % error there and called it a solver error would be lying about both.
+    """
+
+    name = "su2"
+    kind = "su2"
+    #: SU2 escreve esta linha ao terminar bem, e ``Error Exit`` quando o caso não fecha.
+    converged_markers = (r"Exit Success \(SU2_CFD\)",)
+    divergence_markers = (r"Error Exit", r"\bsolution diverged\b", r"\bNaN\b")
+
+    def __init__(self, workdir: str | Path | None = None, *, binary: str | Path | None = None,
+                 log_name: str = "solver.log"):
+        super().__init__(workdir, log_name=log_name)
+        self._binary = Path(binary) if binary is not None else None
+
+    @property
+    def binary(self) -> Path | None:
+        from . import su2
+
+        return self._binary or su2.find_binary()
+
+    @property
+    def config(self) -> Path:
+        return self.workdir / "case.cfg"
+
+    @property
+    def history(self) -> Path:
+        return self.workdir / "history.csv"
+
+    def _requirements(self) -> Sequence[Requirement]:
+        from . import su2
+
+        fix = ('descompacte o release oficial em ~/su2 (SU2_v8.6.0_macos64.zip) ou exporte SU2_RUN para o bin do '
+               'SU2; não há pacote conda para macOS')
+
+        def found() -> tuple[bool, str, str]:
+            binary = self.binary
+            if binary is None:
+                return False, "SU2_CFD não está no SU2_RUN, no PATH nem em ~/su2/bin", fix
+            return True, str(binary), ""
+
+        executable = self._probe(EXECUTABLE, "SU2_CFD", found, fix=fix)
+        version = Requirement(VERSION, "SU2 version", True, "não sondada: o binário não respondeu a -h")
+        if executable.ok:
+            detail = su2.version_of(executable.detail)
+            if detail:
+                version = Requirement(VERSION, "SU2 version", True, detail)
+            else:
+                version = Requirement(VERSION, "SU2 version", False,
+                                     "o binário não anunciou a versão em -h, e sem ela dois resultados do SU2 não "
+                                     "são comparáveis", fix)
+        return (executable, version, Requirement(LICENCE, "SU2 licence", True, "none: SU2 is LGPL-2.1"))
+
+    def prepare(self, case: SolverCase) -> Path:
+        if case.physics != COMPRESSIBLE_FLOW:
+            raise CaseUnsupported(f"su2 runs the compressible (Euler) case, not {case.physics!r}")
+        if not case.source:
+            raise CaseUnsupported("su2 needs a .su2 mesh in case.source: the case is the flow, the grid is a file")
+        import shutil as _shutil
+
+        from . import su2
+
+        origem = Path(case.source)
+        if not origem.is_file():
+            raise CaseUnsupported(f"o arquivo de malha {origem} não existe")
+        destino_malha = self.workdir / origem.name
+        if origem.resolve() != destino_malha.resolve():
+            _shutil.copyfile(origem, destino_malha)
+        mach = float(case.geometry.get("mach", 0.5))
+        aoa = float(case.geometry.get("aoa_deg", 0.0))
+        self.config.write_text(
+            su2.write_config(mach=mach, aoa_deg=aoa, mesh_name=destino_malha.name,
+                             iterations=int(case.parameters.get("iterations", 3000)),
+                             markers=dict(case.parameters.get("markers") or {})), encoding="utf-8")
+        self.case = case
+        return self.workdir
+
+    def _start(self, timeout: float | None) -> RunHandle:
+        binary = self.binary
+        if binary is None:
+            raise SolverError("SU2_CFD não está instalado: veja check_environment() para o que falta e o remédio")
+        argv = [str(binary), self.config.name]
+        processo = self._spawn(argv)
+        return RunHandle.new(self.name, self.workdir, argv=argv, log_path=self.log_path, process=processo)
+
+    def _progress(self, log: str) -> dict[str, Any]:
+        iters = re.findall(r"^\|\s+(\d+)\|", log, flags=re.MULTILINE)
+        return {"iteration": int(iters[-1])} if iters else {}
+
+    def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
+        log = handle.read_log()
+        return classify_run(backend=self.name, log=log, returncode=returncode,
+                            converged=self.converged_markers, divergence=self.divergence_markers,
+                            artefacts={"history.csv": self.history.is_file()},
+                            elapsed_s=handle.elapsed_s, progress=self._progress(log), version=self._known_version())
+
+    def _results(self) -> SolverResults:
+        from . import su2
+
+        historia = su2.read_history(self.history)
+        caso = self.case or SolverCase()
+        mach = float(caso.geometry.get("mach", 0.5))
+        aoa = float(caso.geometry.get("aoa_deg", 0.0))
+        referencia = su2.thin_airfoil_cl(mach=mach, aoa_deg=aoa)
+        escalares: dict[str, float | int] = {**historia, "mach": mach, "aoa_deg": aoa,
+                                             "cl_referencia": referencia["cl"],
+                                             "referencia_na_faixa": referencia["in_theory_range"]}
+        if "CL" in historia and referencia["cl"]:
+            escalares["erro_cl_pct"] = 100.0 * abs(historia["CL"] - referencia["cl"]) / abs(referencia["cl"])
+        return SolverResults(backend=self.name, version=self._known_version(), scalars=escalares,
+                             units={"CL": "-", "CD": "-", "cl_referencia": "-", "erro_cl_pct": "%"},
+                             provenance={"physics_domain": "compressible flow", "cfg": str(self.config),
+                                         "mesh": str(self.case.source) if self.case and self.case.source else "",
+                                         "history": str(self.history), "status": "converged"})
+
+
 def _is_number(s: str) -> bool:
     try:
         float(s)
@@ -850,7 +981,8 @@ def _is_number(s: str) -> bool:
 
 # ---------------------------------------------------------------------------------------------- registry
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
-                                                     AnsysFluentBackend, MatlabBackend, SolidFEMBackend)
+                                                     AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
+                                                     SU2Backend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

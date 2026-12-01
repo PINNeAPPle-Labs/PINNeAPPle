@@ -93,6 +93,12 @@ REASONS: dict[str, str] = {
                                     "time -- fly, measure, diagnose -- and its unit is a flight, not a call: a flow "
                                     "node would have to run the whole campaign inside one evaluation, which is what "
                                     "examples/multirotor_flight does",
+    "pinneapple_physics.terraform": "terraforming Mars (#374): the zonal energy balance with Mars' own orbit, the CO2 "
+                                    "frost point that pins the cap, the published reservoirs, and the ensemble whose "
+                                    "spread is the answer. It is a planet integrated in time -- the state advances "
+                                    "itself, band by band, and what comes out is a verdict and a trust horizon, not "
+                                    "a field a downstream step would consume: a flow node would have to run the "
+                                    "whole model inside one evaluation, which is what examples/mars_terraform does",
     "pinneapple_physics.pretrained": "the door a model trained somewhere else comes in through (#348): the registry of "
                                      "open models with their licence, the adapters that load one (WeatherBench2, a "
                                      "torch checkpoint, a local array archive, the Hugging Face Hub) and the wrap that "
@@ -103,10 +109,25 @@ REASONS: dict[str, str] = {
                                         "water on terrain (HAND and an admissible flood mask) and frame-to-frame "
                                         "continuity. They are attachable to PhysicsEnsemble(prediction_checks=...), "
                                         "which is the node that weights the experts; alone they judge a prediction",
+    "pinneapple_physics.hemodynamics": "pressure and wall shear stress from 4D-flow MRI (#362): the Womersley closed "
+                                       "form of a straight artery, an acquisition synthesised from it at the "
+                                       "resolution the modality has, an ensemble of axisymmetric Navier-Stokes "
+                                       "PINNs, and the errors both against each other. It is a benchmark with a "
+                                       "verdict -- how far the answer is from the closed form at this voxel size "
+                                       "and this noise -- and its unit is a phantom case trained to convergence, "
+                                       "not a call: a node would hide the training inside one evaluation, which is "
+                                       "what examples/hemodynamics_4dflow reports",
     "pinneapple_physics.embedded": "the export path of #350: the model, its physics residual and its measurement check "
                                    "as one ONNX graph with a fixed-size state and no control flow, plus the runtime "
                                    "that measures the latency. It is how the ensemble node leaves the workstation, not "
                                    "a step of the graph -- a node here would be the deployment of another node",
+    "pinneapple_physics.pipeline_leak": "leak detection on a buried line (#358): the method of characteristics with a "
+                                        "hole as an internal boundary condition, the sampled and quantised transmitters "
+                                        "that watch it with their faults injected, and the detector that says hole, "
+                                        "instrument or unrecorded manoeuvre. Its unit is a record of normal operation "
+                                        "judged -- delay, position, alarms per hour -- not a call, and what it needs "
+                                        "before it can decide is a nominal transient and a stretch of quiet to "
+                                        "calibrate on, which is what examples/pipeline_leak builds",
     "pinneapple_orchestration": "pipeline wiring for Prefect; flows are orchestrated by pinneapple_flow itself",
     "pinneapple_analysis.trust.certificate": "verification as a service (#341): it takes somebody else's prediction and "
                                             "returns the certificate of what the physics says about it -- the "
@@ -267,12 +288,18 @@ REASONS: dict[str, str] = {
     "pinneapple_arena.external": "references to third-party libraries run through their own packages (mostly not installed); not a computation step of a flow",
     "pinneapple_pdb": "dataset builder for benchmark publication (sharding, upload)",
     "pinneapple_veriphysics": "report layer over results; decision records + export.report cover it here",
+    "pinneapple_pipeline": "sequences the steps a flow already has (lib.doe.design, lib.solve.preset, "
+                           "lib.model.architecture, export.*) into one run of reference solves, training, gates and "
+                           "export: it orchestrates nodes rather than computing one. Run it from Python or with "
+                           "`python -m pinneapple.pipeline run experiment.yaml`",
+    "pinneapple.pipeline": "the facade of pinneapple_pipeline under the pp namespace (see pinneapple_pipeline)",
     "pinneapple_design.surrogate_inverse": "inverse design through a surrogate trained per case at start-up "
                                            "(seconds to minutes of MLP training); served by the apps/*_ai apps",
     "pinneapple_design.design_gate": "the staged gate a generated design passes through (geometry, mesh, "
                                      "convergence, physics, objectives) and the record of which stage rejected it: it "
                                      "wraps the steps of a design campaign rather than computing one",
     "pinneapple_check": "the CI physics linter (runs on files in a repository, not in a flow)",
+    "pinneapple_core.analysis": "the analysis contract itself (registry, result envelope, wording): a flow reaches an analysis through pp.run_analysis, and the analyses the library ships are declared in pinneapple_physics.closed_form.analyses",
     "pinneapple_lab": "covered by validate.lab (run, curation tiers, seal)",
     "pinneapple_autolab": "mission campaigns of a reference solver (hours of OpenFOAM runs with a budget); run by "
                           "examples/autolab_aero, not as one flow step",

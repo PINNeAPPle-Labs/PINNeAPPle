@@ -145,6 +145,77 @@ quando o critério de aceite pedia, página de documentação — e nenhuma fech
 | 99 | Cloud Execution Observability & Operational Telemetry | L | P1 | **pendente** | Observabilidade operacional: logs, métricas, traços e correlação de IDs. |
 | 100 | Production Model Lifecycle & Release Governance | L | P1 | **pendente** | Ciclo de vida de modelo em produção: promoção, aprovação, sombra, rollback. |
 
+## Dia 2 — 01/12/2026 (58 issues triadas, 21 atacadas: 16 da biblioteca + 5 da API)
+
+A triagem das 58 issues do briefing está em [triagem-lote-31-12.html](triagem-lote-31-12.html), com o que cada
+uma pede, o que já existe no repositório e o que ela custa. Dali saíram **21 para hoje**; as outras 37 ficam
+para 2026 por decisão do próprio dia, não por falta de tempo.
+
+**Saldo: 21 entregues com código integrado e teste, 21 issues fechadas.** Dez PRs na biblioteca e quatro na API,
+todos mergeados — o #2768 (Arena) só no fim do dia, depois de um rebase que o destravou de 625 commits atrás.
+
+### PINNeAPPle (16)
+
+| # | PR | O que entrou |
+|---|---|---|
+| 539 | #2766 `2b357cbd4` | `pinneapple_llm/assist.py`: `LLMAssist` (provider, modelo, chave, store e um `call` para teste sem servidor), `ProposalSchema.from_dataclass` e `propose_and_check` — o modelo propõe, o código confere esquema, enum e faixa, e a recusa volta com o motivo em vez de ser reparada em silêncio. 29 testes. |
+| 541 | #2766 | `ConversationStore` passa a registrar se a resposta foi aceita (`accepted`, `validation_json`, `run_id`, com migração), com `acceptance_rate()` e `export_jsonl(accepted_only=True)`. |
+| 545 | #2766 | `physical_units.infer_quantity`: a regra responde primeiro; o modelo só é consultado abaixo de 0,7 de confiança, e a confiança dele tem teto de 0,6 — o fallback não pode parecer mais seguro do que a regra. |
+| 549 | #2766 | `pinneapple_llm/report_summary.py`: resumo em linguagem natural que só cita número que está no relatório, recusa veredito conflitante e devolve `""` quando não foi aceito. |
+| 550 | #2766 | `hpo_experiments` e `formfill` na camada compartilhada (`as_provider`, `as_client`), sem duplicar configuração de modelo. |
+| 543 | #2767 `f7cc52219` | `identify_pde` e `ScenarioGenerator.from_prompt` ganham o fallback de modelo **só no ponto de falha**: sem `llm`, o caminho que já casou devolve exatamente o que está em produção. |
+| 544 | #2768 `93e10932c` | `draft_arena_config()`: preset do `draft_problem`, chaves de modelo do `ModelRegistry` e nada mais, o resto por `propose_and_check`, o dicionário montado parseado por `ArenaConfig.from_dict` e o preset passado pelo `check_parameters` do guardrail. Descrição sem preset vai para `draft_preset` e volta como `new_pde` para uma pessoa ler, não como config executável. |
+| 546 | #2769 `b3886ea84` | `setup_from_brief()`: CalculiX `FEModel` e plano de OpenFOAM a partir de uma frase. O modelo escolhe tipo de passo, material e números; **nome nunca** — todo nome oferecido é lido do próprio deck ou do `boundary`, e o que não está na lista é descartado e reportado. |
+| 551 | #2770 `bf604ca77` | `fitmesh`: gabarito do catálogo ajustado à peça real (eixos principais, ICP, Chamfer/Hausdorff e Nelder-Mead limitado), com o desvio reportado. |
+| 580 | #2770 | Morphing RBF paramétrico sem CAD: interpolação exata nos pontos de controle, deslocamento zero fora do suporte e Jacobiano positivo em todo elemento — os três critérios de aceitação da issue. |
+| 560 | #2771 `54e7d2e05` | `GeometrySimilarity`: score 0–1 calibrado pela ECDF da distância ao vizinho mais próximo do split de hold-out. Treino pontua ≥0,9; deformação progressiva decresce a cada passo; (1 − score) acompanha o erro com Spearman > 0,8. 11 testes. |
+| 575 | #2772 `92c0a486d` | Preview Gray-Scott em GLSL emitido do mesmo spec que o solver usa, com cinco presets, estado na URL e um gêmeo em Python que reproduz o passo do shader e é conferido contra um solver NumPy escrito de forma independente. 18 testes. |
+| 582 | #2773 `9f74328ef` | Adaptador do The Well: cenário como volumes densos, com VRMSE, erro espectral em bins log-espaçados, Wasserstein-1 e DTW — as métricas deles, que é o que torna o número comparável — e os datasets no catálogo com licença. |
+| 583 | #2773 | Datasets procedurais no estilo APEBench sobre o ETDRK4, com a dificuldade normalizada declarada. |
+| 561 | #2774 `c8e9f613c` | Loop fechado (aquisição → campanha → dataset → refit) medido contra um Latin hypercube de mesmo tamanho final: razão média **0,575**, com um seed em 0,81 — o número e a ressalva estão no docstring. |
+| 562 | #2775 `ad62d2bf0` | Pasta de casos CFD → superfície/volume → dataset → ajuste → predição → relatório, mais o `benchmarks/ahmedml_cd.py`. O `DoMINO` virou `DomainDecompositionPINN`, com `DoMINO` mantido como alias: o nome colidia com o da NVIDIA e não é o mesmo método. |
+
+### pinneapple-engineering-api (5)
+
+| # | PR | O que entrou |
+|---|---|---|
+| 219 | #1001 `2f73f7f8c` | A cavidade é julgada contra a tabela de Ghia transcrita com citação (biblioteca sem a tabela é recusa, não passe), a ordem de convergência é medida contra solução manufaturada e o checkpoint dos operadores neurais fica imutável. |
+| 228 | #999 `e7b56356d` | Manifesto de template assinado com HMAC-SHA256, índice assinado, allow-list de deck e verificação de imutabilidade; `isolation_requirements()` diz o que **não** é aplicado aqui. |
+| 229 | #999 | Matriz de capacidades CAE em YAML versionado (34 registros, três status), servida pela API, com `require_validated()` recusando por nome a combinação não suportada. |
+| 230 | #1000 `6759c9877` | Domínio de aplicabilidade construído a partir das amostras e não da caixa envolvente, com DOE adaptativo em cima e a rota que o reporta. |
+| 231 | #1000 | DAG de proveniência e split de treino aprovado, com a recusa escrita. |
+
+### O que apareceu no caminho
+
+Nada disso estava pedido, e tudo foi corrigido porque apareceu:
+
+- **O gate de qualidade de malha contava volume zero como orientação invertida.** Uma malha de triângulos sem
+  área era recusada com "the mesh orientation is inverted", mandando o caller procurar o problema no lugar
+  errado. Volume estritamente negativo é invertido; `|volume|` abaixo do mínimo é degenerado, e a mensagem
+  nomeia o elemento e o volume que falta. Corrigido na resolução do conflito do #1001.
+- **O snapshot da migração ficava vermelho conforme a ordem dos testes.** O carregador do `kpis.py` congelado
+  escrevia `__pycache__` **dentro** do bundle, e o `verify_snapshot.py` achava ali um arquivo que o manifesto
+  não lista. O carregador lê com `sys.dont_write_bytecode` e o verificador ignora `__pycache__`/`*.pyc`: sobra
+  de execução não é conteúdo carregado.
+- **Sete tags públicas sem contrato na API** (`cfd-cases`, `industriais`, `studies`, `reproduction`,
+  `reproduction-results`, `reproduction-workflows`, `reservoir`). Nenhuma estava na tabela do README nem no
+  client; todas viraram `internal-*`, com a decisão escrita em `docs/architecture/API_SURFACE.md`.
+- **A bateria da API estava vermelha em oito causas** — telemetria, superfície, `.env.local.example`, aciaria
+  sem os dados do cliente, a estação do UGS com a física esperada ao contrário, snapshot, bundle 3-D e o
+  manifesto de operações do produto `fea`. O #1002 (`8e04103f6`) fechou as oito: **2254 passando, 0 falhas**.
+- **O `main` moveu cinco vezes durante o dia.** O #1001 estava 180 commits atrás e em conflito com o gate de
+  malha (#197) que chegou no meio; o #2768, 625 commits atrás, com uma definição duplicada de
+  `check_parameters` sombreando a da `main` — código morto que mentia no tipo de retorno.
+- **O gate do `.env.local.example` quebrou de novo no mesmo dia**, com o merge do #839 (Azure/GCS). Corrigido
+  no #1014 (`fc42eeab9`). Duas quebras do mesmo gate em uma hora, por dois merges distintos: rodar
+  `test_api_surface.py` e `test_env_example.py` no CI de cada PR é o que fecha essa porta na origem.
+
+### O que fica para 2026
+
+As 37 issues restantes da triagem, com o que cada uma pede e o que já existe, estão em
+[triagem-lote-31-12.html](triagem-lote-31-12.html). A decisão de adiar é do dia 01/12 e está registrada aqui,
+não no cronograma: o corte foi por dependência e por tamanho, não por data.
+
 ## Parciais: o que falta, em uma linha
 
 - **#31 PhysicsValidator** — falta o tipo dimensional e o de OOD; conservação, contorno e simetria já rodam.

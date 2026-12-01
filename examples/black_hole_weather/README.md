@@ -207,6 +207,31 @@ python examples/black_hole_weather/evaluate.py --runs data/bh --model runs/bh_re
 
 The trained residual model is in `checkpoints/residual_unet_f16_PL0SS0.1_fp16.pt` (load it with `pinneapple_physics.blackhole.forecast.load_forecaster`).
 
+## Deviations from the paper, in one place
+
+Every number below is the default in the script named in the row, so it can be checked rather than trusted.
+
+| what | paper | here | why |
+|---|---|---|---|
+| simulation data | the authors' PLUTO runs, published on Figshare | regenerated with this library's 2.5-D solver: Paczyński-Wiita potential, α-viscosity, 128 × 64, 10⁴ GM/c³, a frame every 10 GM/c³ (`simulate.py`) | Figshare was not reachable from this environment |
+| data volume | the paper's set, orders of magnitude larger (issue #431 records 198 M frames) | ~1000 saved frames per run, 4 runs; training uses every second frame, so 20 GM/c³ (`simulate.py --every`, `train_forecaster.py --stride`) | 4 cores and disk |
+| frame spacing | 198 GM/c³ | 20 GM/c³ | the flow at 20 GM/c³ changes much less per frame, which is the main reason the absolute-frame network loses to persistence here |
+| resolution | the paper's 256 × 192 crop | 128 × 64 in the first version, 256 × 128 in the zoo version, cropped to 192 × 96 | 4 cores; a 362 × 181 run needs about 8 h per seed and did not finish |
+| network width | 32 filters | 16 (`--filters 16`), 32 is the default | memory and time on a 4-core CPU |
+| learning rate | not stated in the material available to us | 2e-4 (`--lr`); a first attempt at 5e-4 diverged, loss 23k → 49M | the diverged log was not committed |
+| gradient clipping | none | 1.0 (`--clip`), 0 turns it off | the 5e-4 attempt diverged |
+| precision | float32 | float32 training; the checkpoint stores fp16; bf16 autocast is optional (`--bf16`) | a 4-core CPU, and the checkpoint kept small enough to commit |
+| loss | the paper's | the same multi-step loss, plus an optional regional variant (`--loss regional`) that is scored against it, not used for the headline | an experiment of ours, not a replica |
+
+Two consequences worth stating plainly:
+
+- **The faithful port is not a reproduction of the paper's numbers.** It is the paper's architecture on our data, and on
+  our frame spacing it does not beat persistence. The residual variant does, which is our addition.
+- **R² is computed but not in the committed files.** `pinneapple_physics.blackhole.forecast.scores` returns `r2`
+  alongside `mae`, `acc` and the rest; `results/one_*.json` predate that column, so the lab records R² only after the
+  next `evaluate.py` run. That run needs the simulation data (`data/bh`), which is not committed (2 h per run on one
+  core), so the number stays open rather than being quoted from memory.
+
 ## Notes and limits
 
 - The flows are 2.5-D hydrodynamics at 128 × 64. They are smoother (less turbulent) than the paper's runs, and much smoother than MHD.

@@ -209,12 +209,8 @@ class OperatorInference(ROMBase):
         self._fitted = True
         return self
 
-    @torch.no_grad()
-    def rollout(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
-        """
-        Discrete rollout using the learned 1-step map.
-        a0: (B, r) -> (B, steps+1, r)
-        """
+    def _rollout_impl(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """The 1-step map applied ``steps`` times; the graph is kept (see :meth:`rollout_differentiable`)."""
         if not self._fitted:
             raise RuntimeError("OperatorInference is not fitted yet. Call .fit(...) or .fit_continuous(...).")
         if a0.ndim != 2 or a0.shape[-1] != self.r:
@@ -229,6 +225,25 @@ class OperatorInference(ROMBase):
 
         y = torch.stack(out, dim=1)  # normalized
         return self._denormalize(y)
+
+    @torch.no_grad()
+    def rollout(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """
+        Discrete rollout using the learned 1-step map.
+        a0: (B, r) -> (B, steps+1, r)
+        """
+        return self._rollout_impl(a0, steps)
+
+    def rollout_differentiable(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """The same rollout, keeping the autograd graph so a term on the *decoded* trajectory can reach ``W``.
+
+        Sound only for the discrete map (which is the one this class fits with ``fit``): it is an explicit
+        recurrence, so the gradient of any function of the rolled-out latent state with respect to ``W`` is exact.
+        ``rollout_continuous`` is deliberately not covered, because its RK4 stepping is not the fitted quantity.
+
+        a0: (B, r) -> (B, steps+1, r)
+        """
+        return self._rollout_impl(a0, steps)
 
     # ----------------------------
     # Continuous-time fit/rollout

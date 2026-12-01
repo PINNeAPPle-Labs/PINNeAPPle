@@ -39,7 +39,8 @@
    "id": "design",
    "measured": "2026-11-20: 16 passed, 72 skipped in 26.26s (29.2 s wall)",
    "paths": [
-    "tests/pinneapple_design"
+    "tests/pinneapple_design",
+    "tests/test_suspension_design.py"
    ]
   },
   {
@@ -592,6 +593,7 @@
     "tests/test_manufactured_solutions_batch2.py",
     "tests/test_manufactured_solutions_batch4.py",
     "tests/test_margin_study.py",
+    "tests/test_mars_terraform.py",
     "tests/test_maxwell_checks.py",
     "tests/test_mc_dropout_reference.py",
     "tests/test_mcp_server.py",
@@ -691,6 +693,7 @@
     "tests/test_pinn_validation.py",
     "tests/test_pinnsformer_pointwise.py",
     "tests/test_pipe_stress_mechanics.py",
+    "tests/test_pipeline_leak.py",
     "tests/test_piv_tools.py",
     "tests/test_planetary_defence.py",
     "tests/test_playground.py",
@@ -810,6 +813,7 @@
     "tests/test_support_matrix.py",
     "tests/test_surrogate_drift.py",
     "tests/test_surrogate_loop.py",
+    "tests/test_surrogate_pipeline.py",
     "tests/test_surrogate_policy.py",
     "tests/test_surrogate_workflow.py",
     "tests/test_tag_solve_kwargs.py",

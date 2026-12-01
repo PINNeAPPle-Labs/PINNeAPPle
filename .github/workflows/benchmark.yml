@@ -36,7 +36,7 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Cache Blender
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/blender-${{ env.BLENDER_VERSION }}
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64

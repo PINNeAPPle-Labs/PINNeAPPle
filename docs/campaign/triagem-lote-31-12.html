@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triagem do lote 31/12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oxanium:wght@600;700&display=swap">
+<style>
+  /* Plano: painel de triagem técnico — papel frio levemente azulado, acento institucional,
+     Oxanium nos títulos (a face da marca), Inter no texto, números tabulares nas referências. */
+  :root {
+    --bg: #f5f7f8;
+    --surface: #ffffff;
+    --surface-2: #eef2f4;
+    --fg: #171c20;
+    --muted: #5d6b74;
+    --line: #dde3e7;
+    --line-strong: #c3ccd2;
+    --accent: #0081be;
+    --accent-ink: #005f8c;
+    --accent-wash: #e4f2f9;
+    --alert: #a23a00;
+    --alert-wash: #fbeee6;
+    --ok: #1f6b46;
+    --ok-wash: #e6f2ec;
+    --shadow: 0 1px 2px rgba(23, 28, 32, .06), 0 6px 18px -12px rgba(23, 28, 32, .25);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1418;
+      --surface: #161e24;
+      --surface-2: #1d272e;
+      --fg: #e5ebef;
+      --muted: #92a1ab;
+      --line: #26323a;
+      --line-strong: #38474f;
+      --accent: #52b6e2;
+      --accent-ink: #8ed3f0;
+      --accent-wash: #122b38;
+      --alert: #e58248;
+      --alert-wash: #2c1a10;
+      --ok: #6fc394;
+      --ok-wash: #12291f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px -12px rgba(0, 0, 0, .8);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1418;
+    --surface: #161e24;
+    --surface-2: #1d272e;
+    --fg: #e5ebef;
+    --muted: #92a1ab;
+    --line: #26323a;
+    --line-strong: #38474f;
+    --accent: #52b6e2;
+    --accent-ink: #8ed3f0;
+    --accent-wash: #122b38;
+    --alert: #e58248;
+    --alert-wash: #2c1a10;
+    --ok: #6fc394;
+    --ok-wash: #12291f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px -12px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 4rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Oxanium, Inter, sans-serif; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+  p { margin: 0; }
+  a { color: var(--accent-ink); }
+
+  .shell { max-width: 1080px; margin: 0 auto; }
+
+  /* ---------- topo ---------- */
+  .top { padding-block: 2.5rem 1.5rem; }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 700; margin-top: .75rem; }
+  .lede { margin-top: .9rem; max-width: 64ch; color: var(--muted); font-size: 1.02rem; }
+  .lede strong { color: var(--fg); font-weight: 600; }
+
+  .counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .6rem; margin-top: 1.6rem; }
+  .counter {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: .8rem .9rem; min-width: 0;
+  }
+  .counter b { font-family: Oxanium, sans-serif; font-size: 1.5rem; font-weight: 700; display: block; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .counter span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: block; margin-top: .2rem; }
+  .counter.hot b { color: var(--accent); }
+  .counter.warn b { color: var(--alert); }
+
+  /* ---------- parecer ---------- */
+  .verdict {
+    margin-top: 2rem; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    background: var(--surface); border-radius: var(--radius); padding: 1.2rem 1.3rem; box-shadow: var(--shadow);
+  }
+  .verdict h2 { font-size: 1.05rem; font-weight: 700; }
+  .verdict p { margin-top: .6rem; color: var(--muted); font-size: .94rem; max-width: 72ch; }
+  .verdict p + p { margin-top: .5rem; }
+  .verdict b { color: var(--fg); font-weight: 600; }
+
+  /* ---------- controles ---------- */
+  .controls {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+    margin-top: 2rem; padding-block: .7rem;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .search {
+    flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: .5rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem;
+  }
+  .search input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg);
+    font: inherit; font-size: .9rem; padding: .2rem 0; outline: none;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .seg button, .copy {
+    font: inherit; font-size: .82rem; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted);
+    border-radius: 999px; padding: .32rem .75rem; transition: background .12s, color .12s, border-color .12s;
+  }
+  .seg button:hover, .copy:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .copy { border-radius: 8px; color: var(--fg); border-color: var(--line-strong); }
+  .copy[data-done="1"] { background: var(--ok-wash); border-color: var(--ok); color: var(--ok); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  /* ---------- grupos ---------- */
+  .group { margin-top: 2.6rem; }
+  .group-head { display: flex; flex-wrap: wrap; gap: .55rem 1rem; align-items: baseline; }
+  .gid {
+    font-family: Oxanium, sans-serif; font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+    color: var(--accent); background: var(--accent-wash); border-radius: 4px; padding: .15rem .45rem;
+  }
+  .group-head h2 { font-size: 1.22rem; font-weight: 700; }
+  .group-head .n { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .group-why { margin-top: .45rem; color: var(--muted); font-size: .9rem; max-width: 74ch; }
+
+  .rows { margin-top: 1rem; display: flex; flex-direction: column; gap: .55rem; }
+
+  .issue {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: .85rem .95rem; align-items: start;
+  }
+  .issue[data-mine="1"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .issue[hidden] { display: none !important; }
+
+  .pick { display: block; padding-top: .35rem; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick span {
+    display: block; width: 18px; height: 18px; border: 1.5px solid var(--line-strong);
+    border-radius: 5px; background: var(--surface); position: relative; transition: border-color .12s, background .12s;
+  }
+  .pick:hover span { border-color: var(--accent); }
+  .pick input:checked + span { background: var(--accent); border-color: var(--accent); }
+  .pick input:checked + span::after {
+    content: ""; position: absolute; inset: 0;
+    background: no-repeat center/11px 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.6 6.3 4.4 9 10.4 3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .pick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .ibody { min-width: 0; }
+  .ititle { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+  .inum {
+    font-size: .82rem; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums;
+    text-decoration: none; white-space: nowrap;
+  }
+  .inum:hover { text-decoration: underline; }
+  .ititle h3 { font-size: .97rem; font-weight: 600; font-family: Inter, sans-serif; letter-spacing: 0; line-height: 1.4; }
+  .idesc { margin-top: .35rem; color: var(--muted); font-size: .875rem; max-width: 78ch; }
+  .inote {
+    margin-top: .45rem; font-size: .82rem; color: var(--fg); background: var(--surface-2);
+    border-radius: 6px; padding: .35rem .55rem; max-width: 78ch;
+  }
+  .inote[data-kind="block"] { background: var(--alert-wash); color: var(--alert); }
+  .inote[data-kind="ok"] { background: var(--ok-wash); color: var(--ok); }
+  .inote b { font-weight: 600; }
+
+  .chips { display: flex; flex-direction: column; gap: .3rem; align-items: flex-end; min-width: 84px; }
+  .chip {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    border-radius: 999px; padding: .16rem .5rem; white-space: nowrap; border: 1px solid transparent;
+  }
+  .chip.p1 { background: var(--alert-wash); color: var(--alert); border-color: var(--alert); }
+  .chip.p2 { background: var(--surface-2); color: var(--muted); border-color: var(--line-strong); }
+  .chip.p3 { background: transparent; color: var(--muted); border-color: var(--line); }
+  .chip.hoje { background: var(--accent); color: #fff; }
+  .chip.dez { border-color: var(--accent); color: var(--accent-ink); }
+  .chip.ano { border: 1px dashed var(--line-strong); color: var(--muted); }
+  .chip.repo { background: transparent; border-color: var(--line); color: var(--muted); letter-spacing: .04em; }
+
+  .empty { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; }
+  .foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+
+  #fallback {
+    width: 100%; margin-top: .6rem; font: inherit; font-size: .8rem; font-family: ui-monospace, monospace;
+    border: 1px solid var(--accent); border-radius: 6px; padding: .5rem; background: var(--surface); color: var(--fg);
+    resize: vertical; min-height: 3.5rem;
+  }
+
+  @media (max-width: 620px) {
+    .issue { grid-template-columns: auto minmax(0, 1fr); gap: .5rem .7rem; }
+    .chips { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+    .counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="top">
+    <div class="eyebrow"><span class="dot"></span> Physics AI &middot; Crítica P0 &middot; campanha até 31/12/2026</div>
+    <h1>Triagem do lote de 31/12</h1>
+    <p class="lede">
+      58 issues no lote declarado. Uma já está fechada — <strong>#540</strong> (<em>call_llm</em> com max_tokens, temperature e JSON),
+      resolvida e liberando a #544. Então são <strong>57 abertas</strong>: 44 no PINNeAPPle, 13 na Engineering API.
+      Abaixo, cada uma com o que pede e por que pesa, mais a triagem que eu recomendo: o que dá para atacar hoje,
+      o que cabe em dezembro e o que eu levaria para 2027.
+    </p>
+    <div class="counters">
+      <div class="counter"><b>57</b><span>abertas no lote</span></div>
+      <div class="counter hot"><b id="c-hoje">10</b><span>recomendo hoje</span></div>
+      <div class="counter"><b>13</b><span>até 31/12</span></div>
+      <div class="counter warn"><b>34</b><span>para 2027</span></div>
+      <div class="counter"><b id="c-pick">0</b><span>marcadas por você</span></div>
+    </div>
+  </header>
+
+  <section class="verdict">
+    <h2>O parecer, antes da lista</h2>
+    <p>
+      58 issues num dia não é factível, e forçar isso fecha issue sem entregar nada. A meta numérica é a parte menos
+      importante do lote. O que eu recomendo é um corte por <b>custo de retomada</b>: hoje o bloco de IA assistida, que é
+      barato, local e destrava outros sete, mais as duas de aceitação fechada (#580, #581) e as duas da API que não
+      dependem de infraestrutura viva.
+    </p>
+    <p>
+      O resto do PINNeAPPle se divide em três naturezas bem diferentes: <b>dezembro</b> para o que precisa de validação
+      contra referência externa e já tem as peças no lugar; <b>2027</b> para tudo que exige licença, GPU ou máquina que
+      não temos (MATLAB, ANSYS, MESA SDK, Athena++ com MPI, Ghidra) e para as frentes de pesquisa longa
+      (iFNO, diferenciação implícita, AMR, co-kriging, datasets procedurais).
+    </p>
+    <p>
+      Na Engineering API a conclusão é desconfortável mas clara: <b>11 das 13 dependem de infraestrutura que não existe
+      aqui</b> — IdP real, bucket com Object Lock, Postgres com concorrência real, Slurm/K8s, runner de CI. Com o Actions
+      parado por billing, os critérios de aceitação escritos nelas ("CI verde", "teste executado com provider vivo")
+      não podem ser cumpridos. Sobram a #226 (rastreabilidade, é documento) e a #211 (testes numéricos que rodam em pytest local).
+    </p>
+  </section>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Filtrar por número, palavra ou grupo…" aria-label="Filtrar issues">
+    </div>
+    <div class="seg" role="group" aria-label="Filtro de decisão">
+      <button data-f="all" aria-pressed="true">Todas</button>
+      <button data-f="hoje" aria-pressed="false">Hoje</button>
+      <button data-f="dez" aria-pressed="false">Dezembro</button>
+      <button data-f="ano" aria-pressed="false">2027</button>
+      <button data-f="p1" aria-pressed="false">P1</button>
+      <button data-f="mine" aria-pressed="false">Marcadas</button>
+    </div>
+    <button class="copy" id="copy">Copiar marcadas</button>
+  </div>
+  <textarea id="fallback" hidden readonly aria-label="Lista das issues marcadas"></textarea>
+
+  <main id="list"></main>
+
+  <p class="foot">
+    Fonte: as 58 issues do lote, lidas direto do GitHub em 31/12/2026. Rótulos de prioridade e esforço são os do próprio repositório;
+    a decisão (hoje / dezembro / 2027) é minha recomendação, não um rótulo do GitHub.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PN = "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/";
+  var API = "https://github.com/PINNeAPPle-Labs/pinneapple-engineering-api/issues/";
+
+  var GROUPS = [
+    { id: "G1", name: "Camada de IA assistida", why: "A série #539–#550 é um sistema, não dez tarefas soltas: a base (#539) define o argumento único e o propose-and-check que todas as outras usam. Entregar a base sozinha já vale mais que três issues isoladas." },
+    { id: "G2", name: "Diagnóstico de séries temporais", why: "Duas issues de análise estatística com referência bibliográfica fechada. Nenhuma dependência de infraestrutura." },
+    { id: "G3", name: "Geometria, malha e manufatura", why: "O que separa um resultado correto de um resultado fabricável. Duas delas (#570, #580) têm critério de aceitação que se testa sem solver." },
+    { id: "G4", name: "Frentes pausadas com trabalho feito", why: "Trabalho já existe e está sem PR. O custo de retomar é menor que o de começar, mas o custo de terminar é alto. Vale medir antes de prometer." },
+    { id: "G5", name: "Surrogates e ciclo ativo", why: "Aqui está a paridade com Simcenter, PhysicsAI, Luminary e Ansys SimAI. Cada uma tem aceitação contra referência independente, no formato da regra D1." },
+    { id: "G6", name: "ROM, gêmeos digitais e entrega", why: "Como o resultado sai do PINNeAPPle e chega ao cliente: FMU, ROM híbrido, estudo como objeto, viewer com cache." },
+    { id: "G7", name: "Solvers e numérica", why: "Métodos novos dentro do solver. É onde o retorno por issue é mais lento e a verificação mais exigente." },
+    { id: "G8", name: "Dados e benchmarks", why: "Datasets e métricas comparáveis com a literatura. Dá visibilidade externa, mas não muda o produto por si." },
+    { id: "G9", name: "Interoperabilidade e ecossistema", why: "O mundo do cliente: MATLAB, Simulink, ANSYS, visualização. Cada uma exige uma licença que este ambiente não tem." },
+    { id: "G10", name: "Códigos científicos externos", why: "Astrofísica e matéria condensada. É a linha de pesquisa, não a linha comercial de CFD/FEM." },
+    { id: "G11", name: "Engineering API — fases 0 a 4", why: "Endurecimento de produção. Onze das treze têm critério de aceitação que exige banco real, IdP real, bucket com Object Lock ou runner de CI." }
+  ];
+
+  var ISSUES = [
+    /* ---------------- G1 ---------------- */
+    { id: 539, g: "G1", repo: "pn", prio: "P1", dec: "hoje",
+      t: "pinneapple_llm: config compartilhado de LLMAssist e um propose-and-check",
+      d: "Move o LLMAssist de pinneapple_design/fitmesh/llm.py para pinneapple_llm/assist.py e reexporta. Fixa um argumento único em todo módulo — llm: LLMAssist | None = None, onde None mantém o comportamento de hoje —, mantém provider=, llm_provider=, llm_call= e client= como aliases depreciados, e acrescenta os adaptadores to_problemdesign_provider() e to_ollama_client(). O coração é propose_and_check(llm, prompt, schema, validators): parseia JSON tolerando texto em volta, corta chaves e valores fora do schema, limita valores ao intervalo e roda validadores.",
+      n: "Base de toda a série: #541, #543 a #550 dependem dela. É a issue de maior alavancagem do lote.", k: "ok" },
+    { id: 541, g: "G1", repo: "pn", prio: "P2", dec: "hoje",
+      t: "ConversationStore: registrar se a resposta do modelo foi aceita",
+      d: "O log() de pinneapple_llm/conversation_store.py guarda só prompt e resposta. Passa a guardar accepted (bool), validation (o que foi descartado ou cortado e qual checker passou ou falhou) e run_id, com module=\"pacote.função\" sempre preenchido. Com isso o finetune.prepare_dataset treina só com saídas aceitas, os relatórios citam o conversation_id e a taxa de aceitação por módulo e provider fica auditável.",
+      n: "Migration SQLite: colunas novas com default. Depende da #539." },
+    { id: 543, g: "G1", repo: "pn", prio: "P2", dec: "dez",
+      t: "identify_pde, suggest_problem_spec e worldmodel.from_prompt: fallback de modelo quando a palavra-chave erra",
+      d: "Dois parsers por palavra-chave que caem em silêncio. identify_pde (pde_environment/capabilities.py) pontua sobreposição de termos e devolve \"custom\" com confiança zero quando nada casa. from_prompt do worldmodel, via _prompt_to_dict, cai em cavidade, ar, Re = 1000. A proposta é perguntar ao modelo quando o score é zero ou os defaults foram acionados, e validar: get_pde_family devolve família, _dict_to_spec passa nas checagens de enum, Re > 0, e os números adimensionais batem com o regime declarado.",
+      n: "Precisa da #539 e de um conjunto de prompts de teste; a validação é o que dá trabalho, não a chamada." },
+    { id: 544, g: "G1", repo: "pn", prio: "P2", dec: "dez",
+      t: "Arena: rascunhar ArenaConfig (preset, modelos, treino) a partir de uma descrição",
+      d: "Hoje o usuário escreve à mão, em YAML ou código, a string de resíduo da PDE, os dicionários de condição de contorno e a lista de modelos. A proposta é escolher um preset com draft_problem, escolher ModelConfig só a partir do ModelRegistry e propor parâmetros de treino. Uma PDE nova passa exclusivamente por preset_authoring.draft_preset, que já roda a checagem de solução manufaturada.",
+      n: "A dependência que travava (max_tokens de 1024) caiu com a #540, que já está fechada.", k: "ok" },
+    { id: 545, g: "G1", repo: "pn", prio: "P2", dec: "hoje",
+      t: "physical_units.infer_quantity: fallback de modelo para nome de coluna ambíguo, checado por dimensão",
+      d: "infer_quantity casa por palavra-chave e alimenta data_health, unified e o app de padronização de dados. Tags de planta como \"TT-101 PV\" terminam em baixa confiança, esperando revisão humana. A proposta é pedir ao modelo uma chave de QUANTITIES quando a confiança fica abaixo do limite, com validação dura: a chave tem de estar em _quantities_for_dim(unit.dim), a confiança continua limitada, o mapeamento é marcado source=\"llm\" e a pessoa ainda revisa a receita.",
+      n: "É a menor da série: uma função, um validador, um caso de teste por dimensão." },
+    { id: 546, g: "G1", repo: "pn", prio: "P2", dec: "dez",
+      t: "Setup de solver a partir de texto: FEModel do CalculiX, config do FEniCS, planos de Campaign do OpenFOAM, casos Fluent",
+      d: "Mapeia um briefing de texto nos objetos que hoje se montam à mão: FEModel com Static/Frequency/Buckle/Heat, com node sets, fixações, cargas, pressões e materiais; FEniCSConfig; o JSON de plano do Campaign; os dicionários de zona do FluentCaseConfig. Nomes de patch vêm do próprio caso (foam_dict.boundary), nunca inventados. Validação antes de rodar qualquer coisa: preflight/calculix.check na deck escrita, Campaign.from_json rejeitando chave desconhecida mais preflight/openfoam.check, e FluentCaseConfig.validate().",
+      n: "A mais valiosa comercialmente da série, e a mais longa. Precisa das quatro integrações e de um caso de teste por solver." },
+    { id: 547, g: "G1", repo: "pn", prio: "P2", dec: "hoje",
+      t: "Preflight: correção proposta pelo modelo por achado, aceita apenas se o preflight limpar",
+      d: "O preflight() de pinneapple_data/preflight devolve achados com texto de correção escrito à mão, e o usuário edita os arquivos. A proposta é o modelo propor um patch concreto — edições chave/valor via campaign.set_entry — para cada achado fail ou warn, aplicar numa cópia, rodar o preflight de novo e aceitar só se aquele achado desaparecer e nenhum fail novo aparecer, mostrando o diff antes de escrever.",
+      n: "Critério de aceitação objetivo e testável sem solver real: é uma das mais seguras para hoje." },
+    { id: 548, g: "G1", repo: "pn", prio: "P2", dec: "dez",
+      t: "Design: objetivos e restrições a partir de texto (preview qualitativo, otimizador, dimensionador de dissipador)",
+      d: "Hoje parse_objective em qualitative/preview.py é um vocabulário de regex que levanta ValueError quando nada casa; o design_optimizer exige que se componham objetivos e restrições à mão; o SizingRequest do dissipador é um formulário. A proposta é o modelo propor (quantity, sense, model) dentro de MODELS[...].quantities, os pesos do CompositeObjective, os limites do BoxConstraint dentro do ParamSpace e os campos do SizingRequest a partir de datasheet ou texto. A validação é boa porque as classes de restrição já são checagens executáveis.",
+      n: "Depende da #539 e de o ParamSpace expor os limites de forma consultável." },
+    { id: 549, g: "G1", repo: "pn", prio: "P2", dec: "hoje",
+      t: "Relatórios: sumário em linguagem simples que só pode citar números do próprio relatório",
+      d: "DecisionRecord e evidence_report do veriphysics, trust_report, write_report, plan_experiment e physics_audit.diagnose entregam scores, componentes e checklists para o usuário interpretar. A proposta é uma seção opcional \"Model summary\" com sumário executivo e próxima ação. A regra é dura: todo número na prosa tem de existir como campo do relatório, senão o resumo é rejeitado; a prosa não pode alterar trustworthy, trust_score nem veredito algum; e o conversation_id é citado.",
+      n: "Depende da #541 para citar a conversa. O validador de números é a parte interessante." },
+    { id: 550, g: "G1", repo: "pn", prio: "P2", dec: "hoje",
+      t: "hpo_experiments e formfill sobre a camada compartilhada de provider",
+      d: "Dois pacotes chamam modelo fora da camada compartilhada: hpo_experiments tem um provider Gemini próprio, usado pelos agentes extractor, verifier e reproducer; formfill tem um OllamaClient em urllib e o seu extract_with_llm. A proposta é mover os dois para LLMAssist e call_llm com adaptadores, para que qualquer provider funcione, inclusive um Ollama local — mantendo a checagem de citação do formfill, em que um valor só entra se a citação verbatim do modelo aparecer no documento, e os verifiers do hpo.",
+      n: "Depende da #539; depois dela, é substituição de encanamento com testes existentes para guiar." },
+
+    /* ---------------- G2 ---------------- */
+    { id: 530, g: "G2", repo: "pn", prio: "P2", dec: "dez",
+      t: "Diagnóstico de não estacionariedade: raiz unitária, quebra estrutural, cointegração",
+      d: "Antes de treinar qualquer surrogate em série temporal, checar se a série é estacionária, se tem quebra estrutural ou se compartilha relação de longo prazo com outra. Um modelo treinado em série com raiz unitária ou quebra não sinalizada extrapola mal — e isso vale para sensor de gêmeo digital, não só para economia. diagnose(series) reúne ADF, Phillips–Perron e KPSS (cuja nula é a estacionariedade, o inverso do ADF), Zivot–Andrews e Bai–Perron para quebras, e Engle–Granger e Johansen para cointegração.",
+      n: "statsmodels implementa quase tudo; ruptures cobre change-point. Trabalho de cola e teste, não de método." },
+    { id: 532, g: "G2", repo: "pn", prio: "P2", dec: "dez",
+      t: "Recuperação de sinal fraco: decomposição multiescala de ruído com teste do que é estrutura",
+      d: "Separa a série em componentes por escala de tempo, testa cada componente contra ruído branco ou vermelho e devolve um mapa de quais escalas carregam estrutura e quanta variância cada uma explica. As decomposições já existem no repositório (ceemdan, eemd, vmd, wavelet, hilbert_huang); falta o teste de significância — Wu & Huang 2004 para componentes EMD contra ruído branco, Torrence & Compo 1998 para wavelet contra ruído vermelho — mais Ljung–Box e entropia espectral para brancura do resíduo.",
+      n: "Só a camada de teste é nova; o resto é reuso do que já está em numerical_solvers." },
+
+    /* ---------------- G3 ---------------- */
+    { id: 551, g: "G3", repo: "pn", prio: "P3", dec: "ano",
+      t: "fitmesh: ajustar um gabarito do catálogo a um CAD ou scan enviado e reportar o desvio",
+      d: "Hoje \"próximo da realidade\" no fitmesh significa próximo do objeto publicado de um gabarito. Quando o usuário tem a peça real (STEP/IGES/STL ou scan 3D), dá para medir o quanto cada variante está longe dela. fit_template(template, part) alinha por eixos principais mais ICP e minimiza distância de superfície (Chamfer simétrico ou Hausdorff unilateral) sobre os parâmetros, dentro dos limites de validade do gabarito; o relatório traz parâmetros ajustados, RMS e máximo de desvio absoluto e relativo à menor feição, diferenças de volume e de caixa, e as regiões divergentes.",
+      n: "P3 e sem urgência. Depende de uma peça de teste — nenhuma disponível hoje." },
+    { id: 553, g: "G3", repo: "pn", prio: "P2", dec: "dez",
+      t: "fitmesh: checagens de manufaturabilidade e tolerância nas variantes de CAD",
+      d: "Uma variante pode passar em toda checagem geométrica do cad.py e ser impossível ou irreal de fabricar. O bloco novo, no mesmo formato valor/limite/veredito das linhas existentes, cobre espessura mínima de parede por ray casting ou eixo medial contra o mínimo do processo declarado (fundição, usinagem, chapa, aditivo, cada um com fonte), raios internos e externos mínimos e arestas reentrantes vivas, ângulo de saída para fundido e overhang para aditivo, razão de aspecto de feições finas (aletas, nervuras) e a rodada da variante na banda de tolerância dos parâmetros de alta sensibilidade.",
+      n: "Alto valor para o discurso de engenharia e testável com peças sintéticas. Cabe em dezembro." },
+    { id: 570, g: "G3", repo: "pn", prio: "P2", dec: "ano",
+      t: "Encoders de geometria: PointNet e DGCNN (UV-Net de B-rep depois)",
+      d: "Encoders em pinneapple_neural/architectures para alimentar o score de similaridade da #560 e o surrogate de geometria bruta. Hoje há só descritores manuais (geometry_features, geometry_intelligence). A aceitação é limpa: invariância a permutação testada e acurácia reportada num subconjunto do ModelNet10.",
+      n: "Faz mais sentido depois da #560, que define o que o embedding precisa responder." },
+    { id: 580, g: "G3", repo: "pn", prio: "P2", dec: "hoje",
+      t: "Morphing RBF paramétrico de geometria tesselada (sem CAD)",
+      d: "RBF com pontos de controle e vetores de parâmetro agindo sobre um STL, no espírito do Parametric Morphing do STAR-CCM+ e da deformação RBF do SU2. É o que falta para otimização de forma funcionar sem CAD paramétrico. A aceitação é totalmente testável sem solver: interpolação exata nos pontos de controle, deslocamento zero fora do suporte e nenhum elemento invertido (Jacobiano positivo).",
+      n: "Está marcada como good first issue e é o melhor candidato do lote para fechar hoje com teste de verdade.", k: "ok" },
+    { id: 581, g: "G3", repo: "pn", prio: "P2", dec: "hoje",
+      t: "Viewer com cache de inferência por hash e diff surrogate contra verdade",
+      d: "Re-inferir a cada mudança de parâmetro, guardar o resultado em cache chaveado pelo hash da entrada (o blueprint da NVIDIA usa SHA256 de input para .npz) e abrir uma aba de diff contra a verdade no twin3d e no pinneapple_app. Aceitação curta: mesmo input gera o mesmo hash e um cache hit; diff zero quando surrogate e verdade coincidem.",
+      n: "Também good first issue, e o critério de aceitação é verificável em teste de unidade.", k: "ok" },
+
+    /* ---------------- G4 ---------------- */
+    { id: 555, g: "G4", repo: "pn", prio: "P1", dec: "dez",
+      t: "Magnética de motor elétrico e otimização topológica: terminar a branch feat/motor-magnetics-topopt",
+      d: "Trabalho parado na branch feat/motor-magnetics-topopt: um commit WIP, cerca de 3,6 mil linhas, sem PR. Antes dela só existia um exemplo PINN de fio infinito e um solver de corrente parasita axissimétrico por diferenças finitas — sem modelo de máquina. A branch adiciona FEM A_z 2D com B-H não linear por Newton, ímãs e bobinas, rotação, modelos anti-periódicos, torque por tensão de Maxwell (Arkkio) e por co-energia, flux linkage, back-EMF e cogging, correntes parasitas harmônicas com restrição de corrente de rede, máquinas SPM e de relutância, sensibilidade de torque por adjunto e otimização topológica por densidade.",
+      n: "É um produto novo inteiro dentro de uma branch. Retomar custa mais que uma issue normal: precisa PR, testes e a auditoria de docs/core_concepts/motor_and_topopt_audit.md conferida. Não cabe hoje." },
+    { id: 556, g: "G4", repo: "pn", prio: "P1", dec: "dez",
+      t: "Solves de pressão acelerados no OpenFOAM: próximos passos depois da #554",
+      d: "A #554, já mergeada, trouxe accelerated_foam e o plugin pinneWarmStart, que projeta o sistema de pressão atual sobre as últimas soluções como chute inicial para o solver do próprio OpenFOAM. Resultados medidos (v1912, 1 core, sem GPU): na cavidade com icoFoam, PCG-DIC com 2,5 a 3,1 vezes menos iterações e 1,83 a 1,84 vezes menos tempo total de parede; GAMG com 3,0 a 3,2 vezes menos iterações mas só 1,16 a 1,27 de ganho em tempo; no damBreak com interFoam refinado 2 vezes, 23 355 iterações contra as do chute e nenhum ganho.",
+      n: "O ganho existe e está medido. O que falta é o caso com superfície livre, GPU e chutes aprendidos. Dá para fechar uma parte em dezembro se houver GPU; sem ela, é só documentar." },
+
+    /* ---------------- G5 ---------------- */
+    { id: 560, g: "G5", repo: "pn", prio: "P1", dec: "dez",
+      t: "Devolver um score de similaridade geométrica de 0 a 1 em toda predição do surrogate",
+      d: "Simcenter e Altair PhysicsAI devolvem geometric similarity score; o Ansys SimAI devolve confidence level dizendo se o novo projeto está dentro do domínio de treino. O PINNeAPPle já tem GeometryOODGuardrail, trust_gate e UQ por conformal e ensemble — falta o número que o cliente vê. A proposta é embedding de geometria (descritores de geometry_features mais curvatura de geometry/ops/curvature.py), distância ao conjunto de treino por kNN ou Mahalanobis, calibrada em [0,1] num hold-out, devolvida com toda predição e no evidence report.",
+      n: "Atenção: o PR #2712, aberto, já trata de domínio de aplicabilidade e incerteza por padrão (#439/#440). Conferir antes de atacar para não duplicar.", k: "block" },
+    { id: 561, g: "G5", repo: "pn", prio: "P1", dec: "dez",
+      t: "Malha fechada: o surrogate escolhe a próxima simulação (aquisição, campanha, retreino)",
+      d: "HEEDS faz amostragem adaptativa, PhysicsX faz UQ levando a nova simulação, Neural Concept faz o ciclo. Peças existentes: ActiveSampler em pinneapple_core/data.py, EI no design_optimizer, campaign do OpenFOAM e o pinneapple_registry. Falta o orquestrador que liga função de aquisição, campanha em qualquer solver do registry, dataset, retreino e nova aquisição, parando por erro de validação ou orçamento. Aceitação: com solver barato, chegar ao mesmo erro de um LHS do mesmo tamanho final usando 60% ou menos das amostras, média de 5 seeds.",
+      n: "É a issue de maior valor estratégico da lista e a de maior esforço. O critério de aceitação é o que permite provar o ganho." },
+    { id: 562, g: "G5", repo: "pn", prio: "P1", dec: "dez",
+      t: "Pipeline \"casos CFD → surrogate de campo a partir de STL ou nuvem de pontos\" e um DoMINO de verdade",
+      d: "O que Ansys SimAI, Simcenter PhysicsAI, o SHIFT da Luminary (DoMINO/GeoTransolver) e a Emmi entregam pronto. O PINNeAPPle tem Transolver, MeshGraphNet, physicsnemo_bridge e lpm; e um detalhe que confunde: pinneapple_physics/pinn_solver/domino.py é um PINN de decomposição de domínio, não o DoMINO da NVIDIA. A proposta é o pipeline de pasta de casos OpenFOAM para dataset de superfície e volume, treino com Transolver ou DoMINO via bridge, campos mais Cd e Cl, e relatório — além de renomear ou documentar o domino.py.",
+      n: "Aceitação: benchmark AhmedML reproduzível (CC-BY-SA) com erro de Cd comparado a número publicado. Precisa do dataset baixado." },
+    { id: 567, g: "G5", repo: "pn", prio: "P2", dec: "ano",
+      t: "Surrogate multi-fidelidade (co-kriging de Kennedy–O'Hagan)",
+      d: "Co-kriging autorregressivo sobre o GP em NumPy do design_optimizer, no caso típico de LBM grosso mais OpenFOAM fino. Transfer e meta-learning já existem; multi-fidelidade explícita não. Aceitação fechada: nas funções de Forrester, 4 pontos de alta fidelidade mais 11 de baixa batem um GP só de alta fidelidade em RMSE.",
+      n: "Implementação pequena, mas só rende com um par de solvers barato/caro montado. Por isso 2027." },
+    { id: 584, g: "G5", repo: "pn", prio: "P2", dec: "ano",
+      t: "Solver grosso corrigido por rede, treinado através do rollout (solver-in-the-loop)",
+      d: "Envolve um solver grosso diferenciável (fvm, lbm, espectral) com correção aprendida em composição sequencial ou paralela, treinada desenrolando k passos — a ideia do CorrectedStepper do APEBench e do solver-in-the-loop do PhiFlow. Aceitação: Burgers 1-D com engrossamento de 4 vezes, erro do stepper corrigido abaixo de 50% do grosso ao longo de 100 passos, em 3 seeds.",
+      n: "Precisa de rollout longo estável em torch e de GPU para ser útil. Pesquisa, não entrega." },
+
+    /* ---------------- G6 ---------------- */
+    { id: 563, g: "G6", repo: "pn", prio: "P1", dec: "dez",
+      t: "Exportar ROMs e surrogates como FMU (co-simulação)",
+      d: "Empacotar ROMs lineares (POD, DMD, OpInf) como FMU de co-simulação FMI 2.0 ou 3.0 gerados a partir de C, sem dependência de runtime, e ROMs neurais via ONNX Runtime. Hoje há ROMs e export ONNX/TorchScript, mas o modelica/fmi_runner.py só importa FMU. Aceitação: o FMU gerado passa no inspect_fmu, simula no fmpy e reproduz o ROM em Python a 1e-10.",
+      n: "Conferir antes: o PR #2713, aberto, já entrega exportação FMU a partir da #459. Pode ser que o que falta aqui seja só o caminho das ROMs lineares.", k: "block" },
+    { id: 568, g: "G6", repo: "pn", prio: "P2", dec: "ano",
+      t: "ROM dinâmica híbrida (física mais resíduo aprendido) calibrada em linha a partir de sensores",
+      d: "ROM física com correção aprendida, atualizada por Kalman ou EnKF dentro do digital_twin — o que Twin Builder faz com Neural ODE, TFT e Hammerstein LPV. O repositório já tem neural ROM, Koopman, SINDy, Kalman e 4D-Var, mas não a composição física mais resíduo atualizada em linha. Aceitação: num sistema sintético com termo faltante conhecido, o resíduo aprendido converge para ele com erro abaixo de 5%.",
+      n: "Depende de haver um gêmeo com histórico de sensor real. Sem dados de planta, é exercício sintético." },
+    { id: 579, g: "G6", repo: "pn", prio: "P2", dec: "ano",
+      t: "Estudo de projeto como objeto de primeira classe (Study → Designs → Scenarios e vista de comparação)",
+      d: "Hierarquia Study, Design e Scenario no registry mais uma vista de comparação no pinneapple_app, no nível do Model Manager do COMSOL ou do Simcenter Studio. As peças de base são o pinneapple_lab e o pinneapple_registry. Aceitação: round trip em que um estudo salvo e recarregado devolve resultados idênticos, e a comparação ordena por KPI.",
+      n: "Muito valor de produto, mas é modelagem de dados mais UI: melhor com o Studio estável do que no meio do lote." },
+
+    /* ---------------- G7 ---------------- */
+    { id: 566, g: "G7", repo: "pn", prio: "P2", dec: "ano",
+      t: "Refinamento de malha adaptativo à solução (quadtree, critério wavelet ou gradiente)",
+      d: "Quadtree 2-D com critério de wavelet para fvm e shallow_water_fv, no nível do adapt_wavelet do Basilisk e do AMR do CONVERGE. Hoje só existe refinamento estático (camada limite, curvatura, níveis do snappyHexMesh). Aceitação: dam break de Ritter com o mesmo erro L1 da malha uniforme fina usando 40% ou menos das células.",
+      n: "Mudança estrutural na topologia de malha do solver. É das mais caras da lista e afeta tudo que depende dela." },
+    { id: 571, g: "G7", repo: "pn", prio: "P2", dec: "ano",
+      t: "LBM D3Q27 com colisão cumulante, voxelização de STL e armazenamento FP16",
+      d: "Colisão cumulante D3Q27, voxelização de STL na GPU via torch e armazenamento FP16 com aritmética FP32, no nível do ultraFluidX, PowerFLOW, XFlow e M-Star. O repositório tem D2Q9 e D3Q19 com BGK e Smagorinsky. A ideia do FP16 vem do FluidX3D, que é não comercial — nenhum código é reaproveitado. Aceitação: Poiseuille 3-D e Taylor–Green contra solução exata, e esfera a Re = 100 com Cd a 3% da correlação de Schiller–Naumann.",
+      n: "Precisa de GPU para valer e de um solver de referência para o caso da esfera. Sem GPU aqui, é 2027." },
+    { id: 572, g: "G7", repo: "pn", prio: "P2", dec: "ano",
+      t: "FNO incremental (iFNO): crescer os modos de Fourier durante o treino",
+      d: "Callback de treino que aumenta os modes da FNO por regras de loss-gap e de variância explicada, como o IncrementalFNOTrainer do neuraloperator e o artigo de George et al. no TMLR 2024. A FNO atual em architectures/neural_operators/fno.py tem modes fixos. Aceitação: em Burgers 1-D, mesma acurácia final de uma FNO de modes fixos com menos FLOPs de treino, com seed fixa.",
+      n: "Ganho de eficiência em treino, não capacidade nova. Baixa prioridade comercial." },
+    { id: 578, g: "G7", repo: "pn", prio: "P2", dec: "ano",
+      t: "Adjunto: otimizador MMA e parametrização por B-spline volumétrica",
+      d: "MMA de Svanberg (1987) e caixas de morphing por B-spline volumétrica sobre o ContinuousAdjointSolver e o ShapeParametrization existentes, no nível do adjointOptimisation da ESI e do SU2 com RBF e Hicks–Henne. Aceitação: o MMA reproduz o ótimo do problema-teste de Svanberg e deslocamento nulo dos pontos de controle não altera a geometria.",
+      n: "Testável de forma limpa, mas só faz sentido junto com uma malha móvel que funcione de ponta a ponta." },
+    { id: 585, g: "G7", repo: "pn", prio: "P2", dec: "ano",
+      t: "Solves lineares implícitos diferenciáveis com montagem de matriz por rastreamento (estilo PhiFlow)",
+      d: "linear_solve(f, rhs): rastrear f uma vez até virar matriz esparsa, resolver com CG ou BiCGStab e fazer o passo para trás resolvendo o sistema transposto (diferenciação implícita), sem desenrolar iterações. Hoje os passos implícitos de fdm.py e fvm.py montam matriz à mão e o gradiente não é implícito. Aceitação: gradiente de um objetivo com Poisson bate diferenças finitas a 1e-6 com um solve extra, e a matriz rastreada é idêntica ao Laplaciano de 5 pontos montado à mão.",
+      n: "Libera treino com solver real dentro do laço. Bonito e arriscado; melhor depois da #584 do que antes." },
+
+    /* ---------------- G8 ---------------- */
+    { id: 582, g: "G8", repo: "pn", prio: "P2", dec: "ano",
+      t: "Adapter The Well: WellDataset para volumes densos do PINNeAPPle com métricas comparáveis ao leaderboard",
+      d: "O The Well (BSD-2) traz 16 datasets de física — fluidos, MHD, supernovas, acústica, biologia — com loader WellDataset e as métricas VRMSE, spectral MSE em bins log-espaçados, Wasserstein-1 e DTW janelado. O adapter leva para o formato load_dense_volumes com streaming do HF Hub, registra os datasets em pinneapple_catalog.resources com a licença, e o field_metrics já reporta vrmse e pearson com as definições do The Well. Aceitação: round trip no split menor (MHD_64) com shapes, canais e tempo conferindo com o HDF5, e baseline de persistência reproduzido a 5%.",
+      n: "Dá visibilidade externa e comparabilidade. Precisa de banda de rede e espaço em disco." },
+    { id: 583, g: "G8", repo: "pn", prio: "P2", dec: "ano",
+      t: "Datasets de PDE procedurais gerados na hora (estilo APEBench) com o ETDRK4",
+      d: "pinneapple_data.procedural com cenários periódicos em 1, 2 e 3-D (advecção, difusão, Burgers, KdV, KS, Gray–Scott, Swift–Hohenberg), condição inicial semeada e geração sob demanda, em vez de download. A parametrização de dificuldade segue o Exponax, com coeficientes normalizados por γ_j = α_j N^j 2^(j−1) D e α_j = a_j Δt / L^j, mais curvas de rollout em nRMSE e VRMSE. O ETDRK4 já existe no repositório. Aceitação: mesmo seed gera dataset idêntico e os cenários lineares batem a solução de Fourier exata a 1e-10.",
+      n: "Excelente para benchmark interno e para testar os métodos de G7. Não é entrega de cliente." },
+
+    /* ---------------- G9 ---------------- */
+    { id: 511, g: "G9", repo: "pn", prio: "P2", dec: "ano",
+      t: "PINNeAPPle a partir do MATLAB: uma toolbox (.mltbx) que treina e roda surrogates pela interface Python",
+      d: "Muitos engenheiros trabalham só no MATLAB. Hoje o PINNeAPPle chama MATLAB (external_solvers.matlab, com Engine, matlab -batch e I/O .mat), mas não o contrário. O pacote +pinneapple traria setup() para conferir ou criar o ambiente Python, Dataset.fromTable(T, inputs, outputs), train, predict devolvendo arrays MATLAB e report abrindo o HTML — tudo sem sair do MATLAB, com conversão de tabelas e arrays para NumPy.",
+      n: "Exige licença MATLAB para testar qualquer coisa. Sem isso, não passa de código não executado." },
+    { id: 512, g: "G9", repo: "pn", prio: "P2", dec: "ano",
+      t: "Simulink e Simscape como fonte de dados: sweeps com parsim, sinais logados virando dataset",
+      d: "Gerar dado de treino a partir de modelos Simulink e Simscape existentes — trem de força, hidráulica, gestão térmica, eletrônica de potência — que é como muita física de nível de sistema vive na indústria. O fluxo é sweep de parâmetros, coleta dos sinais logados e treino do surrogate. O sentido inverso, surrogate rodando dentro do Simulink, já está nas issues de FMU (#101, #459). sweep() monta os SimulationInput e roda com parsim ou sim em laço; os sinais escolhidos voltam como dataset de série temporal por run.",
+      n: "Mesma trava da #511: licença MATLAB e Simulink." },
+    { id: 574, g: "G9", repo: "pn", prio: "P3", dec: "ano",
+      t: "Leitor de resultados .rst do MAPDL e um driver PyFluent",
+      d: "Leitor .rst via dependência opcional pymapdl-reader entrando no UPD, e um caminho PyFluent em external_solvers/ansys, no lugar do Fluent dirigido por arquivo de journal. Já há leitores de Abaqus, Exodus, CGNS, malha Fluent e STAR-CCM+. Aceitação: o .rst de exemplo do próprio pymapdl-reader lido com deslocamentos iguais aos da biblioteca de referência.",
+      n: "Precisa de instalação ANSYS para o PyFluent. O leitor .rst, isolado, é viável — mas não é prioridade." },
+    { id: 575, g: "G9", repo: "pn", prio: "P3", dec: "ano",
+      t: "Prévia de PDE no navegador (SymbolicPDE → GLSL), no estilo VisualPDE",
+      d: "Emitir GLSL de um ProblemSpec 2-D de reação–difusão e rodar no frontend, com o estado compartilhável na URL, como o VisualPDE faz com setRDEquations, url_codec e passos por quadro automáticos. Existem o frontend em React/Vite e o SymbolicPDE. Aceitação: Gray–Scott com padrão estacionário batendo o solver NumPy com correlação acima de 0,99 em 5 presets.",
+      n: "É demonstração, não capacidade. Ótima para material, ruim para o placar de entrega." },
+    { id: 576, g: "G9", repo: "pn", prio: "P3", dec: "ano",
+      t: "Modelos do PhysicsNeMo ainda não expostos: FIGConvNet, TopoDiff e DLWP-HEALPix",
+      d: "Expor pelo physicsnemo_bridge antes de reimplementar, reimplementando só onde houver justificativa. Aceitação: smoke test de forward mais um caso pequeno de treino por modelo. O bridge já existe; faltam estes três modelos.",
+      n: "P3 e dependente de dependências pesadas do PhysicsNeMo. Fácil de fazer mal-feito; deixar para quando o bridge estiver sendo mexido de qualquer forma." },
+    { id: 577, g: "G9", repo: "pn", prio: "P3", dec: "ano",
+      t: "REA: análise de binário nativo (FMUs, solvers) com provider Ghidra",
+      d: "O rea_bridge cobre JavaScript e proveniência, e o fmu_inspect cobre a tabela de símbolos ELF, mas não há análise de binário nativo. A proposta é rea setup com Ghidra numa máquina com acesso, mais wrappers ReaClient.open_binary e decompile e um resumidor de evidência nativa. Aceitação: decompilar fmi2DoStep de um FMU de referência e localizar a chamada ao integrador, com evidência.",
+      n: "O Ghidra não instalou no sandbox (download de GitHub Releases bloqueado). Precisa de máquina com acesso liberado.", k: "block" },
+
+    /* ---------------- G10 ---------------- */
+    { id: 516, g: "G10", repo: "pn", prio: "P2", dec: "ano",
+      t: "Bridge AMUSE: um framework para N-corpos, evolução estelar, hidrodinâmica e códigos radiativos",
+      d: "Acessar muitos códigos de astrofísica da comunidade por uma interface Python e acoplá-los, em vez de escrever um bridge por código. O AMUSE cobre N-corpos (ph4, Hermite, Huayno, BHTree), evolução estelar (SeBa, SSE, MESA), hidrodinâmica (Fi, Gadget-2) e transporte radiativo. Apache-2.0, com cada código mantendo a sua licença — os GPL rodam como processos worker, o que respeita a fronteira de licença do PINNeAPPle. Exemplo de verificação: aglomerado de Plummer com ph4, conservação de energia e tempo de colapso de núcleo contra a teoria.",
+      n: "Domínio astrofísico. Fora da linha comercial de CFD/FEM — é research track." },
+    { id: 517, g: "G10", repo: "pn", prio: "P2", dec: "ano",
+      t: "Bridge Athena++ e AthenaK: MHD e GRMHD para acreção, choques e datasets de plasma",
+      d: "Escritor de athinput a partir de dataclass (problem generator, malha e níveis de AMR, flags de física, saídas), build do Athena++ com o generator escolhido pelo configure.py e execução com MPI, leitura do HDF5/athdf pelo leitor de yt ou direto em PhysicalSamples. Verificação com Brio–Wu contra solução de referência, Orszag–Tang nos tempos publicados e um teste de convergência de onda linear. Alvos: acreção (com a extensão MHD do trabalho de black-hole weather, #399), turbulência MHD e reconexão.",
+      n: "Build com MPI e uso intensivo de CPU. Sem máquina dedicada, cada verificação vira horas." },
+    { id: 519, g: "G10", repo: "pn", prio: "P2", dec: "ano",
+      t: "Bridge MESA e GYRE: evolução estelar e astrossismologia como referência e dado de treino",
+      d: "Escrever o inlist a partir de dataclass (massa, Z, mixing length, overshoot, condição de parada), rodar o MESA e ler history.data e os perfis em PhysicalSamples; rodar o GYRE nos perfis escolhidos e ler frequências de modo e autofunções. Serve de referência para o trabalho de PINN de estrutura estelar (#389) e de dado para o estudo de girocronologia e gêmeas solares (#424).",
+      n: "LGPL e GPL, roda como executável via MESA SDK ou Docker oficial. Peso de instalação alto para o retorno." },
+    { id: 524, g: "G10", repo: "pn", prio: "P2", dec: "ano",
+      t: "Potenciais interatômicos pré-treinados: MACE-MP-0, CHGNet, M3GNet, Orb, UMA e EquiformerV2, verificados antes do uso",
+      d: "Usar os potenciais universais recentes como campo de força direto nos fluxos de MD e materiais, passando cada modelo primeiro pelas checagens de física — fônons amaciados, energia de superfície errada, MD instável em alta temperatura são falhas conhecidas fora da distribuição de treino. Um registry em pinneapple_simulation.atomistic.potentials envolve qualquer ASE calculator. Todos expõem ASE, mas as licenças variam e alguns pesos do UMA e do EquiformerV2 são gated.",
+      n: "Pesos gated e GPU. Sem isso, não há como verificar nada além do MACE-MP-0." },
+
+    /* ---------------- G11 ---------------- */
+    { id: 226, g: "G11", repo: "api", prio: "—", dec: "hoje",
+      t: "[Phase 0] Rastreabilidade do guia de produto e PRD, e matriz de aceitação executável",
+      d: "O repositório não tem PRD dedicado: o README e o ADR-001 dão orientação parcial, e as fontes congeladas docs/2.Requisitos.md e docs/5.Backend.md estão referenciadas no manifesto como PENDING/NOT_STARTED sob a #131. O trabalho é recuperar os requisitos daquele snapshot sem dependência viva, normalizar em issues do GitHub e traçar cada requisito até fase, código, teste, evidência e dono, produzindo a matriz de cobertura e os portões de aceitação por fase.",
+      n: "É documento e análise, roda local, e destrava o resto da série. O que melhor cabe hoje na API.", k: "ok" },
+    { id: 211, g: "G11", repo: "api", prio: "—", dec: "hoje",
+      t: "[phase3] Integração ponta a ponta e verificação numérica do PR 203",
+      d: "Rodar pytest, migrations, concorrência em PostgreSQL, testes de convergência numérica, dependências sklearn, compatibilidade de escrita condicional no S3 e testes de autorização. O PR #212 já trouxe os testes numéricos e de contrato e declarou as dependências opcionais; não houve execução de CI e a integração, as migrations e o benchmark continuam pendentes.",
+      n: "A parte numérica e de contrato roda em pytest local. O que não roda aqui é a concorrência em Postgres e o S3 condicional.", k: "ok" },
+    { id: 202, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[phase3] Validar reservas atômicas do DAG e corridas entre workers",
+      d: "Testes de concorrência e de crash em PostgreSQL para reserve(commit=False), SKIP LOCKED, rollback e recibo de outbox, mais migrations e CI. Relacionada à #177 e ao draft PR #196.",
+      n: "Precisa de PostgreSQL real com concorrência de verdade. Docker está travado por memória nesta máquina." },
+    { id: 216, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[phase 0–4] Consolidar as branches empilhadas das fases 0 a 4 no main com CI verde",
+      d: "O draft PR #221 mira o main direto da feat/phase0-4-consolidation-security com 264 commits, 138 arquivos e 6 282 adições contra 26 remoções; o main ainda não contém os módulos das fases 3 e 4, e os cinco checks do head (lint, test, image, studio-e2e, local-stack) falham. A aceitação inclui rodar as migrations no PostgreSQL, consertar o runner e o preflight, e fazer o smoke de todas as rotas da plataforma.",
+      n: "O critério é CI verde, e o Actions está parado por billing desde 05/11. O portão teria de ser local, e mesmo assim é o merge mais arriscado do lote." },
+    { id: 217, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "Provar isolamento de tenant, revogação OIDC, migração legada e recuperação de crash",
+      d: "Testes negativos reais em Postgres multi-tenant (leitura, escrita e linhagem entre organizações), rotação de JWKS e revogação OIDC com IdP real, backfill determinístico e rollback de todas as entidades legadas, reservas concorrentes e recuperação exatamente-uma-vez, com logs de execução e relatórios de migração anexados. O PR #222 é draft: testes opt-in escritos, nunca executados com provider vivo.",
+      n: "Depende de IdP real e banco real. Não fecha sem essa infraestrutura.", k: "block" },
+    { id: 218, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "Execução em produção: evidência imutável, telemetria distribuída, SLO e faturamento",
+      d: "S3 Object Lock em retenção compliance, ancoragem externa imutável de auditoria, traces W3C distribuídos atravessando API, RQ, Slurm e K8s, dashboards e alertas em Prometheus e OpenTelemetry, SLO, medição autoritativa de CPU, GPU e HPC, ledger de fatura assinado com reconciliação, reembolsos e geração de nota, e testes de carga e de recuperação de caos.",
+      n: "É um programa de infraestrutura, não uma issue. Exige bucket, cluster e observabilidade provisionados.", k: "block" },
+    { id: 219, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "Fluxo científico em produção: Navier–Stokes, FEM não estruturado, DeepONet/FNO e serving",
+      d: "Integrar e validar Navier–Stokes CFD e FEM não estruturado reais via solvers suportados, com validação de malha e condições de contorno, solução manufaturada e benchmarks experimentais; treinar DeepONet e FNO com splits, persistir checkpoints imutáveis com linhagem e inferência, e impor VeriPhysics mais aprovação de especialista. O PR #223 (draft) traz cavidade 2-D não validada, Stokes MAC, FEM de Poisson 2-D e 3-D e trainers supervisionados, mas nada executado.",
+      n: "Sobreposição direta com o trabalho de solver do próprio PINNeAPPle. Melhor decidir onde isso vive antes de duplicar." },
+    { id: 220, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "Inteligência de dados físicos industrial: ingestão segura, linhagem e portões de pré-treino científico",
+      d: "Estende o PR #215: ciclo de vida imutável no S3, upload e aprovação de dataset de ponta a ponta, parse de CAD/CAE industrial com unidades de campo, dimensionalidade, leakage, shift e qualidade de malha, independência do revisor, auditoria externa append-only, DAG de proveniência e benchmarks industriais. O PR #222 acrescenta um teste real de Object Lock com verificação de integridade byte a byte, mas ele exige bucket configurado e opt-in de retenção — nunca executado.",
+      n: "Mesma trava da #218: bucket com Object Lock. Não há como provar sem ele.", k: "block" },
+    { id: 227, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[Phase 1] Endurecer e provar identidade completa, compatibilidade legada e autorização de modelo",
+      d: "Verificar upgrades e rollbacks reais do Alembic, negação entre tenants para checkpoints de modelo, inferência, datasets, jobs CAE e linhagem, revogação de token OIDC e rotação de JWKS com IdP real, migração de jobs, projetos, evidência e artefatos sem bypass legado, aprovação de revisor fail-closed e ciclo de vida de admin autenticado para o domínio de surrogate, com E2E e logs anexados. Os PRs #222, #224 e #225 têm testes escritos e nenhuma verificação viva.",
+      n: "IdP real mais banco real. Mesma família da #217." },
+    { id: 228, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[Phase 2] Sandbox de solver industrial, agendamento, artefatos imutáveis e contabilização de recursos",
+      d: "Templates CAE genéricos só executam em workers isolados, com imagens e versões fixadas de OpenFOAM e CalculiX, e nenhum binário, código ou include do usuário. Precisa validar assinatura e imutabilidade do template, limites de seccomp, rede e volume, timeouts, orçamento de disco, CPU e memória, cancelamento concorrente, integração com Slurm e K8s, captura de artefato em Object Lock com SHA256, OpenTelemetry e SLO. Aceitação: carga e caos multi-tenant reais, idempotência de retry, evidência imutável e medição de compute auditada.",
+      n: "Slurm ou K8s provisionado. Nada disso existe nesta máquina.", k: "block" },
+    { id: 229, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[Phase 3] Cobertura geral de OpenFOAM e CalculiX por templates confiáveis e schemas físicos tipados",
+      d: "O PR #225 instala templates de caso com hash no worker, com slots de parâmetro limitados e dispatch por PhysicsRuntime, sem deck enviado pelo usuário. Falta estender para uma matriz versionada de variantes e solvers do OpenFOAM: multifásico, compressível, turbulência, transiente, transferência de calor, malha com snappyHexMesh e Gmsh, execução paralela, qualidade de malha, schemas de CC, material e solver, malha dinâmica; e para o CalculiX com material não linear, contato, térmico, modal, flambagem, dinâmica e casos de carga multi-passo. A regra é explícita: não alegar suporte a qualquer entrada antes de validar.",
+      n: "É o maior dos treze e o mais próximo do produto. Mas depende de solver real rodando no worker, não de código local." },
+    { id: 230, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[Phase 3] Surrogate Factory: variação de geometria parametrizada, DOE e domínio de aplicabilidade",
+      d: "O PR #225 já faz variação em lote autenticada sobre feições numéricas limitadas, com checkpoint DeepONet/FNO treinado e portão de digest aprovado. Falta encoder e decoder de geometria ou remalhagem em CAD paramétrico, compatibilidade topológica, linhagem do dado de treino, feições e unidades normalizadas, incerteza e métricas de OOD, DOE adaptativo com active learning, inferência em lote e assíncrona, cache, visualização, export de sweep e VeriPhysics por geometria. Inferência em geometria arbitrária só com suporte treinado.",
+      n: "Tem muito em comum com #560, #561 e #570 do PINNeAPPle. Vale unificar o desenho antes de fazer duas vezes." },
+    { id: 231, g: "G11", repo: "api", prio: "—", dec: "ano",
+      t: "[Phase 4] Ingestão industrial CAD/CAE, linhagem neutra de solver e portões de treino com física",
+      d: "Preprocessamento real de STEP/IGES, importação de campo por Gmsh, meshio, CGNS, Exodus, Abaqus, CalculiX e OpenFOAM, schemas de unidade, material e condição de contorno, qualidade de malha, mapeamento topológico da geometria de origem, imutabilidade do dataset com SHA no servidor, checagem de leakage, shift e resíduo físico, splits de treino aprovados e DAG de proveniência imutável. Aceitação: fixture industrial do CAD e da malha até a saída do solver, o dataset do surrogate e a inferência, com auditoria reproduzível.",
+      n: "Precisa de fixture industrial de verdade. Sem um caso de cliente, vira teste sintético.", k: "block" }
+  ];
+
+  var list = document.getElementById("list");
+  var q = document.getElementById("q");
+  var copyBtn = document.getElementById("copy");
+  var fallback = document.getElementById("fallback");
+  var cPick = document.getElementById("c-pick");
+  var STORE = "triagem-lote-31-12";
+
+  var picked = {};
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (raw) picked = JSON.parse(raw) || {};
+  } catch (e) { picked = {}; }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(picked)); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var DEC_LABEL = { hoje: "Hoje", dez: "Dezembro", ano: "2027" };
+
+  function rowHTML(it) {
+    var href = (it.repo === "api" ? API : PN) + it.id;
+    var prio = it.prio === "—" ? "" :
+      '<span class="chip ' + it.prio.toLowerCase() + '">' + it.prio + "</span>";
+    var has = picked[it.id] ? true : false;
+    return '<article class="issue" data-id="' + it.id + '" data-dec="' + it.dec + '" data-prio="' + esc(it.prio) + '" data-mine="' + (has ? "1" : "0") + '">' +
+      '<label class="pick"><input type="checkbox" data-id="' + it.id + '"' + (has ? " checked" : "") + ' aria-label="Marcar a issue ' + it.id + '"><span></span></label>' +
+      '<div class="ibody">' +
+        '<div class="ititle">' +
+          '<a class="inum" href="' + href + '" target="_blank" rel="noopener">#' + it.id + "</a>" +
+          "<h3>" + esc(it.t) + "</h3>" +
+        "</div>" +
+        '<p class="idesc">' + esc(it.d) + "</p>" +
+        '<p class="inote"' + (it.k ? ' data-kind="' + it.k + '"' : "") + ">" + esc(it.n || "") + "</p>" +
+      "</div>" +
+      '<div class="chips">' + prio +
+        '<span class="chip ' + it.dec + '">' + DEC_LABEL[it.dec] + "</span>" +
+        '<span class="chip repo">' + (it.repo === "api" ? "API" : "PINNeAPPle") + "</span>" +
+      "</div>" +
+    "</article>";
+  }
+
+  var html = "";
+  GROUPS.forEach(function (g) {
+    var items = ISSUES.filter(function (i) { return i.g === g.id && !i.skip; });
+    if (!items.length) return;
+    html += '<section class="group" data-group="' + g.id + '">' +
+      '<div class="group-head"><span class="gid">' + g.id + "</span><h2>" + esc(g.name) +
+      '</h2><span class="n">' + items.length + (items.length === 1 ? " issue" : " issues") + "</span></div>" +
+      '<p class="group-why">' + esc(g.why) + "</p>" +
+      '<div class="rows">' + items.map(rowHTML).join("") + "</div>" +
+    "</section>";
+  });
+  html += '<p class="empty" id="empty" hidden>Nenhuma issue casa com esse filtro.</p>';
+  list.innerHTML = html;
+
+  function apply() {
+    var term = (q.value || "").trim().toLowerCase();
+    var active = document.querySelector('.seg button[aria-pressed="true"]').dataset.f;
+    var shown = 0;
+    Array.prototype.forEach.call(list.querySelectorAll(".issue"), function (el) {
+      var ok = true;
+      if (active === "mine" && el.dataset.mine !== "1") ok = false;
+      else if (active === "p1" && el.dataset.prio !== "P1") ok = false;
+      else if (active === "hoje" || active === "dez" || active === "ano") { if (el.dataset.dec !== active) ok = false; }
+      if (ok && term) {
+        var txt = el.textContent.toLowerCase();
+        if (txt.indexOf(term) === -1) ok = false;
+      }
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    Array.prototype.forEach.call(list.querySelectorAll(".group"), function (sec) {
+      var any = sec.querySelector(".issue:not([hidden])");
+      sec.hidden = !any;
+    });
+    document.getElementById("empty").hidden = shown > 0;
+  }
+
+  q.addEventListener("input", apply);
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".seg button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      apply();
+    });
+  });
+
+  list.addEventListener("change", function (ev) {
+    var cb = ev.target.closest('input[type="checkbox"]');
+    if (!cb) return;
+    var id = cb.dataset.id;
+    if (cb.checked) picked[id] = true; else delete picked[id];
+    var card = cb.closest(".issue");
+    if (card) card.dataset.mine = cb.checked ? "1" : "0";
+    save();
+    count();
+    var active = document.querySelector('.seg button[aria-pressed="true"]').dataset.f;
+    if (active === "mine") apply();
+  });
+
+  function count() {
+    var n = Object.keys(picked).length;
+    cPick.textContent = n;
+    copyBtn.textContent = n ? "Copiar " + n + " marcada" + (n === 1 ? "" : "s") : "Copiar marcadas";
+    copyBtn.dataset.done = "0";
+    fallback.hidden = true;
+  }
+
+  document.getElementById("c-hoje").textContent = ISSUES.filter(function (i) { return !i.skip && i.dec === "hoje"; }).length;
+
+  copyBtn.addEventListener("click", function () {
+    var ids = ISSUES.filter(function (i) { return picked[i.id]; });
+    if (!ids.length) {
+      copyBtn.textContent = "Marque alguma primeiro";
+      setTimeout(count, 1600);
+      return;
+    }
+    var pn = ids.filter(function (i) { return i.repo === "pn"; }).map(function (i) { return "#" + i.id; });
+    var api = ids.filter(function (i) { return i.repo === "api"; }).map(function (i) { return "#" + i.id; });
+    var text = "";
+    if (pn.length) text += "PINNeAPPle: " + pn.join(", ");
+    if (pn.length && api.length) text += "\n";
+    if (api.length) text += "Engineering API: " + api.join(", ");
+    function done() {
+      copyBtn.dataset.done = "1";
+      copyBtn.textContent = "Copiado";
+      setTimeout(count, 2200);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(done, manual);
+    } catch (e) { manual(); }
+    function manual() {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.select();
+      copyBtn.textContent = "Selecione e copie abaixo";
+    }
+  });
+
+  count();
+  apply();
+})();
+</script>
+</body>
+</html>

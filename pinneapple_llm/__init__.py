@@ -26,6 +26,9 @@ from .org_knowledge import answer_with_context, OrgAnswer
 from .guardrail import PhysicsGuardrail, GuardrailReport, CheckResult
 from .coherence import CoherenceVerdict, check_preset_coherence
 from .conversation_store import ConversationStore, ConversationRecord
+from .assist import (
+    LLMAssist, as_assist, Proposal, ProposalSchema, SchemaField, propose_and_check, parse_json_object,
+)
 from ._dispatch import call_llm
 from .agent_loop import AgentStep, AgentLoopResult, run_agent_loop
 
@@ -55,6 +58,7 @@ __all__ = [
     "answer_with_context", "OrgAnswer",
     "PhysicsGuardrail", "GuardrailReport", "CheckResult",
     "ConversationStore", "ConversationRecord",
+    "LLMAssist", "as_assist", "Proposal", "ProposalSchema", "SchemaField", "propose_and_check", "parse_json_object",
     "call_llm", "local_llm",
     "AgentStep", "AgentLoopResult", "run_agent_loop",
     "FinetuneConfig", "prepare_dataset", "finetune_lora",

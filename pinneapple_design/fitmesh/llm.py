@@ -21,9 +21,9 @@ import os
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable
-from dataclasses import dataclass
 from typing import Any
+
+from pinneapple_llm.assist import LLMAssist  # moved to pinneapple_llm, re-exported here for existing callers
 
 from .catalog import TEMPLATES, Template
 from .context import FLUIDS, MATERIALS, PHYSICS_WORDS, QUANTITY_WORDS, ProblemContext
@@ -32,34 +32,10 @@ from .mesh_plan import MeshPlan
 ALLOWED_IMPORTS = {"cadquery", "math", "numpy"}
 LIMITS = {"y_plus": (0.5, 300.0), "growth": (1.05, 1.25), "count": (1, 40)}
 
-
-@dataclass
-class LLMAssist:
-    """Which model to ask. ``provider``: "ollama" (local), "anthropic" or "openai"; ``call`` overrides everything
-    (a function ``(prompt, system) -> str`` returning JSON), which is how tests and custom backends plug in."""
-
-    provider: str = "ollama"
-    model: str | None = None
-    api_key: str | None = None
-    conversation_store: Any = None
-    call: Callable[[str, str], str] | None = None
-    provider_kwargs: dict[str, Any] | None = None
-
-    def ask(self, prompt: str, system: str, module: str) -> dict[str, Any]:
-        if self.call is not None:
-            raw = self.call(prompt, system)
-        else:
-            from pinneapple_llm import call_llm
-            raw = call_llm(prompt, provider=self.provider, model=self.model, api_key=self.api_key, system=system,
-                           json_mode=True, module=f"fitmesh.{module}", conversation_store=self.conversation_store,
-                           **(self.provider_kwargs or {}))
-        try:
-            return json.loads(raw)
-        except json.JSONDecodeError:
-            start, end = raw.find("{"), raw.rfind("}")
-            if start >= 0 and end > start:
-                return json.loads(raw[start:end + 1])
-            raise ValueError(f"the model did not return JSON: {raw[:300]}") from None
+__all__ = [
+    "LLMAssist", "read_problem", "rank_geometries", "propose_parameters", "free_geometry", "check_code",
+    "run_free_geometry", "review_mesh_plan", "ALLOWED_IMPORTS", "LIMITS",
+]
 
 
 # ---------------------------------------------------------------- 1. read the problem
@@ -71,7 +47,7 @@ _SYS_READ = ("You extract engineering facts from a problem description. Answer o
 
 def read_problem(llm: LLMAssist, text: str) -> dict[str, Any]:
     sys_ = _SYS_READ % (list(PHYSICS_WORDS), list(FLUIDS), sorted(QUANTITY_WORDS), list(MATERIALS))
-    out = llm.ask(f"PROBLEM:\n{text}", sys_, "read_problem")
+    out = llm.ask(f"PROBLEM:\n{text}", sys_, "fitmesh.read_problem")
     clean: dict[str, Any] = {}
     if isinstance(out.get("physics"), list):
         clean["physics"] = [p for p in out["physics"] if p in PHYSICS_WORDS]
@@ -102,7 +78,7 @@ def rank_geometries(llm: LLMAssist, ctx: ProblemContext) -> dict[str, Any]:
     cat = [{"key": t.key, "title": t.title, "physics": t.physics, "description": t.description} for t in
            TEMPLATES.values()]
     out = llm.ask(f"PROBLEM:\n{ctx.text}\n\nFACTS:\n{json.dumps(ctx.to_dict()['facts'])}\n\nTEMPLATES:\n"
-                  f"{json.dumps(cat)}", _SYS_GEOM, "rank_geometries")
+                  f"{json.dumps(cat)}", _SYS_GEOM, "fitmesh.rank_geometries")
     choices = [c for c in out.get("choices", []) if isinstance(c, dict) and c.get("template") in TEMPLATES]
     dropped = [c.get("template") for c in out.get("choices", []) if isinstance(c, dict)
                and c.get("template") not in TEMPLATES]
@@ -120,7 +96,7 @@ def propose_parameters(llm: LLMAssist, tpl: Template, ctx: ProblemContext, base:
     spec = [{"name": p.name, "unit": p.unit, "base": base[p.name], "typical": p.typical, "limits": p.limits,
              "role": p.role} for p in tpl.params]
     out = llm.ask(f"PROBLEM:\n{ctx.text}\n\nTEMPLATE: {tpl.title}\nPARAMETERS:\n{json.dumps(spec)}", _SYS_PARAMS,
-                  "propose_parameters")
+                  "fitmesh.propose_parameters")
     rows = []
     names = {p.name for p in tpl.params}
     for r in out.get("parameters", []):
@@ -146,7 +122,7 @@ _SYS_FREE = ("You write CadQuery (Python) for a part described in words. Answer 
 
 def free_geometry(llm: LLMAssist, description: str) -> dict[str, Any]:
     """A CadQuery script from the model, checked statically; run it with :func:`run_free_geometry`."""
-    out = llm.ask(f"PART:\n{description}", _SYS_FREE, "free_geometry")
+    out = llm.ask(f"PART:\n{description}", _SYS_FREE, "fitmesh.free_geometry")
     code = out.get("code", "")
     problems = check_code(code)
     return {"params": {k: float(v) for k, v in (out.get("params") or {}).items()}, "code": code,
@@ -225,7 +201,7 @@ _SYS_MESH = ("You review a CFD/FEA mesh plan for an engineering purpose. Answer 
 
 def review_mesh_plan(llm: LLMAssist, plan: MeshPlan, ctx: ProblemContext) -> MeshPlan:
     out = llm.ask(f"PROBLEM:\n{ctx.text}\n\nPLAN:\n{json.dumps(plan.to_dict(), default=float)}", _SYS_MESH,
-                  "review_mesh_plan")
+                  "fitmesh.review_mesh_plan")
     for c in out.get("comments", [])[:5]:
         plan.rationale.append(f"Model review: {c}")
     for k, v in (out.get("changes") or {}).items():

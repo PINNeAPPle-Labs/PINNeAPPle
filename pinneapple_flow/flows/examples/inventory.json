@@ -78,6 +78,11 @@
   "domain": "design reasoning",
   "notes": "chain_of_whys/roof is the roof case (the bundled flow reason_roof of #858: reason.* nodes), compared with the committed _out/roof/chain.json; the footbridge, power_board and pumped_main cases have no flow of their own yet"
  },
+ "cinematic_flow": {
+  "domain": "fluid dynamics",
+  "reason": "run.py solves with WindTunnelLBM and writes the OpenVDB density grids, but the picture is made by a bpy script run in a separate Blender process and assembled by ffmpeg; there is no node for the render half, and the example's own Blender pass is optional",
+  "status": "not_convertible"
+ },
  "condensation_falsification": {
   "domain": "heat transfer",
   "reason": "a falsification campaign: dozens of pre-registered studies run in subprocesses (minutes to an hour each, up to 7.6 GB), judged by their kill criteria in run.py; the condensation itself is the Flow node condense.package_thermal (examples/physics_condensation)"
@@ -209,6 +214,11 @@
   "reason": "imports pinneapple_researcher, which no longer exists (now pinneapple_tools.hpo_experiments); arXiv / GitHub discovery and Gemini extraction need network and an API key, and the output is not deterministic",
   "status": "not_convertible"
  },
+ "hemodynamics_4dflow": {
+  "domain": "biomedical flow",
+  "status": "not_convertible",
+  "reason": "a benchmark, not a pipeline: it samples a 4D-flow acquisition from Womersley's closed form, fits an ensemble of axisymmetric Navier-Stokes PINNs to it (33 fits, about 35 minutes of CPU) and reports the error of the wall shear stress and the pressure gradient against the closed form, as a function of the voxel size and the noise. Nothing here is a step a node could be fed: the unit is a phantom case trained to convergence, and its output is a verdict about what the modality supports"
+ },
  "industrial_presets": {
   "domain": "engineering presets",
   "notes": "one flow per preset (preset.run + preset.validate, #863 / #864 / #874), each compared with its committed results/result.json outputs at the data-sheet inputs. bolted_joint_preload has no flow on purpose: its deck is solved by an external CalculiX (ccx) binary, so on a machine without one the flow would record a written deck and no measurement \u2014 a quick configuration that never reproduces the committed numbers is worse than the stated reason"
@@ -216,6 +226,10 @@
  "inspection": {
   "domain": "inspection",
   "notes": "nothing committed to compare: the script prints the losses"
+ },
+ "intent_to_study": {
+  "domain": "text to simulation and text to physics AI",
+  "notes": "both sentences compile to a study contract and run their fidelity ladder (analytic, immersed/finite difference solver, refinement); physics_ai mode adds the surrogate rung, which the node exposes as the mode parameter. The wall's numbers are the script's: cold face 572.95 K, decision APPROVED"
  },
  "latent": {
   "domain": "physics AI",
@@ -225,6 +239,16 @@
  "lbm": {
   "domain": "fluid dynamics",
   "notes": "lbm.sphere_stokes and lbm.sphere_drag (FP32 / FP16 storage) wrap pinneapple_simulation.numerical_solvers.lbm_tunnel, compared with docs/core_concepts/lbm_wind_tunnel.md (Stokes error, Cd FP32 / FP16, Schiller-Naumann, bytes per cell); the full run is about an hour on 4 idle cores, so the quick configuration (smaller sphere and tunnel, fewer steps) compares only the configuration-independent numbers (Schiller-Naumann, bytes per cell); the full configuration has not been run here"
+ },
+ "lpm_design_space": {
+  "domain": "fluid mechanics (potential flow)",
+  "reason": "the study trains a Large Physics Model (pinneapple_neural.lpm.LargePhysicsModel with the query-to-surface attention blocks) on a whole design space in batched PyTorch, and every number it reports comes from that fit(); no flow node wraps batched design-space training, and the default run is two minutes of training rather than a form call",
+  "status": "not_convertible"
+ },
+ "lpm_five_models": {
+  "domain": "physics AI / design-space surrogates",
+  "reason": "the study draws a parametric design space for each of five families, runs the family's own reference on every design (fin theory, exact potential flow, quasi-1-D isentropic flow, epsilon-NTU, immersed FEM), trains a Large Physics Model on batched designs and reports on bodies held out by geometry; no flow node wraps design-space data generation or batched training, and the default run is minutes of solving and fitting rather than a form call",
+  "status": "not_convertible"
  },
  "meshgraphnet": {
   "domain": "neural operators",
@@ -410,14 +434,14 @@
   "domain": "sports",
   "notes": "ball_flight_inverse: football.ball_flight_inverse (simulated kicks, no download); pass_pitch_control: football.pass_pitch_control (Metrica sample data). 01_ball_flight.py's SkillCorner audit and hold-out (1.8 GB of tracking, ~1 h), 03 and 04 (StatsBomb, ~3 GB) run as scripts; 05_verdict.py builds the verdict table from their results."
  },
- "studio": {
-  "domain": "visualization",
-  "notes": "01_any_result_in_3d: glTF, USD, the three.js viewer and the Blender still (quick: no render); nothing numeric to compare. 02-06 couple the scenes to OpenFOAM runs of hours; 07 is the lunar-rover dashboard of the #850 session (vehicle.* nodes)"
- },
  "structural_ingestion": {
   "domain": "structural CAE data",
   "reason": "run.py drives the library's explicit crash solver over three coupon impacts and then reads each run back twice (the legacy-VTK time series and the staged OpenRadioss layout, both written by the example itself) before build_training_set normalises the campaign into a training set (#1500). Its first three steps have no node: nothing in the catalog wraps CrashSolver, StructuralRun.from_crash_result or build_training_set (the cae nodes are readers -- inp.vtk_type, dataset.describe, compare.tolerance_verdicts), and coupon(), staged_case() and the discrepancy table are script-side over the files the run wrote. ~25 s per run",
   "status": "not_convertible"
+ },
+ "studio": {
+  "domain": "visualization",
+  "notes": "01_any_result_in_3d: glTF, USD, the three.js viewer and the Blender still (quick: no render); nothing numeric to compare. 02-06 couple the scenes to OpenFOAM runs of hours; 07 is the lunar-rover dashboard of the #850 session (vehicle.* nodes)"
  },
  "systems": {
   "domain": "systems",
@@ -433,6 +457,15 @@
  "trainer": {
   "domain": "training",
   "reason": "demos of pinneapple_neural.trainer with models, datasets and loss wrappers defined in the scripts; 05 needs a torchrun multi-process launch",
+  "status": "not_convertible"
+ },
+ "unity": {
+  "domain": "3-D visualisation and interoperability",
+  "reason": "the three scripts drive pinneapple_unity as a whole: 01 builds a scene and exports a twin folder (Scene.export writes glb + fields.bin), 02 writes and reads a Unity export folder and a USD layer, and 03 starts an HTTP server; none of that is a library call a node can hold, and a flow may not open a port. The lanes themselves are covered by tests/test_unity_integration.py and tests/test_unity_csharp.py"
+ },
+ "usd_structural_surrogate": {
+  "domain": "structural mechanics",
+  "reason": "the run is an external-tool campaign, not a data flow: it fetches an asset over the network, meshes it with gmsh, runs one CalculiX job per design for minutes, trains a PhysicsNeMo FNO under a ComputeBudget and then serves a dashboard that keeps the trained operator in memory. No node wraps a campaign of that shape (calculix.deck/solve/results handle one deck), and the dashboard's forward pass is stateful by construction, so there is nothing to convert to a flow without inventing a node the library does not have",
   "status": "not_convertible"
  },
  "use_cases": {
@@ -464,8 +497,13 @@
  "weather_forecasting": {
   "domain": "weather",
   "needs": "ERA5 store (5 GB) + a trained model + network for hurricane_ian.py",
-  "reason": "score_baselines.py needs the 1990-2022 ERA5 64x32 store (weather.data.download, about 35 min and 5 GB) and WeatherBench2 forecasts; run_use_cases.py also needs a model trained for 4.5 h (only phase-1 weights are committed); hurricane_ian.py reads HURDAT2 from the NHC (7 MB) and the ARCO-ERA5 and WeatherBench2 zarr stores over HTTPS, cached as about 40 MB of crops outside the repository -- minutes and a network, so not in the ci tier",
+  "reason": "score_baselines.py needs the 1990-2022 ERA5 64x32 store (weather.data.download, about 35 min and 5 GB) and WeatherBench2 forecasts; run_use_cases.py also needs a model trained for 4.5 h (only phase-1 weights are committed); hurricane_ian.py reads HURDAT2 from the NHC (7 MB) and the ARCO-ERA5 and WeatherBench2 zarr stores over HTTPS, cached as about 40 MB of crops outside the repository -- minutes and a network, so not in the ci tier; pretrained_ensemble.py reads the IFS HRES and Pangu-Weather archives over HTTPS (about 100 s per case, cached as .npz) and rolls out the phase-1 checkpoint, so it is the same kind of run and not a node graph",
   "status": "needs"
+ },
+ "wind_farm_penmanshiel": {
+  "domain": "wind energy",
+  "reason": "run_poc.py loads the 1.2 GB Penmanshiel SCADA archive (Zenodo, not shipped with the repository) and runs the whole pipeline: five power models on a temporal split, a 14-turbine wake comparison over ~13k timestamps, a surrogate and a curtailment sweep. A flow would have to ship the dataset and a parse cache; no node wraps the wind modules yet",
+  "status": "not_convertible"
  },
  "worldmodel": {
   "domain": "world model",

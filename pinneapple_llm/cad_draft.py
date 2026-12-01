@@ -382,7 +382,7 @@ def draft_mesh_recipe(
 
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT_MESH,
-        json_mode=True, module="draft_mesh_recipe", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.draft_mesh_recipe", conversation_store=conversation_store,
     )
 
     try:
@@ -437,7 +437,7 @@ def draft_cadquery_template(
 
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT_CADQUERY,
-        json_mode=True, module="draft_cadquery_template", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.draft_cadquery_template", conversation_store=conversation_store,
     )
 
     try:

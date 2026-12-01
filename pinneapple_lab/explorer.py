@@ -170,6 +170,7 @@ def _manifest_entry(path: str, m: M.Manifest, cur: dict[str, Any], root: str) ->
     items = cur.get("items", {})
     keys = M.lab_items_for(m.id, cur)                              # best letter first (the id is the folder path)
     tier = items[keys[0]]["tier"] if keys else None
+    links = m.links if isinstance(m.links, dict) else {}       # um exemplo com ``links`` do tipo errado não derruba o hub
     media = [{"kind": "figure", "repo": f"{rel}/{f}", "name": os.path.basename(f)} for f in m.files.get("figures", [])
              if f.lower().endswith(FIG_EXT)]
     media += [{"kind": "video" if f.lower().endswith(VID_EXT) else "figure", "repo": f"{rel}/{f}",
@@ -180,8 +181,8 @@ def _manifest_entry(path: str, m: M.Manifest, cur: dict[str, Any], root: str) ->
         "tier_name": TIERS[tier] if tier else "", "seal": None, "problem": None, "stages": {},
         "metrics": [x for x in m.metrics if isinstance(x.get("value"), (int, float))],
         "next_steps": [], "ready": [], "media": media, "viewers": [f"{rel}/{v}" for v in m.files.get("viewers", [])],
-        "links": {"guide": m.links.get("guide", ""), "script": m.links.get("script", ""),
-                  "pr": list(m.links.get("pr", []))},
+        "links": {"guide": links.get("guide", ""), "script": links.get("script", ""),
+                  "pr": list(links.get("pr", []))},
         "items": [], "curate": None if tier else f"python -m pinneapple_lab register {rel}",
         "date": 0, "modules": m.modules, "scripts": m.scripts, "seal_key": keys[0] if keys else None,
         "checklist": _checklist(m, base),

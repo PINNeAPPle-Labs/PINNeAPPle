@@ -28,9 +28,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._dispatch import call_llm
+
+if TYPE_CHECKING:
+    from .assist import LLMAssist
 
 _SYSTEM_PROMPT = """You are selecting a physics problem preset for the \
 PINNeAPPle library, not writing simulation code. You MUST respond with a \
@@ -81,6 +84,7 @@ def _preset_catalog() -> list[dict[str, Any]]:
 def draft_problem(
     description: str,
     *,
+    llm: "LLMAssist | None" = None,
     provider: str = "anthropic",
     model: str | None = None,
     api_key: str | None = None,
@@ -101,6 +105,9 @@ def draft_problem(
     Parameters
     ----------
     description : natural-language problem description.
+    llm : an :class:`pinneapple_llm.assist.LLMAssist`, which replaces the
+        four ``provider``/``model``/``api_key``/``conversation_store``
+        arguments below (they are kept for callers that predate it).
     provider : ``"anthropic"``, ``"openai"``, or ``"ollama"`` (local).
     model : provider model name; a reasonable current default is used if
         not given.
@@ -131,9 +138,13 @@ def draft_problem(
         f"AVAILABLE PRESETS (name and accepted kwargs):\n{json.dumps(catalog, indent=2)}\n"
     )
 
-    raw = call_llm(
-        prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT,
-        json_mode=True, module="draft_problem", conversation_store=conversation_store,
+    raw = (
+        llm.ask_text(prompt, _SYSTEM_PROMPT, "pinneapple_llm.draft_problem", json_mode=True)
+        if llm is not None else
+        call_llm(
+            prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT,
+            json_mode=True, module="pinneapple_llm.draft_problem", conversation_store=conversation_store,
+        )
     )
 
     try:

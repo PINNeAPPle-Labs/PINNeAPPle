@@ -121,6 +121,11 @@ class Manifest:
         known = {k: v for k, v in d.items() if k in cls.__dataclass_fields__}
         m = cls(**known)
         m.files = {k: list(m.files.get(k, [])) for k in ("figures", "videos", "viewers", "data")}
+        # ``links`` é um objeto (``guide``, ``script``, ``pr``) e o dataclass não confere tipo: um ``[]`` escrito à mão
+        # atravessava o carregador e explodia longe daqui, no ``.get`` de quem lê — o hub inteiro deixava de construir
+        # por causa de um exemplo. Normalizar aqui mantém todo consumidor vendo um dicionário; quem aponta o arquivo
+        # errado é :func:`validate`
+        m.links = dict(m.links) if isinstance(m.links, dict) else {}
         return m
 
     def metric(self, name: str, value: Any, unit: str = "", how: str = "") -> None:
@@ -185,6 +190,16 @@ def validate(m: Manifest, base: str | None = None) -> list[str]:
     unknown = set(m.files) - {"figures", "videos", "viewers", "data"}
     if unknown:
         err.append(f"unknown file kinds {sorted(unknown)}")
+    if base is not None:
+        # o tipo do que veio do arquivo: ``from_dict`` normaliza para não derrubar o consumidor, então o erro tem de
+        # ser lido de onde ele está, senão o exemplo malformado passa calado e o próximo leitor tropeça nele
+        raw = _read(os.path.join(base, FILENAME), None)
+        if isinstance(raw, dict):
+            for field_name, wanted, noun in (("links", dict, "an object"), ("files", dict, "an object"),
+                                             ("checks", list, "a list")):
+                value = raw.get(field_name)
+                if value is not None and not isinstance(value, wanted):
+                    err.append(f"{field_name} must be {noun}, got {type(value).__name__}")
     if base is not None:
         for kind, paths in m.files.items():
             for p in paths:

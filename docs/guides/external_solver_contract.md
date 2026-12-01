@@ -110,6 +110,22 @@ mamba create -n pp-fenicsx -c conda-forge python=3.12 fenics-dolfinx pytorch
 Installing conda-forge `pytorch` also upgrades the PETSc stack, which moved DOLFINx 0.9 to 0.10 here -- worth
 knowing before pinning anything, and harmless now that the bridge spans 0.8 to 0.11.
 
+## Code_Aster and MBDyn: what is missing is a package, not a backend design
+
+Neither has a backend here, and the reason is the same for both. Measured on 01/12/2026:
+
+| solver | on macOS | on Ubuntu 24.04 |
+|---|---|---|
+| Code_Aster | no formula or cask in Homebrew, no package on conda-forge | **not packaged**: `apt-cache search` finds no `code-aster` with `main universe restricted multiverse` all enabled |
+| MBDyn | no formula or cask | **not packaged**: no `mbdyn` in the same repositories |
+
+So the two are a **source build**, not an install: Code_Aster alone brings its own Python and a two-gigabyte
+toolchain, and MBDyn is small but needs BLAS/LAPACK and its own MBDyn math library. Writing a backend before a
+solver exists to run it is the failure the COMSOL paragraph below describes -- `check_environment()` would report a
+missing executable forever, and every test would skip. The order that works is: get the binary, then the backend,
+then the benchmark. A Linux VM (`limactl` with `--vm-type=vz`) is now the cheapest place to do the first step; it is
+what put OPM Flow on this machine.
+
 ## COMSOL is out of scope, and says so
 
 The interface does **not** pretend to cover COMSOL. There is no COMSOL implementation in this repository, and there

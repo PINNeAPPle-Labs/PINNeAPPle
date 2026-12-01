@@ -43,6 +43,7 @@
   * [Lunar rover terramechanics in 3D](core_concepts/lunar_rover_terramechanics.md)
   * [Problem to CAD, fit-for-purpose meshes and one report](core_concepts/fitmesh.md)
   * [Modelica models as Physics AI data](core_concepts/modelica.md)
+  * [Exporting a model as an FMU](core_concepts/fmi_export.md)
   * [Geomechanics with the material point method](core_concepts/geomechanics_mpm.md)
   * [Security (pinneapple_security)](core_concepts/security.md)
   * [Verification and evidence (pinneapple_veriphysics)](core_concepts/veriphysics.md)

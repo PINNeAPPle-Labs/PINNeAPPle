@@ -494,6 +494,7 @@
     "tests/test_fault_injection.py",
     "tests/test_fdtd.py",
     "tests/test_fidelity.py",
+    "tests/test_fmi_export.py",
     "tests/test_field_card.py",
     "tests/test_field_lines.py",
     "tests/test_field_view.py",

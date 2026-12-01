@@ -137,3 +137,19 @@ def test_linear_pattern():
     from pinneapple_design.geometry.brep.pattern_recognition import linear_pattern
     assert linear_pattern([[0,0,0],[1,0,0],[2,0,0]])["pitch"]==1
     assert linear_pattern([[0,0,0],[1,0,0],[3,0,0]]) is None
+
+
+def test_industrial_recipes():
+    from pinneapple_design.geometry.brep.industrial_recipes import TubeRecipe,HeatSinkRecipe
+    TubeRecipe(1,.1,.08).validate()
+    HeatSinkRecipe(.2,.1,.005,.03,.002,10).validate()
+    with pytest.raises(ValueError):
+        TubeRecipe(1,.1,.2).validate()
+    with pytest.raises(ValueError):
+        HeatSinkRecipe(.2,.1,.005,.03,.02,10).validate()
+
+def test_circular_pattern():
+    from pinneapple_design.geometry.brep.circular_pattern import circular_pattern
+    points=[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]]
+    assert circular_pattern(points)["radius"]==pytest.approx(1)
+    assert circular_pattern([[0,0,0],[1,0,0],[2,0,0]]) is None

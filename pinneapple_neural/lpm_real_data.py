@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["RANS_DATASET", "RansAirfoil", "data_gates"]
@@ -114,6 +115,7 @@ class RansAirfoil(FieldFamily):
     characteristic_length_m = CHORD
     n_points = N_AROUND
     tolerance = 0.10
+    equations = EQUATIONS["pp_airfoil_rans"]
     #: the campaign's own ranges; nothing is drawn, they are here so a prediction can be normalised and read back
     operating_params = {"alpha_deg": (-2.0, 14.0)}
     geometry_params: dict[str, tuple[float, float]] = {}

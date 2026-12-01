@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import time
 import traceback
 from datetime import UTC, datetime
@@ -46,6 +47,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks import _daemon
+from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES
 
 #: the recipes live in ``benchmarks/lpm_recipes.json``: the campaign's sizes are data, so changing how big a design
 #: space is does not mean editing this file
@@ -65,6 +67,9 @@ TRAIN_SECONDS_PER_DESIGN_EPOCH = float(_RECIPES["train_seconds_per_design_epoch"
 RECIPES: dict[str, dict[str, dict[str, Any]]] = _RECIPES["families"]
 #: the order they run in: the cheap families first, so a night that gets cut short still leaves usable models
 ORDER: tuple[str, ...] = tuple(_RECIPES["order"])
+#: o que a campanha roda por padrão: as famílias que são o mesmo caso de uso de um modelo da Luminary — 3-D,
+#: caro, fora de fórmula. As demais receitas continuam existindo, mas não são enfileiradas sem serem pedidas.
+SURROGATE_ORDER: tuple[str, ...] = tuple(n for n in ORDER if n in SURROGATE_FAMILIES)
 
 
 def override(recipe: dict[str, Any], args: Any) -> dict[str, Any]:
@@ -230,8 +235,9 @@ def estimate(name: str, recipe: dict[str, Any], stage: str) -> dict[str, Any]:
         # the campaign's own run count, read from the family without downloading anything it does not have
         try:
             designs = len(families_by_name()[name].specs() or [])
-        except Exception:                              # noqa: BLE001 - no cache: report what we can
-            designs = 0
+            missing = ""
+        except Exception as exc:                       # noqa: BLE001 - no cache: report what we can
+            designs, missing = 0, f"{type(exc).__name__}: {exc}"
         geometries, conditions = 100, 3
     else:
         conditions = recipe["conditions"]
@@ -240,7 +246,7 @@ def estimate(name: str, recipe: dict[str, Any], stage: str) -> dict[str, Any]:
     train_s = (designs * recipe["epochs"] * (recipe["width"] / 128.0) ** 2 * TRAIN_SECONDS_PER_DESIGN_EPOCH)
     total = (field_s if stage in ("dataset", "both") else 0.0) + (train_s if stage in ("train", "both") else 0.0)
     return {"designs": designs, "geometries": geometries, "conditions": conditions, "published": published,
-            "dataset_s": field_s, "train_s": train_s, "total_s": total}
+            "dataset_s": field_s, "train_s": train_s, "total_s": total, "missing": locals().get("missing", "")}
 
 
 def plan(selected: list[str], stage: str, out: Path, force: bool, scale: str,
@@ -250,6 +256,8 @@ def plan(selected: list[str], stage: str, out: Path, force: bool, scale: str,
         recipe = RECIPES[name][scale] if args is None else override(RECIPES[name][scale], args)
         e = estimate(name, recipe, stage)
         dataset, model = out / name / "dataset", out / name / "model"
+        if e.get("missing"):
+            e["state_extra"] = "o corpus não está em disco"
         e.update(name=name, recipe=recipe,
                  dataset_done=(dataset / "manifest.json").is_file() and not force,
                  model_done=(model / "card.json").is_file() and not force,
@@ -267,6 +275,8 @@ def print_plan(rows: list[dict[str, Any]], stage: str) -> None:
             state.append("dataset exists")
         if r["model_done"] and stage in ("train", "both"):
             state.append("model exists")
+        if r.get("state_extra"):
+            state.append(r["state_extra"])
         parts = {"dataset": r["dataset_s"], "train": r["train_s"], "both": r["total_s"]}[stage]
         print(f"{r['name']:<18}{r['designs']:>8}"
               f"{_hms(r['dataset_s']) if stage in ('dataset', 'both') else '-':>10}"
@@ -285,7 +295,9 @@ def _hms(seconds: float) -> str:
 
 
 def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: int, force: bool,
-               verbose: bool, progress_every_s: float = 5.0, reporter: Reporter | None = None) -> dict[str, Any]:
+               verbose: bool, progress_every_s: float = 5.0, reporter: Reporter | None = None,
+               refine: int = 0, replicates: int = 1, locked: float = 0.0,
+               refine_control: int = 0, device: str | None = None, encoder: str = "deepsets") -> dict[str, Any]:
     """Generate one family's dataset and/or fit its model, skipping what is already there."""
     from pinneapple_neural.lpm_pipeline import generate_dataset, train
 
@@ -314,9 +326,15 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
         started = time.monotonic()
         summary = train(dataset, root, epochs=recipe["epochs"], width=recipe["width"], seed=seed,
                         batch_designs=min(24, max(4, recipe["geometries"] or 24)),
-                        progress_every_s=progress_every_s)
+                        progress_every_s=progress_every_s, resume=True,
+                        replicates=replicates, locked_fraction=locked, device=device,
+                        encoder=encoder)
         result["model"] = {k: summary[k] for k in ("held_out_relative_l2", "constant_field_baseline_relative_l2",
                                                    "ood_probes_flagged", "within_tolerance")}
+        result["model"]["locked_test_relative_l2"] = summary.get("locked_test_relative_l2")
+        result["model"]["replicates_sd"] = summary.get("replicates_sd")
+        result["model"]["engineering"] = summary.get("engineering") or {}
+        result["model"]["gates"] = summary.get("gates") or {}
         result["model"]["seconds"] = round(time.monotonic() - started, 1)
         _log(f"{name}: held-out {_fmt(summary['held_out_relative_l2'])} against baseline "
              f"{_fmt(summary['constant_field_baseline_relative_l2'])}, OOD probes {summary['ood_probes_flagged']}, "
@@ -324,7 +342,161 @@ def run_family(name: str, recipe: dict[str, Any], out: Path, stage: str, seed: i
     elif stage in ("train", "both"):
         result["model"] = {"skipped": "already there"}
         _log(f"{name}: model already there, skipped")
+    if refine and (root / "model" / "card.json").is_file() and \
+            (force or not (root / "model" / "refinement.json").is_file()):
+        _log(f"{name}: refining — {refine} bodies where the model's confidence is weakest, then a warm refit")
+        started = time.monotonic()
+        round_out = refine_family(name, family, dataset, root, refine, seed=seed, epochs=recipe["epochs"],
+                                  progress_every_s=progress_every_s, verbose=verbose)
+        round_out["seconds"] = round(time.monotonic() - started, 1)
+        result["refinement"] = round_out
+        _log(f"{name}: refined {round_out.get('added', 0)} bodies, held-out "
+             f"{_fmt(round_out.get('held_out_relative_l2'))} against baseline "
+             f"{_fmt(round_out.get('constant_field_baseline_relative_l2'))} ({round_out['seconds']}s)")
+    if refine_control and (root / "model" / "card.json").is_file():
+        control_root = out / f"{name}-control"
+        if (control_root / "model" / "refinement-control.json").is_file():
+            _log(f"{name}: control already there, skipped")
+        else:
+            refined = json.loads((dataset / "manifest.json").read_text()).get("refined_geometries") or []
+            if refined:
+                # o controle tem de partir do mesmo dataset que a rodada encontrou, antes dela: um dataset que já
+                # carrega corpos refinados não é o ponto de partida de nenhuma das duas
+                _log(f"{name}: control refused — o dataset já carrega {len(refined)} corpos refinados; rode o "
+                     f"controle antes do --refine, a partir da primeira rodada")
+            else:
+                _log(f"{name}: control — {refine_control} bodies chosen at random, in a copy of the run")
+                control_root.mkdir(parents=True, exist_ok=True)
+                for source, target in ((dataset, control_root / "dataset"), (root / "model", control_root / "model")):
+                    if target.exists():
+                        shutil.rmtree(target)
+                    shutil.copytree(source, target)
+                started = time.monotonic()
+                control = refine_family(name, family, control_root / "dataset", control_root, refine_control,
+                                        seed=seed, epochs=recipe["epochs"], policy="random",
+                                        progress_every_s=progress_every_s, verbose=verbose,
+                                        record="model/refinement-control.json")
+                control["seconds"] = round(time.monotonic() - started, 1)
+                result["refinement_control"] = control
+                _log(f"{name}: control held-out {_fmt(control.get('held_out_relative_l2'))} "
+                     f"({control['seconds']}s)")
     return result
+
+
+def refine_family(name: str, family: Any, dataset: Path, root: Path, n_new: int, *, seed: int,
+                  epochs: int, threshold: float = 0.5, progress_every_s: float = 0.0,
+                  verbose: bool = False, policy: str = "confidence",
+                  record: str = "model/refinement.json") -> dict[str, Any]:
+    """Stage 1's second round: simulate where the model is least sure, then refit warm from where it was.
+
+    The scores are the model's own confidence on the **training** designs (:mod:`pinneapple_neural.lpm_stages.trust`),
+    the proposals come from :func:`~pinneapple_neural.lpm_stages.space.refine`, and the new bodies go into the same
+    dataset marked as refined — which is what keeps them out of the held-out set, because a body chosen *for* the
+    model's uncertainty cannot also be the evidence that it generalises.
+
+    The refit warm-starts from the run it is refining (:func:`~.lpm_pipeline.train`'s ``init_from``), so the second
+    round spends its epochs on the new bodies instead of relearning the first round's field. The parent checkpoint is
+    copied aside first: the fit writes into the same directory it is reading from.
+
+    ``policy="random"`` é o grupo de controle: o mesmo número de corpos, escolhidos sem olhar a confiança. Ele escreve
+    em ``model/refinement-control.json`` e não estende o dataset do modelo real — o que se compara é o que cada rodada
+    comprou com o *mesmo* orçamento de simulações.
+    """
+    from pinneapple_neural.lpm_pipeline import (
+        _split_by_geometry,
+        extend_dataset,
+        load_dataset,
+        load_model,
+        train,
+    )
+    from pinneapple_neural.lpm_stages import space, trust
+
+    designs, manifest = load_dataset(dataset)
+    if family.published_split(manifest["designs"]) is not None:
+        return {"round": 1, "added": 0,
+                "note": "the dataset carries a published split: a refined body would train on a split somebody else "
+                        "fixed, and the two rounds would stop being comparable"}
+    card = json.loads((root / "model" / "card.json").read_text(encoding="utf-8"))
+    model = load_model(root)
+    # the split **the fit used**, read off its card: a refinement that scores bodies the fit held out, or misses
+    # bodies it trained on, is asking the model about the wrong designs
+    split = card.get("split") or {}
+    fraction = float(split.get("holdout_fraction", 0.25))
+    train_idx, _ = _split_by_geometry(manifest, fraction, int(split.get("seed", seed)))
+    training = [designs[i] for i in train_idx]
+    records = [manifest["designs"][i] for i in train_idx]
+
+    def _spec(record: Any) -> Any:
+        from pinneapple_neural.lpm_pipeline import DesignSpec
+        return DesignSpec(geometry=dict(record["geometry"]), operating=dict(record["operating"]),
+                          geometry_id=int(record["geometry_id"]), label=record["label"])
+
+    rounds = list(manifest.get("refinement") or [])
+    specs: list[Any] = []
+    recovered: list[int] = []
+    if rounds and not (root / "model" / "refinement.json").is_file():
+        # the round is already in the dataset and only its refit is missing: proposing again would simulate a second
+        # set of bodies around a model that never saw the first one, and record both as the same round
+        round_info = dict(rounds[-1])
+        # os corpos que a rodada acrescentou estão no manifesto, e é de lá que o número sai: ``specs`` fica vazio neste
+        # caminho de propósito — não há proposta nova —, e escrever ``len(specs)`` aqui já custou um relatório dizendo
+        # "40 propostos, zero acrescentados" para uma rodada que acrescentou 40
+        recovered = [int(g) for g in (manifest.get("refined_geometries") or [])]
+        if verbose:
+            print(f"  {name}: round {round_info.get('round')} is already in the dataset "
+                  f"({len(recovered)} bodies); refitting without proposing")
+    else:
+        # one pass over the training designs: the knots come from the scores and the confidence is that map applied
+        # to the same numbers. Measuring them twice cost minutes per round on the GPU, before any epoch ran.
+        measured = [float(model.ood(d)["ood_score"]) for d in training]
+        calibration = trust.calibrate_from_scores(measured)
+        scores = [float(calibration(value)) for value in measured]
+        proposals = space.refine(scores, [_spec(r) for r in records], n_new,
+                                 geometry_params=dict(family.geometry_params), threshold=threshold, seed=seed + 1,
+                                 policy=policy)
+        first_id = max(int(r["geometry_id"]) for r in manifest["designs"]) + 1
+        specs = space.as_specs(proposals, family, first_geometry_id=first_id)
+        if not specs:
+            return {"round": len(rounds) + 1, "proposed": len(proposals), "added": 0,
+                    "note": "every proposal fell outside the family's declared ranges"}
+        round_info = {"round": len(rounds) + 1, "proposed": len(proposals), "threshold": float(threshold),
+                      "scores": {"mean": float(sum(scores) / len(scores)), "min": min(scores), "max": max(scores)},
+                      "seed": int(seed), "policy": ("cluster at the confidence threshold on the training designs"
+                                                    if policy == "confidence" else
+                                                    "random control: the same count and the same perturbation, chosen "
+                                                    "without looking at the confidence"),
+                      "geometry_ids": [s.geometry_id for s in specs]}
+        extend_dataset(family, dataset, specs, refinement=round_info)
+        if verbose:
+            print(f"  {name}: {len(specs)} refined bodies added, {len(proposals) - len(specs)} refused by validate")
+
+    parent = root / "refinement" / "parent"
+    (parent / "model").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(root / "model" / "model.pt", parent / "model" / "model.pt")
+    # the second round is the same model as the first or it cannot be warm-started from it, so the architecture comes
+    # off the parent's card rather than out of this function's arguments
+    config = card["model"]["config"]
+    summary = train(dataset, root, epochs=epochs, seed=seed, init_from=parent, resume=True,
+                    progress_every_s=progress_every_s,
+                    batch_designs=min(24, max(4, manifest["n_geometries"] + len(specs))),
+                    # o refit herda o split do cartão, teste travado incluído: sem isto o warm fit mediria o held-out
+                    # inteiro, e a rodada de refinamento seria a primeira leitura de um teste que devia continuar
+                    # fechado — o número continuaria saindo, e a alegação deixaria de ser verdadeira
+                    holdout_fraction=float(split.get("holdout_fraction", 0.25)),
+                    locked_fraction=float(split.get("locked_fraction") or 0.0),
+                    # e o número de sementes também: um refit com uma semente só rebaixaria, em silêncio, a barra de
+                    # erro que a rodada anterior tinha medido
+                    replicates=max(1, len((card.get("repetitions") or {}).get("seeds") or [])),
+                    **{key: config[key] for key in ("width", "code", "n_heads", "n_freq", "backbone",
+                                                    "attn_layers", "attn_heads") if key in config})
+    added = [s.geometry_id for s in specs] or recovered      # o que esta rodada pôs no dataset, com ou sem proposta
+    out = {**round_info, "added": len(added), "geometry_ids": added,
+           "held_out_relative_l2": summary["held_out_relative_l2"],
+           "constant_field_baseline_relative_l2": summary["constant_field_baseline_relative_l2"],
+           "within_tolerance": summary["within_tolerance"],
+           "parent": str(parent.relative_to(root))}
+    (root / record).write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
 
 
 def _fmt(value: Any) -> str:
@@ -342,8 +514,9 @@ def detach(log_path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the LPM campaign: one dataset and one model per design space.")
-    parser.add_argument("--families", nargs="+", default=list(ORDER), choices=list(ORDER),
-                        help="which design spaces to run (default: all of them, cheapest first)")
+    parser.add_argument("--families", nargs="+", default=list(SURROGATE_ORDER), choices=list(ORDER),
+                        help="which design spaces to run (default: the ones that are the same case as a Luminary "
+                             "reference model, in campaign order; pass names explicitly to run another)")
     parser.add_argument("--stage", choices=("dataset", "train", "both"), default="both")
     parser.add_argument("--scale", choices=("smoke", "full"), default="full",
                         help="smoke: two bodies and five epochs, to prove the wiring; full: the campaign recipe")
@@ -357,7 +530,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conditions", type=int, help="override the recipe's operating points per body")
     parser.add_argument("--epochs", type=int, help="override the recipe's epochs")
     parser.add_argument("--width", type=int, help="override the recipe's model width")
+    parser.add_argument("--encoder", default=None,
+                        help="geometria: deepsets (padrão), profile, spectral ou graph — ver lpm_encoders")
+    parser.add_argument("--refine", type=int, default=0, metavar="N",
+                        help="after the fit, simulate N more bodies where the model's confidence is closest to the "
+                             "decision threshold and refit warm from the round it refined (stage 1)")
+    parser.add_argument("--refine-control", type=int, default=0, metavar="N",
+                        help="o **grupo de controle** do --refine: a mesma quantidade de corpos, escolhidos ao acaso, "
+                             "numa cópia do run — o que a aquisição comprou é a diferença entre os dois")
+    parser.add_argument("--replicates", type=int, default=1, metavar="K",
+                        help="fit each family with K seeds on the same split and record the spread of the held-out "
+                             "error (1 = a single seed, which is a number without an error bar)")
+    parser.add_argument("--locked", type=float, default=0.0, metavar="FRACTION",
+                        help="hold this fraction of the held-out bodies apart as a locked test, measured once and "
+                             "consulted by no decision (0 = the whole held-out is validation)")
     parser.add_argument("--force", action="store_true", help="regenerate and refit even what is already there")
+    parser.add_argument("--device", default=None,
+                        help="cpu, mps ou cuda; sem isto o torch escolhe. Numa máquina com outra carga na GPU, "
+                             "`cpu` é mais rápido que esperar o MPS — e o resultado é o mesmo número")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--threads", type=int, default=max(1, (os.cpu_count() or 4) // 2),
                         help="cap on the torch/BLAS pools, so the machine stays usable; 0 leaves them alone "
@@ -412,7 +602,10 @@ def main(argv: list[str] | None = None) -> int:
             recipe = r["recipe"]
             try:
                 result = run_family(r["name"], recipe, a.out, a.stage, a.seed, a.force, a.verbose,
-                                    progress_every_s=a.progress_every, reporter=reporter)
+                                    progress_every_s=a.progress_every, reporter=reporter, refine=a.refine,
+                                    replicates=a.replicates, locked=a.locked,
+                                    refine_control=a.refine_control, device=a.device,
+                                    encoder=a.encoder or "deepsets")
                 results.append(result)
                 reporter.finished(r["name"], result)
             except Exception as exc:                    # noqa: BLE001 - one family dying must not stop the night

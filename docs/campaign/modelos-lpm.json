@@ -1,0 +1,314 @@
+{
+ "schema": "pinneapple.lpm.model_audit/1",
+ "out": "/Users/yanbarros/lpm-campaign",
+ "families": {
+  "pp_airfoil": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_airfoil",
+   "family": "pp_airfoil",
+   "held_out": 0.10758843095968437,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "2700 treino / 900 teste de 3600; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 2700, 'test': 900}, refeito {'train': 2700, 'test': 900}, semente 0, política 'random by geometry, fixed by the seed: a'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "1 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 2 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "900 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "900 corpos sem descritor, mas a nuvem de pontos difere entre desenhos"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 900 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.05, baseline 0.9769649283521985, base do veredicto não declarada"
+    }
+   }
+  },
+  "pp_car": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_car",
+   "family": "pp_car",
+   "held_out": 0.13033319576436148,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "34 treino / 10 teste de 44; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 34, 'test': 10}, refeito {'train': 34, 'test': 10}, semente 0, política 'the published split of the dataset: a he'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "3 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas [0, 1, 2]; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 4 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "44 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "44 corpos, com descritores ['slant_deg', 'clearance_mm']"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 10 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.14, baseline 0.8816451997765822, base do veredicto inside_envelope"
+    }
+   }
+  },
+  "pp_cavity_ghia": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_cavity_ghia",
+   "family": "pp_cavity_ghia",
+   "held_out": 0.08728004812243749,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "240 treino / 80 teste de 320; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 240, 'test': 80}, refeito {'train': 240, 'test': 80}, semente 0, política 'random by geometry, fixed by the seed: a'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "1 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 3 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "160 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "160 corpos sem descritor, mas a nuvem de pontos difere entre desenhos"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 80 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.1, baseline 0.9788636415986047, base do veredicto não declarada"
+    }
+   }
+  },
+  "pp_fin": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_fin",
+   "family": "pp_fin",
+   "held_out": 0.20368574555208416,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "900 treino / 300 teste de 1200; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 900, 'test': 300}, refeito {'train': 900, 'test': 300}, semente 0, política 'random by geometry, fixed by the seed: a'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "3 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 0 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "400 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "400 corpos sem descritor, mas a nuvem de pontos difere entre desenhos"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 300 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.05, baseline 0.584755510924078, base do veredicto não declarada"
+    }
+   }
+  },
+  "pp_nozzle": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_nozzle",
+   "family": "pp_nozzle",
+   "held_out": 0.04153165490475794,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "1200 treino / 400 teste de 1600; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 1200, 'test': 400}, refeito {'train': 1200, 'test': 400}, semente 0, política 'random by geometry, fixed by the seed: a'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "2 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 17 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "400 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "400 corpos sem descritor, mas a nuvem de pontos difere entre desenhos"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 400 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.02, baseline 0.6655408922752942, base do veredicto não declarada"
+    }
+   }
+  },
+  "pp_reservoir_opm": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_reservoir_opm",
+   "family": "pp_reservoir_opm",
+   "held_out": 0.15677601563014246,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "441 treino / 98 teste de 539; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 441, 'test': 98}, refeito {'train': 441, 'test': 98}, semente 0, política 'the published split of the dataset: a he'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "6 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 0 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "11 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "11 corpos, com descritores ['perm_sigma', 'perm_correlation', 'perm_global_scale']"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 98 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.1, baseline 0.5354548876515758, base do veredicto não declarada"
+    }
+   }
+  },
+  "pp_shift_wing": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_shift_wing",
+   "family": "pp_shift_wing",
+   "held_out": 0.34743339256873906,
+   "ok": true,
+   "checks": {
+    "split": {
+     "ok": true,
+     "detail": "67 treino / 14 teste de 81; corpos em comum: []"
+    },
+    "reproducible": {
+     "ok": true,
+     "detail": "cartão {'train': 67, 'test': 14}, refeito {'train': 67, 'test': 14}, semente 0, política 'the published split of the dataset: a he'"
+    },
+    "declared_box": {
+     "ok": true,
+     "detail": "6 parâmetro(s) na caixa; fora dela: nenhum"
+    },
+    "seeds": {
+     "ok": true,
+     "detail": "{'dataset': 0, 'train': 0}; réplicas None; faltando []"
+    },
+    "normalization": {
+     "ok": true,
+     "detail": "0 desenho(s) fora de [0,1] no condicionamento; o cartão declara 3 sinalizado(s) pelo alarme"
+    },
+    "grouping": {
+     "ok": true,
+     "detail": "81 corpo(s); em dois lados: {}"
+    },
+    "blind_geometry": {
+     "ok": true,
+     "detail": "81 corpos, com descritores ['ar', 'sweep_c4_deg', 'span_over_mac']"
+    },
+    "leakage": {
+     "ok": true,
+     "detail": "travados 0 de 14 de validação; corpos de refinamento no teste: []"
+    },
+    "record": {
+     "ok": true,
+     "detail": "tolerância 0.15, baseline 0.9105652739756732, base do veredicto inside_envelope"
+    }
+   }
+  }
+ }
+}

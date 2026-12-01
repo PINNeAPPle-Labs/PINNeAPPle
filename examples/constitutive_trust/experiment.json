@@ -1,0 +1,110 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/constitutive_trust",
+ "title": "Can you trust your neural material model?",
+ "description": "A stateless linear surrogate and two neural constitutive models of the same elastoplastic material, run through the same verification layer: adapter audit, constitutive probing, dissipation inequality and history-aware domain.",
+ "domain": "solid mechanics",
+ "methods": [],
+ "modules": [
+  "pinneapple_veriphysics.constitutive",
+  "pinneapple_veriphysics.constitutive_reference",
+  "pinneapple_veriphysics.contracts",
+  "pinneapple_veriphysics.history_domain",
+  "pinneapple_veriphysics.model_adapter",
+  "pinneapple_veriphysics.thermodynamics"
+ ],
+ "params": {},
+ "scripts": [
+  "01_neural_material_trust.py",
+  "02_neural_constitutive.py"
+ ],
+ "metrics": [
+  {
+   "name": "Stress RMSE, linear surrogate, held-out path",
+   "value": 55.75,
+   "unit": "MPa",
+   "how": "40-state cyclic non-proportional path, all nine stress components"
+  },
+  {
+   "name": "Stress RMSE, J2 reference, held-out path",
+   "value": 0.0,
+   "unit": "MPa",
+   "how": "same path through the reference law; residual at machine precision"
+  },
+  {
+   "name": "Dissipation states, linear surrogate",
+   "value": 28,
+   "unit": "state(s)",
+   "how": "sigma : de/dt - dpsi/dt with the elastic free energy the surrogate declares, 39 increments"
+  },
+  {
+   "name": "Stress RMSE, plain MLP, held-out path",
+   "value": 27.2,
+   "unit": "MPa",
+   "how": "72-state cyclic path near but outside the four training paths; stateless MLP, 1500 full-batch epochs"
+  },
+  {
+   "name": "Stress RMSE, structured hybrid, held-out path",
+   "value": 426.9,
+   "unit": "MPa",
+   "how": "same held-out path; stateful cell with a declared free energy, 6000 full-batch epochs"
+  },
+  {
+   "name": "Dissipation states, structured hybrid, in-distribution",
+   "value": 11,
+   "unit": "state(s)",
+   "how": "scan of a training path with the hybrid's declared free energy, 63 increments"
+  },
+  {
+   "name": "Dissipation states, structured hybrid, held-out",
+   "value": 54,
+   "unit": "state(s)",
+   "how": "scan of the held-out path with the same declared free energy, 69 increments"
+  }
+ ],
+ "checks": [
+  {
+   "name": "history-aware domain, held-out path",
+   "passed": false,
+   "detail": "UNSUPPORTED for every model including the reference law: the path is not in the evidence"
+  },
+  {
+   "name": "constitutive probes, reference law",
+   "passed": true,
+   "detail": "yield surface, flow rule and Kuhn-Tucker pass at 100% coverage"
+  },
+  {
+   "name": "constitutive probes, neural models",
+   "passed": false,
+   "detail": "the plain MLP cannot be asked two of the three; the hybrid fails all three"
+  },
+  {
+   "name": "physics contract verdict",
+   "passed": false,
+   "detail": "REJECTED for all three models, by the domain and by negative dissipation for the hybrid"
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/constitutive_trust/01_neural_material_trust.py",
+  "guide": "docs/strategy/history_aware_verification.md",
+  "docs": [
+   "docs/core_concepts/veriphysics.md",
+   "docs/strategy/history_aware_verification.md"
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "609056a23"
+ },
+ "quality": {}
+}

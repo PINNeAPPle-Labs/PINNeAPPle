@@ -17,7 +17,10 @@ Tiers A-F (gates, not a weighted sum: a strong figure never hides a failed check
                      independent check passing (it contradicts the reference)
     E  known issues  any other failing check: a reference check failed while another independent check passed
                      (large error), unseen inputs failed (outside the validity range), a baseline was not beaten
-    A  flagship      ready to become product, paper or marketing once a human review approves it
+    A  flagship      ready to become product, paper or marketing once a human review approves it; a learned model
+                     (a run tagged surrogate, pinn, fno, rom, forecasting, ...) also needs a passing
+                     ``kind="uncertainty"`` check -- its interval measured on unseen data -- because a prediction
+                     from a learned model is its interval, not its mean
     B  solid         validated against at least one independent piece of evidence; demos, use cases, datasets
     C  plausible     every check passes and the trust card's model, physics or benchmark stage is answered, but
                      the B gates are not met (only verification against a code that shares the inputs, or not
@@ -220,9 +223,17 @@ def assess_run(store, row: dict[str, Any], *, meta: dict[str, Any] | None = None
         if m:
             gen = Dimension("generalization", 0.5, INFO, INFERRED, [f"metrics on unseen data, no check: {', '.join(m[:4])}"])
     dims["generalization"] = gen
-    unc = _metric_names(metrics, r"sigma|std|ci95|ensemble|uncert|calib|spread|rms_fluct")
-    dims["uncertainty"] = (Dimension("uncertainty", 1.0, INFO, INFERRED, [f"reported: {', '.join(unc[:4])}"]) if unc
-                           else Dimension("uncertainty", None, NOT_RUN, UNSUPPORTED, ["no uncertainty reported"]))
+    unc_checks = [c for c in checks if c.get("kind") == "uncertainty"]
+    if unc_checks:                                    # a measured interval beats a reported width
+        ok_unc = sum(bool(c["passed"]) for c in unc_checks)
+        dims["uncertainty"] = Dimension("uncertainty", ok_unc / len(unc_checks),
+                                        PASS if ok_unc == len(unc_checks) else FAIL, VERIFIED,
+                                        [f"coverage check: {c['name']}" for c in unc_checks[:3]])
+    else:
+        unc = _metric_names(metrics, r"sigma|std|ci95|ensemble|uncert|calib|spread|rms_fluct")
+        dims["uncertainty"] = (Dimension("uncertainty", 1.0, INFO, INFERRED, [f"reported: {', '.join(unc[:4])}"])
+                               if unc else Dimension("uncertainty", None, NOT_RUN, UNSUPPORTED,
+                                                     ["no uncertainty reported"]))
     code = rec.get("code", {}) or {}
     rep, ev = [], []
     rep.append(1.0 if code.get("files") else 0.0)
@@ -296,6 +307,7 @@ def assess_run(store, row: dict[str, Any], *, meta: dict[str, Any] | None = None
         return dims[k].score is not None and dims[k].score >= thr and dims[k].status != FAIL
 
     is_ml = bool(tags & ML_TAGS)
+    uncertainty_ok = any(bool(c["passed"]) for c in unc_checks)     # a passing kind="uncertainty" check
     lim = meta.get("limitations", [])
     if isinstance(lim, dict):
         lim = lim.get(str(row["params"].get(meta.get("case_param", ""), "")), []) if meta.get("case_param") else []
@@ -310,7 +322,8 @@ def assess_run(store, row: dict[str, Any], *, meta: dict[str, Any] | None = None
         solid = ok("validation") and independent and dims["reproducibility"].score >= 0.6
         flagship = (solid and ok("reference") and (ok("baseline") or ok("physics")) and
                     dims["reproducibility"].score >= 0.75 and (dims["assets"].score or 0) >= 0.6 and
-                    dims["documentation"].score >= 0.6 and (not is_ml or ok("generalization")))
+                    dims["documentation"].score >= 0.6 and
+                    (not is_ml or (ok("generalization") and uncertainty_ok)))
         partly = ok("validation") and any(evidence[k]["status"] == _ANSWERED for k in ("model", "physics", "benchmark"))
         tier = "A" if flagship else "B" if solid else "C" if partly else "D"
         if not ok("validation"):
@@ -321,6 +334,9 @@ def assess_run(store, row: dict[str, Any], *, meta: dict[str, Any] | None = None
             gaps.append("show it beats a baseline or satisfies a physical law it was not trained on")
         if is_ml and not ok("generalization"):
             gaps.append("test on unseen inputs (held-out designs, out-of-distribution cases)")
+        if is_ml and not uncertainty_ok:
+            gaps.append("measure the prediction interval on unseen data (a `kind=\"uncertainty\"` coverage check): "
+                        "a learned model without a calibrated interval is not flagship material")
         if (dims["assets"].score or 0) < 0.6:
             gaps.append("add figures (a movie, a render or a 3-D view for communication)")
         if dims["documentation"].score < 0.6:

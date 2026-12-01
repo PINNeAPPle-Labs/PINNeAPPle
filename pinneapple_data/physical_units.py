@@ -86,6 +86,8 @@ _BASE: Dict[str, Tuple[float, Dim, float]] = {
     "Pa": (1, _PA, 0), "mPa": (1e-3, _PA, 0), "hPa": (1e2, _PA, 0), "kPa": (1e3, _PA, 0), "MPa": (1e6, _PA, 0), "GPa": (1e9, _PA, 0),
     "bar": (1e5, _PA, 0), "mbar": (1e2, _PA, 0), "psi": (_LBF / _INCH ** 2, _PA, 0), "ksi": (1e3 * _LBF / _INCH ** 2, _PA, 0),
     "atm": (101325, _PA, 0), "torr": (101325 / 760, _PA, 0), "mmHg": (133.322387415, _PA, 0),
+    # permeability (a length squared): 1 D = 9.869233e-13 m^2, the definition reservoir data is quoted in
+    "D": (9.869233e-13, _d((_L, 2)), 0), "mD": (9.869233e-16, _d((_L, 2)), 0),
     "inH2O": (249.08891, _PA, 0), "mmH2O": (9.80665, _PA, 0), "inHg": (3386.389, _PA, 0),
     # energy, power
     "J": (1, _J, 0), "kJ": (1e3, _J, 0), "MJ": (1e6, _J, 0), "Wh": (3600, _J, 0), "kWh": (3.6e6, _J, 0),
@@ -152,7 +154,18 @@ _SUPERSCRIPT = str.maketrans({"²": "^2", "³": "^3", "¹": "^1", "⁻": "^-", "
 
 
 class UnitError(ValueError):
-    pass
+    """A unit this library cannot work with. ``fix`` (when given) is the action the user can take, rendered as a
+    second line the same way ``pinneapple_core.errors`` renders it -- kept here, without importing that package, so
+    the lowest layer of the library carries no dependency on the one above it."""
+
+    def __init__(self, message: str, *, fix: str = ""):
+        self.what = str(message)
+        self.fix = str(fix)
+        self.message = f"{self.what}\n  Fix: {fix}" if fix else self.what
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        return self.message
 
 
 def _lookup(tok: str) -> Optional[Tuple[float, Dim, float]]:
@@ -169,6 +182,41 @@ def _lookup(tok: str) -> Optional[Tuple[float, Dim, float]]:
         if k.lower() == low and k not in ("mm", "Mm") and not (tok[:1] in "mM" and k[:1] != tok[:1] and len(tok) > 1):
             return v
     return None
+
+
+def _symbol(tok: str) -> Optional[Tuple[float, Dim, float]]:
+    """A unit symbol exactly as written: ``K`` is kelvin and ``k`` is nothing.
+
+    The split below must not use :func:`_lookup`, which falls back to lower case: it would read the word "na" as
+    N·A (newton times ampere), and a sentence like "300 °C na face quente" would come out with the unit "°C na".
+    """
+    if tok in _BASE:
+        return _BASE[tok]
+    alias = _ALIASES.get(tok)
+    return _symbol(alias) if alias and alias != tok else None
+
+
+def _pieces(tok: str) -> "list[tuple[str, int]] | None":
+    """Split a token nobody recognises into consecutive known symbols: ``mK`` -> m·K, ``m2K`` -> m²·K.
+
+    People write ``W/mK`` and ``J/kgK``; the parser only knew ``W/(m*K)``. The split runs only after the whole token
+    failed to be a unit, and only on exact symbols, so ``mm``, ``MPa`` and ``kg`` keep the meaning they always had
+    and ordinary words are left alone.
+    """
+    out: list[tuple[str, int]] = []
+    i = 0
+    while i < len(tok):
+        for size in range(len(tok) - i, 0, -1):
+            pedaco = tok[i:i + size]
+            m = re.fullmatch(r"([A-Za-zµμ]+)([234])?", pedaco)
+            if not m or _symbol(m.group(1)) is None:
+                continue
+            out.append((m.group(1), int(m.group(2) or 1)))
+            i += size
+            break
+        else:
+            return None
+    return out if len(out) > 1 else None
 
 
 def parse_unit(text: str) -> Unit:
@@ -208,6 +256,15 @@ def parse_unit(text: str) -> Unit:
                 if mm:
                     name, power = mm.group(1), int(mm.group(2)) * power
             hit = _lookup(name)
+            if hit is None and power == 1:
+                partes = _pieces(name)                    # "mK" escrito como duas unidades coladas
+                if partes:
+                    for nome_pedaco, potencia in partes:
+                        f_pedaco, d_pedaco, _ = _symbol(nome_pedaco)  # type: ignore[misc]
+                        factor *= f_pedaco ** (potencia * sign)
+                        for i in range(6):
+                            dim[i] += d_pedaco[i] * potencia * sign
+                    continue
             if hit is None:
                 raise UnitError(f"unknown unit '{name}' in '{raw}'")
             f, d, _off = hit                              # °C inside a compound is an interval

@@ -181,6 +181,36 @@ class ReservoirOpm(FieldFamily):
                 ))
         return specs
 
+    def ood_blind_spots(self) -> list[dict[str, Any]]:
+        """O ponto cego desta família, medido em 01/12/2026: o detector não vê a realização de permeabilidade.
+
+        A assinatura que o escore mede é forma (código da rede sobre pontos e normais), perfil geométrico e parâmetros
+        de operação. Aqui a malha é a **mesma nos doze cenários** e os parâmetros de um cenário novo caem dentro da
+        caixa, então nada disso se move quando o reservatório muda — o que muda é o campo oculto, que chega ao modelo
+        só como três escalares e não está na assinatura em lugar nenhum.
+
+        O que se mediu: um cenário novo de verdade (realização sorteada com semente que a campanha não usou, os quatro
+        parâmetros dentro da caixa) rodado no OPM Flow 2026.10 deu erro agrupado de **0,332** contra os **0,157** do
+        held-out do cartão — 2,1 vezes —, e **nenhum** dos 49 instantes foi sinalizado. O piso declarado aqui é o
+        número que vale para decidir sobre um reservatório novo; o do cartão vale para um dos onze que o modelo viu.
+
+        Método e controles em ``docs/campaign/generalizacao-cenario-novo.json``, no repositório público.
+        """
+        return [{
+            "what": "realização de permeabilidade (o campo oculto que entra no modelo só como três escalares)",
+            "why_invisible": ("forma e perfil são idênticos ao treino (a malha é a mesma nos doze cenários) e os "
+                              "parâmetros de operação estão dentro da faixa: nada do que o escore mede se move"),
+            "measured_error_outside": 0.3317,
+            "measured_error_held_out": 0.15677601563014246,
+            "flagged_out_of_49": 0,
+            "how_measured": ("cenário conf-001 derivado por simr_pinneapple.campaign.derive_deck (semente 424242, "
+                             "sigma 0,45, correlação 1,60, escala 1,00, vazão 1500 mscf/d, BHP 75 psia) rodado no "
+                             "OPM Flow 2026.10 e comparado com a previsão deste modelo, sem retreino"),
+            "evidence": "docs/campaign/generalizacao-cenario-novo.json",
+            "advice": ("para um reservatório novo, use 0,332 como erro esperado; o 0,157 do cartão descreve os onze "
+                       "cenários que o modelo viu"),
+        }]
+
     def published_split(self, records: list[dict[str, Any]]) -> tuple[list[int], list[int]] | None:
         """Treino + validação de um lado, teste do outro: os dois cenários de validação foram vistos ao escolher.
 

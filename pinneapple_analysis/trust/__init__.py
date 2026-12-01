@@ -25,6 +25,10 @@ from .trust_report import Check, TrustReport  # noqa: E402  (relatório de confi
 
 __all__ += ["Check", "TrustReport"]
 
+from .geometry_similarity import GeometrySimilarity, describe_geometry, geometry_embedding  # noqa: E402
+
+__all__ += ["GeometrySimilarity", "describe_geometry", "geometry_embedding"]
+
 from .field_card import FieldTrustCard, field_checks, trust_card  # noqa: E402  (physics checks of a field on a grid)
 
 __all__ += ["FieldTrustCard", "field_checks", "trust_card"]

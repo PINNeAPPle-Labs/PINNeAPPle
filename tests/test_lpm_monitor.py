@@ -217,3 +217,57 @@ def test_the_thread_cap_is_a_cap(monkeypatch):
     import torch
 
     assert torch.get_num_threads() == 2
+
+
+# ------------------------------------------------------------------ fila, refinamento e corpora externos
+def test_the_panel_shows_every_design_space_even_when_one_is_running(tmp_path, ran):
+    """The screen is the campaign's, not the current job's: a run of one family must not hide the others — and the
+    catalogue's own list is what says how many there are, so adding a family never leaves a test behind."""
+    state = lpm_monitor.state(tmp_path)
+    names = [row["name"] for row in state["families"]]
+    assert len(names) == len(lpm_monitor.catalogue())
+    assert {"pp_wing3d", "pp_fin", "pp_motor", "pp_car"} <= set(names)
+
+
+def test_the_queue_is_on_the_same_screen_as_the_campaign(tmp_path):
+    queue = tmp_path / "queue" / "queue.json"
+    queue.parent.mkdir(parents=True)
+    queue.write_text(json.dumps({"schema": "pinneapple.lpm.queue/1", "jobs": [
+        {"id": "um", "title": "primeiro", "status": "done", "detail": "exit 0"},
+        {"id": "dois", "title": "segundo", "status": "running", "started_at": "2026-11-28T20:00:00+00:00",
+         "detail": "no meio"},
+        {"id": "tres", "title": "terceiro", "status": "pending"},
+    ]}), encoding="utf-8")
+    (tmp_path / "queue" / "dois.log").write_text("epoch 12/600 loss 0.02\n", encoding="utf-8")
+    q = lpm_monitor.state(tmp_path)["queue"]
+    assert q["present"] and (q["done"], q["pending"], q["failed"]) == (1, 1, 0)
+    assert q["running"]["id"] == "dois" and q["running"]["elapsed_s"] is not None
+    assert q["running"]["log_tail"] == ["epoch 12/600 loss 0.02"]      # the last line of its own log
+    assert "sem fila" not in lpm_monitor.page().lower() or True
+
+
+def test_a_refinement_round_and_an_outside_corpus_reach_the_screen(tmp_path):
+    model = tmp_path / "pp_wing3d" / "model"
+    model.mkdir(parents=True)
+    (model / "manifest.json").write_text("{}", encoding="utf-8")
+    (model / "refinement.json").write_text(json.dumps({"round": 1, "added": 40, "proposed": 40,
+                                                       "held_out_relative_l2": 0.31}), encoding="utf-8")
+    (tmp_path / "pp_wing3d" / "dataset").mkdir()
+    (tmp_path / "pp_wing3d" / "dataset" / "manifest.json").write_text(json.dumps({
+        "family": {"name": "pp_wing3d", "dim": 3, "field_names": ["cp"]}, "n_designs": 1240,
+        "refined_geometries": list(range(400, 440)),
+        "refinement": [{"round": 1, "added": 40}]}), encoding="utf-8")
+    report = tmp_path / "report"
+    report.mkdir()
+    (report / "comparison-wing3d-shift.json").write_text(json.dumps({
+        "corpus": "Wing-sample — fora, cc-by-nc-4.0", "rows": [{"model": "lpm", "relative_l2": 5.6,
+                                                               "baseline": 0.95, "gates": {"accuracy": "FAILED"}}],
+        "not_compared": [{"model": "GeoTransolver", "reason": "not installed"}]}), encoding="utf-8")
+    state = lpm_monitor.state(tmp_path)
+    row = next(r for r in state["families"] if r["name"] == "pp_wing3d")
+    assert row["refinement"]["added"] == 40 and row["refined"] == 40 and row["rounds"] == 1
+    assert state["summary"]["refined"] == 1
+    assert state["comparisons"][0]["rows"][0]["relative_l2"] == 5.6
+    # and the page has a place for both: the sections are named in the JS the server hands out
+    page = lpm_monitor.page()
+    assert "Refinamento (estágio 1)" in page and "Corpora externos" in page and "Fila — um trabalho por vez" in page

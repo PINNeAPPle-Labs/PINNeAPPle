@@ -20,6 +20,11 @@ writes down what it did:
 5. **card** — :func:`train` also writes ``model/card.json`` (schema ``pinneapple.lpm.family_card/1``) with what this
    run measured and what it did not.
 
+Stages 3 and 4 are written in :mod:`pinneapple_neural.lpm_stages.dataset` and
+:mod:`pinneapple_neural.lpm_stages.fit`, and re-exported here: the modules are split by what they do, while the names
+this pipeline has always exported keep working. What is *here* is the family registry (:func:`families`,
+:class:`FieldFamily`) and stages 1 and 2, which every design space needs and no dataset owns.
+
 Two rules hold this together and are enforced, not documented:
 
 * a family returns its points in metres and declares one ``characteristic_length_m``; the pipeline normalises the
@@ -36,30 +41,22 @@ not about a data pipeline — and why the card can say, in the same breath, what
 """
 from __future__ import annotations
 
-import hashlib
 import json
-import math
-import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
 import numpy as np
 import torch
 
-from .lpm import Design, LargePhysicsModel, fit
-
-DATASET_SCHEMA = "pinneapple.lpm.dataset/1"
-CARD_SCHEMA = "pinneapple.lpm.family_card/1"
-PROGRESS_SCHEMA = "pinneapple.lpm.progress/1"
-TRUST = "not_verified_until_independent_review"
+from .lpm import Design
 
 __all__ = [
     "CARD_SCHEMA",
     "DATASET_SCHEMA",
     "PROGRESS_SCHEMA",
     "TRUST",
+    "VIEW_SCHEMA",
     "DesignSpec",
     "FieldFamily",
     "Reference",
@@ -90,10 +87,14 @@ class Reference:
     #: where the data came from and under what licence, when it is not generated here (a published campaign)
     provenance: str = ""
     licence: str = ""
+    #: a licença não permite uso comercial, e isso não é lido do texto: o cartão aplica a política de publicação de
+    #: :mod:`pinneapple_neural._licencas` a este campo — número sim, peso não
+    non_commercial: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "citation": self.citation, "assumptions": list(self.assumptions),
-                "implements": self.implements, "provenance": self.provenance, "licence": self.licence}
+                "implements": self.implements, "provenance": self.provenance, "licence": self.licence,
+                "non_commercial": self.non_commercial}
 
 
 @dataclass(frozen=True)
@@ -148,14 +149,41 @@ class FieldFamily:
     characteristic_length_m: ClassVar[float] = 1.0
     n_points: ClassVar[int] = 96
     reference: ClassVar[Reference] = Reference("", "", ())
+    #: quanto custa **um caso** do solver da referência, em segundos, quando a família sabe e mediu. Existe para as
+    #: famílias cujo campo vem de uma campanha guardada em disco: ali ``field()`` lê um arquivo, não resolve nada, e
+    #: usar essa leitura como "tempo do solver" no ponto de equilíbrio erra por ordens de grandeza (o carro aparecia
+    #: com 1,5 ms de solver contra 523 s de caso real, e "nunca paga o próprio custo"). ``None`` quando ninguém mediu:
+    #: a conta então usa a leitura, e diz que usou.
+    reference_case_seconds: ClassVar[float | None] = None
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: onde a tolerância foi medida e em que faixa ela vale, escrito com o número. Uma tolerância sem isto é um alvo
+    #: escolhido no ar; com isto, é uma afirmação que se pode conferir — e o cartão a imprime ao lado do erro
+    tolerance_note: ClassVar[str] = ""
+    #: the physics the reference solves, written as the equation a person would check it against. It is documentation
+    #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
+    #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
+    equations: ClassVar[tuple[str, ...]] = ()
+    #: the camera the report renders this body from — a key of the Studio's ``VIEWS``. A cone with its axis along x
+    #: photographed from "iso" is photographed from the throat and reads as a rock; from "side" it reads as a nozzle.
+    #: The family knows the body, so the family says where to stand; "iso" is the three-quarter default.
+    render_view: ClassVar[str] = "iso"
 
     # ------------------------------------------------------------------------------------------ what a family defines
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """Surface points ``(P, dim)`` in metres and outward unit normals ``(P, dim)``."""
         raise NotImplementedError
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray] | None:
+        """The surface as ``(vertices (N, 3), triangles (M, 3))`` when the family knows the body as a mesh.
+
+        A point cloud is what the model learns; a mesh is what the body *is*. A family that writes its geometry down —
+        two boxes, a surface of revolution, a sphere of directions — can hand both over, and a viewer then draws the
+        body instead of inferring a surface from the samples. ``None`` by default: the caller falls back to the points,
+        which is what most families have (see :mod:`pinneapple_neural.lpm_meshes` for the grids these are made of).
+        """
+        return None
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         """The target field at those points, ``(P, len(field_names))``."""
@@ -169,9 +197,60 @@ class FieldFamily:
         """One operating point. The default draws uniformly inside ``operating_params``."""
         return {k: float(rng.uniform(*b)) for k, b in self.operating_params.items()}
 
+    def geometry_from_unit(self, geometry: dict[str, float]) -> dict[str, float]:
+        """A draw of ``geometry_params`` turned into a geometry the family's reference accepts.
+
+        The default returns the draw unchanged. A family overrides it when a point of the parameter box is not yet a
+        geometry — ``pp_fin`` rounds the fin count and derives the base width from it, and without this hook a sampler
+        that draws the box directly (LHS, Sobol, the active sampler) hands the reference a geometry with a missing key.
+        """
+        return dict(geometry)
+
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """Designs outside the trained family, as ``(name, spec)``. Empty when the family has none."""
         return []
+
+    def extrapolation_probes(self, margin: float = 0.25) -> list[tuple[str, DesignSpec]]:
+        """One project per parameter, pushed ``margin`` beyond the box the family declares.
+
+        São as sondas que **têm** de ser acusadas: uma sonda de fora da caixa que passe pelo alarme é um falso
+        negativo, e é a falha que importa — o alarme existe para avisar que o modelo está sendo perguntado sobre outro
+        regime. Diferente de :meth:`ood_probes`, que é o que a família escolheu como caso difícil, estas são geradas
+        do próprio contrato: para cada parâmetro de condicionamento, o limite superior mais ``margin`` vezes o vão, com
+        os outros no meio da faixa. Assim toda família que declara caixa tem sondas, sem ninguém escrevê-las à mão.
+
+        Uma família de acervo publicado devolve vazio: a geometria dela é o índice de um caso, não um número que se
+        possa empurrar para fora da caixa sem inventar um corpo que o solver nunca resolveu.
+
+        As sondas cobrem **a geometria e o ponto de operação**: os dois são o que o modelo é perguntado, um pela nuvem
+        de pontos e o outro pelo vetor de condicionamento. Um descritor derivado (uma razão entre duas medidas) não tem
+        caixa própria e não gera sonda — empurrá-lo seria empurrar as duas medidas que o definem.
+        """
+        if "case" in self.geometry_params:
+            return []
+        caixas = {**self.geometry_params, **self.operating_params, **self.geometry_features}
+        if not caixas:
+            return []
+        meio_geo = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.geometry_params.items()}
+        meio_op = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.operating_params.items()}
+        probes: list[tuple[str, DesignSpec]] = []
+        for name, (lo, hi) in caixas.items():
+            beyond = float(hi) + margin * (float(hi) - float(lo))
+            geometry, operating = dict(meio_geo), dict(meio_op)
+            if name in geometry:
+                geometry[name] = beyond
+            elif name in operating:
+                operating[name] = beyond
+            else:                                   # descritor derivado: não tem caixa própria para empurrar
+                continue
+            # o sorteio do meio passa pela mesma conversão que um projeto normal: uma família que deriva chaves
+            # (pp_fin arredonda o número de aletas e deriva a largura da base) recusaria o projeto sem elas
+            geometry = self.geometry_from_unit(geometry)
+            if name in geometry:
+                geometry[name] = beyond
+            probes.append((f"{name} {margin:.0%} above the declared maximum", DesignSpec(
+                geometry=geometry, operating=operating, geometry_id=-1, label=f"{self.name}:probe:{name}", split="")))
+        return probes
 
     def specs(self) -> list[DesignSpec] | None:
         """The designs of a **real-data** family: one per run of the published dataset.
@@ -205,6 +284,47 @@ class FieldFamily:
         :func:`draw` re-draws instead of writing the design into a dataset. The default accepts everything.
         """
         return ""
+
+    # ------------------------------------------------------------------------------------ the engineering quantities
+    # Um campo de 960 pontos não é o que um engenheiro lê: ele lê a sustentação, o arrasto, a resistência térmica, o
+    # empuxo. Estes três ganchos são o caminho do campo até esse número — e sem eles o modelo pode acertar o L2 e
+    # errar o que interessa. Um gancho que a família não implementa devolve vazio, e o cartão diz "não declarado" em
+    # vez de um zero que parece medida.
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """The quantities an engineer reads off this field, computed the same way from the reference and the model.
+
+        ``points`` and ``field`` are whatever is being reduced — o alvo da família ou a previsão do modelo nos mesmos
+        pontos —, então a mesma função serve aos dois lados e a comparação é de números, não de campos. Devolve um
+        dicionário ``{nome: valor}``; vazio quando a família não declara nenhuma.
+        """
+        return {}
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """A quantidade que o campo tem de somar exatamente (o calor que entra, a vazão, o empuxo).
+
+        É o portão de conservação: o valor da previsão e o do alvo saem daqui, e a diferença relativa é o número. Sem
+        gancho não há conservação a medir, e o portão fica "não aplicável" com a razão — nunca "passou".
+        """
+        return None
+
+    def field_boundaries(self, spec: DesignSpec, points: np.ndarray) -> list[tuple[str, np.ndarray, float]]:
+        """Where the field is known exactly, as ``(nome, máscara booleana, valor)``.
+
+        É o portão de contorno: numa família cujo próprio modelo impõe um valor numa curva — a garganta sônica do
+        bocal, a temperatura da base do dissipador —, a previsão do modelo naquele lugar é uma medida, não uma
+        expectativa. Sem gancho, "não aplicável".
+        """
+        return []
+
+    def field_residual(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> np.ndarray | None:
+        """The governing relation that must hold at every point, normalised by its own terms.
+
+        Devolve um vetor de resíduos (um por ponto, sem unidade e relativo à magnitude da própria equação) ou
+        ``None``. É o portão que separa "acertou os números" de "resolveu a equação": um modelo ajustado à equação
+        errada treina perfeitamente e falha aqui.
+        """
+        return None
 
     # ---------------------------------------------------------------------------------------------- shared behaviour
 
@@ -269,6 +389,7 @@ class FieldFamily:
             "geometry_features": {k: list(v) for k, v in self.geometry_features.items()},
             "reference": self.reference.as_dict(),
             "tolerance": self.tolerance,
+            "tolerance_note": self.tolerance_note,
         }
 
 
@@ -296,20 +417,30 @@ def draw(family: FieldFamily, n_geometries: int, conditions_per_geometry: int = 
     rng = np.random.default_rng(seed)
     specs: list[DesignSpec] = []
     for gid in range(n_geometries):
-        geometry = family.sample_geometry(rng)
-        for c in range(conditions_per_geometry):
-            reason = "no attempt made"
-            for _ in range(attempts):
-                operating = family.sample_operating(rng)
-                candidate = DesignSpec(geometry=geometry, operating=operating, geometry_id=gid,
-                                       label=f"{family.name}:g{gid:05d}:c{c:02d}")
-                reason = family.validate(candidate)
-                if not reason:
-                    specs.append(candidate)
+        # A rejection can be about the geometry as much as the operating point — "the bores touch" and "the fin is
+        # thinner than a cell" are decided before any operating point is drawn, so re-drawing only the operating point
+        # can never help: `pp_exchanger3d` spent its 60 attempts on one impossible plate and raised. Both are re-drawn.
+        for _ in range(attempts):
+            geometry = family.sample_geometry(rng)
+            drawn = []
+            for c in range(conditions_per_geometry):
+                reason = "no attempt made"
+                for _ in range(attempts):
+                    operating = family.sample_operating(rng)
+                    candidate = DesignSpec(geometry=geometry, operating=operating, geometry_id=gid,
+                                           label=f"{family.name}:g{gid:05d}:c{c:02d}")
+                    reason = family.validate(candidate)
+                    if not reason:
+                        drawn.append(candidate)
+                        break
+                else:
                     break
             else:
-                raise RuntimeError(f"{family.name}: could not draw operating point {c} of geometry {gid} "
-                                   f"inside the reference's range after {attempts} tries: {reason}")
+                specs.extend(drawn)
+                break
+        else:
+            raise RuntimeError(f"{family.name}: could not draw geometry {gid} inside the reference's range after "
+                               f"{attempts} tries: {reason}")
     return specs
 
 
@@ -342,387 +473,6 @@ def build(family: FieldFamily, spec: DesignSpec) -> Design:
     )
 
 
-# ---------------------------------------------------------------------------------------------------------- stage 3
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _write_progress(path: Path, payload: dict[str, Any]) -> None:
-    """Write a progress file so a reader sees either the previous one or this one, never half of it."""
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    tmp.replace(path)
-
-
-def _progress(path: Path, *, kind: str, family: str, started_at: str, started: float, done: int, total: int,
-              finished: bool = False, **extra: Any) -> None:
-    """One progress record: what this stage has finished, how fast, and how long it still needs.
-
-    ``kind`` is ``dataset`` (done/total designs) or ``fit`` (done/total epochs); both carry the same ``done``,
-    ``total``, ``per_s`` and ``eta_s`` so a reader renders the two stages with one shape.
-    """
-    elapsed = max(time.monotonic() - started, 1e-9)
-    rate = done / elapsed if done else 0.0
-    payload = {"schema": PROGRESS_SCHEMA, "kind": kind, "family": family,
-               "started_at": started_at, "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-               "done": int(done), "total": int(total), "finished": bool(finished),
-               "elapsed_s": round(elapsed, 1), "per_s": round(rate, 4),
-               "eta_s": round((total - done) / rate, 1) if rate > 0 and total > done else 0.0}
-    payload.update(extra)
-    _write_progress(path, payload)
-
-
-def generate_dataset(family: FieldFamily, out_dir: str | Path, *, n_geometries: int = 32,
-                     conditions_per_geometry: int = 3, seed: int = 0, verbose: bool = False,
-                     progress_every_s: float = 0.0) -> dict[str, Any]:
-    """Run the family's reference on a drawn design space and write it as a dataset.
-
-    The dataset is what the next stages read: one ``.npz`` per design (points, normals, query, params, target) and a
-    ``manifest.json`` carrying the family, its reference, the parameter bounds, the seeds and the SHA-256 of every
-    file — so a run can be reproduced and an artefact can be identified later.
-
-    ``progress_every_s`` writes ``progress.json`` in ``out_dir`` at that interval — designs done, rate and the time
-    still needed — which is the only thing on disk while a solver-backed family (the 3-D solids take seconds per
-    design) is being built. ``0``, the default, writes nothing at all.
-    """
-    out = Path(out_dir)
-    designs_dir = out / "designs"
-    designs_dir.mkdir(parents=True, exist_ok=True)
-    # a second run into the same directory must leave the dataset it describes, not the union of both: the manifest
-    # is rewritten every time, and a file it does not list is a leftover from a larger run
-    for stale in designs_dir.glob("*.npz"):
-        stale.unlink()
-    started = time.monotonic()
-    started_at = datetime.now(UTC).isoformat(timespec="seconds")
-    progress_path = out / "progress.json"
-    if progress_every_s > 0:                            # never leave a previous run's record beside this one
-        progress_path.unlink(missing_ok=True)
-    last_progress = started
-    specs = draw(family, n_geometries, conditions_per_geometry, seed)
-    records, fields_total, points_total = [], 0, 0
-    per_geometry: dict[int, int] = {}
-    for position, spec in enumerate(specs, start=1):
-        design = build(family, spec)
-        name = spec.label.replace(":", "_") + ".npz"
-        path = designs_dir / name
-        np.savez(path,
-                 points=design.points.numpy(), normals=design.normals.numpy(), query=design.query.numpy(),
-                 params=design.params.numpy(), target=design.target.numpy())
-        records.append({**spec.as_dict(), "file": f"designs/{name}", "sha256": _sha256(path),
-                        "n_points": int(design.points.shape[0]), "n_fields": int(design.target.shape[1])})
-        fields_total += int(design.target.numel())
-        points_total += int(design.points.shape[0])
-        per_geometry[spec.geometry_id] = per_geometry.get(spec.geometry_id, 0) + 1
-        if verbose:
-            print(f"  {spec.label}: {design.points.shape[0]} points, {design.target.shape[1]} fields")
-        if progress_every_s > 0 and (time.monotonic() - last_progress >= progress_every_s or position == len(specs)):
-            _progress(progress_path, kind="dataset", family=family.name, started_at=started_at, started=started,
-                      done=position, total=len(specs), label=spec.label)
-            last_progress = time.monotonic()
-    manifest = {
-        "schema": DATASET_SCHEMA,
-        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "family": family.describe(),
-        "seed": int(seed),
-        "n_geometries": len(per_geometry),
-        "conditions_per_geometry": int(conditions_per_geometry),
-        "n_designs": len(records),
-        "n_points": points_total,
-        "n_values": fields_total,
-        "seconds": round(time.monotonic() - started, 3),
-        "designs": records,
-        "note": ("every field in this dataset was produced by the family's own reference (see "
-                 "family.reference); no solver was run unless that reference says implements=solver"),
-    }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    if progress_every_s > 0:
-        _progress(progress_path, kind="dataset", family=family.name, started_at=started_at, started=started,
-                  done=len(records), total=len(records), finished=True)
-    return manifest
-
-
-def load_dataset(dataset_dir: str | Path) -> tuple[list[Design], dict[str, Any]]:
-    """Read a dataset written by :func:`generate_dataset` back into :class:`~.lpm.Design` objects."""
-    root = Path(dataset_dir)
-    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    designs = []
-    for record in manifest["designs"]:
-        with np.load(root / record["file"]) as data:
-            designs.append(Design(
-                points=torch.tensor(data["points"], dtype=torch.float32),
-                normals=torch.tensor(data["normals"], dtype=torch.float32),
-                query=torch.tensor(data["query"], dtype=torch.float32),
-                params=torch.tensor(data["params"], dtype=torch.float32),
-                target=torch.tensor(data["target"], dtype=torch.float32),
-            ))
-    return designs, manifest
-
-
-# ---------------------------------------------------------------------------------------------------------- stage 4
-
-
-def _split_by_geometry(manifest: dict[str, Any], holdout_fraction: float,
-                       seed: int) -> tuple[list[int], list[int]]:
-    """Train/hold-out indices **by geometry**: two operating points of the same body never straddle the split.
-
-    Splitting by design instead would let the model see a body during training and be scored on the same body at
-    another operating point, which reads as generalisation without being it.
-    """
-    ids = sorted({record["geometry_id"] for record in manifest["designs"]})
-    if len(ids) < 2:
-        raise ValueError("a design space needs at least two geometries to hold one out")
-    order = np.random.default_rng(seed).permutation(len(ids))
-    n_hold = min(max(1, round(len(ids) * holdout_fraction)), len(ids) - 1)
-    held = {ids[i] for i in order[:n_hold]}
-    train = [i for i, r in enumerate(manifest["designs"]) if r["geometry_id"] not in held]
-    hold = [i for i, r in enumerate(manifest["designs"]) if r["geometry_id"] in held]
-    return train, hold
-
-
-def _relative_l2(pred: torch.Tensor, target: torch.Tensor) -> float:
-    error = float(torch.linalg.vector_norm(pred - target))
-    norm = float(torch.linalg.vector_norm(target))
-    return error / norm if norm > 0 else float("nan")
-
-
-def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsModel:
-    """Load a model written by :func:`train`, so a fitted design space can be used without the pipeline.
-
-    The training geometry codes travel in the checkpoint, so the out-of-distribution rule still measures against the
-    bodies the model was actually fitted on.
-    """
-    payload = torch.load(Path(out_dir) / "model" / "model.pt", map_location="cpu", weights_only=False)
-    config = payload["config"]
-    model = LargePhysicsModel(
-        dim=int(config["dim"]), n_fields=int(config["n_fields"]), n_params=int(config["n_params"]),
-        radii=tuple(config["radii"]), n_freq=int(config["n_freq"]), width=int(config["width"]),
-        code=int(config["code"]), n_heads=int(config["n_heads"]), backbone=str(config["backbone"]),
-        attn_heads=int(config["attn_heads"]), attn_layers=int(config["attn_layers"]),
-    )
-    state = payload["state_dict"]
-    if "train_codes" in state:
-        # the remembered codes are a buffer whose size is the number of distinct training bodies, so it has to be
-        # sized from the checkpoint before the state is copied into it
-        model.train_codes = state["train_codes"].clone()
-    model.load_state_dict(state)
-    model = model.to(torch.device(device) if device is not None else torch.device(
-        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
-    model.eval()
-    return model
-
-
-def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design],
-             train_designs: list[Design] | None = None) -> dict[str, Any]:
-    """Held-out error, ensemble spread, constant-field baseline and the OOD report, over a list of designs.
-
-    Everything here is in the family's physical units: the model fits the scaled field, and the scale is undone
-    before any error is computed, so a reported number can be compared with the reference's own units.
-    """
-    scales = torch.tensor(family.scales, dtype=torch.float32)
-    rows, squared_error, squared_normal, base_error, base_normal = [], 0.0, 0.0, 0.0, 0.0
-    spreads: list[float] = []
-    baseline = None
-    if train_designs:
-        stacked = torch.cat([d.target * scales for d in train_designs])
-        baseline = stacked.mean(0)  # the constant field: the mean target vector of the training designs
-    for design in designs:
-        report = model.predict(design)
-        pred = report["mean"].detach().cpu() * scales
-        target = design.target * scales
-        error = float(torch.linalg.vector_norm(pred - target))
-        norm = float(torch.linalg.vector_norm(target))
-        squared_error += error ** 2
-        squared_normal += norm ** 2
-        if baseline is not None:
-            base_error += float(torch.linalg.vector_norm(baseline.expand_as(target) - target)) ** 2
-            base_normal += norm ** 2
-        std = report["std"].detach().reshape(-1)
-        spreads += [float(v) for v in std]
-        rows.append({"relative_l2": error / norm if norm > 0 else None,
-                     "max_abs_error": float((pred - target).abs().max()),
-                     "mean_std": float(std.mean()), "ood": bool(report["ood"]),
-                     "ood_score": float(report["ood_score"])})
-    errors = sorted(r["relative_l2"] for r in rows if r["relative_l2"] is not None)
-    std_t = torch.tensor(spreads) if spreads else torch.zeros(1)
-    return {
-        "n_designs": len(designs),
-        "n_points": sum(int(d.query.shape[0]) for d in designs),
-        "relative_l2": math.sqrt(squared_error / squared_normal) if squared_normal > 0 else None,
-        "relative_l2_p90": errors[min(int(0.9 * (len(errors) - 1)), len(errors) - 1)] if errors else None,
-        "max_abs_error": max(r["max_abs_error"] for r in rows) if rows else None,
-        "constant_field_baseline_relative_l2": (math.sqrt(base_error / base_normal)
-                                                if base_normal > 0 else None),
-        "spread": {"mean_std": float(std_t.mean()), "p95_std": float(torch.quantile(std_t, 0.95)),
-                   "max_std": float(std_t.max()),
-                   "note": "standard deviation between the bagged ensemble heads, not a confidence level"},
-        "per_design": rows,
-    }
-
-
-def _ood_report(model: LargePhysicsModel, family: FieldFamily,
-                holdout: list[Design]) -> dict[str, Any]:
-    """The OOD flag on the family's own outside-the-family probes and on the held-out designs."""
-    probes = []
-    for name, spec in family.ood_probes():
-        report = model.ood(build(family, spec))
-        probes.append({"name": name, "ood": bool(report["ood"]), "ood_score": float(report["ood_score"]),
-                       "reasons": [str(r) for r in report["reasons"]]})
-    inside = []
-    for i, design in enumerate(holdout):
-        report = model.ood(design)
-        inside.append({"name": f"held-out design {i}", "ood": bool(report["ood"]),
-                       "ood_score": float(report["ood_score"])})
-    scores = sorted(r["ood_score"] for r in inside)
-    return {
-        "probes": probes,
-        "held_out": inside,
-        "probes_flagged": sum(1 for p in probes if p["ood"]),
-        "probes_total": len(probes),
-        "held_out_flagged": sum(1 for r in inside if r["ood"]),
-        "held_out_ood_score_max": scores[-1] if scores else None,
-        "held_out_ood_score_median": scores[len(scores) // 2] if scores else None,
-        "threshold": "the library's own: geometry-code distance over the 95th percentile of the training "
-                     "nearest-neighbour distances, above 1.5x",
-        "note": "reported as measured: a probe the model does not flag is not thereby inside its validity domain",
-    }
-
-
-def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr: float = 2e-3,
-          holdout_fraction: float = 0.25, seed: int = 0, width: int = 96, n_heads: int = 4,
-          code: int = 32, n_freq: int = 6, backbone: str = "attention", attn_layers: int = 2,
-          attn_heads: int = 4, batch_designs: int = 32, radii: tuple[float, float, float] = (0.1, 0.4, 1.2),
-          device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0) -> dict[str, Any]:
-    """Fit an LPM on a dataset and write the model and its card.
-
-    The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
-    never saw, at operating points it never saw. Nothing here decides that the model is good: it measures it and
-    says how.
-
-    ``progress_every_s`` writes ``model/progress.json`` at that interval while the fit runs — epoch of how many, the
-    loss so far and the time still needed — so a four-hour fit is not one line of output at the end with nothing
-    between. ``0``, the default, writes nothing.
-    """
-    designs, manifest = load_dataset(dataset_dir)
-    family_info = manifest["family"]
-    published = _family_by_name(family_info["name"]).published_split(manifest["designs"])
-    train_idx, hold_idx = published if published is not None else _split_by_geometry(
-        manifest, holdout_fraction, seed)
-    train_designs = [designs[i] for i in train_idx]
-    hold_designs = [designs[i] for i in hold_idx]
-    dev = torch.device(device) if device is not None else torch.device(
-        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
-    model = LargePhysicsModel(
-        dim=int(family_info["dim"]), n_fields=len(family_info["field_names"]),
-        n_params=len(family_info["operating_params"]) + len(family_info.get("geometry_features", {})),
-        radii=radii, n_freq=n_freq, width=width, code=code,
-        n_heads=n_heads, backbone=backbone, attn_heads=attn_heads, attn_layers=attn_layers,
-    ).to(dev)
-    started = time.monotonic()
-    started_at = datetime.now(UTC).isoformat(timespec="seconds")
-    progress_path = Path(out_dir) / "model" / "progress.json"
-    first_loss: list[float] = []
-    last_progress = [started]
-
-    def _on_epoch(epoch: int, loss: float) -> None:
-        if not first_loss:
-            first_loss.append(loss)
-        now = time.monotonic()
-        if now - last_progress[0] >= progress_every_s or epoch == epochs:
-            _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
-                      done=epoch, total=epochs, loss=round(loss, 8), loss_first=round(first_loss[0], 8),
-                      n_train_designs=len(train_designs), n_holdout_designs=len(hold_designs), device=str(dev))
-            last_progress[0] = now
-
-    if progress_every_s > 0:
-        progress_path.parent.mkdir(parents=True, exist_ok=True)
-        progress_path.unlink(missing_ok=True)           # a previous run's record is not this run's progress
-        on_epoch = _on_epoch
-    else:
-        on_epoch = None
-    history = fit(model, train_designs, epochs=epochs, lr=lr, seed=seed,
-                  batch_designs=min(batch_designs, len(train_designs)), device=dev, on_epoch=on_epoch)
-    seconds = time.monotonic() - started
-    if progress_every_s > 0:
-        _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
-                  done=epochs, total=epochs, finished=True,
-                  loss=round(history[-1], 8) if history else None,
-                  loss_first=round(history[0], 8) if history else None,
-                  n_train_designs=len(train_designs), n_holdout_designs=len(hold_designs), device=str(dev))
-    model.eval()
-    held = evaluate(model, _family_by_name(family_info["name"]), hold_designs, train_designs)
-    ood = _ood_report(model, _family_by_name(family_info["name"]), hold_designs)
-    tolerance = float(family_info.get("tolerance", 0.05))
-    within = held["relative_l2"] is not None and held["relative_l2"] <= tolerance
-
-    out = Path(out_dir)
-    (out / "model").mkdir(parents=True, exist_ok=True)
-    config = {"dim": int(family_info["dim"]), "n_fields": len(family_info["field_names"]),
-              "n_params": (len(family_info["operating_params"])
-                           + len(family_info.get("geometry_features", {}))), "radii": list(radii), "n_freq": n_freq,
-              "width": width, "code": code, "n_heads": n_heads, "backbone": backbone,
-              "attn_heads": attn_heads, "attn_layers": attn_layers}
-    torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
-               out / "model" / "model.pt")
-    card = {
-        "schema": CARD_SCHEMA,
-        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "family": family_info,
-        "dataset": {"schema": manifest["schema"], "seed": manifest["seed"],
-                    "n_designs": manifest["n_designs"], "n_geometries": manifest["n_geometries"],
-                    "conditions_per_geometry": manifest["conditions_per_geometry"]},
-        "split": {"policy": ("the published split of the dataset: a held-out body was held out before training"
-                             if published is not None else
-                             "random by geometry, fixed by the seed: a held-out body is never a training body"),
-                  "seed": int(seed), "holdout_fraction": float(holdout_fraction),
-                  "n_train_designs": len(train_designs), "n_holdout_designs": len(hold_designs),
-                  "n_train_geometries": len({manifest["designs"][i]["geometry_id"] for i in train_idx}),
-                  "n_holdout_geometries": len({manifest["designs"][i]["geometry_id"] for i in hold_idx})},
-        "model": {"class": "LargePhysicsModel", "config": config,
-                  "parameters": sum(p.numel() for p in model.parameters())},
-        "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
-                     "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
-                     "seconds": round(seconds, 3), "device": str(dev)},
-        "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "max_abs_error",
-                                             "constant_field_baseline_relative_l2", "n_designs", "n_points")},
-                     "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within},
-        "ensemble_spread": held["spread"],
-        "ood": ood,
-        "trust": {"decision": TRUST,
-                  "measured_here": [
-                      f"held-out relative L2 {held['relative_l2']:.4g} on {held['n_designs']} designs of "
-                      f"{held['n_points']} points, tolerance {tolerance:g}" if held["relative_l2"] is not None
-                      else "held-out error not computed",
-                      f"constant-field baseline on the same designs: "
-                      f"{held['constant_field_baseline_relative_l2']:.4g}"
-                      if held["constant_field_baseline_relative_l2"] is not None else "baseline not computed",
-                      f"OOD: {ood['probes_flagged']}/{ood['probes_total']} probes outside the family flagged, "
-                      f"{ood['held_out_flagged']}/{len(ood['held_out'])} held-out designs flagged",
-                  ],
-                  "not_measured": [
-                      f"the reference itself: {family_info['reference']['implements']} — "
-                      f"{family_info['reference']['name']}, with the assumptions it lists",
-                      "agreement with a solver or with measured data for any geometry of this family",
-                      "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
-                      "behaviour outside the declared geometry and operating bounds of the family",
-                  ]},
-    }
-    (out / "model" / "card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
-    summary = {
-        "family": family_info["name"], "field_names": family_info["field_names"],
-        "held_out_relative_l2": held["relative_l2"], "held_out_relative_l2_p90": held["relative_l2_p90"],
-        "constant_field_baseline_relative_l2": held["constant_field_baseline_relative_l2"],
-        "ensemble_std_mean": held["spread"]["mean_std"],
-        "ood_probes_flagged": f"{ood['probes_flagged']}/{ood['probes_total']}",
-        "within_tolerance": within, "seconds": round(seconds, 1), "device": str(dev),
-        "model": str(out / "model" / "model.pt"), "card": str(out / "model" / "card.json"),
-    }
-    if verbose:
-        print(json.dumps(summary, indent=2))
-    return summary
-
-
 # ---------------------------------------------------------------------------------------------------------- stage 5
 
 
@@ -731,18 +481,37 @@ def families() -> dict[str, FieldFamily]:
 
     Five generate their fields from a reference this repository implements
     (:mod:`pinneapple_neural.lpm_families`); ``pp_airfoil_rans`` fits the same model on a **published** OpenFOAM
-    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), which is how the methodology is shown on data nobody
-    here produced.
+    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), and ``pp_reservoir_opm`` on a campaign of ours read back
+    from the OPM Flow dataset (:mod:`pinneapple_neural.lpm_real_reservoir`) — the methodology shown on data nobody here
+    produced, and then on data we did. ``pp_shift_wing`` is the outside check on the other side:
+    :mod:`pinneapple_neural.lpm_shift_wing` reads the Luminary Cloud's SHIFT-Wing corpus, solved on their platform,
+    and the number it produces is the pipeline measured against a solver that owes this repository nothing.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
+    from .lpm_families_advanced import P2_FAMILIES
+    from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
+    from .lpm_families_multiphysics import P4_FAMILIES
+    from .lpm_families_programme import P1_FAMILIES
+    from .lpm_families_solver import P5_FAMILIES
+    from .lpm_families_space import P3_FAMILIES
     from .lpm_real_data import RansAirfoil
+    from .lpm_real_reservoir import P6_FAMILIES
+    from .lpm_shift_wing import P7_FAMILIES
 
-    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil())}
+    # the first eleven in the order the campaign runs them, then the programmes: each one a design space with its own
+    # reference, and the same five stages behind every one of them. The space and multiphysics programmes are the ones
+    # a subsystem of a launch vehicle and a coupled pair of phenomena need; the last two are the ones whose reference
+    # is a **solver** — OpenFOAM for the channel, CalculiX for the contact — and not a form this repository closes.
+    # They are registered here so that `--families` and the queue find them by the same name as everything else.
+    industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES, *P5_FAMILIES,
+                                        *P6_FAMILIES, *P7_FAMILIES))
+    return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 
 def _family_by_name(name: str) -> FieldFamily:
     """A family by name, from either registry: a dataset's manifest records the name, and both are the same pipeline."""
-    from .lpm_families_3d import families_3d      # imported here: the 3-D module builds on this one
+    from .lpm_families_3d import families_3d  # imported here: the 3-D module builds on this one
 
     known = {**families(), **families_3d()}
     try:
@@ -799,3 +568,30 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - exercised through the CLI test
     raise SystemExit(main())
+
+# ----------------------------------------------------------------------------------------------- stages 3, 4 and 5
+# The writing and the fitting live in ``lpm_stages``; these names are what this module has always exported, and a
+# caller that imports from here goes on working. The import sits at the bottom because the two modules read the
+# registry above -- lazily, inside the functions that need it, which is what keeps this from being a cycle.
+from .lpm_stages.dataset import (  # noqa: E402, F401  (re-exported: the pipeline's own surface)
+    DATASET_SCHEMA,
+    PROGRESS_SCHEMA,
+    _progress,
+    _write_design,
+    extend_dataset,
+    generate_dataset,
+    load_dataset,
+)
+from .lpm_stages.fit import (  # noqa: E402, F401  (re-exported: the pipeline's own surface)
+    CARD_SCHEMA,
+    TRUST,
+    VIEW_SCHEMA,
+    _ood_report,
+    _relative_l2,
+    _split_by_geometry,
+    _view,
+    _warm_start,
+    evaluate,
+    load_model,
+    train,
+)

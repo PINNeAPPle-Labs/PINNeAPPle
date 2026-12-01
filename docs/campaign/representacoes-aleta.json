@@ -1,0 +1,58 @@
+{
+ "schema": "pinneapple.lpm.encoder_compare/1",
+ "out": "/Users/yanbarros/lpm-encoders",
+ "families": {
+  "pp_fin": {
+   "family": "pp_fin",
+   "epochs": 120,
+   "seed": 0,
+   "encoders": {
+    "deepsets": {
+     "held_out_relative_l2": 0.1978050149316275,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.661730396317189,
+     "encoder_parameters": 14816,
+     "total_parameters": 201252,
+     "inference_ms_per_design": 8.266408200142905,
+     "seconds": 91.4,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate"
+    },
+    "profile": {
+     "error": "RuntimeError: addmm: mat1 and mat2 shapes cannot be multiplied (32x36 and 37x64)"
+    },
+    "spectral": {
+     "held_out_relative_l2": 0.20336498026089397,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6522222083216964,
+     "encoder_parameters": 4320,
+     "total_parameters": 190756,
+     "inference_ms_per_design": 8.97356680361554,
+     "seconds": 111.8,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate"
+    },
+    "graph": {
+     "held_out_relative_l2": 0.2046963832392084,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6499453542289313,
+     "encoder_parameters": 18208,
+     "total_parameters": 204644,
+     "inference_ms_per_design": 11.976383399451151,
+     "seconds": 486.4,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate"
+    }
+   }
+  }
+ }
+}

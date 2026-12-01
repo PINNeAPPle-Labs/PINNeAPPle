@@ -15,6 +15,16 @@ The kernel is the thin-plate spline ``phi(r) = r^2 log r`` by default — the mi
 reason a handful of handles can move a large smooth surface without the ripples a Gaussian leaves — and
 ``multiquadric``, ``gaussian`` and ``linear`` are available.
 
+Those four kernels are globally supported: every handle bends the whole body a little, which is what an engineer
+usually wants and what makes the field smooth everywhere. ``wendland`` is the compact one, and it answers a different
+question (#580): moving a control point should deform the surface around it and leave the rest of the tessellation
+*untouched*, so a shape optimization can act directly on an STL that has no CAD behind it. Its influence is exactly
+zero at a distance ``support``, and with it the polynomial part has to go — an affine tail is a non-zero displacement
+arbitrarily far from any control point, which is the one thing this kernel exists to avoid. The price is exactness for
+rigid motions: a rigid motion of the handles of a compact field produces a smooth bump, not a rigid motion. ``jacobian``
+and ``invertible`` report ``det(I + grad u)`` — the check that the deformation did not turn a neighbourhood inside out,
+which for a compact field can only go wrong near the control points.
+
 Cost: the interpolation matrix depends on the handle positions alone, so it is factorised once when the handles are
 fitted; a new design is then one matrix product ``(n_vertices, 3 n_handles) x (3 n_handles,)``. With the road car and
 ten handles that is 0.33 M flops, measured at the same order as one FFD evaluation.
@@ -27,10 +37,11 @@ import numpy as np
 
 __all__ = ["RBFMorph"]
 
-KERNELS = ("tps", "multiquadric", "gaussian", "linear")
+KERNELS = ("tps", "multiquadric", "gaussian", "linear", "wendland")
+COMPACT_KERNELS = ("wendland",)
 
 
-def _kernel(name: str, r: np.ndarray, c: float) -> np.ndarray:
+def _kernel(name: str, r: np.ndarray, c: float, support: float | None = None) -> np.ndarray:
     if name == "tps":
         return np.where(r > 0, r * r * np.log(np.maximum(r, 1e-300)), 0.0)
     if name == "multiquadric":
@@ -39,6 +50,26 @@ def _kernel(name: str, r: np.ndarray, c: float) -> np.ndarray:
         return np.exp(-0.5 * (r / max(c, 1e-300)) ** 2)
     if name == "linear":
         return r
+    if name == "wendland":
+        # Wendland's C2 kernel psi_3,1, positive definite in 3-D: zero, with zero slope, at r = support
+        q = r / support
+        return np.maximum(1.0 - q, 0.0) ** 4 * (4.0 * q + 1.0)
+    raise ValueError(f"RBFMorph: unknown kernel {name!r} (one of {', '.join(KERNELS)})")
+
+
+def _dkernel(name: str, r: np.ndarray, c: float, support: float | None = None) -> np.ndarray:
+    """``d phi / dr``: the radial derivative the gradient of the field (and so the Jacobian) is built from."""
+    if name == "tps":
+        return np.where(r > 0, 2 * r * np.log(np.maximum(r, 1e-300)) + r, 0.0)
+    if name == "multiquadric":
+        return r / np.sqrt(r * r + c * c)
+    if name == "gaussian":
+        return -r / max(c, 1e-300) ** 2 * np.exp(-0.5 * (r / max(c, 1e-300)) ** 2)
+    if name == "linear":
+        return np.ones_like(r)
+    if name == "wendland":
+        q = r / support
+        return np.where(q < 1.0, -20.0 * q * np.maximum(1.0 - q, 0.0) ** 3 / support, 0.0)
     raise ValueError(f"RBFMorph: unknown kernel {name!r} (one of {', '.join(KERNELS)})")
 
 
@@ -50,18 +81,28 @@ class RBFMorph:
     handles: the moving points, either indices into the reference vertices or explicit ``(m, 3)`` coordinates.
     fixed: points that must not move — indices or coordinates. They enter the interpolation as handles with zero
         displacement, which is what keeps a mounting face flat instead of letting the field shear it.
-    kernel: ``"tps"`` (default), ``"multiquadric"``, ``"gaussian"`` or ``"linear"``.
+    kernel: ``"tps"`` (default), ``"multiquadric"``, ``"gaussian"``, ``"linear"`` or ``"wendland"`` (compact support).
+    support: the radius at which a compact kernel stops. Absolute length, required by ``"wendland"`` and ignored by
+        the globally supported kernels. It is not derived from the handle positions: the locality of the deformation
+        is the design decision, and a default would hide it.
     smoothing: Tikhonov term added to the diagonal. Zero (the default) interpolates the handles exactly; a small
         positive value trades that exactness for a smoother field when the handles are noisy.
     """
 
-    def __init__(self, handles: Any, *, fixed: Any = (), kernel: str = "tps", smoothing: float = 0.0,
-                 ridge: float | None = None):
+    def __init__(self, handles: Any, *, fixed: Any = (), kernel: str = "tps", support: float | None = None,
+                 smoothing: float = 0.0, ridge: float | None = None):
         if kernel not in KERNELS:
             raise ValueError(f"RBFMorph: unknown kernel {kernel!r} (one of {', '.join(KERNELS)})")
         self.handles = np.asarray(handles, dtype=float).reshape(-1, 3) if not _is_index_list(handles) else handles
         self.fixed = fixed
         self.kernel = kernel
+        self.support = None if support is None else float(support)
+        if kernel in COMPACT_KERNELS:
+            if self.support is None or self.support <= 0:
+                raise ValueError("RBFMorph: the wendland kernel has a finite support, so it needs a positive "
+                                 "support=<length> — the radius at which its influence is exactly zero. It is the "
+                                 "design decision that makes the morphing local, so it is not derived from the "
+                                 "handle positions.")
         self.smoothing = float(smoothing)
         self.ridge = ridge
         self.reference: np.ndarray | None = None
@@ -88,12 +129,22 @@ class RBFMorph:
         ctrl = np.vstack([self.handle_points, self.fixed_points])
         self.n_parameters = 3 * len(self.handle_points)
         self._centres = ctrl
+        self._compact = self.kernel in COMPACT_KERNELS
         scale = float(np.linalg.norm(V.max(0) - V.min(0))) if len(V) else 1.0
         c = float(np.median(_pdist(ctrl))) if len(ctrl) > 1 else scale
         self._c = max(c * 1e-6, 1e-9 * scale) if self.kernel in ("multiquadric", "gaussian") else 0.0
-        K = _kernel(self.kernel, _pdist_mat(ctrl, ctrl), self._c)
+        self._support = self.support
+        K = _kernel(self.kernel, _pdist_mat(ctrl, ctrl), self._c, self._support)
         if self.smoothing:
             K = K + self.smoothing * np.eye(len(ctrl))
+        if self._compact:
+            if np.linalg.matrix_rank(K) < len(K):
+                raise ValueError("RBFMorph: two control points coincide — a compact kernel has no polynomial part to "
+                                 "absorb it, so the interpolant is singular; move one of them")
+            # unit displacement at a centre -> the weights of that component: the same for x, y and z
+            self._sol = np.repeat(np.linalg.solve(K, np.eye(len(ctrl)))[:, :, None], 3, axis=2).reshape(len(ctrl), -1)
+            self._eval = self._activation(V)[:, :self.n_parameters].reshape(len(V), -1, 3)
+            return self
         P = np.hstack([np.ones((len(ctrl), 1)), ctrl])
         M = np.zeros((len(ctrl) + 4, len(ctrl) + 4))
         M[:len(ctrl), :len(ctrl)] = K
@@ -113,16 +164,22 @@ class RBFMorph:
             raise ValueError("RBFMorph: the handle system is rank deficient — the handles (and fixed points) are "
                              "coincident or coplanar; move one of them")
         try:
-            sol = np.linalg.solve(M, rhs)
+            self._sol = np.linalg.solve(M, rhs)
         except np.linalg.LinAlgError:
-            sol = np.linalg.lstsq(M, rhs, rcond=None)[0]
-        self._sol = sol
-        Kx = _kernel(self.kernel, _pdist_mat(V, ctrl), self._c)
-        Px = np.hstack([np.ones((len(V), 1)), V])
-        E = np.hstack([Kx, Px]) @ sol                       # (n_vertices, 3 * n_ctrl)
-        E = E[:, :self.n_parameters].reshape(len(V), -1, 3)  # the fixed handles carry zero displacement
-        self._eval = E
+            self._sol = np.linalg.lstsq(M, rhs, rcond=None)[0]
+        self._eval = self._activation(V)[:, :self.n_parameters].reshape(len(V), -1, 3)
         return self
+
+    def _activation(self, points: np.ndarray) -> np.ndarray:
+        """The ``(n_points, 3 n_centres)`` matrix that turns the centre displacements into the displacement there.
+
+        For the globally supported kernels that is ``[K P] M^-1``, polynomial columns included; for a compact kernel
+        there is no polynomial block and the columns are ``K_p K^-1``, which is exactly zero beyond the support."""
+        Kx = _kernel(self.kernel, _pdist_mat(points, self._centres), self._c, self._support)
+        if self._compact:
+            return Kx @ self._sol
+        Px = np.hstack([np.ones((len(points), 1)), points])
+        return np.hstack([Kx, Px]) @ self._sol
 
     # ------------------------------------------------------------------------------------- parameters
     @property
@@ -148,14 +205,44 @@ class RBFMorph:
         V = np.asarray(vertices, dtype=np.float64).reshape(-1, 3)
         full = np.zeros(3 * len(self._centres))
         full[:self.n_parameters] = x
-        Kx = _kernel(self.kernel, _pdist_mat(V, self._centres), self._c)
-        Px = np.hstack([np.ones((len(V), 1)), V])
-        E = (np.hstack([Kx, Px]) @ self._sol).reshape(len(V), -1, 3)
+        E = self._activation(V).reshape(len(V), -1, 3)
         return V + np.einsum("vic,ic->vc", E, full.reshape(-1, 3))
 
     def displacement(self, x: Any) -> np.ndarray:
         """The displacement field alone, at the reference vertices."""
         return np.einsum("vic,ic->vc", self._eval, np.asarray(x, dtype=float).reshape(-1, 3))
+
+    def jacobian(self, x: Any, points: Any = None) -> np.ndarray:
+        """``I + grad u`` at ``points`` (the reference vertices by default), as ``(n, 3, 3)``.
+
+        The field is differentiable, so the deformation is a local diffeomorphism wherever this matrix has a positive
+        determinant: no vertex, element or interface can be turned inside out there, which is the check a preprocessor
+        makes on a morphed mesh before it will build one."""
+        x = np.asarray(x, dtype=float).reshape(-1)
+        if x.size != self.n_parameters:
+            raise ValueError(f"RBFMorph: expected {self.n_parameters} parameters, got {x.size}")
+        P = self.reference if points is None else np.asarray(points, dtype=np.float64).reshape(-1, 3)
+        n_handles = self.n_parameters // 3
+        D = np.zeros((len(self._centres), 3))
+        D[:n_handles] = x.reshape(-1, 3)
+        S = self._sol[:len(self._centres), :3 * n_handles].reshape(len(self._centres), n_handles, 3)
+        W = np.einsum("jir,ir->jr", S, D)                       # kernel weight of each centre, per component
+        d = P[:, None, :] - self._centres[None, :, :]
+        r = np.linalg.norm(d, axis=2)
+        g = np.where(r > 0, _dkernel(self.kernel, r, self._c, self._support) / np.where(r > 0, r, 1.0), 0.0)
+        J = np.einsum("jc,pj,pjl->pcl", W, g, d)
+        J += np.eye(3)
+        if not self._compact:                                   # the affine tail of a globally supported kernel
+            A = self._sol[len(self._centres) + 1:, :3 * n_handles].reshape(3, n_handles, 3)
+            J += np.einsum("air,ir->ra", A, D)[None, :, :]
+        return J
+
+    def invertible(self, x: Any, points: Any = None) -> dict[str, Any]:
+        """``det(I + grad u)`` where the field is evaluated: positive everywhere means nothing was turned inside out."""
+        det = np.linalg.det(self.jacobian(x, points))
+        bad = int(np.sum(det <= 0.0))
+        return {"min_determinant": float(det.min()) if det.size else float("nan"), "non_positive": bad,
+                "points": int(det.size), "ok": bad == 0}
 
     def __repr__(self) -> str:
         return f"RBFMorph({len(self.handle_points)} handles, {len(self.fixed_points)} fixed, {self.kernel})"

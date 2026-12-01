@@ -5,6 +5,7 @@ import json
 from typing import Any
 
 from ..models import ExtractedProblemSolution, KBIndex
+from ..providers import as_provider
 from ..providers.gemini_provider import GeminiProvider
 from .prompts import EXTRACT_SYSTEM
 
@@ -39,7 +40,7 @@ EXTRACT_SCHEMA = {
 
 class ExtractorAgent:
     def __init__(self, provider: GeminiProvider):
-        self.provider = provider
+        self.provider = as_provider(provider)
 
     def run(
         self,

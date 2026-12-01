@@ -24,9 +24,11 @@
    "blocking": true,
    "ceiling": 0,
    "id": "data",
-   "measured": "2026-11-20: 288 passed, 7 skipped in 28.64s (31.9 s wall)",
+   "measured": "2026-11-28: 425 passed, 6 skipped in 38.04s (39.8 s wall)",
    "paths": [
     "tests/pinneapple_data",
+    "tests/test_ashton_datasets.py",
+    "tests/test_ashton_physicsnemo_baselines.py",
     "tests/test_data_readiness.py",
     "tests/test_review_record.py"
    ]
@@ -563,6 +565,7 @@
     "tests/test_jax_cfd_solver.py",
     "tests/test_lab.py",
     "tests/test_lab_curation_sources.py",
+    "tests/test_lab_uq_gate.py",
     "tests/test_lab_grades.py",
     "tests/test_lab_quality.py",
     "tests/test_lab_seal.py",
@@ -593,6 +596,7 @@
     "tests/test_mc_dropout_reference.py",
     "tests/test_mcp_server.py",
     "tests/test_mesh_curvature.py",
+    "tests/test_mesh_study.py",
     "tests/test_mesh_dynamics_mgn.py",
     "tests/test_mesh_generation.py",
     "tests/test_mesh_primitives_registry.py",
@@ -604,6 +608,7 @@
     "tests/test_method_status_drift.py",
     "tests/test_metrics_pooled.py",
     "tests/test_missing_presets_registered.py",
+    "tests/test_mms_solver_order.py",
     "tests/test_model_benchmark.py",
     "tests/test_model_compression.py",
     "tests/test_model_lineage.py",
@@ -664,6 +669,7 @@
     "tests/test_physical_problem.py",
     "tests/test_physical_problem_units.py",
     "tests/test_physics_audit.py",
+    "tests/test_physics_problem_graph.py",
     "tests/test_physics_case.py",
     "tests/test_physics_check.py",
     "tests/test_physics_check_darcy.py",
@@ -700,6 +706,7 @@
     "tests/test_preset_authoring.py",
     "tests/test_presets.py",
     "tests/test_pretrained_experts.py",
+    "tests/test_problemdesign_codegen.py",
     "tests/test_problemdesign_formulate.py",
     "tests/test_problemdesign_orchestrator_bridge.py",
     "tests/test_process_components.py",
@@ -839,6 +846,8 @@
     "tests/test_uncertainty_study.py",
     "tests/test_unified_physics_agent.py",
     "tests/test_uq_aleatoric_decomposition_model_output.py",
+    "tests/test_uq_envelope_predict.py",
+    "tests/test_uq_heads_recalibration.py",
     "tests/test_uq_predict_model_output.py",
     "tests/test_v1_known_bugs.py",
     "tests/test_validate_dimensional_ood.py",
@@ -901,6 +910,28 @@
     "tests/test_surrogate_library.py",
     "tests/test_thermal_channel_datasets.py"
    ]
+  },
+  {
+   "id": "lpm",
+   "blocking": false,
+   "ceiling": 0,
+   "paths": [
+    "tests/test_app_lpm_campaign.py",
+    "tests/test_lpm_3d.py",
+    "tests/test_lpm_families_industry.py",
+    "tests/test_lpm_catalogue.py",
+    "tests/test_lpm_catalogues.py",
+    "tests/test_lpm_figures.py",
+    "tests/test_lpm_monitor.py",
+    "tests/test_lpm_pipeline.py",
+    "tests/test_lpm_queue.py",
+    "tests/test_lpm_report.py",
+    "tests/test_lpm_stages.py",
+    "tests/test_lpm_geometry.py",
+    "tests/test_lpm_training.py",
+    "tests/test_lpm_shift_validation.py"
+   ],
+   "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary \u2014 measured 2026-11-28; until that ordering is fixed the shard does not gate"
   }
  ]
 }

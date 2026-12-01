@@ -32,8 +32,10 @@ potential-flow answer, so scaling can be measured without a solver.
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -49,8 +51,69 @@ __all__ = [
     "ellipse_design_space",
     "fit",
     "multiscale_neighbourhood",
+    "shape_profile",
     "stack_designs",
 ]
+
+#: Tag of the mid-fit checkpoint ``fit`` writes when it is given a ``checkpoint_dir``; it identifies the file's shape,
+#: not a published artefact.
+CHECKPOINT_SCHEMA = "pinneapple.lpm.fit_checkpoint/1"
+
+
+def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.Tensor:
+    """Descritor de forma determinístico, para o alarme de fora da faixa — **não** para a rede.
+
+    O código de geometria da rede é uma média (e um máximo) de uma MLP sobre os pontos, e média sobre pontos não vê
+    arranjo: medido, triplicar a contagem de aletas de um dissipador move o código 0,07 do espaçamento típico entre
+    corpos de treino, e uma razão de área 2,4× move 0,51. Este descritor existe porque uma biblioteca não pode
+    perguntar "este corpo é novo?" com um indicador que não distingue corpos.
+
+    A largura do vetor depende da dimensão do corpo — ``2·bins + 5`` em 3-D e ``2·bins + 4`` em 2-D —, porque o bloco
+    dos eixos principais tem uma coluna por eixo. Quem empilha perfis de famílias de dimensões diferentes tem de
+    acomodar as duas larguras; dentro de uma família a largura é constante.
+
+    Três blocos, todos invariantes a translação e rotação mas **não** a forma:
+
+    - **D2** — o histograma das distâncias entre pares de pontos da superfície (Osada et al., 2002), normalizado pela
+      maior distância da própria nuvem: conta quanto da superfície está perto de si mesma, que é o que muda quando se
+      triplica o número de aletas ou se engrossa um perfil;
+    - **eixos principais** — os valores singulares normalizados pelo maior (a proporção do corpo) e o tamanho da
+      amostra em milhares de pontos (nesta biblioteca a amostragem é por feição, então a contagem carrega arranjo);
+    - **orientação das normais** — um histograma da componente |n_x|: uma chapa tem uma direção, um corpo aletado tem
+      muitas.
+
+    Custa O(n²) numa subamostra fixa de ``n_pontos`` e não tem peso treinável: dois corpos iguais dão o mesmo vetor
+    em qualquer máquina, e o resultado não depende de semente.
+    """
+    pts = points.detach().cpu().float()
+    if pts.shape[0] < 3:
+        # a largura do descritor é a do caminho completo — D2 (bins) + eixos (3) + tamanho (1) + normais (bins) +
+        # giro (1) —, e não ``bins + 4``: um vetor mais curto só para o corpo pequeno quebra a pilha que o empilha
+        return torch.zeros(2 * bins + 5, dtype=torch.float32)
+    idx = torch.linspace(0, pts.shape[0] - 1, min(n_pontos, pts.shape[0])).long()
+    amostra = pts[idx]
+    pares = torch.cdist(amostra, amostra)[torch.triu_indices(len(amostra), len(amostra), offset=1).unbind()]
+    alcance = pares.max().clamp_min(1e-9)
+    d2 = torch.histc(pares / alcance, bins=bins, min=0.0, max=1.0)
+    d2 = d2 / d2.sum().clamp_min(1e-9)
+    centrado = pts - pts.mean(0)
+    singulares = torch.linalg.svdvals(centrado)[:3]
+    eixos = singulares / singulares.max().clamp_min(1e-9)
+    tamanho = torch.tensor([float(pts.shape[0]) / 1000.0])
+    nrm = normals.detach().cpu().float()
+    if nrm.numel():
+        unitarias = nrm / nrm.norm(dim=1, keepdim=True).clamp_min(1e-9)
+        a = unitarias.abs()
+        orientacao = torch.histc(a[:, 0], bins=bins, min=0.0, max=1.0)
+        orientacao = orientacao / orientacao.sum().clamp_min(1e-9)
+        # o quanto a normal **gira** ao longo da superfície: uma chapa tem pouca rotação, um perfil curvo tem mais.
+        # É o que distingue uma curvatura três vezes maior quando a distribuição de pontos mal se move — medido no
+        # aerofólio, 1,21 só com o D2 e 2,35 com esta coluna
+        giro = torch.tensor([float(torch.linalg.svdvals(unitarias - unitarias.mean(0)).max())])
+    else:
+        orientacao = torch.zeros(bins)
+        giro = torch.zeros(1)
+    return torch.cat([d2, eixos, tamanho, orientacao, giro])
 
 
 class FourierEncoding(nn.Module):
@@ -157,6 +220,10 @@ class Design:
     query: torch.Tensor  # (Q, d) where the field is known/predicted
     params: torch.Tensor  # (p,) operating parameters (may be empty)
     target: torch.Tensor | None = None  # (Q, f)
+    # (Q, R*(2d+1)) multiscale neighbourhood features, when they were computed once and stored: the geometry does not
+    # change during a fit, so rebuilding the same distance matrix on every step is pure waste. ``stack_designs``
+    # carries them into the batch and the model reads them instead of recomputing.
+    local: torch.Tensor | None = None
 
     @classmethod
     def ellipse(cls, a: float, b: float, n: int = 128) -> Design:
@@ -202,6 +269,7 @@ class DesignBatch:
     query_mask: torch.Tensor  # (B, Q) bool
     params: torch.Tensor  # (B, p)
     target: torch.Tensor | None = None  # (B, Q, f)
+    local: torch.Tensor | None = None  # (B, Q, R*(2d+1)) cached neighbourhood features
 
     @property
     def batch_size(self) -> int:
@@ -213,7 +281,7 @@ class DesignBatch:
             return None if t is None else t.to(device)
 
         return DesignBatch(move(self.points), move(self.normals), move(self.point_mask), move(self.query),
-                           move(self.query_mask), move(self.params), move(self.target))
+                           move(self.query_mask), move(self.params), move(self.target), move(self.local))
 
 
 def stack_designs(designs: Sequence[Design], device=None) -> DesignBatch:
@@ -235,6 +303,8 @@ def stack_designs(designs: Sequence[Design], device=None) -> DesignBatch:
     query_mask = torch.zeros(B, Q, dtype=torch.bool, device=dev)
     params = torch.zeros(B, p_dim, device=dev)
     target = torch.zeros(B, Q, fields, device=dev) if fields is not None else None
+    width = next((int(d.local.shape[1]) for d in designs if d.local is not None), 0)
+    local = torch.zeros(B, Q, width, device=dev) if width else None
     for i, d in enumerate(designs):
         p, q = len(d.points), len(d.query)
         points[i, :p] = d.points.to(dev)
@@ -246,7 +316,11 @@ def stack_designs(designs: Sequence[Design], device=None) -> DesignBatch:
             params[i, :d.params.numel()] = d.params.to(dev)
         if target is not None and d.target is not None:
             target[i, :q] = d.target.to(dev)
-    return DesignBatch(points, normals, point_mask, query, query_mask, params, target)
+        if local is not None and d.local is not None:
+            local[i, :q] = d.local.to(dev)
+    if local is not None and any(d.local is None for d in designs):
+        local = None                      # all or nothing: a half-cached batch would mix two feature pipelines
+    return DesignBatch(points, normals, point_mask, query, query_mask, params, target, local)
 
 
 def ellipse_design_space(n: int, *, n_points: int = 64, a_range: tuple[float, float] = (0.6, 1.4),
@@ -276,19 +350,29 @@ class LargePhysicsModel(nn.Module):
 
     ``backbone="mlp"`` (default) is the per-query MLP of the first release; ``backbone="attention"``
     adds ``attn_layers`` :class:`PointAttention` blocks so every query reads the surface of its
-    design. Everything else — the geometry code, the ensemble heads, the OOD reference — is shared.
+    design. Everything else — the ensemble heads, the OOD reference — is shared.
+
+    ``encoder`` escolhe como a nuvem de pontos vira código de geometria: ``deepsets`` é a de produção (uma MLP por
+    ponto e média+máximo), e ``profile``, ``spectral`` e ``graph`` são as candidatas de
+    :mod:`pinneapple_neural.lpm_encoders`. A comparação entre elas é medida, não argumentada — ver
+    ``docs/campaign/representacoes.md``.
     """
 
     def __init__(self, dim: int, n_fields: int, n_params: int = 0, radii: Sequence[float] = (0.1, 0.4, 1.2),
                  n_freq: int = 6, width: int = 128, code: int = 32, n_heads: int = 5,
-                 backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2):
+                 backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2,
+                 encoder: str = "deepsets"):
         super().__init__()
         if backbone not in ("mlp", "attention"):
             raise ValueError(f"backbone must be 'mlp' or 'attention', got {backbone!r}")
         self.backbone = backbone
+        #: a representação da nuvem de pontos: ``deepsets`` (a de produção), ``profile``, ``spectral`` ou ``graph``
+        self.encoder = encoder
         self.radii = tuple(radii)
         self.enc = FourierEncoding(n_freq)
-        self.geo = GeometryEncoder(dim, code=code)
+        from .lpm_encoders import build_encoder
+
+        self.geo = build_encoder(encoder, dim, code=code)
         local = self.enc.out_dim(dim) + len(self.radii) * (2 * dim + 1)
         self.trunk = nn.Sequential(nn.Linear(local + code + n_params, width), nn.GELU(),
                                    nn.Linear(width, width), nn.GELU())
@@ -299,12 +383,31 @@ class LargePhysicsModel(nn.Module):
         self.register_buffer("train_codes", torch.zeros(0, code))
         self.register_buffer("param_lo", torch.zeros(n_params))
         self.register_buffer("param_hi", torch.zeros(n_params))
+        # o limiar do alarme: nasce em 1,5 (a regra declarada) e é calibrado no conjunto de validação
+        self.register_buffer("ood_factor", torch.tensor([1.5]))
+        # 1 quando a assinatura guarda os parâmetros **normalizados pela faixa de treino**, 0 quando cru
+        self.register_buffer("ood_params_normalized", torch.tensor([0.0]))
+        # a régua única da versão anterior; mantida só para um ``model.pt`` antigo continuar carregando (as réguas
+        # de forma e condição são medidas na hora, de `train_codes`, e não precisam de buffer)
+        self.register_buffer("ood_ref", torch.tensor(0.0))
+        # quantas colunas do fim da assinatura são o perfil de forma de `shape_profile` (0 = checkpoint anterior a ele)
+        self.register_buffer("ood_shape_dim", torch.tensor(0))
+        # média e desvio de cada coluna do perfil no treino: sem padronizar, a coluna de rotação (ordem 10) domina a
+        # distância e o histograma (ordem 0,1) não pesa nada
+        self.register_buffer("ood_profile_mean", torch.zeros(0))
+        self.register_buffer("ood_profile_std", torch.zeros(0))
 
     def _members_batch(self, b: DesignBatch) -> torch.Tensor:
         """Ensemble members for a padded batch: (H, B, Q, f)."""
         Q = b.query.shape[1]
         g = self.geo(b.points, b.normals, b.point_mask)  # (B, code)
-        local = torch.cat([self.enc(b.query), _multiscale(b.query, b.points, b.normals, b.point_mask, self.radii)], -1)
+        # the neighbourhood features are cached when the dataset was written with the same radii as this model; a
+        # cache of another width is not this model's features and is recomputed rather than trusted
+        width = len(self.radii) * (2 * b.query.shape[-1] + 1)
+        neighbourhood = b.local if b.local is not None and b.local.shape[-1] == width else None
+        if neighbourhood is None:
+            neighbourhood = _multiscale(b.query, b.points, b.normals, b.point_mask, self.radii)
+        local = torch.cat([self.enc(b.query), neighbourhood], -1)
         cond = [g[:, None, :].expand(-1, Q, -1)]
         if b.params.numel():
             cond.append(b.params[:, None, :].expand(-1, Q, -1))
@@ -338,25 +441,136 @@ class LargePhysicsModel(nn.Module):
         return {"mean": m.mean(0), "std": m.std(0), **self.ood(x)}
 
     @torch.no_grad()
-    def ood(self, x: Design, factor: float = 1.5) -> dict[str, object]:
-        """Geometry code distance to the nearest training design vs. the spread seen in training."""
+    def _ood_score(self, x: Design) -> tuple[float, list[str]]:
+        """O quanto este desenho está longe do treino, medido em **duas** réguas: a forma e a condição de operação.
+
+        A assinatura é um vetor só, mas somar forma e condição num único número esconde uma das duas: numa família que
+        roda quatro condições por corpo, a distância típica entre desenhos de treino é a distância entre condições, e um
+        corpo de forma inédita com uma condição conhecida fica *dentro* dessa escala — passa como se fosse conhecido.
+        Medido: dois corpos claramente diferentes ficam a 0,007–0,021 no código de geometria, contra ~0,5 do
+        espalhamento das condições. Aqui cada bloco é dividido pela **sua própria** escala, e o alarme atende a
+        qualquer um que passe do limite.
+
+        A forma é medida em **dois** vetores porque o código da rede, sendo uma média sobre pontos, não vê arranjo
+        (medido: triplicar as aletas move o código 0,07 do espaçamento típico). O segundo é :func:`shape_profile`, que
+        não é treinável e existe só para esta pergunta.
+        """
         if len(self.train_codes) < 2:
-            return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"]}
+            return 0.0, ["no training reference stored"], False
         x = self._on_device(x)
-        g = self.geo(x.points, x.normals)
-        dist = torch.cdist(g[None], self.train_codes)[0].min()
+        code = self.geo(x.points, x.normals)
         tc = self.train_codes
-        nn_train = torch.cdist(tc, tc).fill_diagonal_(float("inf")).min(1).values
-        ref = torch.quantile(nn_train, 0.95).clamp_min(1e-8)
-        reasons = []
-        score = float(dist / ref)
-        if score > factor:
-            reasons.append(f"geometry {score:.2f}x farther from the training designs than usual")
+        reasons: list[str] = []
+        # duas causas diferentes cabem no mesmo alarme, e o cartão tem de poder separá-las: um desenho cujo parâmetro
+        # cai fora do que o treino cobriu **extrapola** (o modelo está sendo perguntado sobre outro regime), e um
+        # desenho cuja assinatura está longe é **fora da distribuição** (forma ou arranjo que o acervo não tinha).
+        # Antes as duas viravam `ood: true` com a mesma cara, e um desenho com escore 0,02 contra limiar 1,5 aparecia
+        # sinalizado sem que o registro dissesse por quê.
+        extrapolates = False
         if x.params.numel() and len(self.param_lo):
             out = (x.params < self.param_lo) | (x.params > self.param_hi)
             if bool(out.any()):
                 reasons.append(f"operating parameters {out.nonzero().ravel().tolist()} outside the trained range")
-        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons}
+                extrapolates = True
+
+        n_forma = int(self.ood_shape_dim)
+        n_codigo = code.shape[-1]
+        n_condicao = max(0, tc.shape[-1] - n_codigo - n_forma)
+        tem_parametros = bool(x.params.numel()) and n_condicao > 0
+        codigos = tc[:, :n_codigo]
+        perfis = tc[:, n_codigo + n_condicao:] if n_forma else None
+        perfil = (self._standardize_profile(shape_profile(x.points, x.normals).to(code.device, code.dtype))
+                  if n_forma else None)
+        nota = 0.0
+        escala_codigo = self._reference(codigos)
+        if escala_codigo > 0.0:                      # 0 quando o acervo não varia forma: a régua não opina
+            nota = max(nota, float(torch.cdist(code[None], codigos)[0].min() / escala_codigo))
+        if perfil is not None and perfis is not None and perfil.numel() == perfis.shape[-1]:
+            # um ``model.pt`` gravado com outra versão do perfil tem outra largura: comparar seria erro de forma, e
+            # ignorar em silêncio seria pior — o bloco fica de fora e o cartão mostra `ood_shape_dim` diferente
+            escala_perfil = self._reference(perfis)
+            if escala_perfil > 0.0:
+                nota = max(nota, float(torch.cdist(perfil[None], perfis)[0].min() / escala_perfil))
+        elif perfil is not None:
+            perfil = None                      # larguras diferentes: o bloco não opina nesta versão do checkpoint
+
+        params = x.params.to(code.dtype) if tem_parametros else None
+        if params is not None:
+            if float(self.ood_params_normalized) > 0.5:
+                params = self._normalize_params(params)
+            parametros = tc[:, n_codigo:n_codigo + n_condicao]
+            escala_condicao = self._reference(parametros)
+            if escala_condicao > 0.0:
+                nota = max(nota, float(torch.cdist(params[None], parametros)[0].min() / escala_condicao))
+        if nota == 0.0 and not reasons:
+            # nenhum dos blocos varia no treino (o caso de um acervo de um corpo só): volta à régua única
+            assinatura = torch.cat([code] + ([params] if params is not None else [])
+                                   + ([perfil] if perfil is not None else []))
+            nota = float(torch.cdist(assinatura[None], tc)[0].min() / self._reference(tc))
+        return nota, reasons, extrapolates
+
+    def _reference(self, bloco: torch.Tensor, quantil: float = 0.5) -> float:
+        """A escala do "longe" num bloco: a distância mediana entre dois desenhos de treino distintos daquele bloco.
+
+        Já foi o 95º percentil da distância ao vizinho mais próximo, e isso quebra sempre que o acervo repete o mesmo
+        projeto com pequenas variações — o reservatório guarda um único código de geometria para 539 entradas e varia
+        só o passo de tempo, então *todo* desenho de treino tem um quase-duplicado ao lado, o vizinho mais próximo cai
+        para o passo do tempo, e a referência encolhe até o alarme acusar 98 de 98 desenhos. A mediana entre pares
+        não depende de quase-duplicatas: ela mede o tamanho do espaço de projeto, que é a escala em que "longe" faz
+        sentido. Um bloco que não varia no treino devolve 0, e quem chama trata 0 como "esta régua não opina".
+
+        ``quantil`` fica exposto porque a régua pode ser o quartil de baixo em vez da mediana, mas o padrão é a
+        mediana: no aerofólio completo, o percentil 25 e a mediana dão o mesmo valor (0,225) porque a distribuição das
+        distâncias entre perfis é degenerada, e um ajuste que não muda nada não deve ser o padrão.
+        """
+        unicos = torch.unique(bloco.detach().cpu(), dim=0)
+        if len(unicos) < 2:
+            return 0.0
+        passo = max(1, len(unicos) // 1200)          # a referência é aritmética de CPU: o acervo não cabe na GPU
+        amostra = unicos[::passo]
+        pares = torch.cdist(amostra, amostra).fill_diagonal_(float("nan"))
+        return float(torch.nanquantile(pares, 0.5))
+
+    @torch.no_grad()
+    def ood(self, x: Design, factor: float | None = None) -> dict[str, object]:
+        """Distância do **desenho** — geometria e operação — ao mais próximo do treino, contra o limiar calibrado.
+
+        A assinatura é o código de geometria seguido dos parâmetros. Só o código está errado sempre que a família
+        varre o parâmetro sobre uma nuvem de pontos fixa (o carro varre o ângulo da traseira nos mesmos pontos): aí
+        todos os desenhos têm o mesmo código, a referência colapsa para uma linha e a regra nunca dispara — que é
+        exatamente como o carro respondia com confiança a casos que não conhecia.
+
+        ``factor`` sobrepõe o limiar calibrado; sem ele vale o que :meth:`calibrate_ood` escolheu no conjunto de
+        validação, e o padrão de 1,5 quando não houve calibração.
+        """
+        if len(self.train_codes) < 2:
+            # sem referência não há alarme nem absolvição: a resposta é "não sei", e ela não pode virar "está tudo bem"
+            return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"],
+                    "extrapolates": False, "threshold": float(self.ood_factor)}
+        score, reasons, extrapolates = self._ood_score(x)
+        limiar = float(factor if factor is not None else float(self.ood_factor))
+        if score > limiar:
+            reasons.append(f"the design is {score:.2f}x farther from the training designs than the alarm allows "
+                           f"({limiar:.2f}x)")
+        return {"ood": bool(reasons), "ood_score": score, "reasons": reasons, "extrapolates": extrapolates,
+                "threshold": limiar}
+
+    @torch.no_grad()
+    def calibrate_ood(self, holdout: list[Design], target: float = 0.10, floor: float = 1.5) -> float:
+        """Escolhe o limiar do alarme no conjunto de validação, e devolve o valor.
+
+        Calibrar aqui é o que separa um alarme de um palpite: o limiar é o quantil que deixa passar ``target`` dos
+        desenhos de validação — corpos que o modelo nunca viu mas que **estão** dentro da distribuição. Um limite
+        que dispara neles é um alarme que grita com o normal, e alarme assim é desligado pelo operador na primeira
+        semana. O piso de 1,5 impede que uma validação fácil torne o alarme frouxo.
+        """
+        if len(holdout) < 2:
+            return float(self.ood_factor)
+        scores = sorted(self._ood_score(x)[0] for x in holdout)
+        indice = min(len(scores) - 1, max(0, int(round((1.0 - target) * (len(scores) - 1)))))
+        limiar = max(floor, scores[indice])
+        self.ood_factor = torch.tensor([limiar], device=self.ood_factor.device)
+        return float(limiar)
 
     @torch.no_grad()
     def remember_training_set(self, designs: list[Design], batch_size: int = 256) -> None:
@@ -375,29 +589,83 @@ class LargePhysicsModel(nn.Module):
                  for b in (stack_designs(designs[i:i + batch_size], device=dev)
                            for i in range(0, len(designs), batch_size))]
         stacked = torch.round(torch.cat(codes).detach().cpu(), decimals=6)
-        self.train_codes = torch.unique(stacked, dim=0).to(dev)
         if designs[0].params.numel():
-            P = torch.stack([d.params for d in designs]).to(dev)
-            self.param_lo, self.param_hi = P.min(0).values, P.max(0).values
+            # a assinatura é geometria **e** operação: uma família que varre o parâmetro sobre uma nuvem de pontos
+            # fixa teria um único código para todos os desenhos, e a referência viraria uma linha só
+            P = torch.stack([d.params.detach().cpu() for d in designs])
+            self.param_lo, self.param_hi = P.min(0).values.to(dev), P.max(0).values.to(dev)
+            # os parâmetros entram normalizados pela faixa de treino. Em unidade crua eles dominam a soma — vazão de
+            # 7.589 contra um código de geometria de ordem 1 — e a geometria some da assinatura; além disso, 0,1 num
+            # parâmetro que varia de 1 a 3 e 0,1 num que varia de 26 a 7.589 passam a valer o mesmo, que é o que
+            # "fora da faixa" quer dizer
+            stacked = torch.cat([stacked, self._normalize_params(P.to(dev)).detach().cpu()], dim=1)
+            self.ood_params_normalized = torch.tensor([1.0], device=dev)
+        else:
+            self.ood_params_normalized = torch.tensor([0.0], device=dev)
+        # o perfil de forma entra no fim da assinatura: o código da rede é o que ela aprendeu, e este é o que o
+        # alarme consegue ler — ver `shape_profile` para o motivo de não ser o mesmo vetor
+        perfis = torch.stack([shape_profile(d.points, getattr(d, "normals", torch.zeros(0, 3))) for d in designs])
+        self.ood_profile_mean = perfis.mean(0).to(dev)
+        self.ood_profile_std = perfis.std(0).clamp_min(1e-6).to(dev)
+        stacked = torch.cat([stacked, torch.round(self._standardize_profile(perfis.to(dev)), decimals=6)
+                             .detach().cpu()], dim=1)
+        self.ood_shape_dim = torch.tensor(int(perfis.shape[1]), device=dev)
+        self.train_codes = torch.unique(stacked, dim=0).to(dev)
+
+    def _standardize_profile(self, perfil: torch.Tensor) -> torch.Tensor:
+        """O perfil em unidades de espalhamento de treino, coluna a coluna. Sem `ood_profile_std` (checkpoint antigo),
+        o perfil volta como está."""
+        if len(self.ood_profile_std) != perfil.shape[-1]:
+            return perfil
+        return (perfil - self.ood_profile_mean.to(perfil.device, perfil.dtype)) / \
+            self.ood_profile_std.to(perfil.device, perfil.dtype)
+
+    def _normalize_params(self, p: torch.Tensor) -> torch.Tensor:
+        """O parâmetro como fração da faixa treinada: 0 no mínimo de treino, 1 no máximo, 1,2 fora dela."""
+        if len(self.param_lo) == 0 or len(self.param_hi) == 0:
+            return p
+        lo, hi = self.param_lo.to(device=p.device, dtype=p.dtype), self.param_hi.to(device=p.device, dtype=p.dtype)
+        return (p - lo) / (hi - lo).clamp_min(1e-8)
 
 
 def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, lr: float = 2e-3,
         freeze_geometry: bool = False, seed: int = 0, batch_designs: int | None = None,
-        device=None, on_epoch: Callable[[int, float], None] | None = None) -> list[float]:
+        device=None, on_epoch: Callable[[int, float], None] | None = None,
+        checkpoint_dir: str | Path | None = None, checkpoint_every_s: float = 900.0,
+        loss: str = "mse", weight_decay: float = 0.0) -> list[float]:
     """Train (or fine-tune with ``freeze_geometry=True``) on a list of designs.
 
     Bagging: each ensemble head sees its own bootstrap resample of the designs (fixed per call),
     so the spread between heads reflects how much the training designs constrain a prediction.
-    ``batch_designs`` trains that many designs per optimizer step (padded and masked, so the
-    result per design is the same as training it alone); ``None`` keeps the one-design loop.
+    ``batch_designs`` walks the designs that many per backward (padded and masked, so the result
+    per design is the same as training it alone) and steps the optimizer once per epoch; what it
+    bounds is the memory of a backward, which is what makes ~1000 designs trainable. ``None`` puts
+    every design in a single chunk and is only reasonable for a handful of them.
 
     ``on_epoch(epoch, loss)`` is called after every epoch, ``epoch`` counted from 1, and is how a caller reports
     progress on a fit that runs for hours; the default ``None`` costs one comparison per epoch and writes nothing.
+
+    ``checkpoint_dir`` makes the fit survive being killed: ``fit.pt`` is rewritten there at most every
+    ``checkpoint_every_s`` seconds and after the last epoch, carrying the weights, the optimizer and scheduler state and
+    the loss history, and a later call that finds it continues from the next epoch instead of from zero. The file is
+    removed when the fit reaches ``epochs``, so a finished run leaves nothing behind to resume. A checkpoint whose
+    recipe does not match this call — designs, epochs, batch size, learning rate or seed — is ignored and replaced,
+    because resuming a different run's state would report one fit's loss history as another's.
+
+    ``loss`` escolhe o que o gradiente persegue: ``"mse"`` (o padrão) é o erro quadrático médio por desenho, e
+    ``"relative"`` divide o erro de cada desenho pela energia do próprio alvo antes de somar. A diferença aparece
+    quando a norma do campo varia muito entre desenhos: no absoluto, os de alvo grande dominam o gradiente e os de
+    alvo pequeno ficam perto de zero; no relativo, todos pesam igual — que é a métrica que o cartão publica. A
+    perda não muda o número medido, só o que o treino decide olhar; os dois ficam no histórico, e o cartão registra
+    qual rodou.
     """
     g = torch.Generator().manual_seed(seed)
+    if loss not in ("mse", "relative"):
+        raise ValueError(f"loss must be 'mse' or 'relative', not {loss!r}")
     for p in model.geo.parameters():
         p.requires_grad_(not freeze_geometry)
-    opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr)
+    opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr,
+                           weight_decay=float(weight_decay or 0.0))
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     n, H = len(designs), len(model.heads)
     counts = torch.stack([torch.bincount(torch.randint(0, n, (n,), generator=g), minlength=n) for _ in range(H)])
@@ -408,10 +676,36 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
         model.to(device)
     size = n if batch_designs is None else max(1, min(int(batch_designs), n))
     chunks = [list(range(i, min(i + size, n))) for i in range(0, n, size)]
-    hist = []
-    for epoch in range(1, epochs + 1):
+    recipe = {"n_designs": n, "epochs": int(epochs), "batch_designs": size, "lr": float(lr), "seed": int(seed),
+              "freeze_geometry": bool(freeze_geometry), "loss": loss, "weight_decay": float(weight_decay or 0.0)}
+    state_path = None if checkpoint_dir is None else Path(checkpoint_dir) / "fit.pt"
+    hist: list[float] = []
+    first = 1
+    if state_path is not None and state_path.exists():
+        try:
+            state = torch.load(state_path, map_location="cpu", weights_only=True)
+        except (RuntimeError, ValueError, EOFError, OSError):   # not a checkpoint of ours: truncate, foreign, empty
+            state = None
+        if isinstance(state, dict) and state.get("recipe") == recipe:
+            model.load_state_dict(state["model"])
+            model.to(device)
+            opt.load_state_dict(state["opt"])
+            sched.load_state_dict(state["sched"])
+            hist = [float(v) for v in state["hist"]]
+            first = min(int(state["epoch"]) + 1, epochs + 1)
+        else:
+            state_path.unlink(missing_ok=True)
+
+    def _save(epoch: int) -> None:
+        tmp = state_path.with_suffix(".tmp")
+        torch.save({"schema": CHECKPOINT_SCHEMA, "recipe": recipe, "epoch": int(epoch), "hist": hist,
+                    "model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict()}, tmp)
+        tmp.replace(state_path)
+
+    last_save = time.monotonic()
+    for epoch in range(first, epochs + 1):
         opt.zero_grad()
-        loss = 0.0
+        total = 0.0
         for idx in chunks:
             b = stack_designs([designs[i] for i in idx], device=device)
             pred = model._members_batch(b)  # (H, B, Q, f)
@@ -420,12 +714,31 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
             err = (((pred - b.target[None]) ** 2) * m).sum(dim=(-1, -2)) / (
                 b.query_mask.sum(-1).clamp_min(1).to(pred.dtype)[None, :] * fields)  # (H, B)
             w = weights[:, idx].to(err.device)
-            loss = loss + (w * err).sum() / H
-        loss.backward()
+            if loss == "relative":
+                # a mesma lição do contato, na perda em vez de no campo: um erro quadrático absoluto é dominado pelos
+                # desenhos cujo alvo tem norma grande, e os de alvo pequeno ficam perto de zero no gradiente. Dividir
+                # pela energia de cada desenho faz todos pesarem igual em erro relativo, que é a métrica que o cartão
+                # publica — e a perda passa a ser a média do que se mede, não uma proxy com outro peso
+                energy = (((b.target[None]) ** 2) * m).sum(dim=(-1, -2)) / m.sum(dim=(-1, -2)).clamp_min(1)
+                err = err / (energy + 1e-8)
+            chunk = (w * err).sum() / H
+            # One backward per chunk and one step per epoch is the same update as summing every chunk and calling
+            # backward once — the gradient is additive — but only one chunk's graph is alive at a time. Summing the
+            # graphs of pp_wing3d's 150 chunks (960 points, attention quadratic in them) reached 4.4 GB and the fit
+            # was killed before it finished its first epoch.
+            chunk.backward()
+            total = total + chunk.detach()
         opt.step()
         sched.step()
-        hist.append(float(loss.detach()))
+        hist.append(float(total))
+        # the checkpoint goes down before the progress callback: reporting is cosmetic, and a callback that throws
+        # must not cost the epoch it was reporting on
+        if state_path is not None and (time.monotonic() - last_save >= checkpoint_every_s or epoch == epochs):
+            _save(epoch)
+            last_save = time.monotonic()
         if on_epoch is not None:
             on_epoch(epoch, hist[-1])
+    if state_path is not None and state_path.exists():
+        state_path.unlink()                      # finished: nothing to resume, and a stale file would be resumed
     model.remember_training_set(designs)
     return hist

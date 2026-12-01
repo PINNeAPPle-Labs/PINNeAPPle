@@ -14,7 +14,10 @@ remap, observed order and GCI, statistical convergence), ``dataset`` (the zoo da
 ``skill`` (skill against persistence, climatology and DMD with bootstrap intervals, physics checks), ``family``
 (the model family -- the paper's U-Net, a Fourier neural operator and the weather module's SphereUNet backbone -- and
 the equal-weight and adaptive ensembles over them), ``twin``, ``raytrace``, ``capture``.
+``skill`` (skill against persistence, climatology and DMD with bootstrap intervals, physics checks), ``twin``,
+``raytrace``, ``capture``. ``hydro_numba`` and ``hydro_warp`` are the two optional backends of the solver
+(``backend="numba"``, ``backend="warp"``; the second runs NVIDIA Warp kernels, on a GPU and behind ``wp.Tape``).
 """
-from .hydro import AccretionFlow, RIAFConfig, bondi_pw, torus_state
+from .hydro import AccretionFlow, RIAFConfig, accreted_mass, bondi_pw, torus_state
 
-__all__ = ["AccretionFlow", "RIAFConfig", "bondi_pw", "torus_state"]
+__all__ = ["AccretionFlow", "RIAFConfig", "accreted_mass", "bondi_pw", "torus_state"]

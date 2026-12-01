@@ -58,6 +58,7 @@
   * [Adaptive ensembles of physics models](core_concepts/physics_ensembles.md)
   * [Multiscale ensembles: scales, filters and closures](core_concepts/multiscale_ensembles.md)
   * [Physics audit: assumptions, routing, failure attribution](core_concepts/physics_audit.md)
+  * [Code verification by manufactured solutions](core_concepts/code_verification.md)
   * [Non-Hermitian physics: PT dimers and exceptional points](core_concepts/non_hermitian.md)
   * [Molecular visualisation: proteins on metal surfaces](core_concepts/molecular_visualization.md)
   * [Proof graphs: mathematics with evidence](core_concepts/proof_graphs.md)

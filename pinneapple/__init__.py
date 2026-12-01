@@ -620,6 +620,8 @@ _SUBMODULES = {
     "geom":      "pinneapple_design.geometry",
     "inference": "pinneapple_neural.predictor",
     "pinn":      "pinneapple_physics.pinn_solver",
+    # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
+    "fokasnets": "pinneapple_physics.fokasnets",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
     # advanced
@@ -627,11 +629,15 @@ _SUBMODULES = {
     "transfer":  "pinneapple_adaptation.transfer_learning",
     "meta":      "pinneapple_adaptation.meta_learning",
     "export":    "pinneapple_tools.model_export",
+    # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
+    "pipeline":  "pinneapple.pipeline",
     # quantum
     "quantum":   "pinneapple_quantum",
     # new features (v0.5)
     "symbolic":   "pinneapple_physics.symbolic_pde",
     "backend":    "pinneapple_tools.compute_backends",
+    # native execution backends behind one C ABI (C/C++ now; Rust/Fortran speak the same header)
+    "native":     "pinneapple_core.native",
     "dynamics":   "pinneapple_simulation.particle_dynamics",
     "worldmodel": "pinneapple_worldmodel",
     # decision layer (which experiment to run next)
@@ -776,6 +782,10 @@ _LAZY_ATTRS = {
     "approval_for": ("pinneapple_data.review", "approval_for"),
     "tensor": ("pinneapple_core.physics_tensor", "tensor"),
     "PhysicsTensor": ("pinneapple_core.physics_tensor", "PhysicsTensor"),
+    "study": ("pinneapple_intent", "study"),
+    "compile_study": ("pinneapple_intent", "compile_study"),
+    # a problem in words -> the study pipeline it needs, as a diagram and as JSON (pinneapple_advisor)
+    "advise": ("pinneapple_advisor", "advise"),
     "PhysicsModule": ("pinneapple_core.module", "PhysicsModule"),
     "Sequential": ("pinneapple_core.module", "Sequential"),
     "SolverModule": ("pinneapple_core.module", "SolverModule"),
@@ -807,6 +817,12 @@ _LAZY_ATTRS = {
     "StudyModel":      ("pinneapple_analysis.study_models", "StudyModel"),
     "score_against_reference": ("pinneapple_analysis.verification.physics_confidence_score",
                                 "score_against_reference"),
+    # the surrogate-model pipeline (pinneapple_pipeline), one object for the whole cycle
+    "SurrogatePipeline": ("pinneapple_pipeline", "SurrogatePipeline"),
+    # the pipeline's own configuration; pp.SurrogateConfig is pinneapple_design's (they are different objects)
+    "PipelineConfig": ("pinneapple_pipeline", "PipelineConfig"),
+    "PipelineRejected": ("pinneapple_pipeline", "PipelineRejected"),
+    "PipelineFailed": ("pinneapple_pipeline", "PipelineFailed"),
 }
 
 
@@ -962,6 +978,8 @@ __all__ = [
     "DragAdjointObjective", "naca_parametric",
     # CAD → CFD (Feature 20)
     "CFDMesh", "NSFlowSolver", "CADToCFDPipeline",
+    # Surrogate pipeline: problem -> data -> model -> verification -> export
+    "SurrogatePipeline", "PipelineConfig", "PipelineRejected", "PipelineFailed", "pipeline",
     # Lazy submodule aliases (v0.5)
     "symbolic", "backend", "dynamics", "worldmodel",
     # Decision layer (lazy): which physics-AI experiment to run next

@@ -6,6 +6,7 @@ from .koopman import KoopmanAutoencoder
 from .neural_rom import NeuralROM
 from .opinf import OperatorInference
 from .parametric import ParametricPOD, latin_hypercube
+from .physics_residual import PhysicsInformedROM, fit_physics_informed_rom
 from .pod import POD
 from .registry import ROMCatalog
 from .rom_hybrid import ROMHybrid
@@ -29,6 +30,8 @@ __all__ = [
     "ROMCatalog",
     "ParametricPOD",
     "latin_hypercube",
+    "PhysicsInformedROM",
+    "fit_physics_informed_rom",
     "TrustedLatentSurrogate",
     "ReducedModel",
     "ROMStudyResult",

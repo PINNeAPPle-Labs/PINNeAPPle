@@ -1,4 +1,120 @@
 {
+ "pinneapple_advisor.capabilities:tool": {
+  "inputs": {
+   "call": "pinneapple:solve",
+   "pt": "resolve o problema",
+   "en": "solves the problem"
+  },
+  "source": "pinneapple_advisor/capabilities.py"
+ },
+ "pinneapple_advisor.capabilities:verify_tools": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.compose:build": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.estimate:CostModel": {
+  "inputs": {},
+  "source": "tests/test_advisor.py:test_the_cost_model_shows_its_formula_and_grows_the_right_way"
+ },
+ "pinneapple_advisor.estimate:estimate_solve": {
+  "inputs": {
+   "family": "heat_equation",
+   "dim": 2,
+   "cells": 20000
+  },
+  "source": "tests/test_advisor.py:test_the_cost_model_shows_its_formula_and_grows_the_right_way"
+ },
+ "pinneapple_advisor.estimate:estimate_training": {
+  "inputs": {
+   "architecture": "fno",
+   "n_samples": 50
+  },
+  "source": "tests/test_advisor.py:test_training_cost_scales_with_samples_and_falls_on_a_gpu"
+ },
+ "pinneapple_advisor.extract:brief_prompt": {
+  "inputs": {
+   "text": "transient heat in a 3D bracket",
+   "unknown": [
+    "dimension",
+    "goal"
+   ]
+  },
+  "source": "tests/test_advisor.py:test_a_model_fills_only_what_the_rules_left_open_and_is_validated"
+ },
+ "pinneapple_advisor.extract:detect": {
+  "inputs": {
+   "text": "transient heat in a 3D bracket, I have the STEP"
+  },
+  "source": "tests/test_advisor.py:test_rules_read_what_the_sentence_states"
+ },
+ "pinneapple_advisor.extract:extract": {
+  "inputs": {
+   "text": "transient heat in a 3D bracket",
+   "call": false
+  },
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.extract:read_with_llm": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.questions:next_questions": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.questions:question": {
+  "inputs": {
+   "question_id": "dimension"
+  },
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.questions:questions": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor.schema:bi": {
+  "inputs": {
+   "pt": "texto",
+   "en": "text"
+  },
+  "source": "pinneapple_advisor/schema.py"
+ },
+ "pinneapple_advisor:advise": {
+  "inputs": {
+   "problem": "transient heat in a 3D bracket, I have the STEP but no mesh",
+   "answers": {
+    "evaluations_needed": 200
+   },
+   "llm": false,
+   "language": "pt"
+  },
+  "source": "tests/test_advisor.py:test_three_d_with_cad_gives_geometry_solver_and_mesh"
+ },
+ "pinneapple_advisor:advise_detailed": {
+  "inputs": {
+   "problem": "conduction in a 2D plate",
+   "llm": false
+  },
+  "source": "tests/test_advisor.py:test_build_is_the_same_plan_as_advise"
+ },
+ "pinneapple_advisor:brief": {
+  "inputs": {
+   "problem": "conduction in a 2D plate",
+   "llm": false
+  },
+  "source": "tests/test_advisor.py:test_rules_read_what_the_sentence_states"
+ },
+ "pinneapple_advisor:next_questions": {
+  "inputs": {},
+  "source": "tests/test_advisor.py"
+ },
+ "pinneapple_advisor:questions": {
+  "inputs": {},
+  "source": "tests/test_advisor.py:test_unknowns_are_the_open_questions_in_asking_order"
+ },
  "pinneapple_analysis.dynamics.dimensional:CurveCollapseAnalyzer": {
   "inputs": {
    "ensemble": []
@@ -1495,7 +1611,7 @@
  },
  "pinneapple_design.aero.aircraft_surrogate_demo:parse_request": {
   "inputs": {
-   "text": "Quero um surrogate de uma aeronave leve: \u00e1rea de asa 16 m\u00b2, alongamento 12, afilamento 0,6, enflechamento de 15\u00b0, tor\u00e7\u00e3o de -2\u00b0 e \u00e2ngulo de ataque de 4 graus."
+   "text": "Quero um surrogate de uma aeronave leve: área de asa 16 m², alongamento 12, afilamento 0,6, enflechamento de 15°, torção de -2° e ângulo de ataque de 4 graus."
   },
   "source": "tests/test_aero_aircraft_surrogate.py:75"
  },
@@ -2185,6 +2301,29 @@
   },
   "source": "tests/pinneapple_design/test_surrogate_inverse.py:153"
  },
+ "pinneapple_design.suspension.design:bushing_mass_kg": {
+  "inputs": {
+   "rate_n_per_mm": 900.0
+  },
+  "source": "written by hand: the nominal bush rate the corner starts from (tests/test_suspension_design.py measures the same rate through the compliance)"
+ },
+ "pinneapple_design.suspension.study:suspension_study": {
+  "inputs": {
+   "corner_mass_kg": 350.0,
+   "bump_g": 3.0,
+   "toe_target_deg_per_kn": 0.45,
+   "budget": 14,
+   "mesh": "coarse"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
+ "pinneapple_design.suspension.study:suspension_verify": {
+  "inputs": {
+   "budget": 14,
+   "mesh": "fine"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
  "pinneapple_design.thermal.fin_array_speed:design_by_name": {
   "inputs": {
    "name": "baseline"
@@ -2338,6 +2477,12 @@
   },
   "source": "tests/test_flow_library_nodes.py:43"
  },
+ "pinneapple_flow.nodes_ext.advisor:build_flow": {
+  "inputs": {
+   "text": "transient heat in a 3D bracket"
+  },
+  "source": "pinneapple_flow/nodes_ext/advisor.py"
+ },
  "pinneapple_flow.nodes_ext.aircraft_surrogate:wants_renders": {
   "inputs": {
    "text": "a 3-D aircraft surrogate with Blender renders of the streamlines"
@@ -2398,7 +2543,7 @@
  },
  "pinneapple_flow.planner.extensions:match": {
   "inputs": {
-   "text": "Quero um surrogate da aerodin\u00e2mica 3D de uma aeronave, alongamento 12, verificado pelo VeriPhysics"
+   "text": "Quero um surrogate da aerodinâmica 3D de uma aeronave, alongamento 12, verificado pelo VeriPhysics"
   },
   "source": "tests/test_aero_aircraft_surrogate.py:121"
  },
@@ -3024,6 +3169,91 @@
   },
   "source": "tests/test_rover_realism.py:214"
  },
+ "pinneapple_intent.compile:compile_study": {
+  "inputs": {
+   "text": "a 12 mm steel wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K"
+  },
+  "source": "docs/guides/intent_to_study.md"
+ },
+ "pinneapple_intent.compile:normalise_units": {
+  "inputs": {
+   "text": "k = 5 W/mK and h = 3 W/m2K"
+  },
+  "source": "tests/test_intent_study.py:60"
+ },
+ "pinneapple_intent.execute:study": {
+  "inputs": {
+   "text": "a 12 mm steel wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K"
+  },
+  "source": "docs/guides/intent_to_study.md"
+ },
+ "pinneapple_intent.families.beam_cantilever:closed_form": {
+  "inputs": {
+   "depth": 1.0,
+   "height": 0.02,
+   "length": 0.5,
+   "load": 500.0,
+   "poisson": 0.3,
+   "youngs_modulus": 210000000000.0
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.families.heat_wall:closed_form": {
+  "inputs": {
+   "ambient": 298.15,
+   "conductivity": 200.0,
+   "h_conv": 12.0,
+   "hot_side": 573.15,
+   "thickness": 0.012
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.families.laminar_pipe:hagen_poiseuille": {
+  "inputs": {
+   "density": 998.2,
+   "diameter": 0.02,
+   "flow_rate": 8.333e-06,
+   "length": 3.0,
+   "viscosity": 0.001
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.families.laminar_pipe:radial_profile": {
+  "inputs": {
+   "diameter": 0.02,
+   "flow_rate": 8.333e-06,
+   "length": 3.0,
+   "n": 64,
+   "viscosity": 0.001
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.family:check": {
+  "inputs": {
+   "name": "the value is finite",
+   "passed": true
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.family:get_family": {
+  "inputs": {
+   "name": "heat_wall"
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.family:relative_error": {
+  "inputs": {
+   "measured": 572.953,
+   "reference": 572.952
+  },
+  "source": "tests/test_intent_study.py"
+ },
+ "pinneapple_intent.family:select_family": {
+  "inputs": {
+   "text": "a 12 mm steel wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K"
+  },
+  "source": "tests/test_intent_study.py"
+ },
  "pinneapple_lab.curation:check_line": {
   "inputs": {
    "check": {
@@ -3081,9 +3311,9 @@
    "rec": {
     "headline": {
      "label": "drag vs wind tunnel (Ahmed, Ramm & Faltin, 1984)",
-     "label_pt": "arrasto vs t\u00fanel de vento (Ahmed, Ramm & Faltin, 1984)",
-     "label_short_pt": "arrasto vs t\u00fanel de vento (Ahmed 1984)",
-     "text": "drag vs wind tunnel \u00b7 Ahmed, Ramm & Faltin (1984), 25 deg slant"
+     "label_pt": "arrasto vs túnel de vento (Ahmed, Ramm & Faltin, 1984)",
+     "label_short_pt": "arrasto vs túnel de vento (Ahmed 1984)",
+     "text": "drag vs wind tunnel · Ahmed, Ramm & Faltin (1984), 25 deg slant"
     }
    }
   },
@@ -3280,6 +3510,14 @@
    "seed": 1
   },
   "source": "tests/pinneapple_neural/test_rom_pieces_core_contracts.py:109"
+ },
+ "pinneapple_neural.lpm:ellipse_design_space": {
+  "inputs": {
+   "n": 120,
+   "n_points": 32,
+   "seed": 5
+  },
+  "source": "tests/test_lpm.py:100"
  },
  "pinneapple_neural.physicsnemo_bridge.field_operators:grid_graph": {
   "inputs": {
@@ -3939,6 +4177,16 @@
    "ratio": 1.6875
   },
   "source": "tests/test_closed_form_rocket_nozzle.py:20"
+ },
+ "pinneapple_physics.closed_form.rocket_nozzle:nozzle_performance": {
+  "inputs": {
+   "R_gas": 320.0,
+   "T_chamber": 3000.0,
+   "area_ratio_exit": 10.0,
+   "gamma": 1.22,
+   "p_chamber": 7000000.0
+  },
+  "source": "tests/test_lpm_pipeline.py:120"
  },
  "pinneapple_physics.closed_form.rocket_nozzle:pressure_ratio": {
   "inputs": {
@@ -5395,18 +5643,18 @@
     "horizon": "6h",
     "input_window": "48 steps (8h)",
     "inputs": [
-     "T_in (\u00b0C)",
+     "T_in (°C)",
      "flow_rate (kg/s)",
-     "T_ambient (\u00b0C)",
+     "T_ambient (°C)",
      "pressure (bar)"
     ],
     "outputs": [
-     "T_out (\u00b0C)"
+     "T_out (°C)"
     ],
     "task_type": "forecasting",
     "title": "Heat Exchanger: Outlet Temperature Forecast",
     "validation": {
-     "acceptance_criteria": "MAE < 0.5\u00b0C at 6h horizon",
+     "acceptance_criteria": "MAE < 0.5°C at 6h horizon",
      "primary_metrics": [
       "MAE"
      ],
@@ -5462,18 +5710,18 @@
     "horizon": "6h",
     "input_window": "48 steps (8h)",
     "inputs": [
-     "T_in (\u00b0C)",
+     "T_in (°C)",
      "flow_rate (kg/s)",
-     "T_ambient (\u00b0C)",
+     "T_ambient (°C)",
      "pressure (bar)"
     ],
     "outputs": [
-     "T_out (\u00b0C)"
+     "T_out (°C)"
     ],
     "task_type": "forecasting",
     "title": "Heat Exchanger: Outlet Temperature Forecast",
     "validation": {
-     "acceptance_criteria": "MAE < 0.5\u00b0C at 6h horizon",
+     "acceptance_criteria": "MAE < 0.5°C at 6h horizon",
      "primary_metrics": [
       "MAE"
      ],
@@ -5664,7 +5912,7 @@
  },
  "pinneapple_security.privacy:find_pii": {
   "inputs": {
-   "text": "Contato: ana.souza@empresa.com.br, tel +55 11 98765-4321, CPF 529.982.247-25, CNPJ 11.222.333/0001-81, cart\u00e3o 4111 1111 1111 1111, servidor 10.0.0.12. Medida 529.982.247-24 n\u00e3o \u00e9 CPF; run 12345678901 tamb\u00e9m n\u00e3o."
+   "text": "Contato: ana.souza@empresa.com.br, tel +55 11 98765-4321, CPF 529.982.247-25, CNPJ 11.222.333/0001-81, cartão 4111 1111 1111 1111, servidor 10.0.0.12. Medida 529.982.247-24 não é CPF; run 12345678901 também não."
   },
   "source": "tests/pinneapple_security/test_privacy_dp.py:22"
  },
@@ -5682,7 +5930,7 @@
  },
  "pinneapple_security.privacy:redact": {
   "inputs": {
-   "text": "Contato: ana.souza@empresa.com.br, tel +55 11 98765-4321, CPF 529.982.247-25, CNPJ 11.222.333/0001-81, cart\u00e3o 4111 1111 1111 1111, servidor 10.0.0.12. Medida 529.982.247-24 n\u00e3o \u00e9 CPF; run 12345678901 tamb\u00e9m n\u00e3o."
+   "text": "Contato: ana.souza@empresa.com.br, tel +55 11 98765-4321, CPF 529.982.247-25, CNPJ 11.222.333/0001-81, cartão 4111 1111 1111 1111, servidor 10.0.0.12. Medida 529.982.247-24 não é CPF; run 12345678901 também não."
   },
   "source": "tests/pinneapple_security/test_privacy_dp.py:24"
  },
@@ -8115,6 +8363,20 @@
   },
   "source": "tests/test_digital_twin_library.py:205"
  },
+ "pinneapple_systems.digital_twin.library.carbon_capture:flue_molar_mass": {
+  "inputs": {
+   "co2_fraction": 0.12
+  },
+  "source": "tests/test_digital_twin_library.py:985"
+ },
+ "pinneapple_systems.digital_twin.library.carbon_capture:solvent_capacity": {
+  "inputs": {
+   "circulation_mass_flow": 660.0,
+   "mea_mass_fraction": 0.3,
+   "loading_window": 0.26
+  },
+  "source": "tests/test_digital_twin_library.py:991"
+ },
  "pinneapple_systems.digital_twin.library.chemical_plant:equilibrium_constant": {
   "inputs": {
    "delta_h": -90000.0,
@@ -8492,7 +8754,7 @@
  },
  "pinneapple_systems.process_components.joule_thomson:parse_valve_request": {
   "inputs": {
-   "text": "inlet pressure 70 bar, inlet temperature 25 \u00b0C, outlet pressure 20 bar, Cv 20, DN 100. My CFD outlet temperature is 24.6 \u00b0C. Methane 92 %, ethane 5 %, nitrogen 3 %"
+   "text": "inlet pressure 70 bar, inlet temperature 25 °C, outlet pressure 20 bar, Cv 20, DN 100. My CFD outlet temperature is 24.6 °C. Methane 92 %, ethane 5 %, nitrogen 3 %"
   },
   "source": "tests/test_valve_joule_thomson.py:10"
  },
@@ -8855,7 +9117,7 @@
    "date": "January 1, 2026",
    "report_id": "TR-0",
    "subtitle": "Unit test",
-   "title": "A test report with u\u2080 and 10\u207b\u00b3"
+   "title": "A test report with u₀ and 10⁻³"
   },
   "source": "tests/test_paperkit.py:90"
  },

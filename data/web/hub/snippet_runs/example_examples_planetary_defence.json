@@ -1,0 +1,12 @@
+{
+ "code_hash": "88eea1f96dc96595",
+ "figures": [],
+ "id": "example:examples/planetary_defence",
+ "ok": true,
+ "recorded": "2026-11-29",
+ "seconds": 0.54,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Apophis 2029: what a kinetic impactor buys, and how far ahead the miss can be guaranteed | astronomy | curated\nbeta_recovered_from_dart 3.649 \nperiod_change_implied_minutes -32.592 min\napophis_2029_miss_km 38356.2 km\napophis_miss_1000kg_5yr_km 38560.3 km\napophis_miss_10000kg_10yr_km 40765.0 km",
+ "timed_out": false
+}

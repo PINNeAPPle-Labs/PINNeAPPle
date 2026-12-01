@@ -180,6 +180,19 @@ lê (Cl, Δp, resistência térmica, empuxo). Custo medido: ~1 h por família, m
 ### 3.6 Solver que a campanha não roda aqui
 
 - **Elmer** (4 famílias de eletromagnetismo): sem `.sif` de exemplo, a sintaxe se depura no contêiner; dias.
+- **Code_Aster** (é o solver **principal** de 4 famílias do roadmap — `refractory`, `offshore_riser`, `dam`, `welding`
+  — e alternativa em 11): medido em 01/12/2026, **não há contêiner que rode nesta máquina**. Nenhuma imagem publica
+  tag arm64 (`simvia/code_aster`, `jesusbill/code_aster`, `sanzoghenzo/code-aster`, `qarnotlab/code_aster`,
+  `tefe/salome-meca`, `ibsim/vl_salomemeca` são todas amd64), e a única que diz ser arm64 — `openeuler/code_aster`, da
+  mesma organização do `openeuler/elmer` que a campanha **verificou** em 30/11 — é uma árvore de 2017 com `waf
+  configure` feito e **7 898 arquivos objeto e nenhum `.so`**: sem `as_run`, sem `run_aster`, nada ligado. É uma
+  compilação interrompida, não uma instalação. Sobram emular amd64 (`qemu-user-static` no guest, e um FEM emulado
+  serve para conferir um caso, não para produzir resultado) ou compilar do fonte — horas. E o trabalho do backend
+  depois disso é o mesmo: escrever a malha em MED, templatar o `.comm`, ler o `.rmed`; cerca de uma semana para a
+  primeira física, contra um dia do MBDyn. Comparação medida em
+  `PINNeAPPle/docs/guides/external_solver_contract.md`, seção "Code_Aster: the one that is a platform, not a program".
+*Primeiro passo:* nenhum até um cliente pedir justificativa nos termos do EDF (fluência, dano, fadiga térmica) ou até a
+família `refractory` — que é onde há entregável vivo e **não tem modelo nosso** — virar modelo com cartão.
 - ~~**OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.~~ **Corrigido em
   01/12/2026: não há compilação nenhuma, e o caso rodou.** O PPA `opm/ppa` publica **arm64** (o
   `binary-arm64/Packages.gz` lista `libopm-simulators-bin`), então uma VM Linux com `limactl --vm-type=vz` e um

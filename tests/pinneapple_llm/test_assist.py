@@ -234,3 +234,23 @@ def test_as_assist_accepts_a_bare_callable_as_the_old_client():
     with pytest.warns(DeprecationWarning):
         llm = as_assist(client=lambda prompt, system: "{}")
     assert llm.call is not None
+
+
+# --------------------------------------------------------------------------- run_id
+def test_the_run_id_reaches_the_logged_row(tmp_path):
+    from pinneapple_llm import call_llm
+
+    store = ConversationStore(str(tmp_path / "r.sqlite3"))
+    llm = LLMAssist(call=lambda p, s: "{}", run_id="run-42", conversation_store=store)
+    store.log(module="pinneapple_llm.agent_loop", provider="ollama", user_prompt="q", response="{}",
+              run_id=llm.run_id, accepted=True)
+    record = store.query()[0]
+    assert record.run_id == "run-42" and record.accepted is True
+
+
+def test_acceptance_rate_separates_refused_from_unchecked(tmp_path):
+    store = ConversationStore(str(tmp_path / "a.sqlite3"))
+    store.log(module="m", provider="ollama", user_prompt="q", response="{}", accepted=True)
+    store.log(module="m", provider="ollama", user_prompt="q", response="{}", accepted=False)
+    store.log(module="m", provider="ollama", user_prompt="q", response="{}")          # never checked
+    assert store.acceptance_rate()["m"] == {"total": 3, "accepted": 1, "unchecked": 1, "refused": 1}

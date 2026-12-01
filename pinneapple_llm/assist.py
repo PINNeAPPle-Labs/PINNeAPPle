@@ -62,6 +62,7 @@ class LLMAssist:
     call: Callable[[str, str], str] | None = None
     provider_kwargs: dict[str, Any] | None = None
     client: Any = None
+    run_id: str | None = None
 
     # -- raw access ---------------------------------------------------------
     def ask_text(
@@ -96,6 +97,7 @@ class LLMAssist:
             max_tokens=max_tokens,
             temperature=temperature,
             module=module,
+            run_id=self.run_id,
             conversation_store=self.conversation_store,
             **(self.provider_kwargs or {}),
         )

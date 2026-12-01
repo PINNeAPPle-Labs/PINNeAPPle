@@ -143,8 +143,17 @@ lê (Cl, Δp, resistência térmica, empuxo). Custo medido: ~1 h por família, m
 ### 3.6 Solver que a campanha não roda aqui
 
 - **Elmer** (4 famílias de eletromagnetismo): sem `.sif` de exemplo, a sintaxe se depura no contêiner; dias.
-- **OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.
-*Primeiro passo:* nenhum até haver demanda de cliente; as duas famílias funcionam com referência analítica/acervo.
+- ~~**OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.~~ **Corrigido em
+  01/12/2026: não há compilação nenhuma, e o caso rodou.** O PPA `opm/ppa` publica **arm64** (o
+  `binary-arm64/Packages.gz` lista `libopm-simulators-bin`), então uma VM Linux com `limactl --vm-type=vz` e um
+  `apt-get install` de 74 MB põe o `flow 2026.10` nativo nesta máquina — sem Docker, sem emulação, cerca de vinte
+  minutos de trabalho. O deck que o gêmeo escreve fechou em **0,51 %** contra a referência de tanque (286,464 bar
+  medidos, 285,000 bar de referência, 300 células, 12 passos, 0,17 s) e o caso de campo do SPE10 (1 122 000 células)
+  roda em ~20 min em 4 núcleos. Evidência e roteiro em
+  `pinneapple-engineering-api/docs/dev/dados/opm-2026-12-01/`; o bloqueio que sobra não é o solver, é a família
+  `pp_reservoir_opm` ainda não ter cartão medido contra ele.
+*Primeiro passo:* nenhum para o Elmer até haver demanda de cliente; para o reservatório, medir o cartão contra o
+`solver` e não só contra o acervo.
 
 ### 3.7 `pp_airfoil_cfd` sem cartão
 

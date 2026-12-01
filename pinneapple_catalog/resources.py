@@ -25,8 +25,8 @@ Rules, matching the research doc:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
 
+from pinneapple_core.errors import BadValue, MissingExtra, install_hint
 from pinneapple_neural._licencas import require_research_use
 
 CHECKED_ON = "2026-09-24"
@@ -47,11 +47,11 @@ class Resource:
     commercial: str
     url: str
     rating: str
-    paper: Optional[str] = None
-    size: Optional[str] = None
-    hf_repo: Optional[Tuple[str, str]] = None  # (repo_id, "dataset" | "model")
+    paper: str | None = None
+    size: str | None = None
+    hf_repo: tuple[str, str] | None = None  # (repo_id, "dataset" | "model")
     notes: str = ""
-    tags: Tuple[str, ...] = field(default_factory=tuple)
+    tags: tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def research_only(self) -> bool:
@@ -70,7 +70,7 @@ def _r(**kw) -> Resource:
     return Resource(**kw)
 
 
-_RESOURCES: List[Resource] = [
+_RESOURCES: list[Resource] = [
     # ── Fluids / CFD datasets ────────────────────────────────────────────
     _r(id="pdebench", name="PDEBench", kind="dataset", domain="cfd",
        summary="Advection, Burgers, diffusion-reaction, Darcy 2D, shallow water, compressible NS 1D/2D/3D, "
@@ -97,6 +97,20 @@ _RESOURCES: List[Resource] = [
        license="CC-BY-NC-SA-4.0 (data)", commercial="no", url="https://blastnet.github.io/",
        paper="Chung et al., BLASTNet 2.0, NeurIPS 2023 Datasets & Benchmarks, arXiv:2309.13457",
        size="4.8 TB", rating="reference", tags=("combustion", "turbulence")),
+    _r(id="capsule_aeroheating", name="Capsule aeroheating (Bijective Systems)", kind="dataset", domain="cfd",
+       summary="Laminar forebody heat flux and pressure on parametric entry capsules: 1.024 capsules from a "
+               "Newtonian panel method, 64 of them also from second-order laminar Navier-Stokes (Eilmer). Every wall "
+               "has the same 2.361 nodes and node i is the same point of the heat shield on every capsule and at "
+               "both fidelities, so the two fidelities subtract node by node -- the cleanest public multi-fidelity "
+               "corpus this catalog has. Mach 6-15, 40-80 km, D 0.8-5.5 m, zero incidence, 300 K wall.",
+       license="CC-BY-4.0 (data), Apache-2.0 (bijective-gamut reader)", commercial="yes",
+       url="https://huggingface.co/datasets/bijective/capsule-aeroheating",
+       size="77 MB (wall), 470 MB (flow fields)", hf_repo=("bijective/capsule-aeroheating", "dataset"),
+       rating="use_now",
+       notes="The card's licence was read on 2026-11-17. The cheap model's heat flux is 18.3 % off the CFD one in "
+             "relative L2 over the 64 cases: that is the baseline a surrogate has to beat. Read it with "
+             "pinneapple_data.datasets.capsule_aeroheating.",
+       tags=("multi-fidelity", "hypersonic", "aeroheating", "reentry", "eilmer")),
     _r(id="the_well", name="The Well", kind="dataset", domain="multiphysics",
        summary="16 datasets / 15 TB: shear_flow, rayleigh_benard, turbulent_radiative_layer, "
                "euler_multi_quadrants, MHD, supernova... Uniform HDF5, HF streaming, FNO/TFNO/U-Net baselines.",
@@ -104,7 +118,8 @@ _RESOURCES: List[Resource] = [
        url="https://github.com/PolymathicAI/the_well",
        paper="Ohana et al., The Well, NeurIPS 2024 Datasets & Benchmarks, arXiv:2412.00568",
        size="6.9 GB .. 5.1 TB per dataset", rating="use_now",
-       notes="euler_multi_quadrants_openBC, MHD_64, turbulent_radiative_layer_3D and supernova_128 have no "
+       notes="This is the collection; the datasets are separate entries, the_well/<dataset>, each with its own "
+             "licence. euler_multi_quadrants_openBC, MHD_64, turbulent_radiative_layer_3D and supernova_128 have no "
              "license tag on HF (unverified); per-model licenses of polymathic-ai/* unverified."),
     _r(id="realpdebench", name="RealPDEBench", kind="dataset", domain="cfd",
        summary="Real experimental data paired with simulation: cylinder wake, controlled cylinder, tandem FSI, "
@@ -379,7 +394,60 @@ _RESOURCES: List[Resource] = [
        url="https://github.com/MDIL-SNU/SevenNet", rating="skip"),
 ]
 
-_BY_ID: Dict[str, Resource] = {}
+# ── The Well, one entry per dataset ───────────────────────────────────────────────────────────────────────
+# The collection entry above is the umbrella; a caller that wants one scenario asks for it by name, because The Well
+# publishes each dataset as its own Hugging Face repository and they do not all carry the same license. The four
+# whose cards were found without a license tag stay "unverified" (and so research-only through the gate) instead of
+# inheriting the collection's CC BY 4.0: a missing license means all rights reserved.
+_WELL_DATASETS: tuple[tuple[str, str], ...] = (
+    ("acoustic_scattering_discontinuous", "acoustic wave propagation through discontinuous material properties, 2-D"),
+    ("acoustic_scattering_inclusions", "acoustic wave propagation scattering off embedded inclusions, 2-D"),
+    ("acoustic_scattering_maze", "acoustic wave propagation through a maze-like domain, 2-D"),
+    ("active_matter", "self-propelled rod-like particles in a Stokes fluid, 2-D"),
+    ("convective_envelope_rsg", "radiation-hydrodynamics of a red supergiant's convective envelope, 3-D"),
+    ("euler_multi_quadrants_openBC", "compressible Euler from multi-quadrant Riemann data, open boundaries, 2-D"),
+    ("euler_multi_quadrants_periodicBC", "compressible Euler from multi-quadrant Riemann data, periodic, 2-D"),
+    ("gray_scott_reaction_diffusion", "two-species reaction-diffusion with Turing-type patterns, 2-D"),
+    ("helmholtz_staircase", "time-harmonic acoustic scattering off a periodic staircase, 2-D"),
+    ("MHD_64", "compressible magnetohydrodynamic turbulence at 64^3, 3-D"),
+    ("MHD_256", "compressible magnetohydrodynamic turbulence at 256^3, 3-D"),
+    ("planetswe", "shallow water on a rotating sphere, 2-D"),
+    ("post_neutron_star_merger", "general-relativistic MHD of a post-merger accretion disk, 3-D"),
+    ("rayleigh_benard", "buoyancy-driven thermal convection between heated and cooled plates, 2-D"),
+    ("rayleigh_benard_uniform", "Rayleigh-Benard convection on a uniform grid, 2-D"),
+    ("rayleigh_taylor_instability", "heavy fluid over light fluid under gravity, 3-D"),
+    ("shear_flow", "incompressible shear layer with Kelvin-Helmholtz instabilities, 2-D"),
+    ("supernova_explosion_64", "supernova blast wave into a turbulent interstellar medium at 64^3, 3-D"),
+    ("supernova_explosion_128", "supernova blast wave into a turbulent interstellar medium at 128^3, 3-D"),
+    ("turbulence_gravity_cooling", "interstellar medium with self-gravity and radiative cooling, 3-D"),
+    ("turbulent_radiative_layer_2D", "radiatively cooling turbulent mixing layer, 2-D"),
+    ("turbulent_radiative_layer_3D", "radiatively cooling turbulent mixing layer, 3-D"),
+    ("viscoelastic_instability", "instabilities in viscoelastic channel flow, 2-D"),
+    ("viscoelastic_instability_v2", "the revised release of viscoelastic_instability, 2-D"),
+)
+
+#: Datasets of The Well whose Hugging Face card carries no license tag: recorded as unverified, not as CC BY 4.0.
+_WELL_UNVERIFIED = frozenset({"euler_multi_quadrants_openBC", "MHD_64", "turbulent_radiative_layer_3D",
+                              "supernova_explosion_128"})
+
+for _dataset, _what in _WELL_DATASETS:
+    _clear = _dataset not in _WELL_UNVERIFIED
+    _RESOURCES.append(_r(
+        id=f"the_well/{_dataset}", name=f"The Well: {_dataset}", kind="dataset", domain="multiphysics",
+        summary=f"{_what[0].upper()}{_what[1:]}. One scenario of the the_well collection, in that collection's "
+                "uniform HDF5 layout; read it with pinneapple_data.adapters.load_well_volumes.",
+        license="CC-BY-4.0 (data on HF), BSD-3-Clause (code)" if _clear else "not declared on HF (no license tag)",
+        commercial="yes" if _clear else "unverified",
+        url=f"https://huggingface.co/datasets/polymathic-ai/{_dataset}",
+        paper="Ohana et al., The Well, NeurIPS 2024 Datasets & Benchmarks, arXiv:2412.00568",
+        rating="use_now" if _clear else "reference",
+        hf_repo=(f"polymathic-ai/{_dataset}", "dataset"),
+        notes=("Licence taken from the dataset card as read with the collection on " + CHECKED_ON + "."
+               if _clear else
+               "The card states no licence, so this is treated like no licence at all: internal benchmarks only. "
+               "Read the card before any other use.")))
+
+_BY_ID: dict[str, Resource] = {}
 for _res in _RESOURCES:
     if _res.id in _BY_ID:
         raise ValueError(f"duplicate resource id: {_res.id}")
@@ -389,11 +457,11 @@ for _res in _RESOURCES:
 
 
 def list_resources(
-    kind: Optional[str] = None,
-    domain: Optional[str] = None,
-    rating: Optional[str] = None,
+    kind: str | None = None,
+    domain: str | None = None,
+    rating: str | None = None,
     commercial_only: bool = False,
-) -> List[Resource]:
+) -> list[Resource]:
     """Resources filtered by kind/domain/rating; ``commercial_only`` keeps ``commercial == "yes"``."""
     out = list(_RESOURCES)
     if kind is not None:
@@ -422,22 +490,24 @@ def require_allowed(resource_id: str) -> Resource:
     return res
 
 
-def fetch(resource_id: str, *, allow_patterns=None, local_dir: Optional[str] = None,
-          token: Optional[str] = None, revision: Optional[str] = None) -> str:
+def fetch(resource_id: str, *, allow_patterns=None, local_dir: str | None = None,
+          token: str | None = None, revision: str | None = None) -> str:
     """Download a Hugging Face-hosted resource (after the license gate); returns the local path.
 
     Use ``allow_patterns`` to fetch a subset: several datasets here are terabytes.
     """
     res = require_allowed(resource_id)
     if res.hf_repo is None:
-        raise ValueError(
-            f"{res.name} is not hosted on the Hugging Face Hub; get it from {res.url} "
-            "(see PINNeAPPle-CFD/docs/7.Recursos-publicos.md section 8 for the access plan)."
+        raise BadValue(
+            f"{res.name} is not hosted on the Hugging Face Hub, so fetch() cannot download it",
+            fix=f"get it from {res.url} (see PINNeAPPle-CFD/docs/7.Recursos-publicos.md section 8 for the access "
+                f"plan), and hand the local path to the loader",
         )
     try:
         from huggingface_hub import snapshot_download
     except ImportError as e:
-        raise ImportError('fetch requires the "hub" extra: pip install "pinneapple[hub]"') from e
+        raise MissingExtra("fetch() downloads from the Hub, which needs huggingface_hub",
+                           fix=install_hint("hub", "huggingface_hub")) from e
     repo_id, repo_type = res.hf_repo
     return snapshot_download(repo_id=repo_id, repo_type=repo_type, allow_patterns=allow_patterns,
                              local_dir=local_dir, token=token, revision=revision)

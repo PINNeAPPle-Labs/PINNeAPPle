@@ -810,6 +810,7 @@
     "tests/test_support_matrix.py",
     "tests/test_surrogate_drift.py",
     "tests/test_surrogate_loop.py",
+    "tests/test_surrogate_pipeline.py",
     "tests/test_surrogate_policy.py",
     "tests/test_surrogate_workflow.py",
     "tests/test_tag_solve_kwargs.py",

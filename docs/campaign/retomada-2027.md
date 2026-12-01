@@ -38,7 +38,7 @@ Erro de held-out de cada família com cartão medido, contra a tolerância que e
 | `pp_car` | 10 | 0,130 | 0,153 | 0,14 | **sim** | dentro do envelope |
 | `pp_nozzle` | 400 | 0,042 | 0,062 | 0,02 | não | agregado |
 | `pp_airfoil` | 900 | 0,108 | 0,599 | 0,05 | não | agregado |
-| `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 0,10 | não | agregado |
+| `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 0,10 | não | agregado (cenário novo: **0,332**, ver 3.1) |
 | `pp_fin` | 300 | 0,204 | 0,261 | 0,05 | não | agregado |
 | `pp_shift_wing` | 14 | 0,347 | 0,345 | 0,15 | não | dentro do envelope |
 
@@ -75,6 +75,37 @@ e corrigir a tolerância com a justificativa — sem mudar o número medido.
 horizonte treinado, 51,7 % fora do envelope) e a cobertura da caixa é 0,48. O erro é inteiramente de extrapolação.
 *Primeiro passo:* ou o treino cobre mais tempo (mais cenários do SPE10), ou a família para de prometer a caixa que não
 cobre — a segunda é barata e honesta: a família declara uma tolerância que ela não pode sustentar fora do envelope.
+
+**Medido em 01/12/2026 — o 0,157 é otimista, e agora se sabe quanto.** Os 98 desenhos de teste saem de onze
+reservatórios que o modelo **viu**; a pergunta que um cliente faz é outra. Rodei um cenário novo de verdade
+(`conf-001`: realização de permeabilidade com semente que a campanha não usou, os quatro parâmetros dentro da caixa) no
+OPM Flow 2026.10 e comparei com a previsão do modelo do cartão, sem retreino:
+
+| medição | agrupado | passo 1 | passo 49 (5,4 anos) |
+|---|---|---|---|
+| cenário **novo** (`conf-001`) | **0,332** | 0,108 | 0,537 |
+| controle `gas-003` (held-out) | 0,162 | 0,050 | 0,279 |
+| controle `water-000` (held-out) | 0,154 | 0,145 | 0,270 |
+| cartão (98 desenhos, os dois de teste) | 0,157 | — | — |
+
+Três coisas que o número diz, e a terceira é a que importa:
+
+1. o cartão é **2,1× otimista** para um reservatório novo — e isso não é defeito do treino, é o piso que a própria
+   referência da família declara ("dois cenários com os mesmos três escalares têm campos diferentes");
+2. o erro **cresce com o tempo** nos dois casos, então o agregado esconde uma cauda que o engenheiro vê no fim do
+   horizonte (0,54 no cenário novo contra 0,28 no held-out);
+3. o **vigia de fora do envelope não pegou nada** — os 49 instantes foram classificados dentro do envelope. Ele olha
+   os escalares de entrada, e o que mudou foi o campo oculto. É a diferença entre "os parâmetros são conhecidos" e "o
+   reservatório é conhecido", e hoje o detector só sabe a primeira.
+
+*Primeiro passo:* o detector de novidade tem de olhar a realização, não só o resumo dela — ou o cartão passa a publicar
+os dois números, 0,157 nos onze que ele viu e 0,332 num cenário novo, com o segundo como o que vale para decidir.
+Números e método em `generalizacao-cenario-novo.json`; o deck e a extração do cenário novo em
+`~/lpm-campaign/pp_reservoir_opm/cenario-novo/`.
+
+**De quebra, o acervo não envelheceu:** o mesmo `gas-003` rodado no `flow 2026.10` deu campos **idênticos bit a bit**
+aos do acervo de 2026.04 — 609 passos × 2 000 células × 3 canais, diferença máxima **0,0**. A preocupação de 3.4 (o
+vigia de versão registra e não bloqueia) não tem, neste acervo, nada a bloquear.
 
 **`pp_nozzle` — 0,042 contra 0,02.** O caso mais perto de caber: o dobro do declarado, com 400 corpos de teste.
 *Primeiro passo:* a mesma pergunta do aerofólio (o que 0,02 quer dizer) antes de qualquer treino; e a perda relativa

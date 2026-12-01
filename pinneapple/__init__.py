@@ -620,6 +620,8 @@ _SUBMODULES = {
     "geom":      "pinneapple_design.geometry",
     "inference": "pinneapple_neural.predictor",
     "pinn":      "pinneapple_physics.pinn_solver",
+    # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
+    "fokasnets": "pinneapple_physics.fokasnets",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
     # advanced
@@ -634,6 +636,8 @@ _SUBMODULES = {
     # new features (v0.5)
     "symbolic":   "pinneapple_physics.symbolic_pde",
     "backend":    "pinneapple_tools.compute_backends",
+    # native execution backends behind one C ABI (C/C++ now; Rust/Fortran speak the same header)
+    "native":     "pinneapple_core.native",
     "dynamics":   "pinneapple_simulation.particle_dynamics",
     "worldmodel": "pinneapple_worldmodel",
     # decision layer (which experiment to run next)
@@ -733,6 +737,9 @@ _LAZY_ATTRS = {
     "ComputeBudget": ("pinneapple_analysis.cost.equal_budget", "ComputeBudget"),
     # physics checks of a field on a grid -> trust card with a deploy decision
     "trust_card": ("pinneapple_analysis.trust.field_card", "trust_card"),
+    # the trust layer as one object (#345): in-domain, horizon, residuals per law, the readings, the calibrated
+    # interval and the provenance, with to_json() and badge() -- pp.trust(model, data, problem) -> Trust
+    "trust": ("pinneapple_analysis.trust.adapters", "trust"),
     # one call, one validation report with credibility levels (#696)
     # (also the old pp.validate namespace: pp.validate.PhysicsValidator still resolves)
     "validate": ("pinneapple_analysis.validation.validate", "pp_validate"),
@@ -775,6 +782,10 @@ _LAZY_ATTRS = {
     "approval_for": ("pinneapple_data.review", "approval_for"),
     "tensor": ("pinneapple_core.physics_tensor", "tensor"),
     "PhysicsTensor": ("pinneapple_core.physics_tensor", "PhysicsTensor"),
+    "study": ("pinneapple_intent", "study"),
+    "compile_study": ("pinneapple_intent", "compile_study"),
+    # a problem in words -> the study pipeline it needs, as a diagram and as JSON (pinneapple_advisor)
+    "advise": ("pinneapple_advisor", "advise"),
     "PhysicsModule": ("pinneapple_core.module", "PhysicsModule"),
     "Sequential": ("pinneapple_core.module", "Sequential"),
     "SolverModule": ("pinneapple_core.module", "SolverModule"),

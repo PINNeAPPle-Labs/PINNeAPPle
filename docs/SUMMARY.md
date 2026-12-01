@@ -50,6 +50,7 @@
   * [Add a preset, end to end](dev/adding_a_preset.md)
   * [Measured cost per catalog method: time, memory, FLOPs, scaling exponent and the machine](dev/METHOD_COSTS.md)
   * [D1 — the three problem specifications, reconciled](strategy/D1_problem_specs.md)
+  * [History-aware verification: models that depend on what happened before](strategy/history_aware_verification.md)
   * [Physics AI interop: schema, datasets, CAE bridge, gates, operators, telemetry](dev/PHYSICS_AI_INTEROP.md)
   * [The physics-AI workflow, stage by stage: open tools and public datasets](dev/PHYSICS_AI_STAGE_MAP.md)
   * [Earth-system blocks & data assimilation](core_concepts/earth_system.md)

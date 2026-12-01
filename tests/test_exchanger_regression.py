@@ -28,6 +28,20 @@ def test_surrogate_quadratic_and_guard():
         predict(m,[[2]])
 
 
+def test_surrogate_declared_domain():
+    # The campaign declares the box it sampled; the fit answers inside it and refuses
+    # outside even when the random training split covered a narrower extent.
+    x=np.linspace(.2,.8,100)[:,None]
+    y=2+x
+    asserted=fit_surrogate(x,y,bounds=([0.],[1.]))
+    assert asserted["domain"]=="declared"
+    assert predict(asserted,[[.1]])[0][0]==pytest.approx(2.1,abs=1e-6)
+    with pytest.raises(ValueError):
+        predict(asserted,[[1.1]])
+    with pytest.raises(ValueError):
+        fit_surrogate(x,y,bounds=([1.],[0.]))
+
+
 def test_pareto_and_expansion():
     assert pareto_front([[1,3],[2,2],[3,3],[0,0]],[True,True,True,False])==[0,1]
     r=axial_thermal_screen([[100,100],[100,100]],[.01,.015,.02],5,20,1e-5,2e11)

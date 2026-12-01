@@ -406,6 +406,16 @@ METHODS: list[Method] = [
        ["MultiAdam", "multiadam"],
        refs_in_code=["Yao, Su, Hao, Liu, Su & Zhu, MultiAdam: Parameter-wise Scale-invariant Optimizer for "
                      "Multiscale Training of PINNs, ICML 2023, arXiv:2306.02816"]),
+    _m("T24", "FokasNets: Global Relation completion of missing boundary data inside PINN training",
+       ["pinneapple_physics/fokasnets/global_relation.py", "pinneapple_physics/fokasnets/square.py",
+        "pinneapple_physics/fokasnets/neural.py"],
+       ["FokasPINN", "SquareGlobalRelation", "fokasnets"],
+       refs_in_code=["Georgiou, Shukla, Fokas & Karniadakis, FokasNets: Completing missing boundary data in "
+                     "PINNs and Operators via the Global Relation, arXiv:2611.33549",
+                     "Fokas, A unified approach to boundary value problems, SIAM 2008 (the Global Relation)",
+                     "Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems"],
+       refs_added=["Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) "
+                   "113656 -- SSBroyden, the optimizer of Sec. 6.1"]),
     # ── C. Equations (PINN compiler kinds + closed forms) ────────────────
     _m("E1", "Laplace", [COMPILE], ['"laplace"', "laplace_2d"], refs_added=[EVANS]),
     _m("E2", "Poisson", [COMPILE], ['"poisson"', "poisson_2d"], refs_added=[EVANS]),

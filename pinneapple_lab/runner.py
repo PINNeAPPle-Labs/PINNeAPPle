@@ -7,6 +7,7 @@ import math
 import os
 import platform
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -130,19 +131,42 @@ def run(experiment, params: dict[str, Any] | None = None, *, root: str | None = 
     if os.path.exists(rj) and not force:
         prev = json.load(open(rj))
         if prev.get("status") in ("completed", "failed_validation") and _shards_present(d, prev):
-            mets = json.load(open(os.path.join(d, "metrics.json"))) if os.path.exists(os.path.join(d, "metrics.json")) else {}
-            return RunResult(rid, cls.name, "cached:" + prev["status"], d, mets, 0.0)
+            # A present integrity receipt must verify before a cached result is trusted.
+            # Legacy runs without receipts retain their existing cache behavior.
+            receipt_path = os.path.join(d, "evidence-manifest.json")
+            if os.path.exists(receipt_path):
+                from .experiments.evidence_manifest import verify_manifest
+                try:
+                    with open(receipt_path, encoding="utf-8") as receipt_file:
+                        receipt = json.load(receipt_file)
+                    verified = verify_manifest(d, receipt)["valid"]
+                except (OSError, ValueError, TypeError, KeyError):
+                    verified = False
+                if not verified:
+                    force = True
+            if not force:
+                mets = json.load(open(os.path.join(d, "metrics.json"))) if os.path.exists(os.path.join(d, "metrics.json")) else {}
+                return RunResult(rid, cls.name, "cached:" + prev["status"], d, mets, 0.0)
     if os.path.isdir(d):
         shutil.rmtree(d)
     os.makedirs(d)
+    owner = {"pid": os.getpid(), "host": socket.gethostname(), "heartbeat": time.time()}
     record = {"run_id": rid, "experiment": cls.name, "version": cls.version, "params": _jsonable(p),
-              "status": "running", "started": time.time(), "tags": list(tags or []) + list(cls.tags),
+              "status": "running", "started": time.time(), "owner": owner,
+              "tags": list(tags or []) + list(cls.tags),
               "git": _git(), "environment": _env(), "description": cls.description,
               "code": _snapshot_code(cls, d, p)}
     with open(rj, "w") as f:
         json.dump(record, f, indent=1)
     store.index_run(record, {}, {})
-    ctx = RunContext(d, p, cls.name, rid)
+    def heartbeat():
+        owner["heartbeat"] = time.time()
+        tmp = rj + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(record, f, indent=1)
+        os.replace(tmp, rj)
+
+    ctx = RunContext(d, p, cls.name, rid, heartbeat=heartbeat)
     error = None
     try:
         cls().run(ctx)
@@ -171,6 +195,8 @@ def run(experiment, params: dict[str, Any] | None = None, *, root: str | None = 
     store.index_run(record, ctx.metrics, cards)
     from .manifest import write_for_run
     write_for_run(d)                                             # experiment.json: the run as a manifest
+    from .experiments.evidence_manifest import write_manifest
+    write_manifest(d)  # integrity receipt only; not independent physics verification
     if error and raise_errors:
         raise RuntimeError(f"{rid} failed:\n{error}")
     return RunResult(rid, cls.name, status, d, ctx.metrics, record["seconds"], error)

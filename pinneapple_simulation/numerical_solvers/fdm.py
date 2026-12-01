@@ -89,7 +89,7 @@ Usage
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import torch
@@ -109,10 +109,39 @@ def _spacing(lo: float, hi: float, n: int) -> float:
     return (hi - lo) / max(n - 1, 1)
 
 
+def _source_field(source: Any, XX: np.ndarray, YY: np.ndarray) -> np.ndarray:
+    """Right-hand side of the elliptic operator on the grid.
+
+    ``params["source"]`` is a constant (the historical form), a callable ``fn(XX, YY) -> array`` (a spatially
+    varying source, which is what a method-of-manufactured-solutions case needs: the source is the operator applied
+    to the chosen exact solution), or a precomputed array of the grid's shape. A callable is evaluated on the full
+    meshgrid, so it may return a scalar, a broadcastable expression or the full field; the result is broadcast to
+    ``XX.shape`` and every non-finite entry is an error rather than a silent zero.
+    """
+    shape = XX.shape
+    if callable(source):
+        f = np.asarray(source(XX, YY), dtype=float)
+        try:
+            f = np.broadcast_to(f, shape).astype(float, copy=True)
+        except ValueError as exc:
+            raise ValueError(f"source callable returned shape {f.shape}, which does not broadcast to the grid "
+                             f"{shape}") from exc
+        if not np.all(np.isfinite(f)):
+            raise ValueError("source callable returned non-finite values on the grid")
+        return f
+    arr = np.asarray(source, dtype=float)
+    if arr.ndim == 0:
+        return np.full(shape, float(arr))
+    try:
+        return np.broadcast_to(arr, shape).astype(float, copy=True)
+    except ValueError as exc:
+        raise ValueError(f"source array of shape {arr.shape} does not broadcast to the grid {shape}") from exc
+
+
 def _build_2d_grid(
     x0: float, x1: float, nx: int,
     y0: float, y1: float, ny: int,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
     x  = _linspace(x0, x1, nx)
     y  = _linspace(y0, y1, ny)
     dx = _spacing(x0, x1, nx)
@@ -126,7 +155,7 @@ def _apply_dirichlet_2d(
     x: np.ndarray,
     y: np.ndarray,
     conditions,
-    ctx: Dict,
+    ctx: dict,
 ) -> np.ndarray:
     """Overwrite grid points that satisfy any DirichletBC selector."""
     if not conditions:
@@ -158,7 +187,7 @@ def _apply_neumann_2d(
     x: np.ndarray,
     y: np.ndarray,
     conditions,
-    ctx: Dict,
+    ctx: dict,
     dx: float,
     dy: float,
 ) -> np.ndarray:
@@ -197,7 +226,7 @@ def _apply_robin_2d(
     x: np.ndarray,
     y: np.ndarray,
     conditions,
-    ctx: Dict,
+    ctx: dict,
     dx: float,
     dy: float,
     radiative_iters: int = 8,
@@ -286,12 +315,12 @@ def _apply_robin_2d(
 
 def _robin_edge_specs(
     conditions,
-    ctx: Dict,
+    ctx: dict,
     x: np.ndarray,
     y: np.ndarray,
     nx: int,
     ny: int,
-) -> Dict[str, Optional[Dict[str, np.ndarray]]]:
+) -> dict[str, dict[str, np.ndarray] | None]:
     """Collect RobinBC conditions into per-edge coefficient arrays, for
     threading through the transient ADI solver (``_adi_heat_2d``), which
     -- unlike the post-hoc ``_apply_robin_2d`` used by the elliptic solver
@@ -312,7 +341,7 @@ def _robin_edge_specs(
     absent}``, with ``m = ny`` for the x-edges (indexed by j) or ``m = nx``
     for the y-edges (indexed by i).
     """
-    edges: Dict[str, Optional[Dict[str, np.ndarray]]] = {"x0": None, "x1": None, "y0": None, "y1": None}
+    edges: dict[str, dict[str, np.ndarray] | None] = {"x0": None, "x1": None, "y0": None, "y1": None}
     if not conditions:
         return edges
     pts = np.stack(np.meshgrid(x, y, indexing="ij"), axis=-1).reshape(-1, 2).astype(np.float32)
@@ -364,7 +393,7 @@ def _robin_edge_specs(
             if 0 <= pos < m:
                 g_full[pos] = g_vals[k]
 
-        spec: Dict[str, np.ndarray] = {"a": np.full(m, a0), "b": np.full(m, b0), "g": g_full}
+        spec: dict[str, np.ndarray] = {"a": np.full(m, a0), "b": np.full(m, b0), "g": g_full}
         if radiative is not None:
             spec["radiative"] = {
                 "epsilon": np.full(m, float(radiative.get("epsilon", 0.0))),
@@ -375,7 +404,7 @@ def _robin_edge_specs(
     return edges
 
 
-def _robin_tridiag_terms(u_prev: float, spec: Dict[str, np.ndarray], k: int, step: float):
+def _robin_tridiag_terms(u_prev: float, spec: dict[str, np.ndarray], k: int, step: float):
     """(diag, off_diag, rhs) for one boundary node of a tridiagonal row,
     embedding the linear part of a*u + b*(du/dn) = g fully implicitly (the
     off-diagonal couples to the interior neighbor within the same solve)
@@ -473,10 +502,10 @@ def _adi_heat_2d(
     dt: float,
     nt: int,
     theta: float = 0.5,
-    robin_x0: Optional[Dict[str, np.ndarray]] = None,
-    robin_x1: Optional[Dict[str, np.ndarray]] = None,
-    robin_y0: Optional[Dict[str, np.ndarray]] = None,
-    robin_y1: Optional[Dict[str, np.ndarray]] = None,
+    robin_x0: dict[str, np.ndarray] | None = None,
+    robin_x1: dict[str, np.ndarray] | None = None,
+    robin_y0: dict[str, np.ndarray] | None = None,
+    robin_y1: dict[str, np.ndarray] | None = None,
 ) -> np.ndarray:
     """ADI (Douglas-Rachford) theta-method for 2D heat equation.
 
@@ -571,6 +600,37 @@ def _leapfrog_wave_1d(
         u_old, u = u, u_new
         traj.append(u.copy())
     return np.stack(traj, axis=1)
+
+
+def _initial_field_2d(conditions, XX, YY, coords, t0, ctx):
+    """The problem's initial condition sampled on the 2-D grid, from the ``initial`` condition's ``value_fn``.
+
+    Same contract as :func:`_initial_values` (which is 1-D), extended to the two spatial axes of ``_heat``: the
+    solver used to start every transient from ``u=0`` whatever the problem declared, which silently replaced a
+    prescribed initial field by zero and made a manufactured-solution check on the heat solver impossible (#436).
+    Returns ``None`` when the problem has no initial condition, so the historical zero start is kept.
+    """
+    spatial = [c for c in coords if c != "t"]
+    shape = XX.shape
+    for c in conditions or ():
+        if getattr(c, "kind", None) == "initial" and getattr(c, "value_fn", None) is not None:
+            X = np.zeros((XX.size, len(coords)), dtype=np.float64)
+            for j, name in enumerate(coords):
+                if name == "t":
+                    X[:, j] = float(t0)
+                else:
+                    axis = spatial[0] if name == spatial[0] else (spatial[1] if len(spatial) > 1 else spatial[0])
+                    X[:, j] = (XX if axis == spatial[0] else YY).ravel()
+            v = np.asarray(c.value_fn(X, ctx or {}), dtype=np.float64).reshape(-1)
+            if v.size == 1:
+                v = np.full(XX.size, float(v[0]))
+            if v.size != XX.size:
+                raise ValueError(f"initial condition {getattr(c, 'name', '?')!r} returned {v.size} values for a "
+                                 f"grid of {XX.size} points")
+            v = v.reshape(shape)
+            if np.all(np.isfinite(v)):
+                return v
+    return None
 
 
 def _initial_values(conditions, coords, axis, x, t0, ctx):
@@ -688,13 +748,13 @@ class FDMSolver(SolverBase):
         ny: int = 64,
         nt: int = 500,
         **kwargs,
-    ) -> "FDMSolver":
+    ) -> FDMSolver:
         """Build a solver configured for the given ProblemSpec."""
         return cls(nx=nx, ny=ny, nt=nt, **kwargs)
 
     # ── Public API ────────────────────────────────────────────────────────────
 
-    def solve_from_spec(self, spec, ctx_extra: Optional[Dict[str, Any]] = None) -> SolverOutput:
+    def solve_from_spec(self, spec, ctx_extra: dict[str, Any] | None = None) -> SolverOutput:
         """Auto-solve a ProblemSpec using the appropriate FD scheme.
 
         ``ctx_extra`` is merged into the solver's ctx dict -- use it to
@@ -736,8 +796,7 @@ class FDMSolver(SolverBase):
         y0, y1 = domain.get(c1, (0.0, 1.0))
 
         x, y, XX, YY, dx, dy = _build_2d_grid(x0, x1, self.nx, y0, y1, self.ny)
-        source = float(params.get("source", 0.0))
-        f  = np.full((self.nx, self.ny), source)
+        f  = _source_field(params.get("source", 0.0), XX, YY)
         u  = np.zeros((self.nx, self.ny))
         k2 = float(params.get("k2", params.get("k", 0.0))) ** 2
 
@@ -794,14 +853,18 @@ class FDMSolver(SolverBase):
         t0, t1 = domain.get("t", (0.0, 1.0))
 
         alpha = float(params.get("alpha", params.get("k", params.get("diffusivity", 0.01))))
-        x, y, _, _, dx, dy = _build_2d_grid(x0, x1, self.nx, y0, y1, self.ny)
+        x, y, XX, YY, dx, dy = _build_2d_grid(x0, x1, self.nx, y0, y1, self.ny)
 
         # Time step: CFL for stability (safety factor 0.4)
         dt_max = 0.4 * min(dx, dy) ** 2 / max(alpha, 1e-30)
         dt     = min(dt_max, (t1 - t0) / max(self.nt, 1))
         nt     = max(1, int((t1 - t0) / dt))
 
-        u0 = np.zeros((self.nx, self.ny))
+        # The problem's own initial field, when it declares one (#436): the solver used to start every transient
+        # from zero regardless, which made a manufactured-solution study of this path meaningless.
+        u0 = _initial_field_2d(conditions, XX, YY, coords, t0, ctx)
+        if u0 is None:
+            u0 = np.zeros((self.nx, self.ny))
         u0 = _apply_dirichlet_2d(u0, x, y, conditions, ctx)
         robin_edges = _robin_edge_specs(conditions, ctx, x, y, self.nx, self.ny)
         u  = _adi_heat_2d(
@@ -912,8 +975,8 @@ class FDMSolver(SolverBase):
 
     def forward(
         self,
-        f: Optional[torch.Tensor] = None,
-        bc: Optional[torch.Tensor] = None,
+        f: torch.Tensor | None = None,
+        bc: torch.Tensor | None = None,
         *,
         dx: float = 1.0,
         dy: float = 1.0,

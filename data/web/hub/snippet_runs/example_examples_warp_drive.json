@@ -1,0 +1,12 @@
+{
+ "code_hash": "73f2ba6cbdf4f4e5",
+ "figures": [],
+ "id": "example:examples/warp_drive",
+ "ok": true,
+ "recorded": "2026-11-29",
+ "seconds": 0.55,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "The Alcubierre warp bubble, measured: curvature, energy conditions and the bill | relativity | curated\nclosed_form_relative_error 3.03e-11 \npeak_energy_density -0.0006218 m^-2\ntotal_negative_energy -1.8947e+27 kg\nnull_energy_minimum -0.005949 \nweak_energy_minimum -0.0277",
+ "timed_out": false
+}

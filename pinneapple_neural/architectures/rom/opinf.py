@@ -1,9 +1,8 @@
 from __future__ import annotations
 """Operator inference for data-driven reduced-order modeling."""
-from typing import Dict, Optional, Literal, Tuple
+from typing import Literal
 
 import torch
-import torch.nn as nn
 
 from .base import ROMBase, ROMOutput
 
@@ -136,7 +135,7 @@ class OperatorInference(ROMBase):
     # ----------------------------
     # Parameter accessors: A, H, b
     # ----------------------------
-    def _split_W(self) -> Tuple[torch.Tensor, Optional[torch.Tensor], Optional[torch.Tensor]]:
+    def _split_W(self) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
         """
         Returns:
           A_T: (r, r)  (because W is (F,r), first r rows correspond to A^T)
@@ -166,7 +165,7 @@ class OperatorInference(ROMBase):
         return A_T.transpose(0, 1).contiguous()
 
     @property
-    def H(self) -> Optional[torch.Tensor]:
+    def H(self) -> torch.Tensor | None:
         """Quadratic operator H with shape (r, r*r), or None if disabled."""
         _, H_T, _ = self._split_W()
         if H_T is None:
@@ -174,7 +173,7 @@ class OperatorInference(ROMBase):
         return H_T.transpose(0, 1).contiguous()
 
     @property
-    def b(self) -> Optional[torch.Tensor]:
+    def b(self) -> torch.Tensor | None:
         """Bias b with shape (r,), or None if disabled."""
         _, _, b_T = self._split_W()
         if b_T is None:
@@ -185,7 +184,7 @@ class OperatorInference(ROMBase):
     # Discrete-time fit/rollout
     # ----------------------------
     @torch.no_grad()
-    def fit(self, a: torch.Tensor) -> "OperatorInference":
+    def fit(self, a: torch.Tensor) -> OperatorInference:
         """
         Fit discrete map using pairs (a_t -> a_{t+1}).
         a: (B, T, r)
@@ -210,12 +209,8 @@ class OperatorInference(ROMBase):
         self._fitted = True
         return self
 
-    @torch.no_grad()
-    def rollout(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
-        """
-        Discrete rollout using the learned 1-step map.
-        a0: (B, r) -> (B, steps+1, r)
-        """
+    def _rollout_impl(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """The 1-step map applied ``steps`` times; the graph is kept (see :meth:`rollout_differentiable`)."""
         if not self._fitted:
             raise RuntimeError("OperatorInference is not fitted yet. Call .fit(...) or .fit_continuous(...).")
         if a0.ndim != 2 or a0.shape[-1] != self.r:
@@ -230,6 +225,25 @@ class OperatorInference(ROMBase):
 
         y = torch.stack(out, dim=1)  # normalized
         return self._denormalize(y)
+
+    @torch.no_grad()
+    def rollout(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """
+        Discrete rollout using the learned 1-step map.
+        a0: (B, r) -> (B, steps+1, r)
+        """
+        return self._rollout_impl(a0, steps)
+
+    def rollout_differentiable(self, a0: torch.Tensor, steps: int) -> torch.Tensor:
+        """The same rollout, keeping the autograd graph so a term on the *decoded* trajectory can reach ``W``.
+
+        Sound only for the discrete map (which is the one this class fits with ``fit``): it is an explicit
+        recurrence, so the gradient of any function of the rolled-out latent state with respect to ``W`` is exact.
+        ``rollout_continuous`` is deliberately not covered, because its RK4 stepping is not the fitted quantity.
+
+        a0: (B, r) -> (B, steps+1, r)
+        """
+        return self._rollout_impl(a0, steps)
 
     # ----------------------------
     # Continuous-time fit/rollout
@@ -264,7 +278,7 @@ class OperatorInference(ROMBase):
         dt: float,
         diff: Literal["forward", "central"] = "central",
         drop_ends: bool = True,
-    ) -> "OperatorInference":
+    ) -> OperatorInference:
         """
         Fit continuous-time ODE using regression on da/dt.
 
@@ -377,7 +391,7 @@ class OperatorInference(ROMBase):
         B, T, r = a.shape
         yhat = self.rollout(a[:, 0, :], steps=T - 1)
 
-        losses: Dict[str, torch.Tensor] = {}
+        losses: dict[str, torch.Tensor] = {}
         if return_loss:
             losses["mse"] = self.mse(yhat, a)
             losses["total"] = losses["mse"]

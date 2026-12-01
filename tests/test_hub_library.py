@@ -63,8 +63,13 @@ def test_every_tool_is_in_exactly_one_of_20_task_categories():
     counts = INDEX["facets"]["category"]
     assert set(counts) == set(cat.SLUGS) and sum(counts.values()) == len(tools)
     keys = {cat.key(i): i["category"] for i in tools}
+    #: uma regra de **pacote** (``lib:pinneapple_design.``) existe para pegar as chamadas do pacote que ainda não estão
+    #: no índice; ela não pode ser cobrada por não colocar nenhuma ferramenta hoje, ou a próxima chamada nova nasce sem
+    #: categoria. Só essas são isentas, e a lista é decisão escrita: um prefixo que morre por renomeação continua
+    #: aparecendo no teste
+    package_rules = {"lib:pinneapple_design."}
     dead = [(s, p) for s, _t, _d, ps in cat.CATEGORIES for p in ps
-            if not any(k.startswith(p) and v == s for k, v in keys.items())]
+            if p not in package_rules and not any(k.startswith(p) and v == s for k, v in keys.items())]
     assert not dead, f"rules that place no tool (a typo, or a tool that moved): {dead}"
     assert not set(cat.RECIPES) - set(keys), "RECIPES lists recipes that are no longer in the index"
 

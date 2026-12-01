@@ -155,6 +155,15 @@ airfoil family the mean of the per-design errors is 1.31 where the global number
 the reason: their inputs are a signed-distance grid and a mesh bundle built from an Ashton case, not a point-cloud
 design, and `pinneapple_data.ashton.physicsnemo_models` measures them there.
 
+**Duas colunas de piso, não uma.** Bater o campo constante é barato: prever a média do treino é o que qualquer coisa
+faz, inclusive um modelo que não aprendeu nada sobre a forma. A coluna `vizinho` mede o piso mais forte — o campo
+emprestado dos `k=4` corpos do treino mais próximos no espaço de projeto normalizado, levado ponto a ponto pelo
+vizinho mais próximo **na superfície** (dois corpos não compartilham a indexação dos pontos, então alinhar por
+distância em três dimensões é o que evita somar o campo de um bordo de ataque com o de um bordo de fuga). No
+`pp_wing3d`, no held-out de 300 corpos: campo constante 0,953, vizinho mais próximo 0,928, o modelo 0,345 — ele
+aprende forma, e não só a média. A coluna só aparece quando há vetor de projeto para os corpos, o que vale num run
+desta campanha e não num corpus de fora: lá o corpo deles não tem parâmetro nosso para medir distância.
+
 ### The first outside row, and what it says
 
 One WING case on disk is enough to run the question the module exists for:
@@ -289,6 +298,13 @@ as comparações externas de um diretório de campanha e escreve **um** PDF — 
 uma, o gráfico do erro contra o campo constante, o antes/depois do refinamento, os corpora externos, e a fila. Ele só
 lê; a única coisa que escreve é o PDF, então roda contra uma campanha no meio de um fit.
 
+**Todo número carrega o protocolo em que foi medido**, e é a regra que mais mudou o documento: o antes e o depois do
+refinamento trazem a marca do snapshot e o número de corpos do held-out; cada linha de comparação traz a sua coluna
+`corpos`, porque 0,293 medido em 40 corpos e 0,345 medido em 300 são protocolos diferentes e não modelos diferentes; e
+as comparações internas (o DoMINO treinado no nosso espaço, medido no nosso held-out) têm seção própria, longe dos
+corpora de fora — misturar as duas coisas é a leitura errada que o documento não pode induzir. A seção **a revisão
+externa, e o que ela mudou** registra o que foi corrigido e o que falta, com a ordem em que faz diferença.
+
 Duas seções não vêm de medição nenhuma e não podem faltar: **o pipeline proposto** (as nove etapas, o que cada uma faz,
 o que entrega e onde está hoje no repositório) e **os experimentos** — cada pergunta com o critério de resposta
 declarado antes de rodar. Um experimento que ainda não rodou aparece descrito do mesmo jeito; o que muda é o campo
@@ -301,22 +317,36 @@ Três seções existem para responder "o que exatamente estamos esperando deste 
 coisa que ele descreve, nunca de uma tabela paralela:
 
 - **as geometrias**, uma figura por espaço de projeto. Os corpos de verdade (posto 3 da nuvem: asa, aeronave, corpo de
-  Ahmed, casco do moinho, tube sheet, antena, suporte) são **renderizados pelo módulo fotorrealista do Studio**
-  (`pinneapple_tools.visualization.studio`, Cycles em headless) a partir de uma malha de pastilhas orientadas — uma por
-  ponto, virada pela normal local e dimensionada pelo espaçamento da vizinhança. As curvas e as folhas (posto 1 e 2:
-  tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para mostrar. O render é cacheado em
-  `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o corpo não muda entre campanhas);
-  `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
+  Ahmed, casco do moinho, tube sheet, antena, suporte, dissipador, válvula, pilha, joelho de erosão, bocal) são
+  **renderizados pelo módulo fotorrealista do Studio** (`pinneapple_tools.visualization.studio`, Cycles em headless). As
+  curvas e as folhas (posto 1 e 2: tubo, placa fria, corredor, facada) são desenhadas planas, porque não têm volume para
+  mostrar. O render é cacheado em `~/.cache/pinneapple/lpm-renders` (um ciclo de Cycles custa dezenas de segundos e o
+  corpo não muda entre campanhas); `PINNEAPPLE_LPM_RENDER=0` gera o PDF sem eles;
 
-Uma família que **escreve a geometria** — duas caixas, um cone de revolução, uma esfera de direções — entrega também a
-malha, por `FieldFamily.geometry_mesh(spec) -> (vertices, triângulos)`, e o render usa ela: um cone descrito por 128
-pontos renderiza como uma explosão de pastilhas, e o cone que eles sustentam é um bocal. `pinneapple_neural/lpm_meshes.py`
-tem as grades de que essas malhas são feitas (`grid_shell` para uma superfície estruturada, `weld` para colar as quinas
-de uma malha montada em blocos, `merge` para um corpo de várias partes), e `render_view` diz de que lado o corpo se
-deixa ver (o eixo do bocal é x: a vista é `side`, não `iso`). A legenda de cada figura diz se ela veio da malha da
-família ou da nuvem de pontos — a diferença entre um CAD e um retrato da amostra não fica escondida. Hoje três famílias
-declaram malha (`pp_bracket3d`, `pp_nozzle3d`, `pp_antenna`); as outras nove continuam pela nuvem, e o teste cobra que
-seja `None` explícito e não uma malha inventada.
+Uma família que **escreve a geometria** entrega também a malha, por `FieldFamily.geometry_mesh(spec) -> (vertices,
+triângulos)`, e o render usa ela: um cone descrito por 128 pontos renderiza como uma explosão de pastilhas, e o cone que
+eles sustentam é um bocal. Hoje **onze das doze famílias 3-D** declaram malha, e a décima segunda (`pp_car`) continua
+pela nuvem porque a campanha guarda os pontos do Ahmed body e não as faces. `pinneapple_neural/lpm_meshes.py` tem o que
+essas malhas precisam:
+
+- `grid_shell(rows, cols, wrap=, wrap_rows=, pole_rows=)` — a grade estruturada achatada em ordem de linha, que serve
+  tanto para uma família que escreve a estação como coluna (`wrap` fecha a costura do corpo de revolução) quanto para a
+  que escreve o ângulo como linha (`wrap_rows` fecha a costura do outro lado);
+- `box_mesh` e `tube_shell` — os dois corpos que a família **escreve** em vez de amostrar: a chapa com sete aletas e a
+  chapa com nove furos passantes não estão na nuvem (a aleta tem 1 a 3 mm e a vizinhança mais próxima de um ponto dela
+  está na face oposta), então a malha sai da geometria declarada, fechada por construção;
+- `outward` / `align` — a orientação. Quem escreve uma grade em ordem de linha não escolhe para onde as faces apontam, e
+  um corpo com as normais para dentro não é o mesmo corpo: `signed_volume` (teorema da divergência) dá o sinal, e há
+  teste para isso nas onze;
+- `weld` e `merge` — colar as quinas de uma malha montada em blocos e juntar as partes de um corpo.
+
+`render_view` diz de que lado o corpo se deixa ver: o eixo do bocal é x, então a vista é `side`; a asa é uma casca fina
+que em perspectiva lê como uma folha curvada, então a vista é `top`, que é onde a planta — envergadura, afilamento,
+enflechamento — aparece. A legenda de cada figura diz se ela veio da malha da família ou da nuvem de pontos: a diferença
+entre um CAD e um retrato da amostra não fica escondida. Os testes de `tests/test_lpm_catalogue.py` cobram, por família,
+que a malha seja finita, indexada, aberta exatamente onde o corpo é aberto (0 arestas de borda no dissipador, no tube
+sheet e na antena; 16 no bocal, 24 na pilha, 64 no moinho, 160 na asa) e com **volume positivo**; `tests/test_lpm_meshes.py`
+cobra as três contas contra o valor analítico — a caixa, o anel do tubo e as duas costuras da grade.
 - **as equações**, em LaTeX, de `pinneapple_neural/lpm_equations.py` (`FieldFamily.equations` aponta para lá), compostas
   pelo mathtext do matplotlib e postas na tabela como figuras. Um modelo ajustado à equação errada treina perfeitamente
   e não serve para nada, então a equação fica ao lado do número desde o começo — e um teste renderiza as 56 para que
@@ -418,6 +448,8 @@ The full recipe, as estimated from the measured cost of one reference evaluation
 | `pp_nozzle3d` | 400 × 4 | 32 s | 3.6 h | closed form per sector, milliseconds |
 | `pp_exchanger3d` | 250 × 2 | 6 min | 1.5 h | 3-D immersed heat, ~0.7 s per design |
 | `pp_bracket3d` | 150 × 1 | 38 min | 0.5 h | P2 tet mesh and direct solve, ~15 s per design |
+| `pp_reservoir_opm` | the campaign's 539 designs (11 scenarios × 49 steps) | 3 s (reads `dataset.npz`) | ~1.4 h | no design space of ours either, and no geometry in it: the grid is fixed |
+| `pp_cavity_ghia` | 160 × 2 | ~33 min | 5.4 h | 6 s per case; the only reference here checked against a measured table |
 
 About 28 hours in all on one machine, and the two 3-D solids are half of the wall clock even though they are the two
 with the fewest designs. Put `--out` outside the repository: the datasets are the bulk of it.
@@ -553,12 +585,55 @@ family's physical units, with the scale undone.
 - `held_out.constant_field_baseline_relative_l2` — predicting the training-average field, the bar any surrogate must
   clear;
 - `ensemble_spread` — the spread between bagged heads, **not** a confidence level;
-- `ood` — the library's geometry-code rule on the family's probes outside the family and on the held-out designs,
-  reported as measured: a probe the model does not flag is not thereby inside its validity domain;
+- `ood` — the alarm on the family's probes outside the family and on the held-out designs, reported as measured: a
+  probe the model does not flag is not thereby inside its validity domain. The signature is the **design** — geometry
+  code plus the operating parameters, the parameters scaled by the range seen in training — and "far" is measured
+  against the **median distance between two training designs**, not against the nearest neighbour: an archive that
+  repeats the same body with small variations (the reservoir varies the time step over one geometry) has a
+  near-duplicate beside every entry, and a nearest-neighbour reference collapses to that step and flags everything.
+  Shape and condition are measured on **two separate scales** and the alarm answers to whichever passes its own
+  threshold: one scale for both, as it was, hides one of them — the airfoil's 36 % section sat at 0.02 of the mixed
+  score because the condition spread (four conditions per body) is what sets the scale. The shape side carries two
+  vectors: the network's geometry code and `shape_profile` (a deterministic D2 + principal-axes + normal-orientation
+  descriptor, no trainable weight), because the code is a mean over points and a mean does not see arrangement. The threshold comes from the
+  **validation** split. `benchmarks/lpm_ood_rebuild.py` rewrites the reference of an
+  already-trained model without touching its weights and records `rebuilt.evaluated_on`,
+  `rebuilt.calibration_is_the_measure` (true when the manifest has no separate validation, as with `pp_car`) and
+  `rebuilt.evaluated_is_extrapolation` (true when *every* evaluated design sits outside the trained range, as with
+  `pp_reservoir_opm`, whose published number is therefore an extrapolation error);
 - `trust.decision` — always `not_verified_until_independent_review`, with the list of what was not measured.
 
 A family also declares `tolerance`, the held-out relative L2 its own gate asks for. The gate is reported with the
 measured value, never used to hide it.
+
+### A evidência: o que o número não diz sozinho
+
+Um erro de held-out é um número sem barra de erro, medido num conjunto que também decide as escolhas do pipeline.
+Quatro coisas no cartão existem para fechar essa distância, e todas são opcionais na linha de comando da campanha
+porque custam tempo de máquina:
+
+- **`--replicates K`**: o mesmo split, `K` sementes. O que muda entre as repetições é a inicialização e a ordem dos
+  lotes, **não** os corpos — se o split mudasse junto, o desvio mediria a sorte do sorteio e não a do treino. O cartão
+  guarda `repetitions` com as sementes, os erros e o desvio; uma diferença entre duas famílias menor que esse desvio
+  não é uma diferença entre famílias.
+- **`--locked F`**: uma fração das geometrias do held-out fica **travada** — medida uma vez, e consultada por nenhuma
+  decisão do pipeline (o refinamento lê a validação, nunca ela). `card["locked_test"]` diz `used_for_selection: false`
+  e a `view.json` marca o terceiro grupo, para que ninguém a reconstrua como treino por engano.
+- **`--refine-control N`**: o grupo de controle da aprendizagem ativa. A mesma quantidade de corpos, com a mesma
+  perturbação, escolhidos ao acaso numa cópia do run (`<out>/<família>-control/`). O que a aquisição comprou é a
+  diferença entre as duas rodadas; sem o controle, o ganho do refinamento não tem autor.
+- **a evidência por família** (`card["evidence"]`): as *métricas de engenharia* — a família declara o que o campo
+  significa em número (`engineering_metrics`: a sustentação do aerofólio integrada no contorno e conferida contra
+  Kutta-Joukowski, o `C_L` da asa pela malha, a resistência térmica do dissipador) — e os *portões* de
+  conservação, contorno e resíduo, perguntados só onde a família declara a quantidade conservada (`field_integral`), o
+  valor de contorno (`field_boundaries`) ou a equação (`field_residual`). Um portão que ninguém perguntou sai
+  `not run` com a razão, nunca `passed`.
+
+O **ponto de equilíbrio** é medido à parte, porque mede outra coisa: `python -m benchmarks.lpm_breakeven --out
+<campanha> --json <campanha>/report/breakeven.json` mede o tempo do solver da própria família (mediana de corpos
+**diferentes** — repetir o mesmo projeto mediria o cache), o tempo de inferência, e devolve
+`N* = (T_dataset + T_treino)/(T_solver − T_inferência)`. Uma família cuja referência é fechada não tem `N*`: para ela o
+surrogate não se paga, e o relatório diz isso em vez de omitir a linha.
 
 ## Adding a family
 
@@ -591,6 +666,21 @@ number and it is the only place that says *which* physics the number is about. T
 family itself (lift against ρUΓ, the area-Mach round trip, ε-NTU against its closed form, the fin equation, linearity
 and mesh convergence of the FEM). `tests/test_lpm_catalogue.py` adds the three gates every family in the catalogue
 must pass before it can hold a dataset.
+
+Quatro ganchos opcionais são o caminho do campo até o número que o engenheiro lê. Todos devolvem vazio/`None` por
+padrão, e o cartão registra "não declarado" em vez de zero:
+
+```python
+    def engineering_metrics(self, spec, points, field):  # {"cl": ..., "r_th_k_per_w": ...}
+    def field_integral(self, spec, points, field):       # a quantidade que tem de somar exato (portão de conservação)
+    def field_boundaries(self, spec, points):            # [(nome, máscara, valor)] onde o campo é conhecido
+    def field_residual(self, spec, points, field):       # a equação do campo, normalizada por ela mesma
+```
+
+Eles são chamados com o **alvo** e com a **previsão** nos mesmos pontos, então a comparação é de números e não de
+campos: um modelo pode acertar o L2 e errar 20 % da sustentação. Uma família que declara os quatro tem os quatro
+portões medidos a cada fit; uma que não declara nenhum fica com "not run, com a razão", e isso é uma afirmação sobre
+a evidência, não uma nota boa.
 
 ## The industrial catalogue
 
@@ -699,6 +789,215 @@ pressure drop, not its absolute pressure; the cold plate's rise, not its tempera
 120 mmHg; the wake's deficit, not the free stream. The mean of a field is a number a model learns in one epoch, and a
 campaign whose target is 95 % mean measures nothing.
 
+## The space and multiphysics collections: eight subsystems and four couplings
+
+Two more modules extend the catalogue past an industrial component and into a *vehicle* and into a *coupling*:
+
+`pinneapple_neural/lpm_families_space.py` — **Space & Propulsion**, the subsystems of a launch vehicle, because the
+whole rocket is not a design space and the parts are:
+
+| family | question | reference |
+|---|---|---|
+| `pp_thermalshield` | how hot does the shield get through its thickness during entry? | Sutton-Graves stagnation flux into the semi-infinite solid (exact similarity solution, `ierfc`) |
+| `pp_cryotank` | how much heat reaches the propellant through the insulation? | radial conduction through a spherical shell in series with external convection |
+| `pp_spacethermal` | how hot does the radiator panel run from the equipment to the tip? | 1-D radiating fin, `ktwT'' = 2εσ(T⁴ − T_s⁴)w`, solved by secant linearisation |
+| `pp_slosh` | how high does the propellant surface move, and at what frequency? | linear sloshing modes, `ω² = gk tanh(kh)`, `k = ε/R` with `J₁'(ε) = 0` |
+
+`pinneapple_neural/lpm_families_multiphysics.py` — **Multiphysics**, where the second field exists *because of* the
+first, and the gate is the coupling rather than either field:
+
+| family | coupling | reference |
+|---|---|---|
+| `pp_cht` | convection + wall conduction | counterflow recuperator as a coupled 3N linear system (three temperature fields, axial wall conduction) |
+| `pp_aeroelastic` | aerodynamics + elasticity | elliptic spanload on an Euler-Bernoulli beam with Saint-Venant torsion, and the divergence speed |
+| `pp_poroelastic` | porous flow + deformation | Terzaghi's 1-D consolidation, exact Fourier series |
+| `pp_thermalstress` | temperature + elasticity | Timoshenko-Goodier thermal stress in a fully restrained plate |
+
+These eight are the ones that made the evidence hooks a property of the catalogue instead of a property of three
+families: seven declare a conserved quantity, six an exact boundary value, six the residual of the equation the field
+obeys, and twelve an engineering quantity. `tests/test_lpm_evidence.py` pins those counts, so a hook that quietly
+degrades into `return field` fails a test before it reaches a report.
+
+Two of them exist because the reference was wrong in a way the L2 could not see, and the gate did:
+
+- `pp_cryotank` had the sign of the radial profile inverted, and the field came out at **−235 K** — finite, smooth,
+  Laplace-residual perfect, physically impossible. The spherical shell heats *outwards*; the conservation gate
+  (`Q = 4πk r² dT/dr` the same at every radius) and a monotonicity test now pin it.
+- `pp_thermalshield` wrote the surface rise as `√(t/(πα))` where the solution says `√(αt/π)` — a factor of α. The field
+  was right and the declared boundary was wrong, so the *boundary* gate failed at 8,4 × 10⁶ relative while the accuracy
+  gate passed at zero. Two families, two gates, two bugs that a held-out L2 would have called a success.
+
+The thermal shield also carries the honest limit of a semi-infinite reference: a passive solid cannot swallow
+150 W/cm² for a minute without ablating, so `validate` rejects any design whose surface would pass 2500 K or whose
+thermal front would reach the back face. The design space is what the model represents, not what looks impressive.
+
+## The solver-backed families: when the reference is not a form
+
+Every family above has a closed form on the other side: a series, an integral, an ODE this repository solves. That is
+what makes them checkable — and it is also the limit of the claim, because a model fitted to a form learns the form.
+`pinneapple_neural/lpm_families_solver.py` adds two families whose reference is the **solver**: OpenFOAM for the
+channel, CalculiX for the contact. The field the model learns is what the solver returned, which is the same kind of
+pipeline a surrogate for real work has to live on. `pinneapple_neural/lpm_real_reservoir.py` adds a third, and it is
+the hardest of the three on purpose: its reference is a **campaign we ran** — eleven SPE10 Model 1 scenarios solved by
+OPM Flow 2026.04, read back from the dataset the campaign wrote (see `PINNEAPPLE_LPM_RESERVOIR`).
+
+| family | case | solver | what the field is |
+|---|---|---|---|
+| `pp_channelbump` | channel with a bump in it, Re 60–300 | OpenFOAM `simpleFoam`, five-block conforming mesh | `C_p` along the bump contour |
+| `pp_contact2d` | block pressed onto a rigid base, face with a micro-metre out-of-parallelism | CalculiX `ccx`, `*CONTACT PAIR` with Coulomb friction | contact pressure along the interface |
+| `pp_reservoir_opm` | a 100 × 1 × 20 slice of SPE10 Model 1, eleven injection scenarios over 5.4 years | OPM Flow 2026.04 (`simr-opm:2026.04`) | pressure (MPa) and the two saturations in 400 of the 2,000 cells |
+| `pp_cavity_ghia` | lid-driven cavity, aspect ratio 0.7–1.4, Re 100–1000 | OpenFOAM `simpleFoam`, uniform 64-cell mesh, **verified against Ghia et al. (1982)** | `u` on the vertical centreline and `v` on the horizontal one |
+
+The reservoir is the first family where **the geometry does not change**: the grid is the same in all eleven scenarios,
+so the point cloud is identical for every design and the model learns the field from the operating point, the time and
+three scalars summarising the permeability realisation. Two scenarios with the same three scalars have different
+fields, and that difference is the floor of the family's error. It is in the catalogue because a real surrogate rarely
+gets a case where the geometry carries all the information — and because the card should say so rather than let the
+held-out number imply otherwise.
+
+Three things change when the reference is a solver, and all three are in the card:
+
+- **The reference has an error of its own, and it is measured.** `mesh_convergence` runs a second mesh and compares:
+  0.018 on the contact pressure and 0.03–0.04 on the `C_p`. A held-out error below that is measuring the mesh, not the
+  physics, so the number sits next to the held-out error rather than only in a log.
+- **The field has to close by statics.** `equilibrium_error` integrates the contact pressure and compares it with the
+  reaction the solver itself printed at the prescribed support: 1.9% on the worst accepted design. That check does not
+  exist for a closed form — it is what replaces "the formula is right".
+- **The cost is real.** 7 s per CFD field and 1 s per contact field, against 1–60 ms for the forms. The campaign
+  queue carries it as `field_seconds`, so the estimate is honest, and the break-even in the report uses it.
+
+The local `C_p` is worth a note: the first version used the absolute pressure, and mesh convergence stopped at 5% —
+because the number being measured was the channel's pressure drop, not the bump. Subtracting a reference probe far
+from the bump brought it to 3–4%. The contact case had three bugs of the same kind, each of which produced a finite,
+plausible field:
+
+- the wedge gap written as `height·width·tan(θ)` came out in millimetres for a 0.3° angle, so the block never touched
+  and the solve went cutback after cutback. The gap is now the out-of-parallelism in µm, which is what a seat is
+  actually specified with;
+- the second parameter of `*FRICTION` is the stick slope, not a stress limit. At `1e12` the node was held by a rigid
+  spring in `x` and the solve oscillated between two states with a 0.39 µm correction — never converging;
+- `ccx` lists only the slave nodes that made contact, so anchoring the grid on the smallest node id inverted the field
+  on the tilted seat (equilibrium error to 480%), and filling the missing end node with zero put a 48 MPa → 0 step at
+  the edge. The interpolation is over the nodes that exist.
+
+`validate` also refuses a seat that closes less than 60% of the interface: there the reference's own integral is off by
+8%, and a reference that is wrong before the model is wrong is not a reference.
+
+The first campaign of the contact family measured a fifth lesson, and it is about the **field**, not the solver. Held-out
+came out at 0.343 with 8 of 60 bodies worse than predicting the mean, while the engineering metrics said the shape was
+right (peak position off by 2.7%) and the magnitude was wrong (peak and mean pressure off by 131% and 155%). The
+contact pressure scales with `E·δ/h`, so across a design space from 4 GPa to 200 GPa the raw target spans 0.02 to
+1.5 MPa — and a squared error on MPa is dominated by the high-pressure designs: the low-pressure ones sit near zero in
+the gradient and the model returns the mean for them. The field the model learns is now `p/(E·δ/h)`, dimensionless and
+O(1) everywhere, which is the same reason the channel learns `C_p` and not `p`. The engineering metrics stay in MPa
+(they multiply the ratio by the case's reference stress), and so does the integral that closes with the support
+reaction. Nothing about the solver changed, and the same solver cases came from the cache: what changed is the field
+the model is asked to learn. Measured, same recipe, same split, same seed:
+
+| | pressure in MPa | `p/(E·δ/h)` |
+|---|---|---|
+| held-out | 0.343 | **0.183** |
+| median per design | 0.334 | **0.090** |
+| bodies worse than the mean (of 60) | 8 | **1** |
+| error of the peak pressure | 131% | **10.4%** |
+| error of the mean pressure | 155% | **17.2%** |
+
+The family still does not reach its declared 0.06 — the aggregate is pulled by a tail (p90 0.38) — but half of the
+bodies are already below it, and the engineering quantities now sit within the error of a screening calculation.
+
+The tail has a name: the five worst held-out bodies all have `indentation/tilt < 1.2`, the seat that is only just
+closed. There the field is a thin sliver whose edge moves with the load, and the model misses where the edge is. That
+is a reason to look at the representation — the same lesson the depth study gives from the other side — and **not** a
+reason to shrink the design space: `validate` already refuses the seats that close less than 60% of the interface
+because the *reference* is off there, and these five have 33% open, which the mesh resolves in thirteen elements. The
+model is what is not resolving it.
+
+### What the next solver-backed families would be
+
+The other 59 design spaces keep their closed form, and for most of them that is not a shortcut: Terzaghi's series and
+the Timoshenko-Goodier profile *are* the solution of the PDE, and no solver would say anything different. The ones worth
+promoting are the ones whose closed form is an approximation of the physics it names:
+
+| family | what its form leaves out | solver |
+|---|---|---|
+| `pp_fin3d`, `pp_exchanger3d` | constant `h`, no radiation, no axial conduction in the tubes | OpenFOAM `buoyantSimpleFoam` / `chtMultiRegionFoam` |
+| `pp_bracket3d`, `pp_plate`, `pp_cantilever` | linear 2-D or coarse-tet elasticity on one load case | CalculiX `ccx` (`*STATIC`) |
+| `pp_nozzle`, `pp_nozzle3d` | quasi-1-D: no boundary layer, no shock train | OpenFOAM `rhoCentralFoam` |
+| `pp_welding`, `pp_hotrolling`, `pp_casting` | moving source and phase change only as an analytic factor | `ccx` thermal + `OpenFOAM` for the flow |
+| `pp_airfoil`, `pp_wing3d` | potential flow, no separation at all | OpenFOAM `simpleFoam`/`pimpleFoam` at the declared Re |
+
+Each of them is a day of deck work plus the per-design cost this section just measured (seconds, not milliseconds), so
+the order in the table is the order of what the closed form leaves out, not what is easiest to write.
+
+## The gate every design passes before it is written
+
+A field is only a reference if the geometry that produced it is a body. `pinneapple_neural/lpm_stages/validity.py` is
+that check, and the dataset stage runs it on **every** design — not on a sample, not on the first one of each body —
+before anything reaches the disk. Three layers, in the order the problem would appear:
+
+| layer | what it looks at | what refuses the design |
+|---|---|---|
+| the cloud | the surface points and normals every family returns | a non-finite value, a wrong shape, a cloud collapsed to a single point, and an extent that is not a plausible fraction of the declared `characteristic_length_m` (a unit error) |
+| the mesh | `geometry_mesh`, for the families that write their body | a zero-area triangle, a non-manifold edge, a face index that points at a vertex that does not exist |
+| the solver's mesh | `mesh_quality`, for the families whose reference meshes the body | OpenFOAM `checkMesh` not saying "Mesh OK", a CalculiX CPE4 with a non-positive signed area, an element with sides past 50:1 |
+
+Two severities, and the difference is the design of the gate. A **reason** refuses the design and lands in the
+manifest's `failed` with the gate that refused it (`geometry`, `solver` or `reference`). A **note** does not refuse
+anything and is written beside the design in `gate_notes`: a polar grid's repeated point at its axis, a family whose
+field lives on a line and therefore declares `dim = 2` with one flat axis (seventeen of them do), a family with zero
+normals because it has no surface, an open patch instead of a closed solid (six of the catalogue's meshes are patches),
+and the two that a **welded assembly** produces by construction — faces that land exactly on top of each other
+(`pp_fin3d` welds eight fins onto a base: 564 intersecting pairs, 508 of them coincident) and a face wound inside out
+(`pp_bracket3d`, 36 edges). Banning a family over a property it declares in every design would close the catalogue
+instead of improving it — and hiding the measurement would be worse than the defect.
+
+The gate found one on its first run: `pp_antenna`'s sphere of directions had 32 zero-area triangles after the pole rows
+were welded, which left it with 34 non-manifold edges and 33 shells instead of a closed sphere. `lpm_meshes.weld` now
+drops a triangle that collapses in the weld, and the sphere is watertight again. The manifest records the verdict:
+`design_gate` names the schema, `n_rejected_by_geometry` counts the refusals, and each design carries its own
+`design_gate` metrics (aspect, extent over length, rank, spacing, and the mesh counts when there is a mesh).
+
+A campaign that began before the gate existed keeps datasets without a verdict. `python -m benchmarks.lpm_audit --out
+<dir>` walks each `manifest.json`, asks the family for the geometry again and writes `gate_audit.json` beside it —
+reusing the same gate, without re-solving any field.
+
+## The three routes: calculator, solver, surrogate
+
+A design space answers a customer's case in one of three ways, and they are not the same product:
+
+| route | what it does | when it is the right answer | cost per design |
+|---|---|---|---|
+| `calculator` | evaluates the family's reference **now**, for the design the customer describes | the field fits in a formula — there is no model to fit and no solver to wait for | instant |
+| `solver` | runs OpenFOAM, CalculiX or OPM Flow on that one case | there is no formula, and the customer needs the real flow | seconds to hours |
+| `surrogate` | queries the model trained over the whole design space | the customer wants to explore thousands of variants in seconds | milliseconds |
+
+The rule that decides which of them exists is in `pinneapple_neural/lpm_fidelity.py`: **a field that fits in a formula
+is not a surrogate use case** — a model fitted to a formula reproduces a formula. Today 7 of the 69 families have their
+field from a solver (three run here, three read a published campaign, one is the outside validation corpus), 34 are the
+real problem collapsed into 1-D/network/strip theory, 10 are the exact closed form of a complete PDE, 9 are
+correlations and 9 are a PDE solved in-process on a reduced model.
+
+`python -m pinneapple_neural.lpm_routes` prints, family by family, which routes exist, which are `planned` (with the
+backend that would make them real and why they are not) and what each costs.
+
+### Running a reference directly, with no model in the middle
+
+`pinneapple_neural/lpm_direct.py` is the other pipeline: one design in, the reference's own field out — a formula when
+the family has one, a solver run when it has one. Same interface for both, because the caller should not have to know.
+
+```bash
+python -m pinneapple_neural.lpm_direct --list                       # what answers today
+python -m pinneapple_neural.lpm_direct --family pp_plate \
+    --design '{"hole_mm": 8, "plate_width_mm": 200, "thickness_mm": 4}' --operating '{"tension_mpa": 100}'
+python -m pinneapple_neural.lpm_direct --family pp_cavity_ghia \
+    --design '{"aspect": 1.0}' --operating '{"reynolds": 400}' --out /tmp/cavity   # runs OpenFOAM
+```
+
+The result carries `route`, `backend`, the measured `seconds`, the engineering numbers, the field's summary and the
+reference's own assumptions and licence — so a report can say which of the three produced the number. A design outside
+the reference's range is refused with the family's own reason, and a case above the budget is refused **before** it
+runs, with the command that would run it.
+
 ## Limits
 
 - The five references are screening models: potential flow has no boundary layer, quasi-1-D flow has no shocks or
@@ -706,5 +1005,8 @@ campaign whose target is 95 % mean measures nothing.
   linear 2-D elasticity. Each family lists its own assumptions.
 - The models are only as good as their data. A design space of a few dozen bodies is a smoke test; the held-out error
   falls with the number of bodies, which is what generating the full datasets is for.
-- Nothing here validates a model against a solver run or a test. That is an independent review, and the card's
-  `trust.not_measured` says so.
+- Six families have a solver on the other side (`pp_channelbump`, `pp_cavity_ghia`, `pp_contact2d`, `pp_airfoil_rans`,
+  `pp_car`, `pp_reservoir_opm`), plus the outside corpus `pp_shift_wing`; the rest do not, and for those nothing here
+  validates a model against a solver run or a test. That is an independent review, and the card's
+  `trust.not_measured` says so. `pinneapple_neural.lpm_fidelity` names, for each of them, what would make it a real
+  solution and what that costs.

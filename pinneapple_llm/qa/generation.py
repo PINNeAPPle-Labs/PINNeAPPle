@@ -230,7 +230,7 @@ def generate_artifact(spec: PhysicalSpecification, *,
     started = time.monotonic()
     raw = call_llm(
         build_prompt(spec), provider=provider, model=model, api_key=api_key,
-        system=_SYSTEM_PROMPT, json_mode=True, module="qa.generate_artifact",
+        system=_SYSTEM_PROMPT, json_mode=True, module="pinneapple_llm.qa.generate_artifact",
         conversation_store=conversation_store,
     )
     elapsed = time.monotonic() - started

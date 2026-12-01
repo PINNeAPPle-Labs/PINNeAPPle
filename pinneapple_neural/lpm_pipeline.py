@@ -87,10 +87,14 @@ class Reference:
     #: where the data came from and under what licence, when it is not generated here (a published campaign)
     provenance: str = ""
     licence: str = ""
+    #: a licença não permite uso comercial, e isso não é lido do texto: o cartão aplica a política de publicação de
+    #: :mod:`pinneapple_neural._licencas` a este campo — número sim, peso não
+    non_commercial: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "citation": self.citation, "assumptions": list(self.assumptions),
-                "implements": self.implements, "provenance": self.provenance, "licence": self.licence}
+                "implements": self.implements, "provenance": self.provenance, "licence": self.licence,
+                "non_commercial": self.non_commercial}
 
 
 @dataclass(frozen=True)
@@ -145,8 +149,17 @@ class FieldFamily:
     characteristic_length_m: ClassVar[float] = 1.0
     n_points: ClassVar[int] = 96
     reference: ClassVar[Reference] = Reference("", "", ())
+    #: quanto custa **um caso** do solver da referência, em segundos, quando a família sabe e mediu. Existe para as
+    #: famílias cujo campo vem de uma campanha guardada em disco: ali ``field()`` lê um arquivo, não resolve nada, e
+    #: usar essa leitura como "tempo do solver" no ponto de equilíbrio erra por ordens de grandeza (o carro aparecia
+    #: com 1,5 ms de solver contra 523 s de caso real, e "nunca paga o próprio custo"). ``None`` quando ninguém mediu:
+    #: a conta então usa a leitura, e diz que usou.
+    reference_case_seconds: ClassVar[float | None] = None
     #: held-out relative L2 the family's own gate asks for; reported with the measured value, never used to hide it
     tolerance: ClassVar[float] = 0.05
+    #: onde a tolerância foi medida e em que faixa ela vale, escrito com o número. Uma tolerância sem isto é um alvo
+    #: escolhido no ar; com isto, é uma afirmação que se pode conferir — e o cartão a imprime ao lado do erro
+    tolerance_note: ClassVar[str] = ""
     #: the physics the reference solves, written as the equation a person would check it against. It is documentation
     #: that travels with the family: the report prints it beside the family's numbers, so a reader can say whether the
     #: quantity being learnt is the one they thought — a fit to a field nobody named is a number without a subject.
@@ -197,6 +210,48 @@ class FieldFamily:
         """Designs outside the trained family, as ``(name, spec)``. Empty when the family has none."""
         return []
 
+    def extrapolation_probes(self, margin: float = 0.25) -> list[tuple[str, DesignSpec]]:
+        """One project per parameter, pushed ``margin`` beyond the box the family declares.
+
+        São as sondas que **têm** de ser acusadas: uma sonda de fora da caixa que passe pelo alarme é um falso
+        negativo, e é a falha que importa — o alarme existe para avisar que o modelo está sendo perguntado sobre outro
+        regime. Diferente de :meth:`ood_probes`, que é o que a família escolheu como caso difícil, estas são geradas
+        do próprio contrato: para cada parâmetro de condicionamento, o limite superior mais ``margin`` vezes o vão, com
+        os outros no meio da faixa. Assim toda família que declara caixa tem sondas, sem ninguém escrevê-las à mão.
+
+        Uma família de acervo publicado devolve vazio: a geometria dela é o índice de um caso, não um número que se
+        possa empurrar para fora da caixa sem inventar um corpo que o solver nunca resolveu.
+
+        As sondas cobrem **a geometria e o ponto de operação**: os dois são o que o modelo é perguntado, um pela nuvem
+        de pontos e o outro pelo vetor de condicionamento. Um descritor derivado (uma razão entre duas medidas) não tem
+        caixa própria e não gera sonda — empurrá-lo seria empurrar as duas medidas que o definem.
+        """
+        if "case" in self.geometry_params:
+            return []
+        caixas = {**self.geometry_params, **self.operating_params, **self.geometry_features}
+        if not caixas:
+            return []
+        meio_geo = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.geometry_params.items()}
+        meio_op = {k: 0.5 * (float(a) + float(b)) for k, (a, b) in self.operating_params.items()}
+        probes: list[tuple[str, DesignSpec]] = []
+        for name, (lo, hi) in caixas.items():
+            beyond = float(hi) + margin * (float(hi) - float(lo))
+            geometry, operating = dict(meio_geo), dict(meio_op)
+            if name in geometry:
+                geometry[name] = beyond
+            elif name in operating:
+                operating[name] = beyond
+            else:                                   # descritor derivado: não tem caixa própria para empurrar
+                continue
+            # o sorteio do meio passa pela mesma conversão que um projeto normal: uma família que deriva chaves
+            # (pp_fin arredonda o número de aletas e deriva a largura da base) recusaria o projeto sem elas
+            geometry = self.geometry_from_unit(geometry)
+            if name in geometry:
+                geometry[name] = beyond
+            probes.append((f"{name} {margin:.0%} above the declared maximum", DesignSpec(
+                geometry=geometry, operating=operating, geometry_id=-1, label=f"{self.name}:probe:{name}", split="")))
+        return probes
+
     def specs(self) -> list[DesignSpec] | None:
         """The designs of a **real-data** family: one per run of the published dataset.
 
@@ -229,6 +284,47 @@ class FieldFamily:
         :func:`draw` re-draws instead of writing the design into a dataset. The default accepts everything.
         """
         return ""
+
+    # ------------------------------------------------------------------------------------ the engineering quantities
+    # Um campo de 960 pontos não é o que um engenheiro lê: ele lê a sustentação, o arrasto, a resistência térmica, o
+    # empuxo. Estes três ganchos são o caminho do campo até esse número — e sem eles o modelo pode acertar o L2 e
+    # errar o que interessa. Um gancho que a família não implementa devolve vazio, e o cartão diz "não declarado" em
+    # vez de um zero que parece medida.
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """The quantities an engineer reads off this field, computed the same way from the reference and the model.
+
+        ``points`` and ``field`` are whatever is being reduced — o alvo da família ou a previsão do modelo nos mesmos
+        pontos —, então a mesma função serve aos dois lados e a comparação é de números, não de campos. Devolve um
+        dicionário ``{nome: valor}``; vazio quando a família não declara nenhuma.
+        """
+        return {}
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """A quantidade que o campo tem de somar exatamente (o calor que entra, a vazão, o empuxo).
+
+        É o portão de conservação: o valor da previsão e o do alvo saem daqui, e a diferença relativa é o número. Sem
+        gancho não há conservação a medir, e o portão fica "não aplicável" com a razão — nunca "passou".
+        """
+        return None
+
+    def field_boundaries(self, spec: DesignSpec, points: np.ndarray) -> list[tuple[str, np.ndarray, float]]:
+        """Where the field is known exactly, as ``(nome, máscara booleana, valor)``.
+
+        É o portão de contorno: numa família cujo próprio modelo impõe um valor numa curva — a garganta sônica do
+        bocal, a temperatura da base do dissipador —, a previsão do modelo naquele lugar é uma medida, não uma
+        expectativa. Sem gancho, "não aplicável".
+        """
+        return []
+
+    def field_residual(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> np.ndarray | None:
+        """The governing relation that must hold at every point, normalised by its own terms.
+
+        Devolve um vetor de resíduos (um por ponto, sem unidade e relativo à magnitude da própria equação) ou
+        ``None``. É o portão que separa "acertou os números" de "resolveu a equação": um modelo ajustado à equação
+        errada treina perfeitamente e falha aqui.
+        """
+        return None
 
     # ---------------------------------------------------------------------------------------------- shared behaviour
 
@@ -293,6 +389,7 @@ class FieldFamily:
             "geometry_features": {k: list(v) for k, v in self.geometry_features.items()},
             "reference": self.reference.as_dict(),
             "tolerance": self.tolerance,
+            "tolerance_note": self.tolerance_note,
         }
 
 
@@ -384,19 +481,31 @@ def families() -> dict[str, FieldFamily]:
 
     Five generate their fields from a reference this repository implements
     (:mod:`pinneapple_neural.lpm_families`); ``pp_airfoil_rans`` fits the same model on a **published** OpenFOAM
-    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), which is how the methodology is shown on data nobody
-    here produced.
+    campaign instead (:mod:`pinneapple_neural.lpm_real_data`), and ``pp_reservoir_opm`` on a campaign of ours read back
+    from the OPM Flow dataset (:mod:`pinneapple_neural.lpm_real_reservoir`) — the methodology shown on data nobody here
+    produced, and then on data we did. ``pp_shift_wing`` is the outside check on the other side:
+    :mod:`pinneapple_neural.lpm_shift_wing` reads the Luminary Cloud's SHIFT-Wing corpus, solved on their platform,
+    and the number it produces is the pipeline measured against a solver that owes this repository nothing.
     """
     from .lpm_families import AIRFOIL, BRACKET, EXCHANGER, FIN, NOZZLE
     from .lpm_families_advanced import P2_FAMILIES
     from .lpm_families_industry import AhmedBody, Aircraft, ColdPlate, MagnetMotor, WindTurbine
+    from .lpm_families_multiphysics import P4_FAMILIES
     from .lpm_families_programme import P1_FAMILIES
+    from .lpm_families_solver import P5_FAMILIES
+    from .lpm_families_space import P3_FAMILIES
     from .lpm_real_data import RansAirfoil
+    from .lpm_real_reservoir import P6_FAMILIES
+    from .lpm_shift_wing import P7_FAMILIES
 
-    # the first eleven in the order the campaign runs them, then the two programmes: each one a design space with its
-    # own reference, and the same five stages behind every one of them
+    # the first eleven in the order the campaign runs them, then the programmes: each one a design space with its own
+    # reference, and the same five stages behind every one of them. The space and multiphysics programmes are the ones
+    # a subsystem of a launch vehicle and a coupled pair of phenomena need; the last two are the ones whose reference
+    # is a **solver** — OpenFOAM for the channel, CalculiX for the contact — and not a form this repository closes.
+    # They are registered here so that `--families` and the queue find them by the same name as everything else.
     industrial = (MagnetMotor(), ColdPlate(), WindTurbine(), Aircraft(), AhmedBody())
-    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES))
+    programme = tuple(cls() for cls in (*P1_FAMILIES, *P2_FAMILIES, *P3_FAMILIES, *P4_FAMILIES, *P5_FAMILIES,
+                                        *P6_FAMILIES, *P7_FAMILIES))
     return {f.name: f for f in (FIN, AIRFOIL, NOZZLE, EXCHANGER, BRACKET, RansAirfoil(), *industrial, *programme)}
 
 

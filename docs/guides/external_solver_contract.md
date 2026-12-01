@@ -1,4 +1,4 @@
-# External solvers: one interface, six backends, and what is out of scope
+# External solvers: one interface, seven backends, and what is out of scope
 
 OpenFOAM, CalculiX, ANSYS Fluent, FEniCSx and MATLAB arrived in this library one at a time, each with its own case
 layout, its own health check, its own log parsing and its own idea of what "finished" means. Adding the fourth solver
@@ -41,7 +41,7 @@ print(solver.wait().explain())               # converged / diverged / failed, wi
 sample = solver.results().to_upd()           # the neutral scientific schema, provenance included
 ```
 
-## The six backends
+## The seven backends
 
 | key | wraps | needs |
 |---|---|---|
@@ -51,10 +51,17 @@ sample = solver.results().to_upd()           # the neutral scientific schema, pr
 | `ansys-fluent` | `ansys.runner`, `ansys.journal_builder` | the `fluent` launcher **and a licence** (`ANSYSLMD_LICENSE_FILE` or `LM_LICENSE_FILE`) -- the licence is part of the environment verdict, not a surprise at start |
 | `matlab` | `matlab.runner`, `matlab.mat_io` | `matlab` on `PATH`; the licence is checked by the launcher, so that requirement is reported as unverified rather than as a pass |
 | `solid-fem` | `numerical_solvers.solid_fem` | nothing: it solves in this process (8-node hexahedra with incompatible modes, the element Abaqus calls C3D8I) |
+| `su2` | `external_solvers.su2` (the `.cfg` writer and the `history.csv` reader) | the `SU2_CFD` binary -- `$SU2_RUN`, `PATH`, or `~/su2/bin` from the official release (there is no conda package for macOS); it takes a `SolverCase.compressible_airfoil` and a `.su2` mesh, and the lift is judged against `Cl = 2*pi*alfa/sqrt(1-M^2)` |
 
 The same neutral case goes through more than one backend: a 1 x 0.1 x 0.1 m steel cantilever under a 1 kN tip load
 returns **0.9937** of the Timoshenko tip deflection through CalculiX (C3D20R) and **0.9894** through the in-process
 FEM (C3D8I equivalent) -- same schema, provenance naming each backend and its version, 0.6 % apart.
+
+The compressible one is checked against a closed form too: the NACA 0012 inviscid TestCases mesh at M 0,5 and 2
+degrees returns **CL 0.27235** through SU2 against **0.2533** from thin-airfoil theory with Prandtl-Glauert (7,5 %,
+and the theory is a lower bound because it ignores thickness), with **CD 0.0014** -- numerical entropy production,
+which is what an Euler solution's drag is in 2-D. The band is declared in the case, and `thin_airfoil_cl` says when the
+closed form stops describing the flow (M above 0,7 or a large angle).
 
 ## FEniCSx: the version is part of the environment
 
@@ -98,7 +105,7 @@ register_solver(ComsolBackend)
 ```
 
 Until then `get_solver("comsol")` raises `KeyError` naming the backends that do exist, and `check_all()` reports those
-six -- no silent absence.
+seven -- no silent absence.
 
 ## Writing a backend
 

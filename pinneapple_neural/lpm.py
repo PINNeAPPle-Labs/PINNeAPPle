@@ -364,7 +364,7 @@ class LargePhysicsModel(nn.Module):
     def ood(self, x: Design, factor: float = 1.5) -> dict[str, object]:
         """Geometry code distance to the nearest training design vs. the spread seen in training."""
         if len(self.train_codes) < 2:
-            return {"ood": False, "ood_score": 0.0, "reasons": ["no training reference stored"]}
+            return {"ood": True, "ood_score": None, "status": "unknown", "reasons": ["insufficient training reference; applicability not established"]}
         x = self._on_device(x)
         g = self.geo(x.points, x.normals)
         dist = torch.cdist(g[None], self.train_codes)[0].min()

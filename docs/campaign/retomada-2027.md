@@ -94,9 +94,12 @@ Três coisas que o número diz, e a terceira é a que importa:
    referência da família declara ("dois cenários com os mesmos três escalares têm campos diferentes");
 2. o erro **cresce com o tempo** nos dois casos, então o agregado esconde uma cauda que o engenheiro vê no fim do
    horizonte (0,54 no cenário novo contra 0,28 no held-out);
-3. o **vigia de fora do envelope não pegou nada** — os 49 instantes foram classificados dentro do envelope. Ele olha
-   os escalares de entrada, e o que mudou foi o campo oculto. É a diferença entre "os parâmetros são conhecidos" e "o
-   reservatório é conhecido", e hoje o detector só sabe a primeira.
+3. o **vigia de fora do envelope não pegou nada** — os 49 instantes foram classificados dentro do envelope. Não é
+   descuido do detector: a assinatura que ele mede é forma (o código da rede sobre os pontos e as normais), perfil
+   geométrico e parâmetros de operação. Nesta família a malha é **a mesma nos doze cenários**, então forma e perfil
+   são idênticos ao treino, e os parâmetros estão dentro da caixa — o que mudou, a **realização de permeabilidade**,
+   não está na assinatura em lugar nenhum. É a diferença entre "os parâmetros são conhecidos" e "o reservatório é
+   conhecido", e hoje o detector só sabe a primeira.
 
 *Primeiro passo:* o detector de novidade tem de olhar a realização, não só o resumo dela — ou o cartão passa a publicar
 os dois números, 0,157 nos onze que ele viu e 0,332 num cenário novo, com o segundo como o que vale para decidir.

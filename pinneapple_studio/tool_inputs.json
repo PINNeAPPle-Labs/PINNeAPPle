@@ -2301,6 +2301,29 @@
   },
   "source": "tests/pinneapple_design/test_surrogate_inverse.py:153"
  },
+ "pinneapple_design.suspension.design:bushing_mass_kg": {
+  "inputs": {
+   "rate_n_per_mm": 900.0
+  },
+  "source": "written by hand: the nominal bush rate the corner starts from (tests/test_suspension_design.py measures the same rate through the compliance)"
+ },
+ "pinneapple_design.suspension.study:suspension_study": {
+  "inputs": {
+   "corner_mass_kg": 350.0,
+   "bump_g": 3.0,
+   "toe_target_deg_per_kn": 0.45,
+   "budget": 14,
+   "mesh": "coarse"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
+ "pinneapple_design.suspension.study:suspension_verify": {
+  "inputs": {
+   "budget": 14,
+   "mesh": "fine"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
  "pinneapple_design.thermal.fin_array_speed:design_by_name": {
   "inputs": {
    "name": "baseline"
@@ -8339,6 +8362,20 @@
    "oxygen_in": 40.0
   },
   "source": "tests/test_digital_twin_library.py:205"
+ },
+ "pinneapple_systems.digital_twin.library.carbon_capture:flue_molar_mass": {
+  "inputs": {
+   "co2_fraction": 0.12
+  },
+  "source": "tests/test_digital_twin_library.py:985"
+ },
+ "pinneapple_systems.digital_twin.library.carbon_capture:solvent_capacity": {
+  "inputs": {
+   "circulation_mass_flow": 660.0,
+   "mea_mass_fraction": 0.3,
+   "loading_window": 0.26
+  },
+  "source": "tests/test_digital_twin_library.py:991"
  },
  "pinneapple_systems.digital_twin.library.chemical_plant:equilibrium_constant": {
   "inputs": {

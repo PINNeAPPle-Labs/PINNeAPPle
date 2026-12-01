@@ -39,7 +39,8 @@
    "id": "design",
    "measured": "2026-11-20: 16 passed, 72 skipped in 26.26s (29.2 s wall)",
    "paths": [
-    "tests/pinneapple_design"
+    "tests/pinneapple_design",
+    "tests/test_suspension_design.py"
    ]
   },
   {
@@ -565,7 +566,7 @@
     "tests/test_jax_cfd_solver.py",
     "tests/test_lab.py",
     "tests/test_lab_curation_sources.py",
-    "tests/test_lab_dataset_zarr.py",
+    "tests/test_lab_uq_gate.py",
     "tests/test_lab_grades.py",
     "tests/test_lab_quality.py",
     "tests/test_lab_seal.py",
@@ -596,6 +597,7 @@
     "tests/test_mc_dropout_reference.py",
     "tests/test_mcp_server.py",
     "tests/test_mesh_curvature.py",
+    "tests/test_mesh_study.py",
     "tests/test_mesh_dynamics_mgn.py",
     "tests/test_mesh_generation.py",
     "tests/test_mesh_primitives_registry.py",
@@ -607,6 +609,7 @@
     "tests/test_method_status_drift.py",
     "tests/test_metrics_pooled.py",
     "tests/test_missing_presets_registered.py",
+    "tests/test_mms_solver_order.py",
     "tests/test_model_benchmark.py",
     "tests/test_model_compression.py",
     "tests/test_model_lineage.py",
@@ -667,6 +670,7 @@
     "tests/test_physical_problem.py",
     "tests/test_physical_problem_units.py",
     "tests/test_physics_audit.py",
+    "tests/test_physics_problem_graph.py",
     "tests/test_physics_case.py",
     "tests/test_physics_check.py",
     "tests/test_physics_check_darcy.py",
@@ -807,6 +811,7 @@
     "tests/test_support_matrix.py",
     "tests/test_surrogate_drift.py",
     "tests/test_surrogate_loop.py",
+    "tests/test_surrogate_pipeline.py",
     "tests/test_surrogate_policy.py",
     "tests/test_surrogate_workflow.py",
     "tests/test_tag_solve_kwargs.py",
@@ -843,6 +848,8 @@
     "tests/test_uncertainty_study.py",
     "tests/test_unified_physics_agent.py",
     "tests/test_uq_aleatoric_decomposition_model_output.py",
+    "tests/test_uq_envelope_predict.py",
+    "tests/test_uq_heads_recalibration.py",
     "tests/test_uq_predict_model_output.py",
     "tests/test_v1_known_bugs.py",
     "tests/test_validate_dimensional_ood.py",

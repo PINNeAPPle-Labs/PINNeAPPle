@@ -32,6 +32,7 @@ run_results/
 pinneapple_mcp_work/
 pinneapple_files/
 examples/_out/
+examples/suspension_elastokinematics/_out/
 examples/_runs*/
 examples/results_chassis/
 examples/use_cases/*/outputs/
@@ -50,6 +51,12 @@ examples/studio/_out/**
 !examples/studio/_out/**/coefficients_*.json
 examples/studio/_out/**/viewer/
 examples/studio/_out/**/case_*/
+
+# cinematic flow example: keep the small film and the summary, not the snapshots, the VDBs or the frames
+examples/cinematic_flow/_out/**
+!examples/cinematic_flow/_out/**/
+!examples/cinematic_flow/_out/summary.json
+!examples/cinematic_flow/_out/**/*.mp4
 
 # PINNeAPPle Lab database: metadata, metrics, validation, figures and dataset cards are versioned;
 # arrays, dataset shards and the SQLite index (rebuilt with `python -m pinneapple_lab reindex`) are not

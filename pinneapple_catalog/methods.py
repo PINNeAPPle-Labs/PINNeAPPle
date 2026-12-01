@@ -348,9 +348,10 @@ METHODS: list[Method] = [
        refs_in_code=["McClenny & Braga-Neto, Self-Adaptive PINNs, arXiv:2009.04544",
                      "Chen et al., GradNorm, ICML 2018, arXiv:1711.02257",
                      "Wang, Yu & Perdikaris, When and why PINNs fail to train: an NTK perspective, arXiv:2007.14527"]),
-    _m("T10", "Domain decomposition: XPINN, DoMINO/D3M", ["pinneapple_neural/architectures/pinns/xpinn.py",
+    _m("T10", "Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO)",
+       ["pinneapple_neural/architectures/pinns/xpinn.py",
                                                           "pinneapple_physics/pinn_solver/domino.py"],
-       ["XPINN", "xpinn", "DoMINO", "pinn_solver.domino"],
+       ["XPINN", "xpinn", "DomainDecompositionPINN", "DoMINO", "pinn_solver.domino"],
        refs_in_code=["Li et al., D3M: a deep domain decomposition method for PDEs, arXiv:1909.12236"],
        refs_added=["Jagtap & Karniadakis, Extended PINNs (XPINNs), Commun. Comput. Phys. 28(5) (2020) 2002-2041"]),
     _m("T11", "Inverse PINN (learnable physical parameters)", [TR + "inverse_pinn.py"], ["InversePINN", "inverse_pinn"],
@@ -406,6 +407,16 @@ METHODS: list[Method] = [
        ["MultiAdam", "multiadam"],
        refs_in_code=["Yao, Su, Hao, Liu, Su & Zhu, MultiAdam: Parameter-wise Scale-invariant Optimizer for "
                      "Multiscale Training of PINNs, ICML 2023, arXiv:2306.02816"]),
+    _m("T24", "FokasNets: Global Relation completion of missing boundary data inside PINN training",
+       ["pinneapple_physics/fokasnets/global_relation.py", "pinneapple_physics/fokasnets/square.py",
+        "pinneapple_physics/fokasnets/neural.py"],
+       ["FokasPINN", "SquareGlobalRelation", "fokasnets"],
+       refs_in_code=["Georgiou, Shukla, Fokas & Karniadakis, FokasNets: Completing missing boundary data in "
+                     "PINNs and Operators via the Global Relation, arXiv:2611.33549",
+                     "Fokas, A unified approach to boundary value problems, SIAM 2008 (the Global Relation)",
+                     "Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems"],
+       refs_added=["Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) "
+                   "113656 -- SSBroyden, the optimizer of Sec. 6.1"]),
     # ── C. Equations (PINN compiler kinds + closed forms) ────────────────
     _m("E1", "Laplace", [COMPILE], ['"laplace"', "laplace_2d"], refs_added=[EVANS]),
     _m("E2", "Poisson", [COMPILE], ['"poisson"', "poisson_2d"], refs_added=[EVANS]),

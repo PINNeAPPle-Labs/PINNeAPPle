@@ -42,3 +42,25 @@ def test_mapping_and_ambiguity():
 def test_parameter_candidates():
     p=discover_candidates([{"id":"f1","kind":"cylinder","radius":2}])
     assert p[0].value==2 and p[0].name=="f1:radius"
+
+
+def test_step_descriptor_bridge():
+    from pinneapple_design.geometry.brep.step import CadBody, CadFace
+    from pinneapple_design.geometry.brep.industrial_import import body_descriptors
+    body=CadBody("part","mock",1,1,((0,0,0),(1,1,1)),[CadFace(0,"cylinder",1,{"radius_m":.02})],1,1,True,True)
+    assert discover_candidates(body_descriptors([body]))[0].value==.02
+    body.valid=False
+    with pytest.raises(ValueError):
+        body_descriptors([body])
+
+def test_adaptive_qualification():
+    from pinneapple_analysis.verification.adaptive_qualification import refine
+    result=refine(0,[],[1,2,3],lambda m,x:x,lambda x:x,sum,lambda m:m>=3,rounds=2,batch=1)
+    assert result.approved and result.model==3 and result.acquired==1
+    rejected=refine(0,[],[1],lambda m,x:x,lambda x:x,sum,lambda m:False)
+    assert not rejected.approved and rejected.model is None
+
+def test_ranking_metrics():
+    from pinneapple_analysis.verification.ood_metrics import ranking_metrics
+    assert ranking_metrics([0,0,1,1],[0,1,2,3])=={"auroc":1.0,"average_precision":1.0,"fpr95":0.0}
+    assert ranking_metrics([0,1],[1,1])["auroc"]==.5

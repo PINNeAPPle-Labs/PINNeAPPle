@@ -524,25 +524,32 @@ class FEniCSxBackend(ExternalSolver):
     not of the contract -- measure this backend against a closed form (the conduction case) and use
     :mod:`.openfoam`/:class:`CalculiXBackend` for the structural claims, which are checked against beam theory.
 
-    The DOLFINx API is pinned by a version requirement, not discovered by a crash: the bridge calls
-    ``dolfinx.fem.petsc.LinearProblem``, which DOLFINx 0.10 removed. A newer DOLFINx is reported as a missing version
-    with the pin in the fix, because "installed" and "usable" are different answers.
+    The DOLFINx API is asked, not assumed: the bridge sends ``petsc_options_prefix`` exactly where the constructor's
+    signature requires it, which is what 0.10 and newer do. A release outside the tested range is reported as a missing
+    version with the range in the fix, because "installed" and "usable" are different answers -- 01/12/2026 measured
+    that answer against 0.10.0 and 0.11.0, where the previous note ("0.10 removed ``LinearProblem``") was simply wrong.
     """
 
     name = "fenicsx"
     kind = "fenicsx"
     converged_markers = (r"^solved:",)
-    divergence_markers = (r"^the solve raised\b", r"non-finite", r"DIVERGED_(?:MAX_IT|BREAKDOWN|DIVERGED_ITS)")
+    #: A raise is not a divergence: the run never started. It is left to the non-zero exit code, which reports FAILED
+    #: with the exception as the evidence (measured 01/12/2026: a missing constructor argument read as "the solver
+    #: reported a divergence", which is the wrong story to carry into a campaign report).
+    divergence_markers = (r"non-finite", r"DIVERGED_(?:MAX_IT|BREAKDOWN|DIVERGED_ITS)")
 
     _PDES = {(LINEAR_ELASTICITY, "plane_stress"): "linear_elasticity_plane_stress",
              (LINEAR_ELASTICITY, "plane_strain"): "linear_elasticity_plane_strain",
              (HEAT_TRANSFER, None): "heat_equation_steady"}
 
-    #: The DOLFINx releases the bridge speaks, inclusive.
-    DOLFINX_RANGE = ((0, 8), (0, 9))
+    #: The DOLFINx releases the bridge speaks, inclusive. Widened to 0.11 on 01/12/2026: the bridge now passes
+    #: ``petsc_options_prefix`` exactly where the signature demands it, and the two claims that kept 0.10 out --
+    #: ``LinearProblem`` removed, the C++ space required by ``FunctionSpace`` -- are both false: the class still exists
+    #: with the extra required keyword, and the bridge already used the ``functionspace()`` factory.
+    DOLFINX_RANGE = ((0, 8), (0, 11))
     #: What to install instead, in the report and in the fix.
-    DOLFINX_FIX = ("conda install -c conda-forge fenics-dolfinx=0.9 mpich pyvista "
-                   "(or port numerical_solvers.fenics_bridge to 0.10+)")
+    DOLFINX_FIX = ("conda install -c conda-forge fenics-dolfinx mpich pyvista "
+                   "(0.8 to 0.11 are the releases numerical_solvers.fenics_bridge speaks)")
 
     def _requirements(self) -> Sequence[Requirement]:
         found = None
@@ -561,9 +568,9 @@ class FEniCSxBackend(ExternalSolver):
         if found.name == "dolfinx" and released is not None and not low <= released <= high:
             version = Requirement(
                 VERSION, "dolfinx version", False,
-                f"{found.detail} is outside what this bridge speaks ({low[0]}.{low[1]}-{high[0]}.{high[1]}: 0.10 "
-                "removed dolfinx.fem.petsc.LinearProblem and made the C++ space a required argument of "
-                "FunctionSpace)", self.DOLFINX_FIX)
+                f"{found.detail} is outside what this bridge speaks ({low[0]}.{low[1]}-{high[0]}.{high[1]}: the "
+                "bridge sends petsc_options_prefix only where the signature has it, and was tested up to "
+                f"{high[0]}.{high[1]})", self.DOLFINX_FIX)
         return (found, version, licence)
 
     def prepare(self, case: SolverCase) -> Path:

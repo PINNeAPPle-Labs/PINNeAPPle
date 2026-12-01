@@ -61,6 +61,12 @@ def rebuild(run_dir: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
     veredicto = tolerance_record(medido, familia.tolerance)
     cartao["held_out"].update(veredicto)
     cartao["held_out"]["tolerance_scope"] = escopo
+    # as duas leituras da cauda que um cartão recém-treinado já traz, e sem as quais a nota da tolerância não é
+    # conferível: a cauda na escala do conjunto e o erro absoluto. Um cartão reconstruído tem de ficar com a mesma
+    # forma de um cartão treinado hoje, senão a reconstrução publica um registro mais pobre do que o do treino
+    for campo in ("relative_l2_p90_shared_scale", "absolute_error_p90"):
+        if medido.get(campo) is not None:
+            cartao["held_out"][campo] = medido[campo]
     cartao["publication"] = bloco_de_publicacao(familia.reference.non_commercial)
 
     # o texto de confiança é reescrito para não sobrar no cartão a frase do padrão anterior

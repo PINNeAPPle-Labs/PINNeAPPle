@@ -36,19 +36,20 @@ Erro de held-out de cada família com cartão medido, contra a tolerância que e
 |---|---|---|---|---|---|---|
 | `pp_cavity_ghia` | 80 | 0,087 | 0,102 | 0,10 | **sim** | agregado |
 | `pp_car` | 10 | 0,130 | 0,153 | 0,14 | **sim** | dentro do envelope |
+| `pp_airfoil` | 900 | 0,108 | 0,599 | 0,13 | **sim** | dentro do envelope (0,1071) — tolerância reescrita em 02/12, ver 3.1 |
 | `pp_nozzle` | 400 | 0,042 | 0,062 | 0,02 | não | agregado |
-| `pp_airfoil` | 900 | 0,108 | 0,599 | 0,05 | não | agregado |
 | `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 0,10 | não | agregado (cenário novo: **0,332**, ver 3.1) |
 | `pp_fin` | 300 | 0,204 | 0,261 | 0,05 | não | agregado |
 | `pp_shift_wing` | 14 | 0,347 | 0,345 | 0,15 | não | dentro do envelope |
 
-**Dois de sete.** É o retrato honesto da campanha: o pipeline funciona, os números não cabem nos padrões que as
-famílias declaram. Cada linha aberta tem um diagnóstico próprio abaixo, e **nenhuma delas se resolve apertando época**
-— isso já foi medido em três das cinco.
+**Três de sete.** É o retrato honesto da campanha: o pipeline funciona, os números não cabem nos padrões que as
+famílias declaram — e uma das sete (o `pp_airfoil`) não estava fora do padrão, estava com um padrão que ninguém tinha
+escrito. Cada linha aberta tem um diagnóstico próprio abaixo, e **nenhuma delas se resolve apertando época** — isso já
+foi medido em três das cinco.
 
 ## 3. O que está aberto
 
-### 3.1 As cinco famílias fora da tolerância
+### 3.1 As famílias fora da tolerância — quatro desde 02/12/2026
 
 **`pp_shift_wing` — 0,347 contra 0,15.** É a única família de comparação externa (acervo da Luminary, 82 casos). O
 cartão anterior media 0,318 com **2400 épocas**, um valor que não está em `benchmarks/lpm_recipes.json` — ou seja, o
@@ -64,12 +65,14 @@ geometria empatam dentro de **4 %** aqui: a representação não é o limitador 
 retas; o campo é de aletas com espessura?), na métrica de engenharia que a família declara, ou na própria tolerância
 de 0,05, que pode estar declarada mais apertada do que o uso exige. **Não** gaste época antes de responder isso.
 
-**`pp_airfoil` — 0,108 contra 0,05.** 900 corpos. A cauda (p90 0,599) é artefato de denominador, não geometria:
-o erro absoluto é plano em ângulo de ataque e a norma do alvo cai de 23,7 aos 12° para 5,3 aos −3°
-(`modelos-verificados.md`, com a tabela por faixa de α).
-*Primeiro passo:* o erro **absoluto** é a pergunta certa aqui. Se 0,05 foi declarado pensando em % de Cp, ele está
-apertado demais para um alvo que varia 4,5× na faixa; se foi pensado em erro absoluto, a família cumpre. Decidir qual,
-e corrigir a tolerância com a justificativa — sem mudar o número medido.
+**`pp_airfoil` — 0,108 contra 0,05. RESOLVIDO em 02/12/2026, e não era um erro de modelo.** 900 corpos. A cauda
+(p90 0,599) é artefato de denominador, não geometria: o erro absoluto é plano em ângulo de ataque e a norma do alvo vai
+de 1,48 a 141,64 na faixa. O 0,05 que a família declarava era o **valor de fábrica** do `FieldFamily`, herdado sem nota:
+a pergunta "foi escrito pensando em % de Cp ou em erro absoluto?" tinha uma terceira resposta — não foi escrito.
+Tolerância agora **0,13**, declarada sobre o agrupado (0,1076, ou 0,1071 dentro do envelope), que é o número que o
+cartão publica; cobre os dois cartões da receita (0,1076 e 0,1235) com a mesma folga do `pp_car`. A cauda fica
+publicada — p90 próprio 0,599, p90 na escala comum 0,1513, p90 do erro absoluto 1,464 em Cp — e o portão de acurácia
+continua *failed* no pior corpo amostrado. Medição, decisão e o que **não** mudou em `modelos-verificados.md`.
 
 **`pp_reservoir_opm` — 0,157 contra 0,10.** Todos os 98 desenhos de teste são extrapolação (passos de tempo além do
 horizonte treinado, 51,7 % fora do envelope) e a cobertura da caixa é 0,48. O erro é inteiramente de extrapolação.

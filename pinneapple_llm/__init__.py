@@ -30,6 +30,7 @@ from .assist import (
     LLMAssist, as_assist, Proposal, ProposalSchema, SchemaField, propose_and_check, parse_json_object,
 )
 from ._dispatch import call_llm
+from .report_summary import Summary, summarise
 from .agent_loop import AgentStep, AgentLoopResult, run_agent_loop
 
 # Quality-assurance pipeline (spec -> static/sandbox/scientific validation ->
@@ -59,6 +60,7 @@ __all__ = [
     "PhysicsGuardrail", "GuardrailReport", "CheckResult",
     "ConversationStore", "ConversationRecord",
     "LLMAssist", "as_assist", "Proposal", "ProposalSchema", "SchemaField", "propose_and_check", "parse_json_object",
+    "Summary", "summarise",
     "call_llm", "local_llm",
     "AgentStep", "AgentLoopResult", "run_agent_loop",
     "FinetuneConfig", "prepare_dataset", "finetune_lora",

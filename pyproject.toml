@@ -516,6 +516,7 @@ packages = [
   "pinneapple_data",
   "pinneapple_pdb",
   "pinneapple_problemdesign",
+  "pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
   "pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
   "pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
 
@@ -529,6 +530,7 @@ packages = [
   "pinneapple_systems",      # time_series + cosimulation + digital_twin
   "pinneapple_design",       # geometry + design_optimizer
   "pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
+  "pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
 
   # ── extended packages ─────────────────────────────────────────────────────
   "pinneapple_worldmodel",
@@ -556,6 +558,7 @@ packages = [
   "pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
   "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
   "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
+  "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
 
   # ── arena + compatibility shims ───────────────────────────────────────────
   "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
@@ -618,6 +621,7 @@ include = [
   "pinneapple_autolab/**",
   "pinneapple_condense/**",
   "pinneapple_query/**",
+  "pinneapple_intent/**",
   "pinneapple_arena/**",
   "pinneapple_models/**",
   "pinneapple_train/**",

@@ -104,6 +104,7 @@ from .visualizer import (
     plot_uq,
 )
 from .custom_builder import define_problem, EasyArenaProblem
+from .draft import ArenaDraft, draft_arena_config
 from .dataset_problems import DatasetProblem
 from .dataset_bench import (
     DATASET_PRESETS,
@@ -147,6 +148,8 @@ __all__ = [
     "plot_streamlines", "plot_uq",
     # high-level custom problem builder
     "define_problem", "EasyArenaProblem",
+    # drafting a config from a description (checked, never generated)
+    "ArenaDraft", "draft_arena_config",
     # dataset-backed problems and benchmarks
     "DatasetProblem",
     "DATASET_PRESETS", "benchmark_dataset", "list_benchmarks", "get_benchmark_preset",

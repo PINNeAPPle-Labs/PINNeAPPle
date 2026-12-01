@@ -306,6 +306,27 @@ convergence index of a solver result from two or three meshes, with the Richards
 `rom_study/beam_parametric` and `calculix_case/plate_hole` use them. The card appears in the
 catalogue's run sheet, in every report (HTML, Markdown, PDF) and as a table in `lab/CURATION.md`.
 
+### Mesh studies
+
+`gci_check` takes values and spacings the experiment already has. `pinneapple_lab.mesh_study` produces them: it runs
+the case on three systematically refined meshes of its own solver and records each quantity's band as the
+`kind="uncertainty"` check above.
+
+```python
+from pinneapple_lab.mesh_study import mesh_study
+
+mesh_study(ctx, "cantilever", run=lambda nx: {"max_von_mises_MPa": solve(nx)}, resolutions=(6, 12, 24), order=2.0)
+```
+
+`run(n)` is the only hook, so the same call studies an OpenFOAM run, a CalculiX model or the FE solver. The
+computation is `pinneapple_analysis.verification.mesh_family` (the same Richardson/Celik arithmetic as
+`pinneapple_analysis.verification.convergence`), and the solver helpers expose it as a method:
+`ExternalFlow.mesh_study` over a `cells_per_length` ladder and `InternalFlow.mesh_study` over a cross-section and
+axial refinement. `solid_fem` takes `mesh_study=True`.
+
+The study refuses rather than flatters: fewer than three meshes, a ratio that is not constant, a quantity missing at
+some level, and a quantity that does not move at all (a mesh-insensitive result has no band to report).
+
 ### Quality seal
 
 `pinneapple_lab.seal` stamps an item's figures, renders and movies with a small PINNeAPPle badge: the pineapple

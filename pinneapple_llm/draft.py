@@ -133,7 +133,7 @@ def draft_problem(
 
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT,
-        json_mode=True, module="draft_problem", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.draft_problem", conversation_store=conversation_store,
     )
 
     try:

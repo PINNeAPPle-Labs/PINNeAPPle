@@ -3,9 +3,11 @@ import json
 import math
 import shutil
 
+import numpy as np
 import pytest
 
-from pinneapple_design.fitmesh import TEMPLATES, FitMeshSession, LLMAssist, gci, parse, plan_mesh
+from pinneapple_design.fitmesh import (TEMPLATES, FitMeshSession, LLMAssist, fit_table, fit_template, fit_templates,
+                                       gci, load_part, parse, plan_mesh)
 from pinneapple_design.fitmesh.context import wall_unit_height
 from pinneapple_design.fitmesh.llm import (
     check_code,
@@ -197,3 +199,126 @@ def test_http_api_walkthrough(tmp_path):
     assert c.get(f"/sessions/{sid}/files/report.html").status_code == 200
     assert c.get(f"/sessions/{sid}/files/../../etc/passwd").status_code == 404
     assert c.post("/sessions/nope/cad").status_code == 404
+
+
+# ---------------------------------------------------------------- fitting a template to the part (#551)
+def _weld(V, F):
+    """Merge coincident vertices, as the STL reader does, so the surface has shared edges and an enclosed volume."""
+    key = np.round(V / (np.linalg.norm(V.max(0) - V.min(0)) * 1e-9)).astype(np.int64)
+    _, first, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    return V[first], inverse.ravel()[F]
+
+
+def _box(params, m=6):
+    """The cantilever beam as a triangle surface: six outward-facing faces of m x m quads, no CAD kernel."""
+    L, W, H = (float(params[k]) for k in ("length", "width", "height"))
+    V, F = [], []
+    for axis, d, a, b in (("x", L, W, H), ("y", W, L, H), ("z", H, L, W)):
+        for sign in (-0.5, 0.5):
+            base = len(V)
+            for i in range(m + 1):
+                for j in range(m + 1):
+                    u, w = (i / m - 0.5) * a, (j / m - 0.5) * b
+                    V.append({"x": [sign * d, u, w], "y": [u, sign * d, w], "z": [u, w, sign * d]}[axis])
+            outward = (sign < 0) if axis in ("x", "z") else (sign > 0)
+            for i in range(m):
+                for j in range(m):
+                    k = base + i * (m + 1) + j
+                    q = [k, k + 1, k + m + 2, k + m + 1]
+                    F += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] if outward else [[q[0], q[2], q[1]], [q[0], q[3], q[2]]]
+    return _weld(np.asarray(V, dtype=float), np.asarray(F, dtype=np.int64))
+
+
+def _sphere(params, n=8):
+    """The sphere template as a lat-long triangle surface (the same reader the STL path uses)."""
+    r = float(params["diameter"]) / 2
+    theta = np.linspace(0, np.pi, n + 2)[1:-1]
+    phi = np.linspace(0, 2 * np.pi, 2 * n, endpoint=False)
+    T, P = np.meshgrid(theta, phi, indexing="ij")
+    ring = np.stack([np.sin(T) * np.cos(P), np.sin(T) * np.sin(P), np.cos(T)], -1).reshape(-1, 3) * r
+    V = np.vstack([[0, 0, r], ring, [0, 0, -r]])
+    south = len(V) - 1
+    F = [[0, 1 + j, 1 + (j + 1) % (2 * n)] for j in range(2 * n)]
+    for i in range(len(theta) - 1):
+        for j in range(2 * n):
+            a, b = 1 + i * 2 * n + j, 1 + i * 2 * n + (j + 1) % (2 * n)
+            F += [[a, a + 2 * n, b + 2 * n], [a, b + 2 * n, b]]
+    last = 1 + (len(theta) - 1) * 2 * n
+    F += [[south, last + (j + 1) % (2 * n), last + j] for j in range(2 * n)]
+    return _weld(np.asarray(V, dtype=float), np.asarray(F, dtype=np.int64))
+
+
+def _misaligned(part, rotation=(0.19, 0.3, 0.0), shift=(0.3, -0.2, 0.5), noise=1e-5, seed=0):
+    """A part as it actually arrives: out of frame, and with the surface noise of a scan."""
+    rx, ry, _ = rotation
+    R = (np.array([[np.cos(rx), -np.sin(rx), 0.0], [np.sin(rx), np.cos(rx), 0.0], [0.0, 0.0, 1.0]])
+         @ np.array([[1.0, 0.0, 0.0], [0.0, np.cos(ry), -np.sin(ry)], [0.0, np.sin(ry), np.cos(ry)]]))
+    V, F = part
+    return V @ R.T + np.asarray(shift) + np.random.default_rng(seed).normal(scale=noise, size=V.shape), F
+
+
+def test_fit_recovers_the_parameters_of_a_deformed_copy():
+    truth = {"length": 1.25, "width": 0.056, "height": 0.088}      # the reference object is 1.0 x 0.05 x 0.1
+    part = _misaligned(_box(truth))
+    r = fit_template(TEMPLATES["cantilever_beam"], part, sampler=_box, purpose="design", starts=2)
+    for name, value in truth.items():
+        assert r.params[name] == pytest.approx(value, rel=0.01), (name, r.params)
+    assert r.verdict == "pass", (r.rms_relative, r.checks)
+    assert r.rms < r.max_deviation and r.rms_relative < 1e-3
+    assert {c["check"] for c in r.checks} == {"RMS surface deviation", "maximum surface deviation",
+                                              "volume difference", "bounding box difference"}
+    assert r.volume["relative"] == pytest.approx(0, abs=1e-2)
+    assert r.bbox["worst_relative"] < 1e-2 and r.alignment["rms_after"] <= r.alignment["rms_before"]
+    assert sum(r.histogram["faces"]) == len(_box(truth)[1])        # every template face is in the histogram
+    assert r.diverging == []                                       # and none of them is beyond the tolerance
+
+
+def test_a_part_from_another_family_is_reported_as_no_good_fit():
+    part = _misaligned(_sphere({"diameter": 0.08}), noise=0.0)
+    r = fit_template(TEMPLATES["cantilever_beam"], part, sampler=_box, purpose="design", starts=1)
+    assert r.verdict == "fail" and r.rms_relative > 5 * 1e-3
+    assert "use the uploaded geometry directly" in r.note
+    assert r.diverging and len(r.diverging) <= 5                    # the report says where, not only how much
+    assert r.diverging[0]["faces"] > 0 and r.diverging[0]["mean_deviation"] > 0.0
+
+
+def test_templates_are_ranked_by_how_well_they_reproduce_the_part():
+    part = _misaligned(_box({"length": 1.25, "width": 0.056, "height": 0.088}))
+    rows = fit_templates(part, keys=["sphere", "cantilever_beam"],
+                         sampler={"cantilever_beam": _box, "sphere": _sphere}, purpose="design", starts=1)
+    assert [r.template for r in rows] == ["cantilever_beam", "sphere"]
+    assert rows[0].rms_relative < rows[1].rms_relative
+    table = fit_table(rows)
+    assert table[0]["verdict"] == "pass" and table[0]["moved"]["length"][1] == pytest.approx(1.25, rel=0.01)
+
+
+def test_a_scan_is_fitted_and_reports_that_it_has_no_volume():
+    V, _ = _misaligned(_box({"length": 1.25, "width": 0.056, "height": 0.088}))
+    points, faces = load_part(V)                                   # a bare cloud: no topology to carry
+    assert faces is None and points.shape == V.shape
+    r = fit_template(TEMPLATES["cantilever_beam"], V, sampler=_box, purpose="design", starts=1)
+    assert r.params["length"] == pytest.approx(1.25, rel=0.01)
+    assert not np.isfinite(r.volume["part_m3"]) and "no volume" in r.volume["note"]
+    assert any(c["check"] == "volume difference" and c["status"] == "warn" for c in r.checks)
+
+
+def test_the_fit_is_inside_the_tolerance_of_the_purpose_it_is_asked_for():
+    part = _misaligned(_box({"length": 1.25, "width": 0.056, "height": 0.088}), noise=2e-5)
+    screen = fit_template(TEMPLATES["cantilever_beam"], part, sampler=_box, purpose="screening", starts=1)
+    verify = fit_template(TEMPLATES["cantilever_beam"], part, sampler=_box, purpose="verification", starts=1)
+    assert screen.checks[0]["limit"] == pytest.approx(0.005)       # the chord tolerance of cad.TESSELLATION
+    assert verify.checks[0]["limit"] == pytest.approx(0.0005)
+    assert screen.verdict in ("pass", "warn") and verify.verdict in ("warn", "fail")
+
+
+@pytest.mark.skipif(importlib.util.find_spec("cadquery") is not None, reason="cadquery is installed")
+def test_without_opencascade_the_template_mesh_must_come_from_the_caller():
+    from pinneapple_design.fitmesh.fit import template_mesh
+    with pytest.raises(RuntimeError, match="sampler"):
+        template_mesh(TEMPLATES["sphere"], {"diameter": 0.1})
+    V, F = template_mesh(TEMPLATES["sphere"], {"diameter": 0.1}, sampler=_sphere)
+    assert F.shape[1] == 3 and np.abs(np.linalg.norm(V, axis=1) - 0.05).max() < 1e-12
+    with pytest.raises(ValueError, match="point cloud"):
+        load_part([1, 2, 3])
+    with pytest.raises(ValueError, match="no parameter"):
+        fit_template(TEMPLATES["sphere"], _sphere({"diameter": 0.1}), sampler=_sphere, vary=["length"])

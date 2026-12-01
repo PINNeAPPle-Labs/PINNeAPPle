@@ -75,7 +75,7 @@ def _resolve_via_llm(
     )
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT,
-        json_mode=True, module="resolve_problem", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.resolve_problem", conversation_store=conversation_store,
     )
     parsed = json.loads(raw)  # ValueError/json.JSONDecodeError on malformed response — caught by the caller
     preset = parsed.get("preset")

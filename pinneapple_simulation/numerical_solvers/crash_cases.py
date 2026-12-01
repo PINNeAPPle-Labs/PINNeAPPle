@@ -57,6 +57,15 @@ DP1000 = dict(rho=7.8e3, E=2.1e11, nu=0.30, yield_stress=7.0e8, hardening=5.0e8,
 T_REF = 0.0025                          # reference wall thickness the fixed mesh is built at [m]
 H_CELL = 0.006                          # cell size [m]
 
+#: The end time the coupon is run and verified at [s] — the campaign window of `test_crash_fem`.
+END_TIME_VERIFIED = 8.0e-4
+#: Past this end time the penalty contact against the pole stops being a contact and feeds energy into the model.
+#: Measured on 2026-12-01 with the reference design: 0,6 ms gives peak force 7,87e5 N and 99 % of the kinetic energy
+#: absorbed; 1,0 ms gives 1,05e6 N; and **1,5 ms gives 1,64e7 N, 1e19 m/s² of deceleration and 1e35 J of internal
+#: energy**, with the solver itself flagging `out_of_envelope`. The default used to be 1,5 ms, so the default call
+#: returned crashworthiness numbers from a blown-up run — the gate flagged it and `qoi()` reported it anyway.
+END_TIME_MAX = 1.0e-3
+
 BOX_LENGTH, BOX_SIDE, BOX_SPACING = 0.066, 0.048, 0.192   # crash boxes: length, outer side (outer edge to edge)
 BEAM_SPAN, BEAM_HEIGHT = 0.192, 0.048                     # bumper beam: width, height
 GAP = 0.003                                               # clearance between the beam face and the pole
@@ -210,15 +219,27 @@ def sample_design(rng: np.random.Generator | None = None, n: int = 1) -> list[di
     return out
 
 
-def pole_impact(design: dict | None = None, *, end_time: float = 1.5e-3, frames: int = 21,
+def pole_impact(design: dict | None = None, *, end_time: float = END_TIME_VERIFIED, frames: int = 21,
                 n_parts: int = 3, cfl: float = 0.9, record_velocity: bool = False,
-                material_override: dict | None = None) -> CrashResult:
+                material_override: dict | None = None, allow_outside_window: bool = False) -> CrashResult:
     """Run one design of the coupon (see the module docstring) and return the full result.
 
     ``design`` is a partial or complete design vector (missing keys take :data:`DESIGN_DEFAULTS`). The coupon is the
     sled view of the pole impact: the rear face of the crash boxes is held (the body it is bolted to) and the rigid
     pole travels at the impact velocity into it, so the crush is driven by the pole's travel and the impact starts
-    at ``GAP / velocity`` in every design of the sweep."""
+    at ``GAP / velocity`` in every design of the sweep.
+
+    ``end_time`` defaults to :data:`END_TIME_VERIFIED`, the window the coupon is verified in, and an end time past
+    :data:`END_TIME_MAX` is refused: beyond it the penalty contact feeds energy into the model and the numbers are
+    artefacts of the contact spring, not of the impact (measured — see the constant). Ask for it explicitly with
+    ``allow_outside_window=True`` when the run *is* the experiment.
+    """
+    if end_time > END_TIME_MAX and not allow_outside_window:
+        raise ValueError(
+            f"end_time={end_time:g} s is past the verified window of this coupon ({END_TIME_MAX:g} s): the penalty "
+            "contact against the pole stops conserving energy and the crashworthiness quantities become artefacts of "
+            "the contact spring. Use end_time<={:g} or pass allow_outside_window=True and read out_of_envelope."
+            .format(END_TIME_MAX))
     d = dict(DESIGN_DEFAULTS)
     d.update(design or {})
     for k in DESIGN_BOUNDS:

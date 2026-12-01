@@ -247,6 +247,40 @@ def test_an_anchor_without_a_source_or_a_tolerance_is_refused():
         anchors.Anchor(label="x", design=design, quantity="median", measured=1.0, tolerance_pct=1.0, source="bench")
 
 
+def test_the_reference_kind_is_the_veriphysics_vocabulary_and_not_free_text():
+    """As três referências da campanha — analítica, experimental e solver independente — cabem no vocabulário do
+    VeriPhysics, e é ele que decide o que é um anchor válido.
+
+    Antes, ``kind`` era texto livre: um anchor declarado ``"independent solver"`` construía e só estourava na hora de
+    virar ``ReferenceComparison``, longe de onde o erro estava escrito.
+    """
+    from pinneapple_neural.lpm_stages import anchors
+    from pinneapple_veriphysics.usecase import REFERENCE_KINDS
+
+    assert set(anchors.ANCHOR_KINDS) == set(REFERENCE_KINDS) - {"none"}, "o vocabulário é o do VeriPhysics, um a menos"
+    _, design = _model_and_design()
+    with pytest.raises(ValueError, match="unknown reference kind"):
+        anchors.Anchor(label="x", design=design, quantity="mean", measured=1.0, tolerance_pct=1.0, source="bench",
+                       kind="independent solver")
+    with pytest.raises(ValueError, match="unknown reference kind"):
+        anchors.Anchor(label="x", design=design, quantity="mean", measured=1.0, tolerance_pct=1.0, source="bench",
+                       kind="none")
+
+
+def test_every_kind_an_anchor_accepts_survives_the_bridge_to_the_validation_case():
+    """O que o anchor aceita, o ``ReferenceComparison`` tem de aceitar: senão a ponte é uma armadilha adiada."""
+    from pinneapple_neural.lpm_stages import anchors
+
+    model, design = _model_and_design()
+    with torch.no_grad():
+        predicted = anchors.value_of(model.predict(design)["mean"].numpy(), "mean")
+    lista = [anchors.Anchor(label=f"a{i}", design=design, quantity="mean", measured=predicted, tolerance_pct=5.0,
+                            source=f"fonte {kind}", kind=kind) for i, kind in enumerate(anchors.ANCHOR_KINDS)]
+    comparacoes = anchors.comparisons(lista, model)
+    assert [c.kind for c in comparacoes] == list(anchors.ANCHOR_KINDS)
+    assert all(c.within(5.0) for c in comparacoes)
+
+
 # ------------------------------------------------------------------ stage 0: the contract
 class _Plate(FieldFamily):
     """A tiny family with one geometry and one operating parameter: enough for the contract to have something to feed."""
@@ -447,7 +481,10 @@ def test_a_refinement_round_that_already_happened_is_not_proposed_again(tmp_path
     (root / "model" / "refinement.json").unlink()
     second = lpm_campaign.refine_family(family.name, family, dataset, root, 2, seed=0, epochs=1)
     assert json.loads((dataset / "manifest.json").read_text())["n_designs"] == after_first   # nothing added twice
-    assert second["added"] == 0 and second["round"] == first["round"]
+    # o que a rodada acrescentou continua no registro: a retomada não propõe nada, mas o número não é zero — é o que
+    # está no manifesto. Um relatório que lesse zero diria que a melhoria do held-out veio de lugar nenhum
+    assert second["added"] == first["added"] and second["geometry_ids"] == first["geometry_ids"]
+    assert second["round"] == first["round"]
     assert (root / "model" / "refinement.json").is_file()                                  # and the refit ran
 
 

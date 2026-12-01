@@ -249,6 +249,49 @@ def test_the_harness_puts_the_model_and_the_constant_field_beside_each_other(tmp
     assert "shift fixture" in text and "baseline" in text and "beaten" in text
 
 
+# ------------------------------------------------------------------ o piso que exige a forma, e não só a média
+def test_the_nearest_shape_baseline_gives_back_a_training_body_its_own_field(tmp_path):
+    """O vizinho de distância zero é o próprio corpo: se o campo que volta não for o dele, o alinhamento está errado.
+
+    É a conta que separa esta linha do campo constante: dois corpos não compartilham a indexação dos pontos, então o
+    campo é levado ponto a ponto pelo vizinho mais próximo na superfície. Um erro de índice aqui daria um número
+    plausível e falso — o tipo de erro que só um caso exato pega.
+    """
+    from benchmarks.lpm_compare import NearestShape
+
+    _tree(tmp_path)
+    designs = _designs(tmp_path)
+    params = np.array([[0.0], [1.0], [2.0], [3.0]])
+    baseline = NearestShape(params, designs[:4], k=2)
+    predicted = baseline.predict(params[2], np.asarray(designs[2].query, dtype=np.float64), np.ones(1))
+    assert np.allclose(predicted, np.asarray(designs[2].target, dtype=np.float64), atol=1e-6)
+
+
+def test_the_harness_reports_the_nearest_shape_beside_the_constant_field(tmp_path):
+    """As duas colunas são pisos diferentes: a média do treino e o corpo mais parecido. O relatório imprime as duas."""
+    from benchmarks.lpm_compare import LPMMember, compare, table
+
+    _tree(tmp_path)
+    designs = _designs(tmp_path)
+    torch.manual_seed(0)
+    model = LargePhysicsModel(dim=3, n_fields=1, n_params=1, radii=(0.2, 0.8), width=24, n_heads=2,
+                              backbone="attention", attn_heads=2, attn_layers=1)
+    fit(model, designs[:4], epochs=20, batch_designs=2, lr=3e-3)
+    model.eval()
+    params = np.array([[0.0], [1.0], [2.0], [3.0], [0.5], [1.5]])
+    rows = compare([LPMMember(model, _Plate())], designs[4:], train_designs=designs[:4],
+                   tolerance=_Plate.tolerance, scales=_Plate().scales,
+                   train_params=params[:4], validation_params=params[4:])
+    row = rows[0]
+    assert row.nearest_shape is not None and math.isfinite(row.nearest_shape)
+    assert 0 <= row.designs_lost_to_nearest <= row.n_designs
+    assert "vizinho" in table(rows, corpus="shift fixture")
+    # sem os vetores do espaço de projeto a coluna não existe, em vez de existir com um número inventado
+    plain = compare([LPMMember(model, _Plate())], designs[4:], train_designs=designs[:4],
+                    tolerance=_Plate.tolerance, scales=_Plate().scales)
+    assert plain[0].nearest_shape is None and "vizinho" not in table(plain)
+
+
 # ------------------------------------------------------------------ getting the corpus onto the disk
 def test_the_download_plan_takes_one_case_and_leaves_the_terabytes():
     files = ["OnShape_v1/sample_000001/merged_surfaces.vtp",

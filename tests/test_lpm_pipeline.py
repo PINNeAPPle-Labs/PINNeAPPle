@@ -316,8 +316,11 @@ def test_a_family_fits_end_to_end_and_writes_a_card(tmp_path):
     report = loaded.predict(design)
     assert report["mean"].shape == design.target.shape and bool(torch.isfinite(report["mean"]).all())
     assert loaded.train_codes.shape[0] > 1, "the training codes must travel with the checkpoint"
-    assert loaded.train_codes.shape[0] <= card["split"]["n_train_geometries"], \
-        "remembered codes are distinct bodies, so there cannot be more of them than training bodies"
+    # a assinatura é o **desenho** — geometria e condição de operação —, então um corpo com duas condições conta duas
+    # vezes. O teto é o número de desenhos de treino, não o de corpos: contar corpos exigiria que duas condições do
+    # mesmo corpo fossem indistinguíveis, que é exatamente o que deixou o alarme do carro sem disparar
+    assert loaded.train_codes.shape[0] <= card["split"]["n_train_designs"], \
+        "remembered signatures are distinct designs, so there cannot be more of them than training designs"
     assert isinstance(loaded.ood(design)["ood"], bool)
 
 

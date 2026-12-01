@@ -161,6 +161,92 @@ come first.
 `diagnose(profile, features, prediction, query, monitor, error)` runs all of this for one case and returns a
 `Diagnosis` with `trusted` and a Markdown `report()`.
 
+## Profiles read from the problem (not written by hand)
+
+A profile needs four things -- equations, assumptions, mechanisms and envelope -- and a case already says almost all of
+them. `ModelProfile.from_problem(problem, training_params=...)` reads them:
+
+- **equations**: the case's equation family, looked up in `CASE_EQUATIONS` by preset name, problem name or PDE kind.
+  Every entry points to an entry of `EQUATIONS`, so the assumptions are the library's own catalogue, and every entry
+  names where it comes from (the preset file that defines that equation). A case the catalogue does not cover is
+  mapped to nothing, and the profile says so; nothing is filled in with a plausible guess.
+- **assumptions**: that `EQUATIONS` entry's assumptions, plus the ones the case type declares (the 1-D viscous Burgers
+  equation is *advection-dominated* at its default `nu`, and the audit says so when `nu` grows).
+- **mechanisms**: the `represents` side of the same entry.
+- **envelope**: `Envelope.from_samples` over the training set, or `{"nu": (0.005, 0.02)}` ranges.
+
+```python
+import pinneapple as pp
+from pinneapple_physics.physics_audit import ModelProfile, audit_assumptions, profile_features
+
+problem = pp.PhysicalProblem.from_preset("burgers_1d")
+profile = ModelProfile.from_problem(problem, family="PINN",
+                                    training_params=[{"nu": 0.005}, {"nu": 0.01}, {"nu": 0.02}])
+profile.equations        # ('advection-diffusion',)
+[a.name for a in profile.assumptions]              # ['advection_dominated']
+profile.envelope.ranges                            # {'nu': (0.005, 0.02)}
+
+features, derived = profile_features(problem)      # the numbers the audit reads, each with the rule that made it
+features["Pe"]                                     # 200.0: |u| = 1 from the field range, L = 2 from x in [-1, 1]
+derived["Pe"]["rule"]                              # 'regime_features with velocity from max |u| of the field range (-1.0, 1.0): the case gives no velocity parameter, ...'
+audit_assumptions(profile, features).status        # 'VALID'
+```
+
+`profile_from_run(run, store=...)` does the same from a lab run: the family from the run's `architecture`, the
+equations from the `preset` it recorded, and the envelope from the *physical* parameters of every completed run of
+that experiment (the sweep, not the last point). Training knobs -- `seed`, `epochs`, `lr`, `n_col` and the like -- are
+named in the profile notes as left out, because a model is not "valid for learning rates between 1e-4 and 1e-3".
+
+## The problem's own graph and its justified decisions
+
+`ProblemGraph.from_problem(problem)` instantiates the catalogue for one case. It adds to
+`PhysicsKnowledgeGraph` the case's features (with their provenance), the phenomena its numbers trigger, the status of
+each assumption (VALID, MARGINAL, VIOLATED, UNKNOWN), the status of each equation of the catalogue, and the mechanisms
+the case requires but its equations do not represent:
+
+```python
+from pinneapple_physics.physical_problem import Parameter, PhysicalProblem
+from pinneapple_physics.pde_environment.spec import PDETermSpec
+from pinneapple_physics.physics_audit import ProblemGraph
+
+pipe = PhysicalProblem(name="pipe_water", coords=("x", "y"), fields=("u", "v", "p"),
+                       pde=PDETermSpec(kind="navier_stokes_incompressible", fields=("u", "v", "p"),
+                                       coords=("x", "y"), params={}),
+                       parameters={"D": Parameter("D", 0.05, "m"), "U": Parameter("U", 1.2, "m/s"),
+                                   "nu": Parameter("nu", 1e-6, "m^2/s")},
+                       domain_bounds={"x": (0.0, 1.0), "y": (0.0, 0.05)})
+graph = ProblemGraph.from_problem(pipe)
+round(graph.features["Re"])                        # 60000
+[(p["phenomenon"], p["status"]) for p in graph.phenomena]
+# [('turbulence', 'ACTIVE'), ('inertial effects', 'ACTIVE')]
+graph.gaps()                                       # ['turbulent transport (eddy viscosity)']
+print(graph.report())                              # features with their rule, phenomena, equations, gaps
+print(graph.to_mermaid())                          # only the case's nodes
+```
+
+`justify_decisions(problem)` (or `graph.decisions()`) records the four decisions a study starts with -- simulator,
+turbulence model, mesh and resolution, model family -- as `JustifiedDecision` objects: the options, the one chosen, the
+justification, the graph nodes it rests on, the evidence (or its absence), the confidence and, for every option not
+chosen, why it lost. The rules read the graph, so the same code answers different cases differently:
+
+```python
+for d in graph.decisions():
+    print(d.question, "->", d.chosen, f"{d.confidence:.2f}")
+# simulator -> openfoam 1.00
+# turbulence_model -> kOmegaSST 0.77
+# mesh_resolution -> wall_function 0.84
+# model -> pinn 0.65
+
+print(graph.decisions()[1].rejected[0])
+# ('laminar', 'excluded: its assumption laminar is violated here (Re <= 2.3e+03 (Re = 6e+04): VIOLATED); the case is
+#  in turbulence, which needs turbulent transport')
+```
+
+The scoring and the hard exclusions are the decision layer's (`pinneapple_decision`: constraints, rule backend,
+`PhysicsDecider` with L0 debiasing), so a confidence here is the same probability the rest of the decision layer
+reports. A case whose equation family the catalogue does not know gets no decision at all -- `chosen` is empty and
+every option is listed with the reason it could not be matched.
+
 ## Example: pipe friction across regimes
 
 ![Pipe friction factor: the physics router picks the model whose assumptions fit each case](../assets/physics_audit/pipe_regimes.png)

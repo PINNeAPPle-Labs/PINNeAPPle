@@ -4,6 +4,8 @@ import pytest
 
 from pinneapple_simulation.numerical_solvers.crash_cases import (
     DESIGN_BOUNDS,
+    END_TIME_MAX,
+    END_TIME_VERIFIED,
     bumper_beam_assembly,
     pole_impact,
 )
@@ -199,6 +201,39 @@ def test_the_pole_impact_coupon_reports_no_imbalance_inside_its_verified_window(
     e = {k: float(v[-1]) for k, v in res.energies.items()}
     assert e["external"] > 0
     assert abs(e["kinetic"] + e["internal"] + e["contact"] - e["external"]) < 0.05 * e["external"]
+
+
+def test_the_coupon_default_is_the_verified_window():
+    """The default used to be 1,5 ms, past the window: the default call returned QoI from a blown-up run.
+
+    Measured with the reference design (2026-12-01): 0,6 ms gives 7,87e5 N of peak force and 99 % of the kinetic
+    energy absorbed; 1,0 ms gives 1,05e6 N; 1,5 ms gives 1,64e7 N, 1e19 m/s² and 1e35 J, with the solver flagging
+    ``out_of_envelope``. A default that lands there hands a designer numbers that look like crashworthiness.
+    """
+    import inspect
+
+    from pinneapple_simulation.numerical_solvers import crash_cases as cc
+
+    assert inspect.signature(cc.pole_impact).parameters["end_time"].default == END_TIME_VERIFIED
+    assert END_TIME_VERIFIED <= END_TIME_MAX
+
+
+def test_an_end_time_past_the_verified_window_is_refused():
+    """Out there the penalty contact feeds energy in: the case refuses instead of reporting the spring's artefacts."""
+    with pytest.raises(ValueError, match="verified window"):
+        pole_impact({}, end_time=1.5e-3)
+    # e o pedido explícito continua possível para quem está justamente medindo o limite
+    assert "allow_outside_window" in pole_impact.__code__.co_varnames
+
+
+def test_the_default_run_gives_crashworthiness_numbers_and_not_the_spring():
+    """The gate flags the blow-up, but only a physical band catches it on the way out: those three checks."""
+    res = pole_impact({}, frames=6)
+    q = res.qoi()
+    assert res.out_of_envelope is False, res.envelope_reason
+    assert 0.0 < q["peak_wall_force"] < 5e6, q
+    assert 0.0 < q["peak_deceleration"] < 5e5, q
+    assert 0.0 <= q["ke_absorption"] <= 1.0, q
 
 
 def test_the_energy_gate_wants_two_frames_before_it_accuses_a_run():

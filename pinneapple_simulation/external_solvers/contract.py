@@ -64,7 +64,7 @@ from typing import Any
 __all__ = [
     # the neutral description
     "SolverCase", "conduction_profile",
-    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "HEAT_TRANSFER", "OPAQUE",
+    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "COMPRESSIBLE_FLOW", "HEAT_TRANSFER", "OPAQUE",
     # what the environment says
     "Requirement", "EnvironmentReport", "EXECUTABLE", "VERSION", "LICENCE", "ENVIRONMENT", "MODULE",
     # what a run says
@@ -79,13 +79,17 @@ __all__ = [
 LINEAR_ELASTICITY = "linear_elasticity"
 #: A flow case: an incompressible case directory or deck the backend stages as it is.
 INCOMPRESSIBLE_FLOW = "incompressible_flow"
+#: A compressible (Euler) flow past a body: the free-stream Mach and the angle of attack are the case, the grid is a
+#: file the backend takes as it is (SU2's ``.su2``). Kept apart from :data:`INCOMPRESSIBLE_FLOW` because the two do not
+#: share a case layout, a solver or a reference: one is a case directory, the other is a ``.cfg`` and a mesh.
+COMPRESSIBLE_FLOW = "compressible_flow"
 #: Steady or transient heat conduction.
 HEAT_TRANSFER = "heat_transfer"
 #: The backend stages ``source`` as it is; the neutral description carries no physics of its own (a case directory, a
 #: deck, a journal, a script).
 OPAQUE = "opaque"
 
-_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, HEAT_TRANSFER, OPAQUE)
+_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, COMPRESSIBLE_FLOW, HEAT_TRANSFER, OPAQUE)
 
 
 @dataclass
@@ -137,6 +141,20 @@ class SolverCase:
                    boundary_conditions=[{"type": "clamp", "side": "x-", "dofs": [0, 1]}],
                    loads=[{"type": "uniform_load", "direction": [0.0, -1.0], "value": q}],
                    outputs=("U",))
+
+    @classmethod
+    def compressible_airfoil(cls, *, mach: float = 0.5, aoa_deg: float = 2.0, mesh: str | None = None,
+                             iterations: int = 3000, markers: dict[str, str] | None = None) -> SolverCase:
+        """An inviscid (Euler) flow past a profile at a free-stream Mach and an angle of attack.
+
+        The neutral description carries the **flow** — the two numbers that decide the answer — and points at the
+        grid, which is the backend's own file (SU2 needs a ``.su2``): a case is the physics, not the meshing tool.
+        The closed form for a thin symmetric profile is ``Cl = 2*pi*alfa / sqrt(1 - M^2)``, so a lift coefficient
+        from any backend that takes this case can be judged against a number, not an impression.
+        """
+        return cls(physics=COMPRESSIBLE_FLOW, dimension=2, geometry={"mach": float(mach), "aoa_deg": float(aoa_deg)},
+                   parameters={"iterations": int(iterations), "markers": dict(markers or {})},
+                   source=mesh, outputs=("CL", "CD"))
 
     @classmethod
     def conduction(cls, *, L: float = 1.0, H: float = 1.0, k: float = 1.0, source: float = 0.0,

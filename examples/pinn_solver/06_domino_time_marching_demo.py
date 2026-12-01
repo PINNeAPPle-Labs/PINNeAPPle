@@ -1,4 +1,7 @@
-"""DoMINO + Time-Marching demo on a 2D wave equation.
+"""Domain-decomposition PINN + Time-Marching demo on a 2D wave equation.
+
+(The model is ``DomainDecompositionPINN``. It was called ``DoMINO`` until #562, which is not what DoMINO means in the
+literature: that is NVIDIA's 3-D geometry-decomposing operator, not a PINN.)
 
 Problem
 -------
@@ -15,8 +18,9 @@ Exact solution::
 
 We demonstrate two solvers in sequence:
 
-1. **DoMINO** — solve the *full* space-time domain [0,1]x[0,1] with a 2x2
-   domain decomposition (4 subdomains) plus interface continuity constraints.
+1. **DomainDecompositionPINN** — solve the *full* space-time domain [0,1]x[0,1]
+   with a 2x2 domain decomposition (4 subdomains) plus interface continuity
+   constraints.
 
 2. **TimeMarchingTrainer** — solve the same wave equation by marching through
    10 equal time windows, using each window's trained model as the IC for the
@@ -41,7 +45,7 @@ _ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from pinneapple_physics.pinn_solver.domino import DoMINO
+from pinneapple_physics.pinn_solver.domino import DomainDecompositionPINN
 from pinneapple_train import TimeMarchingTrainer
 
 
@@ -156,19 +160,19 @@ def relative_l2(pred: np.ndarray, true: np.ndarray) -> float:
 
 
 # ===========================================================================
-# Part 1: DoMINO — domain decomposition across space × time
+# Part 1: DomainDecompositionPINN — domain decomposition across space × time
 # ===========================================================================
 
 def run_domino(device: torch.device, dtype: torch.dtype) -> None:
     print("=" * 60)
-    print("Part 1: DoMINO — 2×2 domain decomposition of (t,x) ∈ [0,1]²")
+    print("Part 1: DomainDecompositionPINN — 2×2 domain decomposition of (t,x) ∈ [0,1]²")
     print("=" * 60)
 
     torch.manual_seed(42)
 
-    # Domain: (t in [0,1], x in [0,1]) — note that DoMINO bounds are
+    # Domain: (t in [0,1], x in [0,1]) — note that the partition bounds are
     # listed as [(t_lo, t_hi), (x_lo, x_hi)].
-    subdomains = DoMINO.partition(
+    subdomains = DomainDecompositionPINN.partition(
         bounds=[(0.0, 1.0), (0.0, 1.0)],
         n_splits=(2, 2),
         overlap=0.15,
@@ -177,7 +181,7 @@ def run_domino(device: torch.device, dtype: torch.dtype) -> None:
     for i, sd in enumerate(subdomains):
         print(f"    [{i}] {sd}")
 
-    domino = DoMINO(
+    domino = DomainDecompositionPINN(
         subdomains=subdomains,
         model_factory=lambda: MLP(2, 1, 64, 4),
         interface_weight=10.0,
@@ -192,7 +196,7 @@ def run_domino(device: torch.device, dtype: torch.dtype) -> None:
     def bc_fn(x_b: torch.Tensor) -> torch.Tensor:
         return torch.zeros(x_b.shape[0], 1, device=device, dtype=dtype)
 
-    # IC target (used only for evaluation; DoMINO trains IC via PDE + BC)
+    # IC target (used only for evaluation; the PINN trains IC via PDE + BC)
     x_all_bc = torch.cat([x_bc, x_ic_pts], dim=0)
 
     def residual_fn(model: nn.Module, x: torch.Tensor) -> torch.Tensor:
@@ -230,7 +234,7 @@ def run_domino(device: torch.device, dtype: torch.dtype) -> None:
 
     u_true = u_exact_np(Xg.cpu().numpy())
     rl2 = relative_l2(u_pred, u_true)
-    print(f"\n  DoMINO relative L2 error on 64×64 grid: {rl2:.3e}")
+    print(f"\n  relative L2 error on 64×64 grid: {rl2:.3e}")
     print(f"  Final total loss: {history['total'][-1]:.4e}")
     print(f"  Final interface loss: {history['interface'][-1]:.4e}")
 

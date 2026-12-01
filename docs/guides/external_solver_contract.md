@@ -47,7 +47,7 @@ sample = solver.results().to_upd()           # the neutral scientific schema, pr
 |---|---|---|
 | `openfoam` | `openfoam.campaign`, `openfoam.field_reader` | an OpenFOAM environment: the probe sources the `bashrc` (the step's, `FOAM_BASHRC`, or one found under `/usr/share/openfoam`, `/opt/openfoam*`, `/Volumes/OpenFOAM*`) and asks it for the executables and the version, because a distribution package puts `blockMesh` on `PATH` but the binaries only run with the environment loaded |
 | `calculix` | `calculix.inp`, `calculix.frd`, `calculix.runner` | `ccx` on `PATH` or Docker for the bundled image (no licence -- CalculiX is GPL); a `.frd` holding non-finite displacements is reported `diverged` even when the exit code is 0 |
-| `fenicsx` | `numerical_solvers.fenics_bridge` | DOLFINx 0.8 or 0.9 (see below) or legacy FEniCS; plane elasticity and steady conduction |
+| `fenicsx` | `numerical_solvers.fenics_bridge` | DOLFINx 0.8 to 0.11 (see below) or legacy FEniCS; plane elasticity and steady conduction |
 | `ansys-fluent` | `ansys.runner`, `ansys.journal_builder` | the `fluent` launcher **and a licence** (`ANSYSLMD_LICENSE_FILE` or `LM_LICENSE_FILE`) -- the licence is part of the environment verdict, not a surprise at start |
 | `matlab` | `matlab.runner`, `matlab.mat_io` | `matlab` on `PATH`; the licence is checked by the launcher, so that requirement is reported as unverified rather than as a pass |
 | `solid-fem` | `numerical_solvers.solid_fem` | nothing: it solves in this process (8-node hexahedra with incompatible modes, the element Abaqus calls C3D8I) |
@@ -58,18 +58,35 @@ FEM (C3D8I equivalent) -- same schema, provenance naming each backend and its ve
 
 ## FEniCSx: the version is part of the environment
 
-`numerical_solvers.fenics_bridge` calls `FunctionSpace(mesh, element)` and `dolfinx.fem.petsc.LinearProblem`, both of
-which DOLFINx 0.10 changed. The backend therefore reports the release as a *requirement*:
+`numerical_solvers.fenics_bridge` calls `functionspace(mesh, element)` and `dolfinx.fem.petsc.LinearProblem`. The
+backend therefore reports the release as a *requirement*, and the range is the one the bridge was **measured** on:
 
 ```
-[missing] dolfinx version: 0.11.0 is outside what this bridge speaks (0.8-0.9: FunctionSpace(mesh, element) and
-          dolfinx.fem.petsc, both changed in 0.10) (fix: conda install -c conda-forge fenics-dolfinx=0.9 mpich ...)
+[missing] dolfinx version: 0.12.0 is outside what this bridge speaks (0.8-0.11: the bridge sends
+          petsc_options_prefix only where the signature has it, and was tested up to 0.11) (fix: conda install ...)
 ```
 
-Installed and usable are different answers, and the report says which one this machine has. With 0.9 installed, the
-backend reproduces a closed form rather than another solver's numbers: for
-`SolverCase.conduction` (`-k T'' = source` with two sides held), a linear exact solution comes back to solver
-precision, and a sourced one converges at the second order the P1 mesh allows.
+Installed and usable are different answers, and the report says which one this machine has. On 01/12/2026 the
+earlier claim here -- that 0.10 "removed `LinearProblem`" -- was measured and was simply wrong: the class is still
+there, and what 0.10 made required is a keyword, `petsc_options_prefix`. The bridge now reads that keyword off the
+constructor's signature, so 0.8 through 0.11 run from one code path and the version a machine happens to have stops
+being a wall.
+
+The same round found a second thing the pin had been hiding. PETSc's default `ksp_rtol` is 1e-5, coarser than the
+mesh: a *linear* temperature profile, which P1 elements reproduce exactly, came back with a 2e-6 relative error that
+**did not fall with refinement** -- a mesh study would have read the solver's tolerance as discretisation. With the
+tolerance set to 1e-10, measured against `conduction_profile` on DOLFINx 0.10.0 (`L = 1`, `H = 1`, `k = 2`,
+`T = 300 -> 400`, `nx` from 16 to 64):
+
+| case | cells | max error at the degrees of freedom |
+|---|---|---|
+| `source = 0` (exact solution is linear, in the space) | 16 / 32 | 4.4e-08 K / 7.9e-08 K (0.0 % of the 100 K range) |
+| `source = 100` (exact solution is quadratic, outside the space) | 16 / 32 / 64 | 4.4e-08 / 7.2e-08 / 6.6e-07 K |
+
+Both are rounding rather than discretisation, and that is a property of this configuration, not a general one: the
+source does not depend on `y`, so each row of the mesh is a 1-D problem, and the P1 Galerkin solution of `-u'' = f`
+is nodally exact in 1-D. Inside the elements the sourced case is second-order, where the degrees of freedom cannot
+see it. Each solve took under 0.2 s.
 
 ## COMSOL is out of scope, and says so
 

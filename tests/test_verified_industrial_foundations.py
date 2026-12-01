@@ -64,3 +64,26 @@ def test_ranking_metrics():
     from pinneapple_analysis.verification.ood_metrics import ranking_metrics
     assert ranking_metrics([0,0,1,1],[0,1,2,3])=={"auroc":1.0,"average_precision":1.0,"fpr95":0.0}
     assert ranking_metrics([0,1],[1,1])["auroc"]==.5
+
+
+def test_constrained_variant():
+    from pinneapple_design.geometry.brep.constrained_parameters import Bound, generate_variant
+    bounds=[Bound("radius",1,4),Bound("wall",1,4)]
+    constraints=[("clearance",lambda p:p["radius"]<p["wall"])]
+    assert generate_variant({"radius":3,"wall":2},bounds,constraints,dict,lambda x:True)[0] is None
+    assert generate_variant({"radius":1,"wall":2},bounds,constraints,dict,lambda x:True)[0]=={"radius":1,"wall":2}
+
+def test_setup_transfer():
+    from pinneapple_design.geometry.brep.setup_transfer import transfer_setup
+    assert transfer_setup({"boundary_conditions":{"a":"wall"}},{"a":"b"})=={"boundary_conditions":{"b":"wall"}}
+    with pytest.raises(ValueError):
+        transfer_setup({"contacts":{"a":"contact"}},{})
+    with pytest.raises(ValueError):
+        transfer_setup({},{"a":"b","c":"b"})
+
+def test_field_guard():
+    from pinneapple_analysis.verification.field_applicability import topology_evidence, inference_guard, local_field_evidence
+    assert topology_evidence("a","b").status=="outside"
+    assert inference_guard([topology_evidence(None,"a")],lambda:pytest.fail("must not predict"))["prediction"] is None
+    assert inference_guard([topology_evidence("a","a")],lambda:42)["prediction"]==42
+    assert local_field_evidence(CalibratedDistance(),[[1],[2]])[0].status=="unknown"

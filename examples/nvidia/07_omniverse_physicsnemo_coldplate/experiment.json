@@ -67,7 +67,9 @@
   "T_limit_C": 85.0,
   "dp_limit_Pa": 20000.0
  },
- "scripts": [],
+ "scripts": [
+  "run.py"
+ ],
  "metrics": [
   {
    "name": "designs",

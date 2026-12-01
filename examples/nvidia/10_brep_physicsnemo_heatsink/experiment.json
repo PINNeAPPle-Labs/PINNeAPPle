@@ -45,7 +45,9 @@
   "grid_table": 24,
   "grid_verify": 48
  },
- "scripts": [],
+ "scripts": [
+  "run.py"
+ ],
  "metrics": [
   {
    "name": "proposal_mass",

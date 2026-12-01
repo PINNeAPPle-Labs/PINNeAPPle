@@ -248,7 +248,7 @@ def run_agent_loop(
                 model=model,
                 system=system,
                 json_mode=True,
-                module="agent_loop",
+                module="pinneapple_llm.agent_loop",
                 conversation_store=conversation_store,
                 **call_llm_kwargs,
             )

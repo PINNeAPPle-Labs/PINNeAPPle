@@ -221,15 +221,27 @@ def physicsnemo_fno(n: int, *, in_channels: int = 1, latent_channels: int = 32, 
 
 
 def pinneapple_fno(n: int, *, in_channels: int = 1, width: int = 32, modes: int = 12, layers: int = 4,
-                   padding: int = 8, seed: int | None = 0) -> GridFieldPredictor:
+                   padding: int = 8, seed: int | None = 0, lift_hidden: int | None = None,
+                   final_activation: bool = True, decoder_hidden: int | None = None,
+                   decoder_activation: str = "silu", spectral_init: str = "normal") -> GridFieldPredictor:
     """The library's ``FNO2d`` (coefficient -> solution, coordinate channels, ``padding`` cells of domain padding
-    for the non-periodic boundary) wrapped as a :class:`GridFieldPredictor`. Needs no PhysicsNeMo."""
+    for the non-periodic boundary) wrapped as a :class:`GridFieldPredictor`. Needs no PhysicsNeMo.
+
+    The architecture arguments are ``FNO2d``'s own options, passed through so a model in another
+    implementation's configuration can be built here (see
+    :func:`pinneapple_neural.physicsnemo_bridge.fno_compare.pinneapple_fno2d`); at their defaults this is exactly
+    the class's default architecture.
+    """
     from pinneapple_neural.architectures.neural_operators.fno import FNO2d
     if seed is not None:
         torch.manual_seed(seed)
-    cfg = dict(in_channels=int(in_channels), width=width, modes=modes, layers=layers, padding=padding)
+    cfg = dict(in_channels=int(in_channels), width=width, modes=modes, layers=layers, padding=padding,
+               lift_hidden=lift_hidden, final_activation=final_activation, decoder_hidden=decoder_hidden,
+               decoder_activation=decoder_activation, spectral_init=spectral_init)
     net = FNO2d(in_channels, 1, width=width, modes1=modes, modes2=modes, layers=layers, use_grid=True,
-                padding=padding)
+                padding=padding, lift_hidden=lift_hidden, final_activation=final_activation,
+                decoder_hidden=decoder_hidden, decoder_activation=decoder_activation,
+                spectral_init=spectral_init)
     return GridFieldPredictor(_GridOperator(net, "pinneapple_fno", n, np.zeros(in_channels), np.ones(in_channels),
                                             1.0, in_channels=in_channels),
                               {"kind": "pinneapple_fno", "n": n, "seed": seed, **cfg}, "PINNeAPPle FNO2d")

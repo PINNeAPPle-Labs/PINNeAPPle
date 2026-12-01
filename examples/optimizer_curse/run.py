@@ -118,9 +118,9 @@ def main():
     stats=result["paired_statistics"]["result"]
     if stats is not None:
         report+=(f"\nPaired confirmation difference (screened minus baseline): "
-                 f"{stats[\x27mean_difference\x27]:+.2%}; bootstrap "
-                 f"{stats[\x27confidence\x27]:.0%} interval "
-                 f"[{stats[\x27interval\x27][0]:+.2%}, {stats[\x27interval\x27][1]:+.2%}]. "
+                 f"{stats['mean_difference']:+.2%}; bootstrap "
+                 f"{stats['confidence']:.0%} interval "
+                 f"[{stats['interval'][0]:+.2%}, {stats['interval'][1]:+.2%}]. "
                  "Exploratory seed-level interval, not proof of improvement.\n")
     (a.out/"REPORT.md").write_text(report)
     print(report)

@@ -29,6 +29,9 @@ from .conversation_store import ConversationStore, ConversationRecord
 from .assist import (
     LLMAssist, as_assist, Proposal, ProposalSchema, SchemaField, propose_and_check, parse_json_object,
 )
+from .solver_setup import (
+    SolverSetup, setup_from_brief, setup_calculix, setup_openfoam, known_materials,
+)
 from ._dispatch import call_llm
 from .report_summary import Summary, summarise
 from .agent_loop import AgentStep, AgentLoopResult, run_agent_loop
@@ -61,6 +64,7 @@ __all__ = [
     "ConversationStore", "ConversationRecord",
     "LLMAssist", "as_assist", "Proposal", "ProposalSchema", "SchemaField", "propose_and_check", "parse_json_object",
     "Summary", "summarise",
+    "SolverSetup", "setup_from_brief", "setup_calculix", "setup_openfoam", "known_materials",
     "call_llm", "local_llm",
     "AgentStep", "AgentLoopResult", "run_agent_loop",
     "FinetuneConfig", "prepare_dataset", "finetune_lora",

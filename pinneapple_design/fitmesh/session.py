@@ -5,6 +5,7 @@
     s.step()                        # what is needed now: questions, or options to choose from
     s.answer(accuracy="design")
     s.choose_geometry("pipe_bend_90")
+    s.fit_part("part.stl")          # optional: how far the template is from the part the client already has
     s.choose_parameters(n=4)        # the suggested parameters and ranges, or vary={"bend_ratio": [1, 3]}
     s.generate_cad()                # STEP + STL per variant, with the checks
     s.plan_meshes()                 # fit-for-purpose mesh plan per variant, with the rules used
@@ -25,6 +26,7 @@ from typing import Any
 from .cad import CadVariant, build_variant, compare_with_references
 from .catalog import TEMPLATES, Param, Template
 from .context import ProblemContext, parse
+from .fit import FitResult, fit_template
 from .llm import (
     LLMAssist,
     free_geometry,
@@ -55,6 +57,7 @@ class FitMeshSession:
         self.geometry_why = ""
         self.base: dict[str, float] = {}
         self.parameters: list[dict[str, Any]] = []
+        self.fits: dict[str, FitResult] = {}
         self.variants: list[CadVariant] = []
         self.plans: dict[int, MeshPlan] = {}
         self.meshes: list[MeshResult] = []
@@ -124,6 +127,20 @@ class FitMeshSession:
             self.geometry_why = opt["why"] if opt else "chosen by the user"
         self.base = (self.freeform["params"] if self.freeform else scale_to_context(self.template, self.ctx))
         return self
+
+    def fit_part(self, part: Any, purpose: str | None = None, **kwargs: Any) -> FitResult:
+        """Fit the chosen template to the geometry the client already has, and keep the result for the report.
+
+        The step right after choosing the geometry: the template is a starting point, and this says how far from the
+        real part it starts and where. ``part`` is whatever ``fit.load_part`` reads — a STEP or STL path, a
+        ``(vertices, faces)`` pair, a mesh or a scan cloud — and ``sampler=`` skips OpenCascade for the template."""
+        if self.template is None:
+            raise ValueError("choose a geometry before fitting it to a part")
+        fit = fit_template(self.template, part, purpose=purpose or self.ctx.accuracy, **kwargs)
+        self.fits[fit.template] = fit
+        self.log(f"fit {fit.template}: {fit.verdict}, RMS {fit.rms:.3g} m "
+                 f"({100 * fit.rms_relative:.3g} % of the smallest feature)")
+        return fit
 
     # ------------------------------------------------------------------ parameters
     def parameter_options(self) -> list[dict[str, Any]]:

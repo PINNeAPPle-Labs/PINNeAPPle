@@ -24,6 +24,59 @@ CORE_SNAPSHOT = ROOT / "api" / "core.json"
 
 # package or package.module -> why there is no node (or "covered by <node types>" when the coverage is indirect)
 REASONS: dict[str, str] = {
+    # design spaces, not calls: a family is a reference plus the bounds it is valid over, and the pipeline that turns
+    # one into a dataset and a model is a command line (python -m pinneapple_neural.lpm_pipeline), not a form call
+    "pinneapple_neural.lpm_families": "design-space families (a reference and its bounds), consumed by the lpm "
+                                      "pipeline command line rather than called by a node",
+    "pinneapple_neural.lpm_families_3d": "the same design spaces in three dimensions; consumed by the lpm pipeline "
+                                         "command line rather than called by a node",
+    "pinneapple_neural.lpm_families_space": "the space and propulsion design spaces (thermal shield, cryogenic tank, "
+                                            "radiator panel, sloshing); consumed by the lpm pipeline command line",
+    "pinneapple_neural.lpm_families_multiphysics": "the coupled design spaces (conjugate heat, aeroelasticity, "
+                                                   "consolidation, thermal stress); consumed by the same command line",
+    "pinneapple_neural.lpm_pipeline": "the dataset / fit / card pipeline, run as a command line: its stages are "
+                                      "driven by run() and train(), which take a design space, not a form",
+    "pinneapple_neural.lpm_families_programme": "the first programme of twenty design spaces; consumed by the lpm "
+                                                "pipeline command line rather than called by a node",
+    "pinneapple_neural.lpm_families_advanced": "the second programme of twenty design spaces; same consumer",
+    "pinneapple_neural.lpm_families_solver": "the two design spaces whose reference is a solver (OpenFOAM for the "
+                                              "channel bump, CalculiX for unilateral contact); consumed by the lpm "
+                                              "pipeline and the campaign queue",
+    "pinneapple_neural.lpm_families_industry": "the five industrial design spaces; same consumer",
+    "pinneapple_neural.lpm_equations": "the LaTeX of each family's governing equation: text the report renders, with "
+                                       "no behaviour to cover",
+    "pinneapple_neural.lpm_meshes": "the mesh primitives a family writes its body with (grids, welds, volumes); "
+                                    "exercised through the families that build a mesh, not by a node",
+    "pinneapple_neural.lpm_stages": "the five stages split out of the pipeline (dataset, fit, space, gates, trust); "
+                                    "driven by the lpm pipeline command line",
+    "pinneapple_neural.lpm_encoders": "the four geometry representations a model can condition on (DeepSets, shape "
+                                      "profile, graph spectrum, message passing); selected by the `encoder` argument "
+                                      "of the pipeline and compared by benchmarks.lpm_encoder_compare",
+    "pinneapple_neural.lpm_real_reservoir": "a campaign of ours (SPE10 no OPM Flow) read back from its dataset: a "
+                                            "design space, consumed by the same command line",
+    "pinneapple_neural.lpm_real_data": "a published simulation campaign read through the dataset loader; its gates "
+                                       "report what passed, which data_gates() prints outside a node",
+    # the catalogue surfaces: a table about the families (what each one is, what it costs, which route answers it) and
+    # the two callers that read it. The behaviour is reached through the API and the report, not by a flow node.
+    "pinneapple_neural.lpm_fidelity": "the fidelity inventory, one verdict per design space (whether the reference is "
+                                      "worth replacing), read by the routes, the report and the queue rather than "
+                                      "called by a node of its own",
+    "pinneapple_neural.lpm_routes": "the route table -- calculator, solver or surrogate for each family, with the cost "
+                                    "the recipe measured; it answers a question about the catalogue, not a case",
+    "pinneapple_neural.lpm_direct": "the direct path (run the reference for one project, no model in between), reached "
+                                    "as a command line and by the API's catalogue route, which owns its own node",
+    "pinneapple_neural.lpm_jobs": "the worker behind the API's job queue (`python -m pinneapple_neural.lpm_jobs`): it "
+                                  "consumes work the API wrote to disk, so it is a process, not a call a node makes",
+    "pinneapple_neural.lpm_roadmap": "68 candidate design spaces with their solver, cost and phase: a data table the "
+                                     "catalogue is read against, with no computation to cover",
+    "pinneapple_neural.lpm_shift_wing": "the outside check: the SHIFT-Wing corpus read into design specs, consumed by "
+                                        "the pipeline command line and the campaign; the flow that measures it is "
+                                        "benchmarks/lpm_shift_wing.py",
+    "pinneapple_neural.lpm_surrogates": "the eight industrial bodies whose field costs hours: a list of what a "
+                                        "surrogate buys, read by the queue and the report to order the campaign",
+    "pinneapple_data.ashton": "the Ashton automotive corpus as a package: the behaviour lives in its catalog, loader, "
+                              "benchmark and trust modules, each with the reason it gives; the package name is a "
+                              "namespace, so a node of its own would carry a dataset path and nothing else",
     # compatibility shims and infrastructure
     "pinneapple_models": "shim: re-exports pinneapple_neural.architectures (covered there)",
     "pinneapple_train": "shim: re-exports pinneapple_neural.trainer (covered there)",
@@ -123,6 +176,8 @@ REASONS: dict[str, str] = {
                                                      "data cannot separate it from another, and the coverage that "
                                                      "interval was measured to have: it is the evidence a calibration "
                                                      "is reported with, not a step of a flow",
+    "pinneapple_analysis.registry": "the registry of the algorithms this deployment runs, with source and verification "
+                                    "state: a flow reads it as the provenance of a result, not as a step of its own",
     "pinneapple_analysis.condition": "what the scales and the loss weights should be before a run starts: it "
                                      "answers a question about the setup of a problem, and the training node "
                                      "consumes the numbers -- the run it changes is the node's, not this",
@@ -151,6 +206,10 @@ REASONS: dict[str, str] = {
     "pinneapple_analysis.fidelity": "the choice between the surrogate and the solver for each request (#161), with "
                                     "the reason kept in the request's record: it is the router a flow calls, not a "
                                     "computation a node performs",
+    "pinneapple_analysis.events": "the scorer of an event against a set of forecasts (#351) -- the event kinds, the "
+                                  "confusion matrix and the lead time, and the Brier decomposition of an ensemble: it "
+                                  "grades what a campaign produced, so it runs on the forecasts the flow wrote, after "
+                                  "the flow, and has nothing to feed a node with",
     "pinneapple_analysis.multifidelity_workflow": "the two data levels of #35 as one workflow -- a nested design, the "
                                                   "co-kriging model against a high-fidelity-only one at equal cost, "
                                                   "and the break-even that decides whether the cheap level pays: it is "
@@ -216,6 +275,11 @@ REASONS: dict[str, str] = {
     "pinneapple_arena.external": "references to third-party libraries run through their own packages (mostly not installed); not a computation step of a flow",
     "pinneapple_pdb": "dataset builder for benchmark publication (sharding, upload)",
     "pinneapple_veriphysics": "report layer over results; decision records + export.report cover it here",
+    "pinneapple_pipeline": "sequences the steps a flow already has (lib.doe.design, lib.solve.preset, "
+                           "lib.model.architecture, export.*) into one run of reference solves, training, gates and "
+                           "export: it orchestrates nodes rather than computing one. Run it from Python or with "
+                           "`python -m pinneapple.pipeline run experiment.yaml`",
+    "pinneapple.pipeline": "the facade of pinneapple_pipeline under the pp namespace (see pinneapple_pipeline)",
     "pinneapple_design.surrogate_inverse": "inverse design through a surrogate trained per case at start-up "
                                            "(seconds to minutes of MLP training); served by the apps/*_ai apps",
     "pinneapple_design.design_gate": "the staged gate a generated design passes through (geometry, mesh, "
@@ -230,6 +294,14 @@ REASONS: dict[str, str] = {
     "pinneapple_studio": "the Studio itself: it catalogs every library symbol as a tool and runs tools and examples "
                          "as jobs; a flow calls the tools it lists, not the catalog",
     "pinneapple_autolab.core": "the agent loop (toolbox, planners, execute) run inside autolab.* nodes",
+    "pinneapple_intent.contract": "the StudyContract document itself -- the typed description of a study, its values "
+                                  "and their provenance; intent.compile writes it and intent.study runs it",
+    "pinneapple_intent.family": "the StudyFamily base class and its registry; a family is what intent.study runs, "
+                               "and the registry is read when the sentence is compiled",
+    "pinneapple_intent.families": "the installed families (heat wall, laminar pipe, cantilever beam), each reached "
+                                 "through intent.study's ladder",
+    "pinneapple_intent.cli": "the shell front end of the same calls (compile / run / replay), covered by "
+                            "intent.compile and intent.study",
     "pinneapple_reason.llm": "optional LLM advisor of the reasoning engine; flows reason without an LLM",
     "pinneapple_reason.narrative": "the text of Chain.explain, shown in the summary of reason.chain",
     "pinneapple_reason.props": "physical constants and properties read by the failure modes",
@@ -302,6 +374,11 @@ REASONS: dict[str, str] = {
                                               "examples/reproductions/xtfc_schiassi2021 runner, not a flow step",
     "pinneapple_physics.paper_problems_epi": "the compartmental models of the X-TFC parameter-discovery paper, read "
                                              "by the examples/reproductions/schiassi_epi2020 runner, not a flow step",
+    "pinneapple_physics.fokasnets": "the FokasNets construction and its finite Global Relation (arXiv:2611.33549): "
+                                    "the square assembly, its completion solve and the manufactured cases, read by "
+                                    "the examples/reproductions/fokasnets_georgiou2026 runner and by "
+                                    "tests/test_fokasnets.py. The training half lives in "
+                                    "pinneapple_physics.fokasnets.neural, which needs torch",
     "pinneapple_science.report": "writes the committed examples/science folders, manifests and seals "
                                  "(python -m pinneapple_science report)",
     # Evidence, types and checks that cannot be a parameter form. The first four were already unreached on main when
@@ -348,6 +425,15 @@ REASONS: dict[str, str] = {
                                           "(the ensemble's residual lookahead, weather.evaluate's horizons, the "
                                           "uncertainty module, the decision verifiers). They run where the prediction "
                                           "is made, so a node here would duplicate that step and could disagree with it",
+    "pinneapple_analysis.trust.producers": "the three producers of that one record (#345), driven by "
+                                           "``scripts/trust_three_kinds.py``: they exist to show that the weather, the "
+                                           "ensemble and the CFD surrogate end on the same adapter, and the JSON they "
+                                           "emit is the artifact -- a node here would be a second copy of the step "
+                                           "that made the prediction",
+    "pinneapple_analysis.trust.forecast_skill": "the offline measurement behind the pre-trained experts' demo "
+                                                "(#348): the ensemble against each of its models alone on the analytic "
+                                                "advection truth, with the cost of each and the failure it names. It is "
+                                                "a study its own script runs, not a step a flow composes",
     "pinneapple_analysis.posterior": "posterior sampling with the diagnostics that say whether the posterior is "
                                      "there: HMC and adaptive chains take a log-posterior callable and return chains "
                                      "plus R-hat and effective sample size, which is a study of its own; the node "

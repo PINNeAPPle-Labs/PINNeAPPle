@@ -281,6 +281,78 @@
   "returned": "bool",
   "seconds": 0.0
  },
+ "pinneapple_tools.compute_backends.warp_backend:fem_poisson": {
+  "code_hash": "57000940044292d3",
+  "inputs": {
+   "resolution": 16
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "FemPoissonSolution",
+  "seconds": 12.25
+ },
+ "pinneapple_tools.compute_backends.warp_backend:manufactured_f": {
+  "code_hash": "35fc3744f754ce72",
+  "inputs": {
+   "x": [
+    0.31,
+    0.5,
+    0.77
+   ],
+   "y": [
+    0.22,
+    0.6,
+    0.44
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "ndarray",
+  "seconds": 7.83
+ },
+ "pinneapple_tools.compute_backends.warp_backend:manufactured_u": {
+  "code_hash": "d1403b636d33be6f",
+  "inputs": {
+   "x": [
+    0.31,
+    0.5,
+    0.77
+   ],
+   "y": [
+    0.22,
+    0.6,
+    0.44
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "ndarray",
+  "seconds": 8.69
+ },
+ "pinneapple_tools.compute_backends.warp_backend:poisson_convergence": {
+  "code_hash": "a081d64e9c898847",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "list",
+  "seconds": 12.84
+ },
+ "pinneapple_tools.compute_backends.warp_backend:warp_available": {
+  "code_hash": "19dca22c25c5923d",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "bool",
+  "seconds": 8.23
+ },
+ "pinneapple_tools.compute_backends.warp_backend:warp_device": {
+  "code_hash": "8215fb6ea828c764",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "str",
+  "seconds": 8.11
+ },
  "pinneapple_tools.dataset_quality.vlm_curation:build_consistency_prompt": {
   "code_hash": "9ffa7252fae24f12",
   "inputs": {
@@ -368,6 +440,58 @@
   "returned": "NoneType",
   "seconds": 0.0
  },
+ "pinneapple_tools.nvidia.coldplate:plate_for": {
+  "code_hash": "272ed353dddc5643",
+  "inputs": {
+   "design": {
+    "channel_width": 0.000909,
+    "flow_lpm": 0.5819,
+    "h_scale": 1.007,
+    "n_channels": 27
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "ColdPlate",
+  "seconds": 65.52
+ },
+ "pinneapple_tools.nvidia.coldplate:sample_designs": {
+  "code_hash": "5215106ebad9b8c7",
+  "inputs": {
+   "n": 4,
+   "seed": 0
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.nvidia.coldplate:water_properties": {
+  "code_hash": "8cdf56517ec370f9",
+  "inputs": {
+   "t_c": 40.0
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.nvidia.heatsink:evaluate_full": {
+  "code_hash": "495ccfebfa69c3e3",
+  "inputs": {
+   "design": {
+    "base_t": 0.005,
+    "fin_height": 0.032,
+    "fin_t": 0.0015,
+    "n_fins": 14
+   },
+   "grid": 16
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "dict",
+  "seconds": 0.49
+ },
  "pinneapple_tools.nvidia.heatsink:sample_designs": {
   "code_hash": "b4390babda413971",
   "inputs": {
@@ -378,6 +502,41 @@
   "recorded": "2026-10-31",
   "returned": "list",
   "seconds": 0.01
+ },
+ "pinneapple_tools.nvidia.heatsink:sample_designs_full": {
+  "code_hash": "c21d72eb20759106",
+  "inputs": {
+   "n": 4,
+   "seed": 0
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.nvidia.heatsink:table_rows": {
+  "code_hash": "99207124c939346c",
+  "inputs": {
+   "designs": [
+    {
+     "base_t": 0.005,
+     "fin_height": 0.032,
+     "fin_t": 0.0015,
+     "n_fins": 14
+    },
+    {
+     "base_t": 0.005,
+     "fin_height": 0.04,
+     "fin_t": 0.0015,
+     "n_fins": 18
+    }
+   ],
+   "grid": 16
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "list",
+  "seconds": 0.03
  },
  "pinneapple_tools.nvidia.omniverse:kit_render_script": {
   "code_hash": "e08108d8fffbb5ed",
@@ -531,6 +690,14 @@
   "returned": "bool",
   "seconds": 0.03
  },
+ "pinneapple_tools.visualization.studio.blender:blender_executable": {
+  "code_hash": "4d72ae4ad860c9c6",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-10",
+  "returned": "str",
+  "seconds": 18.09
+ },
  "pinneapple_tools.visualization.studio.colormap:decimals": {
   "code_hash": "3736e2cfb3e7164a",
   "inputs": {
@@ -551,6 +718,16 @@
   "recorded": "2026-10-31",
   "returned": "tuple",
   "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.colormap:magma": {
+  "code_hash": "5970f7dd85898861",
+  "inputs": {
+   "t": 0.5
+  },
+  "ok": true,
+  "recorded": "2026-11-10",
+  "returned": "tuple",
+  "seconds": 14.97
  },
  "pinneapple_tools.visualization.studio.colormap:ticks": {
   "code_hash": "75ed5f504e740ffd",
@@ -621,6 +798,95 @@
   "recorded": "2026-10-31",
   "returned": "float",
   "seconds": 0.02
+ },
+ "pinneapple_tools.visualization.studio.scale:auto_prop": {
+  "code_hash": "5191422b599febe3",
+  "inputs": {
+   "extent_m": 0.25
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "str",
+  "seconds": 37.33
+ },
+ "pinneapple_tools.visualization.studio.scale:decade": {
+  "code_hash": "9aaa2232f1775936",
+  "inputs": {
+   "x": 0.237
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.scale:fmt_length": {
+  "code_hash": "c64c7267f4b5e792",
+  "inputs": {
+   "metres": 0.25
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.scale:footprint": {
+  "code_hash": "b59fdb914b511f41",
+  "inputs": {
+   "kind": "human"
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "tuple",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.scale:grid_step": {
+  "code_hash": "a4a3c82b783d45a8",
+  "inputs": {
+   "extent_m": 0.25
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.scale:prop_size": {
+  "code_hash": "066e2babe0c71d71",
+  "inputs": {
+   "kind": "ruler"
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.scale:scale_bar_length": {
+  "code_hash": "2d4f8e1a4b25bec5",
+  "inputs": {
+   "target_m": 0.237
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_tools.visualization.studio.view_cache:view_paths": {
+  "code_hash": "9fc449beeb386f9f",
+  "inputs": {
+   "directory": "views",
+   "key": "test_0"
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "tuple",
+  "seconds": 4.19
+ },
+ "pinneapple_tools.visualization.studio:blender_executable": {
+  "code_hash": "3db9d7bb3d91efb3",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-10",
+  "returned": "str",
+  "seconds": 18.72
  },
  "pinneapple_tools.visualization.studio:render": {
   "code_hash": "77d3531dc556e9d4",

@@ -46,6 +46,7 @@ SECTION_OF: dict[str, str] = {
     "study.dataset": "data",
     "study.surrogates": "surrogates",
     "study.inverse": "inverse",
+    "study.design": "optimization",
     "study.twin": "twin",
     "study.report": "export",
     "reason.requirement": "optimization", "reason.concept": "optimization", "reason.verify": "optimization",
@@ -57,7 +58,7 @@ SECTION_OF: dict[str, str] = {
     "solver.classical": "solvers", "solver.openfoam": "solvers", "solver.calculix": "solvers", "solver.fmu": "solvers",
     "solver.newton": "solvers", "lib.solve.preset": "solvers", "lib.solver.beam": "solvers",
     "lib.solver.lbm": "solvers", "lib.solver.meshless": "solvers", "lib.solver.terramechanics": "solvers",
-    "lib.solver.xtfc": "solvers", "lib.tools.availability": "solvers", "flight.takeoff": "solvers",
+    "lib.solver.pict_cavity": "solvers", "lib.solver.xtfc": "solvers", "lib.tools.availability": "solvers", "flight.takeoff": "solvers",
     "preset.run": "solvers", "preset.validate": "validation", "science.run": "validation",
     "science.atlas": "validation",
     "vehicle.simulate": "solvers", "rover.learn_planet": "solvers", "terramechanics.wheel_model": "solvers",
@@ -68,6 +69,7 @@ SECTION_OF: dict[str, str] = {
     "surrogate.study": "surrogates", "surrogate.hpo": "surrogates", "rom.fit": "surrogates",
     "lib.rom.compare": "surrogates", "lib.rom.parametric_pod": "surrogates",
     "data.ingest": "data", "data.observe": "data", "data.parametric": "data", "data.grf_burgers": "data",
+    "data.public_dataset": "data",
     "lib.doe.design": "data",
     "inverse.discover": "inverse", "inverse.calibrate": "inverse",
     "validate.compare": "validation", "validate.lab": "validation", "verify.convergence": "validation",
@@ -87,6 +89,7 @@ SECTION_OF: dict[str, str] = {
     "lib.worldmodel.arm_camera": "surrogates",
     "condense.package_thermal": "solvers",
     "immersed.heat": "solvers",
+    "vortex.cylinder": "solvers", "vortex.spoiler": "solvers",
     "cfd.study": "solvers", "cfd.geometry": "solvers", "cfd.run": "solvers", "cfd.sweep": "data",
     "cfd.surrogate": "surrogates",
     "analysis.physics_learning": "validation",
@@ -94,6 +97,9 @@ SECTION_OF: dict[str, str] = {
     "potential.eos_tree": "equations", "potential.hyperelastic": "equations",
     "potential.double_pendulum": "solvers", "potential.machine_coenergy": "validation",
     "potential.co2_surrogates": "surrogates",
+    # One season of an underground gas store runs the reference simulator end to end (#1083): it belongs where the
+    # solvers are, not in the collapsed library section, which is for the generated calls that have no place of their own.
+    "ugs.storage_season": "solvers",
 }
 
 #: the node an engineer means by a word (ranked first when the word is typed)
@@ -104,7 +110,7 @@ KEYWORDS: dict[str, list[str]] = {
     "validate.compare": ["validate", "validation", "error"], "uq.propagate": ["uq", "uncertainty"],
     "twin.auto": ["twin"], "assimilate.filter": ["kalman", "enkf", "ekf"], "viz.plot": ["plot"],
     "export.report": ["report"], "inverse.discover": ["inverse"], "optimize.nsga2": ["optimize", "pareto"],
-    "data.ingest": ["csv", "data"], "solver.openfoam": ["openfoam", "cfd"], "gnn.meshgraphnet": ["gnn", "graph"],
+    "data.ingest": ["csv", "data"], "data.public_dataset": ["dataset", "archive", "benchmark"], "solver.openfoam": ["openfoam", "cfd"], "gnn.meshgraphnet": ["gnn", "graph"],
     "vehicle.simulate": ["rover", "vehicle"], "rover.learn_planet": ["mission", "autonomous", "stuck"],
     "vehicle.dashboard": ["dashboard"], "terramechanics.soil": ["soil"],
 }

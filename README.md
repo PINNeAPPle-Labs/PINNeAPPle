@@ -1,6 +1,6 @@
 <div align="center">
 
-# PINNeAPPle 🍍
+<img src="docs/assets/readme/logo-horizontal.png" width="400" alt="PINNeAPPle"/>
 
 ### Physics AI that tells you when to trust it
 
@@ -67,6 +67,16 @@ Physics-informed neural networks are one tool among several. PINNeAPPle covers t
 
 Which learned method fits which problem is a question of evidence, not of taste: see
 [Choosing a method](docs/guides/choosing_a_method.md) and the equal-budget benchmark behind it.
+
+## How the library is laid out
+
+PINNeAPPle is a physics computing framework, and a PINN is one method inside it. The code is
+organised into seven planes — Physics IR, Data, Compute, AI, Engineering, Validation and
+Evidence — and a feature enters the core only if it strengthens one of them or a connection
+between two. The public namespaces (`pp.data`, `pp.decision`, `pp.solvers`, `pp.cae`, …) are
+being renamed onto that map; the target, the current state and the rules are in
+[Public namespace](docs/architecture/public_namespace.md), and the admission test is in
+[The seven planes](docs/architecture/seven_planes.md).
 
 ## What makes it different
 
@@ -174,6 +184,7 @@ Or start in the browser, on a free Colab GPU (each notebook installs PINNeAPPle 
 | Equal-budget benchmark of methods | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/03_equal_budget_benchmark.ipynb) |
 | Lunar rover terramechanics and its animated dashboard | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/04_lunar_rover_dashboard.ipynb) |
 | Verify a model: the trust card catching bad predictions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
+| Joule-Thomson cooling of natural gas across a globe valve: throttling, the valve geometry and an OpenFOAM real-gas CFD run through the library (in Portuguese) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/07_valvula_joule_thomson.ipynb) |
 
 Working with a coding agent (Gemini CLI, Antigravity, Claude Code, Codex, Cursor)? [`AGENTS.md`](AGENTS.md) is the
 guide it should read, and `pip install "pinneapple[mcp]"` adds an MCP server, `pinneapple-mcp`, with tools to solve,
@@ -192,7 +203,7 @@ exact = pp.solve(prob, "analytic")                      # Cole-Hopf closed form
 pinn = pp.solve(prob, "pinn", epochs=4000)            # physics-informed network
 print(pp.compare(prob, ["pinn"], reference="analytic", options={"pinn": {"epochs": 4000}}))
 ```
-`pp.Experiment(...).run()` records the result with the problem's fingerprint; add your own method with `@pp.register_method("name")`.
+`pp.Experiment(...).run()` records the result with the problem's fingerprint. To add a method of your own, see [the module index](docs/org/reference/index.html) (`pinneapple_physics.solving.register_method`).
 </details>
 
 <details>
@@ -389,7 +400,7 @@ The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh qu
 | **v0.7.0** | Foundations you can trust: one front door, the Experiment record with provenance (PINNeAPPle Lab), benchmark protocol, units, plugins, CI tiers | [#420](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/420) |
 | **v0.8.0** | Surrogates with evidence: validation cards, V&V reports, FMU export, measured cost, active learning, multi-fidelity, law discovery, vision | [#421](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/421) |
 | **v0.9.0** | Twins and discovery at scale: digital twins with real sensors and OpenUSD, equation discovery in the Experiment flow, reproducibility, weather horizons | [#422](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/422) |
-| **v1.0.0** | Stable API: freeze, governance, security and supply chain, agent tool registry | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423) |
+| **v1.0.0** | Stable API: a core with guarantees and an experimental rest ([API stability](docs/api_stability.md)), freeze, governance, security and supply chain, agent tool registry | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423), plan [#1135](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1135) |
 
 ## Roadmap
 

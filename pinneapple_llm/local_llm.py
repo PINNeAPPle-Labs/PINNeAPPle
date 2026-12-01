@@ -17,7 +17,6 @@ from __future__ import annotations
 import shutil
 import subprocess
 import time
-from typing import Optional
 
 
 def start_server(*, host: str = "127.0.0.1", port: int = 11434, wait_s: float = 10.0) -> subprocess.Popen:
@@ -75,13 +74,16 @@ def ensure_model_pulled(model: str, *, host: str = "127.0.0.1", port: int = 1143
 def call_ollama(
     prompt: str,
     model: str,
-    api_key: Optional[str] = None,  # accepted for call-signature symmetry with the other _call_* helpers; unused
+    api_key: str | None = None,  # accepted for call-signature symmetry with the other _call_* helpers; unused
     system: str = "",
     *,
     host: str = "127.0.0.1",
     port: int = 11434,
     timeout: int = 300,
     json_mode: bool = False,
+    json_schema: dict | None = None,
+    max_tokens: int | None = None,
+    temperature: float | None = None,
 ) -> str:
     """Chat-completion call against a local Ollama server. Raises a clear
     error (not a generic connection-refused traceback) if no server is
@@ -105,8 +107,17 @@ def call_ollama(
     url = f"http://{host}:{port}/api/chat"
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     payload = {"model": model or "llama3.1", "messages": messages, "stream": False}
-    if json_mode:
+    if json_schema is not None:
+        payload["format"] = json_schema
+    elif json_mode:
         payload["format"] = "json"
+    options = {}
+    if max_tokens is not None:
+        options["num_predict"] = max_tokens
+    if temperature is not None:
+        options["temperature"] = temperature
+    if options:
+        payload["options"] = options
     try:
         r = requests.post(url, json=payload, timeout=timeout)
     except requests.exceptions.ConnectionError as e:

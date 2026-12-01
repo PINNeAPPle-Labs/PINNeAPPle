@@ -13,11 +13,12 @@ Environment (all optional):
 from __future__ import annotations
 
 import dataclasses
+import functools
 import json
 import math
 import os
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import numpy as np
 import torch
@@ -33,13 +34,12 @@ from pinneapple_design.aero.geometry import BOUNDS, LABELS, PARAMS, REFERENCE, o
 from pinneapple_design.aero.mesh import GridSpec
 from pinneapple_design.aero.optimize import AREA_BOUNDS, Engine, baseline, infeasibility_reasons, summarize
 from pinneapple_design.aero import vlm as _vlm
-from pinneapple_design.aero.aircraft3d import (BOUNDS3D, LABELS3D, PLAN, Requirements3D, airframe_from,
-                                               baseline_x)
-from pinneapple_design.aero.airframe import to_glb, to_stl, to_usda
-from pinneapple_design.aero.optimize3d import Engine3D, summarize3d
+from pinneapple_design.aero.airframe import to_stl, to_usda
+from pinneapple_design.aero.optimize3d import Engine3D
 from pinneapple_design.aero.airliner3d import (BOUNDS_AL, LABELS_AL, PLAN as PLAN_AL, Mission, RequirementsAL,
                                                airliner_from, baseline_x_al)
 from pinneapple_design.aero.optimize_airliner import EngineAL, summarize_al
+from pinneapple_core.jsonable import to_jsonable
 from pinneapple_design.design_optimizer.pareto import representatives
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "_shared"))
@@ -105,7 +105,7 @@ class OptimizeIn(BaseModel):
 
 
 class DesignIn(BaseModel):
-    x: List[float]
+    x: list[float]
     aircraft: AircraftIn = AircraftIn()
     requirements: RequirementsIn = RequirementsIn()
     fields: bool = True
@@ -120,23 +120,11 @@ def _req(r: RequirementsIn) -> Requirements:
                         max_abs_cm=r.max_abs_cm, max_cruise_cl_ratio=r.max_cruise_cl_ratio)
 
 
-def _clean(o):
-    if isinstance(o, float):
-        if not math.isfinite(o):
-            return None
-        return round(o, 6) if abs(o) >= 1e-3 else float(f"{o:.6g}")   # keep small values (TSFC, Cf) exact
-    if isinstance(o, dict):
-        return {k: _clean(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_clean(v) for v in o]
-    if isinstance(o, (np.floating, np.integer, np.bool_)):
-        return _clean(o.item())
-    if isinstance(o, np.ndarray):
-        return _clean(o.tolist())
-    return o
+# JSON answers: 6 decimals, and 6 significant digits below 1e-3 (keeps small values such as TSFC and Cf exact)
+_json = functools.partial(to_jsonable, digits=6)
 
 
-def _detail(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _detail(rec: dict[str, Any]) -> dict[str, Any]:
     d = {k: rec.get(k) for k in ("x", "shape", "wing_area", "props", "feasible", "valid", "violations", "trust", "unc",
                                  "vmax_kt", "co2_100km", "fuel_l_100km", "v_stall_kt", "cruise_ld", "cruise_cl",
                                  "cruise_alpha", "cruise_cm", "clmax", "mass", "checks", "polar", "penalty")}
@@ -202,7 +190,7 @@ def health():
 @app.get("/api/meta")
 def meta():
     refs = {k: {"x": np.r_[v, 16.2].tolist(), "outline": outline(v), "props": properties(v)} for k, v in REFERENCE.items()}
-    return _clean({"params": [{"name": p, "label": LABELS[p], "lo": b[0], "hi": b[1]} for p, b in zip(PARAMS, BOUNDS)],
+    return _json({"params": [{"name": p, "label": LABELS[p], "lo": b[0], "hi": b[1]} for p, b in zip(PARAMS, BOUNDS)],
                    "area_bounds": AREA_BOUNDS, "aircraft": dataclasses.asdict(Aircraft()),
                    "requirements": {"max_stall_speed_kt": 61, "min_thickness": 0.11, "max_abs_cm": 0.10,
                                     "max_cruise_cl_ratio": 0.70},
@@ -214,12 +202,12 @@ def meta():
 @app.get("/api/surrogate")
 def surrogate():
     """Parity data (true vs predicted on unseen airfoils) for both surrogates, and the training history."""
-    return _clean({k: v for k, v in METRICS.items()})
+    return _json({k: v for k, v in METRICS.items()})
 
 
 @app.get("/api/dataset")
 def dataset():
-    return _clean(DATASET)
+    return _json(DATASET)
 
 
 @app.post("/api/optimize")
@@ -236,7 +224,7 @@ def optimize(body: OptimizeIn):
     picks = _picks(D, front)
     keep = set(front) | set(picks.values())
     reasons = infeasibility_reasons(D)
-    return _clean({"designs": [summarize(r) for r in D], "pareto": front, "picks": picks,
+    return _json({"designs": [summarize(r) for r in D], "pareto": front, "picks": picks,
                    "details": {str(i): _detail(D[i]) for i in keep}, "baseline": _detail(base),
                    "evaluations": res["evaluations"], "seconds": res["seconds"],
                    "feasible": sum(1 for r in D if r.get("feasible")), "reasons": reasons,
@@ -276,7 +264,7 @@ def design(body: DesignIn):
                              "mlp": {"cl": float(co["cl"][0][i]), "cd": float(co["cd"][0][i])},
                              "cd_diff_pct": float(100 * (g["cd"][i] - co["cd"][0][i]) / co["cd"][0][i])}
                             for i, a in enumerate((a_cruise, a_high))]
-    return _clean(out)
+    return _json(out)
 
 
 @app.get("/api/openfoam-case")
@@ -325,7 +313,7 @@ class Optimize3DIn(BaseModel):
 
 
 class AircraftDesignIn(BaseModel):
-    x: List[float]
+    x: list[float]
     mission: MissionIn = MissionIn()
     requirements: RequirementsALIn = RequirementsALIn()
 
@@ -354,7 +342,7 @@ def _verified(x: np.ndarray):
     return None
 
 
-def _detail_al(r: Dict[str, Any]) -> Dict[str, Any]:
+def _detail_al(r: dict[str, Any]) -> dict[str, Any]:
     keys = ("x", "props", "plan", "feasible", "valid", "violations", "trust", "unc", "co2_pkm", "mach", "speed_kt",
             "vref_kt", "fuel_kg", "fuel_l_100pkm", "mtow", "oew", "wing_mass", "tail_mass", "cruise_cl", "cruise_cd",
             "cruise_ld", "cruise_alpha", "tail_incidence", "oswald", "mdd", "clmax_clean", "clmax_land", "stall_station",
@@ -373,7 +361,7 @@ def _picks_al(D, front):
                            weights=(1, 1, 0.5))
 
 
-def run_search3d(body: Optimize3DIn, progress=None) -> Dict[str, Any]:
+def run_search3d(body: Optimize3DIn, progress=None) -> dict[str, Any]:
     mi, req = _mission(body.mission), _reqal(body.requirements)
     res = ENGINE_AL.search(mi, req, population=body.population, generations=body.generations, seed=body.seed,
                            progress=progress)
@@ -383,14 +371,14 @@ def run_search3d(body: Optimize3DIn, progress=None) -> Dict[str, Any]:
     fine = {i: ENGINE_AL.evaluate(np.array(D[i]["x"])[None], mi, req, fine=True)[0] for i in keep}
     base = ENGINE_AL.evaluate(baseline_x_al()[None], mi, req, fine=True)[0]
     reasons = infeasibility_reasons(D)
-    return _clean({"designs": [summarize_al(r) for r in D], "pareto": front, "picks": picks,
+    return _json({"designs": [summarize_al(r) for r in D], "pareto": front, "picks": picks,
                    "details": {str(i): _detail_al(fine[i]) for i in keep}, "baseline": _detail_al(base),
                    "evaluations": res["evaluations"], "seconds": res["seconds"],
                    "feasible": sum(1 for r in D if r.get("feasible")), "reasons": reasons,
                    "mission": dataclasses.asdict(mi), "requirements": req.as_dict()})
 
 
-JOBS: Dict[str, Dict[str, Any]] = {}
+JOBS: dict[str, dict[str, Any]] = {}
 _POOL = None
 
 
@@ -401,7 +389,7 @@ def optimize3d(body: Optimize3DIn):
     import uuid
     global _POOL
     def _norm(o):
-        return json.dumps(_clean(json.loads(json.dumps(o))), sort_keys=True, default=lambda v: float(f"{v:.9g}"))
+        return json.dumps(_json(json.loads(json.dumps(o))), sort_keys=True, default=lambda v: float(f"{v:.9g}"))
     rnd = lambda d: {k: (rnd(v) if isinstance(v, dict) else round(v, 12) if isinstance(v, float) else v) for k, v in d.items()}  # noqa: E731
     if DEFAULT3D and rnd(body.model_dump()) == rnd(Optimize3DIn().model_dump()):
         return {"job": "default", "status": "done", "result": DEFAULT3D}
@@ -442,7 +430,7 @@ def aircraft(body: AircraftDesignIn):
     r = ENGINE_AL.evaluate(x[None], mi, req, fine=True)[0]
     out = _detail_al(r)
     if not r.get("valid"):
-        return _clean(out)
+        return _json(out)
     af = airliner_from(x)
     sol = _vlm.solve(af, r["x_cg"], nc=4, ns_wing=12, ns_tail=5)
     a, it = math.radians(r["cruise_alpha"]), math.radians(r["tail_incidence"])
@@ -459,7 +447,7 @@ def aircraft(body: AircraftDesignIn):
         out["openfoam"] = {k: v[k] for k in ("id", "label", "alpha", "speed", "cells", "CL", "CD", "CD_pressure",
                                              "CD_friction", "patches", "model", "ranges") if k in v}
         out["openfoam"]["fields"] = os.path.exists(_cfd_path(v["id"]))
-    return _clean(out)
+    return _json(out)
 
 
 def _cfd_path(did: str) -> str:
@@ -481,7 +469,7 @@ def cfd3d(did: str):
     v = next((d for d in VERIFY3D.get("designs", []) if d["id"] == did), {})
     wb, sb = z["wake_box"].tolist(), z["sym_box"].tolist()
     rng = lambda a: [float(np.nanpercentile(a, 2)), float(np.nanpercentile(a, 98))]  # noqa: E731
-    return _clean({
+    return _json({
         "id": did, "label": v.get("label"), "alpha": v.get("alpha"), "speed": v.get("speed"),
         "lines": np.round(z["lines"][:, ::2], 3).tolist(), "line_speed": np.round(z["line_speed"][:, ::2], 3).tolist(),
         "wake": {"x": wb[0], "y": wb[1:3], "z": wb[3:5], "speed": _grid(z["wake_speed"]), "vorticity": _grid(z["wake_vort"], 2)},
@@ -510,7 +498,11 @@ def aircraft_glb(x: str, field: str = Query("", pattern="^(|cp|cf|all)$")):
         af = airliner_from(v)
         for k in (("cp", "cf") if field == "all" else (field,)):
             fields["_" + k.upper()] = surface_scalars(af, parts, {"xyz": z["xyz"], k: z[k]}, key=k)
-    return Response(to_glb(parts, fields=fields), media_type="model/gltf-binary",
+    from pinneapple_tools.visualization.studio import Scene, export_gltf      # the shared glTF layer (#281)
+    prop = [i for i, p in enumerate(parts) if p.group == "propeller"]
+    scene = Scene.from_parts(parts, axes="aircraft", title="airliner")
+    return Response(export_gltf(scene, fields, groups={"propeller": prop} if prop else None),
+                    media_type="model/gltf-binary",
                     headers={"Content-Disposition": 'inline; filename="airliner.glb"', "Cache-Control": "max-age=3600"})
 
 
@@ -531,7 +523,7 @@ def aircraft_stl(x: str):
 
 @app.get("/api/meta3d")
 def meta3d():
-    return _clean({"plan": [{"name": p, "label": LABELS_AL[p], "lo": b[0], "hi": b[1]} for p, b in zip(PLAN_AL, BOUNDS_AL[6:])],
+    return _json({"plan": [{"name": p, "label": LABELS_AL[p], "lo": b[0], "hi": b[1]} for p, b in zip(PLAN_AL, BOUNDS_AL[6:])],
                    "requirements": RequirementsALIn().model_dump(), "mission": MissionIn().model_dump(),
                    "baseline_x": baseline_x_al(), "verification": VERIFY3D,
                    "renders": sorted(os.listdir(os.path.join(MODEL_DIR, "renders")))

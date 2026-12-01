@@ -219,15 +219,20 @@ def _nn(a: np.ndarray, b: np.ndarray | None = None, chunk: int = 512) -> tuple[n
     """Nearest neighbour of each row of ``a`` in ``b`` (in ``a`` itself, excluding the row, when ``b`` is None)."""
     same = b is None
     b = a if same else b
-    b2 = (b ** 2).sum(1)
+    # |a|^2 + |b|^2 - 2 a.b cancels catastrophically: two identical rows can come out ~1e-7 apart (or more, with a
+    # large offset), by an amount that depends on the BLAS and CPU. Centring shrinks the cancellation; the distance
+    # to the chosen neighbour is then recomputed directly, so an exact copy is at exactly 0 on every machine.
+    centre = b.mean(0)
+    ac, bc = a - centre, b - centre
+    b2 = (bc ** 2).sum(1)
     d_out, i_out = np.empty(len(a)), np.empty(len(a), int)
     for s in range(0, len(a), chunk):
-        A = a[s:s + chunk]
-        d2 = (A ** 2).sum(1)[:, None] + b2[None, :] - 2 * A @ b.T
+        A = ac[s:s + chunk]
+        d2 = (A ** 2).sum(1)[:, None] + b2[None, :] - 2 * A @ bc.T
         if same:
             d2[np.arange(len(A)), np.arange(s, s + len(A))] = np.inf
         j = np.argmin(d2, axis=1)
-        d_out[s:s + chunk] = np.sqrt(np.maximum(d2[np.arange(len(A)), j], 0.0))
+        d_out[s:s + chunk] = np.linalg.norm(a[s:s + chunk] - b[j], axis=1)
         i_out[s:s + chunk] = j
     return d_out, i_out
 
@@ -313,7 +318,8 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                   train: str = "train", test: str = "test", tolerances: Mapping[str, float] | None = None,
                   missing_documented: Sequence[str] = (),
                   duplicate_splits: Sequence[str] = ("train", "val", "cal", "test"),
-                  max_physics_samples: int | None = 64, seed: int = 0) -> AuditCard:
+                  max_physics_samples: int | None = 64, seed: int = 0,
+                  regimes: Sequence[Any] = (), min_regime_count: int = 2) -> AuditCard:
     """Audit ``splits`` (``{split: {column: array}}``).
 
     ``inputs``: the columns that identify a sample for diversity and leakage (default: the physics' first column,
@@ -476,6 +482,26 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                                  evidence={"unparseable": bad_u, "mismatch": mism}))
     else:
         checks.append(AuditCheck("units", NA, "no unit metadata"))
+    # ---- physical regimes (#171): which bands of Reynolds, Mach, ... the data never reaches
+    if regimes:
+        from .regimes import RegimeSpec, regime_audit
+
+        columns: dict[str, list[float]] = {}
+        for d in splits.values():
+            for c, v in d.items():
+                columns.setdefault(c, []).extend(np.asarray(v, dtype=float).tolist())
+        for coverage in regime_audit(columns, list(regimes), min_count=min_regime_count):
+            spec: RegimeSpec = coverage.spec
+            if spec.column not in columns:
+                checks.append(AuditCheck(f"regime.{spec.name}", NA,
+                                         f"the dataset has no '{spec.column}' column, so the regimes of {spec.name} "
+                                         "cannot be told apart"))
+                continue
+            summary = str(coverage)
+            if coverage.missing:
+                summary += f" — nothing samples {', '.join(coverage.missing)}"
+            checks.append(AuditCheck(f"regime.{spec.name}", coverage.status, summary,
+                                     value=coverage.counts, evidence=coverage.to_dict()))
     return AuditCard(name, sizes, phys.name if phys else None, checks, tol)
 
 

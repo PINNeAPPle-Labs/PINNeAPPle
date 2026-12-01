@@ -1568,6 +1568,12 @@ diferenciável GPU-nativo, e já conecta nativamente com o backend JAX que
 `pinneapple_tools.compute_backends` já expõe, sem precisar de uma ponte
 nova.
 
+**Estado (2026-11-04): entregue.** `pinneapple_tools.compute_backends.warp_backend` (extra `pinneapple[warp]`):
+`warp.fem` com ordem de convergência medida contra solução manufaturada (Q1 1.97→2.00, Q2 2.91→2.99), tensores
+torch sem cópia por DLPack, e um passo de corpo rígido diferenciável por `wp.Tape` cujos gradientes batem com o
+`torch.autograd` em 1e-16 nas duas dimensões. Warp também passou a ser o motor por baixo do Newton, que já estava
+integrado (`pinneapple_simulation.external_solvers.newton_physics`), e `pp.doctor("gpu")` cobre a pilha NVIDIA.
+
 ### AI for Science — descoberta autônoma já produz resultado real e verificável, não só promessa
 **Achado via busca com trechos reais**: o GNoME da DeepMind já descobriu
 2,2 milhões de estruturas cristalinas novas (52 mil condutores de
@@ -1705,7 +1711,61 @@ Registrado em 2026-10-03 a pedido de Yan. Estes requisitos não são uma entrega
 
 ### Pedidos de 2026-10-03
 - **PyVista como renderizador 3-D oficial** (CFD e FEM "bonitos", PNG/GIF/VTU): primeira camada entregue em `pinneapple_tools.visualization.pyvista_bridge` (CalculiX + `.frd`, cenas do twin3d, VTU para ParaView). Falta: leitor direto de OpenFOAM (`.foam`/VTK) e de campos de PINN em malha arbitrária, linhas de corrente e isossuperfícies com o mesmo estilo, cortes (`slice`), vetores, comparação lado a lado surrogate × referência com erro, turntable em GIF para posts, e paleta única com o visualizador three.js do twin3d.
-- **CalculiX como solver de referência de primeira classe** (já existem `.inp`/`.frd`, runner e `virtual_ccx` da 0.6.1): falta ligar ao benchmark (modelo × `ccx` com o mesmo protocolo), geração de amostras para surrogate (varredura de carga e geometria como no OpenFOAM), contato e plasticidade no gerador de `.inp`, resultados térmicos e modais no leitor `.frd`, e imagem Docker multiplataforma testada em CI.
+- **CalculiX como solver de referência de primeira classe** (já existem `.inp`/`.frd`, runner e `virtual_ccx` da 0.6.1): entregues a ligação com o benchmark (`calculix_beam` e `calculix_bracket`, modelo × `ccx` no mesmo protocolo), a geração de amostras para surrogate (varredura de carga e geometria em hipercubo latino, como no OpenFOAM) e a imagem Docker multiplataforma (`linux/amd64` e `linux/arm64`, base por digest e pacote por versão, com um caso real de `ccx` rodado dentro de cada imagem). Falta: contato e plasticidade no gerador de `.inp`, e resultados térmicos e modais no leitor `.frd`.
 - **Validação de custo computacional por operação**: módulo `pinneapple_analysis.cost` entregue (tempo, memória, FLOPs, expoente de escala com intervalo de confiança, orçamentos, ledger de regressão). Falta: perfilar de ponta a ponta as operações de cada solver e arquitetura do catálogo (`pinneapple_catalog.methods` ganha custo medido e expoente por método), gate de FLOPs em CI com baseline versionado, medida de custo no protocolo do benchmark, e alimentar o catálogo de perfis de recursos do PINNeAPPle-OS com custo medido em vez de rótulo estático.
 
 Como verificar: um voluntário que nunca viu o projeto instala, roda o primeiro exemplo e abre um PR trivial seguindo só o `CONTRIBUTING.md`; o que travar vira issue.
+
+## 13. Os sete planos e o namespace público
+
+Registrado em 2026-11-22 (itens X17 e X40). Duas decisões de arquitetura que valem para toda versão futura.
+
+### Posicionamento
+PINNeAPPle é um **framework de computação em física**, e a PINN é uma tecnologia entre várias. O mesmo problema pode ser resolvido por solver, surrogate, operador, modelo de ordem reduzida ou híbrido, e o trabalho da biblioteca é deixar o leitor comparar e saber quando confiar em cada um. A consequência para a API: as portas de entrada são `pp.solve`, `pp.compare`, `pp.validate` e `pp.design`, agnósticas de método; `pp.build_model` e `pp.Trainer` continuam públicas, mas são a porta de quem já decidiu treinar uma rede.
+
+### Os sete planos
+Physics IR, Data, Compute, AI, Engineering, Validation e Evidence. Uma funcionalidade entra no núcleo só se fortalece um plano ou uma conexão entre dois; o que exige contas, cobrança, dados de cliente ou interface é produto, não núcleo. O teste de admissão, o que cada plano possui e o que ele explicitamente não possui estão em [docs/architecture/seven_planes.md](docs/architecture/seven_planes.md), junto com a matriz impacto × dificuldade × dependência de 0.6.3 até 2.0.
+
+### Namespace público
+O mapa alvo (`pp.physics`, `pp.nn`, `pp.optim`, `pp.mesh`, `pp.surrogate`, `pp.analysis`, `pp.experiments`, `pp.workflows`, …), o que já resolve hoje e as regras de renomeação estão em [docs/architecture/public_namespace.md](docs/architecture/public_namespace.md). Os aliases são aditivos: cada um é um módulo fino que reexporta o pacote que nomeia, com teste, e nenhum deles muda o layout interno. `tests/test_public_namespace.py` fixa o que existe e falha no dia em que um nome do mapa alvo aparecer, para que documento e código mudem no mesmo PR.
+
+## 14. VeriPhysics history-aware — verificação de modelos dependentes do histórico
+
+Registrado em 2026-11-28, a partir das perguntas do Alireza sobre modelos constitutivos neurais (consistência
+termodinâmica, variáveis internas, histórico de carregamento). O documento completo — as 12 frentes, as 104 features,
+o mapa do que já existe, o roadmap em 6 fases e a demonstração — está em
+[docs/strategy/history_aware_verification.md](docs/strategy/history_aware_verification.md).
+
+### O que muda
+Hoje `pinneapple_veriphysics.validated_domain` valida uma **caixa no espaço de entradas**: este ponto tem evidência
+medida. Um modelo com memória — plasticidade, fadiga, fluência, dano, baterias, histerese, gêmeo digital de processo —
+não pode ser julgado assim: duas trajetórias que terminam no mesmo estado podem merecer confiança diferente, e o erro
+que parece um deslocamento pequeno de tensão muda a tangente, as iterações de Newton e a convergência do solver. O
+domínio validado precisa virar estados mais as transições que a evidência cobre.
+
+### Onde cada frente está (leitura do código, não auditoria)
+| Frente | Estado |
+|---|---|
+| Domínio validado dependente do histórico | parcial — só a caixa paramétrica |
+| Verificação termodinâmica (1ª e 2ª leis, Clausius–Duhem, dissipação) | parcial — só conservação de campos (`pinneapple_check` PC101–PC105) |
+| Verificação constitutiva (objetividade, superfície de escoamento, regra de fluxo, tangente algorítmica) | falta |
+| Bring your own model (PyTorch, TF, JAX, ONNX, callable, API, modelo com estado) | parcial — `pinneapple_analysis.study_models` (callable, ONNX, zoo) |
+| Laboratório de ensaios virtuais (tração, cíclico, fluência, relaxação, ratcheting) | falta |
+| Stress testing e falsificação (adversarial, contraexemplos, metamórfico) | existe para campos — `pinneapple_analysis.validation.arena` (#707) e `validation/metamorphic.py` |
+| Compatibilidade numérica com solvers (Newton, passo, incremento) | parcial — `verification.convergence` |
+| UQ física (conformal, propagação por trajetória, risk–coverage) | parcial |
+| Expansão automática de domínio | parcial — `pinneapple_data.active_learning` é de colocação, não de domínio |
+| Contratos físicos e relatórios de evidência | quase tudo existe (`dossier`, `ledger`, `evidence_report`, `model_grade`, `usecase`); falta o contrato declarativo em arquivo |
+| Multiescala (Hill–Mandel, RVE, homogeneização) | falta |
+| Runtime physics guard (monitoramento, bloqueio de estado, rollback, fallback) | parcial — `physics_audit` monitora, não bloqueia |
+
+### Ordem recomendada
+Três capacidades primeiro, porque respondem direto às perguntas do Alireza e servem de fundação para o resto:
+**Bring Your Own Model**, **History-Aware Validated Domains** e **Thermodynamic Verification**. Depois o laboratório
+de ensaios e a falsificação, a compatibilidade com solver, incerteza e expansão de domínio, e por último a
+multiescala.
+
+### O que este item não é
+Proposta de arquitetura e roadmap, não compromisso de entrega nem auditoria do código. Algumas das 104 features já
+existem em parte e devem ser reaproveitadas, não reconstruídas. As verificações aqui são empíricas: um passe é
+evidência sobre a amostra que rodou, não garantia matemática nem certificação formal.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pinneapple"
-version = "0.7.0"
+version = "0.8.0"
 description = "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -42,8 +42,8 @@ dependencies = [
   "matplotlib>=3.8",
   "torch>=2.2",
   "sympy>=1.12",     # SymbolicPDE / ProblemBuilder: "describe your own PDE" is a base feature
-  "xarray",
-  "zarr",
+  "xarray>=2024.1",  # PhysicalSample and the bundles: the release line the round trips run against (#96)
+  "zarr>=2.16",      # zarr_store serves both majors (_ZARR_MAJOR); 2.16 is the oldest it handles (#96)
   "tomli>=2.0; python_version < '3.11'",
 ]
 
@@ -101,6 +101,7 @@ check = [
   "meshio>=5.3",
   "h5py>=3.8",
   "cryptography>=41",
+  "pydantic>=2.0",
 ]
 # Football studies (pinneapple_systems.sports.football): the data-only baselines (boosted trees, logistic regression)
 sports = [
@@ -146,6 +147,11 @@ fitmesh = [
   "gmsh>=4.11",
   "trimesh>=4.0",
 ]
+# NVIDIA Warp: GPU kernels with a reverse-mode tape, warp.fem weak forms, zero-copy torch buffers
+warp = [
+  "warp-lang>=1.19",
+]
+
 # NVIDIA Newton rigid-body solvers (pinneapple_simulation.external_solvers.newton_physics)
 newton = [
   "newton>=1.6",
@@ -190,6 +196,12 @@ cad = [
   "cadquery>=2.4.0",
 ]
 
+# Exact B-rep from STEP (pinneapple_design.geometry.brep): SMLib (NVIDIA, Apache-2.0) via smlibpy (MIT)
+brep = [
+  "smlibpy>=0.6.2",
+  "mapbox-earcut>=1.0",   # polygon-with-holes triangulation of planar faces (fast mesher), ISC
+]
+
 # Solver backends (FDM / FEM / LBM)
 solvers = [
   "numba>=0.59",
@@ -202,9 +214,15 @@ process = [
 ]
 
 # Astropy-backed unit-safe constants/coordinate transforms
-# (pinneapple_physics.pde_environment.presets.astropy_bridge)
+# (pinneapple_physics.pde_environment.presets.astropy_bridge), FITS images/cubes/tables and units on a PhysicalSample
+# (pinneapple_data.astro.fits, .units, .public_data), the yt reader for the output of the astrophysics codes -- Enzo,
+# FLASH, RAMSES, GADGET, AREPO, Athena++, more than thirty formats (#515) -- and galactic orbits in a mass model
+# (pinneapple_physics.astro.galactic, through galpy). Everything here is imported lazily: none of it is needed to
+# import the library (#522)
 astro = [
   "astropy>=6.0",
+  "yt>=4.3",
+  "galpy>=1.9",
 ]
 
 # JAX-CFD differentiable CFD solver
@@ -220,15 +238,20 @@ fenics = [
   "petsc4py>=3.20",
 ]
 
-# MuJoCo physics simulation (google-deepmind/mujoco)
+# MuJoCo physics simulation (google-deepmind/mujoco). 4.0 dropped Python 3.10 and split the
+# distribution (mujoco-core, mujoco-studio, mujoco-mjx); 3.17 is the last line that installs on 3.10.
 mujoco = [
-  "mujoco>=3.0",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
 ]
 
-# MuJoCo MJX backend — JAX-based GPU/TPU parallel rollouts
+# MuJoCo MJX backend — JAX-based GPU/TPU parallel rollouts. MJX left the `mujoco` wheel in 4.0:
+# Python >= 3.11 installs the separate `mujoco-mjx` (import path is still `mujoco.mjx`).
 mujoco_mjx = [
-  "mujoco>=3.0",
-  "jax[cuda12]>=0.4.25",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
+  "mujoco-mjx>=4.0; python_version >= '3.11'",
+  "jax>=0.4.25",
 ]
 
 # Genesis AI multi-physics robotics simulation (Genesis-Embodied-AI/Genesis)
@@ -260,6 +283,12 @@ serve = [
 # Model export
 export = [
   "onnx>=1.16",
+  "onnxruntime>=1.18",
+]
+
+# Run ONNX models (CPU) through the trained-model workflows: open_model("onnx"), the model.use and
+# veriphysics.grade nodes, ONNX predictors in benchmark_models (pinneapple_analysis.surrogate.model_source)
+onnx = [
   "onnxruntime>=1.18",
 ]
 
@@ -297,6 +326,13 @@ llm = [
 # retries, scheduling, and a UI on top.
 orchestration = [
   "prefect>=2.19",
+]
+
+# Worker pools for pp.distributed (pinneapple_core.distributed). joblib's loky pool runs closures and lambdas in
+# worker processes; without this extra the module falls back to concurrent.futures, whose workers need importable
+# functions -- ensemble and map_mesh still work there, because they hand the workers module-level functions.
+distributed = [
+  "joblib>=1.3",
 ]
 
 # Adaptive (Bayesian/TPE) hyperparameter search -- see
@@ -376,6 +412,8 @@ retrieval = [
 # Everything (convenience install)
 all = [
   "cryptography>=41",
+  "smlibpy>=0.6.2",
+  "mapbox-earcut>=1.0",
   "trimesh>=4.0.0",
   "meshio>=5.3.0",
   "gmsh>=4.11",
@@ -392,7 +430,8 @@ all = [
   "sentence-transformers>=3.0",
   "statsmodels>=0.14",
   "requests>=2.31",
-  "mujoco>=3.0",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
   "fmpy>=0.3.20",
   "genesis-world>=0.2.0",
   "emmiai-noether>=2026.4.0",
@@ -449,6 +488,10 @@ dev = [
   "ipykernel>=6.0",
   "httpx>=0.27",  # required by starlette.testclient.TestClient, used by tests/test_app_backend.py
   "jupyter>=1.0",
+  # The curated examples in scripts/reference/content.py run under `.[dev]` in the Module reference workflow, and
+  # one of them (pinneapple_neural__1) fits ParametricPOD with a GPR, which needs scikit-learn. Without it here the
+  # gate skipped nothing and failed on the import, which read as a broken example rather than a missing dependency.
+  "scikit-learn>=1.4",
 ]
 
 [project.urls]
@@ -473,7 +516,9 @@ packages = [
   "pinneapple_data",
   "pinneapple_pdb",
   "pinneapple_problemdesign",
+  "pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
   "pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
+  "pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
 
   # ── mega-modules ──────────────────────────────────────────────────────────
   # Each includes its nested sub-modules automatically.
@@ -485,6 +530,7 @@ packages = [
   "pinneapple_systems",      # time_series + cosimulation + digital_twin
   "pinneapple_design",       # geometry + design_optimizer
   "pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
+  "pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
 
   # ── extended packages ─────────────────────────────────────────────────────
   "pinneapple_worldmodel",
@@ -511,6 +557,8 @@ packages = [
   "pinneapple_query",        # Physics Query Engine: query(quantity, where, time, conditions, accuracy) with a planner
   "pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
   "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
+  "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
+  "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
 
   # ── arena + compatibility shims ───────────────────────────────────────────
   "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
@@ -539,6 +587,8 @@ include = [
   "pinneapple_pdb/**",
   "pinneapple_problemdesign/**",
   "pinneapple_core/**",
+  "pinneapple_stability/**",
+  "pinneapple_plugins/**",
   "pinneapple_physics/**",
   "pinneapple_neural/**",
   "pinneapple_analysis/**",
@@ -571,6 +621,7 @@ include = [
   "pinneapple_autolab/**",
   "pinneapple_condense/**",
   "pinneapple_query/**",
+  "pinneapple_intent/**",
   "pinneapple_arena/**",
   "pinneapple_models/**",
   "pinneapple_train/**",

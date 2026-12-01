@@ -6,6 +6,7 @@ checkout."""
 from __future__ import annotations
 
 import json
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -183,6 +184,21 @@ def test_search_in_portuguese_and_english(cat):
     assert "heat" in expand(tokens("calor"))
 
 
+@pytest.mark.parametrize("pt,en", [
+    ("carro na lama, patinagem e afundamento do pneu", {"mud", "slip", "sinkage", "tyre", "tire"}),
+    ("vazamento num duto de água", {"leak", "pipe", "water"}),
+    ("dispersão de CO2 numa sala com ventilação", {"dispersion", "room", "ventilation"}),
+    ("trocador casco e tubos com óleo", {"exchanger", "shell", "tubes", "oil"}),
+    ("controlador do forno com sobressinal e acomodação", {"controller", "furnace", "overshoot", "settling"}),
+    ("energia de ativação da cinética", {"energy", "activation", "kinetics", "arrhenius"}),
+    ("fator pré-exponencial e constantes de velocidade", {"exponential", "constants"}),
+    ("viga em balanço com carga e flecha", {"beam", "cantilever", "load", "deflection"}),
+])
+def test_portuguese_engineering_goals_reach_english_words(pt, en):
+    """The words of the Engineer's battery (#1168): a Portuguese goal must reach the English docstrings."""
+    assert en <= set(expand(tokens(pt)))
+
+
 def test_requirements_name_the_fix(repo):
     rows = R.check(R.requirements([repo / "examples" / "fins" / "run_fins.py"], repo))
     cad = next(r for r in rows if r["name"] == "cadquery")
@@ -230,6 +246,7 @@ def test_api_lists_shows_compares_and_runs_a_tool(repo, tmp_path, monkeypatch):
     monkeypatch.setattr(gallery, "_flow_rows", lambda: ({}, [], {}))
     q = JobQueue(tmp_path / "jobs.sqlite", app="studio-test", executor="thread")
     q.register("tool", runner.tool_job)
+    q.register("gallery", runner.gallery_job)                     # the kinds of runner.queue()
     app = FastAPI()
     app.include_router(api.router(q), prefix="/api/studio")
     c = TestClient(app)
@@ -252,6 +269,30 @@ def test_api_lists_shows_compares_and_runs_a_tool(repo, tmp_path, monkeypatch):
     assert any(f["path"] == "result.json" for f in res["result"]["evidence"]["files"])
     blocked = c.post("/api/studio/jobs", json={"kind": "gallery", "params": {"entry": "example:fins"}})
     assert blocked.status_code in (202, 409)
+    bad = c.post("/api/studio/jobs", json={"kind": "shell", "params": {}})
+    assert bad.status_code == 400 and "tool or gallery" in bad.json()["detail"]
+
+
+def test_api_refuses_a_job_kind_its_queue_does_not_run(repo, tmp_path, monkeypatch):
+    """A kind the API knows but the queue was not given is a 400 with the registered kinds, not a 500."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from pinneapple_core.service.jobs import JobQueue
+    from pinneapple_studio import api, gallery
+    monkeypatch.setattr(gallery, "_flow_rows", lambda: ({}, [], {}))
+    q = JobQueue(tmp_path / "jobs.sqlite", app="studio-test", executor="thread")
+    q.register("tool", runner.tool_job)                           # no "gallery"
+    # every module importable (as in CI, where cadquery is installed): example:fins is runnable, so only the
+    # missing job kind can refuse it
+    monkeypatch.setattr(R.importlib.util, "find_spec", lambda name: object())
+    app = FastAPI()
+    app.include_router(api.router(q), prefix="/api/studio")
+    c = TestClient(app, raise_server_exceptions=False)
+    assert c.get("/api/studio/gallery/example:fins").json()["blocked_by"] == []
+    r = c.post("/api/studio/jobs", json={"kind": "gallery", "params": {"entry": "example:fins"}})
+    assert r.status_code == 400, r.text
+    assert "gallery" in r.json()["detail"] and "tool" in r.json()["detail"]
 
 
 # ------------------------------------------------------------------------------------------------- real
@@ -332,6 +373,10 @@ def test_coverage_gate_ratchets(cat, repo, monkeypatch, tmp_path):
 
 def test_smoke_run_records_a_tool(cat, repo, monkeypatch):
     from pinneapple_studio import smoke
+    # The child runs `python -m pinneapple_studio.smoke` in a disposable copy of the fixture repo, which has no
+    # pinneapple_studio of its own: it finds the runner the way the house workflow does, through PYTHONPATH. A test
+    # run launched without one (plain `pytest` from the checkout) would otherwise need the package pip-installed.
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(p for p in (os.environ.get("PYTHONPATH"), str(ROOT)) if p))
     stats = smoke.record(cat, ids=["pinneapple_demo.heat:FinStudy"], log=lambda *a: None)
     assert stats == {"batches": 1, "tools": 1, "ok": 1, "failed": 0, "writes": 0}
     rec = smoke.read_runs(repo)["pinneapple_demo.heat:FinStudy"]
@@ -551,3 +596,80 @@ def test_inputs_follow_a_module_imported_by_name():
     from pinneapple_studio.inputs import calls_in
     src = "import numpy as np\nfrom pinneapple_x.sub import mod\n\ndef test_a():\n    mod.f(np.array([1.0, 2.0]), k=3)\n"
     assert calls_in(src) == [("pinneapple_x.sub.mod:f", 5, [[1.0, 2.0]], {"k": 3})]
+
+
+def test_a_name_imported_through_the_package_that_re_exports_it_counts(repo):
+    """``from pkg import f`` where ``pkg/__init__`` does ``from .impl import f`` calls the same object as
+    ``from pkg.impl import f``. A module that merely imports the name, without being an ancestor, does not count."""
+    from pinneapple_studio import catalog
+    _w(repo / "pinneapple_demo" / "sub" / "__init__.py", "from .impl import reexported\n")
+    _w(repo / "pinneapple_demo" / "sub" / "impl.py", '''
+        def reexported(x: float) -> float:
+            return 2 * x
+
+
+        def not_reexported(x: float) -> float:
+            return 3 * x
+    ''')
+    _w(repo / "pinneapple_demo" / "other.py", "from pinneapple_demo.sub.impl import not_reexported\n")
+    _w(repo / "tests" / "test_sub.py", '''
+        from pinneapple_demo.sub import reexported
+        from pinneapple_demo.other import not_reexported
+
+
+        def test_both():
+            assert reexported(1.0) == 2.0 and not_reexported(1.0) == 3.0
+    ''')
+    t = catalog.build(repo)["tools"]
+    assert t["pinneapple_demo.sub.impl:reexported"]["status"] == "tested"
+    assert t["pinneapple_demo.sub.impl:not_reexported"]["status"] == "discovered"   # other.py is not an ancestor
+
+
+def test_core_coverage_counts_core_tools_and_lists_what_is_left(cat):
+    from pinneapple_studio import coverage
+    tools = {k: {**v, "stability": "experimental"} for k, v in cat["tools"].items()}
+    tools["pinneapple_demo.heat:fin_heat"] = {**tools["pinneapple_demo.heat:fin_heat"], "stability": "core"}
+    tools["pinneapple_demo.heat:FinStudy"] = {**tools["pinneapple_demo.heat:FinStudy"], "stability": "core"}
+    c = coverage.core({**cat, "tools": tools})
+    assert c["tools"] == 2 and c["status"] == {"discovered": 1, "verified": 1}
+    assert c["discovered_modules"] == 1 and c["worst"] == {"pinneapple_demo.heat": ["FinStudy"]}
+
+
+def test_a_table_driven_test_names_the_symbol_it_exercises(tmp_path):
+    """#1882: a symbol a default test exercises through a table is not "found in the code".
+
+    The four integral presets are imported by name and held in a module-level ``FACTORIES`` dict, so
+    every test body says ``FACTORIES[name]()`` and never mentions the factory again. Read as calls
+    only, that is indistinguishable from nobody testing them."""
+    from pinneapple_studio import catalog as C
+
+    root = tmp_path / "repo"
+    (root / "tests").mkdir(parents=True)
+    (root / "tests" / "test_table.py").write_text(
+        "from pkg.factories import alpha, beta\n"
+        "\n"
+        "FACTORIES = {'alpha': alpha, 'beta': beta}\n"
+        "\n"
+        "\n"
+        "def test_each_factory_builds():\n"
+        "    for name in FACTORIES:\n"
+        "        assert FACTORIES[name]() is not None\n",
+        encoding="utf-8",
+    )
+    test = C.scan_tests(root)[0]
+    assert {"alpha", "beta"} <= test.header, "a module-level table holds the names the test exercises"
+    assert not ({"alpha", "beta"} & test.calls), "and the body never calls them by name"
+
+    named = [{"kind": "named", "path": "tests/test_table.py", "line": 6,
+              "name": "test_each_factory_builds", "runs_by_default": True}]
+    status, reason = C._status(named)
+    assert status == "named" and "never called by name" in reason
+
+    # The ladder still holds around it: a direct call outranks a mention, and no evidence is still discovered.
+    called = named + [{"kind": "test", "path": "tests/t.py", "line": 1, "name": "t", "runs_by_default": True}]
+    assert C._status(called)[0] == "tested"
+    assert C._status([])[0] == "discovered"
+    assert C._status([{"kind": "named", "path": "t.py", "line": 1, "name": "t",
+                       "runs_by_default": False}])[0] == "discovered", "a slow (opt-in) test is not default evidence"
+    assert "named" in C.STATUS_RULES and "named" in __import__("pinneapple_studio.taxonomy",
+                                                              fromlist=["MATURITY"]).MATURITY

@@ -13,8 +13,8 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 | pipeline | para que serve | roda hoje? | tempo por caso |
 |---|---|---|---|
-| Escoamento (OpenFOAM) | onde o fluido passa: velocidade, pressão, perda de carga e o desgaste que as partículas causam na parede | roda nesta máquina, e o resultado foi conferido contra uma fórmula fechada (erro de 19,7 % na perda de carga de um tubo reto) | 2 minutos por caso típico |
-| Estrutura (CalculiX) | quanta tensão o material aguenta, onde ele cede e quantos ciclos ainda restam antes da trinca | roda nesta máquina, e o resultado foi conferido contra a fórmula do vaso de pressão (erro de 1,2 %) | 30 segundos por caso típico |
+| Escoamento (OpenFOAM) | onde o fluido passa: velocidade, pressão, perda de carga e o desgaste que as partículas causam na parede | roda nesta máquina, e o resultado foi conferido contra a solução exata do anel laminar (erro de 3,0 %). O caso turbulento do gêmeo media 19,7 % contra Darcy–Weisbach, e isso era malha (9 pontos) mais comparar um anel com a correlação de tubo circular (10) — não o solver | 2 minutos por caso típico |
+| Estrutura (CalculiX) | quanta tensão o material aguenta, onde ele cede e quantos ciclos ainda restam antes da trinca | roda nesta máquina, e o resultado foi conferido contra a fórmula do vaso de pressão em duas leituras: tensão circunferencial 1,2 % e deslocamento radial 0,5 %, numa varredura de seis casos | 30 segundos por caso típico |
 | Eletromagnetismo (Elmer) | campo magnético, corrente e a perda que aquece motores, bobinas e barramentos | roda dentro de um contentor (a imagem está instalada); falta a peça que escreve o caso a partir das dimensões | 1 minuto por caso, estimado |
 | Reservatório (OPM Flow) | quanto óleo e água saem de um campo ao longo dos anos, e com que pressão | NÃO roda: o programa não tem imagem pronta nem pacote para este sistema; o caminho é compilá-lo | 10 minutos por cenário, estimado |
 
@@ -270,4 +270,3 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
   gabarito novo sobre um escopo que não roda multiplica promessa, não capacidade.
 - **A tela do gêmeo** não tem pendência: ela desenha as quatro fases e escreve os casos do escoamento e da
   estrutura hoje.
-

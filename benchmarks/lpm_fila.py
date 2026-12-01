@@ -56,13 +56,15 @@ class Item:
 PIPELINES: tuple[dict[str, str], ...] = (
     {"nome": "Escoamento (OpenFOAM)", "para": "onde o fluido passa: velocidade, pressão, perda de carga e o desgaste "
      "que as partículas causam na parede",
-     "hoje": "roda nesta máquina, e o resultado foi conferido contra uma fórmula fechada (erro de 19,7 % na perda de "
-             "carga de um tubo reto)",
+     "hoje": "roda nesta máquina, e o resultado foi conferido contra a solução exata do anel laminar (erro de 3,0 %). "
+             "O caso turbulento do gêmeo media 19,7 % contra Darcy–Weisbach, e isso era malha (9 pontos) mais "
+             "comparar um anel com a correlação de tubo circular (10) — não o solver",
      "tempo": "2 minutos por caso típico",
      "casos": "29 famílias no catálogo"},
     {"nome": "Estrutura (CalculiX)", "para": "quanta tensão o material aguenta, onde ele cede e quantos ciclos ainda "
      "restam antes da trinca",
-     "hoje": "roda nesta máquina, e o resultado foi conferido contra a fórmula do vaso de pressão (erro de 1,2 %)",
+     "hoje": "roda nesta máquina, e o resultado foi conferido contra a fórmula do vaso de pressão em duas leituras: "
+             "tensão circunferencial 1,2 % e deslocamento radial 0,5 %, numa varredura de seis casos",
      "tempo": "30 segundos por caso típico",
      "casos": "12 famílias no catálogo"},
     {"nome": "Eletromagnetismo (Elmer)", "para": "campo magnético, corrente e a perda que aquece motores, bobinas e "

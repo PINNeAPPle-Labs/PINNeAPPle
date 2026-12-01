@@ -87,3 +87,35 @@ def test_field_guard():
     assert inference_guard([topology_evidence(None,"a")],lambda:pytest.fail("must not predict"))["prediction"] is None
     assert inference_guard([topology_evidence("a","a")],lambda:42)["prediction"]==42
     assert local_field_evidence(CalibratedDistance(),[[1],[2]])[0].status=="unknown"
+
+
+def test_study_surrogate():
+    from pinneapple_design.geometry.brep.industrial_study import StudyCase
+    from pinneapple_design.geometry.brep.study_surrogate import train_study
+    cases=[StudyCase({"x":1},"approved","",2),StudyCase({"x":2},"rejected","",99)]
+    result=train_study(cases,lambda p,r:r,sum,lambda m:m==2,minimum_cases=1)
+    assert result.approved and result.model==2
+    assert not train_study(cases,lambda p,r:r,sum,lambda m:True).approved
+
+def test_recovery_journal(tmp_path):
+    from pinneapple_decision.recovery_journal import checkpoint,restore,append_event
+    path=tmp_path/"checkpoint.json"
+    checkpoint(path,{"step":1})
+    assert restore(path)=={"step":1}
+    log=tmp_path/"events.jsonl"
+    append_event(log,{"status":"rejected"})
+    assert "rejected" in log.read_text()
+
+def test_equivalence():
+    from pinneapple_design.geometry.brep.equivalence import compare_invariants
+    assert compare_invariants({"area":1},{"area":1.01},{"area":.02})[0]
+    assert not compare_invariants({"area":1},{},{"area":.02})[0]
+
+def test_feature_hypotheses():
+    from pinneapple_design.geometry.brep.feature_hypotheses import recognize
+    h=recognize([{"id":"a","kind":"cylinder"}])[0]
+    assert "hole" in h.candidates and not h.confirmed
+
+def test_residual_drift():
+    from pinneapple_analysis.verification.residual_drift import residual_drift
+    assert residual_drift(np.zeros(30),np.zeros(30),np.ones(30),np.zeros(30),permutations=99).status=="outside"

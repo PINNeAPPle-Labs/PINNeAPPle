@@ -119,3 +119,21 @@ def test_feature_hypotheses():
 def test_residual_drift():
     from pinneapple_analysis.verification.residual_drift import residual_drift
     assert residual_drift(np.zeros(30),np.zeros(30),np.ones(30),np.zeros(30),permutations=99).status=="outside"
+
+
+def test_cylinder_confirmation():
+    from pinneapple_design.geometry.brep.feature_confirmation import classify_cylinder
+    assert classify_cylinder("cylinder",-10,.1)=="concave_cylindrical_wall"
+    assert classify_cylinder("cylinder",10,.1)=="convex_cylindrical_wall"
+    assert classify_cylinder("cylinder",0,.1)=="unknown"
+
+def test_plate_recipe_validation():
+    from pinneapple_design.geometry.brep.parametric_recipe import PlateRecipe
+    PlateRecipe(1,1,.1,((0,0,.1),)).validate()
+    with pytest.raises(ValueError):
+        PlateRecipe(1,1,.1,((0,0,.2),(.1,0,.2))).validate()
+
+def test_linear_pattern():
+    from pinneapple_design.geometry.brep.pattern_recognition import linear_pattern
+    assert linear_pattern([[0,0,0],[1,0,0],[2,0,0]])["pitch"]==1
+    assert linear_pattern([[0,0,0],[1,0,0],[3,0,0]]) is None

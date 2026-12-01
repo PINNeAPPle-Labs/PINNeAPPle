@@ -1,4 +1,4 @@
-"""Cell-centred finite-volume heat conduction on rectangular 1D/2D domains.
+"""Cell-centred finite-volume heat conduction on rectangular 1D/2D/3D domains.
 
 SI units throughout; temperatures in kelvin. Constant material properties
 per run. Explicit integration with adaptive stability bound.
@@ -9,15 +9,16 @@ SIGMA = 5.670374419e-8
 
 
 def solve_heat(lengths, cells, initial_k, ambient_k, duration_s, *,
-               conductivity, density, heat_capacity, h, emissivity=0.0):
+               conductivity, density, heat_capacity, h, emissivity=0.0, face_conditions=None):
     """Return final cell temperatures and discrete energy balance per unit depth.
 
-    Uniform convection and radiation on all external faces. No phase change.
+    Convection and radiation per face: (axis, side) -> (ambient K, h, emissivity).
+    Side is 0 or -1. No phase change. Energy is per unit omitted dimension.
     """
     lengths = np.asarray(lengths, dtype=float)
     raw_cells = np.asarray(cells, dtype=float)
-    if lengths.ndim != 1 or lengths.size not in (1, 2) or raw_cells.shape != lengths.shape:
-        raise ValueError("Expected matching 1D or 2D geometry")
+    if lengths.ndim != 1 or lengths.size not in (1, 2, 3) or raw_cells.shape != lengths.shape:
+        raise ValueError("Expected matching 1D, 2D or 3D geometry")
     vals = np.r_[lengths, raw_cells, initial_k, ambient_k, duration_s,
                  conductivity, density, heat_capacity, h, emissivity]
     if not np.all(np.isfinite(vals)):
@@ -32,7 +33,17 @@ def solve_heat(lengths, cells, initial_k, ambient_k, duration_s, *,
     capacity = density * heat_capacity
     volume = float(np.prod(dx))
     field = np.full(tuple(cells), initial_k, dtype=float)
-    bound = h + 4 * emissivity * SIGMA * max(initial_k, ambient_k)**3
+    faces = {(axis, side): (ambient_k, h, emissivity)
+             for axis in range(field.ndim) for side in (0, -1)}
+    for key, values in (face_conditions or {}).items():
+        if key not in faces:
+            raise ValueError('Unknown boundary face')
+        a, hc, eps = map(float, values)
+        if not np.all(np.isfinite([a, hc, eps])) or a <= 0 or hc < 0 or not 0 <= eps <= 1:
+            raise ValueError('Invalid boundary face conditions')
+        faces[key] = (a, hc, eps)
+    max_k = max(initial_k, *(v[0] for v in faces.values()))
+    bound = max(hc + 4 * eps * SIGMA * max_k**3 for _, hc, eps in faces.values())
     dt_max = 0.45 * capacity / (
         2 * conductivity * np.sum(1 / dx**2) + 2 * bound * np.sum(1 / dx))
     steps = max(1, int(np.ceil(duration_s / dt_max)))
@@ -56,7 +67,8 @@ def solve_heat(lengths, cells, initial_k, ambient_k, duration_s, *,
                 face[axis] = side
                 face = tuple(face)
                 t = field[face]
-                q = h * (ambient_k - t) + emissivity * SIGMA * (ambient_k**4 - t**4)
+                a, hc, eps = faces[axis, side]
+                q = hc * (a - t) + eps * SIGMA * (a**4 - t**4)
                 source[face] += q / spacing
                 boundary += float(np.sum(q)) * volume / spacing
         field += dt * source / capacity

@@ -2,7 +2,7 @@
 
 Every folder under `examples/` is either run by CI or marked manual with a reason. The reasons are measured, not assumed: `python scripts/example_catalog.py --measure` runs each example and records what happened, and `--check` is the gate that keeps this page true.
 
-**In the CI tier: 9 · manual: 102 · budget: 660 s.**
+**In the CI tier: 10 · manual: 103 · budget: 660 s.**
 
 ## Runs in CI
 
@@ -17,6 +17,7 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/data_pipeline` | `01_physical_sample_basics.py` | 45 s |
 | `examples/physics_query` | `run_demo.py` | 45 s |
 | `examples/data_readiness` | `run.py` | 60 s |
+| `examples/intent_to_study` | `intent_to_study.py` | 30 s |
 
 ## Manual, with the reason
 
@@ -50,7 +51,6 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/dynamics_toolkit` | takes longer than 12 s (dynamics_toolkit.py): too slow for the ci tier |
 | `examples/electrodynamics` | takes longer than 12 s (01_laplace_capacitor.py): too slow for the ci tier |
 | `examples/embedded` | takes longer than 12 s (embedded_inference.py): it trains the field surrogate (about a minute), exports the composite ONNX graph and measures the latency at one and four threads; --quick skips the training and runs in a few seconds |
-| `examples/embedded_flight` | takes longer than 12 s (embedded_flight.py, about 17 s): it flies four 400-step numpy flights to compare the graph with the airframe, exports the flight graph twice (the declared tolerance and the calibrated one), quantises it to int8 alongside a convolutional graph, and times six sessions at one, two and four threads. Most of the seconds are the BEMT rotor table and the BEMT solves behind Airframe.hover_omega |
 | `examples/end_to_end` | fails when run: RuntimeError: DataLoader worker (pid(s) 28938) exited unexpectedly |
 | `examples/enso_forecasting` | fails when run: ModuleNotFoundError: No module named 'netCDF4' |
 | `examples/flight_dynamics` | runs clean in 8.5 s but is not in the ci tier yet: promote it with --promote |
@@ -71,6 +71,8 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/inspection` | runs clean in 2.5 s but is not in the ci tier yet: promote it with --promote |
 | `examples/latent` | takes longer than 12 s (trusted_latent_surrogate.py): too slow for the ci tier |
 | `examples/lbm` | takes longer than 12 s (01_sphere_wind_tunnel.py): too slow for the ci tier |
+| `examples/lpm_design_space` | takes longer than 12 s (run.py): too slow for the ci tier |
+| `examples/lpm_five_models` | takes longer than 12 s (run.py): too slow for the ci tier |
 | `examples/meshgraphnet` | runs clean in 8.8 s but is not in the ci tier yet: promote it with --promote |
 | `examples/model_zoo` | takes longer than 12 s (quickstart.py): too slow for the ci tier |
 | `examples/modelica` | fails when run: RuntimeError: OpenModelica not found: install omc or pull the Docker image `docker pull openmodelica/openmodelica:v1.24.4-minimal` |

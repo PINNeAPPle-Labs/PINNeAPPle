@@ -1,0 +1,44 @@
+import numpy as np
+import pytest
+from pinneapple_analysis.verification.applicability import CalibratedDistance, aggregate
+from pinneapple_analysis.verification.ood_monitor import FeatureMonitor, select_candidates
+from pinneapple_decision.verified_recovery import recover, Diagnostic
+from pinneapple_design.geometry.brep.semantic_mapping import Face, map_faces, transfer_tags
+from pinneapple_design.geometry.brep.parameter_candidates import discover_candidates
+
+def test_ood_missing_and_far():
+    detector=CalibratedDistance()
+    assert detector.assess([0]).status=="unknown"
+    rng=np.random.default_rng(42)
+    detector.fit(rng.normal(size=(100,2)),rng.normal(size=(100,2)))
+    assert detector.assess([100,100]).status=="outside"
+    assert FeatureMonitor({"geometry":detector}).assess({})[0]=="unknown"
+    assert list(select_candidates([1,3,2],2))==[1,2]
+
+def test_recovery_fallback():
+    result=recover({"x":0},lambda s,f:{"x":1},lambda s:Diagnostic("check","",s["x"]==2),lambda s:s["x"],fallback=lambda s,f:{"x":2},attempts=3)
+    assert result.approved and result.state=={"x":2}
+    assert result.history[1].code=="cycle"
+
+def test_recovery_rejects():
+    initial={"x":0}
+    def propose(s,f):
+        s["x"]=1
+        return s
+    result=recover(initial,propose,lambda s:Diagnostic("failed",""),lambda s:s["x"],attempts=2)
+    assert not result.approved and result.state==initial=={"x":0}
+
+def test_mapping_and_ambiguity():
+    a=Face("a","plane",(0,0,0),1)
+    b=Face("b","plane",(0,0,0),1)
+    c=Face("c","plane",(0,0,0),1)
+    mapping,rejected=map_faces([a],[b],tolerance=.1)
+    assert transfer_tags({"a":"wall"},mapping)=={"b":"wall"}
+    mapping,rejected=map_faces([a],[b,c],tolerance=.1)
+    assert rejected["a"]=="ambiguous"
+    with pytest.raises(ValueError):
+        transfer_tags({"a":"wall"},mapping)
+
+def test_parameter_candidates():
+    p=discover_candidates([{"id":"f1","kind":"cylinder","radius":2}])
+    assert p[0].value==2 and p[0].name=="f1:radius"

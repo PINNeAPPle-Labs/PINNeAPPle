@@ -30,10 +30,53 @@ REASONS: dict[str, str] = {
                                       "pipeline command line rather than called by a node",
     "pinneapple_neural.lpm_families_3d": "the same design spaces in three dimensions; consumed by the lpm pipeline "
                                          "command line rather than called by a node",
+    "pinneapple_neural.lpm_families_space": "the space and propulsion design spaces (thermal shield, cryogenic tank, "
+                                            "radiator panel, sloshing); consumed by the lpm pipeline command line",
+    "pinneapple_neural.lpm_families_multiphysics": "the coupled design spaces (conjugate heat, aeroelasticity, "
+                                                   "consolidation, thermal stress); consumed by the same command line",
     "pinneapple_neural.lpm_pipeline": "the dataset / fit / card pipeline, run as a command line: its stages are "
                                       "driven by run() and train(), which take a design space, not a form",
+    "pinneapple_neural.lpm_families_programme": "the first programme of twenty design spaces; consumed by the lpm "
+                                                "pipeline command line rather than called by a node",
+    "pinneapple_neural.lpm_families_advanced": "the second programme of twenty design spaces; same consumer",
+    "pinneapple_neural.lpm_families_solver": "the two design spaces whose reference is a solver (OpenFOAM for the "
+                                              "channel bump, CalculiX for unilateral contact); consumed by the lpm "
+                                              "pipeline and the campaign queue",
+    "pinneapple_neural.lpm_families_industry": "the five industrial design spaces; same consumer",
+    "pinneapple_neural.lpm_equations": "the LaTeX of each family's governing equation: text the report renders, with "
+                                       "no behaviour to cover",
+    "pinneapple_neural.lpm_meshes": "the mesh primitives a family writes its body with (grids, welds, volumes); "
+                                    "exercised through the families that build a mesh, not by a node",
+    "pinneapple_neural.lpm_stages": "the five stages split out of the pipeline (dataset, fit, space, gates, trust); "
+                                    "driven by the lpm pipeline command line",
+    "pinneapple_neural.lpm_encoders": "the four geometry representations a model can condition on (DeepSets, shape "
+                                      "profile, graph spectrum, message passing); selected by the `encoder` argument "
+                                      "of the pipeline and compared by benchmarks.lpm_encoder_compare",
+    "pinneapple_neural.lpm_real_reservoir": "a campaign of ours (SPE10 no OPM Flow) read back from its dataset: a "
+                                            "design space, consumed by the same command line",
     "pinneapple_neural.lpm_real_data": "a published simulation campaign read through the dataset loader; its gates "
                                        "report what passed, which data_gates() prints outside a node",
+    # the catalogue surfaces: a table about the families (what each one is, what it costs, which route answers it) and
+    # the two callers that read it. The behaviour is reached through the API and the report, not by a flow node.
+    "pinneapple_neural.lpm_fidelity": "the fidelity inventory, one verdict per design space (whether the reference is "
+                                      "worth replacing), read by the routes, the report and the queue rather than "
+                                      "called by a node of its own",
+    "pinneapple_neural.lpm_routes": "the route table -- calculator, solver or surrogate for each family, with the cost "
+                                    "the recipe measured; it answers a question about the catalogue, not a case",
+    "pinneapple_neural.lpm_direct": "the direct path (run the reference for one project, no model in between), reached "
+                                    "as a command line and by the API's catalogue route, which owns its own node",
+    "pinneapple_neural.lpm_jobs": "the worker behind the API's job queue (`python -m pinneapple_neural.lpm_jobs`): it "
+                                  "consumes work the API wrote to disk, so it is a process, not a call a node makes",
+    "pinneapple_neural.lpm_roadmap": "68 candidate design spaces with their solver, cost and phase: a data table the "
+                                     "catalogue is read against, with no computation to cover",
+    "pinneapple_neural.lpm_shift_wing": "the outside check: the SHIFT-Wing corpus read into design specs, consumed by "
+                                        "the pipeline command line and the campaign; the flow that measures it is "
+                                        "benchmarks/lpm_shift_wing.py",
+    "pinneapple_neural.lpm_surrogates": "the eight industrial bodies whose field costs hours: a list of what a "
+                                        "surrogate buys, read by the queue and the report to order the campaign",
+    "pinneapple_data.ashton": "the Ashton automotive corpus as a package: the behaviour lives in its catalog, loader, "
+                              "benchmark and trust modules, each with the reason it gives; the package name is a "
+                              "namespace, so a node of its own would carry a dataset path and nothing else",
     # compatibility shims and infrastructure
     "pinneapple_models": "shim: re-exports pinneapple_neural.architectures (covered there)",
     "pinneapple_train": "shim: re-exports pinneapple_neural.trainer (covered there)",

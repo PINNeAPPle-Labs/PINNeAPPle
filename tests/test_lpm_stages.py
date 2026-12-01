@@ -447,7 +447,10 @@ def test_a_refinement_round_that_already_happened_is_not_proposed_again(tmp_path
     (root / "model" / "refinement.json").unlink()
     second = lpm_campaign.refine_family(family.name, family, dataset, root, 2, seed=0, epochs=1)
     assert json.loads((dataset / "manifest.json").read_text())["n_designs"] == after_first   # nothing added twice
-    assert second["added"] == 0 and second["round"] == first["round"]
+    # o que a rodada acrescentou continua no registro: a retomada não propõe nada, mas o número não é zero — é o que
+    # está no manifesto. Um relatório que lesse zero diria que a melhoria do held-out veio de lugar nenhum
+    assert second["added"] == first["added"] and second["geometry_ids"] == first["geometry_ids"]
+    assert second["round"] == first["round"]
     assert (root / "model" / "refinement.json").is_file()                                  # and the refit ran
 
 

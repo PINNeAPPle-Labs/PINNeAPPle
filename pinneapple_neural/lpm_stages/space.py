@@ -99,7 +99,8 @@ class Proposal:
 
 
 def refine(scores: list[float], specs: list[Any], n_new: int, *, geometry_params: dict[str, tuple[float, float]] | None = None,
-           spread: float = 0.15, threshold: float = 0.5, seed: int = 0) -> list[Proposal]:
+           spread: float = 0.15, threshold: float = 0.5, seed: int = 0,
+           policy: str = "confidence") -> list[Proposal]:
     """Where to simulate next: around the designs whose confidence sits nearest the decision threshold.
 
     ``scores`` are confidences in [0, 1] (see :func:`~.trust.confidence`), one per spec. The worst-informed design is
@@ -107,14 +108,25 @@ def refine(scores: list[float], specs: list[Any], n_new: int, *, geometry_params
     body it almost understands — so the proposals cluster at the boundary the next simulation actually moves. Each
     proposal is a small perturbation of its source design, clipped to the family's declared ranges when they are given.
 
+    ``policy="random"`` é o **grupo de controle** da mesma experiência: o mesmo número de corpos, a mesma perturbação,
+    e a escolha de quem é perturbado feita sem olhar a confiança. Sem ele, um ganho do refinamento não se distingue do
+    ganho de ter mais corpos — a aquisição é a diferença entre as duas rodadas, e só ela.
+
     This is a heuristic and it says so: it proposes, the caller decides, and the reason travels with the proposal.
     """
     if len(scores) != len(specs):
         raise ValueError("one confidence per spec, or the proposal is guessing")
+    if policy not in ("confidence", "random"):
+        raise ValueError(f"unknown policy {policy!r}; known: confidence, random")
     if n_new <= 0 or not specs:
         return []
-    order = sorted(range(len(specs)), key=lambda i: (abs(scores[i] - threshold), i))
     rng = np.random.default_rng(seed)
+    if policy == "random":
+        order = [int(i) for i in rng.permutation(len(specs))]
+        reason = "random control: chosen without looking at the confidence"
+    else:
+        order = sorted(range(len(specs)), key=lambda i: (abs(scores[i] - threshold), i))
+        reason = None
     out: list[Proposal] = []
     for k in range(n_new):
         i = order[k % len(order)]
@@ -126,7 +138,7 @@ def refine(scores: list[float], specs: list[Any], n_new: int, *, geometry_params
             lo, hi = (geometry_params or {}).get(key, (value - 3 * step, value + 3 * step))
             geometry[key] = float(np.clip(value + rng.normal(0.0, step), lo, hi))
         out.append(Proposal(geometry=geometry, operating={k2: float(v2) for k2, v2 in base.operating.items()},
-                            reason=f"confidence {scores[i]:.2f} sits at the threshold {threshold:.2f}",
+                            reason=reason or f"confidence {scores[i]:.2f} sits at the threshold {threshold:.2f}",
                             source=getattr(base, "label", "")))
     return out
 

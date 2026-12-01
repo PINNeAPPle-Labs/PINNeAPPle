@@ -55,6 +55,26 @@ def test_the_snapshot_is_what_the_refinement_is_compared_against(tmp_path):
     assert document["rows"][0]["refined"] == [10, 11]
 
 
+def test_the_control_round_is_read_from_its_own_record_and_not_from_the_refinement(tmp_path):
+    """O grupo de controle escreve em ``refinement-control.json``: dois arquivos, dois números, uma comparação."""
+    _card(tmp_path, "pp_billet", held=0.20, refined=[90, 91])
+    (tmp_path / "pp_billet" / "model" / "refinement.json").write_text(
+        json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.20}), encoding="utf-8")
+    # o controle roda numa cópia do run: o registro dele mora no diretório `-control`, não ao lado do guiado
+    control = tmp_path / "pp_billet-control" / "model"
+    control.mkdir(parents=True)
+    (control / "refinement-control.json").write_text(
+        json.dumps({"round": 1, "proposed": 2, "added": 2, "held_out_relative_l2": 0.22,
+                    "policy": "random control"}), encoding="utf-8")
+    (control / "card.json").write_text(json.dumps({"held_out": {"relative_l2": 0.22}}), encoding="utf-8")
+    document = lpm_report.collect(tmp_path)
+    row = document["rows"][0]
+    assert row["control"]["held_out_relative_l2"] == 0.22
+    # a cópia do controle não é uma família: ela tem cartão e não pode aparecer na tabela como se fosse uma
+    assert [r["family"] for r in document["rows"] if not r.get("planned")] == ["pp_billet"]
+    assert row["refinement"]["held_out_relative_l2"] == 0.20      # o controle não sobrescreve a rodada guiada
+
+
 def test_the_pdf_is_written_and_carries_the_comparison_it_was_given(tmp_path):
     _card(tmp_path, "pp_wing3d", held=0.36)
     (tmp_path / "report").mkdir(exist_ok=True)
@@ -211,4 +231,20 @@ def test_the_two_catalogues_are_explained_where_a_reader_looks_for_them(tmp_path
     collected = lpm_report.collect(tmp_path)
     assert set(collected["queue"]["catalogues"]) == {"rigor", "baseline"}
     pdf = lpm_report.build_pdf(collected, tmp_path / "out" / "relatorio.pdf")
+    assert pdf.is_file() and pdf.read_bytes()[:5] == b"%PDF-"
+
+
+def test_the_depth_study_reaches_the_document_with_both_scales_and_the_exponent(tmp_path):
+    """O estudo de profundidade é um número medido, não uma opinião: as duas escalas e o expoente vão para o PDF."""
+    _card(tmp_path, "pp_cht", held=0.1217, tolerance=0.05)
+    (tmp_path / "report").mkdir(exist_ok=True)
+    (tmp_path / "report" / "depth.json").write_text(json.dumps({
+        "schema": "pinneapple.lpm.depth/1", "median_exponent": 0.62,
+        "rows": [{"family": "pp_cht",
+                  "shallow": {"relative_l2": 0.1217, "n_geometries": 120, "tolerance": 0.05},
+                  "deep": {"relative_l2": 0.0451, "n_geometries": 480, "tolerance": 0.05},
+                  "exponent": 0.62, "within_tolerance": True}]}), encoding="utf-8")
+    document = lpm_report.collect(tmp_path)
+    assert document["depth"]["rows"][0]["deep"]["n_geometries"] == 480
+    pdf = lpm_report.build_pdf(document, tmp_path / "out" / "relatorio.pdf")
     assert pdf.is_file() and pdf.read_bytes()[:5] == b"%PDF-"

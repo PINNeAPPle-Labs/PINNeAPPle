@@ -542,10 +542,35 @@ class AhmedBody(FieldFamily):
     field_scale = (1.0,)
     characteristic_length_m = 1.044                  # the body's length, which is the campaign's non-dimensional scale
     n_points = 1751
-    tolerance = 0.15
+    tolerance = 0.14
+    tolerance_note = ("decidido em 30/11/2026 sobre o que foi medido, não sobre o que se queria: **0,1335** nos 6 corpos "
+                      "de teste dentro do envelope de operação do treino (20,8 a 59,7 m/s, inclinação 0,4 a 33,1°), "
+                      "com o agregado ponderado que é a métrica desta família; 0,1304 ± 0,0028 nas três sementes, e "
+                      "arredondado para cima em 0,14 para o padrão não ficar colado no valor medido. O padrão "
+                      "anterior (0,17, medido em 0,166) descrevia um **defeito de representação**, não o acervo: os "
+                      "54 casos da campanha compartilham uma malha, então a nuvem de pontos é idêntica em todos e a "
+                      "única coisa que chegava ao modelo era a velocidade. Declarados `geometry_features` "
+                      "(inclinação e folga), o erro caiu 35 % com o mesmo dado, a mesma receita e a mesma divisão, e "
+                      "os 4 corpos a 60 m/s — que extrapolam e cujo erro é 0,1255 — deixaram de ser tratados como "
+                      "corpos desconhecidos")
     equations = EQUATIONS["pp_car"]
     geometry_params = {"slant_deg": (0.0, 40.0), "clearance_mm": (30.0, 80.0)}
     operating_params = {"speed_ms": (20.0, 60.0)}
+    # A campanha guardou **uma malha** para os 54 casos: a nuvem de pontos e as features locais são idênticas em todos
+    # eles, e o campo é o único lugar onde o corpo diferente aparece. Sem estes dois descritores no condicionamento, o
+    # modelo recebia o mesmo corpo 44 vezes e o único sinal que variava era a velocidade — foi o que ele fez com um
+    # erro de 0,20 fora da amostra depois de decorar o treino (0,0096). A inclinação e a folga são o corpo, e é a
+    # nuvem que não as carrega: :attr:`geometry_features` existe exatamente para isso (ver lpm_pipeline, ClassVar).
+    geometry_features = {"slant_deg": (0.0, 40.0), "clearance_mm": (30.0, 80.0)}
+
+    def geometry_feature_values(self, spec: DesignSpec) -> dict[str, float]:
+        """A inclinação e a folga do corpo — o que a malha compartilhada não carrega e o campo depende."""
+        return {"slant_deg": float(spec.geometry["slant_deg"]), "clearance_mm": float(spec.geometry["clearance_mm"])}
+
+    #: 12,21 h de parede e 84 casos no registro da própria campanha (``results/costs.json``): 523 s por caso, que é o
+    #: número que o ponto de equilíbrio tem de usar. ``field()`` aqui lê o campo guardado em disco — 1,5 ms — e essa
+    #: leitura não é um solve.
+    reference_case_seconds = 523.1
     reference = Reference(
         name="steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model",
         citation=("Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE "
@@ -743,6 +768,21 @@ class Aircraft(Wing3D):
             points.append(p)
             normals.append(n)
         return np.concatenate(points), np.concatenate(normals)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A pele da asa e a da empenagem, uma grade de estacoes por anel de secao em cada superficie.
+
+        O aviao e duas superficies separadas — asa e empenagem — escritas uma depois da outra na mesma nuvem: cada uma
+        e uma grade estacoes x anel, e a costura do perfil fecha dentro de cada bloco. Entre os dois blocos nao ha
+        ligacao nenhuma, e nao deve haver: sao corpos distintos.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        ring = 2 * N_PER_SIDE
+        blocks = np.concatenate([grid_shell(self.N_WING, ring, wrap=True),
+                                 grid_shell(self.N_TAIL, ring, wrap=True, offset=self.N_WING * ring)], axis=0)
+        return points, outward(points, blocks)
 
     def surface_measure(self, spec: DesignSpec) -> np.ndarray:
         af = self._aircraft(spec)

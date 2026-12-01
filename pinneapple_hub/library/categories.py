@@ -13,29 +13,28 @@ CATEGORIES: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("problem", "Problem setup", "Describe the physical problem: presets, generic problems, requirements",
      ("node:problem.", "node:scenario.", "node:preset.", "fn:pp.PhysicalProblem", "fn:pp.presets", "mcp:list_presets",
       "fn:pp.doctor", "fn:pp.recommend", "fn:pp.card", "fn:pp.new",   # the first hour: which preset, what it takes
-      "fn:pp.advise", "lib:pinneapple_advisor",                       # the study pipeline a problem needs
+      "fn:pp.advise",                       # the study pipeline a problem needs
       "lib:pinneapple_data.formfill")),
     ("geometry", "Geometry and meshing", "Domains, meshes, shapes from parameters, geometry exports",
      ("node:geometry.", "node:lib.export.geometry", "node:lib.export.usd_validate", "lib:pinneapple_design.geometry", "fn:pinneapple_design.geometry",
-      "lib:pinneapple_design.fitmesh", "lib:pinneapple_design.bricks")),
+      "lib:pinneapple_design.fitmesh")),
     ("equations", "Equations and PDE environments", "PDE systems, boundary and initial conditions, test environments",
-     ("node:equations.", "lib:pinneapple_physics.pde_environment", "lib:pinneapple_physics.non_hermitian")),
+     ("node:equations.", "lib:pinneapple_physics.pde_environment")),
     # node:vortex. is the viscous vortex domains: 2-D Navier-Stokes without a mesh. node:ugs. is the underground gas
     # store, which runs pinneapple_simulation.ugs end to end — a solver by the same rule as lib:pinneapple_simulation.
     ("classical", "Classical solvers", "Finite differences, FEM, LBM, meshless, OpenFOAM, CalculiX, FMU",
-     ("node:solver.", "node:lib.solver.", "node:lib.solve.", "node:lib.robot.", "fn:pp.solve", "mcp:solve",
-      "lib:pinneapple_simulation.", "lib:pinneapple_physics.solid", "node:condense.", "node:query.",
+     ("node:solver.", "node:lib.solver.", "node:lib.solve.", "node:lib.robot.", "fn:pp.solve", "mcp:solve", "lib:pinneapple_physics.solid", "node:condense.", "node:query.",
       "fn:pinneapple_condense.", "node:vortex.", "node:ugs.")),
     ("pinn", "PINNs and neural training", "Train, fine-tune and transfer physics-informed networks",
      ("node:train.", "node:transfer.", "node:meta.", "node:gnn.", "node:lib.model.", "lib:pinneapple_physics.pinn_solver",
       "lib:pinneapple_physics.deepxde_bridge", "lib:pinneapple_neural.", "lib:pinneapple_core.loss",
       "lib:pinneapple_core.optim", "fn:pinneapple_neural.")),
     ("surrogates", "Surrogates and reduced models", "Surrogates, ROM / POD, hyper-parameter search",
-     ("node:surrogate.", "node:rom.", "node:lib.rom.", "lib:pinneapple_analysis.surrogate")),
+     ("node:surrogate.", "node:rom.", "node:lib.rom.")),
     ("zoo", "Model zoo", "Pre-trained, verified models and their cards, served as model services",
      ("mcp:zoo_", "fn:pp.zoo", "node:terramechanics.zoo_surrogate", "node:lib.services.")),
     ("checks", "Physics checks and trust cards", "Residuals, conservation, boundary checks, trust cards",
-     ("lib:pinneapple_physics.physics_audit", "lib:pinneapple_physics.darcy_checks", "fn:pp.trust_card",
+     ("lib:pinneapple_physics.darcy_checks", "fn:pp.trust_card",
       "fn:pp.validate", "mcp:trust_card", "fn:pinneapple_analysis.validation", "lib:pinneapple.check",
       "node:analysis.physics_learning",
       # the generated calls of the closed-form checks and of the trust report: same rule as the recipes that come from
@@ -43,32 +42,31 @@ CATEGORIES: list[tuple[str, str, str, tuple[str, ...]]] = [
       # for them (#625)
       "lib:pinneapple_physics.closed_form.", "lib:pinneapple_analysis.trust.")),
     ("verification", "Verification and convergence", "Convergence studies, reference comparisons, Lab seals",
-     ("node:verify.", "node:validate.", "node:forecast.lab", "node:science.", "fn:pp.science", "lib:pinneapple_analysis.verification",
-      "lib:pinneapple_analysis.inspection", "fn:pinneapple_catalog.", "mcp:describe_method",
+     ("node:verify.", "node:validate.", "node:forecast.lab", "node:science.", "fn:pp.science", "fn:pinneapple_catalog.", "mcp:describe_method",
       "lib:pinneapple_analysis.validation",   # the arena, the fault matrix and the report schema: generated calls too
       "mcp:list_methods")),
     ("benchmarks", "Benchmarks", "Equal-budget comparisons of methods",
-     ("node:benchmark.", "node:lib.compare.", "fn:pp.benchmark", "fn:pp.compare", "mcp:benchmark",
-      "lib:pinneapple_analysis.benchmark", "lib:pinneapple_tools.benchmark_suite")),
+     ("node:benchmark.", "node:lib.compare.", "fn:pp.benchmark", "fn:pp.compare", "mcp:benchmark")),
     ("uq", "Uncertainty and sensitivity", "Propagation, Sobol / Morris sensitivity, sampling",
-     ("node:uq.", "node:lib.uq.", "node:lib.doe.", "lib:pinneapple_analysis.uncertainty", "fn:pinneapple_analysis.uncertainty",
+     ("node:uq.", "node:lib.uq.", "node:lib.doe.", "fn:pinneapple_analysis.uncertainty",
       "lib:pinneapple_data.parameter_sampling", "lib:pinneapple_data.grf_sampler")),
     ("inverse", "Inverse problems and assimilation", "Calibration, equation discovery, data assimilation",
-     ("node:inverse.", "node:assimilate.", "lib:pinneapple_analysis.data_assimilation")),
+     ("node:inverse.", "node:assimilate.")),
     ("design", "Design and optimisation", "Design from intent, optimisers, topology, the chain of whys",
      ("node:optimize.", "node:lib.design.", "node:reason.", "node:autolab.", "node:reactor.", "node:litho.",
-      "fn:pp.design", "mcp:design",
+      "fn:pp.design", "mcp:design", "lib:pinneapple_design.",
+      # o texto -> simulação: o mesmo lugar do "design from intent", que é o que a categoria descreve desde o início
+      "node:intent.", "fn:pp.study",
       "mcp:reason",
-      "fn:pinneapple_design.thermal.board_cooling",
-      "lib:pinneapple_design.", "lib:pinneapple_data.process_optimizer", "lib:pinneapple_analysis.cost")),
+      "fn:pinneapple_design.thermal.board_cooling", "lib:pinneapple_data.process_optimizer", "lib:pinneapple_analysis.cost")),
     ("systems", "Process and system components", "Pumps, valves, fatigue, excitation, controllers",
      ("node:control.", "node:naval.", "node:process.", "lib:pinneapple_systems.")),   # valves, Joule-Thomson
     ("vehicles", "Vehicles, contact and wear", "Rovers, soils, wheels, take-off, contact and wear",
      ("node:vehicle.", "node:rover.", "node:terramechanics.", "node:flight.", "node:drone.",
       "lib:pinneapple_physics.tribology",
-      "node:lib.solver.terramechanics", "lib:pinneapple_simulation.vehicle")),
+      "node:lib.solver.terramechanics")),
     ("electromagnetics", "Electromagnetics and antennas", "Antennas, PCBs, Maxwell checks",
-     ("node:lib.antenna.", "lib:pinneapple_physics.pcb", "fn:pp.maxwell", "lib:pinneapple_simulation.electromagnetics")),
+     ("node:lib.antenna.", "lib:pinneapple_physics.pcb", "fn:pp.maxwell")),
     ("time-series", "Time series and digital twins", "Forecasts, predictability, live twins",
      ("node:forecast.", "node:twin.", "node:lib.ts.", "node:data.stream", "fn:pinneapple_systems.time_series", "fn:pinneapple_systems.digital_twin",
       "node:football.", "node:autolab.pipe_twin")),
@@ -163,6 +161,7 @@ RECIPES: dict[str, str] = {
     "recipe:agents-validate-any-result-never-report-a-field-without-this": "checks",
     "recipe:agents-validation-status-of-a-method": "verification",
     "recipe:agents-why-each-element-of-a-design-exists": "design",
+    "recipe:pinneapple_intent__0": "design",                          # o roteiro do texto -> simulação
     "recipe:agents-before-any-physics-is-this-machine-ready-and-what-should-i-r": "problem",  # doctor/recommend
 }
 

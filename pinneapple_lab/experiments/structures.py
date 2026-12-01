@@ -35,14 +35,18 @@ def _plt():
     return plt
 
 
-def build(case: str, refine: int = 1):
-    """Mesh, model and the closed-form references of one case."""
+def build(case: str, refine: int = 1, elements: tuple[int, int, int] | None = None):
+    """Mesh, model and the closed-form references of one case.
+
+    ``elements`` overrides the mesh density of the case directly (``(nx, ny, nz)``), which is what a mesh family
+    varies: ``refine`` multiplies the case's own counts, and a study needs a ratio it controls (#437)."""
     from pinneapple_simulation.numerical_solvers.solid_fem import SolidFEM, box_mesh
     E, nu = 210e9, 0.3
     G = E / (2 * (1 + nu))
     if case == "cantilever":
         L, W, H, P = 2.0, 0.1, 0.2, 1e4
-        m = box_mesh(L, W, H, 60 * refine, 4 * refine, 8 * refine)
+        nx, ny, nz = elements or (60 * refine, 4 * refine, 8 * refine)
+        m = box_mesh(L, W, H, nx, ny, nz)
         f = SolidFEM(m, E, nu)
         f.fix(m.nodes_on(x=0.0))
         f.load_face(m.face_nodes("x+"), (0.0, 0.0, -P))
@@ -52,7 +56,8 @@ def build(case: str, refine: int = 1):
         return m, f, ref, {"L": L, "W": W, "H": H, "load_N": P, "E": E, "nu": nu}
     if case == "simply_supported":
         L, W, H, p = 2.0, 0.3, 0.2, 2e6
-        m = box_mesh(L, W, H, 60 * refine, 8 * refine, 8 * refine)
+        nx, ny, nz = elements or (60 * refine, 8 * refine, 8 * refine)
+        m = box_mesh(L, W, H, nx, ny, nz)
         f = SolidFEM(m, E, nu)
         bot = m.nodes_on(z=-H / 2)
         left, right = np.intersect1d(bot, m.nodes_on(x=0.0)), np.intersect1d(bot, m.nodes_on(x=L))
@@ -65,7 +70,8 @@ def build(case: str, refine: int = 1):
                "stress": q * L ** 2 / 8 * (H / 2) / Iy, "x_stress": L / 2}
         return m, f, ref, {"L": L, "W": W, "H": H, "pressure_Pa": p, "E": E, "nu": nu}
     L, a, T = 1.0, 0.1, 1e4
-    m = box_mesh(L, a, a, 40 * refine, 12 * refine, 12 * refine)
+    nx, ny, nz = elements or (40 * refine, 12 * refine, 12 * refine)
+    m = box_mesh(L, a, a, nx, ny, nz)
     f = SolidFEM(m, E, nu)
     f.fix(m.nodes_on(x=0.0))
     end = m.face_nodes("x+")
@@ -108,7 +114,8 @@ class SolidFEMExperiment(Experiment):
     }
     case_param = "case"
     case_descriptions = CASES
-    params = {"case": "cantilever", "refine": 1, "calculix": True, "render": True, "samples": 64}
+    params = {"case": "cantilever", "refine": 1, "calculix": True, "render": True, "samples": 64,
+              "mesh_study": False}
     space = {"case": list(CASES)}
 
     def run(self, ctx):
@@ -164,6 +171,21 @@ class SolidFEMExperiment(Experiment):
                       detail="theta' = T / (beta G a^4), beta = 0.1406", kind="reference")
             ctx.check("max_shear_vs_saint_venant", value=tau, reference=ref["shear"], rtol=0.06,
                       detail="tau = T / (alpha a^3) at the middle of a side, alpha = 0.208", kind="reference")
+        if p.get("mesh_study"):
+            # The headline numbers of this case carry their own discretisation band (#437): the same model on three
+            # systematically refined meshes, the quantities read at each, and the grid convergence index recorded as
+            # the kind="uncertainty" check the trust card's uncertainty stage reads.
+            from ..mesh_study import mesh_study
+
+            def _at(nx: int, case=case) -> dict:
+                m3, f3, _, _ = build(case, elements=(nx, max(1, nx // 3), max(1, 2 * nx // 3)))
+                r3 = f3.solve()
+                return {"max_von_mises_MPa": float(r3.von_mises.max()) / 1e6,
+                        "max_displacement_mm": float(np.linalg.norm(r3.u, axis=1).max()) * 1e3}
+
+            with ctx.stage("mesh study"):
+                mesh_study(ctx, case, _at, (6, 12, 24), None, order=2.0, max_band=0.05,
+                           inputs={"elements": "nx = 6, 12, 24, with ny = nx/3 and nz = 2 nx/3"})
         if p["calculix"]:
             lab_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(ctx.dir))))
             work = os.path.join(lab_root, "_cases", os.path.basename(ctx.dir))

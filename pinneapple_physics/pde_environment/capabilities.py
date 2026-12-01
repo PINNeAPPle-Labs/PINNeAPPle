@@ -5,11 +5,18 @@ PDE families, equation kinds, and parameter sets used by ProblemSpec.
 
 Used by pinneapple_problemdesign.DesignAgent to identify PDE kind strings
 from user-provided physics descriptions.
+
+The keyword scorer is the first answer and stays the first answer. Only when
+it scores nothing at all may a language model name a family, and only a
+family this registry already knows is accepted -- see ``_propose_family``.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:  # imported inside the functions that use it, pinneapple_llm is a sibling package
+    from pinneapple_llm.assist import LLMAssist
 
 
 # ---------------------------------------------------------------------------
@@ -38,19 +45,19 @@ class PDEFamily:
         Domain tags for filtering (e.g. "cfd", "heat", "mechanics").
     """
     kind: str
-    aliases: List[str] = field(default_factory=list)
+    aliases: list[str] = field(default_factory=list)
     description: str = ""
-    default_params: Dict[str, Any] = field(default_factory=dict)
-    coords_hint: List[str] = field(default_factory=list)
-    fields_hint: List[str] = field(default_factory=list)
-    tags: List[str] = field(default_factory=list)
+    default_params: dict[str, Any] = field(default_factory=dict)
+    coords_hint: list[str] = field(default_factory=list)
+    fields_hint: list[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
 
-_REGISTRY: Dict[str, PDEFamily] = {}
+_REGISTRY: dict[str, PDEFamily] = {}
 
 
 def _reg(family: PDEFamily) -> PDEFamily:
@@ -232,25 +239,43 @@ _reg(PDEFamily(
 # Public API
 # ---------------------------------------------------------------------------
 
-def list_pde_families() -> List[str]:
+def list_pde_families() -> list[str]:
     """Return sorted list of canonical PDE kind strings."""
     return sorted({f.kind for f in _REGISTRY.values()})
 
 
-def get_pde_family(kind_or_alias: str) -> Optional[PDEFamily]:
+def get_pde_family(kind_or_alias: str) -> PDEFamily | None:
     """Look up a PDEFamily by kind string or alias (case-insensitive)."""
     key = kind_or_alias.strip().lower()
     return _REGISTRY.get(key) or _REGISTRY.get(kind_or_alias)
 
 
-def identify_pde(description: str) -> List[Tuple[str, float]]:
+def identify_pde(description: str, llm: LLMAssist | None = None) -> list[tuple[str, float]]:
     """Score known PDE families against a free-text description.
 
     Returns a ranked list of (kind, score) tuples, highest score first.
     Score is a simple keyword overlap count — good enough for guided elicitation.
+
+    ``llm`` is consulted only when the scorer matched nothing (it then answers
+    from this registry, see :func:`_propose_family`) and the single entry it
+    contributes carries the model's own confidence in [0, 1] as its score --
+    a different scale from the keyword count, which is why
+    :func:`suggest_problem_spec` marks where its answer came from.
     """
+    ranked = _score_families(description)
+    if ranked or llm is None:
+        return ranked
+
+    proposal = _propose_family(description, llm)
+    if proposal is None:
+        return []
+    return [(proposal["kind"], proposal["confidence"])]
+
+
+def _score_families(description: str) -> list[tuple[str, float]]:
+    """The keyword scorer, unchanged: what :func:`identify_pde` used to be."""
     desc_lower = description.lower()
-    scores: Dict[str, float] = {}
+    scores: dict[str, float] = {}
     for kind, family in _REGISTRY.items():
         score = 0.0
         for alias in [family.kind] + family.aliases:
@@ -268,7 +293,75 @@ def identify_pde(description: str) -> List[Tuple[str, float]]:
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)
 
 
-def suggest_problem_spec(description: str) -> Dict[str, Any]:
+def _propose_family(description: str, llm: LLMAssist) -> dict[str, Any] | None:
+    """Ask the model which family a description is, and keep the answer only if
+    this registry agrees.
+
+    The model may only choose among kinds :func:`list_pde_families` returns and
+    may only name fields and coordinates that family already declares; a family
+    the registry does not know, or hints it does not own, refuse the whole
+    proposal. Its parameters are NOT taken: a coefficient invented by the model
+    has nothing here to check it against, while the family's ``default_params``
+    are the values :func:`suggest_problem_spec` promises today. ``None`` means
+    "nothing usable", and the caller keeps its own fallback.
+    """
+    from pinneapple_llm.assist import ProposalSchema, SchemaField, propose_and_check
+
+    schema = ProposalSchema([
+        SchemaField("kind", "str", required=True),
+        SchemaField("fields", "list"),
+        SchemaField("coords", "list"),
+        SchemaField("confidence", "float", lo=0.0, hi=1.0, required=True),
+    ])
+
+    def known_family(values: dict[str, Any]) -> str | None:
+        if get_pde_family(str(values.get("kind", ""))) is None:
+            return (f"'{values.get('kind')}' is not a family this registry knows; one of "
+                    + ", ".join(list_pde_families()))
+        return None
+
+    def own_hints(values: dict[str, Any]) -> list[str] | str | None:
+        family = get_pde_family(str(values.get("kind", "")))
+        if family is None:
+            return None                                   # already reported by known_family
+        problems = []
+        for key, allowed in (("fields", family.fields_hint), ("coords", family.coords_hint)):
+            unknown = [v for v in values.get(key, []) if v not in allowed]
+            if unknown:
+                problems.append(f"{key} {unknown} are not {family.kind}'s own ({allowed})")
+        return problems
+
+    menu = "\n".join(f"- {kind}: {fam.description}" for kind in list_pde_families()
+                     if (fam := get_pde_family(kind)) is not None)
+    prompt = (f"A user described a physics problem:\n\n{description}\n\n"
+              "Pick the one family from this registry that governs it:\n"
+              f"{menu}\n\n"
+              'Answer as JSON: {"kind": <family>, "confidence": <0..1>, '
+              '"fields": [...], "coords": [...]}')
+
+    proposal = propose_and_check(
+        llm, prompt, schema, [known_family, own_hints],
+        system="You map a physics problem description onto one PDE family from a fixed registry. "
+               "Answer with JSON only.",
+        module="pinneapple_physics.pde_environment.capabilities",
+    )
+    if not proposal.accepted:
+        return None
+
+    family = get_pde_family(str(proposal.values["kind"]))
+    if family is None:                                    # refused above; kept for the type checker
+        return None
+    return {
+        "kind": family.kind,
+        "fields": list(proposal.values.get("fields") or family.fields_hint) or ["u"],
+        "coords": list(proposal.values.get("coords") or family.coords_hint) or ["x"],
+        "default_params": dict(family.default_params),
+        "tags": list(family.tags),
+        "confidence": float(proposal.values["confidence"]),
+    }
+
+
+def suggest_problem_spec(description: str, llm: LLMAssist | None = None) -> dict[str, Any]:
     """Given a free-text description, suggest ProblemSpec constructor arguments.
 
     Returns a dict with:
@@ -278,10 +371,20 @@ def suggest_problem_spec(description: str) -> Dict[str, Any]:
       - 'default_params': default parameter dict
       - 'tags': domain tags
       - 'confidence': match score
+      - 'source': only when ``llm`` was given -- "keywords" when a family scored,
+        "llm" when the model's proposal survived :func:`_propose_family`, and
+        "default" when neither answered and these are the fallback values.
+
+    The keyword answer is never re-asked of the model: ``llm`` only replaces the
+    "custom" fallback, so a description that already matched returns exactly
+    what it returned before.
     """
     ranked = identify_pde(description)
     if not ranked:
-        return {
+        proposal = _propose_family(description, llm) if llm is not None else None
+        if proposal is not None:
+            return {**proposal, "source": "llm"}
+        custom = {
             "kind": "custom",
             "fields": ["u"],
             "coords": ["x", "t"],
@@ -289,12 +392,13 @@ def suggest_problem_spec(description: str) -> Dict[str, Any]:
             "tags": [],
             "confidence": 0.0,
         }
+        return {**custom, "source": "default"} if llm is not None else custom
 
     best_kind, best_score = ranked[0]
     family = get_pde_family(best_kind)
     assert family is not None
 
-    return {
+    suggestion = {
         "kind": family.kind,
         "fields": list(family.fields_hint) or ["u"],
         "coords": list(family.coords_hint) or ["x"],
@@ -302,6 +406,7 @@ def suggest_problem_spec(description: str) -> Dict[str, Any]:
         "tags": list(family.tags),
         "confidence": best_score,
     }
+    return {**suggestion, "source": "keywords"} if llm is not None else suggestion
 
 
 __all__ = [

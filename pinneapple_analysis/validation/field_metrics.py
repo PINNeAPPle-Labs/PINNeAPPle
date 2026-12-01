@@ -35,6 +35,14 @@ numbers can be compared with its leaderboard: VRMSE = sqrt(MSE / Var(target)),
 computed per sample/channel/time and then averaged. Unlike nRMSE it does not
 reward predicting the mean of a field with a large offset.
 
+``binned_spectral_mse`` is the other half of The Well's reporting, which splits
+the error by scale instead of summing it: the radially averaged power spectra of
+prediction and target are binned into log-spaced wavenumber bins (16 by default)
+and the per-bin MSE is reported. A prediction can beat the reference on VRMSE and
+still lose every high-wavenumber bin -- that is the failure this metric exists to
+make visible, and it is why the bins are log-spaced: linear bins would spend most
+of their count on the large scales, where every model is close.
+
 Layout: arrays are ``(..., *space)`` -- any leading axes (batch, time,
 channel) followed by ``ndim`` spatial axes.
 """
@@ -45,7 +53,8 @@ from typing import Dict, Sequence, Tuple
 
 import numpy as np
 
-__all__ = ["FieldErrorReport", "field_error_metrics", "spectral_error_shells"]
+__all__ = ["FieldErrorReport", "field_error_metrics", "spectral_error_shells", "BinnedSpectrumError",
+           "binned_spectral_mse"]
 
 
 @dataclass
@@ -70,17 +79,14 @@ def _space_axes(ndim: int) -> Tuple[int, ...]:
     return tuple(range(-ndim, 0))
 
 
-def spectral_error_shells(pred: np.ndarray, target: np.ndarray, ndim: int) -> np.ndarray:
-    """Mean-square error per integer radial wavenumber shell.
-
-    Returns ``(..., n_shells)`` with ``sum(axis=-1) == mean((pred-target)**2)``
-    over the spatial axes (Parseval), shells ``0 .. floor(max |m|)``.
-    """
-    err = np.asarray(pred, dtype=float) - np.asarray(target, dtype=float)
+def _shell_power(u: np.ndarray, ndim: int) -> np.ndarray:
+    """Power per integer radial wavenumber shell: ``(..., n_shells)``, with
+    ``sum(axis=-1) == mean(u**2)`` over the spatial axes (Parseval)."""
+    v = np.asarray(u, dtype=float)
     axes = _space_axes(ndim)
-    shape = err.shape[-ndim:]
+    shape = v.shape[-ndim:]
     n_total = int(np.prod(shape))
-    E = np.abs(np.fft.fftn(err, axes=axes)) ** 2 / n_total ** 2   # sum(E) == mean(err^2)
+    E = np.abs(np.fft.fftn(v, axes=axes)) ** 2 / n_total ** 2   # sum(E) == mean(u^2)
     grids = np.meshgrid(*[np.fft.fftfreq(n) * n for n in shape], indexing="ij")
     shell = np.floor(np.sqrt(sum(g ** 2 for g in grids)) + 1e-9).astype(int)
     n_shells = int(shell.max()) + 1
@@ -91,6 +97,90 @@ def spectral_error_shells(pred: np.ndarray, target: np.ndarray, ndim: int) -> np
     for s in range(n_shells):
         out[..., s] = flatE[..., idx == s].sum(axis=-1)
     return out
+
+
+def spectral_error_shells(pred: np.ndarray, target: np.ndarray, ndim: int) -> np.ndarray:
+    """Mean-square error per integer radial wavenumber shell.
+
+    Returns ``(..., n_shells)`` with ``sum(axis=-1) == mean((pred-target)**2)``
+    over the spatial axes (Parseval), shells ``0 .. floor(max |m|)``.
+    """
+    return _shell_power(np.asarray(pred, dtype=float) - np.asarray(target, dtype=float), ndim)
+
+
+@dataclass(frozen=True)
+class BinnedSpectrumError:
+    """Per-bin power-spectrum error of a prediction (see :func:`binned_spectral_mse`).
+
+    Arrays are indexed by bin, low wavenumber first: ``edges`` (``n_bins + 1``
+    wavenumbers), ``pred``/``target`` (power in the bin, mean over the leading
+    axes), ``mse`` (their squared difference), ``relative`` (``mse / target``),
+    ``counts`` (FFT shells per bin) and ``headline`` (the mean ``mse`` over the
+    bins that hold at least one shell).
+    """
+
+    edges: np.ndarray
+    pred: np.ndarray
+    target: np.ndarray
+    mse: np.ndarray
+    relative: np.ndarray
+    counts: np.ndarray
+    headline: float
+
+    def to_dict(self) -> dict[str, object]:
+        return {"edges": self.edges.tolist(), "headline": self.headline,
+                "bins": [{"pred": float(p), "target": float(t), "mse": float(e), "relative": float(r),
+                          "count": int(c)}
+                         for p, t, e, r, c in zip(self.pred, self.target, self.mse, self.relative, self.counts,
+                                                  strict=True)]}
+
+
+def binned_spectral_mse(pred: np.ndarray, target: np.ndarray, *, ndim: int, n_bins: int = 16,
+                        log_bins: bool = True, eps: float = 1e-30) -> BinnedSpectrumError:
+    """Power-spectrum MSE binned by wavenumber, with The Well's default bins.
+
+    The spectra are the radially averaged power spectra this module already
+    builds (``_shell_power``), averaged over the leading axes (sample, time,
+    channel); the bins are ``n_bins`` log-spaced edges from the constant mode to
+    the farthest resolved shell, ``16`` as The Well's ``binned_spectral_mse``
+    defaults to, and ``log_bins=False`` gives equal-width bins over the same
+    range. The constant mode is put in the first bin whatever the edges are, so
+    a field's offset is never silently dropped or dumped into the top bin.
+    """
+    p = np.asarray(pred, dtype=float)
+    t = np.asarray(target, dtype=float)
+    if p.shape != t.shape:
+        raise ValueError(f"shape mismatch {p.shape} vs {t.shape}")
+    if not 1 <= ndim <= p.ndim:
+        raise ValueError("ndim must be between 1 and pred.ndim")
+    if n_bins < 1:
+        raise ValueError("n_bins must be positive")
+    lead = tuple(range(p.ndim - ndim))
+    sp, st = _shell_power(p, ndim), _shell_power(t, ndim)
+    if lead:
+        sp, st = sp.mean(axis=lead), st.mean(axis=lead)
+    n_shells = sp.shape[-1]
+    k_max = float(n_shells - 1)
+    edges = (np.logspace(0.0, np.log10(max(k_max, 1.0)), n_bins + 1) if log_bins
+             else np.linspace(0.0, max(k_max, 1.0), n_bins + 1))
+    edges[0] = 0.0
+    where = np.clip(np.searchsorted(edges, np.arange(n_shells), side="right") - 1, 0, n_bins - 1)
+    bin_pred = np.zeros(n_bins)
+    bin_target = np.zeros(n_bins)
+    counts = np.bincount(where, minlength=n_bins).astype(int)
+    for b in range(n_bins):
+        sel = where == b
+        if sel.any():
+            bin_pred[b] = sp[sel].mean()
+            bin_target[b] = st[sel].mean()
+    mse = (bin_pred - bin_target) ** 2
+    relative = mse / (bin_target + eps)
+    occupied = counts > 0
+    mse = np.where(occupied, mse, np.nan)
+    relative = np.where(occupied, relative, np.nan)
+    headline = float(np.mean(mse[occupied])) if occupied.any() else float("nan")
+    return BinnedSpectrumError(edges=edges, pred=bin_pred, target=bin_target, mse=mse, relative=relative,
+                               counts=counts, headline=headline)
 
 
 def _boundary_mse(err2: np.ndarray, ndim: int) -> np.ndarray:

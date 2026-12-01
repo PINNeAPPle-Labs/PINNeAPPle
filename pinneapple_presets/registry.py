@@ -29,6 +29,7 @@ _BUILTIN: dict[str, str] = {
     "ipm_traction_motor": "pinneapple_presets.cases.ipm_traction:IPMTraction",
     "eddy_current_skin_inspection": "pinneapple_presets.cases.eddy_current:EddyCurrentInspection",
     "pipe_bend_erosion": "pinneapple_presets.cases.pipe_bend_erosion:PipeBendErosion",
+    "bolted_joint_preload": "pinneapple_presets.cases.contact:BoltedJoint",
 }
 _EXTRA: dict[str, type] = {}
 

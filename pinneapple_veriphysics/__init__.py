@@ -22,7 +22,24 @@ of its own):
 ``validation_case``        the validation case, its append-only revisions, expert reviews and the evidence registry
 ``dossier``                the validation dossier: the case as the document an engineer files and a reviewer signs
 ``surrogate_gates``        accuracy, conservation, boundary conditions and the PDE residual of a *trained model*
+``model_adapter``          bring your own model: one adapter for torch / ONNX / remote / callable / stateful models,
+                           and the audit of what the adapter declares
+``history_domain``         a validated domain for models with memory: states, paths and admissible transitions
+``thermodynamics``         the laws checked from outside the model: dissipation, entropy production, tangent, and a
+                           residual map along a path
+``constitutive``             the solver's three questions answered by probing: one yield surface, associated flow,
+                           Kuhn-Tucker complementarity
+``contracts``              the physics contract as a file, and the verdict against the checks it requires
+``domain_expansion``       what to run next, and the rule that a domain grows only with a new independent validation
+``multiscale``             Hill-Mandel energy consistency and the Voigt/Reuss bounds of an effective property
+``constitutive_reference`` reference constitutive laws (J2 with combined hardening) used as oracle by the checks
+``check_record``           one record per check that ran, in the vocabulary of ``findings``
 =========================  ==============================================================================================
+
+Most of these render what other modules computed. The three checks added for history-dependent models
+(``model_adapter``, ``history_domain``, ``thermodynamics``) do compute -- distances, inequalities, residuals -- and
+follow the same rule from the other side: they measure against a declared criterion, they say which check did not
+run, and none of them decides that a model is correct.
 
 Veriphysics (the product) keeps the job queue, the HTTP API, billing and the web app, and imports this package.
 """
@@ -32,7 +49,9 @@ import importlib as _importlib
 
 __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness", "recommend", "execution_log",
            "example_cases", "ledger", "validation_lab", "evidence_package", "usecase", "findings", "maturity",
-           "validation_case", "dossier", "surrogate_gates"]
+           "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "history_domain",
+           "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
+           "constitutive_reference", "check_record"]
 
 
 def __getattr__(name: str):

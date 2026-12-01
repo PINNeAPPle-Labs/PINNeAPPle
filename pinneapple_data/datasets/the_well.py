@@ -190,6 +190,16 @@ class TheWellFile:
         names = self._f["scalars"].attrs.get("field_names", [])
         return [n.decode() if isinstance(n, bytes) else str(n) for n in names]
 
+    def field_shape(self, name: str) -> tuple[int, ...]:
+        """Storage shape of one field, from the metadata only -- the cheap way to pick channels before a read.
+
+        It is the file's shape, so a vector field is ``(n_trajectories, n_time, n_components, *spatial)`` and a field
+        that does not vary in time has no time axis; the adapters are what map that onto the internal layout."""
+        for raw_name, group in self.fields:
+            if raw_name == name:
+                return tuple(self._f[group][raw_name].shape)
+        raise KeyError(f"the file has no field {name!r}; fields: {[n for n, _ in self.fields]}")
+
     # ── reading ─────────────────────────────────────────────────────────────────────────────────────────
     def _axis(self, name: str, index: int) -> np.ndarray | None:
         if "dimensions" not in self._f or name not in self._f["dimensions"]:

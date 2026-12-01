@@ -26,8 +26,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from dataclasses import dataclass
 
 from pinneapple_core.errors import UnknownName
 
@@ -38,18 +37,18 @@ CATEGORIES = {"S": "solver", "T": "training", "E": "equation", "P": "problem"}
 class Method:
     id: str
     name: str
-    code: Tuple[str, ...]
-    probes: Tuple[str, ...]  # strings whose presence in a test file means the test exercises this item
-    refs_in_code: Tuple[str, ...] = ()
-    refs_added: Tuple[str, ...] = ()
-    equations: Tuple[str, ...] = ()  # problems only: the E ids they use
+    code: tuple[str, ...]
+    probes: tuple[str, ...]  # strings whose presence in a test file means the test exercises this item
+    refs_in_code: tuple[str, ...] = ()
+    refs_added: tuple[str, ...] = ()
+    equations: tuple[str, ...] = ()  # problems only: the E ids they use
 
     @property
     def category(self) -> str:
         return CATEGORIES[self.id[0]]
 
     @property
-    def references(self) -> Tuple[str, ...]:
+    def references(self) -> tuple[str, ...]:
         return self.refs_in_code + self.refs_added
 
 
@@ -91,7 +90,7 @@ RAISSI_I = "Raissi, Perdikaris & Karniadakis, Physics Informed Deep Learning (Pa
 WONG = "Wong, Theory of Ground Vehicles, Wiley, 1978 (4th ed. 2008)"
 BEKKER = "Bekker, Introduction to Terrain-Vehicle Systems, University of Michigan Press, 1969"
 
-METHODS: List[Method] = [
+METHODS: list[Method] = [
     # ── A. Solvers ───────────────────────────────────────────────────────
     _m("S1", "Finite differences 1D/2D/3D", [NS + "fdm.py", NS + "fdm3d.py"], ["numerical_solvers.fdm", "'fdm'", '"fdm"'],
        refs_added=[LEVEQUE_FD]),
@@ -349,9 +348,10 @@ METHODS: List[Method] = [
        refs_in_code=["McClenny & Braga-Neto, Self-Adaptive PINNs, arXiv:2009.04544",
                      "Chen et al., GradNorm, ICML 2018, arXiv:1711.02257",
                      "Wang, Yu & Perdikaris, When and why PINNs fail to train: an NTK perspective, arXiv:2007.14527"]),
-    _m("T10", "Domain decomposition: XPINN, DoMINO/D3M", ["pinneapple_neural/architectures/pinns/xpinn.py",
+    _m("T10", "Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO)",
+       ["pinneapple_neural/architectures/pinns/xpinn.py",
                                                           "pinneapple_physics/pinn_solver/domino.py"],
-       ["XPINN", "xpinn", "DoMINO", "pinn_solver.domino"],
+       ["XPINN", "xpinn", "DomainDecompositionPINN", "DoMINO", "pinn_solver.domino"],
        refs_in_code=["Li et al., D3M: a deep domain decomposition method for PDEs, arXiv:1909.12236"],
        refs_added=["Jagtap & Karniadakis, Extended PINNs (XPINNs), Commun. Comput. Phys. 28(5) (2020) 2002-2041"]),
     _m("T11", "Inverse PINN (learnable physical parameters)", [TR + "inverse_pinn.py"], ["InversePINN", "inverse_pinn"],
@@ -390,18 +390,33 @@ METHODS: List[Method] = [
        ["pinneapple_arena/autoresearch.py"], ["AutoResearch", "autoresearch"],
        refs_added=["karpathy/autoresearch (MIT), https://github.com/karpathy/autoresearch"]),
     _m("T22", "Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, "
-              "ensemble UQ, OOD score, fine-tuning)", ["pinneapple_neural/lpm.py"],
-       ["LargePhysicsModel", "pinneapple_neural.lpm"],
+              "ensemble UQ, OOD score, fine-tuning, query-to-surface attention, batched design-space training)",
+       ["pinneapple_neural/lpm.py"],
+       ["LargePhysicsModel", "PointAttention", "DesignBatch", "ellipse_design_space", "pinneapple_neural.lpm"],
        refs_in_code=["Luminary, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026)",
                      "Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, "
                      "arXiv:2006.10739",
                      "Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114",
-                     "Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474"],
+                     "Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474",
+                     "Wu, Hao, Liu et al., Transolver: a fast transformer solver for PDEs on general geometries, "
+                     "ICML 2024, arXiv:2402.02366",
+                     "Herde et al., GeoTransolver: geometry-aware transformer for PDE solving, 2025, arXiv:2507.13822",
+                     "Gao et al., AB-UPT: anchor-based universal physics transformer, 2025, arXiv:2505.18781"],
        refs_added=["Milne-Thomson, Theoretical Hydrodynamics, §9.61 (ellipse potential flow, benchmark reference)"]),
     _m("T23", "MultiAdam: per-loss-term Adam moments for multi-term PINN losses", [TR + "multiadam.py"],
        ["MultiAdam", "multiadam"],
        refs_in_code=["Yao, Su, Hao, Liu, Su & Zhu, MultiAdam: Parameter-wise Scale-invariant Optimizer for "
                      "Multiscale Training of PINNs, ICML 2023, arXiv:2306.02816"]),
+    _m("T24", "FokasNets: Global Relation completion of missing boundary data inside PINN training",
+       ["pinneapple_physics/fokasnets/global_relation.py", "pinneapple_physics/fokasnets/square.py",
+        "pinneapple_physics/fokasnets/neural.py"],
+       ["FokasPINN", "SquareGlobalRelation", "fokasnets"],
+       refs_in_code=["Georgiou, Shukla, Fokas & Karniadakis, FokasNets: Completing missing boundary data in "
+                     "PINNs and Operators via the Global Relation, arXiv:2611.33549",
+                     "Fokas, A unified approach to boundary value problems, SIAM 2008 (the Global Relation)",
+                     "Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems"],
+       refs_added=["Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) "
+                   "113656 -- SSBroyden, the optimizer of Sec. 6.1"]),
     # ── C. Equations (PINN compiler kinds + closed forms) ────────────────
     _m("E1", "Laplace", [COMPILE], ['"laplace"', "laplace_2d"], refs_added=[EVANS]),
     _m("E2", "Poisson", [COMPILE], ['"poisson"', "poisson_2d"], refs_added=[EVANS]),
@@ -600,7 +615,7 @@ for _pid, (_group, _presets) in _PRESET_GROUPS.items():
 METHODS.append(_m("P9", "PINNeAPPle-CFD v1: pipes + particle erosion (CFD-04 pilot)",
                   ["PINNeAPPle-CFD/pinneapple_cfd/"], ["CFD-04"], equations=["E10", "E45", "E46", "E47", "E48", "E50"]))
 
-_BY_ID: Dict[str, Method] = {}
+_BY_ID: dict[str, Method] = {}
 for _meth in METHODS:
     if _meth.id in _BY_ID:
         raise ValueError(f"duplicate method id: {_meth.id}")
@@ -619,13 +634,13 @@ def get_method(method_id: str) -> Method:
                           ) from None
 
 
-def list_methods(category: Optional[str] = None) -> List[Method]:
+def list_methods(category: str | None = None) -> list[Method]:
     if category is None:
         return list(METHODS)
     return [m for m in METHODS if m.category == category]
 
 
-def method_status() -> Dict[str, Dict]:
+def method_status() -> dict[str, dict]:
     """``{id: {"status": ..., "reference_tests": [...], "other_tests": [...]}}`` from the last scan."""
     try:
         with open(_STATUS_PATH) as f:
@@ -634,7 +649,7 @@ def method_status() -> Dict[str, Dict]:
         return {}
 
 
-def validated_methods(category: Optional[str] = None) -> List[Method]:
+def validated_methods(category: str | None = None) -> list[Method]:
     """The official list: only items whose last scan found a reference-comparison test."""
     status = method_status()
     return [m for m in list_methods(category) if status.get(m.id, {}).get("status") == "validated"]

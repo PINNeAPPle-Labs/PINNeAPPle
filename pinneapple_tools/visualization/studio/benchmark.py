@@ -17,7 +17,6 @@ import argparse
 import json
 import os
 import time
-from typing import Dict, List, Optional
 
 #: The configuration the gate compares in: one size, one sample count, one preset, so the record of today can be
 #: compared with the record of last month. Small enough to run on a CPU in CI in a few minutes.
@@ -25,14 +24,20 @@ GATE = {"quality": "preview", "size": [960, 540], "samples": 32}
 
 #: How far a statistic may move before the gate calls it a regression. Absolute: the four statistics are already in
 #: their own units (luminance 0-255, coverage 0-1, edge energy a mean gradient).
-TOLERANCES: Dict[str, float] = {"mean": 8.0, "std": 4.0, "coverage": 0.06, "edge_energy": 0.12}
+#:
+#: ``edge_energy`` allows more than the others because it is the one that reads micro-detail, and a metric grid is
+#: micro-detail by construction: its lines are a pixel or two wide, so how they are sampled, filtered and denoised
+#: moves the number between two machines running the same Blender (measured against the Linux CI runner: +0.27 on the
+#: impeller, +0.15 on the airliner, everything else inside a hundredth). Ten per cent of a typical 3.0 still fails a
+#: picture that lost its detail -- which drives the number towards zero -- where the old 0.12 failed the grid itself.
+TOLERANCES: dict[str, float] = {"mean": 8.0, "std": 4.0, "coverage": 0.06, "edge_energy": 0.30}
 
 #: Where the committed baseline lives, relative to the repository root.
 BASELINE = os.path.join("data", "benchmark", "baseline.json")
 
 #: name -> (geometry in ``data/geometries``, its materials, background and camera). The values are the ones a figure
 #: of that part would use, so the benchmark measures the look the product actually ships.
-CASES: Dict[str, dict] = {
+CASES: dict[str, dict] = {
     "impeller_bronze": {
         "geometry": "centrifugal_impeller",
         "materials": {"cast_bronze": {"color": [0.72, 0.45, 0.24], "metallic": 1.0, "roughness": 0.34,
@@ -40,7 +45,8 @@ CASES: Dict[str, dict] = {
                       "cast_bronze_blade": {"color": [0.66, 0.40, 0.21], "metallic": 1.0, "roughness": 0.42,
                                             "shader": "cast_metal"}},
         "render": {"background": "hdri:machine_shop_02", "hdri_strength": 2.0, "hdri_rotation": 120.0,
-                   "floor": True, "camera": "product"},
+                   "units": "m", "backdrop": "cyclorama", "grid": True, "scale_ref": "auto",
+                   "scale_bar": True, "dimensions": True, "camera": "product"},
     },
     "heatsink_aluminium": {
         "geometry": "pin_fin_heatsink",
@@ -49,7 +55,8 @@ CASES: Dict[str, dict] = {
                       "heatsink_al": {"color": [0.80, 0.81, 0.83], "metallic": 1.0, "roughness": 0.26,
                                       "shader": "brushed_metal"}},
         "render": {"background": "hdri:studio_small_09", "hdri_strength": 1.2, "hdri_rotation": 60.0,
-                   "floor": True, "camera": "hero"},
+                   "units": "m", "backdrop": "cyclorama", "grid": True, "scale_ref": "auto",
+                   "scale_bar": True, "dimensions": True, "camera": "product"},
     },
     "airliner_library": {
         "geometry": "airliner_a320",
@@ -70,7 +77,8 @@ CASES: Dict[str, dict] = {
                       "window": {"color": [0.02, 0.035, 0.05], "metallic": 0.0, "roughness": 0.03,
                                  "transmission": 0.9, "clearcoat": 1.0}},
         "render": {"background": "hdri:empty_warehouse_01", "hdri_strength": 1.2, "hdri_rotation": 30.0,
-                   "floor": True, "camera": "documentary"},
+                   "units": "m", "backdrop": "floor", "grid": True, "scale_ref": "human",
+                   "scale_bar": True, "dimensions": True, "camera": "documentary"},
     },
 }
 
@@ -95,23 +103,27 @@ def build(name: str):
 
 def picture_stats(path: str) -> dict:
     """What the picture looks like, as numbers: mean luminance and its spread, the share of the frame the subject
-    covers (pixels that differ from the top-left corner by more than a hair) and the edge energy (mean gradient, which
-    falls when micro-detail disappears)."""
+    covers and the edge energy (mean gradient, which falls when micro-detail disappears).
+
+    The subject is read against the background **of its own scanline** (the median luminance of that row), not against
+    one corner pixel: a render that stands on a floor or in a cove has a gradient across the frame -- a lit plane, a
+    wall curving up into it -- so a single corner says what one end of the picture looks like and nothing about the
+    other. What most of a row looks like is the set; the part standing in it is what differs."""
     import numpy as np
     from PIL import Image
 
     a = np.asarray(Image.open(path).convert("RGB"), float)
     lum = a @ np.array([0.2126, 0.7152, 0.0722])
-    bg = lum[0, 0]
-    coverage = float(np.mean(np.abs(lum - bg) > 6.0))
+    row_bg = np.median(lum, axis=1, keepdims=True)
+    coverage = float(np.mean(np.abs(lum - row_bg) > 6.0))
     gy, gx = np.gradient(lum)
     return {"mean": round(float(lum.mean()), 2), "std": round(float(lum.std()), 2),
             "coverage": round(coverage, 4), "edge_energy": round(float(np.hypot(gx, gy).mean()), 3),
             "size": [int(a.shape[1]), int(a.shape[0])]}
 
 
-def run(out_dir: str, *, scenes: Optional[list] = None, quality: str = "preview", device: str = "auto",
-        samples: Optional[int] = None, size: Optional[tuple] = None, gate: bool = False,
+def run(out_dir: str, *, scenes: list | None = None, quality: str = "preview", device: str = "auto",
+        samples: int | None = None, size: tuple | None = None, gate: bool = False,
         log=None) -> dict:
     """Render every case into ``out_dir`` and return the record: ``{case: {seconds, device, picture..., png}}``.
 
@@ -142,7 +154,7 @@ def run(out_dir: str, *, scenes: Optional[list] = None, quality: str = "preview"
     return record
 
 
-def baseline_of(record: dict, *, reason: str, blender: Optional[str] = None) -> dict:
+def baseline_of(record: dict, *, reason: str, blender: str | None = None) -> dict:
     """What a record keeps when it is committed as the reference: the picture statistics and the configuration they
     were measured with, plus a ``_meta`` line saying when, with what and **why** -- a gate whose reference has no date
     and no reason is a number nobody can judge.
@@ -179,19 +191,19 @@ def _blender_version() -> str:
         return "unknown"
 
 
-def cases_of(record: dict) -> List[str]:
+def cases_of(record: dict) -> list[str]:
     """The case names in a record or a baseline: everything but the bookkeeping keys, which start with ``_``."""
     return [name for name in record if not name.startswith("_")]
 
 
-def gate(current: dict, baseline: dict, *, tolerances: Optional[dict] = None) -> List[str]:
+def gate(current: dict, baseline: dict, *, tolerances: dict | None = None) -> list[str]:
     """The differences between a record and the committed baseline that are too large to be noise.
 
     Absolute tolerances, chosen to pass a CPU render on another machine and to fail a regression: a picture that went
     black, blew out, lost its micro-detail or stopped showing the subject moves these by far more than they allow.
     The time is not compared -- it is the machine's, not the renderer's."""
     tol = dict(TOLERANCES if tolerances is None else tolerances)
-    problems: List[str] = []
+    problems: list[str] = []
     for name in sorted(CASES):
         if name not in current:
             problems.append(f"{name}: not rendered")

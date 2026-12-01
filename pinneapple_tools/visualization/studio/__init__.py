@@ -6,6 +6,7 @@
     pp.viz.render(sc, "stress.jpg", field="STRESS")     # Blender Cycles, jet colour scale, colour bar
     pp.viz.render_headless(sc, "stress.png", field="STRESS")   # same, through the Blender binary (no bpy needed)
     pp.viz.web_viewer(sc, "viewer/")                    # interactive three.js page: surfaces, streamlines, slices
+    pp.viz.hero("case.frd", "structural")               # two stills, a turntable and a glTF, one call (#920)
     pp.viz.LIGHTING_PRESETS["lunar_south_pole"]         # black sky, low hard Sun (also: studio, lunar_low_sun, ...)
     pp.viz.field_view(mesh, fields, deform=..., markers=...)   # fields, errors and deformed shapes for the apps' views
     pp.viz.export_gltf("wing.stl", {"cp": cp})          # glTF/GLB bytes, the field as a _CP vertex attribute (#281)
@@ -21,6 +22,8 @@ from .api import blender_render, export_gltf, to_scene, viewer_html
 from .colormap import JET, colorbar, jet, magma
 from .compose import CMAPS, stops
 from .fieldview import VIEW_MAX_FACES, FieldView, field_view
+from .hero import PRESETS as HERO_PRESETS
+from .hero import hero, hero_from_experiment
 from .lighting import PRESETS as LIGHTING_PRESETS
 from .lighting import LightingPreset
 from .scene import (
@@ -45,13 +48,15 @@ __all__ = ["Scene", "Surface", "Lines", "Slice", "MATERIALS", "read_stl", "read_
            "cached_view", "view_paths", "save_view", "prune_views",
            "sphere_surface", "rod_surface", "disc_surface",
            "QUALITY", "DEVICE_BACKENDS", "HDRIS", "hdri_path", "SHADERS", "bake_materials",
-           "bake_materials_headless", "benchmark", "detail", "bevel_scene", "manufacture", "solid",
+           "bake_materials_headless", "benchmark", "detail", "bevel_scene", "manufacture", "solid", "scale",
            # #60: an OpenFOAM case, a .foam pointer or a VTK file as a PyVista grid
            "read_openfoam", "read_openfoam_patches", "read_grid", "read_vtk", "openfoam_times", "case_folder",
            # #63: reference, surrogate and the error map, with the L2 error as a number
            "compare_solutions", "field_error_metrics",
            # #281: a mesh and its fields -> glTF, a browser page, a Blender render
-           "export_gltf", "viewer_html", "blender_render", "to_scene", "SCENE_MAX_FACES"]
+           "export_gltf", "viewer_html", "blender_render", "to_scene", "SCENE_MAX_FACES",
+           # #920: the hero assets of one experiment -- two stills, a turntable and a glTF, per physics preset
+           "hero", "hero_from_experiment", "HERO_PRESETS"]
 
 _REEXPORT = {   # name -> (submodule of .visualization, attribute): imported on first use
     "read_openfoam": ("openfoam", "read_openfoam"),
@@ -91,6 +96,9 @@ def __getattr__(name):
     if name == "solid":                                     # closed solids, loft and a real boolean: pp.viz.solid
         import importlib
         return importlib.import_module(".solid", __name__)
+    if name == "scale":                                     # the metres behind a scene: pp.viz.scale.grid_step(0.25)
+        import importlib
+        return importlib.import_module(".scale", __name__)
     raise AttributeError(name)
 
 

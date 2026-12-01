@@ -123,12 +123,19 @@ from .inverse_problems import (
 # ── trust re-exports ──────────────────────────────────────────────────────────
 from .trust import TrustGate, TrustScore
 
-# ── adaptive fidelity (#161): surrogate or solver per request, with the reason recorded
+# ── adaptive fidelity (#161): surrogate or solver per request, with the reason recorded — the verdict, the
+#    applicability domain, the interval width and, since #347, the trust horizon are its conditions
 from .fidelity import FidelityPolicy, FidelityReport, audit, serve  # noqa: E402
 
 # ── two data levels in one workflow (#35): the co-kriging model, the equal-cost comparison and the router
 from .multifidelity_workflow import (  # noqa: E402
     FidelityPlan, MultiFidelityRun, MultiFidelityWorkflow, benchmark_multifidelity_workflow, rod_fidelities,
+)
+
+# ── surrogate in the loop with a verification budget (#297): `pp.optimize.loop(space, surrogate, solver, budget=N)`
+from .surrogate_loop import (  # noqa: E402
+    Constraint, Design, EnsembleSurrogate, GaussianProcessSurrogate, LoopResult, Round,
+    airfoil_reference, airfoil_solver, benchmark_loop, loop,
 )
 
 
@@ -171,6 +178,9 @@ __all__ = [
     "serve", "audit", "FidelityPolicy", "FidelityReport",
     "multifidelity_workflow", "FidelityPlan", "MultiFidelityRun", "MultiFidelityWorkflow",
     "benchmark_multifidelity_workflow", "rod_fidelities",
+    # surrogate in the loop with a verification budget (#297)
+    "surrogate_loop", "loop", "Constraint", "Design", "Round", "LoopResult", "benchmark_loop",
+    "airfoil_solver", "airfoil_reference", "GaussianProcessSurrogate", "EnsembleSurrogate",
     # Sub-modules (old aliases — backward compat)
     "uq", "validate", "inverse",
     # Integration

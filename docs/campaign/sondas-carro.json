@@ -1,0 +1,241 @@
+{
+ "schema": "pinneapple.lpm.encoder_probes/1",
+ "runs": {
+  "/Users/yanbarros/lpm-encoders/pp_car/encoder-deepsets": {
+   "run": "/Users/yanbarros/lpm-encoders/pp_car/encoder-deepsets",
+   "family": "pp_car",
+   "encoder": "deepsets",
+   "typical_code_spacing": 0.0,
+   "code_norm": 0.3722067177295685,
+   "spacing_degenerate": true,
+   "ruler": 0.3722067177295685,
+   "probes": [
+    {
+     "probe": "escala",
+     "topological": false,
+     "what": "o corpo 5 % maior",
+     "code_shift_over_typical": 0.0048489881570534825,
+     "field_relative_change": 0.11799507541897011,
+     "n_points": 1751
+    },
+    {
+     "probe": "giro",
+     "topological": false,
+     "what": "5° em torno de z",
+     "code_shift_over_typical": 0.0045764608038875235,
+     "field_relative_change": 0.03376314353169807,
+     "n_points": 1751
+    },
+    {
+     "probe": "ruido",
+     "topological": false,
+     "what": "1 % do espaçamento típico em ruído",
+     "code_shift_over_typical": 0.0011018575458987116,
+     "field_relative_change": 0.012167989835405736,
+     "n_points": 1751
+    },
+    {
+     "probe": "chanfro",
+     "topological": false,
+     "what": "uma quina arredondada em 10 % dos pontos",
+     "code_shift_over_typical": 0.002797343073727389,
+     "field_relative_change": 0.22073086009492024,
+     "n_points": 1751
+    },
+    {
+     "probe": "furo",
+     "topological": true,
+     "what": "8 % dos pontos removidos em volta de um lugar",
+     "code_shift_over_typical": 0.10943958713078555,
+     "field_relative_change": 2.723319319007252,
+     "n_points": 140
+    },
+    {
+     "probe": "separacao",
+     "topological": true,
+     "what": "metade do corpo deslocada: duas componentes",
+     "code_shift_over_typical": 0.2880709990283593,
+     "field_relative_change": 2.4211171501933535,
+     "n_points": 1751
+    }
+   ]
+  },
+  "/Users/yanbarros/lpm-encoders/pp_car/encoder-profile": {
+   "run": "/Users/yanbarros/lpm-encoders/pp_car/encoder-profile",
+   "family": "pp_car",
+   "encoder": "profile",
+   "typical_code_spacing": 5.960464477539063e-08,
+   "code_norm": 3.9545600414276123,
+   "spacing_degenerate": true,
+   "ruler": 3.9545600414276123,
+   "probes": [
+    {
+     "probe": "escala",
+     "topological": false,
+     "what": "o corpo 5 % maior",
+     "code_shift_over_typical": 3.370287416377966e-08,
+     "field_relative_change": 0.08354635208132385,
+     "n_points": 1751
+    },
+    {
+     "probe": "giro",
+     "topological": false,
+     "what": "5° em torno de z",
+     "code_shift_over_typical": 0.0262869882315434,
+     "field_relative_change": 0.03509802437227365,
+     "n_points": 1751
+    },
+    {
+     "probe": "ruido",
+     "topological": false,
+     "what": "1 % do espaçamento típico em ruído",
+     "code_shift_over_typical": 0.001164177345437683,
+     "field_relative_change": 0.009602021782288568,
+     "n_points": 1751
+    },
+    {
+     "probe": "chanfro",
+     "topological": false,
+     "what": "uma quina arredondada em 10 % dos pontos",
+     "code_shift_over_typical": 0.0029739069876895405,
+     "field_relative_change": 0.1770558619872583,
+     "n_points": 1751
+    },
+    {
+     "probe": "furo",
+     "topological": true,
+     "what": "8 % dos pontos removidos em volta de um lugar",
+     "code_shift_over_typical": 0.745160061777479,
+     "field_relative_change": 3.353657695601986,
+     "n_points": 140
+    },
+    {
+     "probe": "separacao",
+     "topological": true,
+     "what": "metade do corpo deslocada: duas componentes",
+     "code_shift_over_typical": 0.020084214530175424,
+     "field_relative_change": 2.8343979619340884,
+     "n_points": 1751
+    }
+   ]
+  },
+  "/Users/yanbarros/lpm-encoders/pp_car/encoder-spectral": {
+   "run": "/Users/yanbarros/lpm-encoders/pp_car/encoder-spectral",
+   "family": "pp_car",
+   "encoder": "spectral",
+   "typical_code_spacing": 0.0,
+   "code_norm": 2.0517842769622803,
+   "spacing_degenerate": true,
+   "ruler": 2.0517842769622803,
+   "probes": [
+    {
+     "probe": "escala",
+     "topological": false,
+     "what": "o corpo 5 % maior",
+     "code_shift_over_typical": 0.0010465284289651743,
+     "field_relative_change": 0.07985878576445918,
+     "n_points": 1751
+    },
+    {
+     "probe": "giro",
+     "topological": false,
+     "what": "5° em torno de z",
+     "code_shift_over_typical": 0.012672181883988335,
+     "field_relative_change": 0.03438211805821489,
+     "n_points": 1751
+    },
+    {
+     "probe": "ruido",
+     "topological": false,
+     "what": "1 % do espaçamento típico em ruído",
+     "code_shift_over_typical": 0.02860573897950535,
+     "field_relative_change": 0.011187497526325368,
+     "n_points": 1751
+    },
+    {
+     "probe": "chanfro",
+     "topological": false,
+     "what": "uma quina arredondada em 10 % dos pontos",
+     "code_shift_over_typical": 0.05333258185432232,
+     "field_relative_change": 0.07676340415305234,
+     "n_points": 1751
+    },
+    {
+     "probe": "furo",
+     "topological": true,
+     "what": "8 % dos pontos removidos em volta de um lugar",
+     "code_shift_over_typical": 0.07214812190187393,
+     "field_relative_change": 2.0555062142036684,
+     "n_points": 140
+    },
+    {
+     "probe": "separacao",
+     "topological": true,
+     "what": "metade do corpo deslocada: duas componentes",
+     "code_shift_over_typical": 0.009817606842391422,
+     "field_relative_change": 1.785615753273409,
+     "n_points": 1751
+    }
+   ]
+  },
+  "/Users/yanbarros/lpm-encoders/pp_car/encoder-graph": {
+   "run": "/Users/yanbarros/lpm-encoders/pp_car/encoder-graph",
+   "family": "pp_car",
+   "encoder": "graph",
+   "typical_code_spacing": 1.0536712127723509e-08,
+   "code_norm": 0.39692193269729614,
+   "spacing_degenerate": true,
+   "ruler": 0.39692193269729614,
+   "probes": [
+    {
+     "probe": "escala",
+     "topological": false,
+     "what": "o corpo 5 % maior",
+     "code_shift_over_typical": 0.004477652226810246,
+     "field_relative_change": 0.059007311051342826,
+     "n_points": 1751
+    },
+    {
+     "probe": "giro",
+     "topological": false,
+     "what": "5° em torno de z",
+     "code_shift_over_typical": 0.017614302090552307,
+     "field_relative_change": 0.02900692338805857,
+     "n_points": 1751
+    },
+    {
+     "probe": "ruido",
+     "topological": false,
+     "what": "1 % do espaçamento típico em ruído",
+     "code_shift_over_typical": 0.020019027588713136,
+     "field_relative_change": 0.009367116706848177,
+     "n_points": 1751
+    },
+    {
+     "probe": "chanfro",
+     "topological": false,
+     "what": "uma quina arredondada em 10 % dos pontos",
+     "code_shift_over_typical": 0.015812521258040512,
+     "field_relative_change": 0.05180993395330429,
+     "n_points": 1751
+    },
+    {
+     "probe": "furo",
+     "topological": true,
+     "what": "8 % dos pontos removidos em volta de um lugar",
+     "code_shift_over_typical": 0.238684565592646,
+     "field_relative_change": 1.595095581678779,
+     "n_points": 140
+    },
+    {
+     "probe": "separacao",
+     "topological": true,
+     "what": "metade do corpo deslocada: duas componentes",
+     "code_shift_over_typical": 0.2481332718649036,
+     "field_relative_change": 1.2892338225269018,
+     "n_points": 1751
+    }
+   ]
+  }
+ }
+}

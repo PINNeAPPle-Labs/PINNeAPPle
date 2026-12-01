@@ -59,6 +59,25 @@ store.export_dataset("my_experiment", "fields", "train.npz")   # completed runs 
 store.catalog()                                     # lab/CATALOG.md
 ```
 
+## Datasets too large to hold in memory
+
+Shards are written one at a time and read one at a time, so a dataset costs one shard of memory per pass. When even
+that is too much — a run that produces hundreds of gigabytes of fields — ask the context for a chunked store:
+
+```python
+ds = ctx.dataset("fields", format="zarr", shard_size=1024)     # datasets/<name>/samples.zarr
+read_dataset(store.run_dir(...) + "/datasets/fields")           # one chunk per field, per pass
+```
+
+The store is chunked by shard, so reading the dataset decompresses one shard of each field at a time and nothing
+else (`tests/test_lab_dataset_zarr.py` asserts the read pattern, not just the result). The same `samples.jsonl` index
+and the same card describe both formats; the card records `format` and `shard_size`, and its checksum covers the
+written store.
+
+A chunked store needs a regular grid: every array field present in every sample, with one shape. A ragged field is
+refused with the field named, and belongs in the npz format, which stores such samples one by one. Appending shard by
+shard needs `zarr>=3`; the writer says so instead of writing a store it cannot extend.
+
 From the command line:
 
 ```bash

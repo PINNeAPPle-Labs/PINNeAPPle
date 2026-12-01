@@ -92,6 +92,7 @@
     * [Model cards generated from an experiment record](guides/model_cards.md)
     * [Integral equations of the second kind](guides/integral_equations.md)
     * [Related work, and what has been reproduced](guides/related_work_reproduction.md)
+    * [Cutting a release: the preflight and the three milestones](dev/RELEASES.md)
     * [A body of revolution: the axisymmetric element](guides/calculix_axisymmetric.md)
     * [Running a benchmark](guides/running_a_benchmark.md)
     * [Crash and surface-pressure benchmarks, recreated](guides/crash_and_surface_benchmarks.md)

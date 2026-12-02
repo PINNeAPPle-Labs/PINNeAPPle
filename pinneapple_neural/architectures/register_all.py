@@ -22,6 +22,7 @@ def register_all() -> None:
         ("pinneapple_neural.architectures.continuous.registry",          "register_into_global"),
         ("pinneapple_neural.architectures.convolutions.registry",        "register_into_global"),
         ("pinneapple_neural.architectures.graphnn.registry",             "register_into_global"),
+        ("pinneapple_neural.architectures.latent_physics.registry",      "register_into_global"),
         ("pinneapple_neural.architectures.neural_operators.registry",    "register_into_global"),
         ("pinneapple_neural.architectures.physics_aware.registry",       "register_into_global"),
         ("pinneapple_neural.architectures.pinns.registry",               "register_into_global"),

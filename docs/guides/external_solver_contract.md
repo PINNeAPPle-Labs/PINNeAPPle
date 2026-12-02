@@ -219,6 +219,34 @@ missing executable forever, and every test would skip. The order that works is: 
 then the benchmark. A Linux VM (`limactl` with `--vm-type=vz`) is now the cheapest place to do the first step; it is
 what put OPM Flow on this machine.
 
+### MBDyn: the first step is done, and it is measured
+
+Built from source in that VM on 01/12/2026 -- the upstream tree is `https://public.gitlab.polimi.it/DAER/mbdyn`,
+tarball at `/-/archive/develop/mbdyn-develop.tar.gz` (27 MB):
+
+```
+apt-get install -y build-essential gfortran libblas-dev liblapack-dev autoconf automake libtool pkg-config
+tar xzf mbdyn-develop.tar.gz && cd mbdyn-develop && ./autogen.sh
+./configure --prefix=/usr/local --enable-shared --without-mpi --without-metis --without-suitesparse
+make -j4 && make install && ldconfig
+```
+
+| what | measured |
+|---|---|
+| `make -j4` | **17 min 09 s** of wall clock (49 min 33 s of CPU, 4 cores) |
+| `mbdyn -v` | `MBDyn - MultiBody Dynamics develop`, "terminated normally" |
+| `tests/invdyn/eqreac/twomasses.mbd` | **runs** (the default naive solver, no optional library) |
+| `tests/beam/rotordynamics.mbd` | refuses: *nox solver is not available* |
+| `tests/invdyn/planar_3link.mbd` | refuses: *Umfpack solver not available* |
+
+Two things that follow and that the adapter will hit. First, **the default build solves, but a good part of the test
+suite asks for a linear solver this configuration does not have** -- `libsuitesparse-dev` plus `--with-umfpack` is
+what closes the Umfpack gap, and `--with-trilinos` what closes nox; pick per benchmark rather than "install
+everything". Second, **`--without-suitesparse` is not a real option** (`configure` warns "unrecognized options"), so
+the line above reads as intent, not as a switch that changed anything: the build already came without it.
+
+Code_Aster stays where it was: source only, and the toolchain is an order of magnitude larger than MBDyn's.
+
 ## COMSOL is out of scope, and says so
 
 The interface does **not** pretend to cover COMSOL. There is no COMSOL implementation in this repository, and there

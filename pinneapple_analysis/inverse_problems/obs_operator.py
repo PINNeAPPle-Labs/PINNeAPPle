@@ -25,7 +25,6 @@ from collections.abc import Callable
 import torch
 import torch.nn as nn
 
-
 # ──────────────────────────────────────────────────────────────────────────────
 # Abstract base
 # ──────────────────────────────────────────────────────────────────────────────
@@ -153,8 +152,8 @@ class BoundaryObsOperator(PointObsOperator):
     def __init__(
         self,
         boundary_locations: torch.Tensor,
-        normals: Optional[torch.Tensor] = None,
-        output_indices: Optional[List[int]] = None,
+        normals: torch.Tensor | None = None,
+        output_indices: list[int] | None = None,
     ) -> None:
         super().__init__(boundary_locations, output_indices)
         if normals is not None and normals.shape != boundary_locations.shape:
@@ -165,9 +164,9 @@ class BoundaryObsOperator(PointObsOperator):
     def __call__(
         self,
         model: nn.Module,
-        x_obs: Optional[torch.Tensor] = None,
+        x_obs: torch.Tensor | None = None,
         *,
-        params: Optional[torch.Tensor] = None,
+        params: torch.Tensor | None = None,
     ) -> torch.Tensor:
         if self.normals is None:
             return super().__call__(model, x_obs, params=params)
@@ -346,7 +345,7 @@ class ComposedObsOperator(ObsOperatorBase):
         params: torch.Tensor | None = None,
     ) -> torch.Tensor:
         results = []
-        for op, x in zip(self.operators, self.x_obs_list):
+        for op, x in zip(self.operators, self.x_obs_list, strict=False):
             xi = x_obs if x is None else x
             results.append(op(model, xi, params=params).reshape(-1))
         return torch.cat(results, dim=0)

@@ -51,6 +51,17 @@ foi medido em três das cinco.
 
 ### 3.1 As famílias fora da tolerância — quatro desde 02/12/2026
 
+**Antes de qualquer uma delas: nenhuma das quatro declara a tolerância por escrito.** Medido em 02/12/2026 sobre as 70
+famílias de `lpm_recipes.json`: **68 não têm `tolerance_note`**, e **18 declaram exatamente o valor de fábrica do
+`FieldFamily` (0,05)** sem dizer por quê — o `pp_fin` é uma delas. Só duas famílias têm a nota: o `pp_car` (0,14,
+decidido em 30/11) e o `pp_airfoil` (0,13, decidido em 02/12). Ou seja, "fora da tolerância" pode significar duas
+coisas muito diferentes — o modelo não alcança um padrão que alguém escreveu, ou ninguém escreveu padrão nenhum e o
+número é herança. No `pp_airfoil` era a segunda, e a régua ainda media a coisa errada. Antes de gastar época em
+qualquer das quatro, a pergunta é a mesma: **quem escreveu este número, e sobre qual régua?**
+*Primeiro passo da próxima rodada:* uma nota por família com cartão, com a mesma forma da do `pp_car` — o número
+medido, a folga declarada e a razão; e um portão em `tests/` que recuse família **com cartão** cuja tolerância seja a de
+fábrica e sem nota. Ele não entra agora porque hoje deixaria **18 famílias** em vermelho: é a dívida que o portão mede.
+
 **`pp_shift_wing` — 0,347 contra 0,15.** É a única família de comparação externa (acervo da Luminary, 82 casos). O
 cartão anterior media 0,318 com **2400 épocas**, um valor que não está em `benchmarks/lpm_recipes.json` — ou seja, o
 número antigo não era reproduzível do repositório e o novo, com as 600 da receita, é. O que se sabe: 14 corpos de

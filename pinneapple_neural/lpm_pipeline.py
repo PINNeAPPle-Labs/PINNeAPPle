@@ -210,6 +210,16 @@ class FieldFamily:
         """Designs outside the trained family, as ``(name, spec)``. Empty when the family has none."""
         return []
 
+    def ood_blind_spots(self) -> list[dict[str, Any]]:
+        """O que a assinatura do detector **não** vê nesta família, e o que se mediu sobre isso.
+
+        O detector mede forma (o código da rede sobre pontos e normais), perfil geométrico e parâmetros de operação.
+        Uma família em que o que varia entre desenhos é **oculto** — uma realização de permeabilidade, um campo de
+        entrada que chega ao modelo só como resumo — tem uma parte do domínio que o escore não alcança, e o cartão
+        tem de dizer qual. Vazio por padrão: uma família que declara tudo o que varia não tem ponto cego a declarar.
+        """
+        return []
+
     def extrapolation_probes(self, margin: float = 0.25) -> list[tuple[str, DesignSpec]]:
         """One project per parameter, pushed ``margin`` beyond the box the family declares.
 

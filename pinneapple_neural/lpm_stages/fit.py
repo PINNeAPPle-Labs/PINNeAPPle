@@ -385,6 +385,9 @@ def _ood_report(model: LargePhysicsModel, family: FieldFamily,
                           "ao vizinho mais próximo no treino, acima do limiar calibrado na validação para deixar "
                           "passar 90 % dela",
         "note": "reported as measured: a probe the model does not flag is not thereby inside its validity domain",
+        # o que a assinatura **não** vê: uma família cujo que varia entre desenhos é oculto declara aqui, com o número
+        # medido, para que o cartão não dê a um cenário novo a confiança que ele deu aos que o modelo viu
+        "blind_spots": list(family.ood_blind_spots()),
     }
 
 

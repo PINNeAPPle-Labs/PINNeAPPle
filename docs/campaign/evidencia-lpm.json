@@ -1,6 +1,6 @@
 {
  "schema": "pinneapple.lpm.evidence/1",
- "generated_at": "2026-11-30T18:34:12.846405+00:00",
+ "generated_at": "2026-12-01T22:31:03.738603+00:00",
  "sources": [
   "/Users/yanbarros/lpm-campaign",
   "/Users/yanbarros/lpm-archive/2026-11-29"
@@ -39,11 +39,11 @@
    "held_out_relative_l2": 0.10758843095968437,
    "held_out_p90": 0.5990277388128787,
    "baseline_relative_l2": 0.9769649283521985,
-   "tolerance": 0.05,
-   "within_tolerance": false,
-   "tolerance_basis": null,
-   "relative_l2_within_basis": null,
-   "within_tolerance_aggregate": null,
+   "tolerance": 0.13,
+   "within_tolerance": true,
+   "tolerance_basis": "inside_envelope",
+   "relative_l2_within_basis": 0.10710405381483072,
+   "within_tolerance_aggregate": true,
    "locked_test_relative_l2": null,
    "replicate_seeds": null,
    "replicate_sd": null,

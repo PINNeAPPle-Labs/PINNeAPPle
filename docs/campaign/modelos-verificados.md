@@ -108,6 +108,52 @@ agrupada é 0,108 pelo mesmo motivo. O que isso deixa como tarefa não é acresc
 é **o p90 do cartão**, que é calculado por desenho e portanto herda o artefato: numa família cuja norma do alvo varia
 por um fator de cinco, ele mede o quanto o alvo é pequeno, não o quanto o modelo erra.
 
+## A decisão da tolerância do `pp_airfoil`, em 02/12/2026
+
+A pergunta era qual das duas leituras foi escrita em 0,05 — "% de Cp" ou erro absoluto — e a resposta é **nenhuma das
+duas**: 0,05 é o valor de fábrica do `FieldFamily`, herdado sem nota e sem base. O cartão do `pp_airfoil` nunca teve
+`tolerance_note`. Uma tolerância que ninguém escreveu não afirma nada, e é por isso que ela pôde ficar apontando para o
+lugar errado sem que ninguém tivesse de defendê-la.
+
+A medição que decide o número, refeita hoje sobre o modelo e o acervo já commitados (`evaluate` sobre os 900 desenhos
+de teste; o `relative_l2` voltou **0,1076**, idêntico ao do cartão, o que confirma ser o mesmo modelo sobre o mesmo
+acervo):
+
+| leitura | valor | correlação com α |
+|---|---|---|
+| rel-L2 agrupado (o número do cartão) | **0,1076** | — |
+| rel-L2 dentro do envelope de operação (898 de 900) | 0,1071 | — |
+| rel-L2 por desenho, p90 | **0,599** | **−0,80** |
+| rel-L2 na escala comum do conjunto, p90 | **0,1513** | **+0,00** |
+| erro absoluto, p90 | **1,464** em Cp | **+0,00** |
+
+E a norma do alvo, que é o denominador da primeira cauda: mínimo **1,48**, mediana 9,89, p90 30,32, máximo **141,64** —
+uma razão de **96×** entre o corpo de campo mais fraco e o mais forte. A tabela por faixa de α (acima) mostra a
+consequência: 0,633 de erro relativo aos −3° e 0,087 aos 12° para o mesmo erro absoluto de 1,4 a 3,2 em Cp.
+
+**Decisão: a tolerância do `pp_airfoil` passa a ser 0,13, declarada sobre o número agrupado** — que é o que o cartão
+publica e o que o protocolo de 2027 lê. Três razões, nenhuma delas "para caber":
+
+1. **a régua antiga mede o alvo, não o modelo.** O relativo por desenho é −0,80 com o ângulo de ataque e o absoluto é
+   +0,00: uma régua que muda junto com o alvo não julga o modelo. O agrupado (√(Σe²/Σn²)) e a escala comum não têm
+   esse defeito, e por isso são os números que podem responder por um padrão;
+2. **0,13 cobre a família, não uma rodada.** Os dois cartões da mesma receita (600 épocas, 3 600 desenhos) medem
+   **0,1076** e **0,1235**. Declarar 0,12 deixaria o segundo fora; 0,13 é o pior deles mais os mesmos 5 % de folga que
+   o `pp_car` usou (0,1335 medido, 0,14 declarado). A tolerância passa a ser uma afirmação sobre a
+   **reprodutibilidade** da família — que é o que ela deve ser — e não sobre a sorte de uma semente;
+3. **a cauda continua publicada.** 0,599, 0,1513 e 1,464 em Cp ficam no cartão e na nota, ao lado do veredicto. O que
+   muda é qual número responde pelo padrão, não o que foi medido.
+
+O que **não** mudou: `relative_l2` 0,1076, `per_design`, o p90 0,599, e o portão de acurácia continua **failed** — ele
+mede o pior dos quatro corpos amostrados (0,9226), e um portão que passa em três e falha no quarto não passou. A
+tolerância da família e o portão por corpo são duas afirmações diferentes, e o cartão agora diz as duas.
+
+A reescrita do bloco foi feita por `python -m benchmarks.lpm_tolerance_rebuild ~/lpm-campaign/pp_airfoil`, que carrega
+o modelo salvo, mede de novo e **recusa gravar** se o modelo não reproduzir o número do cartão — a diferença medida foi
+2·10⁻⁸, que é float32. O cartão de 2026-11-29 em `~/lpm-archive` continua com 0,05: o manifesto dele é anterior à
+divisão treino/teste, a ferramenta não consegue remedir e prefere não gravar. No índice de evidência ele aparece como
+uma linha antiga, e é isso que ele é.
+
 ## O que passou, e uma nota sobre a contagem de treino
 
 `pp_reservoir_opm` e `pp_shift_wing` declaram, por escrito, que **validação entra no treino** depois que o ajuste

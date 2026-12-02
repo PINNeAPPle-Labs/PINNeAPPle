@@ -31,7 +31,14 @@ Este pacote é a camada que faltava entre o arquivo que o cliente manda e a linh
     com peças que se atravessam — com o veredito esperado escrito ao lado;
 ``demo``
     a referência barata que fecha a corrente em segundos (condução estacionária na malha do caso), e que é o contrato
-    do escritor de caso de qualquer solver de verdade.
+    do escritor de caso de qualquer solver de verdade;
+``openfoam``
+    o caso do OpenFOAM escrito, rodado e lido a partir do :class:`~.case.CaseDefinition`: ``polyMesh`` com as faces
+    orientadas por geometria, os dicionários, os campos, a turbulência RAS quando o caso pede, a partição entregue
+    pronta ao ``decomposePar`` e o caso multirregião com a interface acoplada entre as peças;
+``calculix``
+    o mesmo para o estrutural, em deck ``*INP``: nós, elementos, conjuntos por superfície e carga nodal consistente,
+    com o deslocamento e a tensão lidos de volta do ``.dat`` e do ``.frd``.
 
 O que este pacote **não** faz: ele não inventa a física. Um caso sem referência continua sem referência; o que ele
 garante é que a geometria que chegou é um corpo, que a malha que saiu serve ao solver que vai resolvê-la, que o número

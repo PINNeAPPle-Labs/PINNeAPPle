@@ -421,6 +421,15 @@ class MeshSpec:
                 "refinements": [dict(r) for r in self.refinements], "partitions": int(self.partitions),
                 "solver": self.solver}
 
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> MeshSpec:
+        """A especificação de volta do dicionário — o caminho de quem recebe a malha em vez do caso."""
+        return cls(kind=str(payload.get("kind") or "unstructured"), h_m=float(payload.get("h_m") or 0.05),
+                   growth=float(payload.get("growth") or 1.2),
+                   boundary_layer={str(k): float(v) for k, v in (payload.get("boundary_layer") or {}).items()},
+                   refinements=tuple(dict(item) for item in payload.get("refinements") or ()),
+                   partitions=int(payload.get("partitions") or 1), solver=str(payload.get("solver") or ""))
+
 
 # --------------------------------------------------------------------------------------------------- o caso
 @dataclass

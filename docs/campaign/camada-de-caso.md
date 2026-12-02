@@ -72,14 +72,14 @@ os quatro casos em andamento e a rodada seguinte os completa.
 
 | | |
 |---|---|
-| módulos novos | 9 (`case`, `cad`, `meshing`, `quality`, `doe`, `runner`, `demo`, `regression`, `openfoam`) |
-| testes novos | **128** (28 + 23 + 13 + 17 + 16 + 16 + 9 + 6), todos verdes |
+| módulos novos | 10 (`case`, `cad`, `meshing`, `quality`, `doe`, `runner`, `demo`, `regression`, `openfoam`, `calculix`) |
+| testes | **148** em 10 arquivos (28 + 27 + 13 + 17 + 16 + 22 + 8 + 7 + 6 + 4), todos verdes |
 | testes existentes de malha/geometria do LPM | 27 verdes, sem alteração |
 | `python -m pinneapple_flow coverage` | exit 0 (a razão do pacote está declarada) |
 | `ruff check` | limpo |
 | corpos do conjunto de regressão | 16 |
 | passo de autoteste do executor | 8 s |
-| casos resolvidos pelo OpenFOAM de verdade | 3 (`laplacianFoam` 3-D e 2-D, `simpleFoam` 2-D) |
+| solvers exercitados de verdade | `laplacianFoam`, `simpleFoam` (laminar e com `kEpsilon`), `chtMultiRegionSimpleFoam` e o `ccx` |
 
 O que ficou aberto desta campanha foi resolvido no mesmo dia, no mesmo PR — e o que segue abaixo é o registro de
 cada um, com o número medido.
@@ -132,24 +132,138 @@ Um caso que **não** serve de verificação, e vale registrar por quê: o Couett
 topo, paredes sem escorregamento dos lados) não tem a solução linear do Couette infinito — as paredes laterais freiam o
 escoamento e o resultado é uma cavidade com recirculação. Foi medido e descartado como verificação.
 
+## Os cinco itens que estavam em aberto (2026-12-02, segunda rodada)
+
+### 1. O escritor de deck do CalculiX (`pinneapple_neural/lpm_case/calculix.py`)
+
+Um módulo novo: `write_deck` monta `*NODE`/`*ELEMENT`/`*NSET`/`*MATERIAL`/`*SOLID SECTION`/`*STEP`, `run` chama o
+`ccx` e `read_result` lê o deslocamento por conjunto (`.dat`) e a tensão nodal (`.frd`).
+
+O erro que este escritor cometeu primeiro foi o que produz um número plausível: **carga dividida igualmente por nó**.
+Um canto pertence a uma face e um nó de aresta a duas, então a divisão igual sobrecarrega os cantos: o deslocamento
+saía 12,6 % maior e **não** convergia com o refinamento. A carga consistente — a parcela de área de cada face
+dividida entre os nós daquela face — resolveu o problema.
+
+A verificação é contra a solução fechada, num quarto de barra (apoio em `x_min`, tração em `x_max`, simetria em
+`y_min`/`z_min`, faces livres), com `E = 210 GPa`, `P = 1 MPa`, `L = 1 m`:
+
+| o que se mede | medido | exato |
+|---|---|---|
+| deslocamento axial `u_x` | 4,7619e−6 m | `P·L/E = 4,7619e−6 m` |
+| tensão `SXX` | 999.960 Pa | `P = 1e6 Pa` (−0,004 %) |
+| tensão `SYY` | 0 | 0 (estado uniaxial) |
+| reação do apoio | −4,000e4 N | `−P·A = −4,000e4 N` |
+| tempo do `ccx` | 0,12 s (320 elementos) / 0,86 s (2.560) | |
+
+A barra inteira presa numa ponta **não** serve de verificação de `P·L/E`: o engaste impede a contração lateral e o
+`SYY` deixa de ser zero (dava +3 % em `SXX`). Foi medido, entendido e trocado pelo quarto de barra — não é bug do
+escritor, é física. A magnitude do deslocamento (`max_displacement_m`) inclui a contração de Poisson e por isso é
+0,36 % maior que `u_x`; os dois números são reportados porque são respostas a perguntas diferentes.
+
+### 2. Particionamento METIS, espectral e RCB
+
+Os três métodos entram em `meshing.partition`, com o mesmo relatório: partes, contagem por parte, balanço e **faces
+cortadas** (a comunicação de cada iteração). Na chapa 2-D de 20 × 8 células dividida em 4 partes:
+
+| método | faces cortadas | balanço |
+|---|---|---|
+| `rcb` (coordenadas) | 45 | 1,0 |
+| `spectral` (Fiedler) | 36 | 1,0 |
+| `metis` (`pymetis`) | **26** | 1,0 |
+
+E o registro honesto do que a expectativa errava: numa **caixa 3-D regular** de 30 mil células o RCB corta *menos*
+que o METIS (1.600 contra 1.920 faces) — numa grade periódica as coordenadas já são o grafo. A vantagem do METIS
+aparece onde a malha é irregular (no cilindro não estruturado, ~26 % menos faces cortadas).
+
+O grafo de uma malha 2-D é montado pelas **arestas** — sem isso o particionamento de uma chapa estourava com
+`KeyError: 'quad'`, e é o tipo de erro que só aparece no primeiro caso planar. A partição calculada aqui é entregue ao
+`decomposePar` pronta: ele aceita, devolve 480 células por processador, e a lista vai sem contagem na frente (com ela
+o `decomposePar` recusa o arquivo com "expected label, found (").
+
+### 3. A camada-limite 2-D anisotrópica
+
+Três tentativas erradas antes da certa. O campo `BoundaryLayer` do gmsh funciona em 2-D com **`CurvesList`** (as
+curvas, não as *loops*) e **`setAsBoundaryLayer`** — não `EdgesList` com `setAsBackgroundMesh`, que era o que a
+primeira versão usava e que não fazia efeito nenhum. O tamanho de ponto da geometria fica como fundo.
+
+O resultado, numa chapa de 0,2 m × 0,1 m com `first_layer_m = 0,002`, `growth = 1,2` e 5 camadas: 386 triângulos,
+22 células encostadas na parede, altura mediana da primeira célula **0,002000 m** (contra 0,002 pedidos) e razão de
+aspecto **10** — anisotrópica, que é o ponto. A espessura total é a soma geométrica, 0,0148832 m.
+
+### 4. O acoplamento conjugado entre sólidos (`mappedWall`)
+
+O escritor novo é `write_conjugate_case`, com `meshing.build_regions` fazendo uma malha por componente. O caso
+multirregião exige cinco coisas que um caso de uma região só não tem, e cada uma delas foi uma parada do solver até
+estar certa: `constant/regionProperties` (com `fluid ()` e `solid (...)`, **sem** ponto e vírgula dentro), o
+`constant/g` (que o solver lê mesmo em condução pura), um `polyMesh` + `thermophysicalProperties` por região, os
+`system/{fvSchemes,fvSolution}` por região **e** os do nível superior, e a interface como `mappedWall` com
+`sampleRegion`/`samplePatch`.
+
+O último erro foi o mais instrutivo: o solver reclamou de "Cannot find patch solid_2_to_solid_1 in region solid_1" e
+a resposta está no `boundary` que o tutorial *gera* — o `sampleRegion` é obrigatório. Do outro lado, o `checkMesh` não
+consegue rodar multi-região com patches mapeadas; o `run` o pula com a explicação escrita em vez de reprovar o caso
+por um erro do verificador.
+
+A verificação, com dois sólidos em série (aço k = 45 e cobre k = 400, 0,5 m cada, 400 K / 300 K):
+
+| o que se mede | medido | exato |
+|---|---|---|
+| T da interface, lado do aço | 310,08969 K | |
+| T da interface, lado do cobre | 310,08969 K | **iguais a 8 dígitos** |
+| contra a resistência em série | 310,08969 K | 310,1124 K (**−0,007 %**) |
+| fluxo medido nos dois lados | 8.091,9 / 8.071,7 W/m² | 8.089,9 W/m² (0,25 % entre os lados) |
+
+O perfil de células de cada região é exatamente linear (resíduo 4,5e−6 K) e o solver converge a 8,8e−11. Refinando de
+h = 0,05 para 0,025 m a temperatura da interface **não muda**: o desvio de 0,023 K é da formulação do acoplamento
+segregado, não da malha — e o fluxo medido pelos dois lados é a quantidade que mostra a precisão real (0,25 %). Trocar
+o `...RadCoupledMixed` pelo `...CoupledBaffleMixed` do tutorial dá exatamente o mesmo número, o que confirma que a
+diferença não é do nome da condição de contorno.
+
+### 5. A turbulência (`turbulenceProperties` deixa de sair laminar)
+
+`write_case` ganhou `turbulence="kEpsilon"` (ou `"kOmegaSST"`): com um modelo RAS o caso sai com `0/k`,
+`0/epsilon`/`0/omega` e `0/nut`, as funções de parede (`kqRWallFunction`, `epsilonWallFunction`/
+`omegaWallFunction`, `nutkWallFunction`), `div(phi,k)`/`div(phi,epsilon)` no `fvSchemes`, a relaxação de cada equação
+e a tensão de parede e o `y+` como funções-objeto. A entrada vem de `k = 1,5 (U·I)²` e
+`epsilon = Cmu^(3/4)·k^(3/2)/l`, com `l` = 7 % da **menor** dimensão da entrada. Pedir turbulência num caso de
+condução, num modelo desconhecido ou sem entrada de velocidade levanta com o motivo.
+
+O canal turbulento — 10 m × 0,1 m (200 × 16 células), U = 5 m/s, ν = 1e−5 m²/s, Re = 1e5, 3.000 iterações do
+`simpleFoam`:
+
+| o que se mede | medido | referência |
+|---|---|---|
+| vazão na entrada / saída | −0,499960 / +0,500000 m³/s | 0,5 m³/s (desbalanço 8e−5) |
+| `τ_w` na parede em x = 10 m | 0,056268 Pa | `(Δp/L)·H/2 = 0,056306 Pa` (**0,07 %**) |
+| `u_τ` | 0,23721 m/s | Dean `Cf = 0,073 Re^(−1/4)` → 0,22653 m/s (**+4,7 %**) |
+| `y+` da primeira célula | 53,5 a 77,2 | faixa da função de parede: 30 a 100 |
+| desenvolvimento | `τ_w` constante de 2,5 a 10 m (0,1 %) | — |
+| perfil `u+` contra a lei log | dentro de 0,9 de `2,44 ln y+ + 5,2` | região logarítmica |
+
+Não há solução exata para um caso turbulento, e o registro diz isso: o `u_τ` contra a correlação de Dean é uma
+comprovação de plausibilidade (+4,7 %, a ordem esperada de um `kEpsilon` com funções de parede nesta malha), e o que
+**é** verificação são o balanço de massa e o balanço de momento — a tensão de parede que a função devolve é a que o
+gradiente de pressão impõe, a 0,07 %.
+
 ## O que continua aberto
 
-- **Particionamento só RCB.** O METIS não está instalado; o RCB dá balanço em O(n log n) e é determinístico, mas não
-  olha o grafo de vizinhança — a interface fica maior que a do METIS.
-- **Camada-limite em 2-D** não é gerada: o gmsh faz camada prismática em 3-D, e a anisotrópica em 2-D exigiria uma
-  malha em quadriláteros que o caminho atual não monta.
-- **Interface acoplada entre sólidos** é identificada e escrita como patch `interface` (gradiente nulo dos dois lados);
-  o acoplamento conjugado de verdade (`mappedWall`/`compressible::turbulentTemperatureCoupledBaffleMixed`) exige um
-  solver com transferência de calor acoplada, que este escritor não configura.
-- **Turbulência** não é escrita: o `turbulenceProperties` sai `laminar`, e é o que o escritor promete. Um caso com
-  `k`/`ε` precisa dos campos e das condições de parede, que não estão nesta camada.
+- **Contato estrutural no CalculiX**: o `*TIE` entre duas peças não é escrito. Um caso de duas peças exige um deck por
+  componente, e a recusa diz isso.
+- **CHT sólido-fluido**: o acoplamento escrito é sólido-sólido e sólido-fluido com o mesmo tipo de patch mapeado, mas
+  só o sólido-sólido foi verificado (o fluido exige `thermophysicalProperties` de fluido e o `p`/`U` resolvidos na
+  região fluida, que o escritor ainda não monta).
+- **Turbulência além do RAS**: sem LES, sem `realizableKE`/`kOmega`; os dois modelos escritos são `kEpsilon` e
+  `kOmegaSST`, e só o `kEpsilon` foi medido no canal.
 
 ## Como retomar
 
 ```bash
-python -m pytest tests/test_lpm_case_*.py          # 97 testes, ~2 min
+python -m pytest tests/test_lpm_case_*.py          # 10 arquivos; os do solver são pulados sem OpenFOAM/ccx
 python -m pinneapple_neural.lpm_case.regression    # a tabela do conjunto
 python -m pinneapple_neural.lpm_case.runner --selftest /tmp/lpm-selftest
 ```
+
+O `ccx` é encontrado por `calculix.ccx_binary()` (`~/ccx-env/bin/ccx` ou o PATH); os seis testes do deck são pulados
+quando ele não está instalado.
 
 O guia de uso está em `docs/guides/lpm_case_pipeline.md`.

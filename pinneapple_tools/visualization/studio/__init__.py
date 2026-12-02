@@ -47,6 +47,7 @@ __all__ = ["Scene", "Surface", "Lines", "Slice", "MATERIALS", "read_stl", "read_
            "magma", "CMAPS", "stops", "colorbar", "render", "render_headless", "blender_executable",
            "web_viewer", "serve", "export_unreal", "cinematic_page",
            "web_viewer", "serve", "turntable", "headless", "figure_caption",
+           "web_viewer", "serve", "turntable", "headless",
            "LIGHTING_PRESETS", "LightingPreset", "Dashboard", "field_view", "FieldView", "VIEW_MAX_FACES",
            "cached_view", "view_paths", "save_view", "prune_views",
            "sphere_surface", "rod_surface", "disc_surface",

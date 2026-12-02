@@ -9,7 +9,12 @@ from pathlib import Path
 
 import numpy as np
 
-from pinneapple_simulation.cfd_direct.verdicts import QUANTITIES, operating_points, profile_errors, verdict
+from pinneapple_simulation.cfd_direct.verdicts import (
+    QUANTITIES,
+    operating_points,
+    profile_errors,
+    verdict,
+)
 
 LABEL = {"reference": "R: body-fitted mesh + Taylor-Hood", "lbm": "A: LBM, voxelised", "immersed": "B: immersed cut cell"}
 COLOR = {"reference": "#1f4e79", "lbm": "#c55a11", "immersed": "#2e7d32"}

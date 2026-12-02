@@ -111,6 +111,7 @@ def plot(case: str, ns: tuple[int, int, int], out: Path) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     from pinneapple_simulation.cfd_direct.cases import SCHAFER_TUREK as c
     from pinneapple_simulation.cfd_direct.cases import BackwardStep
     if case == "C1":

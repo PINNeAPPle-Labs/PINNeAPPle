@@ -7,6 +7,7 @@
     GET  /sessions/{id}            current step, questions and options
     POST /sessions/{id}/answer     {"accuracy": "design", "speed": 20}
     POST /sessions/{id}/geometry   {"key": "pipe_bend_90"}  or {"key": "freeform", "description": "..."}
+    POST /sessions/{id}/fit        {"part": "part.stl", "purpose": "design"}   (path inside the study folder)
     POST /sessions/{id}/parameters {"vary": {"bend_ratio": [1, 3]}, "n": 4}   (omit vary for the suggestion)
     POST /sessions/{id}/cad
     POST /sessions/{id}/plan       {"budget_cells": 5e6}
@@ -82,6 +83,17 @@ def create_app(root: str = "fitmesh_runs"):
     def geometry(sid: str, body: dict[str, Any] = required):
         guard(lambda: get(sid).choose_geometry(body["key"], body.get("description")))
         return state(sid)
+
+    @app.post("/sessions/{sid}/fit")
+    def fit(sid: str, body: dict[str, Any] = required):
+        """Fit the chosen template to a part already in the study folder (upload it through the files of a session)."""
+        s = get(sid)
+        base = os.path.realpath(s.out_dir)
+        full = os.path.realpath(os.path.join(base, str(body["part"])))
+        if not full.startswith(base + os.sep) or not os.path.isfile(full):
+            raise HTTPException(404, "no such part in this study")
+        r = guard(lambda: s.fit_part(full, purpose=body.get("purpose")))
+        return _jsonable({**state(sid), "fit": {r.template: r.as_dict()}})
 
     @app.post("/sessions/{sid}/parameters")
     def parameters(sid: str, body: dict[str, Any] = optional):

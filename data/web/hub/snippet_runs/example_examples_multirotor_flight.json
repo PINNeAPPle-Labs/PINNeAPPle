@@ -1,0 +1,12 @@
+{
+ "code_hash": "6b47892d8a849743",
+ "figures": [],
+ "id": "example:examples/multirotor_flight",
+ "ok": true,
+ "recorded": "2026-11-29",
+ "seconds": 0.56,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Flight safety with physics-verified dynamics: a drone that says what is wrong with it | robotics | curated\nrotor_figure_of_merit 0.65 \nhover_power 164.0 W\nclosed_loop_hover_error 0.001 m\npayload_residual -2.44 m/s^2\nkalman_false_alarms 0.0",
+ "timed_out": false
+}

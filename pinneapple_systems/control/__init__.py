@@ -14,6 +14,10 @@ simulation, tuning and robustness (simulation only, no path to real equipment).
   - PID pole placement for second-order plants, stable or not;
   - LQR;
   - tuning by optimisation under constraints, and Monte Carlo robustness.
+* :mod:`.optimal`: optimal control out of the differential equation rather than out of a shooting loop — a
+  Pontryagin network that solves the two-point boundary value problem in state and costate, and a Bellman network
+  whose value gradient is a feedback policy, with the hand-over from the learned value to a trusted law when its
+  residual leaves the region it was fitted on.
 
 Domain plants built on it: :mod:`pinneapple_simulation.naval` (submarine depth-keeping, ship roll stability).
 """
@@ -23,6 +27,7 @@ from .analysis import (
     linearize,
     loop_margins,
     observability,
+    root_locus,
     simulate_linear_step,
     stability,
     step_metrics,
@@ -54,7 +59,7 @@ from .tuning import (
 
 __all__ = [
     "equilibrium", "linearize", "stability", "controllability", "observability", "transfer_function",
-    "loop_margins", "step_metrics", "simulate_linear_step",
+    "loop_margins", "root_locus", "step_metrics", "simulate_linear_step",
     "Plant", "Actuator", "PID", "Cascade", "StateFeedback", "simulate_loop", "loop_eigenvalues",
     "compare_architectures",
     "fit_fopdt", "simc_pid", "imc_pid", "ziegler_nichols", "ultimate_gain", "place_pid_second_order", "lqr", "dlqr",

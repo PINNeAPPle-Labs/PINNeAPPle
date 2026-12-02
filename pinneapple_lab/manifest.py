@@ -46,6 +46,11 @@ records the video products made *from* this experiment, each with the SHA-256 an
 so a video can be traced back to a run instead of living as an unattributed clip. A product is local (``file``,
 relative to the folder, checked like any other file) or hosted elsewhere (``repo`` + ``path``, checked against the
 recorded hash when that checkout is at ``$PINNEAPPLE_CINEMA_ROOT/<repo>``).
+     "quality": {"schema": "pinneapple.quality.declaration/1", "not_measured": ["..."],
+                 "not_applicable": {"convergence": "no solver: the data are measured"}},
+     "provenance": {"source": "experiment()", "git": "...", "created": "...", "seconds": 1.2, "environment": {...}}}
+manifest. ``quality`` is optional and read by :mod:`pinneapple_lab.quality` (#923): the checklist it feeds is
+computed from the folder, so a manifest without the block stays valid and shows the items it can support.
 """
 from __future__ import annotations
 
@@ -113,6 +118,9 @@ class Manifest:
     lab: dict[str, Any] = field(default_factory=dict)
     provenance: dict[str, Any] = field(default_factory=dict)
     cinema: dict[str, Any] = field(default_factory=dict)
+    #: what the folder declares about its own protocol -- ``not_applicable`` and ``not_measured`` (#923, format
+    #: ``pinneapple.quality.declaration/1`` in :mod:`pinneapple_lab.quality`); empty in every older manifest
+    quality: dict[str, Any] = field(default_factory=dict)
     schema: str = SCHEMA
 
     def to_dict(self) -> dict[str, Any]:
@@ -124,6 +132,11 @@ class Manifest:
         known = {k: v for k, v in d.items() if k in cls.__dataclass_fields__}
         m = cls(**known)
         m.files = {k: list(m.files.get(k, [])) for k in ("figures", "videos", "viewers", "data")}
+        # ``links`` é um objeto (``guide``, ``script``, ``pr``) e o dataclass não confere tipo: um ``[]`` escrito à mão
+        # atravessava o carregador e explodia longe daqui, no ``.get`` de quem lê — o hub inteiro deixava de construir
+        # por causa de um exemplo. Normalizar aqui mantém todo consumidor vendo um dicionário; quem aponta o arquivo
+        # errado é :func:`validate`
+        m.links = dict(m.links) if isinstance(m.links, dict) else {}
         return m
 
     def metric(self, name: str, value: Any, unit: str = "", how: str = "") -> None:
@@ -189,6 +202,16 @@ def validate(m: Manifest, base: str | None = None) -> list[str]:
     if unknown:
         err.append(f"unknown file kinds {sorted(unknown)}")
     err.extend(_cinema_errors(m.cinema, base))
+    if base is not None:
+        # o tipo do que veio do arquivo: ``from_dict`` normaliza para não derrubar o consumidor, então o erro tem de
+        # ser lido de onde ele está, senão o exemplo malformado passa calado e o próximo leitor tropeça nele
+        raw = _read(os.path.join(base, FILENAME), None)
+        if isinstance(raw, dict):
+            for field_name, wanted, noun in (("links", dict, "an object"), ("files", dict, "an object"),
+                                             ("checks", list, "a list")):
+                value = raw.get(field_name)
+                if value is not None and not isinstance(value, wanted):
+                    err.append(f"{field_name} must be {noun}, got {type(value).__name__}")
     if base is not None:
         for kind, paths in m.files.items():
             for p in paths:
@@ -639,9 +662,30 @@ def scan(roots: list[str] | None = None, *, lab: str | None = None) -> list[tupl
     return out
 
 
+def unlisted_scripts(m: Manifest, base: str) -> list[str]:
+    """``.py`` files in the experiment's own folder that ``m.scripts`` does not list (#955).
+
+    :func:`validate` catches the direction where a listed script is gone. Without this the other direction passed
+    silently: a folder could grow past its manifest, and the Lab, the site and the coverage report then showed ten
+    runs where thirteen existed, with the three extra ones marked as never curated.
+
+    Only top-level scripts count — helpers live in subfolders and are not experiments of their own. A run folder,
+    whose manifest is generated, is not checked: it keeps the behaviour it had.
+    """
+    if not os.path.isdir(base):
+        return []
+    listed = {os.path.basename(str(p)) for p in m.scripts}
+    return [
+        f"script {name} is in the folder but not in scripts[]"
+        for name in sorted(os.listdir(base))
+        if name.endswith(".py") and name not in listed and os.path.isfile(os.path.join(base, name))
+    ]
+
+
 def check_repo(examples: str | None = None, lab: str | None = None) -> list[str]:
     """The CI gate: one line per problem, empty when every ``examples/*`` folder has a valid ``experiment.json``
-    (files present, metrics with values) and every Lab run folder reads as a valid manifest."""
+    (files present, metrics with values, and a ``scripts[]`` that matches the ``.py`` files next to it) and every Lab
+    run folder reads as a valid manifest."""
     problems = []
     for d in example_dirs(examples):
         p = os.path.join(d, FILENAME)
@@ -655,6 +699,7 @@ def check_repo(examples: str | None = None, lab: str | None = None) -> list[str]
             problems.append(f"{rel}/{FILENAME}: {e}")
             continue
         problems += [f"{rel}/{FILENAME}: {e}" for e in validate(m, d)]
+        problems += [f"{rel}/{FILENAME}: {e}" for e in unlisted_scripts(m, d)]
     lab = lab if lab is not None else os.path.join(REPO, "lab")
     runs = os.path.join(lab, "runs")
     if os.path.isdir(runs):

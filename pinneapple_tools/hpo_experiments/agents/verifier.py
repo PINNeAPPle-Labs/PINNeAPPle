@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
 
+from ..providers import as_provider
 from ..providers.gemini_provider import GeminiProvider
 from .prompts import VERIFY_SYSTEM
 
@@ -42,7 +42,7 @@ class VerifyResult:
 
 class VerifierAgent:
     def __init__(self, provider: GeminiProvider):
-        self.provider = provider
+        self.provider = as_provider(provider)
 
     def run(
         self,

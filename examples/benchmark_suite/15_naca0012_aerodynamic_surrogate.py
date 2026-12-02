@@ -10,14 +10,17 @@ Three output figures:
 """
 from __future__ import annotations
 
+import json
 import os
-import numpy as np
+import time
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
-from matplotlib.path import Path as MplPath
+import numpy as np
 import torch
+from matplotlib.path import Path as MplPath
 import torch.nn as nn
 
 from pinneapple_tools.visualization.style import use_cfd_style  # noqa: E402
@@ -192,6 +195,8 @@ xy_n = (xy_t - xy_mu) / xy_s
 uv_n = (uv_t - uv_mu) / uv_s
 
 DEVICE = "cpu"
+SEED = 0
+torch.manual_seed(SEED)
 model = PINN(128, 6).to(DEVICE)
 opt   = torch.optim.Adam(model.parameters(), lr=1e-3)
 sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=4000, eta_min=5e-5)
@@ -199,6 +204,7 @@ BATCH = 1024
 hist  = []
 
 print("Training PINN…")
+_t0 = time.perf_counter()
 for ep in range(4000):
     idx  = torch.randperm(xy_n.shape[0])[:BATCH]
     xb, yb = xy_n[idx], uv_n[idx]
@@ -209,7 +215,8 @@ for ep in range(4000):
     opt.step(); sched.step()
     hist.append(float(loss))
 
-print(f"  Final loss: {hist[-1]:.4e}")
+TRAIN_WALL = time.perf_counter() - _t0
+print(f"  Final loss: {hist[-1]:.4e}  ({TRAIN_WALL:.1f} s)")
 
 # Evaluate
 model.eval()
@@ -388,4 +395,68 @@ fig.savefig(os.path.join(OUT, "naca0012_surface_cp.png"), dpi=160,
             bbox_inches="tight", facecolor=BG)
 plt.close(fig)
 print("Saved naca0012_surface_cp.png")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. The numbers, and the checks the study applies to them
+# ─────────────────────────────────────────────────────────────────────────────
+
+def relative_l2(pred, ref):
+    """Relative L2 over the points where both are finite (the airfoil interior and its singular edges are not)."""
+    ok = np.isfinite(pred) & np.isfinite(ref)
+    return float(np.linalg.norm(pred[ok] - ref[ok]) / np.linalg.norm(ref[ok]))
+
+V_pred[inside] = np.nan
+rel_u = relative_l2(U_pred, U_REF)
+rel_v = relative_l2(V_pred, V_REF)
+rel_cp = relative_l2(CP_pred, CP_REF)
+speed_pinn = np.sqrt(U_pred ** 2 + V_pred ** 2)
+rel_speed = relative_l2(speed_pinn, SPEED)
+
+# the surface Cp is the quantity a reader of an aerodynamics figure looks at, so it is checked separately
+cp_surface_ref = np.r_[cp_up[mask_up], cp_lo[mask_lo]]
+cp_surface_pinn = np.r_[cp_up_pinn_raw[mask_up], cp_lo_pinn_raw[mask_lo]]
+rel_cp_surface = relative_l2(cp_surface_pinn, cp_surface_ref)
+
+# Decided before the run, not after it: what a surrogate has to reach to be used in place of the closed form for
+# this flow. 10 % on the velocity and pressure fields, 15 % on the surface Cp -- which is harder, because it samples
+# the one curve where the potential flow is singular at the leading edge.
+LIMITS = {
+    "rel_l2_u": (0.10, "streamwise velocity over the exterior grid vs the Joukowski field"),
+    "rel_l2_v": (0.10, "cross-stream velocity, same grid"),
+    "rel_l2_cp": (0.10, "pressure coefficient field, same grid"),
+    "rel_l2_speed": (0.10, "speed |V|/U_inf, same grid"),
+    "rel_cp_surface": (0.15, "Cp on both surfaces of the airfoil (chord 1-98 %, |Cp| < 10)"),
+}
+measured = {"rel_l2_u": rel_u, "rel_l2_v": rel_v, "rel_l2_cp": rel_cp, "rel_l2_speed": rel_speed,
+            "rel_cp_surface": rel_cp_surface}
+checks = [{"name": f"reference ({key.replace('_', ' ')})", "kind": "reference", "value": float(value),
+           "limit": float(LIMITS[key][0]), "passed": bool(value <= LIMITS[key][0]),
+           "detail": f"relative L2, {LIMITS[key][1]}; the reference is the closed form (Joukowski, "
+                     f"alpha = {ALPHA:g} deg), computed here and never quoted"}
+          for key, value in measured.items()]
+
+summary = {
+    "case": "naca0012_joukowski_surrogate",
+    "geometry": {"mapping": "Joukowski, c = 1", "epsilon": 0.04, "alpha_deg": ALPHA, "u_inf": U_INF,
+                 "n_foil_points": int(len(z_foil))},
+    "reference": "Joukowski conformal map, exact potential flow (no experimental data involved)",
+    "surrogate": {"kind": "mlp", "hidden": 128, "layers": 6, "activation": "tanh", "outputs": ["u", "v", "cp"],
+                  "parameters": int(sum(p.numel() for p in model.parameters())), "device": DEVICE},
+    "training": {"seed": SEED, "epochs": 4000, "batch": BATCH, "lr": 1e-3, "schedule": "cosine to 5e-5",
+                 "grad_clip": 1.0, "n_points": int(xy_n.shape[0]), "final_loss": float(hist[-1]),
+                 "wall_s": float(TRAIN_WALL)},
+    "grid": {"n": N, "x": [-2.5, 2.5], "y": [-2.0, 2.0], "points": int((~inside).sum())},
+    **{key: float(value) for key, value in measured.items()},
+    "surface_cp_peak_ref": float(np.min(cp_up)),
+    "surface_cp_peak_pinn": float(np.min(cp_up_pinn_raw[mask_up])),
+    "checks": checks,
+    "decision": "ACCEPT" if all(c["passed"] for c in checks) else "REJECT",
+}
+
+with open(os.path.join(OUT, "naca0012_summary.json"), "w") as f:
+    json.dump(summary, f, indent=1)
+print(f"  rel-L2 u {rel_u:.3f}  v {rel_v:.3f}  Cp {rel_cp:.3f}  surface Cp {rel_cp_surface:.3f}  "
+      f"-> {summary['decision']}")
+print("Saved naca0012_summary.json")
 print(f"\nAll outputs in: {OUT}")

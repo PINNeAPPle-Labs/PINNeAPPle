@@ -1,11 +1,18 @@
 """Classic PINN benchmarks — Burgers 1D, Heat 2D, Poisson 2D.
 
-Each problem has an exact reference solution.
-Outputs saved to  examples/pinneapple_arena/_out/common_pinns/
+Burgers and Heat are measured against their exact solutions; Poisson, which has none, against the properties its
+solution must have (the boundary values, and the two symmetries the source imposes). The run is seeded and writes
+what it measured — with the limits applied, pass or fail — to ``common_pinns_summary.json``, which is what the lab
+catalogue imports.
+
+Outputs saved to  examples/benchmark_suite/_out/common_pinns/
 """
 from __future__ import annotations
 
+import json
 import os
+import time
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -39,6 +46,26 @@ OUT = os.path.join(os.path.dirname(__file__), "_out", "common_pinns")
 os.makedirs(OUT, exist_ok=True)
 DEVICE = "cpu"
 
+# Seeded so the numbers written below can be reproduced: without this the three networks are initialised differently
+# on every run and so is every error here.
+SEED = 0
+torch.manual_seed(SEED)
+
+# Limits, set before the run and applied as written. Burgers is the hard one: the shock at t = 1 is a few thousandths
+# of the domain wide, so 15 % accepts a wrong shock throat while demanding the rest of the field; Heat is smooth and
+# periodic, so 5 %. Poisson has no exact solution to compare with, so its limits are on properties the exact solution
+# must have -- zero on the boundary (as a fraction of its own peak) and the two symmetries the source imposes.
+LIMITS = {
+    "rel_l2_burgers": (0.15, "u(x, t) against the Cole-Hopf solution on 200 x 10 points, t = 0.1 ... 1.0"),
+    "rel_l2_heat_2d": (0.05, "u against sin(pi x) sin(pi y) on the 120 x 120 plotting grid"),
+    "poisson_dirichlet_residual": (0.02, "max |u| on the boundary over max |u| inside: the solution must vanish there"),
+    "poisson_odd_symmetry_x": (0.02, "max |u(-x, y) + u(x, y)| over max |u|: the source is odd in x, so u is too"),
+    "poisson_even_symmetry_y": (0.02, "max |u(x, -y) - u(x, y)| over max |u|: the source is even in y"),
+    "loss_decay_burgers": (1e-2, "final over first training loss"),
+    "loss_decay_heat_2d": (1e-2, "final over first training loss"),
+    "loss_decay_poisson": (1e-2, "final over first training loss"),
+}
+
 
 class MLP(nn.Module):
     def __init__(self, in_d, out_d=1, h=80, d=5):
@@ -55,6 +82,33 @@ class MLP(nn.Module):
 # BURGERS 1D — u_t + u·u_x = ν u_xx
 # u(x,0) = −sin(πx),  u(±1,t) = 0,  ν = 0.01/π
 # ═════════════════════════════════════════════════════════════════════════════
+
+def burgers_exact(x, t, nu=None, n_xi=32001):
+    """The exact solution by Cole-Hopf, from the initial condition by quadrature.
+
+    u_t + u u_x = nu u_xx with u(x, 0) = -sin(pi x) is u = -2 nu d/dx log phi, with
+
+        phi(x, t) = int exp(-(x - xi)^2 / (4 nu t) - (cos(pi xi) - 1) / (2 nu pi)) dxi
+
+    the inner integral of the initial condition from 0 to xi being (cos(pi xi) - 1)/pi. With nu = 0.01/pi the second
+    term of the exponent alone reaches +100 at the ends of the interval, so the exponent is shifted by its maximum
+    before exponentiating; the shift cancels between the numerator and the denominator and nothing overflows.
+
+    The quadrature is uniform in xi and the sample starts at t = 0.1: there the kernel is 0.025 wide against a
+    6.3e-5 step, and the answer moves by 1.5e-4 when the step is halved again. Closer to t = 0 the smeared initial
+    condition needs a grid this script does not carry.
+    """
+    nu = NU if nu is None else nu
+    xi = np.linspace(-1.0, 1.0, n_xi)
+    potential = (1.0 - np.cos(np.pi * xi)) / (2 * nu * np.pi)      # -(1 / 2 nu) * int_0^xi u0 ds
+    x = np.atleast_1d(np.asarray(x, dtype=float))[:, None]
+    e = potential[None, :] - (x - xi[None, :]) ** 2 / (4 * nu * t)
+    e -= e.max(axis=1, keepdims=True)
+    w = np.exp(e)
+    phi = w.sum(axis=1)
+    dphi = (-(x - xi[None, :]) / (2 * nu * t) * w).sum(axis=1)
+    return -2 * nu * dphi / phi
+
 
 NU   = 0.01 / np.pi
 rng  = np.random.default_rng(42)
@@ -89,6 +143,7 @@ opt_b   = torch.optim.Adam(model_b.parameters(), lr=1e-3)
 sch_b   = torch.optim.lr_scheduler.CosineAnnealingLR(opt_b, 4000, eta_min=1e-4)
 hist_b  = []
 
+_T0 = time.perf_counter()
 for ep in range(4000):
     opt_b.zero_grad()
     loss = burgers_res(model_b, xt_col).mean() + \
@@ -97,6 +152,7 @@ for ep in range(4000):
     nn.utils.clip_grad_norm_(model_b.parameters(), 1.0)
     opt_b.step(); sch_b.step()
     hist_b.append(float(loss.detach()))
+TRAIN_B_S = time.perf_counter() - _T0
 
 print(f"  Burgers final loss: {hist_b[-1]:.4e}")
 
@@ -117,6 +173,21 @@ for ti in range(NT):
     idx  = np.argmin(grad)
     shock_x.append(x_g[idx])
 shock_x = np.array(shock_x)
+
+# ── The error against the exact solution, on 10 times the quadrature resolves. The yardstick is checked too: the
+#    problem is odd in x whatever the solver does, so u(-x, t) + u(x, t) must vanish for the exact field.
+T_REF = np.linspace(0.1, 1.0, 10)
+XXR, TTR = np.meshgrid(x_g, T_REF)
+model_b.eval()
+with torch.no_grad():
+    u_burg_ref_grid = model_b(torch.from_numpy(
+        np.column_stack([XXR.ravel(), TTR.ravel()]).astype(np.float32)
+    )).numpy().reshape(T_REF.size, NX)
+u_exact_b = np.vstack([burgers_exact(x_g, tt) for tt in T_REF])
+REL_L2_B = float(np.linalg.norm(u_burg_ref_grid - u_exact_b) / np.linalg.norm(u_exact_b))
+COLE_HOPF_ANTISYMMETRY = float(np.abs(burgers_exact(-x_g, 0.5) + burgers_exact(x_g, 0.5)).max()
+                               / np.abs(burgers_exact(x_g, 0.5)).max())
+print(f"  rel-L2 against Cole-Hopf: {REL_L2_B:.4f}  (reference antisymmetry {COLE_HOPF_ANTISYMMETRY:.1e})")
 
 fig, axes = plt.subplots(1, 2, figsize=(16, 7), facecolor=BG,
                           gridspec_kw={"width_ratios": [1.1, 1]})
@@ -205,6 +276,7 @@ opt_h   = torch.optim.Adam(model_h.parameters(), lr=1e-3)
 sch_h   = torch.optim.lr_scheduler.CosineAnnealingLR(opt_h, 4000, eta_min=1e-4)
 hist_h  = []
 
+_T0 = time.perf_counter()
 for ep in range(4000):
     opt_h.zero_grad()
     loss = heat_res(model_h, xy_col2).mean() + \
@@ -213,6 +285,7 @@ for ep in range(4000):
     nn.utils.clip_grad_norm_(model_h.parameters(), 1.0)
     opt_h.step(); sch_h.step()
     hist_h.append(float(loss.detach()))
+TRAIN_H_S = time.perf_counter() - _T0
 
 print(f"  Heat 2D final loss: {hist_h[-1]:.4e}")
 
@@ -306,6 +379,7 @@ opt_p   = torch.optim.Adam(model_p.parameters(), lr=1e-3)
 sch_p   = torch.optim.lr_scheduler.CosineAnnealingLR(opt_p, 4000, eta_min=1e-4)
 hist_p  = []
 
+_T0 = time.perf_counter()
 for ep in range(4000):
     opt_p.zero_grad()
     loss = poisson_res(model_p, xy_col3).mean() + \
@@ -314,6 +388,7 @@ for ep in range(4000):
     nn.utils.clip_grad_norm_(model_p.parameters(), 1.0)
     opt_p.step(); sch_p.step()
     hist_p.append(float(loss.detach()))
+TRAIN_P_S = time.perf_counter() - _T0
 
 print(f"  Poisson 2D final loss: {hist_p[-1]:.4e}")
 
@@ -328,6 +403,15 @@ with torch.no_grad():
 
 f_src = (AMP * np.exp(-((XE3-0.5)**2+YE3**2)/(2*SIG**2))
        - AMP * np.exp(-((XE3+0.5)**2+YE3**2)/(2*SIG**2)))
+
+# ── What this problem can be checked against: it has no closed-form solution, but its source is odd in x and even in
+#    y on a symmetric domain, so the solution must be too, and it must vanish on the boundary. The array is
+#    (y, x) -- meshgrid puts x on the second axis -- so flipping x is ::-1 on axis 1 and flipping y is ::-1 on axis 0.
+_u_scale  = float(np.abs(u_pois).max())
+POIS_BC   = float(np.abs(np.concatenate([u_pois[0], u_pois[-1], u_pois[:, 0], u_pois[:, -1]])).max() / _u_scale)
+POIS_ODD  = float(np.abs(u_pois[:, ::-1] + u_pois).max() / _u_scale)      # u(-x, y) = -u(x, y)
+POIS_EVEN = float(np.abs(u_pois[::-1, :] - u_pois).max() / _u_scale)      # u(x, -y) = u(x, y)
+print(f"  Poisson: boundary {POIS_BC:.1e}, odd in x {POIS_ODD:.1e}, even in y {POIS_EVEN:.1e} (of max |u|)")
 
 # Gradient field of u (autograd on a coarser grid for quiver)
 NQ = 24
@@ -386,4 +470,64 @@ fig.savefig(os.path.join(OUT, "poisson_2d.png"), dpi=160,
 plt.close(fig)
 print("Saved poisson_2d.png")
 
+# ═════════════════════════════════════════════════════════════════════════════
+# WHAT THE RUN MEASURED
+# The figures alone cannot be curated: the lab imports the numbers, and the checks are the limits above applied to
+# them, pass or fail.
+# ═════════════════════════════════════════════════════════════════════════════
+
+MEASURED = {
+    "rel_l2_burgers": REL_L2_B,
+    "rel_l2_heat_2d": float(rel_l2_h),
+    "poisson_dirichlet_residual": POIS_BC,
+    "poisson_odd_symmetry_x": POIS_ODD,
+    "poisson_even_symmetry_y": POIS_EVEN,
+    "loss_decay_burgers": hist_b[-1] / hist_b[0],
+    "loss_decay_heat_2d": hist_h[-1] / hist_h[0],
+    "loss_decay_poisson": hist_p[-1] / hist_p[0],
+}
+
+CHECKS = []
+for _name, (_limit, _why) in LIMITS.items():
+    _value = MEASURED[_name]
+    CHECKS.append({"name": _name,
+                   "kind": "reference" if _name.startswith("rel_l2") else
+                           "physics" if _name.startswith("poisson") else "sanity",
+                   "value": _value, "limit": _limit, "passed": bool(_value <= _limit), "detail": _why})
+
+summary = {
+    "study": "Classic PINN benchmarks: viscous Burgers, the 2-D Poisson equation, the 2-D heat equation",
+    "seed": SEED,
+    "reference": {
+        "burgers": "the Cole-Hopf solution of u_t + u u_x = nu u_xx with u(x, 0) = -sin(pi x) and nu = 0.01/pi, "
+                   "integrated from the initial condition by quadrature in this script and checked against the "
+                   "antisymmetry the problem imposes",
+        "heat": "u*(x, y) = sin(pi x) sin(pi y), exact for -Delta u = 2 pi^2 sin(pi x) sin(pi y) with zero boundary "
+                "values",
+        "poisson": "none exists for two Gaussian sources, so the checks are the properties the exact solution must "
+                   "have: zero on the boundary, odd in x and even in y",
+    },
+    "training": {
+        "burgers": {"epochs": 4000, "collocation": int(xt_col.shape[0]), "network": "MLP 2 -> 5 x 80 tanh -> 1",
+                    "nu": float(NU), "final_loss": hist_b[-1], "seconds": TRAIN_B_S},
+        "heat_2d": {"epochs": 4000, "collocation": int(xy_col2.shape[0]), "network": "MLP 2 -> 5 x 80 tanh -> 1",
+                    "final_loss": hist_h[-1], "seconds": TRAIN_H_S},
+        "poisson": {"epochs": 4000, "collocation": int(xy_col3.shape[0]), "network": "MLP 2 -> 5 x 80 tanh -> 1",
+                    "source": {"amplitude": AMP, "sigma": SIG}, "final_loss": hist_p[-1], "seconds": TRAIN_P_S},
+    },
+    "grid": {"burgers": "200 x values at 10 times from 0.1 to 1.0",
+             "heat_2d": "120 x 120 on the unit square",
+             "poisson": "120 x 120 on [-1, 1]^2"},
+    "measured": MEASURED,
+    "checks": CHECKS,
+    "decision": "ACCEPT" if all(c["passed"] for c in CHECKS) else "REVIEW",
+}
+
+with open(os.path.join(OUT, "common_pinns_summary.json"), "w") as fh:
+    json.dump(summary, fh, indent=2)
+print(f"  decision: {summary['decision']}  (Burgers {REL_L2_B:.4f}, Heat {float(rel_l2_h):.4f}, Poisson "
+      f"boundary {POIS_BC:.1e})")
+print("Saved common_pinns_summary.json")
+
 print(f"\nAll outputs in: {OUT}")
+

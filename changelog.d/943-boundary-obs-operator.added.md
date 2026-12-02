@@ -1,0 +1,1 @@
+Adds the public `BoundaryObsOperator` for Dirichlet boundary-value and Neumann normal-derivative observations in inverse problems. Supply boundary locations alone for field values, or include outward unit normals to evaluate `grad(u) · n`. Output-channel selection and model-parameter gradients are supported.

@@ -19,6 +19,25 @@ SLOW = pytest.mark.skipif(not os.environ.get("PINNEAPPLE_SLOW"), reason="slow: s
 NAMES = P.names()
 
 
+def _found() -> dict[str, bool]:
+    """The external binaries a preset may declare in ``needs``: found once, on PATH or through the variable that
+    points at them (``CCX_BIN`` for the CalculiX ``ccx`` that PrePoMax distributes)."""
+    from pinneapple_simulation.external_solvers.calculix.contact.run import ccx_binary
+    return {"ccx": ccx_binary() is not None}
+
+
+FOUND = _found()
+
+
+def _require(name: str) -> None:
+    """Skip a preset that solves with a binary this environment does not have — the run is then a deck and an honest
+    "nothing was solved", which is no way to test the physics."""
+    missing = [k for k in getattr(P.load(name), "needs", ()) if not FOUND.get(k)]
+    if missing:
+        pytest.skip(f"{name} solves with {'/'.join(missing)}, which this environment does not have "
+                    f"(set CCX_BIN to a ccx binary, or put one on PATH)")
+
+
 def test_catalogue_and_flow_node_list_agree():
     from pinneapple_flow.nodes.presets import PRESETS
     assert sorted(PRESETS) == NAMES and len(NAMES) >= 5
@@ -42,6 +61,7 @@ def test_data_sheet_has_units_sources_and_capabilities(name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_default_run_is_trusted_and_has_provenance(name):
+    _require(name)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = P.load(name).run()
@@ -91,6 +111,31 @@ def test_footbridge_fe_and_closed_form_agree_and_fails_ltb_as_designed():
     assert r.outputs["util_ltb"] > 1 and r.decision["verdict"] == "NOT OK"      # the naive girder buckles sideways
     assert p.run(lateral_braces=5, girder_h=1.2, girder_b=0.35, girder_tf=0.015, girder_tw=0.012).decision[
         "verdict"] == "OK"
+
+
+def test_pipe_bend_erosion_impacts_the_extrados_and_matches_the_dnv_screening():
+    """Sand in a 90° bend: every particle is inertial enough to hit the extrados, the impact angle is the standard's
+    cut angle arctan(1/sqrt(2R/D)), and the peak rate lands on the DNV-RP-O501 §8.4 screening within its tolerance."""
+    from pinneapple_presets.cases.pipe_bend_erosion import TOL_SCREENING, f_dnv
+    p = P.load("pipe_bend_erosion")
+    assert f_dnv(0.0) == 0.0 and f_dnv(math.pi / 6) == pytest.approx(0.99, abs=0.02)   # F(α): 0 at 0°, ~1 at 30°
+    r = p.run(n_particles=8000)                                  # the same case, a cheaper sample
+    assert r.trust.decisao == "APPROVED", [(c.name, c.status, c.reason) for c in r.trust.checks]
+    assert all(c.status == "supports" for c in r.trust.checks)
+    o = r.outputs
+    assert o["impact_fraction"] == 1.0 and o["stokes"] > 20                 # St >> 1: the sand cannot turn
+    assert o["rate_peak_mm_year"] > 0 and o["wall_loss_mm"] == pytest.approx(
+        o["rate_peak_mm_year"] * r.params["years"], rel=1e-12)
+    assert abs(o["alpha_median_deg"] / (math.degrees(math.atan(1 / math.sqrt(2 * r.params["r_over_d"])))) - 1) < 0.15
+    assert abs(o["peak_theta_deg"] + 180) % 360 - 180 <= 45 and 0 < o["peak_arc_deg"] < 90   # peak on the extrados
+    assert abs(o["rate_peak_mm_year"] / o["rate_dnv_mm_year"] - 1) <= TOL_SCREENING
+    assert r.decision["verdict"] == ("OK" if o["wall_loss_mm"] <= 1e3 * r.params["t_allow"] else "NOT OK")
+    ref = p.references()[0]
+    assert ref.kind == "standard" and "DNV-RP-O501" in ref.source and ref.output == "rate_peak_mm_year"
+    assert abs(o[ref.output] / ref.value - 1) <= ref.tol
+    sc = p.scene(r)                                              # the 3-D scene: bend coloured by wall loss
+    assert set(sc.field_names()) == {"wall_loss", "rate"} and sc.n_faces() < 250_000
+    assert sc.labels["wall_loss"].endswith("[mm]") and p.title_en and p.param("d_particle").help_en
 
 
 def test_beam_fe_converges_to_euler_bernoulli():
@@ -180,6 +225,7 @@ def test_flow_node_runs_a_preset(tmp_path, monkeypatch):
 @pytest.mark.parametrize("name", NAMES)
 def test_full_validation_optimisation_and_report(name, tmp_path):
     from pinneapple_presets.report import write_report
+    _require(name)
     s = write_report(name, out_dir=str(tmp_path / name), surrogate="load", lab=False)
     assert s["validation"]["all_pass"], s["validation"]["references"]
     assert os.path.isfile(tmp_path / name / "README.md")
@@ -231,6 +277,39 @@ def test_pressure_vessel_fem_matches_lame_and_asme():
     assert o["hoop_fem"] == pytest.approx(o["hoop_lame"], rel=0.02)
     assert o["ur_fem"] == pytest.approx(o["ur_lame"], rel=0.005)
     assert o["mawp"] >= 1.0e6 and o["t_shell"] == 0.010 and r.decision["verdict"] == "OK"
+
+
+def test_bolted_joint_measures_the_preload_the_slip_and_the_head_as_an_area():
+    """The one preset whose solver is an external binary: the clamp force is what the ``*PRE-TENSION SECTION``
+    applies, the joint slips at mu times it, and the ``*DISTRIBUTING COUPLING`` over the washer footprint makes the
+    head press as an area (peak/mean 1.34 here, against 1.63 for the single-node bolt this case used to be)."""
+    _require("bolted_joint_preload")
+    p = P.load("bolted_joint_preload")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = p.run()
+    o = r.outputs
+    assert o["F_clamp"] == pytest.approx(p.defaults()["preload"], rel=0.02)      # the clamp is the preload
+    assert o["F_slip_measured"] == pytest.approx(o["F_slip"], rel=0.03)          # mu times the measured clamp
+    assert 1.0 <= o["head_ratio"] <= 1.5 and o["contact_opening"] <= 0.0
+    assert o["reaction_vertical"] <= 1e-6 * p.defaults()["preload"]              # nothing pushes the joint out of plane
+    assert r.trust.decisao == "APPROVED" and r.decision["verdict"] == "OK"
+
+
+def test_bolted_joint_without_a_solver_writes_the_deck_and_says_nothing_was_solved(monkeypatch):
+    from pinneapple_simulation.external_solvers.calculix.contact import run as R
+    monkeypatch.setattr(R, "ccx_binary", lambda explicit=None: None)
+    p = P.load("bolted_joint_preload")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = p.run()
+    assert r.outputs["F_clamp"] is None and r.outputs["F_slip_measured"] is None
+    assert r.outputs["F_slip"] == pytest.approx(p.defaults()["mu"] * p.defaults()["preload"])   # the closed form
+    hard = next(c for c in r.trust.checks if c.name.startswith("CalculiX"))
+    assert hard.status == "contradicts" and hard.critical and r.trust.decisao == "REJECT"
+    assert r.decision["verdict"] == "N/A" and "ccx" in r.decision["reasons"][1]
+    v = p.validate()
+    assert v["all_pass"] is False and v["references"] == [] and "ccx" in v["error"]
 
 
 def test_batch2_inversions_and_decisions():

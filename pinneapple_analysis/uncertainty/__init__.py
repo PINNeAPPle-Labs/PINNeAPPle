@@ -68,6 +68,17 @@ Unified interface
     Single entry-point for all methods.  Supported *method* values:
     ``"mc_dropout"``, ``"ensemble"``, ``"aleatoric"``, ``"decompose"``.
 
+``MeanStdHead`` / ``build_head`` / ``mean_std``
+    One contract for the four estimates -- deep ensemble, MC dropout, split conformal, Gaussian process: ``(mean,
+    std)`` and ``intervals(X)`` as NumPy arrays, whatever estimate is behind it (``heads``).
+``VarianceScaling`` / ``TemperatureScaling`` / ``recalibrate``
+    One-parameter recalibration of a width that misses its nominal coverage, fitted on a held-out set
+    (``recalibration``).
+``GuardedPredictor`` / ``Prediction``
+    The one ``predict()`` contract: value, uncertainty and the in/out-of-domain flag from an applicability
+    envelope, refusing or calling an attached solver for the cases outside it, with one audit record per fallback
+    (``prediction``).
+
 Quick start
 -----------
 >>> from pinneapple_analysis.uncertainty import uq_predict, AleatoricHead, decompose_uncertainty
@@ -98,14 +109,37 @@ from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
 from pinneapple_analysis.uncertainty.drift import DriftReport, DriftThresholds, assess_drift
 from pinneapple_analysis.uncertainty.ensemble import EnsembleConfig, EnsembleUQ
+from pinneapple_analysis.uncertainty.heads import (
+    METHODS,
+    ConformalHead,
+    EnsembleHead,
+    GPHead,
+    MCDropoutHead,
+    MeanStdHead,
+    build_head,
+    mean_std,
+)
 from pinneapple_analysis.uncertainty.mc_dropout import MCDropout, MCDropoutConfig, MCDropoutWrapper
 from pinneapple_analysis.uncertainty.pce import PCEResult, polynomial_chaos
+from pinneapple_analysis.uncertainty.prediction import (
+    GuardedPredictor,
+    OutsideEnvelope,
+    Prediction,
+    append_audit,
+)
 from pinneapple_analysis.uncertainty.quantile import (
     QuantileConfig,
     QuantileHead,
     QuantileLoss,
     crossing_rate,
     pinball_loss_torch,
+)
+from pinneapple_analysis.uncertainty.recalibration import (
+    CALIBRATORS,
+    TemperatureScaling,
+    VarianceScaling,
+    recalibrate,
+    weighted_quantile,
 )
 from pinneapple_analysis.uncertainty.resampling import (
     block_bootstrap,
@@ -175,6 +209,26 @@ __all__ = [
     "sample_space",
     "PCEResult",
     "polynomial_chaos",
+    # One (mean, std) contract for every uncertainty method
+    "MeanStdHead",
+    "EnsembleHead",
+    "MCDropoutHead",
+    "ConformalHead",
+    "GPHead",
+    "build_head",
+    "mean_std",
+    "METHODS",
+    # Recalibration of a width that misses its coverage
+    "VarianceScaling",
+    "TemperatureScaling",
+    "recalibrate",
+    "weighted_quantile",
+    "CALIBRATORS",
+    # One prediction contract: value, uncertainty, in/out of the envelope, audited fallback
+    "Prediction",
+    "GuardedPredictor",
+    "OutsideEnvelope",
+    "append_audit",
     # Studies on predictions: conformal coverage, applicability, routing
     "ConformalStudy",
     "conformal_study",

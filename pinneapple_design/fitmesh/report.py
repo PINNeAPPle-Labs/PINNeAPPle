@@ -1,10 +1,10 @@
 """One final trust report for the whole study, plus the grid-convergence calculation it relies on.
 
 Each stage gets a pass / warn / fail verdict linked to its evidence: problem facts (and where each came from),
-the geometry choice and its references, the parameters and ranges (and why), every CAD variant's checks and its
-comparison with the published reference objects, the mesh plan with its rules and sources, every mesh's quality,
-and, when results of a mesh family are given, the grid-convergence index. Written as JSON (machine-readable) and
-HTML (to read and archive).
+the geometry choice and its references, the parameters and ranges (and why), the fit of the template to the part the
+client already has, every CAD variant's checks and its comparison with the published reference objects, the mesh plan
+with its rules and sources, every mesh's quality, and, when results of a mesh family are given, the grid-convergence
+index. Written as JSON (machine-readable) and HTML (to read and archive).
 """
 from __future__ import annotations
 
@@ -89,6 +89,11 @@ def build_report(session) -> dict[str, Any]:
                                 if s.freeform else "reference geometry with published data")})
         stages.append({"stage": "parameters", "verdict": "pass" if s.parameters else "not run",
                        "evidence": {"parameters": s.parameters, "n_variants": len(s.variants)}})
+    if getattr(s, "fits", None):
+        stages.append({"stage": "template fit", "verdict": _verdict([f.verdict for f in s.fits.values()]),
+                       "evidence": {k: f.as_dict() for k, f in s.fits.items()},
+                       "note": "; ".join(f.note for f in s.fits.values() if f.verdict == "fail")
+                               or "the template reproduces the uploaded part within the tolerance of the purpose"})
     if s.variants:
         st = [v.verdict for v in s.variants]
         stages.append({"stage": "cad", "verdict": _verdict(st),
@@ -186,6 +191,21 @@ def render_html(rep: dict[str, Any]) -> str:
                           + (f" (largest difference {c['max_rel_difference']:.1%})" if "max_rel_difference" in c else "")
                           + "</li>" for c in v["comparison"]]
                 parts.append("</ul>")
+        elif s["stage"] == "template fit":
+            for key, f in ev.items():
+                parts.append(f"<h3>{e(key)} {_badge(f['verdict'])}</h3><table><tr><th>check</th><th>status</th>"
+                             "<th>value</th><th>limit</th><th>note</th></tr>")
+                parts += [f"<tr><td>{e(c['check'])}</td><td>{_badge(c['status'])}</td><td>{_fmt(c['value'])}</td>"
+                          f"<td>{_fmt(c['limit'])}</td><td>{e(c.get('note', ''))}</td></tr>" for c in f["checks"]]
+                parts.append("</table><table><tr><th>parameter</th><th>reference</th><th>fitted</th></tr>")
+                parts += [f"<tr><td>{e(k)}</td><td>{_fmt(v)}</td><td>{_fmt(f['params'].get(k, ''))}</td></tr>"
+                          for k, v in f["start"].items()]
+                parts.append("</table>")
+                if f["diverging"]:
+                    parts.append("<p>regions that diverge most:</p><ul>")
+                    parts += [f"<li>{d['faces']} faces around ({_fmt(d['centre'])}): mean {_fmt(d['mean_deviation'])} m"
+                              f", worst {_fmt(d['max_deviation'])} m</li>" for d in f["diverging"]]
+                    parts.append("</ul>")
         elif s["stage"] == "mesh plan":
             for i, p in ev.items():
                 parts.append(f"<h3>Variant {e(str(i))}: {e(p['tool'])}, {e(p['elements'])}</h3>"

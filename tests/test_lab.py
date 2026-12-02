@@ -312,6 +312,15 @@ def test_repo_results_imports_the_five_family_ensemble_with_its_own_two_claims(t
     assert {c["name"] for c in checks} == {"ensemble_beats_best_single", "families_that_miss_their_own_regime"}
     assert all(c["max"] is not None for c in checks)
     assert len(os.listdir(os.path.join(r.dir, "figures"))) == 1
+def test_repo_results_black_hole_records_the_mass_budget(tmp_path):
+    """The mass check needs no truth: the solver's own per-frame rate is in the file, next to the lead at which each
+    model breaks it. The faithful port breaks it at the first frame, the residual one later, which is the finding."""
+    r = run("repo_results", {"source": "bh_forecast"}, root=str(tmp_path))
+    assert r.ok, [c for c in r.checks if not c["passed"]]
+    m = r.metrics
+    assert m["f16_PL0SS0.1_mass_check_first_violation_median"] < m["res16_PL0SS0.1_mass_check_first_violation_median"]
+    assert m["f16_PL0SS0.1_mass_rate_solver"] > 0.0, "the simulation's own rate is the reference, not a guess"
+    assert m["res16_PL0SS0.1_mass_check_never_fires"] >= 1, "some rollouts of the residual model never break it"
 
 
 def test_server_routes_auth_and_downloads(tmp_path):
@@ -600,3 +609,21 @@ def test_lab_login_hashed_password_and_lockout(tmp_path, monkeypatch):
     assert lab.authorised(basic("s3cret"), "203.0.113.7")
     assert not any(lab.authorised(basic("guess"), "203.0.113.7") for _ in range(3))
     assert not lab.authorised(basic("s3cret"), "203.0.113.7")          # locked out
+
+
+def test_plain_language_section_quotes_only_the_report(tmp_path):
+    """#549: the summary is appended when it is faithful, refused when it invents a number."""
+    from pinneapple_lab.reports import write_report
+    from pinneapple_llm.assist import LLMAssist
+
+    root = str(tmp_path)
+    run("_test_curated", root=root)
+    store = LabStore(root)
+
+    invented = LLMAssist(call=lambda p, s: json.dumps({"summary": "O erro final foi 0.999123.",
+                                                       "next_action": "Publicar."}))
+    md = write_report(store, str(tmp_path / "invented.md"), items=["_test_curated"], llm=invented)
+    assert "Model summary" not in open(md).read()
+
+    with pytest.raises(ValueError):
+        write_report(store, str(tmp_path / "one.html"), items=["_test_curated"], llm=invented)

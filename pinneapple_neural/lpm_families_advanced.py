@@ -182,15 +182,28 @@ class Valve(FieldFamily):
         implements="analytic",
     )
 
+    N_AX, N_TH = 30, 10                                #: estacoes ao longo do corpo e pontos em torno dele
+
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         body = spec.geometry["body_mm"] / 1000.0
-        xs = np.linspace(0.0, body, 30)
-        angles = np.linspace(0.0, 2.0 * math.pi, 10, endpoint=False)
+        xs = np.linspace(0.0, body, self.N_AX)
+        angles = np.linspace(0.0, 2.0 * math.pi, self.N_TH, endpoint=False)
         x, a = np.meshgrid(xs, angles, indexing="ij")
         radius = 0.5 * spec.geometry["seat_mm"] / 1000.0 * (1.0 + 1.5 * np.sin(np.pi * x / body) ** 2)
         points = np.stack([x, radius * np.cos(a), radius * np.sin(a)], axis=-1).reshape(-1, 3)
         normals = np.stack([np.zeros_like(a), -np.cos(a), -np.sin(a)], axis=-1).reshape(-1, 3)
         return points, normals
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """O corpo da valvula como malha: a grade de estacoes x anel que ja produz os pontos, com a costura fechada.
+
+        O perfil e a sede que abre e fecha com o curso, entao o corpo e um solido de revolucao amostrado ao longo do
+        eixo: os pontos **sao** a superficie, e o que faltava era dizer quais sao vizinhos.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        return points, outward(points, grid_shell(self.N_AX, self.N_TH, wrap=True))
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         g, op = spec.geometry, spec.operating
@@ -1082,15 +1095,28 @@ class Offshore(FieldFamily):
         implements="analytic",
     )
 
+    N_Z, N_TH = 24, 12                                 #: estacoes na profundidade e pontos em torno do pilar
+
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         g = spec.geometry
-        zs = np.linspace(-g["water_depth_m"], 0.0, 24)
-        angles = np.linspace(0.0, 2.0 * math.pi, 12, endpoint=False)
+        zs = np.linspace(-g["water_depth_m"], 0.0, self.N_Z)
+        angles = np.linspace(0.0, 2.0 * math.pi, self.N_TH, endpoint=False)
         z, a = np.meshgrid(zs, angles, indexing="ij")
         radius = 0.5 * g["diameter_m"]
         points = np.stack([radius * np.cos(a), radius * np.sin(a), z], axis=-1).reshape(-1, 3)
         normals = np.stack([np.cos(a), np.sin(a), np.zeros_like(a)], axis=-1).reshape(-1, 3)
         return points, normals
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """O pilar como malha: um cilindro esguio de 10 a 120 m, com a costura fechada e as pontas abertas.
+
+        E o corpo que mais precisa da malha: trinta e seis metros de altura por um metro de diametro, amostrados em 288
+        pontos, viram uma pilha de argolas no render por pastilhas e um pilar no render da malha.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        return points, outward(points, grid_shell(self.N_Z, self.N_TH, wrap=True))
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         g, op = spec.geometry, spec.operating

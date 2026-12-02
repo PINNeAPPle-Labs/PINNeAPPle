@@ -1,0 +1,43 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/real_world_thermal",
+ "title": "KIT measured thermal dynamics: how to run",
+ "description": "Source: [KIT LLEC, Zenodo 21157950](https://zenodo.org/records/21157950), DOI `10.5281/zenodo.21157950`. License CC BY 4.0. **The observed CSV files are not committed to this repository.** Download `Exp1_tot.csv`, `Exp2_tot.csv`, and `Metadata.json`.",
+ "domain": "heat transfer",
+ "methods": [],
+ "modules": [
+  "pinneapple_lab.experiments.kit_continuous_thermal",
+  "pinneapple_lab.experiments.kit_scientific_metrics",
+  "pinneapple_lab.experiments.real_world_thermal"
+ ],
+ "params": {},
+ "scripts": [
+  "download_kit.py",
+  "run_cross_campaign.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "kit_b3_r1_mapping.json"
+  ]
+ },
+ "links": {
+  "script": "examples/real_world_thermal/download_kit.py",
+  "pr": [
+   1598
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

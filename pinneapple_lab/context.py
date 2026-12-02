@@ -206,8 +206,11 @@ class RunContext:
     # -- datasets ----------------------------------------------------------
     def dataset(self, name: str, *, description: str = "", units: dict[str, str] | None = None,
                 shard_size: int = 256, license: str = "",
-                provenance: dict[str, Any] | None = None) -> DatasetWriter:
+                provenance: dict[str, Any] | None = None, format: str = "npz") -> DatasetWriter:
         """A dataset of samples (dicts of arrays and scalars) produced by this run, written in shards.
+
+        ``format="zarr"`` writes a chunked store instead of ``shard_XXXXX.npz``, so a dataset too large to hold in
+        memory is read back one chunk at a time (#443); it requires every array field in every sample with one shape.
 
         ``provenance`` is merged into the card's provenance (the experiment, run id and params are always there),
         which is how a run records where its data came from: ``pinneapple_data.registry.record(ctx, "pdebench")``
@@ -216,7 +219,7 @@ class RunContext:
         if name not in self.datasets:
             self.datasets[name] = DatasetWriter(
                 os.path.join(self.dir, "datasets", name), name=name, description=description, units=units or {},
-                shard_size=shard_size, license=license,
+                shard_size=shard_size, license=license, format=format,
                 provenance={"experiment": self.experiment, "run_id": self.run_id, "params": self.params,
                             **dict(provenance or {})})
         return self.datasets[name]

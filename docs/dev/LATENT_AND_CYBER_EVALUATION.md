@@ -149,7 +149,7 @@ security module compared physics against data-driven detection on a reproducible
 |---|---|---|---|---|---|---|
 | 1 | **Physics-residual false-data-injection detection in cyber-physical systems (water, process, HVAC), with a reproducible benchmark** | 5 | 5 | 1.5 | low | **implemented** |
 | 2 | Power-grid state-estimation FDI detection beyond chi-squared bad-data detection (IEEE test cases, dynamic residuals) | 5 | 4 | 2–3 | medium | next |
-| 3 | Physics-residual screening of training data against poisoning, tied to dataset provenance | 4 | 5 | 1.5 | low-medium | next |
+| 3 | Physics-residual screening of training data against poisoning, tied to dataset provenance | 4 | 5 | 1.5 | low-medium | **implemented** (acceptance test partly met) |
 | 4 | Sensor spoofing detection for vehicles and robots (GNSS/IMU/wheel-odometry consistency through vehicle dynamics) | 4 | 3 | 3 | medium | later |
 | 5 | Adversarial robustness and certification of physics surrogates (Lipschitz bounds, randomised smoothing, physics-consistent attacks) | 3 | 4 | 2–3 | medium | later |
 | 6 | Federated, differentially private training on engineering data across sites | 3 | 4 | 3 | medium | later |
@@ -192,17 +192,47 @@ security module compared physics against data-driven detection on a reproducible
   predicts) and detected by the dynamic residual with AUC ≥ 0.8 when load dynamics are modelled; compared with an
   isolation forest and an AR twin on the same measurements.
 
-### B3. Physics-residual screening against data poisoning
+### B3. Physics-residual screening against data poisoning (implemented, acceptance test partly met)
 
 * **State of the art.** Certified defences for data poisoning (Steinhardt, Koh, Liang, NeurIPS 2017); poisoning of
   scientific ML surrogates is barely studied; physics residuals give a label-free consistency test of each training
   sample.
-* **What exists.** Residual functions, `TrustGate`, integrity manifests and attestation, `secrets_scan`.
+* **What existed.** Residual functions, `TrustGate`, integrity manifests and attestation, `secrets_scan`.
+* **What was built.** `validation.fault_injection.screening`: `physics_score` (the worst ratio of a sample's residual
+  and boundary/consistency checks to their hand-set tolerances, reusing the `ValidityCheck` objects of the arena),
+  `screen_dataset` (a threshold calibrated on a clean reference population, a decision per sample, a quarantine that
+  removes exactly the flagged ones), `ScreeningRecord` (signed through `pinneapple_security.integrate.sign_record`
+  over a payload that carries the Merkle root of the `Manifest` of the dataset, so a decision only verifies against
+  the snapshot it was made on), `DataOnlyDetector` (PCA reconstruction error and robust moments: the data-only
+  baseline), `poison_dataset` (the fault library's `scale` and `smoothing` applied to a fraction of the training
+  samples, plus a `label_swap`). `HeatProblem` (heat 2-D: Crank-Nicolson field, closed-form solution as reference,
+  residual / initial condition / boundary / energy checks) joins `DarcyProblem` and `BurgersProblem` as a problem of
+  the fault-injection suite. Measurement: `screening_bench`, `python scripts/physics_residual_screening.py`.
 * **Integration point.** data → model: before training, every simulated or measured sample is scored by its physics
   residual; outliers are quarantined and the decision is written to the signed dataset manifest.
-* **Acceptance test.** Darcy/heat datasets with 1–10 % poisoned samples (scaled fields, swapped labels, smooth
-  perturbations): detection AUC ≥ 0.95 for physics residual vs ≤ 0.8 for a data-only outlier detector; surrogate test
-  error after screening within 10 % of the clean-data model.
+* **Data.** Simulated: Darcy 2-D and heat 2-D from the verified solvers of the fault-injection suite, 96 training and
+  32 test samples, a 128-sample clean reference for the threshold. Corruptions at the fault library's *documented*
+  magnitudes (scale 0.2; smoothing 2 cells on Darcy and 4 on heat, the library having no heat entry, so
+  `documented_for` falls back to the largest documented value — the strongest rather than the mildest corruption), so
+  the strength is not chosen by the measurement.
+* **Acceptance test (measured 2026-12-02, seed 0, 24 rows: 2 problems × 3 modes × 4 fractions).** The physics score
+  separates every corrupted sample from every clean one: **AUC 1.000 on all 24 rows** (target ≥ 0.95, met). Quarantine
+  recall 100 % on both problems; precision 33–83 % on Darcy (it also flags 1–2 % of clean samples against a 1 %
+  budget) and 100 % on heat. The surrogate test error after the screen is 0.967–1.004 × the clean-data model on
+  Darcy (target within 10 %, met), but 1.02–1.22 × on heat (3 of 4 fractions outside 10 %): on heat the screened set
+  is the clean set minus the same five to ten samples, and clean data with as many samples already costs 1.02–1.18 ×
+  (mean of three random subsets of that size; Darcy: 0.96–1.00 ×), so the criterion is bounded there by the size of
+  the surrogate's training set and not by the screen, which removed exactly the poisoned samples. The surrogate is a
+  2×64 MLP fitted on 96 samples for a 1024 → 6144 map; its seed spread on one fixed training set is 1.3 % (Darcy) and
+  3.2 % (heat).
+  **The data-only half of the acceptance test does not hold:** the stronger of the two data-only detectors reaches
+  AUC > 0.8 on 20 of the 24 rows (0.79–1.00). Physics wins on every row and by a wide margin, but the crossover
+  depends on the strength of the corruption, and both sides move with it: poisoning the same 10 % of a Darcy dataset
+  with a 5 % scaling instead of 20 % gives physics 0.920 and moments 0.650; a half-cell smoothing instead of 2 cells
+  gives physics 0.706 and moments 0.672. At the magnitudes the fault library documents, "no data-only detector gets
+  anywhere near" is only true for Darcy label swaps at the low fractions. `test_acceptance_of_the_issue` runs the
+  whole acceptance test and is `xfail(strict=True)` for that reason: it turns into a failure if the claim of the
+  issue ever becomes true.
 
 ### B4. Sensor spoofing detection for vehicles and robots
 

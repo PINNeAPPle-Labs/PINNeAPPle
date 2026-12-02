@@ -20,7 +20,7 @@ def constitutive_matrix(young_pa: float, poisson: float) -> np.ndarray:
     d = np.zeros((6, 6))
     d[:3, :3] = lam
     np.fill_diagonal(d[:3, :3], lam + 2 * mu)
-    d[3:, 3:] = mu
+    d[3:, 3:] = np.eye(3) * mu
     return d
 
 

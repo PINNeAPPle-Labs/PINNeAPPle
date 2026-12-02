@@ -950,7 +950,17 @@
     "tests/test_lpm_stages.py",
     "tests/test_lpm_geometry.py",
     "tests/test_lpm_training.py",
-    "tests/test_lpm_shift_validation.py"
+    "tests/test_lpm_shift_validation.py",
+    "tests/test_lpm_case_calculix.py",
+    "tests/test_lpm_case_conjugate.py",
+    "tests/test_lpm_case_doe.py",
+    "tests/test_lpm_case_mesh_quality.py",
+    "tests/test_lpm_case_openfoam.py",
+    "tests/test_lpm_case_regression.py",
+    "tests/test_lpm_case_runner.py",
+    "tests/test_lpm_case_schema.py",
+    "tests/test_lpm_case_solids.py",
+    "tests/test_lpm_case_trust.py"
    ],
    "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary \u2014 measured 2026-11-28; until that ordering is fixed the shard does not gate"
   }

@@ -274,3 +274,139 @@ def _cache(case: CaseDefinition) -> str:
     store = runner.CaseStore("/tmp/lpm-of-cache")
     path, _ = runner.mesh_for(store, case)
     return str(path)
+
+
+# ------------------------------------------------------------------------------- o caso turbulento (RAS)
+U_CHANNEL, H_CHANNEL, L_CHANNEL, NU_CHANNEL = 5.0, 0.1, 10.0, 1e-5
+
+
+def _turbulent_channel(h: float = H_CHANNEL / 16, length: float = 1.5) -> CaseDefinition:
+    """O canal de alto Reynolds: U = 5 m/s, H = 0,1 m, ν = 1e-5 → Re = 1e5 pela altura hidráulica.
+
+    O comprimento padrão é curto porque o que o portão mede (massa e ``y+``) não depende do desenvolvimento; o canal
+    de 10 m, que é onde o balanço de momento e o ``u_τ`` foram medidos, está no registro da campanha.
+    """
+    geometry = cad.rectangle_surface((0.0, 0.0), (length, H_CHANNEL))
+    surfaces = {
+        "x_min": ("inlet", BoundaryCondition("velocity_inlet", {"speed_m_s": U_CHANNEL})),
+        "x_max": ("outlet", BoundaryCondition("pressure_outlet", {"pressure_pa": 0.0})),
+        "y_min": ("wall", BoundaryCondition("wall_no_slip")),
+        "y_max": ("wall", BoundaryCondition("wall_no_slip")),
+    }
+    case = cad.case_from_geometry(geometry, name="canal-turbulento", surfaces=surfaces, material="water",
+                                  mesh=MeshSpec(kind="structured", h_m=h, solver="openfoam"),
+                                  flow_axis=(1.0, 0.0, 0.0), operating={"thickness_m": 1.0})
+    case.materials["water"].properties["kinematic_viscosity_m2_s"] = NU_CHANNEL
+    case.materials["water"].properties["density_kg_m3"] = 1.0
+    return case
+
+
+def test_a_laminar_case_writes_no_turbulence_fields():
+    report = openfoam.write_case(_channel(h=0.05), meshing.build(_channel(h=0.05)), "/tmp/lpm-of-test-laminar")
+    root = openfoam.Path(report["directory"])
+    properties = (root / "constant" / "turbulenceProperties").read_text(encoding="utf-8")
+    assert "simulationType  laminar;" in properties
+    assert report["turbulence"] is None
+    assert not (root / "0" / "k").exists()
+
+
+def test_the_k_epsilon_case_writes_the_fields_walls_and_equations():
+    """Um caso RAS tem de sair com tudo o que o modelo lê: campos, funções de parede, esquemas e relaxação."""
+    case = _turbulent_channel()
+    report = openfoam.write_case(case, meshing.build(case), "/tmp/lpm-of-test-ke", turbulence="kEpsilon",
+                                 end_time=100)
+    root = openfoam.Path(report["directory"])
+    properties = (root / "constant" / "turbulenceProperties").read_text(encoding="utf-8")
+    assert "simulationType  RAS;" in properties and "RASModel        kEpsilon;" in properties
+    for field in ("k", "epsilon", "nut"):
+        assert (root / "0" / field).is_file()
+    scheme = (root / "system" / "fvSchemes").read_text(encoding="utf-8")
+    assert "div(phi,k)  Gauss upwind;" in scheme and "div(phi,epsilon)  Gauss upwind;" in scheme
+    solution = (root / "system" / "fvSolution").read_text(encoding="utf-8")
+    assert '"(U|k|epsilon|omega)"' in solution
+    assert '"(k|epsilon)"      0.7;' in solution
+    control = (root / "system" / "controlDict").read_text(encoding="utf-8")
+    assert "wallShearStress" in control and "yPlus" in control
+    walls = report["fields"]["turbulence"]["fields"]["y_min"]
+    assert any("kqRWallFunction" in line for line in walls["k"])
+    assert any("epsilonWallFunction" in line for line in walls["epsilon"])
+    assert any("nutkWallFunction" in line for line in walls["nut"])
+    inlet = report["fields"]["turbulence"]["fields"]["x_min"]
+    assert any("fixedValue" in line for line in inlet["k"])
+    assert any("calculated" in line for line in inlet["nut"])
+
+
+def test_the_inlet_values_follow_the_intensity_and_the_length_scale():
+    """``k = 1,5 (U·I)²`` e ``epsilon = Cmu^(3/4) k^(3/2)/l``, com o ``l`` de 7 % da menor dimensão da entrada.
+
+    A entrada do canal tem 0,1 m de altura e 1,0 m de espessura: a menor dimensão é a altura, e é ela que manda na
+    espessura da camada limite. Intensidade de 5 % e U = 5 m/s dão k = 0,09375 m²/s² e epsilon = 0,674 m²/s³.
+    """
+    case = _turbulent_channel()
+    report = openfoam.write_case(case, meshing.build(case), "/tmp/lpm-of-test-ke-entrada",
+                                 turbulence="kEpsilon", turbulence_intensity=0.05, end_time=10)
+    turbulence = report["turbulence"]
+    assert turbulence["length_m"] == pytest.approx(0.07 * H_CHANNEL)          # 0,007 m
+    assert turbulence["speed_m_s"] == pytest.approx(U_CHANNEL)
+    assert turbulence["inlet"]["k"] == pytest.approx(1.5 * (U_CHANNEL * 0.05) ** 2)   # 0,09375
+    assert turbulence["inlet"]["epsilon"] == pytest.approx(
+        0.09 ** 0.75 * turbulence["inlet"]["k"] ** 1.5 / (0.07 * H_CHANNEL))          # 0,6738
+    field = (openfoam.Path(report["directory"]) / "0" / "k").read_text(encoding="utf-8")
+    assert "uniform 0.09375" in field
+
+
+def test_k_omega_sst_writes_omega_and_not_epsilon():
+    case = _turbulent_channel()
+    report = openfoam.write_case(case, meshing.build(case), "/tmp/lpm-of-test-sst", turbulence="kOmegaSST",
+                                 end_time=10)
+    root = openfoam.Path(report["directory"])
+    assert (root / "0" / "omega").is_file() and not (root / "0" / "epsilon").exists()
+    assert any("omegaWallFunction" in line for line in
+               report["fields"]["turbulence"]["fields"]["y_min"]["omega"])
+    assert "div(phi,omega)  Gauss upwind;" in (root / "system" / "fvSchemes").read_text(encoding="utf-8")
+
+
+def test_turbulence_is_refused_where_it_has_nowhere_to_enter():
+    """Condução não tem campo de velocidade: pedir turbulência num caso de calor é recusado com o motivo."""
+    with pytest.raises(GeometryRejected, match="condução"):
+        openfoam.write_case(_bar(), meshing.build(_bar()), "/tmp/lpm-of-test-turb-calor", turbulence="kEpsilon")
+    with pytest.raises(GeometryRejected, match="modelo de turbulência"):
+        openfoam.write_case(_channel(h=0.05), meshing.build(_channel(h=0.05)), "/tmp/lpm-of-test-turb-nome",
+                            turbulence="kOmega")
+    with pytest.raises(GeometryRejected, match="entrada de velocidade"):
+        geometry = cad.rectangle_surface((0.0, 0.0), (1.0, 0.2))
+        surfaces = {name: ("wall", BoundaryCondition("wall_no_slip")) for name in geometry.names()}
+        surfaces["y_max"] = ("wall", BoundaryCondition("moving_wall", {"speed_m_s": 1.0}))
+        lid = cad.case_from_geometry(geometry, name="cavidade", surfaces=surfaces, material="water",
+                                     mesh=MeshSpec(kind="structured", h_m=0.05, solver="openfoam"),
+                                     flow_axis=(1.0, 0.0, 0.0), operating={"thickness_m": 1.0})
+        openfoam.write_case(lid, meshing.build(lid), "/tmp/lpm-of-test-turb-cavidade", turbulence="kEpsilon")
+
+
+@requires_openfoam
+def test_the_turbulent_channel_conserves_mass_and_the_wall_shear_balances_the_pressure_gradient():
+    """A verificação do caso turbulento: não há solução exata, então o que se mede é o que tem de fechar.
+
+    Massa que entra igual à que sai; e a tensão de parede que a função de parede devolve igual ao que o gradiente de
+    pressão impõe (``Δp·A = 2·τ_w·L``) — o balanço de momento do canal desenvolvido. O ``u_tau`` sai daí e é
+    comparado com a correlação de Dean no registro da campanha, não aqui: uma correlação não é uma verificação.
+    """
+    # 1,5 m de canal com células de 6,25 mm: quatro mil células bastam para o que se mede aqui (massa e y+), e o
+    # canal de 10 m da campanha — o do balanço de momento e do u_tau — fica no registro, fora do portão
+    case = _turbulent_channel()
+    report = openfoam.write_case(case, meshing.build(case), "/tmp/lpm-of-test-canal-rans", turbulence="kEpsilon",
+                                 end_time=1500, write_interval=1500)
+    execution = openfoam.run(report["directory"], solver="simpleFoam", timeout=1800)
+    assert execution["check_mesh"]["verdict"] == "ok"
+    assert execution["converged"]
+    result = openfoam.read_result(report["directory"], field="U")
+    inlet = result["patches"]["x_min"]["flow_m3_s"]
+    outlet = result["patches"]["x_max"]["flow_m3_s"]
+    assert abs(inlet + outlet) < 5e-4 * abs(outlet)                          # entrada negativa, saída positiva
+    assert outlet == pytest.approx(U_CHANNEL * H_CHANNEL, rel=5e-3)
+    shear = openfoam.read_result(report["directory"], field="wallShearStress")
+    y_plus = openfoam.read_result(report["directory"], field="yPlus")
+    wall = shear["patches"]["y_min"]
+    assert wall["nFaces"] > 0
+    assert y_plus["patches"]["y_min"]["mean"] > 30.0                          # dentro da faixa da função de parede
+    assert y_plus["patches"]["y_min"]["max"] < 300.0

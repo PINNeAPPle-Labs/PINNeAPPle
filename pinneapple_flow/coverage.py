@@ -85,10 +85,11 @@ REASONS: dict[str, str] = {
     "pinneapple_neural.lpm_surrogates": "the eight industrial bodies whose field costs hours: a list of what a "
                                         "surrogate buys, read by the queue and the report to order the campaign",
     "pinneapple_neural.lpm_case": "the case layer of the campaign (geometry, named surfaces, materials, mesh, DOE, the "
-                                  "OpenFOAM case writer and the isolated per-case runner): it is consumed by the LPM "
-                                  "pipeline and by `python -m pinneapple_neural.lpm_case.runner`, not called by a form "
-                                  "node; the geometry/mesh work it reuses lives in pinneapple_design, the polyMesh "
-                                  "reader in pinneapple_data.cae, and the solver it drives is an external binary",
+                                  "OpenFOAM case writer, the CalculiX deck writer and the isolated per-case runner): it "
+                                  "is consumed by the LPM pipeline and by `python -m "
+                                  "pinneapple_neural.lpm_case.runner`, not called by a form node; the geometry/mesh work "
+                                  "it reuses lives in pinneapple_design, the polyMesh/deck readers in "
+                                  "pinneapple_data.cae, and the solvers it drives are external binaries",
     "pinneapple_data.ashton": "the Ashton automotive corpus as a package: the behaviour lives in its catalog, loader, "
                               "benchmark and trust modules, each with the reason it gives; the package name is a "
                               "namespace, so a node of its own would carry a dataset path and nothing else",

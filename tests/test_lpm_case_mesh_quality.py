@@ -226,3 +226,80 @@ def test_solver_requirements_are_enforced_with_reasons():
     plate = cad.auto_case(cad.rectangle_surface((0.0, 0.0), (1.0, 0.5)), name="canal", material="water")
     quad = meshing.build(plate, MeshSpec(kind="structured", h_m=0.1))
     assert meshing.check_for_solver(quad, "calculix")["ok"] is False
+
+
+# ------------------------------------------------------------------------- particionamento e camada-limite 2-D
+def _plate_mesh():
+    case = cad.auto_case(cad.rectangle_surface((0.0, 0.0), (1.0, 0.4)), name="chapa", material="water")
+    return meshing.build(case, MeshSpec(kind="structured", h_m=0.05))          # 20 × 8 = 160 células
+
+
+def test_the_partition_balances_and_the_neighbourhood_methods_cut_less():
+    """O balanço é o mesmo em todos; o corte não: o METIS olha o grafo e o RCB olha coordenadas.
+
+    Na chapa 20 × 8 (as células têm 2:1), o RCB em 4 partes corta a malha em tiras atravessando as linhas, e paga
+    mais faces por isso. O número que se compara aqui é o de faces cortadas — a comunicação que cada iteração custa.
+    """
+    mesh = _plate_mesh()
+    assert mesh.n_cells == 160
+    reports = {method: meshing.partition(mesh, 4, method=method) for method in meshing.PARTITION_METHODS}
+    for report in reports.values():
+        assert report["parts"] == 4
+        assert report["balance"] == pytest.approx(1.0)                        # 40 células cada
+        assert sum(report["counts"]) == 160
+    assert reports["metis"]["interface_faces"] < reports["spectral"]["interface_faces"]
+    assert reports["spectral"]["interface_faces"] <= reports["rcb"]["interface_faces"]
+    assert meshing.partition(mesh, 4)["method"] == "metis"                    # auto escolhe o que está instalado
+
+
+def test_a_2d_mesh_partitions_by_edges(monkeypatch):
+    """A vizinhança de uma célula planar é a aresta: sem isso o grafo da malha 2-D estoura com ``KeyError``."""
+    mesh = _plate_mesh()
+    indptr, indices = meshing.cell_graph(mesh)
+    assert len(indptr) == mesh.n_cells + 1
+    assert int(indptr[-1]) == len(indices) == 2 * 20 * 7 + 2 * 8 * 19        # arestas internas nos dois sentidos
+    monkeypatch.setattr(meshing, "metis_available", lambda: False)
+    fallback = meshing.partition(mesh, 2, method="metis")
+    assert fallback["method"] == "spectral"
+    assert "METIS não está instalado" in fallback["reason"]
+
+
+def test_the_manual_decomposition_is_the_plain_list_decompose_par_reads():
+    """O ``decomposePar`` recusa a lista com contagem na frente: o que ele lê é ``(`` e um rótulo por célula."""
+    text = meshing.manual_decomposition(np.asarray([0, 1, 0, 1, 1, 0]))
+    body = text.split("cellDecomposition;", 1)[1].split("\n}", 1)[1]
+    before_list = body.split("(", 1)[0]
+    assert before_list.strip() == ""                                        # nada de contagem antes do parêntese
+    inner = body.split("(", 1)[1].split(")", 1)[0]
+    assert [row.strip() for row in inner.splitlines() if row.strip()] == ["0", "1", "0", "1", "1", "0"]
+    assert "".join(body.split()).endswith(");")
+
+
+def test_the_2d_boundary_layer_is_anisotropic_and_starts_at_the_requested_height():
+    """A camada 2-D anisotrópica: a primeira célula tem a altura pedida e é dez vezes mais longa do que alta.
+
+    O gmsh empilha as camadas pelo campo ``BoundaryLayer`` sobre as curvas; o que se mede aqui é a altura da célula
+    que encosta na parede (a que define o ``y+``) e a razão de aspecto dela — uma malha isotrópica com a mesma altura
+    teria a mesma aresta nos dois sentidos, e o ``y+`` só se resolveria refinando tudo.
+    """
+    spec = MeshSpec(kind="unstructured", h_m=0.02,
+                    boundary_layer={"first_layer_m": 0.002, "growth": 1.2, "n_layers": 5})
+    case = cad.auto_case(cad.rectangle_surface((0.0, 0.0), (0.2, 0.1)), name="camada", material="water")
+    mesh = meshing.build(case, spec)
+    assert mesh.dim == 2
+    layer = (mesh.source or {}).get("boundary_layer") or {}
+    assert layer["n_layers"] == 5 and layer["first_layer_m"] == pytest.approx(0.002)
+    assert layer["thickness_m"] == pytest.approx(0.002 * (1.2 ** 5 - 1) / 0.2, rel=1e-6)   # soma geométrica
+    points = np.asarray(mesh.points, float)
+    block = mesh.blocks[0]
+    conn = np.asarray(block.corners, dtype=np.int64)
+    y = points[conn][:, :, 1]
+    x = points[conn][:, :, 0]
+    height = y.max(axis=1) - y.min(axis=1)
+    length = x.max(axis=1) - x.min(axis=1)
+    wall = y.min(axis=1) < 1e-12
+    assert int(wall.sum()) >= 20
+    first = height[wall]
+    assert np.median(first) == pytest.approx(0.002, rel=0.01)
+    assert float(np.median(length[wall] / np.maximum(first, 1e-15))) >= 5.0  # anisotrópica, não isotrópica
+    assert float(np.median(height[~wall])) > 2 * float(np.median(first))     # e cresce para dentro

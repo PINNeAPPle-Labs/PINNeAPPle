@@ -88,6 +88,11 @@ def _no_solvers(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PATH", str(empty))
     for var in ("FOAM_BASHRC", "WM_PROJECT_DIR", "FOAM_PROJECT_VERSION", "ANSYSLMD_LICENSE_FILE", "LM_LICENSE_FILE"):
         monkeypatch.delenv(var, raising=False)
+    # o PATH vazio não esconde o Docker: ``_docker_env`` reencontra o binário pelo caminho fixo do Docker Desktop no
+    # macOS. A máquina sem solver do teste não tem contêiner nenhum, então o Docker sai junto.
+    from pinneapple_simulation.external_solvers.calculix import runner as ccx_runner
+
+    monkeypatch.setattr(ccx_runner, "docker_available", lambda: False)
 
 
 # ---------------------------------------------------------------------------------------------- the interface itself

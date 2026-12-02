@@ -83,7 +83,7 @@ except Exception:  # pragma: no cover - pinneapple_registry is a real, but optio
     _HAS_MEMORY = False
 
 try:
-    from pinneapple_llm.guardrail import PhysicsGuardrail, GuardrailReport
+    from pinneapple_llm.guardrail import GuardrailReport, PhysicsGuardrail
     _HAS_GUARDRAIL = True
 except Exception:  # pragma: no cover
     _HAS_GUARDRAIL = False
@@ -187,6 +187,8 @@ class AutonomousResearchAgent:
         confidence_target: float = 0.7,
         orchestrator=None,
         gate_internal_tools: bool = True,
+        independent_verifier=None,
+        recovery_journal_path=None,
         **approval_gate_kwargs: Any,
     ) -> None:
         self.gate = ApprovalGate(autonomy_level, approver_fn=approver_fn, **approval_gate_kwargs)
@@ -210,6 +212,8 @@ class AutonomousResearchAgent:
         self.physics_domain = physics_domain
         self.max_iterations = max_iterations
         self.confidence_target = confidence_target
+        self.independent_verifier = independent_verifier
+        self.recovery_journal_path = recovery_journal_path
 
         self._memory: ExperimentMemory | None = memory
         if self._memory is None and memory is None and _HAS_MEMORY:
@@ -323,7 +327,21 @@ class AutonomousResearchAgent:
             score = confidence.overall_score
             prev_confidence = score if score is not None else 0.0
 
-            outcome = "success" if (score is not None and score >= self.confidence_target) else "partial"
+            independent_ok = True
+            if self.independent_verifier is not None:
+                from pinneapple_decision.verified_recovery import Diagnostic
+                try:
+                    verdict = self.independent_verifier(agent_result)
+                    independent_ok = isinstance(verdict, Diagnostic) and verdict.approved is True
+                    record.note = verdict.detail if isinstance(verdict, Diagnostic) else "invalid verifier response"
+                except Exception as exc:
+                    independent_ok = False
+                    record.note = f"independent verification failed: {type(exc).__name__}"
+            outcome = "success" if (independent_ok and score is not None and score >= self.confidence_target) else "partial"
+            if self.recovery_journal_path is not None:
+                from pinneapple_decision.recovery_journal import append_event
+                append_event(self.recovery_journal_path, {"iteration": i, "outcome": outcome,
+                             "independent_ok": independent_ok, "note": record.note})
             lessons = (
                 f"Iteration {i}: confidence={score}, coverage={confidence.coverage}, "
                 f"components={[c.name for c in confidence.components]}."
@@ -339,6 +357,7 @@ class AutonomousResearchAgent:
                 f"[Prior attempt {i} executed but confidence was "
                 f"{score if score is not None else 'unavailable'} "
                 f"(target {self.confidence_target}, coverage {confidence.coverage}). "
+                f"Independent verification: {record.note or 'no additional diagnostic'}. "
                 "Try a different approach or gather more validation data.]"
             )
 

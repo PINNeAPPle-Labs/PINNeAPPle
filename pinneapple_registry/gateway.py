@@ -119,10 +119,11 @@ def _zoo_assess(zm, names: Sequence[str], bounds: Mapping[str, Sequence[float]])
 
 
 class ModelGateway(ModelStore):
-    def __init__(self, root: str, *, cache_size: int = 8):
+    def __init__(self, root: str, *, cache_size: int = 8, applicability=None):
         super().__init__(root)
         self._cache: OrderedDict[tuple[str, str], _Predictor] = OrderedDict()
         self._cache_size = int(cache_size)
+        self._applicability = applicability
         self._lock = threading.Lock()
         self.log_path = os.path.join(root, "_runs.jsonl")
 
@@ -368,9 +369,19 @@ class ModelGateway(ModelStore):
             if len(X) > max_rows:
                 raise ValueError(f"{len(X)} rows; the limit per call is {max_rows}")
             rec["rows"] = int(len(X))
-            flags = p.assess(X)
+            flags = [dict(f) for f in p.assess(X)]
+            if len(flags) != len(X):
+                raise ValueError("predictor returned wrong number of applicability flags")
+            if self._applicability is not None:
+                from pinneapple_analysis.verification.applicability import aggregate
+                for row, flag in zip(X, flags, strict=True):
+                    status = aggregate(self._applicability(name, v, row))
+                    flag["applicability_status"] = status
+                    if status != "inside":
+                        flag["ood"] = True
+            
             ood = np.array([f["ood"] for f in flags], bool)
-            ok = np.array([ood_verdict(f, policy) != "refuse" for f in flags], bool)
+            ok = np.array([f.get("applicability_status", "inside") == "inside" and ood_verdict(f, policy) != "refuse" for f in flags], bool)
             outs: dict[str, list] = {}
             if ok.any():
                 res = p.run(X[ok])
@@ -383,6 +394,8 @@ class ModelGateway(ModelStore):
                 outs = {k: [None] * len(X) for k in p.outputs}
             rec.update(ood_rows=int(ood.sum()), refused=int((~ok).sum()))
             warnings = []
+            if any(f.get("applicability_status", "inside") != "inside" for f in flags):
+                warnings.append("Independent applicability evidence refused one or more rows")
             if ood.any():
                 warnings.append(f"{int(ood.sum())} of {len(X)} rows are outside the model's validity range" +
                                 (" and were refused" if policy == "refuse" else "; their predictions are "

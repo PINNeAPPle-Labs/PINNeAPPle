@@ -38,6 +38,7 @@ from .contract import (
     LICENCE,
     LINEAR_ELASTICITY,
     MODULE,
+    MULTIBODY,
     OPAQUE,
     VERSION,
     CaseUnsupported,
@@ -978,6 +979,123 @@ class SU2Backend(ExternalSolver):
                                          "history": str(self.history), "status": "converged"})
 
 
+# ---------------------------------------------------------------------------------------------- MBDyn (multibody)
+class MBDynBackend(ExternalSolver):
+    """Rigid-body dynamics through MBDyn, judged by the **exact** period of a pendulum.
+
+    What it takes: a :meth:`~.contract.SolverCase.pendulum` -- length, mass, gravity and the release angle. The
+    ``.mbd`` is written here (that file *is* the case), ``mbdyn`` integrates it, and the period comes back from the
+    ``.mov`` trajectory by interpolating the first zero crossing of the node's ``x``.
+
+    The number that makes it an answer: the exact period is ``T = 4 sqrt(L/g) K(sin(theta0/2))``, and the textbook
+    ``2*pi*sqrt(L/g)`` is **0,048 % short** at five degrees. A backend checked against the textbook would be judged
+    by an approximation coarser than itself. Measured on 01/12/2026 (L = 1 m, g = 9,80665 m/s2, 5 degrees, dt = 1 ms,
+    4 s): **2,007371 s** measured against **2,007365 s** exact -- 0,0003 %.
+
+    Where the binary lives: MBDyn has no package on macOS, on conda-forge or on Ubuntu, so a working one is usually
+    outside this filesystem -- in a VM or a container. :data:`~.mbdyn.COMMAND_ENV` takes the **whole command line**
+    (``PINNEAPPLE_MBDYN="limactl shell opm -- mbdyn"``) for exactly that, and the check reports which one it found.
+    """
+
+    name = "mbdyn"
+    kind = "mbdyn"
+    #: MBDyn escreve esta linha ao terminar a integração.
+    converged_markers = (r"MBDyn terminated normally",)
+    divergence_markers = (r"An error occurred during the execution", r"singular", r"failed to converge")
+
+    @property
+    def input_path(self) -> Path:
+        return self.workdir / "caso.mbd"
+
+    @property
+    def mov_path(self) -> Path:
+        return self.workdir / "caso.mov"
+
+    def _requirements(self) -> Sequence[Requirement]:
+        from . import mbdyn
+
+        fix = ('construa do fonte (não há pacote para macOS, conda-forge ou Ubuntu 24.04; ver '
+               'docs/guides/external_solver_contract.md) ou aponte o solver que já existe com '
+               f'{mbdyn.COMMAND_ENV}="limactl shell <vm> -- mbdyn"')
+
+        def found() -> tuple[bool, str, str]:
+            argv = mbdyn.command()
+            if not argv:
+                return False, f"mbdyn não está no PATH e {mbdyn.COMMAND_ENV} não aponta para nenhum", fix
+            return True, " ".join(argv), ""
+
+        executable = self._probe(EXECUTABLE, "mbdyn", found, fix=fix)
+        version = Requirement(VERSION, "MBDyn version", True, "não sondada: o binário não respondeu a -v")
+        if executable.ok:
+            detalhe = mbdyn.version_of(mbdyn.command())
+            if detalhe:
+                version = Requirement(VERSION, "MBDyn version", True, detalhe)
+            else:
+                version = Requirement(VERSION, "MBDyn version", False,
+                                      "o binário não anunciou a versão em -v, e sem ela duas trajetórias não são "
+                                      "comparáveis", fix)
+        return (executable, version, Requirement(LICENCE, "MBDyn licence", True, "none: MBDyn is GPL-2.0+"))
+
+    def prepare(self, case: SolverCase) -> Path:
+        if case.physics != MULTIBODY:
+            raise CaseUnsupported(f"mbdyn runs the multibody case, not {case.physics!r}")
+        from . import mbdyn
+
+        gravidade = next((float(load.get("value", 9.80665)) for load in case.loads
+                          if load.get("type") == "gravity"), 9.80665)
+        final = case.parameters.get("final_time")
+        self.input_path.write_text(
+            mbdyn.write_input(length=float(case.geometry.get("length", 1.0)),
+                              mass=float(case.material.get("mass", 1.0)), gravity=gravidade,
+                              angle_deg=float(case.geometry.get("angle_deg", 5.0)),
+                              final_time=None if final is None else float(final),
+                              time_step=float(case.parameters.get("time_step", 1e-3))), encoding="utf-8")
+        self.case = case
+        return self.workdir
+
+    def _start(self, timeout: float | None) -> RunHandle:
+        from . import mbdyn
+
+        argv = mbdyn.command()
+        if not argv:
+            raise SolverError(f"mbdyn não está instalado: veja check_environment() para o que falta e o remédio "
+                              f"(ou aponte {mbdyn.COMMAND_ENV})")
+        processo = self._spawn([*argv, self.input_path.name])
+        return RunHandle.new(self.name, self.workdir, argv=[*argv, self.input_path.name], log_path=self.log_path,
+                             process=processo)
+
+    def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
+        log = handle.read_log()
+        return classify_run(backend=self.name, log=log, returncode=returncode,
+                            converged=self.converged_markers, divergence=self.divergence_markers,
+                            artefacts={"caso.mov": self.mov_path.is_file()},
+                            elapsed_s=handle.elapsed_s, version=self._known_version())
+
+    def _results(self) -> SolverResults:
+        from . import mbdyn
+
+        caso = self.case or SolverCase()
+        comprimento = float(caso.geometry.get("length", 1.0))
+        angulo = float(caso.geometry.get("angle_deg", 5.0))
+        gravidade = next((float(load.get("value", 9.80665)) for load in caso.loads
+                          if load.get("type") == "gravity"), 9.80665)
+        passo = float(caso.parameters.get("time_step", 1e-3))
+        medido = mbdyn.read_period(self.mov_path, passo)
+        exato = mbdyn.exact_period(comprimento, gravidade, angulo)
+        pequenas = mbdyn.small_angle_period(comprimento, gravidade)
+        escalares: dict[str, float | int] = {
+            "periodo_s": medido, "periodo_exato_s": exato, "periodo_pequenas_amplitudes_s": pequenas,
+            "erro_periodo_pct": 100.0 * abs(medido - exato) / exato,
+            "diferenca_das_formulas_pct": 100.0 * abs(exato - pequenas) / exato,
+            "length": comprimento, "angle_deg": angulo, "time_step": passo,
+        }
+        return SolverResults(backend=self.name, version=self._known_version(), scalars=escalares,
+                             units={"periodo_s": "s", "periodo_exato_s": "s", "erro_periodo_pct": "%"},
+                             provenance={"physics_domain": "multibody", "input": str(self.input_path),
+                                         "trajectory": str(self.mov_path), "status": "converged"})
+
+
+
 def _is_number(s: str) -> bool:
     try:
         float(s)
@@ -989,7 +1107,7 @@ def _is_number(s: str) -> bool:
 # ---------------------------------------------------------------------------------------------- registry
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
-                                                     SU2Backend)
+                                                     SU2Backend, MBDynBackend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

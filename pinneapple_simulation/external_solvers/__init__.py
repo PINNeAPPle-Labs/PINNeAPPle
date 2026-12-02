@@ -211,6 +211,7 @@ from .backends import (
     CalculiXBackend,
     FEniCSxBackend,
     MatlabBackend,
+    MBDynBackend,
     OpenFOAMBackend,
     SolidFEMBackend,
     SU2Backend,
@@ -259,7 +260,7 @@ __all__ = [
     "ExternalSolver", "SolverError", "SolverUnavailable", "CaseUnsupported", "RunUnusable", "classify_run",
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
-    "SU2Backend",
+    "MBDynBackend", "SU2Backend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

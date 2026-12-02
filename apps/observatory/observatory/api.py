@@ -41,6 +41,7 @@ from pinneapple_physics.astro.phenomena import (
     lunar_eclipses,
     lunar_phase_events,
     moon_phase,
+    observing_window,
     planet_events,
     planetary_transits,
     rise_transit_set,
@@ -552,16 +553,7 @@ def target(name: str = "jupiter", lat: float = -23.5505, lon: float = -46.6333, 
     msep = frames.angular_separation(ra, dec, moon.ra, moon.dec)
     X = airmass(alt)
     dark = sun < -18
-    ok = dark & (alt >= min_alt)
-    win = None
-    if ok.any():
-        idx = np.nonzero(ok)[0]
-        runs = np.split(idx, np.nonzero(np.diff(idx) > 1)[0] + 1)
-        best = max(runs, key=lambda r: len(r))
-        k = best[np.argmax(alt[best])]
-        win = {"start": _iso(jds[best[0]]), "end": _iso(jds[best[-1]]), "best": _iso(jds[k]),
-               "max_alt": float(alt[k]), "airmass": float(X[k]), "moon_separation": float(msep[k]),
-               "moon_alt": float(moon.alt_apparent[k]), "hours": len(best) / 6.0}
+    win = observing_window(jds, alt, sun, moon.alt_apparent, msep, min_alt)
     return {"name": name, "t": tt.iso(), "jd": jds.tolist(), "times": [Time(j).iso() for j in jds[::6]],
             "alt": np.round(alt, 3).tolist(), "airmass": [None if not np.isfinite(x) or x > 40 else round(float(x), 3)
                                                         for x in X],

@@ -86,6 +86,40 @@ def test_sky_now_is_body_summary(client):
     assert d["now"]["moon"]["airmass"] > 1 and d["now"]["moon"]["phase_angle"] > 0
 
 
+def test_observing_window_selection():
+    """The window is the longest dark run above ``min_alt`` and its highest sample; a gap of more than one step
+    splits a run, and a target that never qualifies has no window."""
+    from pinneapple_physics.astro import Time
+    from pinneapple_physics.astro.phenomena import observing_window
+    jd0 = 2460000.5
+    jds = jd0 + np.arange(0, 13) / 24.0                       # one sample an hour
+    alt = np.array([10.0, 40.0, 35.0, 20.0, 20.0, 35.0, 20.0, 70.0, 45.0, 30.0, 20.0, 10.0, 5.0])
+    sun = np.array([-20.0] * 4 + [-10.0] + [-20.0] * 8)       # sample 4 is not dark
+    moon_alt, moon_sep = np.full(13, -30.0), np.linspace(10.0, 130.0, 13)
+    w = observing_window(jds, alt, sun, moon_alt, moon_sep, min_alt=30.0, step_min=60.0)
+    # runs of samples above 30 deg in the dark: [1, 2], [5], [7, 8, 9] -- the third is the longest
+    assert (w["start"], w["end"], w["best"]) == (Time(jds[7]).iso(), Time(jds[9]).iso(), Time(jds[7]).iso())
+    assert w["max_alt"] == 70.0 and w["hours"] == 3.0 and w["moon_alt"] == -30.0
+    assert w["moon_separation"] == 80.0
+    assert observing_window(jds, alt, sun, moon_alt, moon_sep, min_alt=80.0) is None
+    assert observing_window(jds, alt, np.zeros(13), moon_alt, moon_sep, min_alt=30.0) is None   # daylight
+
+
+def test_target_best_window_is_observing_window(client):
+    """The best window of /api/analysis/target, with the values it gave before the analysis moved into the library."""
+    d = client.get(f"/api/analysis/target?name=saturn&t=2026-10-13T20:00:00Z&{SP}").json()
+    w = d["best_window"]
+    assert (w["start"], w["end"], w["best"]) == ("2026-10-13T22:40:00.000005Z", "2026-10-14T06:00:00Z",
+                                                 "2026-10-14T02:20:00.000022Z")
+    assert w["hours"] == 7.5 and w["max_alt"] == pytest.approx(64.77263024277737, abs=1e-9)
+    assert w["airmass"] == pytest.approx(1.104852994534268, abs=1e-9)
+    assert w["moon_separation"] == pytest.approx(130.07896701177972, abs=1e-9)
+    assert w["moon_alt"] == pytest.approx(-24.515956912188283, abs=1e-9)
+    star = client.get(f"/api/analysis/target?name=HR 6134&t=2026-10-13T20:00:00Z&{SP}&min_alt=20").json()["best_window"]
+    assert star["hours"] == 1.0 and star["start"] == "2026-10-13T22:30:00Z"    # the 'HR <n>' path
+    assert client.get(f"/api/analysis/target?name=jupiter&t=2026-10-13T20:00:00Z&{SP}&min_alt=60").json()["best_window"] is None
+
+
 def test_system(client):
     d = client.get(f"/api/system?t={T}&days=10").json()
     assert len(d["jd"]) == 21 and set(d["planets"]) >= {"earth", "mars", "jupiter"}

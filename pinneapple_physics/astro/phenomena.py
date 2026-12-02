@@ -148,6 +148,36 @@ def sky_state(sun_alt_deg: float) -> str:
     return "night"
 
 
+def observing_window(jds, alt, sun_alt, moon_alt, moon_sep, min_alt: float = 30.0, step_min: float = 10.0,
+                     dark_sun_alt: float = -18.0) -> dict | None:
+    """The best stretch of an observing run for a target, from curves sampled at ``step_min`` minutes.
+
+    The window is the longest run of consecutive samples with the Sun below ``dark_sun_alt`` (astronomical night)
+    and the target at or above ``min_alt``; inside it, the sample where the target is highest is the best moment.
+    ``jds`` are UTC Julian dates; ``alt``, ``moon_alt`` and ``moon_sep`` are the target's apparent altitude, the
+    Moon's apparent altitude and the angular separation between the two, in degrees, at those samples.
+
+    Returns ``{"start", "end", "best", "max_alt", "airmass", "moon_separation", "moon_alt", "hours"}`` — times as
+    UTC ISO 8601, the air mass from :func:`.astrometry.airmass`, the length in hours — or ``None`` when no sample
+    qualifies, which is the honest answer for a target that is below ``min_alt`` all night (or in permanent
+    daylight). Runs are taken on the sampled grid: a gap of more than one step ends a run.
+    """
+    jds, alt = np.asarray(jds, dtype=float), np.asarray(alt, dtype=float)
+    ok = (np.asarray(sun_alt, dtype=float) < dark_sun_alt) & (alt >= min_alt)
+    if not ok.any():
+        return None
+    idx = np.nonzero(ok)[0]
+    runs = np.split(idx, np.nonzero(np.diff(idx) > 1)[0] + 1)
+    best = max(runs, key=len)
+    k = best[np.argmax(alt[best])]
+    X = airmass(alt)
+    return {"start": Time(jds[best[0]]).iso(), "end": Time(jds[best[-1]]).iso(), "best": Time(jds[k]).iso(),
+            "max_alt": float(alt[k]), "airmass": float(X[k]),
+            "moon_separation": float(np.asarray(moon_sep, dtype=float)[k]),
+            "moon_alt": float(np.asarray(moon_alt, dtype=float)[k]),
+            "hours": len(best) * step_min / 60.0}
+
+
 # ---------------------------------------------------------------------------------------- phases, magnitudes
 def phase_angle(body: str, t: Time, eph=None):
     """Sun-body-Earth angle (deg) and the Sun-body distance (km), geocentric."""

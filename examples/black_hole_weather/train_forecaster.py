@@ -21,20 +21,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 
 import numpy as np
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simulate import load_run  # noqa: E402
-
-from pinneapple_physics.blackhole.forecast import (  # noqa: E402
+from pinneapple_physics.blackhole.forecast import (
     DensityCodec,
     TrainConfig,
     make_blocks,
     train_forecaster,
 )
+from pinneapple_physics.blackhole.runs import load_run
 
 
 def split_one(n: int):

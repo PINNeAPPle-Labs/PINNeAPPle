@@ -118,7 +118,7 @@ def extract_ascii_surface_scalar_flux(
     header = binary_reader.read_header(raw.encode())
     if header.fmt != "ascii" or header.klass != "surfaceScalarField":
         raise ValueError("only ASCII surfaceScalarField is supported")
-    dims = re.search(r"\\bdimensions\\s*\\[\\s*([-+\\d\\s]+)\\s*\\]\\s*;", raw)
+    dims = re.search(r"\bdimensions\s*\[\s*([-+\d\s]+)\s*\]\s*;", raw)
     if not dims:
         raise ValueError("missing OpenFOAM field dimensions")
     exponents = tuple(int(v) for v in dims.group(1).split())

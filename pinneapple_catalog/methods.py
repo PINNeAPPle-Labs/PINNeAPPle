@@ -30,8 +30,6 @@ from dataclasses import dataclass
 
 from pinneapple_core.errors import UnknownName
 
-from pinneapple_core.errors import UnknownName
-
 CATEGORIES = {"S": "solver", "T": "training", "E": "equation", "P": "problem"}
 
 

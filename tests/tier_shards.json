@@ -892,7 +892,15 @@
     "tests/test_zarr_store_roundtrip.py",
     "tests/test_zoo_anchors.py",
     "tests/test_zoo_hub_formats.py",
-    "tests/test_zoo_web.py"
+    "tests/test_zoo_web.py",
+    "tests/test_model_source.py",
+    "tests/test_sensor_placement.py",
+    "tests/test_solve_compare_experiment.py",
+    "tests/test_studio_external_flow.py",
+    "tests/test_studio_scene_geometry.py",
+    "tests/test_surrogate_contracts.py",
+    "tests/test_surrogate_library.py",
+    "tests/test_thermal_channel_datasets.py"
    ],
    "reason": "measured 2026-11-25 in eight pieces: every failure has its box in #625 and the four library defects are fixed (PR #2459); still not blocking because 577 files take hours and the runner ceiling is 600 s"
   },
@@ -942,7 +950,7 @@
     "tests/test_lpm_training.py",
     "tests/test_lpm_shift_validation.py"
    ],
-   "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary \u2014 measured 2026-11-28; until that ordering is fixed the shard does not gate"
+   "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary — measured 2026-11-28; until that ordering is fixed the shard does not gate"
   }
  ]
 }

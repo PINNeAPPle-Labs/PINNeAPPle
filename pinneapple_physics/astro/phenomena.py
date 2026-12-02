@@ -6,10 +6,12 @@ bracket the sign changes (or the minima), then refine by bisection / golden-sect
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from . import frames
-from .astrometry import Observer, apparent
+from .astrometry import Observer, airmass, apparent, extinction_mag
 from .ephemeris import AU_KM, PLANETS, RADIUS_KM, default_ephemeris
 from .timescales import DAY_S, Time, datetime_from_jd
 
@@ -209,6 +211,43 @@ def magnitude(body: str, t: Time, eph=None):
         "pluto": -1.00 + 0 * i,
     }[body]
     return f + rd
+
+
+# ------------------------------------------------------------------------------------------------- body summary
+def _r(x, n=5):
+    """Rounded for display; ``None`` (JSON null) where the number is missing or infinite."""
+    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
+
+
+def body_summary(body: str, t: Time, observer: Observer, eph=None) -> dict:
+    """Everything the sky view needs about one body at one instant, rounded for display (5 decimals ~ 0.04″).
+
+    Topocentric apparent place of date and the astrometric (J2000) one, distance in km and au, light time, range
+    rate, angular diameter from the body's mean radius and visual magnitude. Above about the horizon it adds the
+    air mass and the V extinction; below, those two keys are absent, because the air mass there is meaningless.
+    Everything but the Sun also gets the phase angle, the illuminated fraction, the elongation and the distance
+    from the Sun. ``geocentric`` repeats the place without the observer.
+    """
+    eph = eph or default_ephemeris()
+    p = apparent(body, t, observer, eph)
+    g = apparent(body, t, None, eph)
+    d = float(p.distance_km[0])
+    out = {"name": body, "ra": _r(p.ra[0]), "dec": _r(p.dec[0]), "alt": _r(p.alt[0]), "az": _r(p.az[0]),
+           "alt_apparent": _r(p.alt_apparent[0]), "hour_angle": _r(p.hour_angle[0]),
+           "ra_j2000": _r(p.ra_astrometric[0]), "dec_j2000": _r(p.dec_astrometric[0]),
+           "distance_km": _r(d, 1), "distance_au": _r(d / AU_KM, 7), "light_time_s": _r(p.light_time_s[0], 3),
+           "range_rate_km_s": _r(p.range_rate_km_s[0], 4),
+           "angular_diameter_arcsec": _r(2 * np.degrees(np.arcsin(RADIUS_KM[body] / d)) * 3600, 2),
+           "magnitude": _r(np.ravel(magnitude(body, t, eph))[0], 2)}
+    if p.alt_apparent[0] > -0.5:
+        X = float(airmass(p.alt_apparent[0]))
+        out.update(airmass=_r(X, 3), extinction_mag=_r(float(extinction_mag(p.alt_apparent[0])), 3))
+    if body != "sun":
+        i, r, psi = phase_angle(body, t, eph)
+        out.update(phase_angle=_r(i[0], 3), illuminated=_r((1 + np.cos(np.radians(i[0]))) / 2, 4),
+                   elongation=_r(psi[0], 3), sun_distance_au=_r(r[0] / AU_KM, 6))
+    out["geocentric"] = {"ra": _r(g.ra[0]), "dec": _r(g.dec[0]), "distance_km": _r(g.distance_km[0], 1)}
+    return out
 
 
 # ------------------------------------------------------------------------ elongation, opposition, conjunction

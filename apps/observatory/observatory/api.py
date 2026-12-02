@@ -34,14 +34,13 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from pinneapple_physics.astro import frames
-from pinneapple_physics.astro.astrometry import Observer, airmass, apparent, extinction_mag
-from pinneapple_physics.astro.ephemeris import AU_KM, PLANETS, RADIUS_KM, default_ephemeris
+from pinneapple_physics.astro.astrometry import Observer, airmass, apparent
+from pinneapple_physics.astro.ephemeris import AU_KM, PLANETS, default_ephemeris
 from pinneapple_physics.astro.phenomena import (
+    body_summary,
     lunar_eclipses,
     lunar_phase_events,
-    magnitude,
     moon_phase,
-    phase_angle,
     planet_events,
     planetary_transits,
     rise_transit_set,
@@ -343,28 +342,6 @@ def journey_scene(t: str | None = None):
 
 
 # ------------------------------------------------------------------------------------------------------- sky
-def _body_now(b: str, t: Time, obs: Observer) -> dict:
-    p = apparent(b, t, obs)
-    g = apparent(b, t, None)
-    d = float(p.distance_km[0])
-    out = {"name": b, "ra": _r(p.ra[0]), "dec": _r(p.dec[0]), "alt": _r(p.alt[0]), "az": _r(p.az[0]),
-           "alt_apparent": _r(p.alt_apparent[0]), "hour_angle": _r(p.hour_angle[0]),
-           "ra_j2000": _r(p.ra_astrometric[0]), "dec_j2000": _r(p.dec_astrometric[0]),
-           "distance_km": _r(d, 1), "distance_au": _r(d / AU_KM, 7), "light_time_s": _r(p.light_time_s[0], 3),
-           "range_rate_km_s": _r(p.range_rate_km_s[0], 4),
-           "angular_diameter_arcsec": _r(2 * np.degrees(np.arcsin(RADIUS_KM[b] / d)) * 3600, 2),
-           "magnitude": _r(np.ravel(magnitude(b, t, EPH))[0], 2)}
-    if p.alt_apparent[0] > -0.5:
-        X = float(airmass(p.alt_apparent[0]))
-        out.update(airmass=_r(X, 3), extinction_mag=_r(float(extinction_mag(p.alt_apparent[0])), 3))
-    if b != "sun":
-        i, r, psi = phase_angle(b, t, EPH)
-        out.update(phase_angle=_r(i[0], 3), illuminated=_r((1 + np.cos(np.radians(i[0]))) / 2, 4),
-                   elongation=_r(psi[0], 3), sun_distance_au=_r(r[0] / AU_KM, 6))
-    out["geocentric"] = {"ra": _r(g.ra[0]), "dec": _r(g.dec[0]), "distance_km": _r(g.distance_km[0], 1)}
-    return out
-
-
 @lru_cache(maxsize=64)
 def _almanac(lat, lon, elev, day_jd):
     obs = Observer(lat, lon, elev)
@@ -393,7 +370,7 @@ def sky(lat: float = Query(-23.5505), lon: float = Query(-46.6333), elev: float 
         samples[b] = {"alt": np.round(p.alt_apparent, 4).tolist(), "az": np.round(p.az, 4).tolist(),
                       "ra": np.round(p.ra, 5).tolist(), "dec": np.round(p.dec, 5).tolist(),
                       "dist_km": np.round(p.distance_km, 1).tolist()}
-    now = {b: _body_now(b, tt, obs) for b in BODIES}
+    now = {b: body_summary(b, tt, obs, eph=EPH) for b in BODIES}
     # local "day": from local noon before t to the next, using the longitude for the time zone
     local_noon = math.floor(jd0 + lon / 360.0 - 0.0) + 0.0 - lon / 360.0
     if local_noon > jd0:

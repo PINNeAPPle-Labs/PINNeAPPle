@@ -68,6 +68,24 @@ def test_sky_matches_library(client):
     assert client.get("/api/sky?lat=95&lon=0").status_code == 400
 
 
+def test_sky_now_is_body_summary(client):
+    """The "now" block of /api/sky is astro.phenomena.body_summary, and these are the values it gave before the
+    analysis moved out of the app (characterization: a change here has to be deliberate)."""
+    from pinneapple_physics.astro import Observer, Time
+    from pinneapple_physics.astro.phenomena import body_summary
+    d = client.get(f"/api/sky?{SP}&t={T}&span_h=2&step_min=10").json()
+    obs = Observer(-23.5505, -46.6333, 760)
+    for b in ("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"):
+        assert d["now"][b] == body_summary(b, Time.from_iso(T), obs), b
+    saturn = d["now"]["saturn"]
+    assert (saturn["alt"], saturn["alt_apparent"], saturn["az"]) == (41.70066, 41.71801, 64.44714)
+    assert (saturn["airmass"], saturn["extinction_mag"], saturn["magnitude"]) == (1.501, 0.375, 0.63)
+    assert (saturn["distance_au"], saturn["illuminated"], saturn["elongation"]) == (8.4478352, 0.9999, 169.563)
+    assert d["now"]["mars"]["alt"] == -73.994 and "airmass" not in d["now"]["mars"]    # below the horizon
+    assert "phase_angle" not in d["now"]["sun"] and "illuminated" not in d["now"]["sun"]
+    assert d["now"]["moon"]["airmass"] > 1 and d["now"]["moon"]["phase_angle"] > 0
+
+
 def test_system(client):
     d = client.get(f"/api/system?t={T}&days=10").json()
     assert len(d["jd"]) == 21 and set(d["planets"]) >= {"earth", "mars", "jupiter"}

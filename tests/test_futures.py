@@ -11,7 +11,7 @@ import pytest
 
 import pinneapple as pp
 import pinneapple_futures as F
-from pinneapple_futures import plausibility, schema
+from pinneapple_futures import schema
 from pinneapple_futures.labs import exoplanet, programmable_matter
 from pinneapple_futures.labs.mars_habitat import composite_wall, resistance_network
 

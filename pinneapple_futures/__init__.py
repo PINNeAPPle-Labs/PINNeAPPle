@@ -25,11 +25,30 @@ Four things make it a laboratory rather than a generator of settings:
 Command line: ``python -m pinneapple_futures atlas | list | run NAME | ask QUESTION | publish NAME --out DIR``.
 Guide: docs/guides/futures_lab.md.
 """
-from .atlas import Area, Atlas, load as atlas, validate
+from .atlas import Area, Atlas, validate
+from .atlas import load as atlas
 from .core import SpeculativeExperiment, SpeculativeResult, experiments, get, names, register, run
-from .plausibility import AXES, ENGINEERING_VERDICTS, PHYSICS_VERDICTS, Assessment, AxisScore, assess
-from .schema import (PLAUSIBILITY_CLASSES, PROVENANCE_KINDS, STAGES, Claim, Derived, Hypothesis, Input, Proposal,
-                     Scenario, classification, weakest)
+from .plausibility import (
+                     AXES,
+                     ENGINEERING_VERDICTS,
+                     PHYSICS_VERDICTS,
+                     Assessment,
+                     AxisScore,
+                     assess,
+)
+from .schema import (
+                     PLAUSIBILITY_CLASSES,
+                     PROVENANCE_KINDS,
+                     STAGES,
+                     Claim,
+                     Derived,
+                     Hypothesis,
+                     Input,
+                     Proposal,
+                     Scenario,
+                     classification,
+                     weakest,
+)
 from .whatif import DEPENDENCIES, RULE_FAMILIES, Brief, ask
 
 __all__ = ["atlas", "validate", "Atlas", "Area", "ask", "Brief", "DEPENDENCIES", "RULE_FAMILIES",

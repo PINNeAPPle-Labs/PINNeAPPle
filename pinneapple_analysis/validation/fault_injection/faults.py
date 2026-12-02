@@ -23,7 +23,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .problems import BenchmarkProblem, BurgersProblem, Case, Dataset
+from .problems import BenchmarkProblem, BurgersProblem, Case, Dataset, HeatProblem
 
 __all__ = ["Fault", "MODEL_FAULTS", "DATA_FAULTS", "model_faults", "data_faults", "get_fault"]
 
@@ -32,7 +32,8 @@ __all__ = ["Fault", "MODEL_FAULTS", "DATA_FAULTS", "model_faults", "data_faults"
 class Fault:
     """``apply(problem, case_or_dataset, magnitude, rng)``. Model faults return ``(faulty_case, correct_field)``;
     data faults return ``(faulty_dataset, worst relative error of a corrupted sample)`` (0 when the samples are
-    right but the dataset is not: duplicates, leakage)."""
+    right but the dataset is not: duplicates, leakage). ``problems``: the problems the fault has a meaning on (a
+    source-free equation has no source to flip)."""
     name: str
     target: str                       # "model" | "data"
     apply: Callable
@@ -40,6 +41,10 @@ class Fault:
     documented: float | dict[str, float]
     unit: str
     description: str
+    problems: tuple[str, ...] = ("darcy_2d", "burgers_1d", "heat_2d")
+
+    def applies_to(self, problem: str) -> bool:
+        return problem in self.problems
 
     def documented_for(self, problem: str) -> float:
         """The documented magnitude on ``problem`` (a fault can be harder to see on one problem than another)."""
@@ -82,6 +87,8 @@ def _smoothing(p, c, m, rng):
     from scipy.ndimage import gaussian_filter
     if isinstance(p, BurgersProblem):                  # along x, periodic, every snapshot
         out = gaussian_filter(c.field, sigma=(0.0, m), mode="wrap")
+    elif isinstance(p, HeatProblem):                   # in x and y, every snapshot, not across time
+        out = gaussian_filter(c.field, sigma=(0.0, m, m), mode="nearest")
     else:
         out = gaussian_filter(c.field, sigma=m, mode="nearest")
     return c.with_field(out), c.field
@@ -94,6 +101,8 @@ def _wrong_boundary(p, c, m, rng):
         ramp = (x - 0.5) * t / co["t"][-1]
         return c.with_field(c.field + m * float(np.abs(c.inputs["u0"]).max()) * ramp), c.field
     x, _ = np.meshgrid(co["x"], co["y"], indexing="ij")
+    if isinstance(p, HeatProblem):                     # the same ramp on every snapshot
+        x = x[None, :, :]
     return c.with_field(c.field + m * _amp(c) * (1.0 - x)), c.field    # u = m max|u| on x = 0 instead of 0
 
 
@@ -115,7 +124,7 @@ def _source_sign_flip(p, c, m, rng):
 
 
 def _out_of_range(p, c, m, rng):
-    if isinstance(p, BurgersProblem):                  # inputs (1 + m) larger; the model scales its answer linearly
+    if isinstance(p, (BurgersProblem, HeatProblem)):                  # inputs (1 + m) larger; the model scales its answer linearly
         u0 = c.inputs["u0"] * (1 + m)
         faulty = replace(c, inputs={"u0": u0}, field=c.field * (1 + m))
         return faulty, p.resolve(c, u0=u0)
@@ -127,6 +136,8 @@ def _out_of_range(p, c, m, rng):
 
 
 def _stale_model(p, c, m, rng):
+    if isinstance(p, HeatProblem):                     # trained when the diffusivity was (1 + m) k
+        return c.with_field(p.resolve(c, k=c.params["k"] * (1 + m))), c.field
     if isinstance(p, BurgersProblem):                  # trained when the viscosity was (1 + m) nu
         return c.with_field(p.resolve(c, nu=c.params["nu"] * (1 + m))), c.field
     a = c.inputs["a"]                                  # Darcy: trained when the low permeability was (1 + m) low
@@ -147,7 +158,8 @@ MODEL_FAULTS = [
     Fault("wrong_boundary", "model", _wrong_boundary, (0.01, 0.02, 0.05, 0.1, 0.2, 0.5), 0.1, "fraction of max |u|",
           "Darcy: u = m max|u| on x = 0 (linear in x); Burgers: a ramp of m max|u0| that breaks periodicity"),
     Fault("source_sign_flip", "model", _source_sign_flip, (0.05, 0.1, 0.2, 0.5, 1.0), 0.2, "fraction",
-          "Darcy: f -> -f for x < m; Burgers: u u_x -> -u u_x for the last fraction m of the time span"),
+          "Darcy: f -> -f for x < m; Burgers: u u_x -> -u u_x for the last fraction m of the time span",
+          problems=("darcy_2d", "burgers_1d")),          # heat 2-D has no source and no advection to flip
     Fault("out_of_range", "model", _out_of_range, (0.1, 0.3, 1.0, 2.0, 4.0), 1.0, "relative excess",
           "inputs (1 + m) beyond the training range (Darcy: high permeability; Burgers: amplitude); the model "
           "saturates (Darcy) or scales linearly (Burgers)"),
@@ -164,6 +176,8 @@ def _pick(n: int, frac: float, rng) -> np.ndarray:
 
 def _coefficient_drift(p, ds, m, rng):
     def bad(c):
+        if isinstance(p, HeatProblem):
+            return c.with_field(_memo(c, ("drift", p.name, m), lambda: p.resolve(c, k=c.params["k"] * (1 + m))))
         if isinstance(p, BurgersProblem):
             return c.with_field(_memo(c, ("drift", p.name, m), lambda: p.resolve(c, nu=c.params["nu"] * (1 + m))))
         return c.with_field(_memo(c, ("drift", p.name, m), lambda: p.resolve(c, axis_weights=(1.0, 1.0 + m))))
@@ -206,7 +220,7 @@ def _swapped_channels(p, ds, m, rng):
     idx = set(int(i) for i in _pick(len(cases), m, rng))
 
     def swap(c):
-        if isinstance(p, BurgersProblem):              # snapshots stored in reverse time order
+        if isinstance(p, (BurgersProblem, HeatProblem)):   # snapshots stored in reverse time order
             return c.with_field(c.field[::-1].copy())
         return replace(c, inputs={"a": c.field.copy()}, field=c.inputs["a"].copy())
     out = [swap(c) if i in idx else c for i, c in enumerate(cases)]
@@ -227,7 +241,7 @@ DATA_FAULTS = [
     Fault("unit_mixup", "data", _unit_mixup, (0.05, 0.1, 0.25, 1.0), 0.05, "fraction of samples",
           "outputs stored in mm instead of m (x 1000)"),
     Fault("swapped_channels", "data", _swapped_channels, (0.05, 0.1, 0.25, 1.0), 0.05, "fraction of samples",
-          "Darcy: input and output channels swapped; Burgers: snapshots in reverse time order"),
+          "Darcy: input and output channels swapped; Burgers and heat: snapshots in reverse time order"),
 ]
 
 

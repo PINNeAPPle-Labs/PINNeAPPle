@@ -28,7 +28,7 @@ from typing import Any
 
 import numpy as np
 
-from .problems import BenchmarkProblem, BurgersProblem, Case, DarcyProblem, Dataset
+from .problems import BenchmarkProblem, BurgersProblem, Case, DarcyProblem, Dataset, HeatProblem
 
 __all__ = ["score", "flags", "default_checks", "check_library", "dataset_checks", "TORSION_MAX"]
 
@@ -211,12 +211,58 @@ def _burgers_library(p: BurgersProblem) -> dict[str, Any]:
     }
 
 
+# ====================================================================== Heat 2-D
+def _heat_fd_residual(u: np.ndarray, case: Case, problem: HeatProblem) -> float:
+    from pinneapple_check.numerics import GridD, rel_rms
+    D = GridD(problem.coords(case), {"u": u})
+    ut, uxx, uyy = D.dt("u"), D.dd("u", "x", "x"), D.dd("u", "y", "y")
+    k = float(case.params["k"])
+    return rel_rms(ut - k * (uxx + uyy), [ut, k * uxx, k * uyy], D.interior)
+
+
+def _heat_ic(u: np.ndarray, case: Case) -> float:
+    u0 = case.inputs["u0"]
+    return float(np.abs(u[0] - u0).max() / max(np.abs(u0).max(), 1e-300))
+
+
+def _heat_boundary(u: np.ndarray, case: Case) -> float:
+    faces = [u[:, 0, :], u[:, -1, :], u[:, :, 0], u[:, :, -1]]     # the nodes on the boundary are on the grid
+    return float(max(np.abs(fc).max() for fc in faces) / max(np.abs(u).max(), 1e-300))
+
+
+def _heat_energy(u: np.ndarray, case: Case) -> float:
+    e = (u ** 2).sum(axis=(1, 2))
+    return float(max(np.diff(e).max(), 0.0) / max(e[0], 1e-300))
+
+
+def _heat_library(p: HeatProblem) -> dict[str, Any]:
+    m = _vc()
+    env = m.envelope_check(p.envelope(), p.features, min_score=0.5, name="training envelope")
+    env.description = "1 - physics_audit.Envelope score of the input features (amplitude, spectral centroid, k)"
+    return {
+        "residual (finite differences)": _check(
+            "residual (finite differences)", "residual", lambda u, c: _heat_fd_residual(u, c, p), 0.35,
+            "pinneapple_check.numerics GridD: u_t - k (u_xx + u_yy) over the interior / rms of |terms|"),
+        "initial condition": _check(
+            "initial condition", "boundary", _heat_ic, 0.02, "max |u(x, y, 0) - u0| / max |u0|"),
+        "boundary condition (u = 0)": _check(
+            "boundary condition (u = 0)", "boundary", _heat_boundary, 0.1,
+            "max |u| on the boundary nodes / max |u|"),
+        "energy decay": _check(
+            "energy decay", "invariant", _heat_energy, 1e-3,
+            "largest increase of the L2 norm of u between snapshots / its initial value (Dirichlet heat never grows)"),
+        env.name: env,
+    }
+
+
 # ====================================================================== sets
 _DEFAULT = {
     "darcy_2d": ("residual (finite differences)", "boundary condition (u = 0)",
                  "bounds (0 <= u <= max torsion / a_min)", "training envelope"),
     "burgers_1d": ("residual (finite differences)", "initial condition", "bounds (max |u| <= max |u0|)",
                    "training envelope"),
+    "heat_2d": ("residual (finite differences)", "initial condition", "boundary condition (u = 0)",
+                "energy decay", "training envelope"),
 }
 
 
@@ -226,6 +272,8 @@ def check_library(problem: BenchmarkProblem) -> dict[str, Any]:
         return _darcy_library(problem)
     if isinstance(problem, BurgersProblem):
         return _burgers_library(problem)
+    if isinstance(problem, HeatProblem):
+        return _heat_library(problem)
     raise TypeError(f"no checks for {type(problem).__name__}")
 
 

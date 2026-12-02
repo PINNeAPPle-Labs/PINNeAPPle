@@ -119,7 +119,7 @@ def _time_warp(p, c, q):
 
 GENERATORS: dict[str, Generator] = {g.name: g for g in [
     Generator("mutant", {"bias": (-0.15, 0.15), "scale": (-0.3, 0.3), "smoothing": (0.0, 4.0), "noise": (0.0, 0.05)},
-              _mutant, ("darcy_2d", "burgers_1d"), False,
+              _mutant, ("darcy_2d", "burgers_1d", "heat_2d"), False,
               "fault-library mutation operators combined: smoothing, scale, bias, noise"),
     Generator("smooth_modes", {**{f"c{k}{j}": (-0.4, 0.4) for k in (1, 2) for j in (1, 2)}}, _smooth_modes,
               ("darcy_2d",), False, "u (1 + sum c_kl sin(k pi x) sin(l pi y)): boundary condition kept exactly"),

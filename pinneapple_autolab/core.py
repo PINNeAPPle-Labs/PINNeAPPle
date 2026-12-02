@@ -173,7 +173,7 @@ def _scalars(out: dict) -> dict:
 
 
 def execute(plan: Plan, toolbox: Toolbox, state: dict[str, Any] | None = None, *, stop_on_error: bool = True,
-            log: Callable[[str], None] | None = None) -> Run:
+            log: Callable[[str], None] | None = None, verifier=None) -> Run:
     """Run the plan's steps in order through the toolbox only. Each tool sees the shared ``state`` (earlier
     outputs by tool name, plus whatever the caller put there; ``_plan`` and ``_evidence`` hold the plan and the
     evidence so far) and returns a dict stored under its name."""
@@ -189,6 +189,11 @@ def execute(plan: Plan, toolbox: Toolbox, state: dict[str, Any] | None = None, *
             tool = toolbox.tools[s.tool]
             try:
                 out = tool.fn(state, **s.args) or {}
+                if verifier is not None:
+                    from pinneapple_decision.verified_recovery import Diagnostic
+                    verdict = verifier(s, out)
+                    if not isinstance(verdict, Diagnostic) or verdict.approved is not True:
+                        raise ValueError("independent verification refused: " + (verdict.detail if isinstance(verdict, Diagnostic) else "invalid diagnostic"))
                 state[s.tool] = out
                 ev.append(Evidence(i, s.tool, s.args, s.why, (tool.summary or _scalars)(out),
                                    round(time.perf_counter() - t0, 3), True))
@@ -247,7 +252,7 @@ class LLMStepPlanner:
 
 
 def act(mission: str, toolbox: Toolbox, planner: StepPlanner, state: dict[str, Any] | None = None, *,
-        max_steps: int = 200, max_refusals: int = 5, log: Callable[[str], None] | None = None) -> Run:
+        max_steps: int = 200, max_refusals: int = 5, log: Callable[[str], None] | None = None, verifier=None) -> Run:
     """Decide-then-act loop: ask ``planner`` for one step, check it against the toolbox, run it, record the
     evidence, repeat until the planner is done, ``max_steps`` or ``max_refusals`` consecutive refused / failed
     steps. Same :class:`Tool` / :class:`Evidence` contract as :func:`execute`; the returned plan lists the steps
@@ -280,6 +285,11 @@ def act(mission: str, toolbox: Toolbox, planner: StepPlanner, state: dict[str, A
             tool = toolbox.tools[s.tool]
             try:
                 out = tool.fn(state, **s.args) or {}
+                if verifier is not None:
+                    from pinneapple_decision.verified_recovery import Diagnostic
+                    verdict = verifier(s, out)
+                    if not isinstance(verdict, Diagnostic) or verdict.approved is not True:
+                        raise ValueError("independent verification refused: " + (verdict.detail if isinstance(verdict, Diagnostic) else "invalid diagnostic"))
                 state[s.tool] = out
                 ev.append(Evidence(i, s.tool, s.args, s.why, (tool.summary or _scalars)(out),
                                    round(time.perf_counter() - t0, 3), True))

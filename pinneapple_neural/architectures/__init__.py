@@ -14,6 +14,10 @@ from .group_b_registry import GroupBCatalog
 # MeshGraphNet — canonical implementation lives in graphnn
 from .graphnn.mesh_graph_net import MeshGraphNet
 
+# Physics-informed training in latent space (issue #472)
+from .latent_physics.latent_pinn import LatentPINN
+from .latent_physics.physics_mgn import PhysicsInformedMeshGraphNet
+
 # Populate ModelRegistry with all families on import
 from .register_all import register_all as _register_all
 _register_all()
@@ -39,4 +43,7 @@ __all__ = [
     "AFNO",
     "AFNOLayer",
     "GroupBCatalog",
+    # Physics-informed training in latent space
+    "LatentPINN",
+    "PhysicsInformedMeshGraphNet",
 ]

@@ -7,8 +7,9 @@ Reject transitional Reynolds and unsupported turbulent ranges instead of
 assigning them false certainty. No entry/exit/minor losses or roughness model.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+
 import math
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -55,5 +56,5 @@ def generate_pipe_reference(velocities_m_s, diameters_m, **kwargs) -> list[dict]
         raise ValueError("velocities and diameters must have equal lengths")
     return [
         {"velocity_m_s": v, "diameter_m": d, **vars(straight_pipe_pressure_drop(v, d, **kwargs))}
-        for v, d in zip(velocities_m_s, diameters_m)
+        for v, d in zip(velocities_m_s, diameters_m, strict=True)
     ]

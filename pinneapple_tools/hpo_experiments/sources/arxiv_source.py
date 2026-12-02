@@ -4,8 +4,8 @@ from __future__ import annotations
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
 
 
 @dataclass
@@ -15,8 +15,8 @@ class ArxivPaper:
     summary: str
     url: str
     published: str
-    authors: List[str]
-    categories: List[str]
+    authors: list[str]
+    categories: list[str]
 
 
 class ArxivSource:
@@ -30,9 +30,9 @@ class ArxivSource:
         topic: str,
         *,
         k: int = 10,
-        categories: Optional[Sequence[str]] = None,
+        categories: Sequence[str] | None = None,
         timeout_s: int = 30,
-    ) -> List[ArxivPaper]:
+    ) -> list[ArxivPaper]:
         cat_q = ""
         if categories:
             cat_q = " AND (" + " OR ".join([f"cat:{c}" for c in categories]) + ")"
@@ -54,7 +54,7 @@ class ArxivSource:
         root = ET.fromstring(data)
         ns = {"atom": "http://www.w3.org/2005/Atom"}
 
-        out: List[ArxivPaper] = []
+        out: list[ArxivPaper] = []
         for entry in root.findall("atom:entry", ns):
             entry_id = (entry.findtext("atom:id", default="", namespaces=ns) or "").strip()
             arxiv_id = entry_id.split("/")[-1]

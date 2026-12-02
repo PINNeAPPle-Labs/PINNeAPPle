@@ -50,7 +50,7 @@ SOURCES = (
                   "astrophysics", "classification"),
     PhysicsSource("sdss17", "Stellar Classification SDSS17",
                   "https://www.kaggle.com/datasets/fedesoriano/stellar-classification-dataset-sdss17",
-                  "astronomy", "classification"),
+                  "astrophysics", "classification"),
     PhysicsSource("exoplanet_archive", "NASA Exoplanet Archive",
                   "https://exoplanetarchive.ipac.caltech.edu", "astrophysics", "tabular_observations"),
     PhysicsSource("cern_open_data", "CERN Open Data", "https://opendata.cern.ch",

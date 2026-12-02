@@ -1004,12 +1004,12 @@
   "seconds": 5.18
  },
  "pinneapple_design.geometry.mesh.generate:generate_mesh": {
-  "code_hash": "406bfc7de2546fba",
+  "code_hash": "03c6626197308f18",
   "inputs": {},
   "ok": true,
   "recorded": "2026-10-31",
   "returned": "dict",
-  "seconds": 5.62
+  "seconds": 3.37
  },
  "pinneapple_design.geometry.mesh.mesher_2d:mesh_rectangle_structured": {
   "code_hash": "b7d0bc7848eea8a2",
@@ -1034,6 +1034,84 @@
   "recorded": "2026-10-31",
   "returned": "RBFInterpolator",
   "seconds": 0.0
+ },
+ "pinneapple_design.geometry.runner_ramp:facetas_abertas": {
+  "code_hash": "ed94e9ff9e7cc9be",
+  "inputs": {
+   "faces": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     2,
+     3
+    ],
+    [
+     0,
+     1,
+     3
+    ],
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "int",
+  "seconds": 9.26
+ },
+ "pinneapple_design.geometry.runner_ramp:parametros": {
+  "code_hash": "2f7f47cf82ceaff9",
+  "inputs": {
+   "r": {
+    "caso": "A",
+    "comprimento": 36.0,
+    "face_reta_deg": 21.8,
+    "largura": 1.5,
+    "s_fim": 30.0,
+    "s_inicio": 12.0,
+    "z_crista": 0.0,
+    "z_pe": -4.0
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_design.geometry.runner_ramp:solido": {
+  "code_hash": "19653e64a4d6c8f7",
+  "inputs": {
+   "n_s": 30,
+   "r": {
+    "caso": "A",
+    "comprimento": 36.0,
+    "face_reta_deg": 21.8,
+    "largura": 1.5,
+    "s_fim": 30.0,
+    "s_inicio": 12.0,
+    "z_crista": 0.0,
+    "z_pe": -4.0
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "tuple",
+  "seconds": 0.0
+ },
+ "pinneapple_design.geometry.runner_ramp:validar": {
+  "code_hash": "1f59b996426e3294",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "dict",
+  "seconds": 9.83
  },
  "pinneapple_design.geometry.vehicle_cad:drill_assembly": {
   "code_hash": "8ee266e9dd995686",
@@ -1621,6 +1699,57 @@
   "returned": "SurrogateFit",
   "seconds": 6.51
  },
+ "pinneapple_design.suspension.design:bushing_mass_kg": {
+  "code_hash": "640cbab97d5d9193",
+  "inputs": {
+   "rate_n_per_mm": 900.0
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "float",
+  "seconds": 8.1
+ },
+ "pinneapple_design.suspension.hardpoints:front_corner": {
+  "code_hash": "a4f287e6e0f40984",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "SuspensionSpec",
+  "seconds": 8.52
+ },
+ "pinneapple_design.suspension.structure:boss_mass_kg": {
+  "code_hash": "602311765da50ed9",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_design.suspension.study:suspension_study": {
+  "code_hash": "c13abff95b67494d",
+  "inputs": {
+   "budget": 14,
+   "bump_g": 3.0,
+   "corner_mass_kg": 350.0,
+   "mesh": "coarse",
+   "toe_target_deg_per_kn": 0.45
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "dict",
+  "seconds": 1.67
+ },
+ "pinneapple_design.suspension.study:suspension_verify": {
+  "code_hash": "13f14d444c6f615a",
+  "inputs": {
+   "budget": 14,
+   "mesh": "fine"
+  },
+  "ok": true,
+  "recorded": "2026-11-26",
+  "returned": "dict",
+  "seconds": 31.02
+ },
  "pinneapple_design.thermal.board_cooling.agent:toolbox": {
   "code_hash": "f6ed9bdd825060a6",
   "inputs": {},
@@ -1682,7 +1811,7 @@
   "seconds": 0.06
  },
  "pinneapple_design.thermal.heatsink.field:solve_base_field": {
-  "code_hash": "fe18f21cba856ce9",
+  "code_hash": "f15141d0b55279a0",
   "inputs": {
    "base_depth": 0.08,
    "base_thickness": 0.006,
@@ -1694,9 +1823,9 @@
    "source_width": 0.03
   },
   "ok": true,
-  "recorded": "2026-10-31",
+  "recorded": "2026-11-18",
   "returned": "dict",
-  "seconds": 0.32
+  "seconds": 62.57
  },
  "pinneapple_design.thermal.heatsink.monotone:train_monotone": {
   "code_hash": "4ad89c6ad1fe02e6",

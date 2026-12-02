@@ -5,10 +5,10 @@ neither result counts nor partial boundary months imply field-wide growth.
 """
 from __future__ import annotations
 
-from collections import Counter
-from datetime import date
 import re
-from typing import Iterable
+from collections import Counter
+from collections.abc import Iterable
+from datetime import date
 
 _ID = re.compile(r"(?:arxiv\.org/(?:abs|pdf)/)?((?:\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(?:v\d+)?)$", re.I)
 

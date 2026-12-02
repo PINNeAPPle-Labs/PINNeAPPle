@@ -34,6 +34,7 @@ from typing import Any
 from .assumptions import (
     ASSUMPTIONS,
     MARGINAL,
+    STATUS_ORDER,
     UNKNOWN,
     VALID,
     VIOLATED,
@@ -81,11 +82,28 @@ from .monitor import (
     invariant_check,
     residual_check,
 )
+from .problem_graph import (
+    MESH_STRATEGIES,
+    SIMULATORS,
+    TURBULENCE_MODELS,
+    JustifiedDecision,
+    ProblemGraph,
+    justify_decisions,
+)
+from .problem_profile import (
+    CASE_EQUATIONS,
+    CaseEquation,
+    case_equation,
+    profile_features,
+    profile_from_problem,
+    profile_from_run,
+)
 from .regime import regime_features, roughness_reynolds
 from .routing import PhysicsAwareRouter, RouteDecision
 
 __all__ = [
-    "VALID", "MARGINAL", "VIOLATED", "UNKNOWN", "Condition", "Assumption", "AssumptionCheck", "AssumptionAudit",
+    "VALID", "MARGINAL", "VIOLATED", "UNKNOWN", "STATUS_ORDER", "Condition", "Assumption", "AssumptionCheck",
+    "AssumptionAudit",
     "ASSUMPTIONS", "get_assumption", "Envelope", "ModelProfile", "audit_assumptions",
     "laminar", "turbulent", "hydraulically_smooth", "incompressible", "creeping_flow", "continuum", "boussinesq", "constant_properties",
     "small_strain", "linear_elastic", "lumped_capacitance", "forced_convection", "diffusion_dominated",
@@ -97,6 +115,8 @@ __all__ = [
     "CAUSES", "Cause", "Attribution", "attribute_failure",
     "ACTIONS", "Recommendation", "recommend", "improvement_plan", "design_points",
     "PHENOMENA", "EQUATIONS", "PhysicsKnowledgeGraph", "default_graph",
+    "CASE_EQUATIONS", "CaseEquation", "case_equation", "profile_features", "profile_from_problem", "profile_from_run",
+    "ProblemGraph", "JustifiedDecision", "justify_decisions", "SIMULATORS", "TURBULENCE_MODELS", "MESH_STRATEGIES",
     "regime_features", "roughness_reynolds", "Diagnosis", "diagnose",
 ]
 

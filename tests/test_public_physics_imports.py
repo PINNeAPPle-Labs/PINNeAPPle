@@ -1,10 +1,14 @@
 """Offline scientific regression tests of three external inspiration projects."""
 import math
+
 import pytest
 
-from pinneapple_catalog.public_physics import list_public_physics_sources
 from pinneapple_analysis.retrieval.arxiv_trends import canonical_arxiv_id, monthly_trends
-from pinneapple_physics.pipe_pressure_reference import straight_pipe_pressure_drop, generate_pipe_reference
+from pinneapple_catalog.public_physics import list_public_physics_sources
+from pinneapple_physics.pipe_pressure_reference import (
+    generate_pipe_reference,
+    straight_pipe_pressure_drop,
+)
 
 
 def test_curated_sources_are_distinct_and_not_preapproved():

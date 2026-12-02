@@ -189,9 +189,22 @@ def _bh(ctx):
         ctx.metric(f"{tag}_one_block_mae", r["one_block_mae"])
         ctx.metric(f"{tag}_one_block_persistence", r["one_block_persistence"])
         ctx.metric(f"{tag}_horizon_beats_persistence", r["horizon_mean"]["beats_persistence"])
+        # the mass budget is the check that needs no truth: the solver's own per-frame rate is in the file, and the
+        # lead at which the forecaster first breaks it is recorded per rollout. Recorded as a metric, not a pass/fail:
+        # the faithful port is expected to break it (that is the finding), and the lab should report the number
+        # rather than turn a documented negative result into a threshold nobody set.
+        if "mass_rate_max" in r:
+            ctx.metric(f"{tag}_mass_rate_solver", float(r["mass_rate_max"]))
+        viol = [v for v in r.get("mass_check_first_violation", []) if v is not None]
+        if viol:
+            ctx.metric(f"{tag}_mass_check_first_violation_median", float(np.median(viol)))
+        if r.get("mass_check_first_violation"):
+            ctx.metric(f"{tag}_mass_check_never_fires", float(len(r["mass_check_first_violation"]) - len(viol)))
+        r2 = np.asarray(sc["r2"], dtype=float) if "r2" in sc else None    # older runs predate the column
         ds.add(model=tag.split("_")[0], test=r["test"], lead=lead, mae=mae, persistence=pers,
                climatology=np.asarray(sc["climatology"]), acc=np.asarray(sc["acc"]),
-               horizon_beats_persistence=float(r["horizon_mean"]["beats_persistence"]))
+               horizon_beats_persistence=float(r["horizon_mean"]["beats_persistence"]),
+               **({} if r2 is None else {"r2": r2}))
         if tag.startswith("res"):
             ctx.check(f"{tag}_beats_persistence_first_block", value=r["one_block_mae"],
                       max=r["one_block_persistence"])

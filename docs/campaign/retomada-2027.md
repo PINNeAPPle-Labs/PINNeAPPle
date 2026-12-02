@@ -102,6 +102,23 @@ como **processo separado**, e o pacote só importa do diretório do repositório
 *Primeiro passo:* `pip install -e .` num venv de trabalho resolve esses quatro e provavelmente mais alguns de hub; os
 outros são dívida de antes e cada um tem seu dono.
 
+**Rodado em 01/12/2026 — o diagnóstico estava certo, e sobram duas coisas de outra natureza.**
+
+```
+/opt/homebrew/bin/python3.11 -m venv --system-site-packages /tmp/pp-inst
+/tmp/pp-inst/bin/pip install -e . --no-deps
+/tmp/pp-inst/bin/python -m pytest tests/test_hub_flow_e2e.py tests/test_interop_hub.py tests/test_onboarding.py
+```
+
+**46 passam, 5 pulam, 1 falha** — o `ModuleNotFoundError` some de todos. As duas que sobram:
+
+- `test_interop_hub::test_api_inspect_and_exports` dá **422** em `/api/export/<id>/parquet` porque o **`pyarrow` não
+  está instalado** (é dependência opcional e o exportador não se registra sem ela): ambiente, `pip install pyarrow`.
+- `tests/test_hub_flow_link.py` **não coleta** na `feat/fokasnets`: `AttributeError: 'list' object has no attribute
+  'get'` em `pinneapple_lab/explorer.py`, porque **esse branch reverteu o guarda do `main`**
+  (`links = m.links if isinstance(m.links, dict) else {}`). É regressão de branch, não do pacote — conferir antes de
+  mergear a `feat/fokasnets`.
+
 ### 3.3 A tela das representações tem uma semente só
 
 `deepsets` 0,198 · `spectral` 0,203 · `graph` 0,205 · `profile` 0,206 no `pp_fin`, e o spread é 4 %. Uma semente, uma
@@ -126,8 +143,17 @@ lê (Cl, Δp, resistência térmica, empuxo). Custo medido: ~1 h por família, m
 ### 3.6 Solver que a campanha não roda aqui
 
 - **Elmer** (4 famílias de eletromagnetismo): sem `.sif` de exemplo, a sintaxe se depura no contêiner; dias.
-- **OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.
-*Primeiro passo:* nenhum até haver demanda de cliente; as duas famílias funcionam com referência analítica/acervo.
+- ~~**OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.~~ **Corrigido em
+  01/12/2026: não há compilação nenhuma, e o caso rodou.** O PPA `opm/ppa` publica **arm64** (o
+  `binary-arm64/Packages.gz` lista `libopm-simulators-bin`), então uma VM Linux com `limactl --vm-type=vz` e um
+  `apt-get install` de 74 MB põe o `flow 2026.10` nativo nesta máquina — sem Docker, sem emulação, cerca de vinte
+  minutos de trabalho. O deck que o gêmeo escreve fechou em **0,51 %** contra a referência de tanque (286,464 bar
+  medidos, 285,000 bar de referência, 300 células, 12 passos, 0,17 s) e o caso de campo do SPE10 (1 122 000 células)
+  roda em ~20 min em 4 núcleos. Evidência e roteiro em
+  `pinneapple-engineering-api/docs/dev/dados/opm-2026-12-01/`; o bloqueio que sobra não é o solver, é a família
+  `pp_reservoir_opm` ainda não ter cartão medido contra ele.
+*Primeiro passo:* nenhum para o Elmer até haver demanda de cliente; para o reservatório, medir o cartão contra o
+`solver` e não só contra o acervo.
 
 ### 3.7 `pp_airfoil_cfd` sem cartão
 

@@ -4,11 +4,18 @@
 (2) Sphere heat — 1D radial PINN (d²T/dr² + 2/r dT/dr = 0), T(1)=0, T(0)=1
     Exact: T(r) = 1 − r. Visualised as 3D midplane contour.
 
-Outputs saved to  examples/pinneapple_arena/_out/3d_pinn/
+Both references are exact solutions of the equations the networks are trained on, so the errors below measure the
+training and not the model of the physics. The run is seeded, and it writes what it measured — with the limits
+applied, pass or fail — to ``3d_pinn_summary.json``, which is what the lab catalogue imports.
+
+Outputs saved to  examples/benchmark_suite/_out/3d_pinn/
 """
 from __future__ import annotations
 
+import json
 import os
+import time
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -40,6 +47,27 @@ PURPLE = "#d2a8ff"
 OUT = os.path.join(os.path.dirname(__file__), "_out", "3d_pinn")
 os.makedirs(OUT, exist_ok=True)
 DEVICE = "cpu"
+
+# The run is seeded so the numbers it writes can be reproduced; without this the network initialisation, and with it
+# every error below, changes from run to run.
+SEED = 0
+torch.manual_seed(SEED)
+
+# The limits are set here, before the run, and written to the summary as they are applied -- never chosen afterwards
+# from the numbers they judge.
+LIMITS = {
+    "rel_l2_laplace_worst_slice": (0.10, "worst of the three z = 0.25, 0.50, 0.75 cross-sections against the "
+                                        "manufactured solution; 10 % is the threshold the figure itself has always "
+                                        "coloured green"),
+    "rel_l2_laplace_all_slices": (0.10, "the same error over the three slices together, which is what the case "
+                                        "claims"),
+    "rel_l2_sphere_radial": (0.01, "T(r) on 500 points of r in [0, 1] against T = 1 - r: a smooth 1-D problem whose "
+                                   "boundary values the ansatz enforces exactly, so 1 % is a loose demand"),
+    "rel_l2_sphere_midplane": (0.01, "the same solution revolved into the z = 0 midplane, inside r <= 1"),
+    "loss_decay_laplace": (1e-2, "final over first training loss: a run that did not descend is not a result, "
+                                 "whatever its field looks like"),
+    "loss_decay_sphere": (1e-2, "the same for the radial solve"),
+}
 
 
 class MLP(nn.Module):
@@ -102,6 +130,7 @@ opt_L   = torch.optim.Adam(model_L.parameters(), lr=1e-3)
 sch_L   = torch.optim.lr_scheduler.CosineAnnealingLR(opt_L, 5000, eta_min=5e-5)
 hist_L  = []
 
+_T0 = time.perf_counter()
 for ep in range(5000):
     opt_L.zero_grad()
     loss = laplace_res(model_L, xyz_col).mean() + \
@@ -110,6 +139,7 @@ for ep in range(5000):
     nn.utils.clip_grad_norm_(model_L.parameters(), 1.0)
     opt_L.step(); sch_L.step()
     hist_L.append(float(loss.detach()))
+TRAIN_L_S = time.perf_counter() - _T0
 
 print(f"  Laplace 3D final loss: {hist_L[-1]:.4e}")
 
@@ -129,6 +159,12 @@ for z_val in [0.25, 0.50, 0.75]:
     err = np.abs(u_p - u_t)
     rel = np.linalg.norm(err) / (np.linalg.norm(u_t) + 1e-12)
     results_L[z_val] = (u_t, u_p, err, rel)
+
+# Over the three slices together: one number for the case, not three that invite picking the flattering one.
+REL_L_ALL = float(np.linalg.norm(np.concatenate([results_L[z][2].ravel() for z in results_L]))
+                  / np.linalg.norm(np.concatenate([results_L[z][0].ravel() for z in results_L])))
+REL_L_WORST = float(max(results_L[z][3] for z in results_L))
+print(f"  rel-L2 over the three slices: {REL_L_ALL:.4f} (worst slice {REL_L_WORST:.4f})")
 
 # ── Figure: 2 rows × 3 cols  (row 0: exact, row 1: PINN, with error bar)
 fig, axes = plt.subplots(2, 3, figsize=(17, 10), facecolor=BG)
@@ -216,6 +252,7 @@ opt_S   = torch.optim.Adam(model_S.parameters(), lr=1e-3)
 sch_S   = torch.optim.lr_scheduler.CosineAnnealingLR(opt_S, 3000, eta_min=1e-5)
 hist_S  = []
 
+_T0 = time.perf_counter()
 for ep in range(3000):
     opt_S.zero_grad()
     loss = sphere_res(model_S, r_col).mean()
@@ -223,6 +260,7 @@ for ep in range(3000):
     nn.utils.clip_grad_norm_(model_S.parameters(), 1.0)
     opt_S.step(); sch_S.step()
     hist_S.append(float(loss.detach()))
+TRAIN_S_S = time.perf_counter() - _T0
 
 print(f"  Sphere heat final loss: {hist_S[-1]:.4e}")
 
@@ -246,6 +284,8 @@ T_mp_true = 1.0 - r_mp
 T_mp_pred = np.where(r_mp <= 1.0, T_mp_pred, np.nan)
 T_mp_true = np.where(r_mp <= 1.0, T_mp_true, np.nan)
 err_mp    = np.abs(T_mp_pred - T_mp_true)
+_inside   = r_mp <= 1.0                     # outside the sphere the field is masked, so it is not part of the error
+REL_S_MID = float(np.linalg.norm(err_mp[_inside]) / np.linalg.norm(T_mp_true[_inside]))
 
 r_v = r_eval.numpy().ravel()
 
@@ -304,4 +344,75 @@ fig.savefig(os.path.join(OUT, "sphere_heat_3d.png"), dpi=160,
 plt.close(fig)
 print("Saved sphere_heat_3d.png")
 
+
+# ── Figure: the two training losses. The decay is a check below, so it is drawn rather than asserted silently ──
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), facecolor=BG)
+fig.suptitle("Training loss — the descent the checks require", color=ACCENT, fontsize=14, fontweight="bold")
+for ax, hist, label, color in ((axes[0], hist_L, "Laplace 3D in [0,1]³", ACCENT),
+                               (axes[1], hist_S, "Radial conduction in a sphere", ORANGE)):
+    ax.set_facecolor(SURF)
+    ax.semilogy(np.arange(len(hist)), hist, color=color, lw=1.4)
+    ax.set_title(label, fontsize=12, pad=8)
+    ax.set_xlabel("epoch"); ax.set_ylabel("loss")
+    ax.grid(True, color=BORD, lw=0.5, alpha=0.7)
+    ax.text(0.97, 0.93, f"{hist[0]:.2e} → {hist[-1]:.2e}", transform=ax.transAxes, ha="right", va="top",
+            color=MUTED, fontsize=10, bbox=dict(boxstyle="round,pad=0.3", facecolor=BG, edgecolor=BORD, alpha=0.85))
+plt.tight_layout(pad=1.2)
+fig.savefig(os.path.join(OUT, "3d_pinn_losses.png"), dpi=160, bbox_inches="tight", facecolor=BG)
+plt.close(fig)
+print("Saved 3d_pinn_losses.png")
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# WHAT THE RUN MEASURED
+# The figures alone cannot be curated: the lab imports the numbers, and the checks are the limits above applied
+# to them, pass or fail.
+# ═════════════════════════════════════════════════════════════════════════════
+
+MEASURED = {
+    "rel_l2_laplace_worst_slice": REL_L_WORST,
+    "rel_l2_laplace_all_slices": REL_L_ALL,
+    **{f"rel_l2_laplace_z{z:g}": float(results_L[z][3]) for z in results_L},
+    "rel_l2_sphere_radial": float(rel_l2_S),
+    "rel_l2_sphere_midplane": REL_S_MID,
+    "loss_decay_laplace": hist_L[-1] / hist_L[0],
+    "loss_decay_sphere": hist_S[-1] / hist_S[0],
+}
+
+CHECKS = []
+for _name, (_limit, _why) in LIMITS.items():
+    _value = MEASURED[_name]
+    CHECKS.append({"name": _name, "kind": "reference" if _name.startswith("rel_l2") else "sanity",
+                   "value": _value, "limit": _limit, "passed": bool(_value <= _limit), "detail": _why})
+
+summary = {
+    "study": "3-D geometry PINNs: Laplace in the unit cube and radial conduction in a sphere",
+    "seed": SEED,
+    "reference": {
+        "laplace": "manufactured solution u* = sin(pi x) sin(pi y) sinh(sqrt(2) pi z) / sinh(sqrt(2) pi), which "
+                   "satisfies Delta u = 0 in [0, 1]^3 exactly and supplies the six faces",
+        "sphere": "T*(r) = 1 - r, the exact solution of nabla^2 T = -2/r with T(0) = 1 and T(1) = 0",
+    },
+    "training": {
+        "laplace": {"epochs": 5000, "collocation": int(N_COL), "boundary_points": int(xyz_bc.shape[0]),
+                    "network": "MLP 3 -> 6 x 128 tanh -> 1", "final_loss": hist_L[-1], "seconds": TRAIN_L_S},
+        "sphere": {"epochs": 3000, "collocation": int(r_col.shape[0]),
+                   "network": "radial MLP 1 -> 5 x 64 tanh -> 1, boundary values exact by construction",
+                   "final_loss": hist_S[-1], "seconds": TRAIN_S_S},
+    },
+    "grid": {"laplace": "100 x 100 on each of z = 0.25, 0.50 and 0.75",
+             "sphere": "500 points on r in [0, 1] and a 120 x 120 midplane, counted inside r <= 1"},
+    "measured": MEASURED,
+    "checks": CHECKS,
+    "decision": "ACCEPT" if all(c["passed"] for c in CHECKS) else "REVIEW",
+}
+
+with open(os.path.join(OUT, "3d_pinn_summary.json"), "w") as fh:
+    json.dump(summary, fh, indent=2)
+print(f"  decision: {summary['decision']}  "
+      f"(Laplace {REL_L_ALL:.4f} over three slices, sphere {float(rel_l2_S):.5f} radial, "
+      f"{REL_S_MID:.5f} midplane)")
+print("Saved 3d_pinn_summary.json")
+
 print(f"\nAll outputs in: {OUT}")
+

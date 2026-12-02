@@ -23,12 +23,12 @@ moon_phase(t)["illuminated_fraction"]
 | `timescales` | UTC, TAI (leap seconds), TT, TDB, UT1 (IERS table when available, else held / 0), ERA, GMST (IAU 2006), GAST |
 | `spk` | JPL SPK reader (DAF, segment types 2 and 3), no SPICE dependency |
 | `frames` | frame bias, IAU 2006 precession, IAU 1980 nutation (terms > 5 mas; < 0.02″ from IAU 2000A), WGS84, horizon, ecliptic, separations |
-| `astrometry` | apparent places: light time, solar deflection, relativistic aberration; refraction (Saemundsson), airmass (Kasten & Young), extinction; catalogue stars with proper motion and parallax |
-| `phenomena` | rise / transit / set, twilight, Moon phase and bright limb, magnitudes, oppositions / conjunctions / greatest elongations, phases, seasons, lunar and solar eclipses (with local circumstances), transits |
-| `satellites` | TLE parsing and CelesTrak fetch with cache, SGP4 → TEME → ITRS, look angles, Earth shadow, magnitudes, visible passes |
+| `astrometry` | apparent places: light time, solar deflection, relativistic aberration; refraction (Saemundsson), airmass (Kasten & Young), extinction; catalogue stars with proper motion and parallax; `resolve_target` for "body or HR \<n\>" |
+| `phenomena` | rise / transit / set, twilight, the best observing window of sampled curves, Moon phase and bright limb, magnitudes, one body's full summary, oppositions / conjunctions / greatest elongations, phases, seasons, lunar and solar eclipses (with local circumstances), transits, all of them merged by `events` |
+| `satellites` | TLE parsing and CelesTrak fetch with cache, `load_tles` merging several groups, SGP4 → TEME → ITRS, look angles, Earth shadow, magnitudes, visible passes |
 | `stars` | Yale BSC5 (9,096 stars), constellation figures, T_eff from B−V, black-body bolometric correction, luminosity, radius, HR diagram, Planck spectra |
 | `orbits` | Kepler's equation, elements ↔ state, planet elements from DE421, light time and relativistic Doppler |
-| `nbody` | leapfrog, Yoshida-4, RK4, DOP853 on Sun + planets + Moon with energy / angular-momentum diagnostics |
+| `nbody` | leapfrog, Yoshida-4, RK4, DOP853 on Sun + planets + Moon with energy / angular-momentum diagnostics, `compare_integrators` side by side against the ephemeris |
 | `surrogate` | physics-informed orbit surrogate (Kepler + τ² × network, full N-body residual) with conformal bands, physics checks and a verdict |
 | `lensing` | the real sky lensed by a Schwarzschild black hole (geodesics from `pinneapple_physics.blackhole.raytrace`), Einstein radius, shadow size vs EHT |
 | `validation` | every accuracy check as data; `run_all()` |

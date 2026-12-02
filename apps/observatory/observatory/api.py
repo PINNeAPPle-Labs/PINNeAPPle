@@ -94,10 +94,6 @@ def _iso(jd):
     return None if jd is None else Time(jd).iso()
 
 
-def _r(x, n=5):
-    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
-
-
 @app.get("/health")
 def health():
     return {"status": "ok", "version": VERSION, "ephemeris": os.path.basename(EPH.path)}

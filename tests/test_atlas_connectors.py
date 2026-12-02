@@ -1,4 +1,5 @@
 import pytest
+
 from pinneapple_atlas.connectors import PublicMetadataClient
 from pinneapple_atlas.inventory import discover_candidates
 

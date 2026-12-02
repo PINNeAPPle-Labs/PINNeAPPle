@@ -1,5 +1,7 @@
 import json
+
 import pytest
+
 from pinneapple_atlas.extra_sources import AdditionalSources
 from pinneapple_atlas.ontology import ScientificRelation
 

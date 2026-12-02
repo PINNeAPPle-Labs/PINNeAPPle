@@ -1,6 +1,6 @@
 """Read-only, bounded public metadata connectors. No network calls at import time."""
 import json
-from urllib.parse import urlencode, quote
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 

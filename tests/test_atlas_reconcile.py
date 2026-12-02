@@ -1,6 +1,6 @@
-from pinneapple_atlas.store import AtlasStore
-from pinneapple_atlas.reconcile import reconcile_dois, doi_equivalences
 from pinneapple_atlas.cli import main
+from pinneapple_atlas.reconcile import doi_equivalences, reconcile_dois
+from pinneapple_atlas.store import AtlasStore
 
 
 def test_only_identical_dois_match(tmp_path):

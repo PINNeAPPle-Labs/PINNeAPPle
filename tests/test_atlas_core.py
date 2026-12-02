@@ -1,5 +1,6 @@
 import pytest
-from pinneapple_atlas import Evidence, Capability, compare_capabilities, build_graph
+
+from pinneapple_atlas import Capability, Evidence, build_graph, compare_capabilities
 
 
 def test_missing_local_is_not_absent():

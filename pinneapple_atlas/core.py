@@ -2,7 +2,7 @@
 
 Unknown is never interpreted as absent, and plans are never treated as working code.
 """
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from typing import Literal
 
 Status = Literal["validated", "implemented", "partial", "planned", "not_identified", "unknown"]

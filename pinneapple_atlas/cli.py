@@ -1,9 +1,10 @@
 """Command-line entry point for Atlas metadata synchronization and inspection."""
 import argparse
 import json
+
+from .reconcile import reconcile_dois
 from .store import AtlasStore
 from .sync import sync_public_query
-from .reconcile import reconcile_dois
 
 
 def main(argv=None):

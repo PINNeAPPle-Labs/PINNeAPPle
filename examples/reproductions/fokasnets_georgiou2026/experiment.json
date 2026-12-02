@@ -1,0 +1,248 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/reproductions/fokasnets_georgiou2026",
+ "title": "FokasNets reproduction (Georgiou, Shukla, Fokas & Karniadakis)",
+ "description": "The elliptic square example of arXiv:2611.33549: the finite Global Relation of the Fokas method completes the missing boundary data inside training, compared with a standard and a lifted PINN under the same budget.",
+ "domain": "physics-informed ML",
+ "methods": [
+  "Fokas-PINN",
+  "lifted PINN",
+  "PINN"
+ ],
+ "modules": [
+  "pinneapple_physics.fokasnets",
+  "pinneapple_physics.fokasnets.neural",
+  "pinneapple_analysis.reproduction"
+ ],
+ "params": {},
+ "scripts": [],
+ "metrics": [
+  {
+   "name": "PINN_E_test",
+   "value": 1.7020946213324145e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_test of eqs. (97)-(98)"
+  },
+  {
+   "name": "PINN_E_interior",
+   "value": 1.2457278120023487e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_interior of eqs. (97)-(98)"
+  },
+  {
+   "name": "PINN_E_dirichlet",
+   "value": 2.539328682606909e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_dirichlet of eqs. (97)-(98)"
+  },
+  {
+   "name": "PINN_E_neumann",
+   "value": 2.873929750066577e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_neumann of eqs. (97)-(98)"
+  },
+  {
+   "name": "PINN_E_missed",
+   "value": 2.2796460547529447e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_missed of eqs. (97)-(98)"
+  },
+  {
+   "name": "lifted_PINN_E_test",
+   "value": 7.286992148507478e-09,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_test of eqs. (97)-(98)"
+  },
+  {
+   "name": "lifted_PINN_E_interior",
+   "value": 4.025987034114048e-09,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_interior of eqs. (97)-(98)"
+  },
+  {
+   "name": "lifted_PINN_E_dirichlet",
+   "value": 4.66915200635152e-16,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_dirichlet of eqs. (97)-(98)"
+  },
+  {
+   "name": "lifted_PINN_E_neumann",
+   "value": 1.3870477939444936e-07,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_neumann of eqs. (97)-(98)"
+  },
+  {
+   "name": "lifted_PINN_E_missed",
+   "value": 1.0778723399849891e-08,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_missed of eqs. (97)-(98)"
+  },
+  {
+   "name": "Fokas-PINN_E_test",
+   "value": 6.753633724618144e-10,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_test of eqs. (97)-(98)"
+  },
+  {
+   "name": "Fokas-PINN_E_interior",
+   "value": 8.501836511922738e-10,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_interior of eqs. (97)-(98)"
+  },
+  {
+   "name": "Fokas-PINN_E_dirichlet",
+   "value": 4.66915200635152e-16,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_dirichlet of eqs. (97)-(98)"
+  },
+  {
+   "name": "Fokas-PINN_E_neumann",
+   "value": 2.4262417682260074e-08,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_neumann of eqs. (97)-(98)"
+  },
+  {
+   "name": "Fokas-PINN_E_missed",
+   "value": 7.644357633116231e-12,
+   "unit": "",
+   "how": "median over seeds [0, 1] of the relative E_missed of eqs. (97)-(98)"
+  },
+  {
+   "name": "construction_trace_error",
+   "value": 5.151996789706742e-13,
+   "unit": "",
+   "how": "the completion fed with the exact solution (Table 10 row square: 3.1e-12)"
+  },
+  {
+   "name": "construction_cond",
+   "value": 7.859520380196113,
+   "unit": "",
+   "how": "condition number of Jr at the exact solution (Table 10 row square: 6.0e3)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "PINN: reproduced E_test",
+   "passed": false,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "reproduction",
+   "kind": "reference"
+  },
+  {
+   "name": "lifted PINN: reproduced E_test",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "reproduction",
+   "kind": "reference"
+  },
+  {
+   "name": "Fokas-PINN: reproduced E_test",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "reproduction",
+   "kind": "reference"
+  },
+  {
+   "name": "construction: trace error below 1e-10",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "kind": "physics"
+  },
+  {
+   "name": "ordering: Fokas-PINN is the most accurate on the completed trace",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "kind": "physics"
+  },
+  {
+   "name": "ordering: Fokas-PINN is the most accurate on `E_test`",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "kind": "physics"
+  },
+  {
+   "name": "ordering: the two lifted models impose the Dirichlet data exactly",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "kind": "physics"
+  },
+  {
+   "name": "Dirichlet data exact in the two lifted models",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "kind": "physics"
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "targets": "examples/reproductions/fokasnets_georgiou2026/TARGETS.md"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "c4872657c",
+  "created": "2026-11-30T15:07:51Z",
+  "seconds": 0.624,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "quality": {}
+}

@@ -212,6 +212,17 @@
   "returned": "NoneType",
   "seconds": 0.32
  },
+ "pinneapple_flow.gallery:example_flow": {
+  "code_hash": "2cb7dc592c805c08",
+  "inputs": {
+   "entry": "wing_design",
+   "group": "industrial"
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.52
+ },
  "pinneapple_flow.identify:identify": {
   "code_hash": "cde645ccefed1fdc",
   "inputs": {
@@ -291,6 +302,50 @@
   "returned": "_GeneratorContextManager",
   "seconds": 0.0
  },
+ "pinneapple_flow.nodes_ext.advisor:build_flow": {
+  "code_hash": "5cceb0699a15854a",
+  "inputs": {
+   "text": "transient heat in a 3D bracket"
+  },
+  "ok": true,
+  "recorded": "2026-11-18",
+  "returned": "FlowBuilder",
+  "seconds": 51.48
+ },
+ "pinneapple_flow.nodes_ext.aircraft_surrogate:build_flow": {
+  "code_hash": "571d9f79b91843ac",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "FlowBuilder",
+  "seconds": 5.39
+ },
+ "pinneapple_flow.nodes_ext.aircraft_surrogate:wants_renders": {
+  "code_hash": "e4fd08c52bd6af18",
+  "inputs": {
+   "text": "a 3-D aircraft surrogate with Blender renders of the streamlines"
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "bool",
+  "seconds": 0.0
+ },
+ "pinneapple_flow.nodes_ext.bio_workflow:build_flow": {
+  "code_hash": "c850f9ea1ca71684",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 7.99
+ },
+ "pinneapple_flow.nodes_ext.chip_design:build_flow": {
+  "code_hash": "2d61ea073e05508e",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 0.0
+ },
  "pinneapple_flow.nodes_ext.core_ts:regime_series": {
   "code_hash": "d0d075efd4f5062a",
   "inputs": {},
@@ -306,6 +361,22 @@
   "recorded": "2026-11-03",
   "returned": "FlowBuilder",
   "seconds": 7.14
+ },
+ "pinneapple_flow.nodes_ext.digital_twin:build_flow": {
+  "code_hash": "8e0270b07f2603d8",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "FlowBuilder",
+  "seconds": 9.57
+ },
+ "pinneapple_flow.nodes_ext.drone_design:build_flow": {
+  "code_hash": "fd4752131dcf94f7",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 6.52
  },
  "pinneapple_flow.nodes_ext.equation_discovery:build_flow": {
   "code_hash": "2af614852789d28a",
@@ -332,14 +403,6 @@
   "recorded": "2026-10-31",
   "returned": "PosixPath",
   "seconds": 0.0
- },
- "pinneapple_flow.nodes_ext.extreme_climate:build_flow": {
-  "code_hash": "978ac1c503f2cdb0",
-  "inputs": {},
-  "ok": true,
-  "recorded": "2026-11-03",
-  "returned": "FlowBuilder",
-  "seconds": 7.26
  },
  "pinneapple_flow.nodes_ext.inverse_workflow:build_flow": {
   "code_hash": "c9daa4ed6b4384c8",
@@ -381,6 +444,14 @@
   "returned": "FlowBuilder",
   "seconds": 6.48
  },
+ "pinneapple_flow.nodes_ext.problemdesign:build_run_draft_flow": {
+  "code_hash": "130113d813ed5be0",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 5.77
+ },
  "pinneapple_flow.nodes_ext.reactors:build_flow": {
   "code_hash": "5e021e182ad4bfae",
   "inputs": {},
@@ -419,6 +490,22 @@
   "recorded": "2026-10-31",
   "seconds": 0.0
  },
+ "pinneapple_flow.nodes_ext.rover_design:build_flow": {
+  "code_hash": "d58bbd8a468bb6c9",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 6.58
+ },
+ "pinneapple_flow.nodes_ext.satellite_design:build_flow": {
+  "code_hash": "fe7e8176b61feb1e",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 0.0
+ },
  "pinneapple_flow.nodes_ext.surrogate_modeling:build_flow": {
   "code_hash": "8e7cdfc1bab73bb2",
   "inputs": {},
@@ -427,13 +514,21 @@
   "returned": "FlowBuilder",
   "seconds": 0.0
  },
- "pinneapple_flow.nodes_ext.time_series_workflow:build_flow": {
-  "code_hash": "6750caaffce8d99a",
+ "pinneapple_flow.nodes_ext.terramechanics:build_flow": {
+  "code_hash": "5ec8865d0fac5fca",
   "inputs": {},
   "ok": true,
   "recorded": "2026-11-03",
   "returned": "FlowBuilder",
   "seconds": 0.0
+ },
+ "pinneapple_flow.nodes_ext.valve_jt:build_flow": {
+  "code_hash": "922dbcaa4241e470",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "FlowBuilder",
+  "seconds": 8.95
  },
  "pinneapple_flow.nodes_ext.veriphysics_grade:build_flow": {
   "code_hash": "ff41119f0e90cae6",
@@ -497,6 +592,16 @@
   "returned": "str",
   "seconds": 0.0
  },
+ "pinneapple_flow.planner.extensions:bundled_flow": {
+  "code_hash": "2d190100fe084ba3",
+  "inputs": {
+   "name": "wing_design"
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "FlowBuilder",
+  "seconds": 0.02
+ },
  "pinneapple_flow.planner.extensions:capabilities": {
   "code_hash": "4652ef4d7aef3520",
   "inputs": {},
@@ -512,6 +617,16 @@
   "recorded": "2026-10-31",
   "returned": "list",
   "seconds": 0.0
+ },
+ "pinneapple_flow.planner.extensions:match": {
+  "code_hash": "9bc68f7b852b3c86",
+  "inputs": {
+   "text": "Quero um surrogate da aerodin\u00e2mica 3D de uma aeronave, alongamento 12, verificado pelo VeriPhysics"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "list",
+  "seconds": 2.6
  },
  "pinneapple_flow.planner.heuristic:sensor_count": {
   "code_hash": "37d8d6c624bc7370",
@@ -1185,6 +1300,14 @@
   "returned": "dict",
   "seconds": 0.15
  },
+ "pinneapple_flow.wrappers:car_wind_tunnel_3d": {
+  "code_hash": "e81d537c38951401",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "dict",
+  "seconds": 168.0
+ },
  "pinneapple_flow.wrappers:compare_preset": {
   "code_hash": "1bd441ccb4a69758",
   "inputs": {},
@@ -1272,6 +1395,14 @@
   "ok": false,
   "recorded": "2026-10-31",
   "seconds": 0.0
+ },
+ "pinneapple_flow.wrappers:pict_cavity": {
+  "code_hash": "90d05865a9594f4f",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "dict",
+  "seconds": 17.38
  },
  "pinneapple_flow.wrappers:rom_compare": {
   "code_hash": "2163477c12dcf776",

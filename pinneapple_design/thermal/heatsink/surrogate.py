@@ -13,8 +13,9 @@ variables and a single model would have to learn a discontinuity at
 
 Run ``python -m pinneapple_design.thermal.heatsink.surrogate`` (``--help`` for the
 sizes) to regenerate the dataset, retrain and write ``surrogate_<mode>.pt`` + its
-trust report into ``ARTIFACTS`` (``apps/heatsink_sizer/artifacts`` unless
-``PINNEAPPLE_HEATSINK_ARTIFACTS`` is set).
+trust report into ``--artifacts`` (default ``ARTIFACTS``: ``$PINNEAPPLE_HEATSINK_ARTIFACTS`` or
+``~/.pinneapple/heatsink``). The HeatSink Sizer app keeps its trained copies in ``apps/heatsink_sizer/artifacts``
+and passes that directory to :func:`load_surrogates`.
 """
 from __future__ import annotations
 
@@ -25,19 +26,18 @@ import tempfile
 import time
 from dataclasses import dataclass
 from multiprocessing import Pool
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
 
 from .engine import DesignInput, OperatingInput, physics_resistance
 
-# trained surrogates and datasets; the HeatSink Sizer app points this at apps/heatsink_sizer/artifacts
-ARTIFACTS = os.environ.get("PINNEAPPLE_HEATSINK_ARTIFACTS") or os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "..", "apps", "heatsink_sizer", "artifacts"))
+# default directory of the trained surrogates and datasets (the library never reads an app's folder by itself)
+ARTIFACTS = os.environ.get("PINNEAPPLE_HEATSINK_ARTIFACTS") or os.path.join(os.path.expanduser("~"), ".pinneapple",
+                                                                            "heatsink")
 
 # Design space the surrogates are trained (and therefore valid) on. mm, W, C, m/s.
-COMMON_RANGES: Dict[str, Tuple[float, float]] = {
+COMMON_RANGES: dict[str, tuple[float, float]] = {
     "base_width_mm": (30.0, 200.0),
     "base_depth_mm": (30.0, 200.0),
     "base_thickness_mm": (2.0, 15.0),
@@ -48,7 +48,7 @@ COMMON_RANGES: Dict[str, Tuple[float, float]] = {
     "source_frac_d": (0.15, 1.0),
     "t_ambient_c": (0.0, 50.0),
 }
-MODE_RANGES: Dict[str, Dict[str, Tuple[float, float]]] = {
+MODE_RANGES: dict[str, dict[str, tuple[float, float]]] = {
     "forced": {"fin_gap_mm": (0.8, 10.0), "air_velocity_m_s": (0.5, 6.0), "power_w": (10.0, 400.0)},
     "natural": {"fin_gap_mm": (2.5, 20.0), "power_w": (1.0, 80.0)},
 }
@@ -87,7 +87,7 @@ def _material_for_k(k: float) -> str:
     return min(MATERIALS, key=lambda m: abs(MATERIALS[m]["k"] - k))
 
 
-def _one(args) -> Optional[Dict[str, float]]:
+def _one(args) -> dict[str, float] | None:
     mode, p = args
     from pinneapple_physics.closed_form import plate_fin_heatsink as pfh
     N = int(n_fins_for(p["base_width_mm"], p["fin_gap_mm"], p["fin_thickness_mm"]))
@@ -140,7 +140,7 @@ def reference_solve_batch(X, names, output: str = "r_base_k_w", mode: str = "for
     return out
 
 
-def generate_dataset(mode: str, n: int, seed: int = 0, workers: int = 4) -> List[Dict[str, float]]:
+def generate_dataset(mode: str, n: int, seed: int = 0, workers: int = 4) -> list[dict[str, float]]:
     from pinneapple_data.parameter_sampling import sample_parameters
     ranges = {**COMMON_RANGES, **MODE_RANGES[mode]}
     # sample log-uniformly for positive scale parameters
@@ -153,7 +153,7 @@ def generate_dataset(mode: str, n: int, seed: int = 0, workers: int = 4) -> List
     return [r for r in rows if r is not None]
 
 
-def rows_to_xy(mode: str, rows: List[Dict[str, float]]) -> Tuple[np.ndarray, np.ndarray]:
+def rows_to_xy(mode: str, rows: list[dict[str, float]]) -> tuple[np.ndarray, np.ndarray]:
     a = {k: np.array([r[k] for r in rows]) for k in rows[0]}
     X = features(mode, a["base_width_mm"], a["base_depth_mm"], a["base_thickness_mm"], a["n_fins"],
                  a["fin_thickness_mm"], a["fin_height_mm"], a["k_w_mk"],
@@ -175,8 +175,8 @@ class Surrogate:
     x_std: np.ndarray
     y_mean: np.ndarray
     y_std: np.ndarray
-    conformal_log_q: Dict[str, float]      # {"90": q, "95": q} on log R
-    report: Dict
+    conformal_log_q: dict[str, float]      # {"90": q, "95": q} on log R
+    report: dict
 
     def predict_log(self, X: np.ndarray) -> np.ndarray:
         with torch.no_grad():
@@ -185,7 +185,7 @@ class Surrogate:
             y = (y.y if hasattr(y, "y") else y).numpy()
         return y * self.y_std + self.y_mean
 
-    def predict(self, X: np.ndarray) -> Dict[str, np.ndarray]:
+    def predict(self, X: np.ndarray) -> dict[str, np.ndarray]:
         y = self.predict_log(X)
         out = {"r_base_k_w": np.exp(y[:, 0])}
         if self.mode == "forced":
@@ -199,7 +199,7 @@ class Surrogate:
                     "arch": ARCH, "report": self.report}, path)
 
     @classmethod
-    def load(cls, path: str) -> "Surrogate":
+    def load(cls, path: str) -> Surrogate:
         obj = torch.load(path, map_location="cpu", weights_only=False)
         model = _build(len(FEATURES[obj["mode"]]), len(TARGETS[obj["mode"]]))
         model.load_state_dict(obj["state"])
@@ -218,7 +218,7 @@ def _build(in_dim: int, out_dim: int) -> torch.nn.Module:
                                depth=ARCH["depth"], act=ARCH["act"])
 
 
-def train(mode: str, rows: List[Dict[str, float]], seed: int = 0, epochs: int = 400) -> Surrogate:
+def train(mode: str, rows: list[dict[str, float]], seed: int = 0, epochs: int = 400) -> Surrogate:
     from torch.utils.data import DataLoader, TensorDataset
     from pinneapple_neural.trainer import TrainConfig, Trainer
     from pinneapple_neural.trainer.lbfgs_finetune import multi_round_lbfgs
@@ -288,35 +288,38 @@ def train(mode: str, rows: List[Dict[str, float]], seed: int = 0, epochs: int = 
     return sur
 
 
-def load_surrogates() -> Dict[str, Surrogate]:
+def load_surrogates(directory: str | None = None) -> dict[str, Surrogate]:
+    """The trained surrogates found in ``directory`` (default ``ARTIFACTS``), by cooling mode."""
     out = {}
     for mode in ("forced", "natural"):
-        p = os.path.join(ARTIFACTS, f"surrogate_{mode}.pt")
+        p = os.path.join(directory or ARTIFACTS, f"surrogate_{mode}.pt")
         if os.path.exists(p):
             out[mode] = Surrogate.load(p)
     return out
 
 
-def _dataset_path(mode: str) -> str:
-    return os.path.join(ARTIFACTS, f"dataset_{mode}.json.gz")
+def _dataset_path(mode: str, directory: str | None = None) -> str:
+    return os.path.join(directory or ARTIFACTS, f"dataset_{mode}.json.gz")
 
 
-def main(n_forced: int = 6000, n_natural: int = 5000, workers: int = 4, reuse: bool = False) -> None:
+def main(n_forced: int = 6000, n_natural: int = 5000, workers: int = 4, reuse: bool = False,
+         artifacts: str | None = None) -> None:
     import gzip
-    os.makedirs(ARTIFACTS, exist_ok=True)
+    artifacts = artifacts or ARTIFACTS
+    os.makedirs(artifacts, exist_ok=True)
     for mode, n in (("forced", n_forced), ("natural", n_natural)):
         t = time.time()
-        if reuse and os.path.exists(_dataset_path(mode)):
-            with gzip.open(_dataset_path(mode), "rt") as f:
+        if reuse and os.path.exists(_dataset_path(mode, artifacts)):
+            with gzip.open(_dataset_path(mode, artifacts), "rt") as f:
                 rows = json.load(f)
         else:
             rows = generate_dataset(mode, n, seed={"forced": 1, "natural": 2}[mode], workers=workers)
-            with gzip.open(_dataset_path(mode), "wt") as f:
+            with gzip.open(_dataset_path(mode, artifacts), "wt") as f:
                 json.dump(rows, f)
         print(f"[{mode}] {len(rows)} physics samples in {time.time() - t:.0f}s", flush=True)
         sur = train(mode, rows)
-        sur.save(os.path.join(ARTIFACTS, f"surrogate_{mode}.pt"))
-        with open(os.path.join(ARTIFACTS, f"surrogate_{mode}_report.json"), "w") as f:
+        sur.save(os.path.join(artifacts, f"surrogate_{mode}.pt"))
+        with open(os.path.join(artifacts, f"surrogate_{mode}_report.json"), "w") as f:
             json.dump(sur.report, f, indent=2)
         print(f"[{mode}] verdict: {sur.report['verdict']}", flush=True)
 
@@ -329,8 +332,11 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--reuse-dataset", action="store_true",
                     help="retrain on the saved physics dataset instead of regenerating it")
+    ap.add_argument("--artifacts", default=None,
+                    help="directory of the datasets and trained surrogates (default: ARTIFACTS); the HeatSink Sizer "
+                         "app's copies are in apps/heatsink_sizer/artifacts")
     a = ap.parse_args()
-    main(a.n_forced, a.n_natural, a.workers, a.reuse_dataset)
+    main(a.n_forced, a.n_natural, a.workers, a.reuse_dataset, a.artifacts)
 
 
 def forced_reference(**params: float) -> dict | None:

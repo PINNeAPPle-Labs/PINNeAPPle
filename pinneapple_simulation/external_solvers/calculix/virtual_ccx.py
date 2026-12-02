@@ -13,7 +13,11 @@ was trained on, and the load cases it covers, as declared by the model). Outside
 
 A predictor is any callable ``predict(model: CalculixModel, coords: (N,3)) -> {"DISP": (N,3),
 optional "STRESS": (N,6)}`` with an optional ``envelope`` attribute:
-``{"bbox": [[xmin,ymin,zmin],[xmax,ymax,zmax]], "E": [lo, hi], "load": [lo, hi]}``.
+``{"bbox": [[xmin,ymin,zmin],[xmax,ymax,zmax]], "E": [lo, hi], "load": [lo, hi]}`` -- or, for the fitted envelope of
+``pinneapple_analysis.uncertainty.applicability``, an optional ``applicability`` attribute: an
+:class:`ApplicabilityDomain` fitted on the design rows of :func:`design_vector` (the bounding box of the mesh, the
+Young modulus and the total load). The declared envelope is a box and two ranges; the fitted one also knows which
+corner combinations were never solved. Every fallback to the real solver leaves a line in ``<job>.audit.jsonl``.
 """
 from __future__ import annotations
 
@@ -22,22 +26,51 @@ import importlib
 import json
 import os
 import sys
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
 
 import numpy as np
 
 from .frd import write_frd
 from .inp import CalculixModel, read_inp
 
+DESIGN_KEYS = ("xmin", "ymin", "zmin", "xmax", "ymax", "zmax", "E", "load")
+
 
 class OutOfEnvelope(RuntimeError):
     pass
 
 
-def check_envelope(model: CalculixModel, coords: np.ndarray, envelope: Optional[dict], tol: float = 1e-6) -> None:
+def design_vector(model: CalculixModel, coords: np.ndarray) -> dict[str, float]:
+    """The case the model is asked about as named scalars -- the bounding box of the mesh, the Young modulus and the
+    total magnitude of the point loads -- so an ``ApplicabilityDomain`` can be fitted on the jobs the model was
+    trained on and checked against a new ``.inp``."""
+    lo, hi = np.asarray(coords, float).min(0), np.asarray(coords, float).max(0)
+    return {"xmin": float(lo[0]), "ymin": float(lo[1]), "zmin": float(lo[2]),
+            "xmax": float(hi[0]), "ymax": float(hi[1]), "zmax": float(hi[2]),
+            "E": float(model.E), "load": float(sum(abs(v) for _, _, v in model.cloads))}
+
+
+def check_envelope(model: CalculixModel, coords: np.ndarray, envelope: dict | None, tol: float = 1e-6,
+                   applicability=None) -> None:
+    """Raise :class:`OutOfEnvelope` when the case is outside the model's envelope: the fitted applicability domain
+    when the predictor carries one, and/or the declared ``{"bbox", "E", "load"}`` dictionary."""
+    problems: list[str] = []
+    if applicability is not None:
+        row = design_vector(model, coords)
+        unknown = [n for n in applicability.names if n not in row]
+        if unknown:
+            raise ValueError(f"the applicability domain is fitted on {unknown}, which a CalculiX job does not "
+                             f"define; use names from {list(DESIGN_KEYS)}")
+        x = np.array([[row[n] for n in applicability.names]])
+        in_domain, distance = applicability.check(x)
+        if not in_domain[0]:
+            shown = ", ".join(f"{n}={row[n]:.6g}" for n in applicability.names)
+            problems.append(f"design ({shown}) outside the fitted envelope: nearest training design "
+                            f"{distance[0]:.3g} standard deviations away")
     if not envelope:
+        if problems:
+            raise OutOfEnvelope("; ".join(problems))
         return
-    problems = []
     if "bbox" in envelope:
         lo, hi = (np.asarray(v, float) for v in envelope["bbox"])
         span = np.maximum(hi - lo, 1e-12)
@@ -54,11 +87,12 @@ def check_envelope(model: CalculixModel, coords: np.ndarray, envelope: Optional[
         raise OutOfEnvelope("; ".join(problems))
 
 
-def predict_to_frd(inp_path: str, predictor: Callable, frd_path: Optional[str] = None) -> str:
+def predict_to_frd(inp_path: str, predictor: Callable, frd_path: str | None = None) -> str:
     """Read ``inp_path``, predict nodal fields, write the matching ``.frd``; returns its path."""
     model = read_inp(inp_path)
     ids, coords = model.node_array()
-    check_envelope(model, coords, getattr(predictor, "envelope", None))
+    check_envelope(model, coords, getattr(predictor, "envelope", None),
+                   applicability=getattr(predictor, "applicability", None))
     fields = predictor(model, coords)
     for k, v in fields.items():
         if np.asarray(v).shape[0] != len(ids):
@@ -73,6 +107,14 @@ def load_predictor(spec: str) -> Callable:
     mod, _, attr = spec.partition(":")
     obj = getattr(importlib.import_module(mod), attr or "predictor")
     return obj() if isinstance(obj, type) else obj
+
+
+def _audit(workdir: str, job: str, event: str, reason: str, predictor: str | None) -> None:
+    """One line in ``<job>.audit.jsonl`` per case the model did not answer: which job, why, and who answered."""
+    from pinneapple_analysis.uncertainty.prediction import append_audit
+    append_audit(os.path.join(workdir, job + ".audit.jsonl"),
+                 {"model": predictor, "event": event, "job": job, "reason": reason,
+                  "action": "ccx" if event == "fallback" else "refuse"})
 
 
 def main(argv=None) -> int:
@@ -99,6 +141,7 @@ def main(argv=None) -> int:
         print(f" pinneapple virtual ccx: {job}.frd written by {a.predictor}\n\n Job finished")
         code = 0
     except OutOfEnvelope as e:
+        _audit(workdir, job, "refused" if not a.fallback else "fallback", str(e), a.predictor)
         if not a.fallback:
             print(f" pinneapple virtual ccx: cannot answer ({e}); rerun with --fallback to use ccx", file=sys.stderr)
             return 2

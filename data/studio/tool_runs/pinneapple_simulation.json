@@ -105,6 +105,198 @@
   "returned": "PODWarmStart",
   "seconds": 0.0
  },
+ "pinneapple_simulation.cfd_direct.cases:clift_grace_weber": {
+  "code_hash": "200e1bf087b42929",
+  "inputs": {
+   "re": 50.0
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "float",
+  "seconds": 2.08
+ },
+ "pinneapple_simulation.cfd_direct.cases:cylinder_polygon": {
+  "code_hash": "e8d94067be02bc98",
+  "inputs": {
+   "n": 64
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "ndarray",
+  "seconds": 2.36
+ },
+ "pinneapple_simulation.cfd_direct.cases:reattachment": {
+  "code_hash": "0d56ba0443356e73",
+  "inputs": {
+   "u_near_wall": [
+    0.01,
+    -0.5,
+    -0.2,
+    0.3,
+    0.5
+   ],
+   "x": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "float",
+  "seconds": 2.06
+ },
+ "pinneapple_simulation.cfd_direct.cases:schiller_naumann": {
+  "code_hash": "8eb2a883983fe8df",
+  "inputs": {
+   "re": 50.0
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "float",
+  "seconds": 2.12
+ },
+ "pinneapple_simulation.cfd_direct.cases:sphere_stl": {
+  "code_hash": "6f35e4a8f8f4c54b",
+  "inputs": {
+   "path": "sphere.stl",
+   "subdivisions": 2
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "str",
+  "seconds": 2.35
+ },
+ "pinneapple_simulation.cfd_direct.runners:immersed_c1": {
+  "code_hash": "996921f73fc365e9",
+  "inputs": {
+   "n": 4,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 4.17
+ },
+ "pinneapple_simulation.cfd_direct.runners:immersed_c2": {
+  "code_hash": "359a76f07b11b043",
+  "error": "timeout after 60 s",
+  "inputs": {
+   "n": 1,
+   "subdivisions": 2,
+   "work": "."
+  },
+  "ok": false,
+  "recorded": "2026-10-31",
+  "seconds": 65.2
+ },
+ "pinneapple_simulation.cfd_direct.runners:immersed_c3": {
+  "code_hash": "c6a70d16777a74e3",
+  "inputs": {
+   "n": 4,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 4.29
+ },
+ "pinneapple_simulation.cfd_direct.runners:lbm_c1": {
+  "code_hash": "240f083746b46df8",
+  "inputs": {
+   "max_flow_through": 0.2,
+   "n": 5,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 3.59
+ },
+ "pinneapple_simulation.cfd_direct.runners:lbm_c2": {
+  "code_hash": "5f523d2fa1ea90ee",
+  "inputs": {
+   "max_flow_through": 0.1,
+   "n": 4,
+   "subdivisions": 2,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 34.2
+ },
+ "pinneapple_simulation.cfd_direct.runners:lbm_c3": {
+  "code_hash": "ba44b9dda2820f28",
+  "inputs": {
+   "max_flow_through": 0.2,
+   "n": 4,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 3.06
+ },
+ "pinneapple_simulation.cfd_direct.runners:reference_c1": {
+  "code_hash": "d0f38731fcd7789b",
+  "inputs": {
+   "n": 8,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 4.68
+ },
+ "pinneapple_simulation.cfd_direct.runners:reference_c2": {
+  "code_hash": "3845ee314a52e1fb",
+  "error": "timeout after 60 s",
+  "inputs": {
+   "n": 2,
+   "subdivisions": 2,
+   "work": "."
+  },
+  "ok": false,
+  "recorded": "2026-10-31",
+  "seconds": 64.6
+ },
+ "pinneapple_simulation.cfd_direct.runners:reference_c3": {
+  "code_hash": "8fd9310944cda43a",
+  "inputs": {
+   "n": 4,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 4.72
+ },
+ "pinneapple_simulation.cfd_direct.runners:run": {
+  "code_hash": "8b8364ee6e68bd5c",
+  "inputs": {
+   "case": "C1",
+   "method": "immersed",
+   "n": 4,
+   "work": "."
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 4.68
+ },
+ "pinneapple_simulation.cfd_direct.verdicts:GATES": {
+  "code_hash": "509d5c8dac8877ef",
+  "inputs": {
+   "case": "C1"
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 2.04
+ },
  "pinneapple_simulation.electromagnetics.antenna.ava:layout": {
   "code_hash": "0b2c937c7e5d5338",
   "inputs": {
@@ -395,6 +587,142 @@
   "returned": "ParameterSpace",
   "seconds": 0.08
  },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.dataset:build_dataset": {
+  "code_hash": "08a9bc7e0ba62855",
+  "inputs": {
+   "n": 8,
+   "workers": 1
+  },
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "MotorDataset",
+  "seconds": 16.04
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.dataset:parameter_space": {
+  "code_hash": "d7cc47cb2d33a54f",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "ParameterSpace",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.design:from_matrix": {
+  "code_hash": "8750075dced64e86",
+  "inputs": {
+   "X": [
+    [
+     0.0189,
+     0.0065,
+     0.01096,
+     0.042,
+     0.0015,
+     0.08382,
+     10.0,
+     250.0,
+     50.0,
+     1500.0,
+     6.0
+    ]
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.design:to_matrix": {
+  "code_hash": "eecac150067655dd",
+  "inputs": {
+   "designs": [
+    {
+     "H0": 0.01096,
+     "H1": 0.0015,
+     "H3": 0.0065,
+     "I_peak": 250.0,
+     "L": 0.08382,
+     "W0": 0.042,
+     "W4": 0.0189,
+     "flow_L_min": 6.0,
+     "gamma_deg": 50.0,
+     "rpm": 1500.0,
+     "skew_deg": 10.0
+    }
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "ndarray",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.model:Motor3DModel": {
+  "code_hash": "b2611e53b99de30b",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "Motor3DModel",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.optimize:SurrogateEvaluator": {
+  "code_hash": "872abc547586f7ed",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "SurrogateEvaluator",
+  "seconds": 8.62
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.optimize:design_problem": {
+  "code_hash": "cfadefae61ceacbc",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "DesignProblem",
+  "seconds": 8.67
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.optimize:optimize": {
+  "code_hash": "5799fa8854d900df",
+  "inputs": {
+   "budget": 200
+  },
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "dict",
+  "seconds": 0.72
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.surrogate:MotorSurrogate3D": {
+  "code_hash": "0d2ad240f4ce249a",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "MotorSurrogate3D",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.surrogate:load_pretrained": {
+  "code_hash": "059cfa083a34f5a3",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "MotorSurrogate3D",
+  "seconds": 0.01
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.surrogate:pretrained_path": {
+  "code_hash": "ada856caa104dabe",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "PosixPath",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.machines.motor3d.workflow:check_temperature_coupling": {
+  "code_hash": "7f9b75e85bcc8b89",
+  "inputs": {
+   "n": 2,
+   "n_gap": 96
+  },
+  "ok": true,
+  "recorded": "2026-11-04",
+  "returned": "dict",
+  "seconds": 1.54
+ },
  "pinneapple_simulation.electromagnetics.machines.robustness:step_offsets": {
   "code_hash": "abfcfd69e2bc034f",
   "inputs": {
@@ -435,7 +763,7 @@
   "seconds": 60.0
  },
  "pinneapple_simulation.electromagnetics.machines3d.afpm:AFPM3D": {
-  "code_hash": "7dad6eb6f4dc6fce",
+  "code_hash": "1b4e1e490d8610dc",
   "inputs": {
    "air_r": 0.01,
    "air_z": 0.008,
@@ -447,7 +775,7 @@
   "ok": true,
   "recorded": "2026-10-31",
   "returned": "_Solution",
-  "seconds": 6.81
+  "seconds": 9.11
  },
  "pinneapple_simulation.electromagnetics.machines3d.afpm:quasi3d_slices": {
   "code_hash": "4230a59aa0510c0b",
@@ -1028,6 +1356,14 @@
   "recorded": "2026-10-31",
   "returned": "dict",
   "seconds": 0.0
+ },
+ "pinneapple_simulation.electromagnetics.reflector.planar2d:validate_circle": {
+  "code_hash": "a11a681a2a8bb33e",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 9.25
  },
  "pinneapple_simulation.electromagnetics.reflector.po:q_from_gain": {
   "code_hash": "f9d57687db67107f",
@@ -1628,6 +1964,226 @@
   "returned": "list",
   "seconds": 0.0
  },
+ "pinneapple_simulation.external_solvers.pict.case:CavityCase": {
+  "code_hash": "0c97480a3818d0b3",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "CavityCase",
+  "seconds": 8.0
+ },
+ "pinneapple_simulation.external_solvers.pict.case:pict_availability": {
+  "code_hash": "94d42cad0fcf848d",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "PICTAvailability",
+  "seconds": 7.64
+ },
+ "pinneapple_simulation.external_solvers.pict.case:pict_available": {
+  "code_hash": "136dbcd30d9b6f1d",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "bool",
+  "seconds": 7.57
+ },
+ "pinneapple_simulation.external_solvers.pict.case:wall_refined_grid": {
+  "code_hash": "01a6cdec7a52b51e",
+  "inputs": {
+   "nx": 8,
+   "ny": 8
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "ndarray",
+  "seconds": 7.76
+ },
+ "pinneapple_simulation.external_solvers.pict.local_solver:LocalSolverConfig": {
+  "code_hash": "8a7d9d3abbb6393a",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "LocalSolverConfig",
+  "seconds": 7.74
+ },
+ "pinneapple_simulation.external_solvers.pict.validation:centerline": {
+  "code_hash": "917e323330e2f55e",
+  "inputs": {
+   "direction": "vertical",
+   "field": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     2.0,
+     3.0
+    ]
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "ndarray",
+  "seconds": 7.81
+ },
+ "pinneapple_simulation.external_solvers.pict.validation:compare_to_ghia": {
+  "code_hash": "a03d944e7dd962c2",
+  "inputs": {
+   "component": "u",
+   "computed": [
+    0.0,
+    -0.03717,
+    -0.04192,
+    -0.04775,
+    -0.06434,
+    -0.1015,
+    -0.15662,
+    -0.2109,
+    -0.20581,
+    -0.13641,
+    0.00332,
+    0.23151,
+    0.68717,
+    0.73722,
+    0.78871,
+    0.84123,
+    1.0
+   ],
+   "reynolds": 100,
+   "stations": [
+    0.0,
+    0.0547,
+    0.0625,
+    0.0703,
+    0.1016,
+    0.1719,
+    0.2813,
+    0.4531,
+    0.5,
+    0.6172,
+    0.7344,
+    0.8516,
+    0.9531,
+    0.9609,
+    0.9688,
+    0.9766,
+    1.0
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "dict",
+  "seconds": 7.87
+ },
+ "pinneapple_simulation.external_solvers.pict.validation:divergence_max": {
+  "code_hash": "a68a790cb42ddd89",
+  "inputs": {
+   "dx": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "dy": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "u": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "v": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "float",
+  "seconds": 7.97
+ },
+ "pinneapple_simulation.external_solvers.pict.validation:ghia_profile": {
+  "code_hash": "d9c6639fa6ed7265",
+  "inputs": {
+   "component": "u",
+   "reynolds": 100
+  },
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "tuple",
+  "seconds": 7.93
+ },
  "pinneapple_simulation.flight.catalog:a320": {
   "code_hash": "c52d3f2e140ed238",
   "inputs": {},
@@ -1868,6 +2424,21 @@
   "returned": "dict",
   "seconds": 0.06
  },
+ "pinneapple_simulation.immersed.flow:regular_polygon": {
+  "code_hash": "485d65a6a2d2eac0",
+  "inputs": {
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 16,
+   "radius": 1.0
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "ndarray",
+  "seconds": 2.29
+ },
  "pinneapple_simulation.immersed.geometry:icosphere": {
   "code_hash": "71bada6e8c7de4fc",
   "inputs": {},
@@ -1956,6 +2527,42 @@
   "returned": "dict",
   "seconds": 0.0
  },
+ "pinneapple_simulation.meshless.domains:domain_from_spec": {
+  "code_hash": "d1a6dbce9fca21b6",
+  "inputs": {
+   "d": {
+    "holes": [
+     [
+      0.5,
+      0.5,
+      0.2
+     ]
+    ],
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "Domain2D",
+  "seconds": 4.92
+ },
  "pinneapple_simulation.multiphysics.cases:bimetal_strip": {
   "code_hash": "6ee0d89a852217d3",
   "inputs": {},
@@ -1999,6 +2606,52 @@
   "recorded": "2026-11-03",
   "returned": "dict",
   "seconds": 0.1
+ },
+ "pinneapple_simulation.multirotor.rotor:apc_10x4_7": {
+  "code_hash": "8965284283de3114",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "Rotor",
+  "seconds": 3.43
+ },
+ "pinneapple_simulation.multirotor.rotor:ideal_twist_check": {
+  "code_hash": "ce6dedfdf3b70bae",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.01
+ },
+ "pinneapple_simulation.multirotor.rotor:induced_velocity": {
+  "code_hash": "6e4c2af3c2eab499",
+  "inputs": {
+   "radius": 0.127,
+   "thrust": 10.0
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.multirotor.rotor:momentum_hover_power": {
+  "code_hash": "713e4cd9cd207687",
+  "inputs": {
+   "radius": 0.127,
+   "thrust": 10.0
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.multirotor.workflow:rotor_verification": {
+  "code_hash": "17306f9bd19563cd",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 23.72
  },
  "pinneapple_simulation.naval.hydrostatics:box_barge": {
   "code_hash": "e819609cb6e7b087",
@@ -2096,6 +2749,113 @@
   "inputs": {},
   "ok": false,
   "recorded": "2026-10-31",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.numerical_solvers.crash_cases:bumper_beam_assembly": {
+  "code_hash": "317b3a7bd40fcc1b",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "Assembly",
+  "seconds": 33.03
+ },
+ "pinneapple_simulation.numerical_solvers.crash_cases:cross_section_scaled_material": {
+  "code_hash": "b0520b0197f61e47",
+  "inputs": {
+   "base": {
+    "E": 210000000000.0,
+    "erosion_strain": 0.3,
+    "hardening": 400000000.0,
+    "nu": 0.3,
+    "rho": 7800.0,
+    "yield_stress": 390000000.0
+   },
+   "thickness": 0.002
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "Material",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.numerical_solvers.crash_cases:pole_impact": {
+  "code_hash": "57ea32042103637c",
+  "inputs": {
+   "design": {},
+   "end_time": 0.0001,
+   "frames": 2
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "CrashResult",
+  "seconds": 8.64
+ },
+ "pinneapple_simulation.numerical_solvers.crash_cases:sample_design": {
+  "code_hash": "ec9dc894d2b2d46b",
+  "inputs": {
+   "n": 3
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.numerical_solvers.crash_fem:qoi_from_history": {
+  "code_hash": "ce9bf938f15cd703",
+  "inputs": {
+   "contact_force": [
+    0.0,
+    0.0,
+    400000.0,
+    1200000.0,
+    300000.0,
+    0.0
+   ],
+   "energies": {
+    "contact": [
+     0.0,
+     0.0,
+     0.1,
+     0.3,
+     0.2,
+     0.0
+    ],
+    "internal": [
+     0.0,
+     20.0,
+     80.0,
+     280.0,
+     480.0,
+     600.0
+    ],
+    "kinetic": [
+     980.0,
+     960.0,
+     900.0,
+     700.0,
+     500.0,
+     380.0
+    ],
+    "plastic": [
+     0.0,
+     10.0,
+     40.0,
+     200.0,
+     400.0,
+     500.0
+    ]
+   },
+   "times": [
+    0.0,
+    0.0002,
+    0.0004,
+    0.0006,
+    0.0008,
+    0.001
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "dict",
   "seconds": 0.0
  },
  "pinneapple_simulation.numerical_solvers.cylinder_wake:simulate": {
@@ -2353,7 +3113,7 @@
   "seconds": 0.0
  },
  "pinneapple_simulation.numerical_solvers.free_surface:FreeSurfaceFlow": {
-  "code_hash": "3bba7ab768863443",
+  "code_hash": "1d26b33300aa7bf1",
   "error": "ValueError: FreeSurfaceFlow: provide either regions (surfaces) or mesh (a case with constant/polyMesh)",
   "inputs": {},
   "ok": false,
@@ -2518,6 +3278,26 @@
   "recorded": "2026-10-31",
   "returned": "Tensor",
   "seconds": 0.12
+ },
+ "pinneapple_simulation.numerical_solvers.lbm_tunnel:WindTunnelLBM": {
+  "code_hash": "fc47146f585804fb",
+  "inputs": {
+   "nu": 0.05,
+   "shape": [
+    24,
+    16,
+    16
+   ],
+   "u_in": [
+    0.05,
+    0.0,
+    0.0
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "WindTunnelLBM",
+  "seconds": 0.86
  },
  "pinneapple_simulation.numerical_solvers.lbm_tunnel:velocity_set": {
   "code_hash": "a05d664be0dcb15d",
@@ -2724,6 +3504,14 @@
   "returned": "HexMesh",
   "seconds": 0.01
  },
+ "pinneapple_simulation.numerical_solvers.sparse_direct:available": {
+  "code_hash": "f08ec3974ed29c03",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "bool",
+  "seconds": 2.32
+ },
  "pinneapple_simulation.numerical_solvers.stable_fluids:StableFluids2D": {
   "code_hash": "2bc5f60eae7a6dfa",
   "inputs": {
@@ -2746,6 +3534,25 @@
   "recorded": "2026-10-31",
   "returned": "float",
   "seconds": 0.0
+ },
+ "pinneapple_simulation.numerical_solvers.taylor_hood:split_wedges": {
+  "code_hash": "ef4a88048db99f9b",
+  "inputs": {
+   "wedges": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "ndarray",
+  "seconds": 2.2
  },
  "pinneapple_simulation.numerical_solvers.thermal_channel_2d:ThermalChannel2D": {
   "code_hash": "9f4621f1f51de213",
@@ -2845,7 +3652,7 @@
   "seconds": 0.0
  },
  "pinneapple_simulation.particle_dynamics.geo_mpm:GeoMPM": {
-  "code_hash": "af5f266dc208a62a",
+  "code_hash": "926784a8136042ac",
   "inputs": {
    "domain": [
     0.6,
@@ -2856,7 +3663,7 @@
   "ok": true,
   "recorded": "2026-10-31",
   "returned": "GeoMPM",
-  "seconds": 0.01
+  "seconds": 1.13
  },
  "pinneapple_simulation.particle_dynamics.geo_mpm:box": {
   "code_hash": "c19d142985ec11ed",
@@ -2873,6 +3680,146 @@
   "ok": true,
   "recorded": "2026-10-31",
   "returned": "tuple",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.pipelines.car_pressure:car_surfaces": {
+  "code_hash": "a6fe91df842f1161",
+  "inputs": {
+   "design": {
+    "boat_tail": 0.09294965609839984,
+    "clearance": 0.10132221084228234,
+    "deck_height": 1.0882559406640464,
+    "diffuser_deg": 6.523499897585074,
+    "front_overhang": 0.9786106414881354,
+    "length": 4.709569349857164,
+    "roof_height": 1.3081947047872389,
+    "roof_line": "fastback",
+    "slant_deg": 24.919443963809236,
+    "wheel_radius": 0.3661043454272661,
+    "wheel_width": 0.2652682843297226,
+    "wheelbase": 2.650958475059552,
+    "wheels": "open",
+    "width": 1.803957342752774,
+    "windshield_deg": 32.95306692733266
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "dict",
+  "seconds": 4.71
+ },
+ "pinneapple_simulation.pipelines.car_pressure:design_category": {
+  "code_hash": "851bb38dac5f4df4",
+  "inputs": {
+   "design": {
+    "boat_tail": 0.09294965609839984,
+    "clearance": 0.10132221084228234,
+    "deck_height": 1.0882559406640464,
+    "diffuser_deg": 6.523499897585074,
+    "front_overhang": 0.9786106414881354,
+    "length": 4.709569349857164,
+    "roof_height": 1.3081947047872389,
+    "roof_line": "fastback",
+    "slant_deg": 24.919443963809236,
+    "wheel_radius": 0.3661043454272661,
+    "wheel_width": 0.2652682843297226,
+    "wheelbase": 2.650958475059552,
+    "wheels": "open",
+    "width": 1.803957342752774,
+    "windshield_deg": 32.95306692733266
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.pipelines.car_pressure:sample_designs": {
+  "code_hash": "e793b0debb6d2fd2",
+  "inputs": {
+   "n": 3,
+   "seed": 0
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.pipelines.field_lines:comparar_picos": {
+  "code_hash": "e098ecc0bc0c9864",
+  "inputs": {
+   "passo": 0.01,
+   "picos": {
+    "linha-1": {
+     "k": 4.0,
+     "s": 0.1
+    }
+   },
+   "referencia": {
+    "linha-1": [
+     3.8,
+     0.12
+    ]
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "list",
+  "seconds": 8.27
+ },
+ "pinneapple_simulation.pipelines.field_lines:desvio_mediano_passos": {
+  "code_hash": "b90dac695b9078b9",
+  "inputs": {
+   "comparacao": [
+    {
+     "delta_s": 0.1,
+     "linha": "linha-1"
+    }
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "NoneType",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.pipelines.field_lines:picos_por_linha": {
+  "code_hash": "16c4702fa4c7ebb6",
+  "inputs": {
+   "series": {
+    "linha-1": [
+     [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       4.0,
+       2.5
+      ],
+      [
+       2.0,
+       1.0,
+       0.5
+      ]
+     ],
+     [
+      0.0,
+      0.1,
+      0.2
+     ],
+     [
+      0.0,
+      0.9,
+      0.2
+     ]
+    ]
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "dict",
   "seconds": 0.0
  },
  "pinneapple_simulation.pipelines.freecad_openfoam.cad:FakeFreeCAD": {
@@ -2981,6 +3928,78 @@
   "returned": "PipelineSpec",
   "seconds": 0.0
  },
+ "pinneapple_simulation.pipelines.pole_impact:design_vector": {
+  "code_hash": "50b9ee0c0d6505b4",
+  "inputs": {
+   "design": {
+    "beam_thickness": 0.0025,
+    "box_thickness": 0.0025,
+    "dp1000_yield": 700000000.0,
+    "dp600_yield": 390000000.0,
+    "pole_offset": 0.0,
+    "pole_radius": 0.06,
+    "velocity": 16.0
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "ndarray",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.pipelines.pole_impact:quantities_table": {
+  "code_hash": "0952172f88cf6b7a",
+  "inputs": {
+   "rows": [
+    {
+     "design": {
+      "velocity": 16.0
+     },
+     "eroded_end": 2,
+     "out_of_envelope": false,
+     "qoi": {
+      "ke_absorption": 0.9,
+      "peak_wall_force": 1000000.0
+     }
+    },
+    {
+     "design": {
+      "velocity": 15.0
+     },
+     "eroded_end": 0,
+     "out_of_envelope": true,
+     "qoi": {
+      "ke_absorption": 0.8,
+      "peak_wall_force": 900000.0
+     }
+    }
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "list",
+  "seconds": 0.01
+ },
+ "pinneapple_simulation.pipelines.pole_impact:run_design": {
+  "code_hash": "5a88b7cccf04f113",
+  "inputs": {
+   "design": {
+    "beam_thickness": 0.0025,
+    "box_thickness": 0.0025,
+    "dp1000_yield": 700000000.0,
+    "dp600_yield": 390000000.0,
+    "pole_offset": 0.0,
+    "pole_radius": 0.06,
+    "velocity": 16.0
+   },
+   "end_time": 0.0001,
+   "frames": 2,
+   "n_parts": 3
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "dict",
+  "seconds": 1.95
+ },
  "pinneapple_simulation.robot_sim.checks:arm_pick_and_place": {
   "code_hash": "872f3cec436b3b7a",
   "error": "ImportError: PINNeAPPle Robot Sim runs on NVIDIA Newton: pip install newton (CPU works)",
@@ -3088,6 +4107,147 @@
   "returned": "TestbedData",
   "seconds": 0.01
  },
+ "pinneapple_simulation.terramechanics.workflow:bekker_pressure": {
+  "code_hash": "60565886e26ade44",
+  "inputs": {
+   "k_c": 1000.0,
+   "k_phi": 500000.0,
+   "n": 1.0,
+   "sinkage": 0.02,
+   "width": 0.1
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 3.93
+ },
+ "pinneapple_simulation.terramechanics.workflow:identify_soil": {
+  "code_hash": "9e08addc1a0d3d93",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.72
+ },
+ "pinneapple_simulation.terramechanics.workflow:janosi_shear": {
+  "code_hash": "81e9701be4a99908",
+  "inputs": {
+   "K": 0.01,
+   "c": 500.0,
+   "displacement": 0.02,
+   "normal_stress": 10000.0,
+   "phi_deg": 30.0
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.terramechanics.workflow:terramechanics_workflow": {
+  "code_hash": "694290b641f25eb8",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 15.7
+ },
+ "pinneapple_simulation.terramechanics.workflow:wheel_mass": {
+  "code_hash": "d09b4a6f7976e2a2",
+  "inputs": {
+   "radius": 0.2,
+   "width": 0.1
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vehicle.mission_design:heater_power": {
+  "code_hash": "2c151a61385299da",
+  "inputs": {
+   "area": 0.24,
+   "eps_eff": 0.03,
+   "internal_W": 0.0,
+   "t_inside": 233.0,
+   "t_sink": 180.0
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.06
+ },
+ "pinneapple_simulation.vehicle.mission_design:max_step_height": {
+  "code_hash": "98733c1aa609a2c0",
+  "inputs": {
+   "cap": 0.15,
+   "load": 10.0,
+   "mu": 0.6,
+   "push": 5.0,
+   "radius": 0.1
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 4.56
+ },
+ "pinneapple_simulation.vehicle.mission_design:published_rover_check": {
+  "code_hash": "333e62a5c0c318ed",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.04
+ },
+ "pinneapple_simulation.vehicle.mission_design:rover_workflow": {
+  "code_hash": "3c3efe61cc4733e1",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 18.03
+ },
+ "pinneapple_simulation.vehicle.mission_design:solar_array": {
+  "code_hash": "31b80dc442d12e4a",
+  "inputs": {
+   "area": 0.22,
+   "efficiency": 0.18,
+   "planet": {
+    "day_s": 88775.0,
+    "daylight_fraction": 0.5,
+    "solar_W_m2": 586.2,
+    "transmission": 0.6
+   }
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vehicle.mission_design:step_climb_force": {
+  "code_hash": "566e46f8c5703753",
+  "inputs": {
+   "h": 0.05,
+   "load": 10.0,
+   "mu": 0.6,
+   "radius": 0.1
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vehicle.mission_design:tip_over_angles": {
+  "code_hash": "d8d3235be9f9977c",
+  "inputs": {
+   "cg_height": 0.2,
+   "track": 0.4,
+   "wheelbase": 0.6
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.0
+ },
  "pinneapple_simulation.vehicle.scenarios:crater_site": {
   "code_hash": "5633b0e09b56d06e",
   "inputs": {},
@@ -3111,5 +4271,190 @@
   "recorded": "2026-10-31",
   "returned": "VehicleSpec",
   "seconds": 0.05
+ },
+ "pinneapple_simulation.vortex_domains.bodies:cylinder": {
+  "code_hash": "c6398b6f9962c52c",
+  "inputs": {
+   "n": 32
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 7.95
+ },
+ "pinneapple_simulation.vortex_domains.bodies:deploying_spoiler": {
+  "code_hash": "f475b090e7c2568d",
+  "inputs": {
+   "length": 0.1,
+   "n": 12
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:ellipse": {
+  "code_hash": "90c6a5bb85c0480b",
+  "inputs": {
+   "n": 32
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:fixed": {
+  "code_hash": "bcd18635f6eeaacd",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Motion",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:naca0012": {
+  "code_hash": "ab0463c2be092942",
+  "inputs": {
+   "n": 60
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:naca4": {
+  "code_hash": "e2e0a5cea482a225",
+  "inputs": {
+   "n": 60
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:plate": {
+  "code_hash": "5d6113032c62a43e",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Body",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:rotating": {
+  "code_hash": "eb11d870a64a7351",
+  "inputs": {
+   "center": [
+    0.0,
+    0.0
+   ],
+   "rate": 2.0
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Motion",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.bodies:translating": {
+  "code_hash": "63f29dfdf269c442",
+  "inputs": {
+   "velocity": [
+    1.0,
+    0.0
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Motion",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.cases:cylinder_case": {
+  "code_hash": "2f7963cf7c75becf",
+  "inputs": {
+   "panels": 24,
+   "t_end": 0.3
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Case",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.cases:naca0012_spoiler_case": {
+  "code_hash": "e9a280eb2ab97df2",
+  "inputs": {
+   "panels": 60,
+   "spoiler_panels": 8,
+   "t_end": 0.05
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "Case",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.cases:spoiler_hinge": {
+  "code_hash": "fcbaa294378e2981",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "ndarray",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.verification:check_cylinder_drag": {
+  "code_hash": "3a987fde7d98cde8",
+  "inputs": {
+   "panels": 24,
+   "re": 40.0,
+   "t_end": 0.3
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 0.01
+ },
+ "pinneapple_simulation.vortex_domains.verification:check_diffusion": {
+  "code_hash": "815a3a17e1c336b2",
+  "inputs": {
+   "n": 800
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 0.01
+ },
+ "pinneapple_simulation.vortex_domains.verification:check_panel_influence": {
+  "code_hash": "8e0c52261f0ac56f",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 0.17
+ },
+ "pinneapple_simulation.vortex_domains.verification:check_potential_flow": {
+  "code_hash": "632ea289556e3900",
+  "inputs": {
+   "panels": 48
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.verification:check_spinning_cylinder": {
+  "code_hash": "f7805ae885cc5331",
+  "inputs": {
+   "panels": 48
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_simulation.vortex_domains.verification:run": {
+  "code_hash": "e9a4397a20b37d43",
+  "inputs": {
+   "quick": true
+  },
+  "ok": true,
+  "recorded": "2026-11-09",
+  "returned": "list",
+  "seconds": 0.24
  }
 }

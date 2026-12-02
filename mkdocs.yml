@@ -19,6 +19,8 @@ theme:
     - content.code.copy
   icon:
     repo: fontawesome/brands/github
+  # the tab icon: the mark's small-size cut, the same file the site uses
+  favicon: assets/favicon.svg
 
 extra_css:
   - stylesheets/home.css
@@ -44,6 +46,7 @@ plugins:
   - gen-files:
       scripts:
         - tools/gen_api_docs.py
+        - tools/gen_flow_docs.py
   - literate-nav:
       nav_file: SUMMARY.md
   - mkdocstrings:
@@ -68,6 +71,7 @@ watch:
   - pinneapple_blender
   - pinneapple_data
   - pinneapple_design
+  - pinneapple_futures
   - pinneapple_hub
   - pinneapple_llm
   - pinneapple_models

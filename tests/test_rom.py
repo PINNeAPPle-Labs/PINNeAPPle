@@ -1,5 +1,6 @@
 """Reduced-order models on problems with known answers."""
 import numpy as np
+import pytest
 import torch
 
 from pinneapple_neural.architectures.rom import (
@@ -69,6 +70,32 @@ def test_parametric_pod_beats_nearest_design():
     e0 = ParametricPOD(regressor="rbf", r=20, energy=None).fit(Ptr, big(Ptr)).error(Pte, big(Pte))
     e1 = ParametricPOD(regressor="rbf", r=20, energy=None, normalize=True).fit(Ptr, big(Ptr)).error(Pte, big(Pte))
     assert np.median(e1) < np.median(e0)
+
+
+def test_parametric_gpr_fits_with_single_threaded_blas(monkeypatch):
+    """The per-coefficient GP fits are on tiny kernel matrices: multithreaded BLAS only slows them down (on a loaded
+    4-CPU machine each fit was ~15x slower and the 100-design app example timed out), so fit runs with 1 BLAS thread."""
+    from sklearn.gaussian_process import GaussianProcessRegressor
+    from threadpoolctl import threadpool_info
+
+    # The property only exists where threadpoolctl can see a BLAS controller: on this macOS build it reports none, and
+    # max() over an empty generator reported the test itself as broken instead of the machine as unable to answer
+    # (#625). Asked once, outside the spy, so the skip does not depend on the fit ever running.
+    if not [i for i in threadpool_info() if i["user_api"] == "blas"]:
+        pytest.skip("threadpoolctl finds no BLAS controller on this machine: the thread count cannot be observed")
+
+    seen, orig = [], GaussianProcessRegressor.fit
+
+    def spy(self, X, y):
+        seen.append(max(i["num_threads"] for i in threadpool_info() if i["user_api"] == "blas"))
+        return orig(self, X, y)
+
+    monkeypatch.setattr(GaussianProcessRegressor, "fit", spy)
+    x = np.linspace(0, 1, 50)
+    P, _ = latin_hypercube(30, {"c": (0.2, 0.8)}, 0)
+    rom = ParametricPOD(regressor="gpr", r=3, energy=None).fit(P, np.exp(-((x[None] - P) / 0.2) ** 2))
+    assert len(seen) == 3 and set(seen) == {1}
+    assert np.isfinite(rom.predict(P[:2])).all()
 
 
 def test_opinf_continuous_recovers_linear_operator():

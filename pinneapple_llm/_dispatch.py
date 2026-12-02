@@ -11,9 +11,10 @@ disk" is something a caller chooses, not something that happens to them.
 """
 from __future__ import annotations
 
-from typing import Optional
+import json
+from typing import Any, Optional
 
-_PROVIDERS = ("anthropic", "openai", "ollama")
+_PROVIDERS = ("anthropic", "openai", "openai_compatible", "ollama")
 
 
 def call_llm(
@@ -24,46 +25,97 @@ def call_llm(
     api_key: Optional[str] = None,
     system: str = "",
     json_mode: bool = False,
+    json_schema: dict[str, Any] | None = None,
+    max_tokens: int | None = None,
+    temperature: float | None = None,
     module: str = "unknown",
+    run_id: str | None = None,
     conversation_store=None,
     **provider_kwargs,
 ) -> str:
     """Dispatch a single prompt to whichever provider is requested and
     return the raw text response. See individual provider modules for
     what ``**provider_kwargs`` accepts (``host``/``port``/``timeout`` for
-    ``"ollama"``; unused for the others).
+    ``"ollama"``; ``base_url`` for ``"openai"`` / ``"openai_compatible"``, i.e. any server speaking the OpenAI
+    chat API: vLLM, LM Studio, llama.cpp, a user-hosted model).
+    Set ``json_mode`` for a JSON object. Pass ``json_schema`` for structured output
+    with Ollama or an OpenAI-compatible model. Token and temperature overrides
+    are optional.
     """
+    base_url = provider_kwargs.pop("base_url", None)
+    generation_options: dict[str, Any] = {}
+    if temperature is not None:
+        generation_options["temperature"] = temperature
     if provider == "anthropic":
+        if json_schema is not None:
+            raise ValueError("json_schema is supported by Ollama and OpenAI-compatible models.")
         import anthropic
 
         client = anthropic.Anthropic(api_key=api_key)
+        system_prompt = system or "You are a helpful assistant."
+        if json_mode:
+            generation_options["tools"] = [{
+                "name": "return_json",
+                "description": "Return the final answer as a JSON object.",
+                "input_schema": {"type": "object", "additionalProperties": True},
+            }]
+            generation_options["tool_choice"] = {"type": "auto"}
+            system_prompt += "\nReturn the answer using the return_json tool. If you reply in text, output only a JSON object."
         msg = client.messages.create(
             model=model or "claude-sonnet-5",
-            max_tokens=1024,
-            system=system or "You are a helpful assistant.",
+            max_tokens=int(max_tokens) if max_tokens is not None else 1024,
+            system=system_prompt,
             messages=[{"role": "user", "content": prompt}],
+            **generation_options,
         )
         response = "".join(block.text for block in msg.content if hasattr(block, "text"))
+        if json_mode:
+            tool_input = next(
+                (block.input for block in msg.content
+                 if getattr(block, "type", None) == "tool_use" and block.name == "return_json"),
+                None,
+            )
+            try:
+                result = tool_input if tool_input is not None else json.loads(response)
+            except ValueError as exc:
+                raise ValueError("Anthropic did not return a valid JSON object.") from exc
+            if not isinstance(result, dict):
+                raise ValueError("Anthropic did not return a valid JSON object.")
+            response = json.dumps(result)
 
-    elif provider == "openai":
+    elif provider in ("openai", "openai_compatible"):
+        if provider == "openai_compatible" and not base_url:
+            raise ValueError("provider 'openai_compatible' needs base_url (e.g. http://localhost:8000/v1)")
         import openai
 
-        client = openai.OpenAI(api_key=api_key)
-        kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
+        client = openai.OpenAI(api_key=api_key or ("not-needed" if base_url else None), base_url=base_url)
+        if json_schema is not None:
+            generation_options["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "response", "schema": json_schema},
+            }
+        elif json_mode:
+            generation_options["response_format"] = {"type": "json_object"}
+        if max_tokens is not None:
+            generation_options["max_tokens"] = int(max_tokens)
         resp = client.chat.completions.create(
             model=model or "gpt-4o",
             messages=[
                 {"role": "system", "content": system or "You are a helpful assistant."},
                 {"role": "user", "content": prompt},
             ],
-            **kwargs,
+            **generation_options,
         )
         response = resp.choices[0].message.content
 
     elif provider == "ollama":
         from .local_llm import call_ollama
 
-        response = call_ollama(prompt, model or "llama3.1", api_key, system, json_mode=json_mode, **provider_kwargs)
+        response = call_ollama(
+            prompt, model or "llama3.1", api_key, system,
+            json_mode=json_mode, json_schema=json_schema, max_tokens=max_tokens,
+            temperature=temperature, **provider_kwargs,
+        )
 
     else:
         raise ValueError(f"unknown provider '{provider}', expected one of {_PROVIDERS}")
@@ -72,6 +124,7 @@ def call_llm(
         conversation_store.log(
             module=module, provider=provider, model=model,
             system_prompt=system or None, user_prompt=prompt, response=response,
+            run_id=run_id,
         )
 
     return response

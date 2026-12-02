@@ -1,6 +1,6 @@
 <div align="center">
 
-# PINNeAPPle 🍍
+<img src="docs/assets/readme/logo-horizontal.png" width="400" alt="PINNeAPPle"/>
 
 ### Physics AI that tells you when to trust it
 
@@ -17,6 +17,26 @@
 
 ---
 
+## Start here
+
+**[→ START_HERE.md](START_HERE.md)** picks the door for you: an engineer with a problem and no
+Python, someone learning physics-AI, a researcher who wants pipelines and papers, or a team putting
+this behind a product. Two minutes, then one command.
+
+```bash
+pip install pinneapple
+pinneapple doctor start			# what this machine still needs, with the fix per line
+pinneapple recommend "heat sink cooled by a fan"	# which preset, method and model, and why
+pinneapple new my_study			# a project of your own: edit case.yaml, run run.py
+```
+
+The same four are Python: `pp.doctor(...)`, `pp.recommend(...)`, `pp.card(...)`, `pp.new(...)`.
+Then **[GETTING_STARTED.md](GETTING_STARTED.md)** has thirteen recipes, each with the output it
+actually prints: install, solve and compare a problem, decide whether a field can be trusted,
+describe your own PDE and generate its training data, recover an unknown parameter from
+measurements, benchmark architectures, and put a model live as a digital twin.
+---
+
 ## Statement of need
 
 Physics-informed neural networks, neural operators (DeepONet, FNO), graph networks on meshes and classical solvers each
@@ -25,7 +45,11 @@ reference solution that does not exist once a model is used on new cases. PINNeA
 in computational science who train or compare physics-based surrogate models and need to know when those models stop
 being valid. It gives every method one problem description, a comparison interface and a record of each run, and it
 checks each prediction against the physics (equation residuals, conservation, bounds and each model's declared
-assumptions) without needing a reference. It bridges to DeepXDE and PhysicsNeMo instead of replacing them. See
+assumptions) without needing a reference. It works next to DeepXDE and PhysicsNeMo instead of replacing them:
+`pinneapple_physics.deepxde_bridge` trains a problem description with DeepXDE, and for PhysicsNeMo there are adapters
+for models trained there, but no path from a `pp.PhysicalProblem` to the PhysicsNeMo-Sym solver (what is and is not
+integrated, and a CPU benchmark against both: [`examples/vs_physicsnemo`](examples/vs_physicsnemo/README.md),
+[`benchmarks/vs_frameworks/REPORT.md`](benchmarks/vs_frameworks/REPORT.md)). See
 [`paper/paper.md`](paper/paper.md) for how it relates to other libraries.
 
 ## The whole Physics-AI workflow, not only PINNs
@@ -43,6 +67,16 @@ Physics-informed neural networks are one tool among several. PINNeAPPle covers t
 
 Which learned method fits which problem is a question of evidence, not of taste: see
 [Choosing a method](docs/guides/choosing_a_method.md) and the equal-budget benchmark behind it.
+
+## How the library is laid out
+
+PINNeAPPle is a physics computing framework, and a PINN is one method inside it. The code is
+organised into seven planes — Physics IR, Data, Compute, AI, Engineering, Validation and
+Evidence — and a feature enters the core only if it strengthens one of them or a connection
+between two. The public namespaces (`pp.data`, `pp.decision`, `pp.solvers`, `pp.cae`, …) are
+being renamed onto that map; the target, the current state and the rules are in
+[Public namespace](docs/architecture/public_namespace.md), and the admission test is in
+[The seven planes](docs/architecture/seven_planes.md).
 
 ## What makes it different
 
@@ -150,6 +184,7 @@ Or start in the browser, on a free Colab GPU (each notebook installs PINNeAPPle 
 | Equal-budget benchmark of methods | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/03_equal_budget_benchmark.ipynb) |
 | Lunar rover terramechanics and its animated dashboard | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/04_lunar_rover_dashboard.ipynb) |
 | Verify a model: the trust card catching bad predictions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
+| Joule-Thomson cooling of natural gas across a globe valve: throttling, the valve geometry and an OpenFOAM real-gas CFD run through the library (in Portuguese) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/07_valvula_joule_thomson.ipynb) |
 
 Working with a coding agent (Gemini CLI, Antigravity, Claude Code, Codex, Cursor)? [`AGENTS.md`](AGENTS.md) is the
 guide it should read, and `pip install "pinneapple[mcp]"` adds an MCP server, `pinneapple-mcp`, with tools to solve,
@@ -168,7 +203,7 @@ exact = pp.solve(prob, "analytic")                      # Cole-Hopf closed form
 pinn = pp.solve(prob, "pinn", epochs=4000)            # physics-informed network
 print(pp.compare(prob, ["pinn"], reference="analytic", options={"pinn": {"epochs": 4000}}))
 ```
-`pp.Experiment(...).run()` records the result with the problem's fingerprint; add your own method with `@pp.register_method("name")`.
+`pp.Experiment(...).run()` records the result with the problem's fingerprint. To add a method of your own, see [the module index](docs/org/reference/index.html) (`pinneapple_physics.solving.register_method`).
 </details>
 
 <details>
@@ -345,6 +380,8 @@ PINNeAPPle
 
 The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh quality, simulation preflight and comparator, model lineage, interoperability hub, ...) are FastAPI services with a web front end, built on the library.
 
+**Flow Studio** ([`apps/flow_studio`](apps/flow_studio/README.md)): describe a problem in words, get proposed node graphs (domain, editable equations, classical solvers, PINNs, neural operators, inverse problems, validation with the Lab seal, digital twin, ...), edit and run them on a canvas, or headless with `python -m pinneapple_flow run flow.json`. `pip install -e ".[flow]"` then `python -m pinneapple_flow studio`.
+
 <div align="center">
 
 | | | |
@@ -363,12 +400,12 @@ The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh qu
 | **v0.7.0** | Foundations you can trust: one front door, the Experiment record with provenance (PINNeAPPle Lab), benchmark protocol, units, plugins, CI tiers | [#420](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/420) |
 | **v0.8.0** | Surrogates with evidence: validation cards, V&V reports, FMU export, measured cost, active learning, multi-fidelity, law discovery, vision | [#421](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/421) |
 | **v0.9.0** | Twins and discovery at scale: digital twins with real sensors and OpenUSD, equation discovery in the Experiment flow, reproducibility, weather horizons | [#422](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/422) |
-| **v1.0.0** | Stable API: freeze, governance, security and supply chain, agent tool registry | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423) |
+| **v1.0.0** | Stable API: a core with guarantees and an experimental rest ([API stability](docs/api_stability.md)), freeze, governance, security and supply chain, agent tool registry | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423), plan [#1135](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1135) |
 
 ## Roadmap
 
 - **Core** ([#343](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/343)):
-  - a trust object attached to every prediction (`pp.trust`);
+  - a trust object attached to every prediction (today: `pp.trust_card`, `pinneapple_analysis.trust`);
   - data assimilation with neural models;
   - adaptive fidelity driven by the trust horizon;
   - "bring your foundation model, PINNeAPPle verifies it";

@@ -44,7 +44,7 @@ import numpy as np
 
 __all__ = ["DatasetPhysics", "DARCY", "AuditCheck", "AuditCard", "DEFAULT_TOLERANCES", "audit_dataset",
            "effective_sample_count", "near_duplicates", "leakage", "darcy_consistency", "audit_zoo_dataset",
-           "ZOO_AUDIT"]
+           "ZOO_AUDIT", "constraint_mask"]
 
 PASS, WARN, FAIL, NA = "pass", "warn", "fail", "not-applicable"
 
@@ -219,15 +219,20 @@ def _nn(a: np.ndarray, b: np.ndarray | None = None, chunk: int = 512) -> tuple[n
     """Nearest neighbour of each row of ``a`` in ``b`` (in ``a`` itself, excluding the row, when ``b`` is None)."""
     same = b is None
     b = a if same else b
-    b2 = (b ** 2).sum(1)
+    # |a|^2 + |b|^2 - 2 a.b cancels catastrophically: two identical rows can come out ~1e-7 apart (or more, with a
+    # large offset), by an amount that depends on the BLAS and CPU. Centring shrinks the cancellation; the distance
+    # to the chosen neighbour is then recomputed directly, so an exact copy is at exactly 0 on every machine.
+    centre = b.mean(0)
+    ac, bc = a - centre, b - centre
+    b2 = (bc ** 2).sum(1)
     d_out, i_out = np.empty(len(a)), np.empty(len(a), int)
     for s in range(0, len(a), chunk):
-        A = a[s:s + chunk]
-        d2 = (A ** 2).sum(1)[:, None] + b2[None, :] - 2 * A @ b.T
+        A = ac[s:s + chunk]
+        d2 = (A ** 2).sum(1)[:, None] + b2[None, :] - 2 * A @ bc.T
         if same:
             d2[np.arange(len(A)), np.arange(s, s + len(A))] = np.inf
         j = np.argmin(d2, axis=1)
-        d_out[s:s + chunk] = np.sqrt(np.maximum(d2[np.arange(len(A)), j], 0.0))
+        d_out[s:s + chunk] = np.linalg.norm(a[s:s + chunk] - b[j], axis=1)
         i_out[s:s + chunk] = j
     return d_out, i_out
 
@@ -270,17 +275,28 @@ def _radial_spectrum(x: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------------------------- the audit
+_CONSTRAINT_FUNCTIONS = {"abs": np.abs, "sqrt": np.sqrt, "exp": np.exp, "log": np.log, "minimum": np.minimum,
+                         "maximum": np.maximum, "floor": np.floor, "round": np.round}
+
+
 def _constraint(expr: str, cols: Mapping[str, np.ndarray]) -> np.ndarray:
+    # interpreted by pinneapple_data.expressions, never eval(): the constraints come from uploaded datasets
+    from pinneapple_data.expressions import evaluate
     env = {k: np.asarray(v, float) for k, v in cols.items() if np.asarray(v).dtype.kind in "fiub"}
-    env.update(abs=np.abs, sqrt=np.sqrt, exp=np.exp, log=np.log, minimum=np.minimum, maximum=np.maximum,
-               floor=np.floor, round=np.round, pi=np.pi)
+    env["pi"] = np.pi
     if "==" in expr:                                   # equality to a relative 1e-6
         lhs, rhs = expr.split("==", 1)
-        a = eval(compile(lhs.strip(), "<constraint>", "eval"), {"__builtins__": {}}, env)   # noqa: S307
-        b = eval(compile(rhs.strip(), "<constraint>", "eval"), {"__builtins__": {}}, env)   # noqa: S307
+        a = evaluate(lhs, env, _CONSTRAINT_FUNCTIONS)
+        b = evaluate(rhs, env, _CONSTRAINT_FUNCTIONS)
         a, b = np.broadcast_arrays(np.asarray(a, float), np.asarray(b, float))
         return np.abs(a - b) <= 1e-6 * np.maximum(np.abs(b), 1e-12) + 1e-12
-    return np.asarray(eval(compile(expr.strip(), "<constraint>", "eval"), {"__builtins__": {}}, env), bool)  # noqa: S307
+    return np.asarray(evaluate(expr, env, _CONSTRAINT_FUNCTIONS), bool)
+
+
+def constraint_mask(expr: str, cols: Mapping[str, np.ndarray]) -> np.ndarray:
+    """Where the declared relation ``expr`` (``"Cd > 0"``, ``"abs(u) <= 1"``, ``"a == b * c"`` to 1e-6 relative)
+    holds, element-wise over ``cols``: the evaluator the ``constraints`` check uses, for checking predictions too."""
+    return _constraint(expr, cols)
 
 
 def _tol(t: dict, v: str | float) -> float:
@@ -302,7 +318,8 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                   train: str = "train", test: str = "test", tolerances: Mapping[str, float] | None = None,
                   missing_documented: Sequence[str] = (),
                   duplicate_splits: Sequence[str] = ("train", "val", "cal", "test"),
-                  max_physics_samples: int | None = 64, seed: int = 0) -> AuditCard:
+                  max_physics_samples: int | None = 64, seed: int = 0,
+                  regimes: Sequence[Any] = (), min_regime_count: int = 2) -> AuditCard:
     """Audit ``splits`` (``{split: {column: array}}``).
 
     ``inputs``: the columns that identify a sample for diversity and leakage (default: the physics' first column,
@@ -465,6 +482,26 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                                  evidence={"unparseable": bad_u, "mismatch": mism}))
     else:
         checks.append(AuditCheck("units", NA, "no unit metadata"))
+    # ---- physical regimes (#171): which bands of Reynolds, Mach, ... the data never reaches
+    if regimes:
+        from .regimes import RegimeSpec, regime_audit
+
+        columns: dict[str, list[float]] = {}
+        for d in splits.values():
+            for c, v in d.items():
+                columns.setdefault(c, []).extend(np.asarray(v, dtype=float).tolist())
+        for coverage in regime_audit(columns, list(regimes), min_count=min_regime_count):
+            spec: RegimeSpec = coverage.spec
+            if spec.column not in columns:
+                checks.append(AuditCheck(f"regime.{spec.name}", NA,
+                                         f"the dataset has no '{spec.column}' column, so the regimes of {spec.name} "
+                                         "cannot be told apart"))
+                continue
+            summary = str(coverage)
+            if coverage.missing:
+                summary += f" — nothing samples {', '.join(coverage.missing)}"
+            checks.append(AuditCheck(f"regime.{spec.name}", coverage.status, summary,
+                                     value=coverage.counts, evidence=coverage.to_dict()))
     return AuditCard(name, sizes, phys.name if phys else None, checks, tol)
 
 

@@ -1,0 +1,12 @@
+{
+ "code_hash": "9b9d3432eb5bc383",
+ "figures": [],
+ "id": "node:auto.analysis.retrieval.build_corpus",
+ "ok": true,
+ "recorded": "2026-11-25",
+ "seconds": 38.29,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "build corpus -> pinneapple_analysis.retrieval:build_corpus\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'include_literature': False, 'literature_k_per_topic': 5}",
+ "timed_out": false
+}

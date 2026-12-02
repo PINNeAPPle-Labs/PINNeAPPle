@@ -22,6 +22,8 @@ import os
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
@@ -35,6 +37,27 @@ FACES = {
     "hex": [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)],
     "tet": [(0, 1, 2), (0, 3, 1), (1, 3, 2), (2, 3, 0)],
 }
+
+
+def _gmsh_env() -> dict:
+    """The environment ``gmsh`` is run in, with a ``python`` that resolves.
+
+    gmsh's console script is a ``#!/usr/bin/env python`` wrapper around its Python module. macOS ships no ``python``
+    (only ``python3``), so the wrapper dies with "env: python: No such file or directory" before meshing anything;
+    when the interpreter running this code can provide one, it is put first on the PATH.
+    """
+    env = dict(os.environ)
+    if shutil.which("python", path=env.get("PATH", "")):
+        return env
+    try:
+        d = tempfile.mkdtemp(prefix="pinneapple_gmsh_")
+        link = os.path.join(d, "python")
+        if not os.path.exists(link):
+            os.symlink(sys.executable, link)
+    except OSError:                                                   # read-only temp, no symlinks: let gmsh report it
+        return env
+    env["PATH"] = d + os.pathsep + env.get("PATH", "")
+    return env
 
 
 def _family(etype: str) -> str:
@@ -117,9 +140,49 @@ class FEModel:
                "-setnumber", "Mesh.SaveAll", "0"]
         if optimize:
             cmd += ["-optimize_netgen" if order == 1 else "-optimize_ho"]
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800, env=_gmsh_env())
         if p.returncode or not os.path.exists(out):
             raise RuntimeError(f"gmsh failed:\n{(p.stdout + p.stderr)[-3000:]}")
+        return cls._from_gmsh_inp(out, order)
+
+    @classmethod
+    def from_gmsh_model(cls, build: Callable[[], None], size: float, order: int = 2, workdir: str | None = None,
+                        optimize: bool = True, save: Sequence[str] = ()) -> FEModel:
+        """Tetrahedra of a model built through the gmsh **Python** API: ``build()`` runs with gmsh initialised and
+        leaves the OpenCASCADE geometry in the model (``gmsh.model.occ.addBox`` ... ``synchronize()``); this meshes
+        it and returns the volume elements. ``save``: extra files to write next to the mesh in ``workdir``
+        (``"part.step"`` exports the B-rep, which is how the CAD the mesh came from is kept).
+
+        Why this exists next to :meth:`from_gmsh`: the ``gmsh`` executable is a Python entry point, so on an
+        installation whose interpreter does not see the ``gmsh`` module the CLI fails while the module works -- and
+        OCC calls in Python keep a parametric geometry parametric (there is no .geo text to parse back).
+        """
+        try:
+            import gmsh
+        except ModuleNotFoundError as e:                                   # pragma: no cover - environment
+            raise RuntimeError("the gmsh Python module is not installed") from e
+        work = workdir or os.path.join(os.getcwd(), "_gmsh")
+        os.makedirs(work, exist_ok=True)
+        out = os.path.join(work, "part.inp")
+        gmsh.initialize()
+        try:
+            gmsh.option.setNumber("General.Terminal", 0)
+            gmsh.model.add("part")
+            build()
+            gmsh.model.occ.synchronize()
+            gmsh.option.setNumber("Mesh.MeshSizeMax", float(size))
+            gmsh.option.setNumber("Mesh.ElementOrder", int(order))
+            gmsh.option.setNumber("Mesh.SaveAll", 0)
+            gmsh.model.mesh.generate(3)
+            if optimize:
+                gmsh.model.mesh.optimize("Netgen" if order == 1 else "HighOrder")
+            gmsh.write(out)
+            for name in save:
+                gmsh.write(os.path.join(work, name))
+        finally:
+            gmsh.finalize()
+        if not os.path.exists(out):                                        # pragma: no cover - gmsh failure
+            raise RuntimeError(f"gmsh wrote no mesh in {work}")
         return cls._from_gmsh_inp(out, order)
 
     @classmethod
@@ -326,11 +389,13 @@ class Buckle:
 @dataclass
 class Heat:
     """Steady heat conduction (needs a conductivity). ``temperature``: [(nodes, T)]; ``film``: [((elements, faces),
-    (T_sink, h))]; ``flux``: [((elements, faces), q)] W/m^2 into the body."""
+    (T_sink, h))]; ``flux``: [((elements, faces), q)] W/m^2 into the body; ``body``: uniform heat generation
+    W/m^3 in every element."""
     temperature: object = None
     film: object = None
     flux: object = None
     initial: float = 0.0
+    body: float | None = None
 
     def deck(self, m: FEModel) -> list[str]:
         L = ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", f"NALL, {self.initial:.10g}", "*STEP",
@@ -343,10 +408,12 @@ class Heat:
             L.append("*FILM")
             for (els, fcs), (Ts, h) in _sel(self.film):
                 L += [f"{int(e) + 1}, F{int(f)}, {Ts:.10g}, {h:.10g}" for e, f in zip(els, fcs, strict=True)]
-        if self.flux:
+        if self.flux or self.body:
             L.append("*DFLUX")
             for (els, fcs), q in _sel(self.flux):
                 L += [f"{int(e) + 1}, S{int(f)}, {q:.10g}" for e, f in zip(els, fcs, strict=True)]
+            if self.body:
+                L.append(f"EALL, BF, {self.body:.10g}")
         return L + ["*NODE FILE", "NT", "*EL FILE", "HFL", "*END STEP"]
 
 

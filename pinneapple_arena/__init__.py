@@ -104,6 +104,7 @@ from .visualizer import (
     plot_uq,
 )
 from .custom_builder import define_problem, EasyArenaProblem
+from .draft import ArenaDraft, draft_arena_config
 from .dataset_problems import DatasetProblem
 from .dataset_bench import (
     DATASET_PRESETS,
@@ -147,10 +148,19 @@ __all__ = [
     "plot_streamlines", "plot_uq",
     # high-level custom problem builder
     "define_problem", "EasyArenaProblem",
+    # drafting a config from a description (checked, never generated)
+    "ArenaDraft", "draft_arena_config",
     # dataset-backed problems and benchmarks
     "DatasetProblem",
     "DATASET_PRESETS", "benchmark_dataset", "list_benchmarks", "get_benchmark_preset",
+    # field surrogates over many geometries (surface pressure, crash displacement sequences)
+    "fieldbench",
     # architecture + hyperparameter search (NAS-over-a-fixed-catalog)
     "ArchitectureCandidate", "ArchitectureSearchSpace", "DEFAULT_CANDIDATES",
     "NASResult", "search_architecture",
 ]
+
+# experimental (labs): see pinneapple_stability and docs/api_stability.md; nothing here changes behaviour
+from pinneapple_stability import warn_experimental as _warn_experimental  # noqa: E402
+
+_warn_experimental(__name__)

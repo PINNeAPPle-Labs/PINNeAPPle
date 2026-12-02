@@ -1,0 +1,12 @@
+{
+ "code_hash": "a421d415f8c69c0a",
+ "figures": [],
+ "id": "node:auto.tools.dataset_quality.detect_outliers",
+ "ok": true,
+ "recorded": "2026-11-25",
+ "seconds": 27.0,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "detect outliers -> pinneapple_tools.dataset_quality:detect_outliers\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'fields': {}, 'random_state': 42}",
+ "timed_out": false
+}

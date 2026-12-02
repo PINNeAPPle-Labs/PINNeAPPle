@@ -1,0 +1,12 @@
+{
+ "code_hash": "cf602ea626841c60",
+ "figures": [],
+ "id": "node:auto.pp.check.select_rules",
+ "ok": true,
+ "recorded": "2026-11-25",
+ "seconds": 20.12,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "select rules -> pinneapple.check:select_rules\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {}",
+ "timed_out": false
+}

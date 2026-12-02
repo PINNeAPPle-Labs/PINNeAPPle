@@ -16,7 +16,7 @@ Analytic solution:
   u(x) = (e^x - e^{x-1} / (e - 1/e)) * ... (see Leake & Mortari 2020)
 
 For this demo we use a simplified linear ODE:
-  u'' + u = f(x) = sin(pi*x) * pi^2 - sin(pi*x) = sin(pi*x) * (pi^2 - 1)
+  u'' + u = f(x) = -pi^2 sin(pi*x) + sin(pi*x) = sin(pi*x) * (1 - pi^2)
   u(0) = 0,  u(1) = 0
   Exact: u(x) = sin(pi*x)
 
@@ -37,8 +37,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import torch
 import torch.nn as nn
 
-from pinneapple_neural.architectures.pinns.xtfc import XTFC, XTFCConfig, build_xtfc, tfc_available
-from pinneapple_models import VanillaPINN
+from pinneapple_neural.architectures.pinns.xtfc import build_xtfc, tfc_available
 import torch as _torch
 
 DEVICE = _torch.device("cuda" if _torch.cuda.is_available() else "cpu")
@@ -48,7 +47,7 @@ print(f"[TFC library] Available: {tfc_available()}")
 # ------------------------------------------------------------------
 # Problem setup:  u'' + u = f(x), u(0)=u(1)=0, exact: u=sin(πx)
 # ------------------------------------------------------------------
-f_fn   = lambda x: np.sin(np.pi * x) * (np.pi**2 - 1)   # RHS
+f_fn   = lambda x: np.sin(np.pi * x) * (1 - np.pi**2)   # RHS
 u_exact = lambda x: np.sin(np.pi * x)
 
 # Particular solution (for the g + B * N fallback)
@@ -72,8 +71,7 @@ print("=" * 50)
 xtfc = build_xtfc(
     in_dim=1,
     out_dim=1,
-    rf_dim=512,
-    activation="tanh",
+    rf_dim=512,                 # default rf_kind="rff": cos/sin Fourier features (no activation)
     freeze_random=True,
     g_fn=g_fn,
     B_fn=B_fn,
@@ -194,6 +192,9 @@ try:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
+    from pinneapple_tools.visualization.style import use_theme
+    use_theme("report")   # one theme for every figure of the library (#918)
 
     out_dir = REPO_ROOT / "data" / "artifacts" / "examples" / "xtfc_1d_ode"
     out_dir.mkdir(parents=True, exist_ok=True)

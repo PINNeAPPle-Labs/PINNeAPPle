@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pinneapple"
-version = "0.7.0"
+version = "0.8.0"
 description = "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -41,8 +41,9 @@ dependencies = [
   "pydantic>=2.0",
   "matplotlib>=3.8",
   "torch>=2.2",
-  "xarray",
-  "zarr",
+  "sympy>=1.12",     # SymbolicPDE / ProblemBuilder: "describe your own PDE" is a base feature
+  "xarray>=2024.1",  # PhysicalSample and the bundles: the release line the round trips run against (#96)
+  "zarr>=2.16",      # zarr_store serves both majors (_ZARR_MAJOR); 2.16 is the oldest it handles (#96)
   "tomli>=2.0; python_version < '3.11'",
 ]
 
@@ -51,10 +52,41 @@ dependencies = [
 pinneapple-ccx = "pinneapple_simulation.external_solvers.calculix.virtual_ccx:main"
 # MCP server (stdio) for coding agents: solve, benchmark, trust card; needs the [mcp] extra
 pinneapple-mcp = "pinneapple_mcp.server:main"
+# Agent Workbench: coding and engineering agents on a local model (web app, VS Code, terminal); needs [workbench]
+pinneapple-workbench = "pinneapple_llm.workbench.__main__:main"
 # pinneapple check [paths]: physics linter for CI (and `pinneapple benchmark ...` when that package is present)
 pinneapple = "pinneapple_check.cli:main"
 
 [project.optional-dependencies]
+# ---- profiles: start from one of these instead of choosing among the extras below ----------
+# Geometry -> mesh -> an OpenFOAM or CalculiX campaign, plus 3-D viewing. `pinneapple doctor cfd`
+# checks the same set. OpenFOAM and CalculiX themselves are separate installs.
+cfd = [
+  "manifold3d>=2.4",
+  "huggingface_hub>=0.20",
+  "cadquery>=2.4",
+  "gmsh>=4.11",
+  "trimesh>=4.0",
+  "pyvista>=0.43",
+  "plotly>=5.18",
+  "meshio>=5.3",
+  "h5py>=3.8",
+]
+# Serving, signatures, the physics linter in CI, the model hub and the MCP server.
+# `pinneapple doctor enterprise` checks the same set.
+enterprise = [
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.29",
+  "cryptography>=41",
+  "argon2-cffi>=23.1",
+  "meshio>=5.3",
+  "h5py>=3.8",
+  "huggingface_hub>=0.24",
+  "pyarrow>=14",
+  "safetensors>=0.4",
+  "mcp>=1.10",
+]
+
 # MCP server for coding agents (pinneapple-mcp): official MCP Python SDK, 1.x or 2.x
 mcp = [
   "mcp>=1.10",
@@ -62,12 +94,28 @@ mcp = [
 # Ed25519 signatures and AES-GCM encryption in pinneapple_security (the rest of the module needs only NumPy)
 security = [
   "cryptography>=41",
+  "argon2-cffi>=23.1",     # argon2id login hashes (pinneapple_security.passwords; scrypt from the stdlib otherwise)
 ]
 # pinneapple check: VTK/VTU results (meshio), HDF5 fields (h5py), artefact signatures (cryptography)
 check = [
   "meshio>=5.3",
   "h5py>=3.8",
   "cryptography>=41",
+  "pydantic>=2.0",
+]
+# Football studies (pinneapple_systems.sports.football): the data-only baselines (boosted trees, logistic regression)
+sports = [
+  "scikit-learn>=1.3",
+]
+# Derivative trees from a potential (pinneapple_physics.potential): symbolic trees and Legendre transforms (SymPy),
+# real-fluid reference data and the Peng-Robinson check (CoolProp)
+potential = [
+  "sympy>=1.12",
+  "CoolProp>=6.6",
+]
+# Electromagnetics: independent Mie implementation for the cross-check (pinneapple_simulation.electromagnetics)
+em = [
+  "miepython>=3.0",
 ]
 # Evidence Report PDF in pinneapple_veriphysics (the Decision Record itself needs only the standard library)
 veriphysics = [
@@ -99,9 +147,19 @@ fitmesh = [
   "gmsh>=4.11",
   "trimesh>=4.0",
 ]
+# NVIDIA Warp: GPU kernels with a reverse-mode tape, warp.fem weak forms, zero-copy torch buffers
+warp = [
+  "warp-lang>=1.19",
+]
+
 # NVIDIA Newton rigid-body solvers (pinneapple_simulation.external_solvers.newton_physics)
 newton = [
   "newton>=1.6",
+]
+# The shared Julia bridge (pinneapple_simulation.julia, #506): juliacall brings Julia itself and installs the pinned
+# environment (DifferentialEquations.jl, ModelingToolkit.jl) on first use -- nothing else is needed here.
+julia = [
+  "juliacall>=0.9.30",
 ]
 # Positional astronomy (pinneapple_physics.astro): SGP4 satellites, the public-domain JPL DE421 kernel, and skyfield
 # as an independent cross-check in the validation suite
@@ -143,6 +201,12 @@ cad = [
   "cadquery>=2.4.0",
 ]
 
+# Exact B-rep from STEP (pinneapple_design.geometry.brep): SMLib (NVIDIA, Apache-2.0) via smlibpy (MIT)
+brep = [
+  "smlibpy>=0.6.2",
+  "mapbox-earcut>=1.0",   # polygon-with-holes triangulation of planar faces (fast mesher), ISC
+]
+
 # Solver backends (FDM / FEM / LBM)
 solvers = [
   "numba>=0.59",
@@ -155,9 +219,15 @@ process = [
 ]
 
 # Astropy-backed unit-safe constants/coordinate transforms
-# (pinneapple_physics.pde_environment.presets.astropy_bridge)
+# (pinneapple_physics.pde_environment.presets.astropy_bridge), FITS images/cubes/tables and units on a PhysicalSample
+# (pinneapple_data.astro.fits, .units, .public_data), the yt reader for the output of the astrophysics codes -- Enzo,
+# FLASH, RAMSES, GADGET, AREPO, Athena++, more than thirty formats (#515) -- and galactic orbits in a mass model
+# (pinneapple_physics.astro.galactic, through galpy). Everything here is imported lazily: none of it is needed to
+# import the library (#522)
 astro = [
   "astropy>=6.0",
+  "yt>=4.3",
+  "galpy>=1.9",
 ]
 
 # JAX-CFD differentiable CFD solver
@@ -173,15 +243,20 @@ fenics = [
   "petsc4py>=3.20",
 ]
 
-# MuJoCo physics simulation (google-deepmind/mujoco)
+# MuJoCo physics simulation (google-deepmind/mujoco). 4.0 dropped Python 3.10 and split the
+# distribution (mujoco-core, mujoco-studio, mujoco-mjx); 3.17 is the last line that installs on 3.10.
 mujoco = [
-  "mujoco>=3.0",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
 ]
 
-# MuJoCo MJX backend — JAX-based GPU/TPU parallel rollouts
+# MuJoCo MJX backend — JAX-based GPU/TPU parallel rollouts. MJX left the `mujoco` wheel in 4.0:
+# Python >= 3.11 installs the separate `mujoco-mjx` (import path is still `mujoco.mjx`).
 mujoco_mjx = [
-  "mujoco>=3.0",
-  "jax[cuda12]>=0.4.25",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
+  "mujoco-mjx>=4.0; python_version >= '3.11'",
+  "jax>=0.4.25",
 ]
 
 # Genesis AI multi-physics robotics simulation (Genesis-Embodied-AI/Genesis)
@@ -216,9 +291,38 @@ export = [
   "onnxruntime>=1.18",
 ]
 
-# Model hub (push_to_hub/from_pretrained on the Hugging Face Hub)
+# Run ONNX models (CPU) through the trained-model workflows: open_model("onnx"), the model.use and
+# veriphysics.grade nodes, ONNX predictors in benchmark_models (pinneapple_analysis.surrogate.model_source)
+onnx = [
+  "onnxruntime>=1.18",
+]
+
+# Model hub (push_to_hub/from_pretrained on the Hugging Face Hub); Parquet copies of the zoo datasets, safetensors and
+# ONNX copies of the zoo models (pinneapple_hub.zoo.parquet, pinneapple_hub.zoo.export)
 hub = [
   "huggingface_hub>=0.24",
+  "pyarrow>=14",
+  "safetensors>=0.4",
+  "onnx>=1.16",
+  "onnxruntime>=1.18",
+]
+
+# The lab's index on a shared database (pinneapple_lab.remote): Postgres with psycopg. Without it the lab runs on
+# SQLite exactly as before; the object storage side needs fsspec, which is a declared dependency.
+postgres = [
+  "psycopg[binary]>=3.1",
+]
+
+# PINNeAPPle Flow + Flow Studio (pinneapple_flow; python -m pinneapple_flow studio): the store (SQLite by default,
+# Postgres with psycopg), the safe equation parser (SymPy), the local server. LLM planning needs the [llm] extra or
+# a local Ollama server.
+flow = [
+  "sqlalchemy>=2.0",
+  "sympy>=1.12",
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.29",
+  "httpx>=0.27",
+  "pillow>=10",
 ]
 
 # LLM-assisted pipeline drafting (pinneapple_llm) -- bring your own API key
@@ -235,6 +339,13 @@ orchestration = [
   "prefect>=2.19",
 ]
 
+# Worker pools for pp.distributed (pinneapple_core.distributed). joblib's loky pool runs closures and lambdas in
+# worker processes; without this extra the module falls back to concurrent.futures, whose workers need importable
+# functions -- ensemble and map_mesh still work there, because they hand the workers module-level functions.
+distributed = [
+  "joblib>=1.3",
+]
+
 # Adaptive (Bayesian/TPE) hyperparameter search -- see
 # pinneapple_neural.trainer.adaptive_sweep. A dependency-free random-search
 # fallback is used automatically if this extra is not installed.
@@ -244,6 +355,13 @@ tuning = [
 
 # Local fine-tuning of a local (Ollama-served) model on data logged via
 # pinneapple_llm.conversation_store
+# Agent Workbench (pinneapple_llm.workbench): web app + local model server client. Postgres: add psycopg[binary];
+# fine-tuning on Apple Silicon: add mlx-lm
+workbench = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "requests>=2.31",
+]
 finetune = [
   "peft>=0.12",
   "datasets>=2.20",
@@ -305,6 +423,8 @@ retrieval = [
 # Everything (convenience install)
 all = [
   "cryptography>=41",
+  "smlibpy>=0.6.2",
+  "mapbox-earcut>=1.0",
   "trimesh>=4.0.0",
   "meshio>=5.3.0",
   "gmsh>=4.11",
@@ -321,7 +441,8 @@ all = [
   "sentence-transformers>=3.0",
   "statsmodels>=0.14",
   "requests>=2.31",
-  "mujoco>=3.0",
+  "mujoco>=3.17,<4; python_version < '3.11'",
+  "mujoco>=4.0; python_version >= '3.11'",
   "fmpy>=0.3.20",
   "genesis-world>=0.2.0",
   "emmiai-noether>=2026.4.0",
@@ -356,6 +477,17 @@ cost = [
   "psutil>=5.9",
 ]
 
+# Surrogate studies, regime arena and model gateway (pinneapple_analysis.surrogate, pinneapple_arena.regimes,
+# pinneapple_registry.gateway): GP / ridge / trees, Parquet and HDF5 readers, ONNX export and serving.
+# XGBoost is used when installed (else scikit-learn's gradient boosting).
+surrogate = [
+  "scikit-learn>=1.4",
+  "pyarrow>=14",
+  "h5py>=3.8",
+  "onnx>=1.15",
+  "onnxruntime>=1.17",
+]
+
 # Dev tools
 dev = [
   "ruff>=0.5",
@@ -367,6 +499,10 @@ dev = [
   "ipykernel>=6.0",
   "httpx>=0.27",  # required by starlette.testclient.TestClient, used by tests/test_app_backend.py
   "jupyter>=1.0",
+  # The curated examples in scripts/reference/content.py run under `.[dev]` in the Module reference workflow, and
+  # one of them (pinneapple_neural__1) fits ParametricPOD with a GPR, which needs scikit-learn. Without it here the
+  # gate skipped nothing and failed on the import, which read as a broken example rather than a missing dependency.
+  "scikit-learn>=1.4",
 ]
 
 [project.urls]
@@ -391,7 +527,9 @@ packages = [
   "pinneapple_data",
   "pinneapple_pdb",
   "pinneapple_problemdesign",
+  "pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
   "pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
+  "pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
 
   # ── mega-modules ──────────────────────────────────────────────────────────
   # Each includes its nested sub-modules automatically.
@@ -403,6 +541,7 @@ packages = [
   "pinneapple_systems",      # time_series + cosimulation + digital_twin
   "pinneapple_design",       # geometry + design_optimizer
   "pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
+  "pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
 
   # ── extended packages ─────────────────────────────────────────────────────
   "pinneapple_worldmodel",
@@ -421,6 +560,17 @@ packages = [
   "pinneapple_mcp",         # MCP server for coding agents (stdio; tools: solve, benchmark, trust card, catalog)
   "pinneapple_check",       # physics linter for CI: pinneapple check (conservation, units, BCs, residual, OOD, regression, integrity)
   "pinneapple_veriphysics",  # Decision Record, evidence report, applicability map, robustness and recommendation (verification layer)
+  "pinneapple_flow",         # engineering flows: typed node graphs, planner, runtime on pinneapple_core.workflows, Flow Studio
+  "pinneapple_reason",       # chain of whys: naive concept -> computed failure modes -> countermeasures -> verified design
+  "pinneapple_presets",      # industrial presets: engineering cases set up, solved, validated (pp.presets)
+  "pinneapple_science",      # science by area: experiments in 0-D to 3-D + time, and the atlas (pp.science)
+  "pinneapple_futures",      # speculative physics and engineering: what-if engine, plausibility, demonstrators
+  "pinneapple_autolab",      # Autonomous Physics Lab: mission -> plan of controlled library calls -> evidence
+  "pinneapple_query",        # Physics Query Engine: query(quantity, where, time, conditions, accuracy) with a planner
+  "pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
+  "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
+  "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
+  "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
 
   # ── arena + compatibility shims ───────────────────────────────────────────
   "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
@@ -449,6 +599,8 @@ include = [
   "pinneapple_pdb/**",
   "pinneapple_problemdesign/**",
   "pinneapple_core/**",
+  "pinneapple_stability/**",
+  "pinneapple_plugins/**",
   "pinneapple_physics/**",
   "pinneapple_neural/**",
   "pinneapple_analysis/**",
@@ -473,6 +625,16 @@ include = [
   "pinneapple_security/**",
   "pinneapple_check/**",
   "pinneapple_veriphysics/**",
+  "pinneapple_flow/**",
+  "pinneapple_studio/**",
+  "pinneapple_reason/**",
+  "pinneapple_presets/**",
+  "pinneapple_science/**",
+  "pinneapple_futures/**",
+  "pinneapple_autolab/**",
+  "pinneapple_condense/**",
+  "pinneapple_query/**",
+  "pinneapple_intent/**",
   "pinneapple_arena/**",
   "pinneapple_models/**",
   "pinneapple_train/**",

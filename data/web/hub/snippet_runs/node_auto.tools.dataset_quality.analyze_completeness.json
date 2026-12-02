@@ -1,0 +1,12 @@
+{
+ "code_hash": "ec47b7ca6989d834",
+ "figures": [],
+ "id": "node:auto.tools.dataset_quality.analyze_completeness",
+ "ok": true,
+ "recorded": "2026-11-25",
+ "seconds": 25.75,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "analyze completeness -> pinneapple_tools.dataset_quality:analyze_completeness\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'fields': {}}",
+ "timed_out": false
+}

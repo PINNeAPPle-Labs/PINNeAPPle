@@ -1,0 +1,59 @@
+{
+ "name": "07_omniverse_physicsnemo_coldplate",
+ "started": "2026-11-18T16:47:15Z",
+ "wall_s": 607.628,
+ "steps_s": {
+  "designs + conjugate finite volumes (PINNeAPPle)": 4.758,
+  "train the field operator (PhysicsNeMo FNO)": 567.175,
+  "train the design surrogate (PhysicsNeMo FullyConnected)": 9.371,
+  "checks of the surrogate's fields (PINNeAPPle)": 2.983,
+  "robust design and uncertainty (PINNeAPPle)": 4.052,
+  "OpenUSD stage": 1.295
+ },
+ "components": [
+  {
+   "component": "PhysicsNeMo FNO training",
+   "ran": true,
+   "why": "",
+   "how": "CPU, 2400 steps, 96.0 epochs, 3 input channels"
+  },
+  {
+   "component": "OpenUSD stage (usd-core)",
+   "ran": true,
+   "why": "",
+   "how": "authored and validated with pxr"
+  },
+  {
+   "component": "Omniverse Kit RTX render",
+   "ran": false,
+   "why": "needs Omniverse Kit with an RTX GPU",
+   "how": "results/kit_render.py inside USD Composer"
+  }
+ ],
+ "environment": {
+  "python": "3.11.16",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "cpu": "arm",
+  "cpu_count": 10,
+  "gpu": null,
+  "packages": {
+   "pinneapple": null,
+   "torch": "2.15.0",
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "matplotlib": "3.11.2",
+   "nvidia-physicsnemo": "2.2.2",
+   "nvidia-physicsnemo.sym": null,
+   "usd-core": "26.11",
+   "usd-brep": null,
+   "newton": null,
+   "newton-usd-schemas": null,
+   "warp-lang": "1.19.0",
+   "isaacsim": null,
+   "isaaclab": null,
+   "torch_geometric": null,
+   "torch_scatter": null,
+   "requests": "2.34.2"
+  }
+ }
+}

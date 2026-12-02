@@ -11,22 +11,181 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Install package + core test deps
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[pyvista,cost,fmi,hub,mcp,geometry]"
-          pip install pytest
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          # CPU torch first: the default PyPI wheel pulls ~3 GB of CUDA libraries and fills the runner disk
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[pyvista,cost,fmi,hub,mcp,geometry,brep,distributed]"
+          pip install pytest datasets
+          # calculix-ccx too: the runner has Docker but no CalculiX, and the environment verdict accepts the bundled
+          # image, so without a binary the beam template below is offered and then has no `ccx` to run. Tier C
+          # installs the same package for the CalculiX bridge.
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb calculix-ccx
+
+      - name: App runtime and data contracts (must pass)
+        run: |
+          pip install fastapi httpx python-multipart pyarrow h5py
+          pytest tests/pinneapple_data/test_contracts.py tests/pinneapple_core/test_service.py tests/test_appkit_runtime.py tests/pinneapple_core/test_workflows.py tests/pinneapple_core/test_distributed.py tests/test_simulation_runner_app.py -q
+          pytest tests/pinneapple_data/test_doe.py tests/pinneapple_simulation/test_campaign_cases.py tests/test_app_campaign.py -q
+
+      - name: Onboarding and the front door — doctor, recommend, card, new, and the entry pages (must pass)
+        run: |
+          pip install pyyaml
+          pytest tests/test_onboarding.py tests/test_front_door.py tests/test_public_api.py tests/test_agents_md.py -q -p no:warnings
+          pinneapple doctor start -q
+          pinneapple card burgers_1d --json > /dev/null
+          pinneapple recommend "heat sink cooled by a fan" > /dev/null
+
+      # The blocking end-to-end tier (#37): ten flows, each from an input a user has to an artifact they keep, with
+      # its own wall-clock budget. It answers "does the product work", which no unit suite does, so it runs here
+      # rather than in full-suite.yml. Nothing in the tier may skip: the dependencies the flows import are installed
+      # below instead of being skipped over (scipy for the twin, torch for the surrogate design, pandas for tables).
+      - name: End-to-end tier — ten flows from input to kept artifact (must pass)
+        run: |
+          pip install scipy pandas
+          pytest tests/e2e -q -p no:warnings -rA
+
+      - name: PINNeAPPle-apps case studies — margin study, recession twin, thin airfoil, two apps (must pass)
+        run: |
+          pytest tests/test_margin_study.py tests/test_river_recession.py tests/test_thin_airfoil.py tests/test_app_verification_gap.py tests/test_app_predictive_twin.py -q
+
+      - name: PINNeAPPle Flow — schema, safe equation parser, FD / PINN from text, planner, runtime, store, Studio API (must pass)
+        run: |
+          pip install -e ".[flow]"
+          pytest tests/test_flow_equations.py tests/test_flow_schema.py tests/test_flow_planner.py tests/test_flow_runtime.py tests/test_flow_studio_api.py tests/test_flow_studio_gui.py tests/test_flow_decisions.py tests/test_flow_generic.py tests/test_flow_library_nodes.py tests/test_flow_lab_status.py tests/test_flow_methods.py tests/test_flow_extensions.py tests/test_flow_palette.py tests/test_flow_vehicle.py -q -p no:warnings
+
+      - name: PINNeAPPle Studio — every symbol as a tool, forms, status, search, gallery, jobs, API (must pass)
+        run: pytest tests/test_studio.py -q -p no:warnings
+      - name: ONNX models end to end — open_model("onnx") vs torch, gate, inverse, VeriPhysics grade, benchmark, flow nodes (must pass)
+        # PINNEAPPLE_REQUIRE_ONNXRUNTIME=1: a missing onnxruntime fails here instead of skipping the module
+        env:
+          PINNEAPPLE_REQUIRE_ONNXRUNTIME: "1"
+        run: |
+          pip install -e ".[onnx,export]"
+          pytest tests/test_model_source_onnx.py -q -p no:warnings -rs
+      - name: Equation discovery — SINDy, PDE-FIND and its weak form, the 0.1 % noise Burgers case of #1224 (must pass)
+        run: pytest tests/test_equation_discovery.py -q -p no:warnings
+      - name: API stability — core vs experimental, deprecation helpers, the frozen core API snapshot api/core.json (must pass)
+        run: pytest tests/test_stability.py tests/test_deprecation_and_api.py -q -p no:warnings
+      # The method-status snapshot is a generated artifact that two readers treat as a contract: the PC901 rule of
+      # pinneapple_check and the fixtures of examples/physics_check/fail. A refresh that moves a status has to move
+      # both, in one reviewable commit, so this reports the drift of a fresh scan against the committed file and
+      # does not fail on it -- the point is to see the divergence while it is small (issue #1884).
+      - name: Method status — drift of a fresh scan against the committed snapshot (informational, never fails)
+        continue-on-error: true
+        run: python scripts/build_method_status.py --check --report
+      - name: Core coverage toward 1.0 (#1129) — presets, trainer, front-door catalog, data contracts, CAE readers, diffusion, closed forms, operators, PINO, 2-D mesher, trainer losses/UQ/collocation (must pass)
+        run: |
+          # the optional backends these tests use, so that none of them is skipped here
+          pip install scikit-learn scikit-image meshio trimesh astroML "gmsh==4.15.2"
+          sudo apt-get install -y -qq libglu1-mesa libxcursor1 libxinerama1 libxft2
+          pytest tests/pinneapple_physics/test_preset_core_contracts.py tests/pinneapple_neural/test_trainer_core_contracts.py tests/test_core_contracts_front_door_and_data.py tests/pinneapple_data/test_cae_core_contracts.py tests/pinneapple_neural/test_physics_diffusion_core_contracts.py tests/pinneapple_physics/test_closed_form_core_contracts.py tests/test_core_contracts_operators_audit_capabilities.py tests/test_core_contracts_pino_and_mesher_2d.py tests/pinneapple_neural/test_trainer_losses_uq_collocation_core_contracts.py tests/test_core_contracts_small_gaps.py tests/test_core_contracts_arena_and_faults.py tests/pinneapple_neural/test_trainer_hpc_and_utils_core_contracts.py tests/pinneapple_neural/test_trainer_more_core_contracts.py tests/pinneapple_neural/test_uno_core_contracts.py tests/pinneapple_neural/test_neural_operators_core_contracts.py tests/pinneapple_neural/test_pinn_architectures_core_contracts.py tests/pinneapple_neural/test_rom_pieces_core_contracts.py tests/test_core_contracts_presets_support.py tests/test_core_contracts_validation_misc.py tests/pinneapple_physics/test_pinn_solver_pieces_core_contracts.py tests/test_core_contracts_geometry_io.py tests/test_core_contracts_last_mile.py tests/pinneapple_physics/test_astroml_bridge_core_contracts.py -q -p no:warnings
 
       - name: Tier C — public API, cost validation, PyVista and CalculiX bridges (must pass)
-        run: xvfb-run -a pytest tests/test_public_api.py tests/test_cost_validation.py tests/test_pyvista_bridge.py tests/test_calculix_bridge.py tests/test_example_imports.py tests/test_app_helpers.py tests/test_release_version.py tests/test_model_zoo.py tests/test_geometry_library.py tests/test_multiscale.py tests/test_aero_panel.py tests/test_benchmark_api.py tests/test_equal_budget.py tests/test_inverse_heat_budget.py tests/test_operator_benchmarks.py -q
+        run: xvfb-run -a pytest tests/test_public_api.py tests/test_cost_validation.py tests/test_pyvista_bridge.py tests/test_calculix_bridge.py tests/test_example_imports.py tests/test_app_helpers.py tests/test_release_version.py tests/test_model_zoo.py tests/test_zoo_hub_formats.py tests/test_geometry_library.py tests/test_multiscale.py tests/test_aero_panel.py tests/test_benchmark_api.py tests/test_equal_budget.py tests/test_inverse_heat_budget.py tests/test_operator_benchmarks.py tests/test_fault_injection.py tests/test_validation_arena.py tests/test_inverse_core.py tests/test_design_intent.py tests/test_design_intent_entry_points.py -q
+
+      - name: Surrogate inverse design — five cases, fin-cell check, the five design apps (must pass)
+        run: |
+          pip install fastapi httpx
+          pytest tests/pinneapple_design/test_surrogate_inverse.py tests/pinneapple_physics/closed_form tests/test_app_heatsink_inverse_ai.py tests/test_app_brakecool_ai.py tests/test_app_patchdose_ai.py tests/test_app_ridetune_ai.py tests/test_app_soundshape_ai.py -q -p no:warnings
+
+      - name: Validation arena — replay the stored escapes and false alarms (must pass)
+        run: pinneapple check --arena-cases
+
+      - name: Near-random forecasting — predictability, surrogates, purged splits, DM tests, forecaster zoo (must pass)
+        run: |
+          pip install scikit-learn statsmodels
+          pytest tests/test_near_random_forecasting.py tests/test_near_random_visuals.py -q -p no:warnings
+
+      - name: Autonomous Physics Lab — mission, ledger, surrogates, triage, full cycle, race-car checks (must pass)
+        run: |
+          pip install scikit-learn
+          pytest tests/test_autolab.py tests/test_autolab_racecar.py tests/test_autolab_agent.py tests/test_autolab_dashboard.py -q -p no:warnings
+
+      - name: Adaptive Physics Condensation — exact condensation vs fine FV, hierarchy, reduced interfaces, Keff, learned blocks, transient (must pass)
+        run: |
+          pip install scikit-learn pyamg
+          pytest tests/test_condense.py tests/test_meshless_stencils.py tests/test_query.py tests/test_condense_falsify.py -q -p no:warnings
+
+      - name: Immersed analysis on raw geometry — SDF / voxel / STL inputs, cut-cell quadrature, small-cut stabilisation, heat rates (must pass)
+        run: |
+          pip install pyamg gmsh
+          sudo apt-get install -y -qq libglu1-mesa libxcursor1 libxinerama1 libxft2 calculix-ccx
+          pytest tests/test_immersed.py tests/test_immersed_elasticity.py tests/test_immersed_transient.py -q -p no:warnings
+
+      - name: Mesh generation — gmsh triangles / tetrahedra / wall prisms, exact volumes, h^-d growth, quality, STL checks, Flow node (must pass)
+        run: |
+          pip install "gmsh==4.15.2"
+          sudo apt-get install -y -qq libglu1-mesa libxcursor1 libxinerama1 libxft2
+          pytest tests/test_mesh_generation.py -q -p no:warnings
+
+      - name: Design optimization workflow — gmsh cantilever, FEM vs beam theory, refined-mesh re-verification, KKT, robustness, STEP (must pass)
+        run: pytest tests/test_design_optimization_workflow.py -q -p no:warnings
+
+      - name: Digital twin workflow — drift detected and recalibrated, NIS / NEES chi-square bands, anomalies, forecast, CSV replay (must pass)
+        run: pytest tests/test_digital_twin_workflow.py -q -p no:warnings
+
+      - name: Base workflows — bio (SIR final size, PK AUC, HH threshold, SBML round trip), chip (stack network, IR mesh, Elmore), satellite (SSO, eclipse, link, lifetime) (must pass)
+        run: |
+          pip install "pymsis>=0.10"
+          pytest tests/test_bio_workflow.py tests/test_chip_design_workflow.py tests/test_satellite_design_workflow.py -q -p no:warnings
+
+      - name: Physics learning verification — defects caught, controls pass, interventions, sufficiency, provenance (must pass)
+        run: |
+          pip install scikit-learn
+          pytest tests/test_physics_learning.py -q -p no:warnings
+
+      - name: Football physics — ball flight ODE and inverse problem, Kalman smoothing, pitch control, xG features (must pass)
+        run: |
+          pip install scikit-learn
+          pytest tests/test_football_physics.py -q -p no:warnings
+
+      - name: Derivative trees (pp.potential) — closed forms, Peng-Robinson vs CoolProp, SPM co-energy torque (must pass)
+        run: |
+          pip install ".[potential]"
+          pytest tests/test_potential.py tests/test_potential_surrogate.py -q -p no:warnings
+
+      - name: Experiment manifests — every examples/* folder and Lab run has a valid experiment.json (must pass)
+        run: |
+          python scripts/check_experiment_manifests.py
+          pytest tests/test_experiment_manifests.py tests/test_experiments_site.py -q -p no:warnings
+
+      # The example catalog (#41): every folder under examples/ is either run here or marked manual with a reason
+      # that came from a measurement. The gate is the expensive half's precondition -- it refuses an uncovered
+      # folder, a ci entry that points at nothing, a known-broken import inside the tier, and a tier whose caps
+      # exceed the budget -- and then the tier itself runs, so "it runs in CI" means the example ran.
+      - name: Example catalog — the gate, then the CI tier itself (must pass)
+        run: |
+          python scripts/example_catalog.py --check
+          python scripts/example_catalog.py --run
+
+      # The official benchmark cases (#30): the declaration has to be complete and the published table has to be
+      # the one the results file generates. Training is not in CI -- it is what --reproduce does, and it takes
+      # minutes; what must not drift is the page, the protocol and the declaration.
+      - name: Official benchmark cases — declared and published (must pass)
+        run: |
+          python scripts/benchmark_cases.py --check
+          pytest tests/test_benchmark_cases.py -q -p no:warnings
+
+      # The repository's own backlog page: generated from a snapshot, so the gate is offline and deterministic.
+      # Refreshing the snapshot (--fetch) is a deliberate act, not something CI does on every run.
+      - name: Backlog page — matches the committed snapshot (must pass)
+        run: |
+          python scripts/backlog_report.py --check
+          pytest tests/test_backlog_report.py -q -p no:warnings
+
+      - name: NVIDIA integrations — OpenUSD stages, diagrams, water hammer, examples/nvidia smoke (must pass)
+        run: |
+          pip install usd-core newton newton-usd-schemas
+          pytest tests/test_nvidia_integrations.py -q -p no:warnings
 
       - name: Agents — AGENTS.md examples and the MCP server (must pass)
         run: pytest tests/test_agents_md.py tests/test_mcp_server.py -q
@@ -45,6 +204,11 @@ jobs:
       - name: Tier B — manufactured-solution physics-correctness tests (must pass)
         run: pytest tests/test_manufactured_solutions.py -q
 
+      - name: Electromagnetics — references, solvers, Maxwell checks, machines, topology optimisation (must pass)
+        run: |
+          pip install ".[em]"
+          pytest tests/test_em_core.py tests/test_maxwell_checks.py tests/test_em_verification.py tests/test_science.py tests/test_emachine_pmsm.py tests/test_fdtd.py tests/test_motor_magnetics.py tests/test_topology_optimization.py tests/test_inspection.py tests/test_solver_exact_solutions_batch4.py -q -p no:warnings
+
       # `continue-on-error: true` (not `|| true` in the shell command) is
       # deliberate: it keeps the workflow from blocking on pre-existing,
       # untriaged failures (see AUDIT_REPORT.md) while still reporting
@@ -55,12 +219,66 @@ jobs:
         run: pytest tests/test_full_library_matrix.py -q --tb=line
         continue-on-error: true
 
-      - name: Rest of the test suite (pre-existing failures not yet triaged — see AUDIT_REPORT.md)
-        run: pytest tests/ -q --ignore=tests/test_full_library_matrix.py --ignore=tests/test_manufactured_solutions.py
-        continue-on-error: true
+      # The package declares Python >= 3.10, but CI runs 3.11 and nothing checked the *declared*
+      # floor: `pinneapple_tools/reporting/datasheet.py` shipped an f-string with a backslash in it,
+      # legal from 3.12 only, and every import of that module failed on 3.10 and 3.11. Ruff parses
+      # at the declared target version, so E9 here is the syntax gate for the floor. This step must
+      # stay in front of the suite: a module that does not parse also breaks collection.
+      - name: Syntax for the declared Python floor (must pass)
+        run: |
+          pip install "ruff>=0.5"
+          ruff check . --select E9 --target-version py310 --no-cache --output-format concise
+
+      # The rest of the suite (everything not named above) runs in .github/workflows/full-suite.yml,
+      # nightly and on demand, not on every push. It took over an hour on a runner and its result is
+      # "how many of the pre-existing failures are left", not "may this merge": keeping it here meant
+      # a push waited on it to reach the model-card gate at the end of the file.
 
       - name: Model hub governance — reject any model card missing validation_metrics/reference_source
         run: python scripts/validate_model_card.py
+
+      # Provenance (#39): every model card, dataset, study result and model reference in the tree names what computed
+      # the numbers, which library, which seed, which exact inputs (and a hash of the mesh for a meshed solver). The
+      # rule is pinneapple_data.provenance; this is the job that applies it to the repository's own artifacts.
+      - name: Provenance — reject a dataset or model whose numbers cannot be re-derived
+        run: python scripts/validate_provenance.py
+
+  generated:
+    # The generated files are not committed (AGENTS.md, "Generated files"): a fresh clone generates them here and
+    # every gate their committed copies used to carry still holds -- every snippet in the Hub index has a passing
+    # recorded run of its current code and every path it names exists, every library module has a flow node or a
+    # stated reason, every examples/* folder has a flow or a reason -- and the docs site builds with the pages.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install (CPU torch), the flow and hub extras and the docs tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[flow,hub,mcp,geometry]" -r requirements-docs.txt
+      - name: Hub index -- build, every snippet has a passing run of its current code, every file and link exists
+        run: python -m pinneapple_hub.library check
+      - name: Flow Studio coverage -- every public module has a node or a stated reason
+        run: python -m pinneapple_flow coverage -o docs/flow_studio/COVERAGE.md
+      - name: Examples as flows -- every examples/* folder has a flow or a stated reason
+        run: |
+          python -m pinneapple_flow example-flows check
+          python -m pinneapple_flow example-flows doc
+      - name: Studio coverage -- every public symbol has a category; every executable tool has a valid form and a smoke run of its current code, a stated reason, or a line in the baseline that only shrinks; every example runs from the Studio or says why
+        run: python -m pinneapple_studio coverage -o docs/studio/COVERAGE.md
+      - name: Docs site builds with the generated pages (tools/gen_flow_docs.py)
+        run: |
+          rm docs/flow_studio/COVERAGE.md docs/flow_studio/EXAMPLES_AS_FLOWS.md docs/studio/COVERAGE.md
+          PINNEAPPLE_DOCS_STRICT=1 mkdocs build --clean
+          test -s site/flow_studio/COVERAGE/index.html
+          test -s site/flow_studio/EXAMPLES_AS_FLOWS/index.html
+          test -s site/studio/COVERAGE/index.html
+      - name: Nothing generated is tracked
+        run: test -z "$(git ls-files data/web/hub/index.json docs/flow_studio/COVERAGE.md docs/flow_studio/EXAMPLES_AS_FLOWS.md docs/studio/COVERAGE.md)"
 
   first-example:
     # A clean `pip install` of the built wheel runs the first example end to end (#44): no repo on the path,
@@ -68,8 +286,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Build the wheel
@@ -91,8 +309,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install (CPU torch) and the notebook runner
@@ -100,6 +318,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e . nbclient nbformat ipykernel imageio
+      # the shared libraries gmsh's wheel loads (notebook 07 meshes the valve passage)
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa libxcursor1 libxinerama1 libxft2
       - name: Committed notebooks have no outputs
         run: python scripts/run_colab_notebooks.py --check-clean
       - name: Run every notebook in smoke mode

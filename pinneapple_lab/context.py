@@ -34,11 +34,13 @@ class RunContext:
         log.txt
     """
 
-    def __init__(self, run_dir: str, params: dict[str, Any], experiment: str, run_id: str, seed: int | None = None):
+    def __init__(self, run_dir: str, params: dict[str, Any], experiment: str, run_id: str,
+                 seed: int | None = None, heartbeat=None):
         self.dir = run_dir
         self.params = dict(params)
         self.experiment = experiment
         self.run_id = run_id
+        self._heartbeat = heartbeat or (lambda: None)
         self.metrics: dict[str, Any] = {}
         self.checks: list[dict[str, Any]] = []
         self.stages: list[dict[str, Any]] = []
@@ -59,6 +61,7 @@ class RunContext:
 
     # -- log and stages --------------------------------------------------
     def log(self, msg: str) -> None:
+        self._heartbeat()
         self._log.write(f"[{time.strftime('%H:%M:%S')}] {msg}\n")
         self._log.flush()
 
@@ -81,6 +84,7 @@ class RunContext:
             self.log(f"stage {name} {rec['status']} ({rec['seconds']} s)")
 
     def _write_progress(self) -> None:
+        self._heartbeat()
         with open(os.path.join(self.dir, "progress.json"), "w") as f:
             json.dump({"stages": self.stages, "updated": time.time()}, f, indent=1)
 
@@ -156,6 +160,7 @@ class RunContext:
     # -- metrics and validation ------------------------------------------
     def metric(self, name: str, value: Any, step: int | None = None) -> None:
         """Record a metric. With ``step`` it is also logged as a curve; the last value is the final metric."""
+        self._heartbeat()
         v = _jsonable(value)
         self.metrics[name] = v
         self._mlog.write(json.dumps({"name": name, "value": v, "step": step, "t": time.time()}) + "\n")
@@ -163,15 +168,20 @@ class RunContext:
 
     def check(self, name: str, passed: Any = None, *, value: Any = None, reference: Any = None,
               rtol: float | None = None, atol: float | None = None, max: float | None = None,
-              min: float | None = None, detail: str = "", kind: str | None = None) -> bool:
+              min: float | None = None, detail: str = "", kind: str | None = None, label: str = "") -> bool:
         """Record a validation check. Either pass a boolean, or a value with a reference and tolerances
         (|value - reference| <= atol + rtol |reference|), or bounds (``max``/``min``).
         A failed check does not stop the run; the run ends with status ``failed_validation``.
 
         ``kind`` says what the check is evidence of (used by ``pinneapple_lab.curation``): "reference"
         (an exact solution, a published or measured value), "baseline" (beats a simpler method), "physics"
-        (conservation, symmetry, a physical law or range), "generalization" (unseen inputs) or "sanity".
-        Left out, it is inferred from the name and the arguments."""
+        (conservation, symmetry, a physical law or range), "generalization" (unseen inputs), "verification" (agreement
+        with a second code or method that shares the model's inputs -- evidence the solver is right, not an
+        independent reference, so it never counts toward a tier on its own) or "sanity".
+        Left out, it is inferred from the name and the arguments.
+
+        ``label`` is the short line a quality seal or a showcase tile prints for this check, e.g. "drag vs Ahmed
+        1984" (``pinneapple_lab.seal``); left out, it is made from the name and the detail."""
         if passed is None:
             ok = True
             v = float(value)
@@ -186,6 +196,8 @@ class RunContext:
         from .curation import infer_check_kind
         rec = {"name": name, "passed": bool(passed), "value": _jsonable(value), "reference": _jsonable(reference),
                "rtol": rtol, "atol": atol, "max": max, "min": min, "detail": detail}
+        if label:
+            rec["label"] = label
         rec["kind"] = kind or infer_check_kind(rec)
         self.checks.append(rec)
         self.log(f"check {name}: {'PASS' if passed else 'FAIL'} {detail}")
@@ -193,13 +205,23 @@ class RunContext:
 
     # -- datasets ----------------------------------------------------------
     def dataset(self, name: str, *, description: str = "", units: dict[str, str] | None = None,
-                shard_size: int = 256, license: str = "") -> DatasetWriter:
-        """A dataset of samples (dicts of arrays and scalars) produced by this run, written in shards."""
+                shard_size: int = 256, license: str = "",
+                provenance: dict[str, Any] | None = None, format: str = "npz") -> DatasetWriter:
+        """A dataset of samples (dicts of arrays and scalars) produced by this run, written in shards.
+
+        ``format="zarr"`` writes a chunked store instead of ``shard_XXXXX.npz``, so a dataset too large to hold in
+        memory is read back one chunk at a time (#443); it requires every array field in every sample with one shape.
+
+        ``provenance`` is merged into the card's provenance (the experiment, run id and params are always there),
+        which is how a run records where its data came from: ``pinneapple_data.registry.record(ctx, "pdebench")``
+        puts the licence, the citation and the checksums of a registered dataset there (#528).
+        """
         if name not in self.datasets:
             self.datasets[name] = DatasetWriter(
                 os.path.join(self.dir, "datasets", name), name=name, description=description, units=units or {},
-                shard_size=shard_size, license=license,
-                provenance={"experiment": self.experiment, "run_id": self.run_id, "params": self.params})
+                shard_size=shard_size, license=license, format=format,
+                provenance={"experiment": self.experiment, "run_id": self.run_id, "params": self.params,
+                            **dict(provenance or {})})
         return self.datasets[name]
 
     def close(self) -> None:

@@ -1,0 +1,12 @@
+{
+ "code_hash": "423a3784cdaac251",
+ "figures": [],
+ "id": "node:auto.design.geometry_library.categories",
+ "ok": true,
+ "recorded": "2026-11-25",
+ "seconds": 29.26,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "categories -> pinneapple_design.geometry_library:categories\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {}",
+ "timed_out": false
+}

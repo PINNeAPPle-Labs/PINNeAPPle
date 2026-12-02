@@ -61,6 +61,9 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--color", choices=("auto", "always", "never"), default="auto")
     ap.add_argument("--list-rules", action="store_true", help="list every rule and exit")
     ap.add_argument("--explain", metavar="RULE", help="explain a rule (e.g. PC101) and exit")
+    ap.add_argument("--arena-cases", nargs="*", metavar="FILE", default=None,
+                    help="replay the stored escapes and false alarms of the validation arena (default: the cases "
+                         "shipped with pinneapple_analysis.validation.arena) and exit 1 on a regression")
     ap.add_argument("--version", action="version", version=f"pinneapple check {__version__}")
     return ap
 
@@ -78,9 +81,34 @@ def _explain(rule_id: str) -> str:
             f"How to fix: {r.fix}\n\nDocs: {r.help_uri}\n")
 
 
+def _arena_cases(files: list[str]) -> int:
+    try:
+        from pinneapple_analysis.validation.arena import builtin_cases, replay
+    except ImportError as e:                                         # pragma: no cover - minimal installs
+        print(f"error: the validation arena is not available ({e})", file=sys.stderr)
+        return 2
+    paths = [Path(f) for f in files] or builtin_cases()
+    if not paths:
+        print("error: no arena cases files given or shipped", file=sys.stderr)
+        return 2
+    bad = 0
+    for p in paths:
+        try:
+            res = replay(p)
+        except (OSError, ValueError, KeyError) as e:
+            print(f"error: {p}: {e}", file=sys.stderr)
+            return 2
+        print("\n".join(res.lines()))
+        bad += len(res.regressions)
+    print(f"{bad} regression(s)" if bad else "every stored arena case holds")
+    return 1 if bad else 0
+
+
 def check_main(argv: list[str] | None = None) -> int:
     ap = _parser()
     a = ap.parse_args(argv)
+    if a.arena_cases is not None:
+        return _arena_cases(a.arena_cases)
     if a.list_rules:
         sys.stdout.write(_list_rules())
         return 0
@@ -132,19 +160,74 @@ def check_main(argv: list[str] | None = None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``pinneapple <command>``: ``check`` (this package) or ``benchmark`` (pinneapple_analysis.benchmark)."""
+    """``pinneapple <command>``: the onboarding four (doctor/recommend/card/new), ``check`` (this
+    package), and ``design`` / ``benchmark`` when those packages are installed."""
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
         print("usage: pinneapple <command> [options]\n\ncommands:\n"
-              "  check      physics linter for results and models (pinneapple check --help)\n"
-              "  benchmark  equal-budget benchmarks of physics-AI methods (when installed)\n")
+              "  getting started\n"
+              "    doctor [profile]     is this installation ready for my work?\n"
+              "    recommend <text>     which preset, method and model for my problem?\n"
+              "    card <preset>        what a preset takes and what it gives back\n"
+              "    new <name>           create a project of my own\n"
+              "    studio               every tool, example and app in one place (pinneapple studio --help)\n"
+              "  working with results\n"
+              "    check <paths>        physics linter for results and models (pinneapple check --help)\n"
+              "    reproduce <record>   re-run a recorded experiment and say whether it reproduced\n"
+              "    model-card <record>  generate a model card from an experiment record and validate it\n"
+              "    benchmark            equal-budget benchmarks of physics-AI methods (when installed)\n"
+              "    design               design from a plain-language goal (pinneapple design --help)\n"
+              "  platform\n"
+              "    plugins <verb>       installed plugins: list, inspect, doctor, policy, enable, disable\n"
+              "    runs <verb>          a workflow run: show <id>, why <id>\n")
         return 0 if argv else 2
     if argv[0] == "--version":
         print(f"pinneapple {__version__}")
         return 0
     cmd, rest = argv[0], argv[1:]
+    if cmd == "plugins":
+        try:
+            from pinneapple_plugins.cli import main as plugins_cli
+        except ImportError:
+            print("error: `pinneapple plugins` needs pinneapple_plugins; reinstall pinneapple", file=sys.stderr)
+            return 2
+        return plugins_cli(rest)
+    if cmd == "runs":
+        try:
+            from pinneapple_core.workflows.runs_cli import main as runs_cli
+        except ImportError:
+            print("error: `pinneapple runs` needs pinneapple_core; reinstall pinneapple", file=sys.stderr)
+            return 2
+        return runs_cli(rest)
+    if cmd in ("doctor", "recommend", "card", "new"):
+        try:
+            from pinneapple_core.onboarding.cli import main as onboarding
+        except ImportError:
+            print(f"error: `pinneapple {cmd}` needs pinneapple_core; reinstall pinneapple", file=sys.stderr)
+            return 2
+        return onboarding(argv)
     if cmd == "check":
         return check_main(rest)
+    if cmd == "model-card":
+        try:
+            from pinneapple_hub.experiment_card import cli as card_cli
+        except ImportError:
+            print("error: `pinneapple model-card` needs pinneapple_hub; reinstall pinneapple", file=sys.stderr)
+            return 2
+        return card_cli(rest)
+    if cmd == "reproduce":
+        try:
+            from pinneapple_physics.experiments import cli as reproduce_cli
+        except ImportError:
+            print("error: `pinneapple reproduce` needs pinneapple_physics; reinstall pinneapple", file=sys.stderr)
+            return 2
+        return reproduce_cli(rest)
+    if cmd == "studio":
+        from pinneapple_studio.cli import main as studio
+        return studio(rest)
+    if cmd == "design":
+        from pinneapple_design.intent.cli import main as design
+        return design(rest)
     if cmd == "benchmark":
         try:
             from pinneapple_analysis.benchmark.cli import main as bench

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Union
 
 import numpy as np
 
@@ -26,19 +25,21 @@ class FMUSimConfig:
     output_interval : output recording interval; defaults to step_size
     parameters : initial/override parameter values  {name: value}
     output_variables : variables to record; None = all FMU outputs
+    fmi_type : "CoSimulation" or "ModelExchange"; None lets fmpy pick (Co-Simulation when the FMU has it)
     """
     start_time: float = 0.0
     stop_time: float = 1.0
-    step_size: Optional[float] = None
-    output_interval: Optional[float] = None
-    parameters: Dict[str, float] = field(default_factory=dict)
-    output_variables: Optional[List[str]] = None
+    step_size: float | None = None
+    output_interval: float | None = None
+    parameters: dict[str, float] = field(default_factory=dict)
+    output_variables: list[str] | None = None
+    fmi_type: str | None = None
 
 
 def simulate_fmu(
-    fmu_path: Union[str, Path],
+    fmu_path: str | Path,
     config: FMUSimConfig,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """Simulate an FMU and return output variables as numpy arrays.
 
     Parameters
@@ -63,6 +64,7 @@ def simulate_fmu(
         output_interval=config.output_interval,
         start_values=dict(config.parameters),
         output=config.output_variables,
+        fmi_type=config.fmi_type,
         validate=False,
     )
     # fmpy returns a numpy structured array
@@ -70,7 +72,7 @@ def simulate_fmu(
 
 
 def fmu_to_upd(
-    fmu_path: Union[str, Path],
+    fmu_path: str | Path,
     config: FMUSimConfig,
 ):
     """Simulate an FMU and package results as a UPD PhysicalSample.

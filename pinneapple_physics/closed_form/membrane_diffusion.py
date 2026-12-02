@@ -26,9 +26,9 @@ First used in, and ported back from, PINNeAPPle-apps' ``patchdose_ai``
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional
 
 FLOAT_FLOOR = 1e-12
+KG_TO_MG = 1.0e6  # until 0.7.x this module used 1e3 here, so every "mg" figure was in grams (1000x too small)
 
 
 def steady_state_release_rate_mg_day(
@@ -36,10 +36,16 @@ def steady_state_release_rate_mg_day(
     area_m2: float, membrane_thickness_m: float,
 ) -> float:
     """The real, closed-form ground-truth steady-state release rate
-    (mg/day) through a rate-limiting membrane, Fick's first law."""
+    (mg/day) through a rate-limiting membrane, Fick's first law.
+
+    Returns
+    -------
+    rate : float [mg/day]
+        Steady-state release rate.
+    """
     flux = diffusion_coeff_m2_s * partition_coeff * reservoir_conc_kg_m3 / max(membrane_thickness_m, FLOAT_FLOOR)
     rate_kg_s = flux * area_m2
-    return rate_kg_s * 1000.0 * 86400.0  # kg/s -> mg/day
+    return rate_kg_s * KG_TO_MG * 86400.0  # kg/s -> mg/day
 
 
 def depletion_time_days(
@@ -49,7 +55,13 @@ def depletion_time_days(
     membrane thickness -- area and reservoir concentration cancel out
     (both the release rate and the total reservoir mass scale with
     them identically). A genuine derived property of the physics, not
-    a simplification error."""
+    a simplification error.
+
+    Returns
+    -------
+    t : float [day]
+        Time to deplete the reservoir.
+    """
     t_s = reservoir_thickness_m * membrane_thickness_m / (diffusion_coeff_m2_s * partition_coeff)
     return t_s / 86400.0
 
@@ -69,7 +81,13 @@ def concentration_at_membrane_depth(
     Its constant gradient is exactly what the release-rate formula
     assumes: |J| = D*dC/dz = D*K*C_res/L -- the same D*K*C*A/L already
     in the rate formula, confirming this field is consistent with (not
-    a contradiction of) the scalar model."""
+    a contradiction of) the scalar model.
+
+    Returns
+    -------
+    C : float [kg/m3]
+        Concentration at ``z_from_reservoir_m``.
+    """
     l = max(membrane_thickness_m, FLOAT_FLOOR)
     z = min(max(z_from_reservoir_m, 0.0), l)
     c_surface = partition_coeff * reservoir_conc_kg_m3
@@ -91,7 +109,13 @@ def post_depletion_decay_rate_constant_per_day(
     Area cancels algebraically:  k = D*K / (L * L_res)
 
     -- exactly 1 / depletion_time_days (not a coincidence: the same
-    quantity is depletion time's own reciprocal)."""
+    quantity is depletion time's own reciprocal).
+
+    Returns
+    -------
+    k : float [1/day]
+        First-order decay constant.
+    """
     l = max(membrane_thickness_m, FLOAT_FLOOR)
     k_per_s = diffusion_coeff_m2_s * partition_coeff / (l * reservoir_thickness_m)
     return k_per_s * 86400.0
@@ -100,8 +124,8 @@ def post_depletion_decay_rate_constant_per_day(
 def simulate_release_timeseries(
     diffusion_coeff_m2_s: float, partition_coeff: float, reservoir_conc_kg_m3: float,
     area_m2: float, membrane_thickness_m: float, reservoir_thickness_m: float,
-    duration_days: Optional[float] = None, n_points: int = 100,
-) -> List[Dict[str, float]]:
+    duration_days: float | None = None, n_points: int = 100,
+) -> list[dict[str, float]]:
     """Real time-domain simulation of release/depletion over the
     device's wear life, combining only the real formulas above plus
     the one derived decay-tail formula -- no invented dynamics.
@@ -123,10 +147,10 @@ def simulate_release_timeseries(
 
     rate0 = steady_state_release_rate_mg_day(diffusion_coeff_m2_s, partition_coeff, reservoir_conc_kg_m3, area_m2, membrane_thickness_m)
     k_per_day = post_depletion_decay_rate_constant_per_day(diffusion_coeff_m2_s, partition_coeff, membrane_thickness_m, reservoir_thickness_m)
-    reservoir_mass_mg = reservoir_conc_kg_m3 * area_m2 * reservoir_thickness_m * 1000.0
+    reservoir_mass_mg = reservoir_conc_kg_m3 * area_m2 * reservoir_thickness_m * KG_TO_MG
 
     n = max(int(n_points), 2)
-    points: List[Dict[str, float]] = []
+    points: list[dict[str, float]] = []
     for i in range(n):
         t = duration_days * i / (n - 1)
         if t <= t_dep:

@@ -1,0 +1,75 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/weather_forecasting",
+ "title": "Weather forecasting on ERA5: how many days a model is good for, and extreme events",
+ "description": "A global forecast model trained with `pinneapple_physics.weather` on ERA5 (WeatherBench2, public, no account), scored by lead and by event; and Hurricane Ian 2022 end to end -- the official best track, the vortex inside the reanalysis, the published IFS HRES and Pangu-Weather forecasts and the same forecasts on a 5.625-degree grid that cannot hold the core, with the figures, the GIF cut and the 63-second video of the chain.",
+ "domain": "geophysics and climate",
+ "methods": [],
+ "modules": [
+  "pinneapple_physics.domain_checks",
+  "pinneapple_physics.ensemble",
+  "pinneapple_physics.pretrained",
+  "pinneapple_physics.weather.cyclones",
+  "pinneapple_physics.weather.data",
+  "pinneapple_physics.weather.evaluate",
+  "pinneapple_physics.weather.events",
+  "pinneapple_physics.weather.train",
+  "pinneapple_physics.weather.viz"
+ ],
+ "params": {},
+ "scripts": [
+  "hurricane_ian.py",
+  "pretrained_ensemble.py",
+  "run_use_cases.py",
+  "score_baselines.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [
+   "figures/ian_confidence_by_lead.png",
+   "figures/ian_field_two_grids.png",
+   "figures/ian_globe.gif",
+   "figures/ian_globe.png",
+   "figures/ian_track_ifs.png",
+   "figures/ian_track_pangu-weather.png",
+   "figures/ian_track_vs_observed.png"
+  ],
+  "videos": [
+   "figures/ian_stages.mp4"
+  ],
+  "viewers": [],
+  "data": [
+   "checkpoints/era5_64x32_normalization.json",
+   "data/baselines_2020.json",
+   "data/pretrained_ensemble_2020.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/dev/model_dataset_inventory.md",
+  "script": "examples/weather_forecasting/run_use_cases.py",
+  "pr": [
+   321,
+   325,
+   326,
+   342,
+   348
+  ]
+ },
+ "references": [],
+ "status": "curated",
+ "lab": {
+  "item": "repo_results/weather_era5",
+  "items": [
+   "repo_results/weather_era5"
+  ],
+  "experiment": "repo_results",
+  "run_id": "repo_results-4cb729015e4a",
+  "tier": "D"
+ },
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "8f323527"
+ }
+}

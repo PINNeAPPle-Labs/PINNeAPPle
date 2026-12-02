@@ -1,0 +1,368 @@
+{
+ "pinneapple_core.backend:JaxPhysicsBackend": {
+  "code_hash": "39d51e7e41ceabe3",
+  "error": "ModuleNotFoundError: No module named 'jax'",
+  "inputs": {},
+  "ok": false,
+  "recorded": "2026-10-31",
+  "seconds": 0.0
+ },
+ "pinneapple_core.backend:PhysicsBackend": {
+  "code_hash": "505202134950e10a",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "PhysicsBackend",
+  "seconds": 0.0
+ },
+ "pinneapple_core.backend:TorchPhysicsBackend": {
+  "code_hash": "423a39bb2dcc293b",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "TorchPhysicsBackend",
+  "seconds": 0.0
+ },
+ "pinneapple_core.backend:get_physics_backend": {
+  "code_hash": "6e2395acc49c6dd2",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "TorchPhysicsBackend",
+  "seconds": 0.21
+ },
+ "pinneapple_core.backend:list_backends": {
+  "code_hash": "716b6d97e367e73f",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_core.backend:use_backend": {
+  "code_hash": "3609bedb1654e018",
+  "inputs": {
+   "name": "torch"
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "_GeneratorContextManager",
+  "seconds": 0.65
+ },
+ "pinneapple_core.data:Sampler": {
+  "code_hash": "9cd23a260cd47e81",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "Sampler",
+  "seconds": 0.01
+ },
+ "pinneapple_core.distributed:cpu_count": {
+  "code_hash": "a53985ea88abaa81",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-06",
+  "returned": "int",
+  "seconds": 8.06
+ },
+ "pinneapple_core.distributed:decompose_box": {
+  "code_hash": "bf6b45117a0582c2",
+  "inputs": {
+   "hi": [
+    4,
+    1
+   ],
+   "lo": [
+    0,
+    0
+   ],
+   "overlap": 0.5,
+   "parts": 4
+  },
+  "ok": true,
+  "recorded": "2026-11-06",
+  "returned": "list",
+  "seconds": 7.68
+ },
+ "pinneapple_core.jsonable:round_sig": {
+  "code_hash": "044b215f3e98c321",
+  "inputs": {
+   "x": -0.000123456789
+  },
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "float",
+  "seconds": 0.0
+ },
+ "pinneapple_core.loss:list_strategies": {
+  "code_hash": "3100381432b15c37",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:best_method": {
+  "code_hash": "d93fa83b38b3cb55",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "str",
+  "seconds": 11.21
+ },
+ "pinneapple_core.onboarding.catalog:card": {
+  "code_hash": "3ee363237ad64f50",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "Card",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:catalogue": {
+  "code_hash": "d3ccc899f0cce500",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "list",
+  "seconds": 0.03
+ },
+ "pinneapple_core.onboarding.catalog:default_geometry_note": {
+  "code_hash": "983a7f4a60c56332",
+  "inputs": {
+   "name": "plane_stress_2d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:describe": {
+  "code_hash": "a7e9caa54f79fc80",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:domains": {
+  "code_hash": "c6f606e7eb2a95dd",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "dict",
+  "seconds": 0.02
+ },
+ "pinneapple_core.onboarding.catalog:needs_geometry_tags": {
+  "code_hash": "214f74e095f4d9cb",
+  "inputs": {
+   "name": "plane_stress_2d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "bool",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:probe": {
+  "code_hash": "1f38a0adf7529387",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "tuple",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:runnable": {
+  "code_hash": "cebd59f8f4c36f98",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "bool",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:search": {
+  "code_hash": "1662156c8e43533d",
+  "inputs": {
+   "text": "burgers equation viscous shock",
+   "top": 3
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "list",
+  "seconds": 0.02
+ },
+ "pinneapple_core.onboarding.catalog:solver_requirement": {
+  "code_hash": "3599b8cb802bfc21",
+  "inputs": {
+   "solver": "openfoam"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:standalone_snippet": {
+  "code_hash": "2e85b624505c6ef3",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:tag_names": {
+  "code_hash": "9948305f93848b69",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "tuple",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.catalog:working_method": {
+  "code_hash": "3988deb23623c01d",
+  "inputs": {
+   "name": "burgers_1d"
+  },
+  "ok": true,
+  "recorded": "2026-11-16",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.onboarding.doctor:doctor": {
+  "code_hash": "e350794ee6075609",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "DoctorReport",
+  "seconds": 9.56
+ },
+ "pinneapple_core.onboarding.doctor:profiles": {
+  "code_hash": "c6ad68e45c38ee82",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-05",
+  "returned": "dict",
+  "seconds": 7.24
+ },
+ "pinneapple_core.optim:list_methods": {
+  "code_hash": "a493600991e8a287",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_core.registry:kinds": {
+  "code_hash": "fcf332969014fc5a",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "list",
+  "seconds": 39.93
+ },
+ "pinneapple_core.registry:registered": {
+  "code_hash": "4a60294ad5603939",
+  "inputs": {
+   "kind": "solver"
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "list",
+  "seconds": 12.18
+ },
+ "pinneapple_core.registry:resolve": {
+  "code_hash": "a5c97ff0e13f222d",
+  "inputs": {
+   "kind": "solver",
+   "name": "fem"
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "function",
+  "seconds": 0.0
+ },
+ "pinneapple_core.registry:resolve_kind": {
+  "code_hash": "47ab91a6276a82c4",
+  "inputs": {
+   "kind": "solver"
+  },
+  "ok": true,
+  "recorded": "2026-11-07",
+  "returned": "Registry",
+  "seconds": 0.0
+ },
+ "pinneapple_core.series:bucket_edges": {
+  "code_hash": "bf29f445b863c519",
+  "inputs": {
+   "k": 10,
+   "n": 1000
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "ndarray",
+  "seconds": 0.9
+ },
+ "pinneapple_core.series:downsample_indices": {
+  "code_hash": "6ac830fb7d805b4e",
+  "inputs": {
+   "k": 50,
+   "method": "even",
+   "n": 1000
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "ndarray",
+  "seconds": 0.0
+ },
+ "pinneapple_core.service.metering:current_period": {
+  "code_hash": "0c9832b1136ba3cb",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.transforms:list_pde_rules": {
+  "code_hash": "99e8f5ff4a21549a",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_core.workflows.executors:DockerExecutor": {
+  "code_hash": "33f1a45bca1ae222",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "DockerExecutor",
+  "seconds": 0.01
+ },
+ "pinneapple_core.workflows.executors:LocalExecutor": {
+  "code_hash": "56133725685ae654",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "LocalExecutor",
+  "seconds": 0.0
+ },
+ "pinneapple_core.workflows.executors:SlurmExecutor": {
+  "code_hash": "5f4da27b90be9747",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-10-31",
+  "returned": "SlurmExecutor",
+  "seconds": 0.0
+ }
+}

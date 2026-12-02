@@ -11,6 +11,14 @@
                          and Gaussian processes, with and without the amplitude / shape split, against the nearest
                          training design; error on unseen designs and the speed-up over the solver.
 
+Both cases carry the uncertainty of the ROM, not only its error: the predictive interval is calibrated on data held
+out of the fit (split conformal on the held-out part of the training window for the forecast, variance scaling for
+the parametric ROM), its coverage is measured on the unseen designs and snapshots, and an applicability envelope
+fitted on the training designs (or latent states) flags what lies outside them -- designs beyond the parameter box
+for the beam, the latent states the rollout visits for the wake. Tolerances on the beam geometry and the load
+direction are propagated through the ROM as distributions. The coverage check is what
+``pinneapple_lab.curation`` requires of a learned model before it can be tier A.
+
     python -m pinneapple_lab sweep rom_study -g case=cylinder_wake,beam_parametric
 """
 from __future__ import annotations
@@ -37,7 +45,9 @@ def _plt():
     return plt
 
 
-def _wake(Re: float, steps: int, save_every: int, D: int = 20):
+def cylinder_wake(Re: float, steps: int, save_every: int, D: int = 20):
+    """Velocity snapshots of the flow past a cylinder (lattice Boltzmann, D2Q9): ``ux``, ``uy`` (n, nx, ny), the
+    solid mask and the setup. Lattice units; the cylinder has diameter ``D`` cells."""
     import warnings
 
     import torch
@@ -65,6 +75,21 @@ def _wake(Re: float, steps: int, save_every: int, D: int = 20):
     return ux, uy, mask.numpy().astype(bool), {"nx": nx, "ny": ny, "D": D, "u_in": u_in, "cx": cx, "cy": cy}
 
 
+_wake = cylinder_wake
+
+
+def cantilever(H: float, W: float, angle_deg: float, *, L: float = 2.0, mesh=(30, 3, 6), F: float = 1e4):
+    """3-D solid FEM of a steel cantilever (length ``L``, height ``H``, width ``W``) clamped at x = 0 and loaded by
+    ``F`` newtons on its free face, in the y-z plane at ``angle_deg`` from -z: the ``FEMResult``."""
+    from pinneapple_simulation.numerical_solvers.solid_fem import SolidFEM, box_mesh
+    m = box_mesh(L, W, H, *mesh)
+    f = SolidFEM(m)
+    f.fix(m.nodes_on(x=0.0))
+    a = math.radians(angle_deg)
+    f.load_face(m.face_nodes("x+"), (0.0, F * math.sin(a), -F * math.cos(a)))
+    return f.solve()
+
+
 def _vort(ux, uy, D, u):
     return (np.gradient(uy, axis=-2) - np.gradient(ux, axis=-1)) / u * D
 
@@ -72,6 +97,11 @@ def _vort(ux, uy, D, u):
 @register
 class ROMStudy(Experiment):
     name = "rom_study"
+    check_labels = {
+        "pod_mode_pair_holds_the_energy": {"en": "POD mode pair holds the energy \u00b7 beats persistence",
+                                           "pt": "par de modos POD concentra a energia \u00b7 supera a persist\u00eancia",
+                                           "also": ["rom_forecast_beats_persistence"]},
+    }
     version = "1"
     description = ("Reduced-order models on the lab's own solvers: POD / DMD / Operator Inference forecasting a "
                    "cylinder wake, and a parametric POD-RBF / POD-GPR model of a 3-D FEM cantilever, each against "
@@ -207,6 +237,43 @@ class ROMStudy(Experiment):
                   detail="largest latent amplitude of the forecast / largest in training (no blow-up)", kind="sanity")
         ctx.check("rom_forecast_error_3_periods", value=best, max=0.15,
                   detail="relative to the fluctuation norm", kind="generalization")
+        # ------------------------------------------------ the interval of the forecast, and its envelope
+        from pinneapple_analysis.uncertainty.applicability import ApplicabilityDomain
+        from pinneapple_analysis.uncertainty.conformal import conformal_quantile
+        # split conformal on the forecast skill: the same Operator Inference model fitted on the first 75 % of the
+        # window, its relative error measured on the held-out 25 %, and that quantile turned into an interval on the
+        # forecast. A forecast interval is only valid where the model still is, so the coverage is reported against
+        # the lead time and the check is made where the ROM is used (the first shedding period).
+        oi_cal = OperatorInference(r=r, use_quadratic=True, l2_linear=1e-6, l2_quad=lq, scale=True) \
+            .fit(A_all[:n_fit, :r][None])
+        a_val = oi_cal.rollout(A_all[n_fit - 1, :r][None], n_tr - n_fit)[0].numpy()
+        p_val = (a_val @ basis.T + pod.mean_).numpy()
+        fl_norm = float(np.linalg.norm(truth - U[:n_tr].mean(0), axis=1).mean())
+        e_val = np.linalg.norm(p_val - U[n_fit - 1:n_tr], axis=1) / fl_norm
+        q_err = conformal_quantile(e_val, 0.1)                      # 90 % interval on the relative error
+        covered = e_oi <= q_err
+        first = covered[: int(period) + 1]
+        k3c = covered[: k3 + 1]
+        ctx.metric("forecast_error_interval_90", q_err)
+        ctx.metric("forecast_coverage_first_period", float(first.mean()))
+        ctx.metric("forecast_coverage_3_periods", float(k3c.mean()))
+        ctx.metric("forecast_coverage_full_horizon", float(covered.mean()))
+        ctx.check("forecast_interval_covers_first_period", value=float(first.mean()), min=0.8, max=1.0,
+                  detail=f"fraction of snapshots inside the 90 % conformal interval on the relative error, measured "
+                         f"in the first shedding period (it decays to {covered.mean():.2f} over the whole horizon: "
+                         f"a single-width interval is only valid where the ROM is)", kind="uncertainty")
+        # out of distribution: the latent states the rollout visits against the states the ROM was fitted on
+        lat_names = [f"a{i + 1}" for i in range(r)]
+        env_lat = ApplicabilityDomain.fit(A_all[:, :r], names=lat_names, level=0.99)
+        in_win, _ = env_lat.check(A_all[:, :r])
+        in_fc, _ = env_lat.check(a_pred.numpy())
+        tail = slice(-max(1, H // 4), None)
+        ctx.metric("training_states_outside_envelope", float(np.mean(~in_win)))
+        ctx.metric("forecast_states_outside_envelope_late", float(np.mean(~in_fc[tail])))
+        ctx.check("rollout_leaves_the_envelope_and_is_flagged", passed=bool((~in_fc[tail]).any()),
+                  detail=f"{100 * float(np.mean(~in_fc[tail])):.0f} % of the last quarter of the forecast states "
+                         f"are outside the envelope of the {n_tr} states the ROM was fitted on (the flag fires "
+                         f"where the forecast is no longer an interpolation)", kind="generalization")
         # figures
         plt = _plt()
         ny, nx = g["ny"], g["nx"]
@@ -265,24 +332,14 @@ class ROMStudy(Experiment):
     # ------------------------------------------------------------------ parametric beam
     def _beam(self, ctx):
         from pinneapple_neural.architectures.rom import ParametricPOD, latin_hypercube
-        from pinneapple_simulation.numerical_solvers.solid_fem import (
-            FEMResult,
-            SolidFEM,
-            box_mesh,
-            fea_figure,
-        )
+        from pinneapple_simulation.numerical_solvers.solid_fem import FEMResult, fea_figure
         p = ctx.params
         L, nx, ny, nz, F = 2.0, 30, 3, 6, 1e4
         box = {"H": (0.12, 0.3), "W": (0.06, 0.2), "angle_deg": (0.0, 90.0)}
         inner = {k: (a + 0.1 * (b - a), b - 0.1 * (b - a)) for k, (a, b) in box.items()}
 
         def solve(H, W, ang):
-            m = box_mesh(L, W, H, nx, ny, nz)
-            f = SolidFEM(m)
-            f.fix(m.nodes_on(x=0.0))
-            a = math.radians(ang)
-            f.load_face(m.face_nodes("x+"), (0.0, F * math.sin(a), -F * math.cos(a)))
-            return f.solve()
+            return cantilever(H, W, ang, L=L, mesh=(nx, ny, nz), F=F)
         Ptr, names = latin_hypercube(int(p["n_train"]), box, int(p["seed"]))
         Pte, _ = latin_hypercube(int(p["n_test"]), inner, int(p["seed"]) + 7)
         ctx.input("design_space", {"parameters": box, "test_inside": inner, "L": L, "mesh": [nx, ny, nz], "load_N": F})
@@ -324,15 +381,85 @@ class ROMStudy(Experiment):
             ctx.check(f"{fld}_rom_error_unseen_designs", value=b["median"], max=0.03,
                       detail=f"median relative L2 error on {len(Pte)} unseen designs ({best[fld]})",
                       kind="generalization")
-        # uncertainty: the GP's predictive standard deviation must cover the unseen designs at its nominal level
+        # ------------------------------------------------ the interval of the ROM, and the envelope it is valid in
+        from pinneapple_analysis.uncertainty.applicability import ApplicabilityDomain
+        from pinneapple_analysis.uncertainty.recalibration import VarianceScaling
+        from pinneapple_analysis.uncertainty.tolerance import propagate
+
         from ..uq import coverage_check
+
+        # designs kept out of the coefficient regression: they calibrate the width, never the model
+        n_cal = max(10, int(0.25 * len(Ptr)))
+        ctx.metric("designs_in_uncertainty_calibration", n_cal)
+        envelope = ApplicabilityDomain.fit(Ptr, names=names, bounds=box, level=0.99)
+        ctx.output("applicability_envelope", envelope.to_dict())
         for fld in fields:
             g_ = ParametricPOD(r=16, energy=None, regressor="gpr", normalize=fld == "von_mises").fit(feats(Ptr), fields[fld][0])
             mu, sd = g_.predict(feats(Pte), return_std=True)
             # the GP covers the coefficient regression; add the basis truncation error measured on training designs
             trunc = np.sqrt(np.mean((g_.projection_error(fields[fld][0]) *
                                      np.linalg.norm(fields[fld][0], axis=1)) ** 2) / fields[fld][0].shape[1])
-            coverage_check(ctx, fld, fields[fld][1], mu, np.sqrt(sd ** 2 + trunc ** 2), level=0.9, tol=0.1)
+            c_raw = coverage_check(ctx, fld, fields[fld][1], mu, np.sqrt(sd ** 2 + trunc ** 2), level=0.9, tol=0.1)
+            # recalibration fitted on the held-out designs: the GP under-covers, the residual scale says by how much
+            g_cal = ParametricPOD(r=16, energy=None, regressor="gpr",
+                                  normalize=fld == "von_mises").fit(feats(Ptr[:-n_cal]), fields[fld][0][:-n_cal])
+            mu_c, sd_c = g_cal.predict(feats(Ptr[-n_cal:]), return_std=True)
+            trunc_c = np.sqrt(np.mean((g_cal.projection_error(fields[fld][0][:-n_cal]) *
+                                       np.linalg.norm(fields[fld][0][:-n_cal], axis=1)) ** 2) / fields[fld][0].shape[1])
+            scaler = VarianceScaling().fit(mu_c, fields[fld][0][-n_cal:], np.sqrt(sd_c ** 2 + trunc_c ** 2))
+            ctx.metric(f"{fld}_variance_scaling_factor", scaler.factor)
+            ctx.metric(f"{fld}_coverage_90_before_recalibration", c_raw)
+            c_cal = coverage_check(ctx, f"{fld}_recalibrated", fields[fld][1],
+                                   mu, scaler.scale(np.sqrt(sd ** 2 + trunc ** 2)), level=0.9, tol=0.1)
+            ctx.metric(f"{fld}_coverage_90_after_recalibration", c_cal)
+            ctx.check(f"{fld}_recalibration_improves_coverage", value=c_cal, min=c_raw,
+                      detail=f"coverage of the 90 % interval on the unseen designs before ({c_raw:.3f}) and after "
+                             f"variance scaling by {scaler.factor:.3f} fitted on {n_cal} designs held out of the "
+                             f"regression", kind="uncertainty")
+        # out of distribution: designs outside the box and corners of it that were never solved
+        lo_box, hi_box = np.array([box[k][0] for k in names]), np.array([box[k][1] for k in names])
+        outside = np.vstack([np.where(np.arange(len(names)) == j, hi_box[j] + 0.25 * (hi_box[j] - lo_box[j]), Ptr[0])
+                             for j in range(len(names))])
+        corners = np.vstack([np.where(np.arange(len(names)) == j, [lo_box[j], hi_box[j]][c], Ptr[0])
+                             for j in range(len(names)) for c in (0, 1)])
+        in_dom, dist = envelope.check(np.vstack([outside, corners, Pte]))
+        n_out, n_corner = len(outside), len(corners)
+        ctx.metric("out_of_domain_share_outside_box", float(np.mean(~in_dom[:n_out])))
+        ctx.metric("out_of_domain_share_box_corners", float(np.mean(~in_dom[n_out:n_out + n_corner])))
+        ctx.metric("out_of_domain_share_unseen_designs", float(np.mean(~in_dom[n_out + n_corner:])))
+        ctx.check("designs_outside_the_box_are_flagged", passed=bool(not in_dom[:n_out].any()),
+                  detail=f"{n_out} designs beyond the three-parameter box: the fitted envelope flags all of them "
+                         f"(nearest training design {dist[:n_out].min():.3g} to {dist[:n_out].max():.3g} standard "
+                         f"deviations away)", kind="generalization")
+        ctx.check("unseen_designs_remain_inside_the_envelope", passed=bool(in_dom[n_out + n_corner:].all()),
+                  detail=f"{len(Pte)} test designs drawn inside the box are all inside the envelope of the "
+                         f"{len(Ptr)} training designs", kind="generalization")
+        # input uncertainty: manufacturing tolerances on the geometry and the load direction, through the ROM
+        rom_u = ParametricPOD(r=16, energy=None, regressor="gpr", normalize=False).fit(feats(Ptr), fields["displacement"][0])
+        tol = np.array([1e-3, 1e-3, 2.0])                       # 1 mm on H and W, 2 deg on the load direction
+        nominal = 0.5 * (lo_box + hi_box)
+
+        def max_displacement(X):
+            return np.abs(rom_u.predict(feats(X))).reshape(len(X), -1, 3).max(axis=(1, 2))
+
+        u0 = float(max_displacement(nominal[None])[0])
+        prop = propagate(max_displacement, nominal, tol, n=2000, dist="uniform",
+                         limits=(None, 1.10 * u0), seed=int(p["seed"]))
+        prop_dom, _ = envelope.check(np.atleast_2d(np.asarray(prop.inputs)))
+        ctx.metric("propagated_max_displacement_mean_mm", 1e3 * float(prop.mean[0]))
+        ctx.metric("propagated_max_displacement_std_mm", 1e3 * float(prop.std[0]))
+        ctx.metric("propagated_within_10pct_of_nominal", float(prop.p_within))
+        ctx.metric("propagated_leaving_the_envelope", float(np.mean(~prop_dom)))
+        ctx.output("tolerance_propagation", {
+            "nominal": dict(zip(names, nominal.tolist(), strict=True)), "tolerance": dict(zip(names, tol.tolist(), strict=True)),
+            "dist": "uniform", "n": int(prop.n), "limits": [None, 1.10 * u0],
+            "p_within": float(prop.p_within), "p_within_ci95": [float(v) for v in prop.p_within_ci],
+            "mean": float(prop.mean[0]), "std": float(prop.std[0]),
+            "percentiles": {str(k): float(v[0]) for k, v in prop.percentiles.items()},
+            "share_outside_the_envelope": float(np.mean(~prop_dom))})
+        ctx.check("tolerance_propagation_stays_in_the_envelope", passed=bool(np.mean(~prop_dom) == 0.0),
+                  detail=f"{prop.n} designs drawn around {', '.join(names)} within {tol.tolist()}: all inside the "
+                         f"envelope of the training designs", kind="generalization")
         speed = t_fem / max(table[("displacement", best["displacement"])]["t"], 1e-9)
         ctx.metric("fem_seconds_per_design", t_fem)
         ctx.metric("speedup_over_fem", speed)

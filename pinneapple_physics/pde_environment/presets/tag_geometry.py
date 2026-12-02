@@ -51,7 +51,7 @@ entry's comment is.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -67,7 +67,7 @@ from ..spec import ProblemSpec
 # established convention, not inventing a new one.
 # ---------------------------------------------------------------------------
 
-TAG_GEOMETRY_FIXTURES: Dict[str, Dict[str, Any]] = {
+TAG_GEOMETRY_FIXTURES: dict[str, dict[str, Any]] = {
     # ---- CFD: box/rectangle domains with docstring-literal face maps ----
     "channel_flow_3d": {
         # Docstring: "Inlet at x=0... Outlet at x=length... Four walls
@@ -457,7 +457,7 @@ TAG_GEOMETRY_FIXTURES: Dict[str, Dict[str, Any]] = {
 # preset's own text left the tag ambiguous) rather than reading an existing,
 # preset-stated fact -- see AUDIT_REPORT.md for the full discussion. Kept
 # separate from the inline comments above so this is impossible to miss.
-CHOSEN_CONVENTIONS: Dict[str, str] = {
+CHOSEN_CONVENTIONS: dict[str, str] = {
     "linear_elasticity_3d": (
         "'fixed'/'load' have no stated face in the preset. Chose the "
         "canonical cantilever convention: fixed = domain-min face of the "
@@ -521,7 +521,7 @@ CHOSEN_CONVENTIONS: Dict[str, str] = {
 # normal_stress_field; see AUDIT_REPORT.md's Fourth follow-up pass). All
 # three now have real TAG_GEOMETRY_FIXTURES entries above and train
 # end-to-end for real.
-NOT_FIXABLE_WITHOUT_REAL_GEOMETRY: Dict[str, str] = {
+NOT_FIXABLE_WITHOUT_REAL_GEOMETRY: dict[str, str] = {
     "car_suspension_fatigue": "wishbone-arm geometry; 'mounting_fixed'/'wheel_hub_load'/'free_edges' are not tied to specific faces of the given rectangle anywhere in the preset.",
     "cpu_heatsink_thermal": "real heatsink fin geometry ('fin_surfaces' vs 'cpu_base' vs 'insulated_sides') -- fins are not a box face. NOTE: the q_heat/h/T_ref fields ARE now resolvable via ConditionSpec.thermal_bc (Fourth follow-up pass) -- this preset's remaining blocker is geometry only, not the compiler.",
     "datacenter_airflow_2d": "'server_surfaces' are internal rack objects inside the airflow channel, not a face of the bounding box.",
@@ -540,7 +540,7 @@ def build_tag_batch(
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
+    user_ctx: dict[str, Any] | None = None,
 ):
     """Build a real-geometry batch for preset ``name`` using its
     :data:`TAG_GEOMETRY_FIXTURES` entry. Raises ``KeyError`` if ``name``
@@ -548,18 +548,19 @@ def build_tag_batch(
     GEOMETRY`` presets, or an untagged preset that needs no fixture at all).
     """
     from pinneapple_design.geometry.builders.analytic_domain_batch_builder import (
-        sample_box_tag_batch,
-        sample_cylinder_tag_batch,
-        sample_axisymmetric_wall_tag_batch,
-        sample_box_with_curve_tag_batch,
         sample_annulus_tag_batch,
+        sample_axisymmetric_wall_tag_batch,
+        sample_box_tag_batch,
+        sample_box_with_curve_tag_batch,
+        sample_cylinder_tag_batch,
     )
+
     from ._curve_geometry import (
-        circular_arc_cascade_blade_points,
         ahmed_body_polygon,
+        circular_arc_cascade_blade_points,
         naca4_symmetric_polygon,
-        polygon_perimeter_sample,
         polygon_contains,
+        polygon_perimeter_sample,
     )
 
     fixture = TAG_GEOMETRY_FIXTURES[name]
@@ -632,7 +633,7 @@ def build_tag_batch(
             user_ctx=user_ctx,
         )
     if fixture["shape"] == "box_with_curve":
-        curve_tags: Dict[str, Any] = {}
+        curve_tags: dict[str, Any] = {}
         if name == "aircraft_wing_aerodynamics":
             chord = float(spec.meta["chord"])
             naca_t = float(spec.meta.get("naca_thickness", 0.12))
@@ -703,7 +704,21 @@ def build_tag_batch(
     raise ValueError(f"Unknown fixture shape {fixture['shape']!r} for preset {name!r}")
 
 
-def solve_pde_kwargs_from_batch(batch: Dict[str, Any]) -> Dict[str, Any]:
+def tag_solve_kwargs(name: str, spec: ProblemSpec, *, n_bc_per_face: int = 1_000, seed: int = 7) -> dict[str, Any]:
+    """The extra ``solve_pde`` keyword arguments preset ``name`` needs: ``{}`` when ``spec`` has no
+    ``selector_type="tag"`` condition, the :func:`build_tag_batch` geometry when it has a fixture here, and
+    ``KeyError`` otherwise (the honest failure: no geometry is invented)::
+
+        pp.solve_pde(spec, model, epochs=..., **tag_solve_kwargs(name, spec))
+    """
+    if not any(getattr(c, "selector_type", None) == "tag" for c in spec.conditions):
+        return {}
+    if name not in TAG_GEOMETRY_FIXTURES:
+        raise KeyError(f"preset {name!r} has tag conditions and no geometry fixture: pass x_bc / masks yourself")
+    return solve_pde_kwargs_from_batch(build_tag_batch(name, spec, n_col=1, n_bc_per_face=n_bc_per_face, seed=seed))
+
+
+def solve_pde_kwargs_from_batch(batch: dict[str, Any]) -> dict[str, Any]:
     """Strip the ``x_col`` key (``solve_pde`` samples its own collocation
     points from ``spec.domain_bounds`` and doesn't accept one) and convert
     numpy arrays to torch tensors, ready to splat into
@@ -720,3 +735,81 @@ def solve_pde_kwargs_from_batch(batch: Dict[str, Any]) -> Dict[str, Any]:
             continue
         out[k] = torch.as_tensor(np.asarray(v), dtype=torch.bool if k.startswith("mask_") else torch.float32)
     return out
+
+
+def per_tag_losses(spec, model, batch: dict[str, Any], *, w_pde: float = 1.0, w_bc: float = 10.0) -> dict[str, float]:
+    """Every loss term of ``compile_problem(spec)`` for ``model`` on a :func:`build_tag_batch` batch, as floats:
+    ``total``, ``pde`` and one entry per boundary condition (``bc_<name>``), so the per-tag masking can be seen to
+    do distinct work. Numpy arrays of the batch are converted to torch tensors (``mask_*`` as booleans)."""
+    import numpy as np
+    import torch
+
+    from ...pinn_solver.compiler.compile import compile_problem
+    from ...pinn_solver.compiler.loss import LossWeights
+
+    loss_fn = compile_problem(spec, weights=LossWeights(w_pde=w_pde, w_bc=w_bc))
+    tb = {}
+    for k, v in batch.items():
+        if k == "ctx":
+            tb[k] = v
+            continue
+        tb[k] = torch.as_tensor(np.asarray(v), dtype=torch.bool if k.startswith("mask_") else torch.float32)
+    out = loss_fn(model, None, tb)
+    return {k: float(v.detach()) for k, v in out.items()}
+
+
+# ---------------------------------------------------------------------------
+# The preset's own geometry, for callers that only have a spec
+# ---------------------------------------------------------------------------
+
+def preset_name(spec: ProblemSpec) -> str:
+    """The registry key this spec came from: ``problem_id``, the ``meta["preset"]`` stamp
+    :func:`~pinneapple_physics.pde_environment.presets.registry.get_preset` writes, or ``""``."""
+    pid = str(getattr(spec, "problem_id", "") or "")
+    if pid and pid in TAG_GEOMETRY_FIXTURES:
+        return pid
+    stamped = str((getattr(spec, "meta", {}) or {}).get("preset", "") or "")
+    if stamped:
+        return stamped
+    return pid
+
+
+def has_default_geometry(spec: ProblemSpec) -> bool:
+    """True when this spec's tag conditions can be satisfied by its own fixture."""
+    if not any(getattr(c, "selector_type", None) == "tag" for c in getattr(spec, "conditions", ())):
+        return True                       # nothing to supply
+    return preset_name(spec) in TAG_GEOMETRY_FIXTURES
+
+
+def default_geometry(spec: ProblemSpec, *, n_bc_per_face: int = 1_000,
+                     seed: int = 7) -> dict[str, Any]:
+    """The ``solve_pde`` keyword arguments that satisfy this spec's tag conditions with the preset's
+    own box or cylinder geometry, or ``{}`` when the spec has no fixture.
+
+    This is the difference between ``pp.solve("pipe_flow_3d", method="pinn")`` working out of the box
+    and raising ``TagConditionsUnresolved``: the geometry is the one the preset already declares
+    (see :data:`TAG_GEOMETRY_FIXTURES`), nothing is invented here.
+
+    >>> import pinneapple as pp
+    >>> from pinneapple_physics.pde_environment.presets.tag_geometry import default_geometry
+    >>> kw = default_geometry(pp.get_preset("poisson_2d"))     # {'x_bc': ..., 'ctx': {...}, ...}
+    >>> sorted(kw)[:2]
+    ['ctx', 'x_bc']
+    """
+    name = preset_name(spec)
+    if name not in TAG_GEOMETRY_FIXTURES:
+        return {}
+    if not any(getattr(c, "selector_type", None) == "tag" for c in getattr(spec, "conditions", ())):
+        return {}
+    return tag_solve_kwargs(name, spec, n_bc_per_face=n_bc_per_face, seed=seed)
+
+
+def default_geometry_report(spec: ProblemSpec) -> str:
+    """One line for a card or a log: which geometry a preset uses for its tagged boundaries."""
+    name = preset_name(spec)
+    fixture = TAG_GEOMETRY_FIXTURES.get(name)
+    if not fixture:
+        return ""
+    shape = str(fixture.get("shape", ""))
+    tags = ", ".join(sorted(fixture.get("tag_faces", {}) or {}))
+    return f"{shape} ({tags})"

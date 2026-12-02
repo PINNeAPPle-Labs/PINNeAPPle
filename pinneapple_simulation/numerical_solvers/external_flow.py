@@ -74,9 +74,11 @@ def flow_directions(alpha_deg: float, beta_deg: float = 0.0) -> Tuple[np.ndarray
 
 def write_flow_fields(case: str, speed: float, alpha_deg: float, beta_deg: float, nu: float, iterations: int,
                       procs: int, walls: str, symmetry: bool, ground: Optional[str] = None,
-                      ground_velocity: Optional[Sequence[float]] = None, turbulence_intensity: float = 0.001) -> None:
+                      ground_velocity: Optional[Sequence[float]] = None, turbulence_intensity: float = 0.001,
+                      write_interval: Optional[int] = None, turbulence: str = "kOmegaSST") -> None:
     """0/ fields, physical properties, controlDict, schemes and solvers of a steady external-flow case. ``walls`` is
-    the patch group of the bodies; ``ground``: name of a road patch (moving with ``ground_velocity``)."""
+    the patch group of the bodies; ``ground``: name of a road patch (moving with ``ground_velocity``);
+    ``turbulence``: kOmegaSST (wall functions) or laminar (no k, omega, nut fields)."""
     d, _, _ = flow_directions(alpha_deg, beta_deg)
     Uv = d * speed
     U = f"({Uv[0]:.8f} {Uv[1]:.8f} {Uv[2]:.8f})"
@@ -99,14 +101,18 @@ def write_flow_fields(case: str, speed: float, alpha_deg: float, beta_deg: float
         f"        type fixedValue;\n        value uniform ({gv[0]} {gv[1]} {gv[2]});\n"))
     _w(case, "0/p", "volScalarField", "dimensions [0 2 -2 0 0 0 0];\ninternalField uniform 0;\n" + bf(
         "        type zeroGradient;\n", "        type freestreamPressure;\n        freestreamValue uniform 0;\n"))
-    _w(case, "0/k", "volScalarField", f"dimensions [0 2 -2 0 0 0 0];\ninternalField uniform {k:.6g};\n" + bf(
-        f"        type kqRWallFunction;\n        value uniform {k:.6g};\n", io(f"{k:.6g}")))
-    _w(case, "0/omega", "volScalarField", f"dimensions [0 0 -1 0 0 0 0];\ninternalField uniform {omega:.6g};\n" + bf(
-        f"        type omegaWallFunction;\n        value uniform {omega:.6g};\n", io(f"{omega:.6g}")))
-    _w(case, "0/nut", "volScalarField", "dimensions [0 2 -1 0 0 0 0];\ninternalField uniform 0;\n" + bf(
-        "        type nutkWallFunction;\n        value uniform 0;\n", "        type calculated;\n        value uniform 0;\n"))
+    if turbulence not in ("kOmegaSST", "laminar"):
+        raise ValueError(f"turbulence {turbulence!r} is not kOmegaSST or laminar")
+    lam = turbulence == "laminar"
+    if not lam:
+        _w(case, "0/k", "volScalarField", f"dimensions [0 2 -2 0 0 0 0];\ninternalField uniform {k:.6g};\n" + bf(
+            f"        type kqRWallFunction;\n        value uniform {k:.6g};\n", io(f"{k:.6g}")))
+        _w(case, "0/omega", "volScalarField", f"dimensions [0 0 -1 0 0 0 0];\ninternalField uniform {omega:.6g};\n" + bf(
+            f"        type omegaWallFunction;\n        value uniform {omega:.6g};\n", io(f"{omega:.6g}")))
+        _w(case, "0/nut", "volScalarField", "dimensions [0 2 -1 0 0 0 0];\ninternalField uniform 0;\n" + bf(
+            "        type nutkWallFunction;\n        value uniform 0;\n", "        type calculated;\n        value uniform 0;\n"))
     _w(case, "constant/transportProperties", "dictionary", f"transportModel Newtonian;\nnu [0 2 -1 0 0 0 0] {nu};\n")
-    _w(case, "constant/turbulenceProperties", "dictionary",
+    _w(case, "constant/turbulenceProperties", "dictionary", "simulationType laminar;\n" if lam else
        "simulationType RAS;\nRAS\n{\n    RASModel kOmegaSST;\n    turbulence on;\n    printCoeffs off;\n}\n")
     _w(case, "system/controlDict", "dictionary", f"""application simpleFoam;
 startFrom latestTime;
@@ -115,7 +121,7 @@ stopAt endTime;
 endTime {iterations};
 deltaT 1;
 writeControl timeStep;
-writeInterval {iterations};
+writeInterval {write_interval or iterations};
 purgeWrite 0;
 writeFormat binary;
 writePrecision 8;
@@ -160,11 +166,15 @@ relaxationFactors
        f"hierarchicalCoeffs {{ n ({n[0]} {n[1]} {n[2]}); order xyz; }}\n")   # scotch/metis can be stubs in builds
 
 
-def snappy_dict(geometry: str, features: str, surfaces: str, regions: str, location: Sequence[float]) -> str:
-    """snappyHexMeshDict body (castellate + snap, no layers: wall functions)."""
+def snappy_dict(geometry: str, features: str, surfaces: str, regions: str, location: Sequence[float],
+                layers: Optional[Dict[str, int]] = None, expansion: float = 1.2,
+                final_thickness: float = 0.3, min_thickness: float = 0.1) -> str:
+    """snappyHexMeshDict body: castellate + snap, and with ``layers`` ({patch regex: n}) prism layers whose sizes are
+    relative to the local surface cell (``final_thickness`` of the last layer, ``expansion`` ratio)."""
+    lay = "".join(f'        "{k}" {{ nSurfaceLayers {int(n)}; }}\n' for k, n in (layers or {}).items())
     return f"""castellatedMesh true;
 snap true;
-addLayers false;
+addLayers {"true" if layers else "false"};
 geometry
 {{
 {geometry}
@@ -205,7 +215,11 @@ snapControls
 }}
 addLayersControls
 {{
-    relativeSizes true; layers {{}}; expansionRatio 1.2; finalLayerThickness 0.3; minThickness 0.1;
+    relativeSizes true;
+    layers
+    {{
+{lay}    }}
+    expansionRatio {expansion}; finalLayerThickness {final_thickness}; minThickness {min_thickness};
     nGrow 0; featureAngle 60; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10;
     maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0;
     nLayerIter 50;
@@ -232,14 +246,15 @@ mergeTolerance 1e-6;
 """
 
 
-def run_case(case: str, procs: int = 4, log: Callable[[str], None] = print) -> Dict[str, float]:
-    """blockMesh, surfaceFeatureExtract, snappyHexMesh, checkMesh and simpleFoam in parallel, then reconstruct.
-    Returns the seconds per step; each step's log is in ``case/log.<step>``."""
+def run_case(case: str, procs: int = 4, log: Callable[[str], None] = print, all_times: bool = False) -> Dict[str, float]:
+    """blockMesh, surfaceFeatureExtract, snappyHexMesh, checkMesh and simpleFoam in parallel, then reconstruct (the
+    latest time, or every written time with ``all_times``). Returns the seconds per step; each step's log is in
+    ``case/log.<step>``."""
     t: Dict[str, float] = {}
 
     def sh(cmd, name):
         t0 = time.time()
-        full = f'source "{FOAM_BASHRC}" >/dev/null 2>&1; cd "{case}" && {cmd} > log.{name} 2>&1'
+        full = f'source "{FOAM_BASHRC}" >/dev/null 2>&1; cd "{case}" && {{ {cmd} ; }} > log.{name} 2>&1'
         r = subprocess.run(["bash", "-c", full])
         t[name] = round(time.time() - t0, 1)
         log(f"  {name}: {t[name]} s (exit {r.returncode})")
@@ -254,7 +269,7 @@ def run_case(case: str, procs: int = 4, log: Callable[[str], None] = print) -> D
         # decomposePar copied 0/ before snappy changed the processor meshes: restore the fields
         sh("for d in processor*; do rm -rf $d/0; cp -r 0 $d/0; done", "fields")
         sh(f"{mpi} simpleFoam -parallel", "simpleFoam")
-        sh("reconstructParMesh -constant; reconstructPar -latestTime", "reconstruct")
+        sh("reconstructParMesh -constant; reconstructPar" + ("" if all_times else " -latestTime"), "reconstruct")
     else:
         sh("snappyHexMesh -overwrite", "snappyHexMesh")
         sh("checkMesh", "checkMesh")
@@ -280,10 +295,10 @@ class CaseFields:
     """The reconstructed mesh and the latest U, p of a case, with the helpers the results need: wall forces and
     skin coefficients on given patches, a velocity interpolator, streamline tracing, plane sampling."""
 
-    def __init__(self, case: str):
+    def __init__(self, case: str, time: Optional[str] = None):
         from pinneapple_data.cae.foam import read_field, read_polymesh
         from pinneapple_data.cae.geometry import cell_geometry, face_geometry, face_mesh
-        self.time = t = latest_time(case)
+        self.time = t = time or latest_time(case)
         fs = {}
         for f in ("points", "faces", "owner", "neighbour", "boundary"):
             p = os.path.join(case, "constant", "polyMesh", f)
@@ -306,7 +321,8 @@ class CaseFields:
 
     def wall(self, patch: Dict[str, Any], nu: float, q: float) -> Dict[str, np.ndarray]:
         """Per face of a wall patch: centre, area vector (into the body), Cp, Cf from the log law at the first cell
-        (what the wall function imposes), pressure and viscous force vectors (kinematic, per unit density)."""
+        (what the wall function imposes), y+ of the first cell centre, pressure and viscous force vectors
+        (kinematic, per unit density)."""
         s, n = int(patch["startFace"]), int(patch["nFaces"])
         idx = np.arange(s, s + n)
         sf = self.fg["areas"][idx]
@@ -323,7 +339,8 @@ class CaseFields:
             yp = np.maximum(d * utau / nu, 1e-6)
             utau = np.where(yp > 11.25, Ut * 0.41 / np.log(9.8 * yp), np.sqrt(nu * Ut / d))
         tau = utau ** 2
-        return {"xyz": self.fg["centres"][idx], "cp": pw / q, "cf": tau / q, "f_pressure": pw[:, None] * sf,
+        return {"xyz": self.fg["centres"][idx], "cp": pw / q, "cf": tau / q, "yplus": d * utau / nu,
+                "f_pressure": pw[:, None] * sf,
                 "f_viscous": (tau / Ut)[:, None] * ut * A[:, None]}
 
     def _tree(self, key, mask=None):
@@ -427,6 +444,17 @@ class FlowResult:
                                                          for k, v in s.items()} for s in self.slices]}))
         return path
 
+    @classmethod
+    def load(cls, path: str, geometry: Optional[Dict[str, Body]] = None) -> "FlowResult":
+        """A result written by :meth:`save` (``geometry``: the bodies, for :meth:`to_scene` without a scene)."""
+        d = np.load(path, allow_pickle=True)
+        meta = json.loads(str(d["meta"]))
+        slices = [{k: ({kk: np.asarray(vv, float) for kk, vv in v.items()} if k == "grids" else v)
+                   for k, v in s.items()} for s in meta["slices"]]
+        return cls(meta["coefficients"], {"xyz": d["xyz"], "cp": d["cp"], "cf": d["cf"], "body": d["body"]},
+                   meta["bodies"], [np.asarray(x, float) for x in d["lines"]],
+                   [np.asarray(x, float) for x in d["line_speed"]], slices, meta["info"], dict(geometry or {}))
+
 
 @dataclass
 class ExternalFlow:
@@ -447,11 +475,23 @@ class ExternalFlow:
     ground: Union[bool, float] = False             # True: a road at the lowest point of the bodies; a number: its z
     ground_moving: bool = True
     resolution: str = "medium"
+    cells_per_length: Optional[float] = None       # background cells per body length (overrides the resolution's),
+                                                   # e.g. a geometric family 6, 6*sqrt(2), 12 for a GCI study
     surface_level: Optional[Tuple[int, int]] = None
+    body_levels: Optional[Dict[str, Tuple[int, int]]] = None   # per body (min, max) surface level, e.g. thin wings finer
+    refine_boxes: Sequence[Tuple[Sequence[float], Sequence[float], int]] = ()   # extra (min xyz, max xyz, level)
+    layers: int = 0                                # prism layers on the bodies (0: none, wall functions on the
+                                                   # first cell); sizes relative to the surface cell
+    layer_expansion: float = 1.2
+    layer_final_thickness: float = 0.3             # last layer / local surface cell
     iterations: int = 600
+    write_every: Optional[int] = None              # also write every N iterations: force_history() can read them
     n_lines: int = 40
     wake_planes: Tuple[float, ...] = (0.25, 0.5, 1.0, 1.5)   # cross-flow slices, body lengths behind the bodies
     title: str = "External flow"
+    turbulence: str = "kOmegaSST"                  # or "laminar" (low Reynolds numbers)
+    domain: Optional[Tuple[float, float, float, float]] = None   # upstream, downstream, half width, half height in
+    #                                                body lengths (default 1.5, 4, max(2.2, 1.6 W/L), max(1.7, 1.3 W/L))
 
     def __post_init__(self):
         if not self.bodies:
@@ -470,23 +510,27 @@ class ExternalFlow:
             shutil.rmtree(case)
         tri = os.path.join(case, "constant", "triSurface")
         os.makedirs(tri)
-        names = []
+        names, blev = [], {}
         for n, (V, F) in self.geometry.items():
             nm = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in n)
             names.append(nm)
+            if self.body_levels and n in self.body_levels:
+                blev[nm] = tuple(int(v) for v in self.body_levels[n])
             with open(os.path.join(tri, f"{nm}.stl"), "wb") as f:
                 f.write(_stl(V, F, nm))
         lo, hi, L = self.lo, self.hi, max(self.hi[0] - self.lo[0], 1e-9)
         Wd = max(hi[1] - lo[1], hi[2] - lo[2], L)
         per_len, lev = RESOLUTION[self.resolution]
+        per_len = float(self.cells_per_length or per_len)
         lev = self.surface_level or lev
         h = L / per_len
         ctr = (lo + hi) / 2
-        x0, x1 = lo[0] - 1.5 * L, hi[0] + 4.0 * L
-        yspan = max(2.2 * L, 1.6 * Wd)
+        up, down, ys, zs = self.domain or (1.5, 4.0, max(2.2, 1.6 * Wd / L), max(1.7, 1.3 * Wd / L))
+        x0, x1 = lo[0] - up * L, hi[0] + down * L
+        yspan = ys * L
         y0, y1 = (0.0, max(hi[1], 0) + yspan) if self.half_model else (ctr[1] - yspan, ctr[1] + yspan)
-        z0 = self.ground_z if self.ground_z is not None else ctr[2] - max(1.7 * L, 1.3 * Wd)
-        z1 = (hi[2] + 1.7 * L) if self.ground_z is not None else ctr[2] + max(1.7 * L, 1.3 * Wd)
+        z0 = self.ground_z if self.ground_z is not None else ctr[2] - zs * L
+        z1 = (hi[2] + zs * L) if self.ground_z is not None else ctr[2] + zs * L
         nx, ny, nz = (max(4, int(round((b - a) / h))) for a, b in ((x0, x1), (y0, y1), (z0, z1)))
         far = ["(1 2 6 5)", "(0 4 7 3)", "(3 7 6 2)", "(4 5 6 7)"]           # outlet, inlet, y max, z max
         sym = "(0 1 5 4)"
@@ -521,24 +565,36 @@ mergePatchPairs ();
         geom = "\n".join(f"    {b}.stl {{ type triSurfaceMesh; name {b}; }}" for b in names)
         geom += (f"\n    near {{ type searchableBox; min ({lo[0] - pad} {ny0} {nz0}); max ({hi[0] + 2 * pad} {hi[1] + pad} {hi[2] + pad}); }}"
                  f"\n    wake {{ type searchableBox; min ({hi[0] - pad} {ny0} {nz0}); max ({hi[0] + 1.5 * L} {hi[1] + 1.5 * pad} {hi[2] + 1.5 * pad}); }}")
-        feats = "\n".join(f"        {{ file \"{b}.eMesh\"; level {lev[1]}; }}" for b in names)
-        surfs = "\n".join(f"        {b} {{ level ({lev[0]} {lev[1]}); patchInfo {{ type wall; inGroups (bodies); }} }}" for b in names)
+        lv = {b: blev.get(b, tuple(lev)) for b in names}
+        feats = "\n".join(f"        {{ file \"{b}.eMesh\"; level {lv[b][1]}; }}" for b in names)
+        surfs = "\n".join(f"        {b} {{ level ({lv[b][0]} {lv[b][1]}); patchInfo {{ type wall; inGroups (bodies); }} }}" for b in names)
         regions = "        near { mode inside; levels ((1E15 3)); }\n        wake { mode inside; levels ((1E15 2)); }"
+        for k, (bmin, bmax, blv) in enumerate(self.refine_boxes):
+            geom += (f"\n    box{k} {{ type searchableBox; min ({bmin[0]} {bmin[1]} {bmin[2]}); "
+                     f"max ({bmax[0]} {bmax[1]} {bmax[2]}); }}")
+            regions += f"\n        box{k} {{ mode inside; levels ((1E15 {int(blv)})); }}"
         loc = (x0 + 1.37 * h, y1 - 1.61 * h, z1 - 1.53 * h)                    # in the fluid, off any cell face
-        _w(case, "system/snappyHexMeshDict", "dictionary", snappy_dict(geom, feats, surfs, regions, loc))
+        _w(case, "system/snappyHexMeshDict", "dictionary",
+           snappy_dict(geom, feats, surfs, regions, loc, {f"({'|'.join(names)})": self.layers} if self.layers else None,
+                       self.layer_expansion, self.layer_final_thickness))
         gv = flow_directions(self.alpha, self.beta)[0] * self.speed if self.ground_moving else (0.0, 0.0, 0.0)
         write_flow_fields(case, self.speed, self.alpha, self.beta, self.nu, self.iterations, procs, "bodies",
-                          self.half_model, "ground" if self.ground_z is not None else None, tuple(float(v) for v in gv))
+                          self.half_model, "ground" if self.ground_z is not None else None, tuple(float(v) for v in gv),
+                          write_interval=self.write_every, turbulence=self.turbulence)
         info = {"title": self.title, "speed": self.speed, "alpha": self.alpha, "beta": self.beta, "nu": self.nu,
                 "rho": self.rho, "ref_area": self.ref_area, "ref_length": self.L, "half_model": self.half_model,
                 "ground": self.ground_z, "bodies": names, "bounds": [lo.tolist(), hi.tolist()],
-                "Re": self.speed * self.L / self.nu, "background_cell": h, "surface_level": list(lev)}
+                "Re": self.speed * self.L / self.nu, "background_cell": h, "turbulence": self.turbulence,
+                "domain": [float(v) for v in (up, down, ys, zs)], "surface_level": list(lev),
+                "body_levels": {b: list(v) for b, v in blev.items()},
+                "layers": int(self.layers), "cells_per_length": per_len,
+                "refine_boxes": [[list(map(float, a)), list(map(float, b)), int(c)] for a, b, c in self.refine_boxes]}
         with open(os.path.join(case, "pinneapple_flow.json"), "w") as f:
             json.dump(info, f, indent=1)
         return info
 
     def run(self, case: str, procs: int = 4, log: Callable[[str], None] = print) -> Dict[str, float]:
-        return run_case(case, procs, log)
+        return run_case(case, procs, log, all_times=bool(self.write_every))
 
     def solve(self, case: str, procs: int = 4, log: Callable[[str], None] = print) -> FlowResult:
         """write + run + read."""
@@ -546,40 +602,67 @@ mergePatchPairs ();
         self.run(case, procs, log)
         return self.read(case)
 
+    def mesh_study(self, case: str, densities: Sequence[float], procs: int = 4,
+                   quantities: Sequence[str] = ("CD", "CL"), log: Callable[[str], None] = print,
+                   max_band: float = 0.05) -> dict:
+        """Run the same case on a family of mesh densities and return the GCI band of each coefficient (#437).
+
+        ``densities`` is a ``cells_per_length`` ladder with a constant ratio, coarse first -- the knob this class
+        already documents for a GCI study. Each level is written and solved in ``<case>_m<i>``, so the meshes and
+        their logs stay on disk next to the result. Returns the per-quantity dict of
+        :class:`pinneapple_analysis.verification.mesh_family.MeshFamily` (``gci``, ``order``, ``extrapolated``),
+        raising ``ValueError`` on fewer than three densities, a non-constant ratio, or a coefficient that does not
+        move at all (no error, no order).
+
+        This runs OpenFOAM, so it is a method of the case and not part of any default lab sweep: on a machine without
+        a working ``FOAM_BASHRC`` it raises where :meth:`run` already raises.
+        """
+        from pinneapple_analysis.verification.mesh_family import mesh_family
+
+        densities = [float(d) for d in densities]
+
+        def _at(n: float) -> dict[str, float]:
+            import dataclasses
+            level = dataclasses.replace(self, cells_per_length=n)
+            result = level.solve(f"{case}_m{densities.index(n)}", procs, log)
+            coefficients = result.coefficients
+            return {q: float(coefficients[q]) for q in quantities}
+
+        family = mesh_family(_at, densities, quantities, h_of=lambda n: 1.0 / n)
+        for q in quantities:
+            log(f"  {q}: {family.quantities[q]['values']} -> GCI {family.band(q):.2%}, "
+                f"observed order {family.quantities[q]['order']:.2f}")
+        over = [q for q in quantities if family.band(q) > max_band]
+        if over:
+            log(f"  the band is above {max_band:.0%} for {', '.join(over)}: the finest mesh is not converged yet")
+        return family.quantities
+
     # -------------------------------------------------------------- results
+    def force_history(self, case: str, faces: bool = False) -> List[Dict[str, Any]]:
+        """Forces at every written iteration (``write_every``): ``[{"iteration", "CD", "CL", "drag_N", "lift_N",
+        "bodies"}, ...]``, to judge whether the integrated forces have stopped changing (and to average them over
+        the last iterations of a steady run that keeps oscillating). ``faces=True`` adds ``"surface"``: per wall
+        face ``xyz``, ``cp``, ``body`` and ``force`` (per unit density) at that iteration."""
+        info = json.load(open(os.path.join(case, "pinneapple_flow.json")))
+        times = sorted((float(d), d) for d in os.listdir(case) if _is_time(case, d))
+        out = []
+        for it, d in times:
+            c, (xyz, cpl, _cfl, bid, frc, _yp) = _wall_forces(CaseFields(case, d), info)
+            row = {"iteration": it, **{k: c[k] for k in ("CD", "CL", "drag_N", "lift_N")},
+                   "bodies": {b: {"CD": v["CD"], "CL": v["CL"]} for b, v in c["bodies"].items()}}
+            if faces:
+                row["surface"] = {"xyz": np.concatenate(xyz), "cp": np.concatenate(cpl), "body": np.concatenate(bid),
+                                  "force": np.concatenate(frc)}
+            out.append(row)
+        return out
+
     def read(self, case: str) -> FlowResult:
         info = json.load(open(os.path.join(case, "pinneapple_flow.json")))
         cf = CaseFields(case)
-        V, nu = info["speed"], info["nu"]
+        V = info["speed"]
         q = 0.5 * V * V
-        S = info["ref_area"] / (2 if info["half_model"] else 1)
-        dd, ll, ss = flow_directions(info["alpha"], info["beta"])
-        out: Dict[str, Any] = {"bodies": {}}
-        Fp, Fv = np.zeros(3), np.zeros(3)
-        xyz, cpl, cfl, bid, frc = [], [], [], [], []
+        out, (xyz, cpl, cfl, bid, frc, ypl) = _wall_forces(cf, info)
         names = info["bodies"]
-        half_m = info["half_model"]
-        for patch in cf.patches():
-            if patch["name"] not in names:
-                continue
-            w = cf.wall(patch, nu, q)
-            fp, fv = w["f_pressure"].sum(0), w["f_viscous"].sum(0)
-            Fp += fp
-            Fv += fv
-            F = fp + fv
-            out["bodies"][patch["name"]] = {"CD": float(F @ dd / (q * S)), "CL": float(F @ ll / (q * S)),
-                                            "CS": 0.0 if half_m else float(F @ ss / (q * S)), "faces": len(w["cp"])}
-            xyz.append(w["xyz"])
-            cpl.append(w["cp"])
-            cfl.append(w["cf"])
-            bid.append(np.full(len(w["cp"]), names.index(patch["name"])))
-            frc.append(w["f_pressure"] + w["f_viscous"])
-        F = Fp + Fv
-        out.update(CD=float(F @ dd / (q * S)), CL=float(F @ ll / (q * S)),
-                   CS=0.0 if half_m else float(F @ ss / (q * S)),              # a half model is symmetric
-                   CD_pressure=float(Fp @ dd / (q * S)), CD_friction=float(Fv @ dd / (q * S)),
-                   drag_N=float(F @ dd * info["rho"] * (2 if info["half_model"] else 1)),
-                   lift_N=float(F @ ll * info["rho"] * (2 if info["half_model"] else 1)), cells=cf.n_cells)
         lo, hi = np.array(info["bounds"][0]), np.array(info["bounds"][1])
         L = hi[0] - lo[0]
         half = info["half_model"]
@@ -633,8 +716,52 @@ mergePatchPairs ();
                                       "vorticity": f"Streamwise vorticity ωx·L/U∞, {f:g} L behind the body"}})
         info = {**info, "time": cf.time}
         return FlowResult(out, {"xyz": np.concatenate(xyz), "cp": np.concatenate(cpl), "cf": np.concatenate(cfl),
-                                "body": np.concatenate(bid), "force": np.concatenate(frc)},   # force per face / rho
+                                "body": np.concatenate(bid), "force": np.concatenate(frc),    # force per face / rho
+                                "yplus": np.concatenate(ypl)},
                           names, lines, speeds, slices, info, self.geometry)
+
+
+def _wall_forces(cf: "CaseFields", info: Dict[str, Any]):
+    """Coefficients (total and per body) and per-face skin data of the wall patches named in ``info``."""
+    V, nu = info["speed"], info["nu"]
+    q = 0.5 * V * V
+    S = info["ref_area"] / (2 if info["half_model"] else 1)
+    dd, ll, ss = flow_directions(info["alpha"], info["beta"])
+    out: Dict[str, Any] = {"bodies": {}}
+    Fp, Fv = np.zeros(3), np.zeros(3)
+    xyz, cpl, cfl, bid, frc, ypl = [], [], [], [], [], []
+    names = info["bodies"]
+    half_m = info["half_model"]
+    for patch in cf.patches():
+        if patch["name"] not in names:
+            continue
+        w = cf.wall(patch, nu, q)
+        fp, fv = w["f_pressure"].sum(0), w["f_viscous"].sum(0)
+        Fp += fp
+        Fv += fv
+        F = fp + fv
+        out["bodies"][patch["name"]] = {"CD": float(F @ dd / (q * S)), "CL": float(F @ ll / (q * S)),
+                                        "CS": 0.0 if half_m else float(F @ ss / (q * S)), "faces": len(w["cp"])}
+        xyz.append(w["xyz"])
+        cpl.append(w["cp"])
+        cfl.append(w["cf"])
+        bid.append(np.full(len(w["cp"]), names.index(patch["name"])))
+        frc.append(w["f_pressure"] + w["f_viscous"])
+        ypl.append(w["yplus"])
+    F = Fp + Fv
+    out.update(CD=float(F @ dd / (q * S)), CL=float(F @ ll / (q * S)),
+               CS=0.0 if half_m else float(F @ ss / (q * S)),              # a half model is symmetric
+               CD_pressure=float(Fp @ dd / (q * S)), CD_friction=float(Fv @ dd / (q * S)),
+               drag_N=float(F @ dd * info["rho"] * (2 if info["half_model"] else 1)),
+               lift_N=float(F @ ll * info["rho"] * (2 if info["half_model"] else 1)), cells=cf.n_cells)
+    return out, (xyz, cpl, cfl, bid, frc, ypl)
+
+
+def _is_time(case: str, d: str) -> bool:
+    try:
+        return float(d) > 0 and os.path.exists(os.path.join(case, d, "U"))
+    except ValueError:
+        return False
 
 
 def openfoam_available() -> bool:
@@ -649,6 +776,9 @@ __all__ = ["ExternalFlow", "FlowResult", "CaseFields", "run_case", "write_flow_f
 
 
 def __getattr__(name):                                # pp.cfd.FreeSurfaceFlow and friends, without an import cycle
+    if name == "validation":                          # pp.cfd.validation: the classical cases and their tables (#272)
+        from pinneapple_simulation import cfd_validation
+        return cfd_validation
     if name in ("FreeSurfaceFlow", "Phase", "SampleLine", "split_surface", "sample_lines", "time_average"):
         from . import free_surface
         return getattr(free_surface, name)

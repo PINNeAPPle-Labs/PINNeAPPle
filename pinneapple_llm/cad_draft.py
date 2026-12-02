@@ -42,7 +42,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ._dispatch import call_llm
 
@@ -143,9 +143,9 @@ instead of guessing.
 @dataclass
 class CadRecipeResult:
     kind: str  # "mesh_recipe" | "cadquery_template"
-    recipe: Optional[Dict[str, Any]]  # for "mesh_recipe": the validated node tree (or None)
-    name: Optional[str] = None  # for "cadquery_template": the chosen template name (or None)
-    params: Dict[str, Any] = field(default_factory=dict)  # for "cadquery_template"
+    recipe: dict[str, Any] | None  # for "mesh_recipe": the validated node tree (or None)
+    name: str | None = None  # for "cadquery_template": the chosen template name (or None)
+    params: dict[str, Any] = field(default_factory=dict)  # for "cadquery_template"
     reasoning: str = ""
     raw_response: str = ""
 
@@ -176,7 +176,7 @@ def _normalize_param_value(v: Any) -> Any:
     return v
 
 
-def _normalize_params(params: Dict[str, Any]) -> Dict[str, Any]:
+def _normalize_params(params: dict[str, Any]) -> dict[str, Any]:
     return {k: _normalize_param_value(v) for k, v in (params or {}).items()}
 
 
@@ -311,7 +311,7 @@ def _validate_mesh_node(node: Any, *, builder_names: set, path: str = "recipe") 
         _validate_mesh_node(boolean["other"], builder_names=builder_names, path=f"{path}.boolean.other")
 
 
-def _node_to_build_mesh_kwargs(node: Dict[str, Any]) -> Dict[str, Any]:
+def _node_to_build_mesh_kwargs(node: dict[str, Any]) -> dict[str, Any]:
     """Convert a validated node into the flat ``**params`` shape
     ``primitives.build_mesh`` itself expects (name + its params merged at
     one level, with an optional "boolean" key whose "other" is the same
@@ -352,8 +352,8 @@ def draft_mesh_recipe(
     description: str,
     *,
     provider: str = "anthropic",
-    model: Optional[str] = None,
-    api_key: Optional[str] = None,
+    model: str | None = None,
+    api_key: str | None = None,
     conversation_store=None,
 ) -> CadRecipeResult:
     """Ask an LLM to compose a (possibly CSG-combined) geometry recipe
@@ -382,7 +382,7 @@ def draft_mesh_recipe(
 
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT_MESH,
-        json_mode=True, module="draft_mesh_recipe", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.draft_mesh_recipe", conversation_store=conversation_store,
     )
 
     try:
@@ -399,7 +399,7 @@ def draft_mesh_recipe(
     return CadRecipeResult(kind="mesh_recipe", recipe=recipe, reasoning=reasoning, raw_response=raw)
 
 
-def _cadquery_catalog() -> List[Dict[str, Any]]:
+def _cadquery_catalog() -> list[dict[str, Any]]:
     from pinneapple_design.geometry.gen.cadquery_gen import CadQueryRegistry, register_default_templates
 
     reg = register_default_templates(CadQueryRegistry())
@@ -413,8 +413,8 @@ def draft_cadquery_template(
     description: str,
     *,
     provider: str = "anthropic",
-    model: Optional[str] = None,
-    api_key: Optional[str] = None,
+    model: str | None = None,
+    api_key: str | None = None,
     conversation_store=None,
 ) -> CadRecipeResult:
     """Ask an LLM to pick + parametrise a genuinely parametric CAD
@@ -437,7 +437,7 @@ def draft_cadquery_template(
 
     raw = call_llm(
         prompt, provider=provider, model=model, api_key=api_key, system=_SYSTEM_PROMPT_CADQUERY,
-        json_mode=True, module="draft_cadquery_template", conversation_store=conversation_store,
+        json_mode=True, module="pinneapple_llm.draft_cadquery_template", conversation_store=conversation_store,
     )
 
     try:
@@ -496,7 +496,9 @@ def build_recipe(result: CadRecipeResult):
 
         recipe = _normalize_recipe_node(result.recipe)
         _validate_mesh_node(recipe, builder_names=set(list_builders()))
-        return build_mesh(**_node_to_build_mesh_kwargs(recipe))
+        # strict: without a boolean engine a cut would concatenate the hole onto the part (a washer came out at
+        # +526 % volume in PINNeAPPle-apps#5); a part with the wrong dimensions is refused, never delivered
+        return build_mesh(strict_booleans=True, **_node_to_build_mesh_kwargs(recipe))
 
     if result.kind == "cadquery_template":
         if result.name is None:
@@ -514,7 +516,7 @@ def build_recipe(result: CadRecipeResult):
     raise ValueError(f"unknown CadRecipeResult.kind: {result.kind!r}")
 
 
-def export_recipe(result: CadRecipeResult, out_path: str, *, fmt: Optional[str] = None) -> str:
+def export_recipe(result: CadRecipeResult, out_path: str, *, fmt: str | None = None) -> str:
     """Export a built recipe to a real CAD/mesh file on disk.
 
     For ``"mesh_recipe"``: writes a genuine triangle-mesh file (``.stl``
@@ -579,3 +581,54 @@ def export_recipe(result: CadRecipeResult, out_path: str, *, fmt: Optional[str] 
         return str(export_cadquery(built, out_path, fmt=fmt))
 
     raise ValueError(f"unknown CadRecipeResult.kind: {result.kind!r}")
+
+
+def measure_part(result: CadRecipeResult) -> dict[str, Any]:
+    """Build a ``"mesh_recipe"`` and measure it: volume, bounding-box extents, watertightness, and whether a
+    boolean engine was available. Without one (``manifold3d``, extra ``geometry``) ``build_mesh`` replaces every
+    cut/union by a concatenation of the parts (a UserWarning only), so a washer comes out as a disk plus its
+    hole cylinder: measured here as +82 % volume, against 0.6 % (faceting) with the engine."""
+    import trimesh
+
+    from pinneapple_design.geometry.gen.primitives import _boolean_engines_available
+
+    md = build_recipe(result)
+    tm = trimesh.Trimesh(vertices=md.vertices, faces=md.faces, process=False)
+    lo, hi = tm.bounds
+    return {"volume": float(tm.volume), "extents": [float(v) for v in hi - lo],
+            "bounds": [[float(v) for v in lo], [float(v) for v in hi]], "watertight": bool(tm.is_watertight),
+            "n_faces": int(len(tm.faces)), "boolean_engines": list(_boolean_engines_available())}
+
+
+def draft_part(
+    description: str,
+    *,
+    tier: str = "quick",
+    provider: str = "ollama",
+    model: str | None = None,
+    api_key: str | None = None,
+    max_attempts: int = 4,
+) -> tuple:
+    """Draft a buildable part, retrying refused drafts: ``tier="quick"`` asks :func:`draft_mesh_recipe` (CSG of
+    primitives), ``tier="engineering"`` asks :func:`draft_cadquery_template` (parametric CadQuery template).
+
+    A draft that names something outside the registry (``ValueError``) or judges that nothing fits counts as
+    one refused attempt. Returns ``(CadRecipeResult, attempts_used)``; raises ``ValueError`` listing the last
+    refusal after ``max_attempts``. Only the recipe is checked: whether the built part has the requested
+    dimensions is not (compare its measured size before trusting it).
+    """
+    if tier not in ("quick", "engineering"):
+        raise ValueError(f"tier must be 'quick' or 'engineering', not {tier!r}")
+    fn = draft_mesh_recipe if tier == "quick" else draft_cadquery_template
+    last = "no attempt made"
+    for attempt in range(1, max_attempts + 1):
+        try:
+            result = fn(description, provider=provider, model=model, api_key=api_key)
+        except ValueError as e:
+            last = str(e)
+            continue
+        if (result.recipe if tier == "quick" else result.name) is None:
+            last = f"model judged nothing fit: {result.reasoning}"
+            continue
+        return result, attempt
+    raise ValueError(f"no valid part after {max_attempts} attempts; last: {last}")

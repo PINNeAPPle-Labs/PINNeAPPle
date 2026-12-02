@@ -21,17 +21,17 @@ on:
 jobs:
   browser:
     # Serves the app offline (a local ISS TLE, no warm-up) and drives it in Chromium: languages, panels.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/observatory
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Install the app (CPU torch) and the test runner

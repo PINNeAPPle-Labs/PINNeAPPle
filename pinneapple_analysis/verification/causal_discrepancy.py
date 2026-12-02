@@ -3,7 +3,7 @@
 Point 15 -- Causal / intervention engine
 -----------------------------------------
 "What happens if I increase pressure 20%?" -- ``run_intervention`` re-runs
-the EXISTING ``core.pipeline.analyze`` pipeline once as a baseline, then
+the ``pipeline.analyze`` pipeline once as a baseline, then
 once per requested parameter value with that one parameter overridden in
 the drafted preset's kwargs, and reports REAL percentage changes (final
 training loss, the guardrail's re-computed PDE residual, and the trained
@@ -12,28 +12,11 @@ produces) -- never a fabricated number, and never a percentage change
 presented as reliable when the guardrail marked that run (or the
 baseline itself) NOT TRUSTWORTHY.
 
-Deliberately does NOT touch ``saas/physics_verification_engine/core/pipeline.py``:
 ``draft_problem`` is only ever invoked once (inside the single baseline
-``analyze()`` call); every perturbed run below re-implements just the
-execution + verification steps directly against
-``pinneapple_physics.get_preset``/``solve_pde`` and
-``pinneapple_llm.PhysicsGuardrail`` -- the same three calls
-``pipeline.py``'s own ``analyze()`` makes internally, just with one
-kwarg overridden -- so nothing shared with other in-progress roadmap work
-in that saas app is modified.
-
-Note on ``run_intervention``'s one saas dependency: its single baseline
-call goes through ``saas.physics_verification_engine.core.pipeline.analyze``,
-the LLM-driven "draft a ProblemSpec from a natural-language description"
-orchestration -- that orchestration is specific to the
-``physics_verification_engine`` saas app (not generic, reusable physics
-logic like the rest of this module), so it deliberately stays there
-rather than moving into this core package. The import is done lazily
-inside ``run_intervention`` itself (like this function's other
-``pinneapple_llm``/``pinneapple_physics`` imports) precisely so importing
-this module -- or the rest of ``pinneapple_analysis.verification`` --
-never requires the ``saas`` app to be importable; only actually calling
-``run_intervention`` does.
+:func:`pinneapple_analysis.verification.pipeline.analyze` call); every
+perturbed run below repeats just the execution + verification steps
+(``pinneapple_physics.get_preset``/``solve_pde`` and
+``pinneapple_llm.PhysicsGuardrail``) with one kwarg overridden.
 
 Cost note / future optimization (not built here): every intervention
 value in this module currently retrains a PINN from scratch. A real
@@ -66,7 +49,8 @@ from __future__ import annotations
 
 import tempfile
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
+from collections.abc import Sequence
 
 import torch
 from torch.utils.data import DataLoader, TensorDataset
@@ -98,7 +82,7 @@ def _eval_mode(model: Any) -> None:
         model.eval()
 
 
-def _pct_change(old: Optional[float], new: Optional[float]) -> Optional[float]:
+def _pct_change(old: float | None, new: float | None) -> float | None:
     """Real percentage change, or None when it is not honestly
     computable (either value missing, or old==0 making a percentage
     change undefined) -- never silently divides by zero into +/-inf."""
@@ -116,17 +100,17 @@ def _pct_change(old: Optional[float], new: Optional[float]) -> Optional[float]:
 @dataclass
 class InterventionRunResult:
     param_value: float
-    final_loss: Optional[float] = None
-    loss_pct_change: Optional[float] = None
-    residual_value: Optional[float] = None
-    residual_pct_change: Optional[float] = None
-    guardrail_trustworthy: Optional[bool] = None
-    guardrail_checks: List[Dict[str, Any]] = field(default_factory=list)
-    field_predictions: Dict[str, float] = field(default_factory=dict)
-    field_pct_change: Dict[str, Optional[float]] = field(default_factory=dict)
+    final_loss: float | None = None
+    loss_pct_change: float | None = None
+    residual_value: float | None = None
+    residual_pct_change: float | None = None
+    guardrail_trustworthy: bool | None = None
+    guardrail_checks: list[dict[str, Any]] = field(default_factory=list)
+    field_predictions: dict[str, float] = field(default_factory=dict)
+    field_pct_change: dict[str, float | None] = field(default_factory=dict)
     reliable: bool = False
-    warnings: List[str] = field(default_factory=list)
-    error: Optional[str] = None
+    warnings: list[str] = field(default_factory=list)
+    error: str | None = None
 
 
 @dataclass
@@ -135,15 +119,15 @@ class InterventionReport:
     param_name: str
     baseline_rejected: bool = False
     rejection_reason: str = ""
-    query_point: Dict[str, float] = field(default_factory=dict)
-    baseline_param_value: Optional[float] = None
-    baseline_final_loss: Optional[float] = None
-    baseline_residual_value: Optional[float] = None
-    baseline_field_predictions: Dict[str, float] = field(default_factory=dict)
-    baseline_trustworthy: Optional[bool] = None
+    query_point: dict[str, float] = field(default_factory=dict)
+    baseline_param_value: float | None = None
+    baseline_final_loss: float | None = None
+    baseline_residual_value: float | None = None
+    baseline_field_predictions: dict[str, float] = field(default_factory=dict)
+    baseline_trustworthy: bool | None = None
     architecture_used: str = ""
-    runs: List[InterventionRunResult] = field(default_factory=list)
-    summary: List[str] = field(default_factory=list)
+    runs: list[InterventionRunResult] = field(default_factory=list)
+    summary: list[str] = field(default_factory=list)
 
 
 def _build_query_point(spec) -> torch.Tensor:
@@ -157,7 +141,7 @@ def _build_query_point(spec) -> torch.Tensor:
     return torch.tensor([values], dtype=torch.float32)
 
 
-def _evaluate_fields_at_point(model, point: torch.Tensor, field_names: Sequence[str]) -> Dict[str, float]:
+def _evaluate_fields_at_point(model, point: torch.Tensor, field_names: Sequence[str]) -> dict[str, float]:
     _eval_mode(model)
     with torch.no_grad():
         y = _call_model(model, point)
@@ -169,7 +153,7 @@ def run_intervention(
     param_name: str,
     param_values: Sequence[float],
     *,
-    physical_parameters: Optional[Dict[str, float]] = None,
+    physical_parameters: dict[str, float] | None = None,
     provider: str = "ollama",
     model_name: str = "llama3.2:3b",
     **analyze_kwargs: Any,
@@ -199,9 +183,7 @@ def run_intervention(
     import pinneapple_physics as pp
     from pinneapple_neural.architectures.registry import ModelRegistry
     import pinneapple_neural.architectures  # noqa: F401  registers the zoo
-    # Lazy, saas-specific import -- see this module's docstring's
-    # "Note on run_intervention's one saas dependency" for why.
-    from saas.physics_verification_engine.core.pipeline import analyze
+    from pinneapple_analysis.verification.pipeline import analyze
 
     baseline = analyze(
         base_description,
@@ -223,7 +205,7 @@ def run_intervention(
     base_kwargs = dict(baseline.provenance.drafted_preset_kwargs or {})
     arch = baseline.best_candidate.architecture
 
-    # Same defaults as core.pipeline.analyze()'s own signature -- reused
+    # Same defaults as pipeline.analyze()'s own signature -- reused
     # (not re-derived) so every perturbed run trains/verifies under
     # exactly the same budget as the baseline.
     epochs = analyze_kwargs.get("epochs", 1500)
@@ -261,7 +243,10 @@ def run_intervention(
             torch_model = ModelRegistry.build(
                 arch, in_dim=len(spec.coords), out_dim=len(spec.fields), hidden_dim=64, n_layers=4,
             )
-            result = pp.solve_pde(spec, torch_model, epochs=epochs, n_collocation=n_collocation)
+            from pinneapple_physics.pde_environment.presets.tag_geometry import tag_solve_kwargs
+
+            result = pp.solve_pde(spec, torch_model, epochs=epochs, n_collocation=n_collocation,
+                                  **tag_solve_kwargs(preset_name, spec))
         except Exception as e:  # noqa: BLE001 -- a real, reportable failure, not a silent skip
             report.runs.append(InterventionRunResult(param_value=value, error=f"{type(e).__name__}: {e}"))
             report.summary.append(f"{param_name}={value}: FAILED to train ({type(e).__name__}: {e})")
@@ -282,7 +267,7 @@ def run_intervention(
         }
 
         reliable = bool(grep.trustworthy) and bool(baseline.best_candidate.guardrail_trustworthy)
-        warnings: List[str] = []
+        warnings: list[str] = []
         if not grep.trustworthy:
             warnings.append(
                 "PhysicsGuardrail marked THIS intervention run NOT TRUSTWORTHY -- the percentage "

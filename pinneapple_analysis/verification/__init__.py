@@ -1,13 +1,8 @@
 """pinneapple_analysis.verification -- Physics verification building blocks.
 
-Relocated from ``saas/physics_verification_engine/core/*.py`` (a single
-standalone FastAPI microservice) so any use case -- ``examples/``,
-templates, or any other ``saas/`` app -- can import this real,
-already-tested logic directly, instead of it being locked inside one
-app. ``saas/physics_verification_engine/core/*.py`` now contain thin
-re-export shims pointing back here (the same convention as
-``pinneapple_models/registry.py`` / ``pinneapple_solvers/fft.py``), so
-every existing caller keeps working unchanged.
+Moved here from the PINNeAPPle-apps ``physics_verification_engine`` product
+(``core/*.py``) so any code can import it; the HTTP service over these
+modules is ``apps/verified_physics``.
 
 Sub-modules
 -----------
@@ -22,6 +17,16 @@ mesh_intelligence
     skewness (real, computed from the mesh's own geometry), an
     explicitly-labeled y+-driven required-first-cell-height ESTIMATE,
     and a structured ``MeshQualityReport`` of what failed and why.
+
+discrepancy_decomposition
+    The four parts of a discrepancy, measured instead of assumed: numerical
+    error (Richardson over three refinements plus Roache's GCI band), model
+    error (the observation mean against the extrapolated value) and
+    measurement noise (pure error between replicates), each with an
+    interval, plus the two identities that make the split checkable --
+    ``MSE = bias^2 + noise^2`` and ``bias = numerical + model_form``,
+    point by point. See the module's docstring for what it refuses to
+    separate.
 
 causal_discrepancy
     Two independent tools: ``run_intervention``, a causal/intervention
@@ -46,6 +51,14 @@ convergence
     ``solve_fn(resolution)`` across an ascending list of resolutions.
     Generic infrastructure only -- it never imports or knows about any
     specific PDE solver (FDM/FEM/LBM/etc.).
+
+mms
+    Code verification by the method of manufactured solutions: the source term
+    that makes a chosen exact solution solve a given operator (derived in
+    SymPy), the observed order of accuracy from three systematically-refined
+    solves, and the registry of solver cases that run in CI (``CASES``) with
+    the solvers still uncovered and why (``NOT_YET_COVERED``). Distinct from
+    ``convergence``, which asks whether *this* result is mesh-independent.
 
 physics_confidence_score
     A transparent, componentized aggregate confidence score built ONLY
@@ -86,6 +99,13 @@ uncertainty_inverse
     scheme (needed because the real solver only ever optimises a model's
     ``inverse_params``, never its field weights) with parametric-bootstrap
     parameter uncertainty.
+
+pipeline
+    ``analyze(description, ...)``: dimensional analysis, an LLM-drafted
+    registered preset (``pinneapple_llm.draft_problem``), PINN training per
+    candidate architecture, ``PhysicsGuardrail`` re-check and
+    physics-aware selection (``rank_key``: trustworthy first, then the
+    re-computed residual, then the loss), with a ``ProvenanceRecord``.
 
 provenance
     A structured, JSON-serializable ``ProvenanceRecord`` for one analysis
@@ -151,91 +171,51 @@ geometry_ood_guardrail
 """
 from __future__ import annotations
 
-from pinneapple_analysis.verification.dimensional_analysis import (
-    DimensionlessNumbers,
-    compute_dimensionless_numbers,
-    classify_flow_regime,
+from pinneapple_analysis.verification.architecture_critique import (
+    FAILURE_MODE_CHECKLIST,
+    AdversarialReviewReport,
+    CritiqueFinding,
+    run_adversarial_review,
 )
-from pinneapple_analysis.verification.mesh_intelligence import (
-    TriangleQualityStats,
-    OrthogonalityResult,
-    YPlusEstimate,
-    MeshQualityReport,
-    estimate_required_first_cell_height,
-    assess_mesh_quality,
+from pinneapple_analysis.verification.architecture_recommendation import (
+    ARCHITECTURE_CATALOG,
+    ArchitectureCandidate,
+    ArchitectureRecommendation,
+    recommend_architecture,
+)
+from pinneapple_analysis.verification.asme_vv20 import (
+    CredibilityMatrix,
+    CredibilityResult,
+    UncertaintyBudget,
+    ValidationResult,
+    validation,
+    validation_from_gci,
+    validation_report,
 )
 from pinneapple_analysis.verification.causal_discrepancy import (
-    InterventionRunResult,
-    InterventionReport,
-    run_intervention,
     DiscrepancyModel,
+    InterventionReport,
+    InterventionRunResult,
     fit_discrepancy_model,
-)
-from pinneapple_analysis.verification.knowledge_graph import (
-    build_knowledge_graph,
-    find_presets_for_phenomenon,
-    find_verified_equations,
-    explain_preset,
-    graph_stats,
+    run_intervention,
 )
 from pinneapple_analysis.verification.convergence import (
     ConvergenceResult,
     MeshIndependenceStudyResult,
-    richardson_extrapolate,
     mesh_independence_study,
+    richardson_extrapolate,
 )
-from pinneapple_analysis.verification.physics_confidence_score import (
-    ConfidenceComponent,
-    CalibrationSummary,
-    PhysicsConfidenceScore,
-    compute_physics_confidence,
-    score_against_reference,
+from pinneapple_analysis.verification.dimensional_analysis import (
+    DimensionlessNumbers,
+    classify_flow_regime,
+    compute_dimensionless_numbers,
 )
-from pinneapple_analysis.verification.geometry_intelligence import (
-    BoundaryLoop,
-    SurfaceRegion,
-    GeometryClassification,
-    classify_geometry,
-)
-from pinneapple_analysis.verification.solver_orchestration import (
-    list_available_solver_families,
-    SolverRecommendation,
-    select_solver_family,
-    ComparisonReport,
-    compare_solvers,
-)
-from pinneapple_analysis.verification.uncertainty_inverse import (
-    UncertaintyReport,
-    InverseProblemResult,
-    InverseParamAdapter,
-    quantify_uncertainty,
-    solve_inverse_problem,
-)
-from pinneapple_analysis.verification.provenance import ProvenanceRecord
-from pinneapple_analysis.verification.tool_recommendation import (
-    ExternalTool,
-    TOOL_CATALOG,
-    ToolRecommendation,
-    recommend_tools,
-    get_tools_by_category,
-    Player,
-    PLAYER_CATALOG,
-    get_player_for_tool,
-    BUY_VS_BUILD_GUIDANCE,
-    buy_vs_build_recommendation,
-    list_buy_vs_build_needs,
-)
-from pinneapple_analysis.verification.architecture_recommendation import (
-    ArchitectureCandidate,
-    ARCHITECTURE_CATALOG,
-    ArchitectureRecommendation,
-    recommend_architecture,
-)
-from pinneapple_analysis.verification.architecture_critique import (
-    FAILURE_MODE_CHECKLIST,
-    CritiqueFinding,
-    AdversarialReviewReport,
-    run_adversarial_review,
+from pinneapple_analysis.verification.discrepancy_decomposition import (
+    COMPONENTS,
+    ComponentEstimate,
+    DiscrepancyDecomposition,
+    PointDecomposition,
+    decompose_discrepancy,
 )
 from pinneapple_analysis.verification.evidence_graph import (
     build_evidence_graph,
@@ -249,15 +229,103 @@ from pinneapple_analysis.verification.forecast_skill import (
     block_bootstrap_ratio,
     skill_vs_lead,
 )
+from pinneapple_analysis.verification.geometry_intelligence import (
+    BoundaryLoop,
+    GeometryClassification,
+    SurfaceRegion,
+    classify_geometry,
+)
 from pinneapple_analysis.verification.geometry_ood_guardrail import (
     FEATURE_NAMES as GEOMETRY_OOD_FEATURE_NAMES,
-    extract_geometry_features,
-    GeometryOODResult,
+)
+from pinneapple_analysis.verification.geometry_ood_guardrail import (
     GeometryOODGuardrail,
+    GeometryOODResult,
     default_reference_meshes,
+    extract_geometry_features,
+)
+from pinneapple_analysis.verification.knowledge_graph import (
+    build_knowledge_graph,
+    explain_preset,
+    find_presets_for_phenomenon,
+    find_verified_equations,
+    graph_stats,
+)
+from pinneapple_analysis.verification.mesh_intelligence import (
+    MeshQualityReport,
+    OrthogonalityResult,
+    TriangleQualityStats,
+    YPlusEstimate,
+    assess_mesh_quality,
+    estimate_required_first_cell_height,
+)
+from pinneapple_analysis.verification.mms import (
+    CASES as MMS_CASES,
+)
+from pinneapple_analysis.verification.mms import (
+    NOT_YET_COVERED as MMS_NOT_YET_COVERED,
+)
+from pinneapple_analysis.verification.mms import (
+    GridSolution,
+    ManufacturedSource,
+    MMSResult,
+    manufactured_source,
+    mms_verify,
+)
+from pinneapple_analysis.verification.mms import (
+    run_case as run_mms_case,
+)
+from pinneapple_analysis.verification.physics_confidence_score import (
+    CalibrationSummary,
+    ConfidenceComponent,
+    PhysicsConfidenceScore,
+    compute_physics_confidence,
+    score_against_reference,
+)
+from pinneapple_analysis.verification.pipeline import (
+    AnalysisResult,
+    CandidateResult,
+    analyze,
+    rank_key,
+)
+from pinneapple_analysis.verification.provenance import ProvenanceRecord
+from pinneapple_analysis.verification.solver_orchestration import (
+    ComparisonReport,
+    SolverRecommendation,
+    compare_solvers,
+    list_available_solver_families,
+    select_solver_family,
+)
+from pinneapple_analysis.verification.tool_recommendation import (
+    BUY_VS_BUILD_GUIDANCE,
+    PLAYER_CATALOG,
+    TOOL_CATALOG,
+    ExternalTool,
+    Player,
+    ToolRecommendation,
+    buy_vs_build_recommendation,
+    get_player_for_tool,
+    get_tools_by_category,
+    list_buy_vs_build_needs,
+    recommend_tools,
+)
+from pinneapple_analysis.verification.uncertainty_inverse import (
+    InverseParamAdapter,
+    InverseProblemResult,
+    UncertaintyReport,
+    quantify_uncertainty,
+    solve_inverse_problem,
 )
 
 __all__ = [
+    # ASME V&V 20 validation and the V&V 40 credibility block (#106)
+    "UncertaintyBudget",
+    "ValidationResult",
+    "validation",
+    "validation_from_gci",
+    "validation_report",
+    "CredibilityMatrix",
+    "CredibilityResult",
     # dimensional_analysis
     "DimensionlessNumbers",
     "compute_dimensionless_numbers",
@@ -269,6 +337,12 @@ __all__ = [
     "MeshQualityReport",
     "estimate_required_first_cell_height",
     "assess_mesh_quality",
+    # discrepancy_decomposition
+    "COMPONENTS",
+    "ComponentEstimate",
+    "DiscrepancyDecomposition",
+    "PointDecomposition",
+    "decompose_discrepancy",
     # causal_discrepancy
     "InterventionRunResult",
     "InterventionReport",
@@ -281,6 +355,15 @@ __all__ = [
     "find_verified_equations",
     "explain_preset",
     "graph_stats",
+    # mms (code verification by manufactured solutions)
+    "MMSResult",
+    "MMS_CASES",
+    "MMS_NOT_YET_COVERED",
+    "GridSolution",
+    "ManufacturedSource",
+    "manufactured_source",
+    "mms_verify",
+    "run_mms_case",
     # convergence
     "ConvergenceResult",
     "MeshIndependenceStudyResult",
@@ -317,6 +400,11 @@ __all__ = [
     "solve_inverse_problem",
     # provenance
     "ProvenanceRecord",
+    # pipeline
+    "AnalysisResult",
+    "CandidateResult",
+    "analyze",
+    "rank_key",
     # tool_recommendation
     "ExternalTool",
     "TOOL_CATALOG",

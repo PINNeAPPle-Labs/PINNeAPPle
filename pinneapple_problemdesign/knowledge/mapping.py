@@ -1,9 +1,8 @@
 """Plan builder: dispatches to FNO-first or PINN-first based on task_type."""
 from __future__ import annotations
 
-from ..schema import ProblemSpec, Plan, PlanStep, Gap, uses_pinn_approach, uses_cfd_approach
 from ..method_selection import recommend_method_from_spec
-
+from ..schema import Gap, Plan, PlanStep, ProblemSpec, uses_cfd_approach, uses_pinn_approach
 
 # ---------------------------------------------------------------------------
 # Optional bridge to pinneapple_worldmodel's PhysicsOrchestrator tool registry
@@ -423,12 +422,14 @@ def build_plan_cfd_first(spec: ProblemSpec, gaps: list[Gap]) -> Plan:
                 "whether a RANS closure, LES closure, or laminar LBM run is appropriate.",
             actions=[
                 "Pick a RANS closure (k-omega-SST or Spalart-Allmaras) for attached, "
-                "moderate-Re flow, or WALE LES for transient/separated flow.",
+                "moderate-Re flow, or an LES closure (Smagorinsky, dynamic Smagorinsky, "
+                "WALE) for transient/separated flow.",
                 "Confirm physics.numerical_method (e.g. 'LBM' vs an external finite-volume run).",
             ],
             pinneapple_modules=[
                 "pinneapple_physics.pde_environment.turbulence_presets "
-                "(KOmegaSSTResiduals, SpalartAllmarasResiduals, WALEResiduals)",
+                "(KOmegaSSTResiduals, SpalartAllmarasResiduals, SmagorinskyResiduals, "
+                "DynamicSmagorinskyResiduals, WALEResiduals)",
             ],
             exit_criteria=["Turbulence model and numerical method are recorded in the spec."],
         ),

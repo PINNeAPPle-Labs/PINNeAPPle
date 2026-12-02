@@ -589,6 +589,7 @@ def run_manufactured_solution_check(
 def draft_preset(
     phenomenon_description: str,
     *,
+    llm: Any = None,
     llm_provider: str = "anthropic",
     model: Optional[str] = None,
     use_knowledge_base: bool = True,
@@ -599,6 +600,11 @@ def draft_preset(
 ) -> DraftedPreset:
     """Ask an LLM to draft a candidate governing PDE for `phenomenon_description`,
     then run a real manufactured-solution self-consistency check against it.
+
+    `llm` is a ``pinneapple_llm.assist.LLMAssist`` (provider, model, key,
+    conversation store, and a ``call`` override for tests without a server);
+    when given it replaces ``llm_provider``/``model``/``api_key``/
+    ``conversation_store`` below.
 
     Honesty about what this does and doesn't prove
     -----------------------------------------------
@@ -643,15 +649,19 @@ def draft_preset(
     grounding_text = _format_grounding(hits)
     prompt = _build_prompt(phenomenon_description, grounding_text)
 
-    raw = call_llm(
-        prompt,
-        provider=llm_provider,
-        model=model,
-        api_key=api_key,
-        system=_SYSTEM_PROMPT,
-        json_mode=True,
-        module="preset_authoring",
-        conversation_store=conversation_store,
+    raw = (
+        llm.ask_text(prompt, _SYSTEM_PROMPT, "preset_authoring", json_mode=True)
+        if llm is not None else
+        call_llm(
+            prompt,
+            provider=llm_provider,
+            model=model,
+            api_key=api_key,
+            system=_SYSTEM_PROMPT,
+            json_mode=True,
+            module="pinneapple_problemdesign.preset_authoring",
+            conversation_store=conversation_store,
+        )
     )
 
     cleaned = _extract_first_json_object(_strip_code_fences(raw))

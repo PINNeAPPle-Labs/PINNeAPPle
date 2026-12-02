@@ -184,10 +184,29 @@ def _value_in_quote(kind: str, value: str, quote: str) -> bool:
 
 
 # --------------------------------------------------------------------------- extraction
-def extract_with_llm(doc: Document, spec: FormSpec, client: OllamaClient | None = None,
+def _as_client(client: Any) -> Any:
+    """Accept the shared ``LLMAssist`` where a client is expected (#550).
+
+    ``OllamaClient`` stays the zero-dependency default -- this module uses the
+    standard library only -- but any provider configured in ``pinneapple_llm``
+    plugs in through ``to_ollama_client()``, which speaks the same ``chat_json``.
+    The quote check below is unchanged either way: it is what makes a model
+    answer usable at all.
+    """
+    if client is None:
+        return OllamaClient()
+    if hasattr(client, "chat_json"):
+        return client
+    to_client = getattr(client, "to_ollama_client", None)
+    if to_client is not None:
+        return to_client()
+    raise TypeError("client= must provide chat_json(system, user, schema), or be a pinneapple_llm.LLMAssist")
+
+
+def extract_with_llm(doc: Document, spec: FormSpec, client: Any = None,
                      max_chars: int = 24000) -> tuple[list[Candidate], list[dict[str, Any]]]:
     """``(accepted candidates, rejected answers with the reason)`` for one document."""
-    client = client or OllamaClient()
+    client = _as_client(client)
     if not doc.has_text:
         return [], [{"reason": "the document has no text layer (scanned); quotes cannot be verified, nothing accepted"}]
     accepted: list[Candidate] = []

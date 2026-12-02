@@ -59,6 +59,25 @@ store.export_dataset("my_experiment", "fields", "train.npz")   # completed runs 
 store.catalog()                                     # lab/CATALOG.md
 ```
 
+## Datasets too large to hold in memory
+
+Shards are written one at a time and read one at a time, so a dataset costs one shard of memory per pass. When even
+that is too much — a run that produces hundreds of gigabytes of fields — ask the context for a chunked store:
+
+```python
+ds = ctx.dataset("fields", format="zarr", shard_size=1024)     # datasets/<name>/samples.zarr
+read_dataset(store.run_dir(...) + "/datasets/fields")           # one chunk per field, per pass
+```
+
+The store is chunked by shard, so reading the dataset decompresses one shard of each field at a time and nothing
+else (`tests/test_lab_dataset_zarr.py` asserts the read pattern, not just the result). The same `samples.jsonl` index
+and the same card describe both formats; the card records `format` and `shard_size`, and its checksum covers the
+written store.
+
+A chunked store needs a regular grid: every array field present in every sample, with one shape. A ragged field is
+refused with the field named, and belongs in the npz format, which stores such samples one by one. Appending shard by
+shard needs `zarr>=3`; the writer says so instead of writing a store it cannot extend.
+
 From the command line:
 
 ```bash
@@ -305,6 +324,27 @@ Uncertainty is answered only by a number. `pinneapple_lab.uq` provides the check
 convergence index of a solver result from two or three meshes, with the Richardson-extrapolated value).
 `rom_study/beam_parametric` and `calculix_case/plate_hole` use them. The card appears in the
 catalogue's run sheet, in every report (HTML, Markdown, PDF) and as a table in `lab/CURATION.md`.
+
+### Mesh studies
+
+`gci_check` takes values and spacings the experiment already has. `pinneapple_lab.mesh_study` produces them: it runs
+the case on three systematically refined meshes of its own solver and records each quantity's band as the
+`kind="uncertainty"` check above.
+
+```python
+from pinneapple_lab.mesh_study import mesh_study
+
+mesh_study(ctx, "cantilever", run=lambda nx: {"max_von_mises_MPa": solve(nx)}, resolutions=(6, 12, 24), order=2.0)
+```
+
+`run(n)` is the only hook, so the same call studies an OpenFOAM run, a CalculiX model or the FE solver. The
+computation is `pinneapple_analysis.verification.mesh_family` (the same Richardson/Celik arithmetic as
+`pinneapple_analysis.verification.convergence`), and the solver helpers expose it as a method:
+`ExternalFlow.mesh_study` over a `cells_per_length` ladder and `InternalFlow.mesh_study` over a cross-section and
+axial refinement. `solid_fem` takes `mesh_study=True`.
+
+The study refuses rather than flatters: fewer than three meshes, a ratio that is not constant, a quantity missing at
+some level, and a quantity that does not move at all (a mesh-insensitive result has no band to report).
 
 ### Quality seal
 

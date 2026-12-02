@@ -133,7 +133,18 @@ class TrustReport:
         return cls(checks=[Check(**c) for c in d.get("checagens", [])], min_coverage=d.get("min_coverage", 0.6),
                    min_score=d.get("min_score", 0.8), model=d.get("modelo", ""))
 
-    def to_markdown(self) -> str:
+    def model_summary(self, llm: Any, *, module: str = "pinneapple_analysis.trust.trust_report"):
+        """Resumo em linguagem simples do relatório, para quem não vai ler as tabelas.
+
+        Aceito só se cada número citado existir no relatório e se a prosa não
+        nomear um veredito diferente de ``decisao``; recusado, volta com os
+        motivos em ``problems`` em vez de ser reescrito até passar (#549).
+        """
+        from pinneapple_llm.report_summary import summarise
+
+        return summarise(llm, self.to_dict(), verdict=self.decisao, module=module)
+
+    def to_markdown(self, *, summary: Any = None) -> str:
         s = self.score
         linhas = [
             f"# Relatório de confiança — {self.model or 'modelo'}",
@@ -150,7 +161,12 @@ class TrustReport:
             linhas.append(f"| {c.name} | {c.status} | {'sim' if c.critical else 'não'} | {val} | {lim} | {c.source or '—'} |")
         if self.motivos:
             linhas += ["", "## Motivos", ""] + [f"- {m}" for m in self.motivos]
-        return "\n".join(linhas) + "\n"
+        corpo = "\n".join(linhas) + "\n"
+        if summary is not None:
+            secao = summary.to_markdown() if hasattr(summary, "to_markdown") else str(summary)
+            if secao:
+                corpo = corpo + "\n" + secao
+        return corpo
 
 
 def _status_por_limite(valor: float | None, limite: float, maior_e_melhor: bool) -> str:

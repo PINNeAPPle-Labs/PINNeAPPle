@@ -122,9 +122,9 @@ except Exception:  # pragma: no cover
 # PDE family knowledge base (lives in pinneapple_environment.capabilities)
 try:
     from pinneapple_physics.pde_environment import (
-        list_pde_families,
         get_pde_family,
         identify_pde,
+        list_pde_families,
         suggest_problem_spec,
     )
 except Exception:  # pragma: no cover
@@ -132,8 +132,7 @@ except Exception:  # pragma: no cover
 
 # Onboarding: the first hour (pinneapple_core.onboarding)
 try:
-    from pinneapple_core.onboarding import card, doctor, profiles, recommend
-    from pinneapple_core.onboarding import new_project
+    from pinneapple_core.onboarding import card, doctor, new_project, profiles, recommend
 
     def new(name: str, **kwargs):
         """Create a project of your own, outside this repository.
@@ -186,7 +185,7 @@ except Exception:  # pragma: no cover
 
 # Digital twin
 try:
-    from pinneapple_systems.digital_twin import build_digital_twin, DigitalTwin, DigitalTwinConfig
+    from pinneapple_systems.digital_twin import DigitalTwin, DigitalTwinConfig, build_digital_twin
 except Exception:  # pragma: no cover
     pass
 
@@ -199,15 +198,26 @@ except Exception:  # pragma: no cover
 # Training
 try:
     from pinneapple_neural.trainer import (
-        Trainer, TrainConfig,
-        TwoPhaseTrainer, TwoPhaseConfig, TwoPhaseHistory,
-        UnnormModel,
-        best_device, count_gpus, gpu_info,
-        maybe_compile, batched_inference,
-        run_parallel_sweep, SweepConfig,
+        GradNormBalancer,
+        LossRatioBalancer,
+        NTKWeightBalancer,
+        SelfAdaptiveWeights,
+        SweepConfig,
         ThroughputMonitor,
-        WeightScheduler, WeightSchedulerConfig,
-        SelfAdaptiveWeights, GradNormBalancer, LossRatioBalancer, NTKWeightBalancer,
+        TrainConfig,
+        Trainer,
+        TwoPhaseConfig,
+        TwoPhaseHistory,
+        TwoPhaseTrainer,
+        UnnormModel,
+        WeightScheduler,
+        WeightSchedulerConfig,
+        batched_inference,
+        best_device,
+        count_gpus,
+        gpu_info,
+        maybe_compile,
+        run_parallel_sweep,
     )
 except Exception:  # pragma: no cover
     pass
@@ -215,8 +225,11 @@ except Exception:  # pragma: no cover
 # Data + Collocation + Active Learning
 try:
     from pinneapple_data import (
-        CollocationSampler, CollocationConfig,
-        ActiveLearningConfig, ResidualBasedAL, AdaptiveCollocationTrainer,
+        ActiveLearningConfig,
+        AdaptiveCollocationTrainer,
+        CollocationConfig,
+        CollocationSampler,
+        ResidualBasedAL,
     )
 except Exception:  # pragma: no cover
     pass
@@ -224,16 +237,26 @@ except Exception:  # pragma: no cover
 # Geometry
 try:
     from pinneapple_design.geometry import (
-        circle, rectangle, ellipse, annulus,
-        ChannelWithObstacleDomain2D, ChannelDomain2D, LidDrivenCavityDomain2D,
+        ChannelDomain2D,
+        ChannelWithObstacleDomain2D,
+        LidDrivenCavityDomain2D,
         PhysicsDomain2D,
+        annulus,
+        circle,
+        ellipse,
+        rectangle,
     )
 except Exception:  # pragma: no cover
     pass
 
 # UQ
 try:
-    from pinneapple_analysis.uncertainty import MCDropoutWrapper, EnsembleUQ, ConformalPredictor, uq_predict
+    from pinneapple_analysis.uncertainty import (
+        ConformalPredictor,
+        EnsembleUQ,
+        MCDropoutWrapper,
+        uq_predict,
+    )
 except Exception:  # pragma: no cover
     pass
 
@@ -245,21 +268,35 @@ except Exception:  # pragma: no cover
 
 # Export
 try:
-    from pinneapple_tools.model_export import export_torchscript, export_onnx, export_csv, export_npz
+    from pinneapple_tools.model_export import (
+        export_csv,
+        export_npz,
+        export_onnx,
+        export_torchscript,
+    )
 except Exception:  # pragma: no cover
     pass
 
 # Design optimization
 try:
     from pinneapple_design.design_optimizer import (
-        DesignOptLoop, DesignOptConfig, DesignOptResult,
-        PhysicsSurrogate, SurrogateConfig,
-        DragObjective, ThermalEfficiencyObjective, StructuralObjective,
-        WeightMinimizationObjective, CompositeObjective,
-        BoxConstraint, MassConservationConstraint, ConstraintSet,
+        BoxConstraint,
+        CompositeObjective,
+        ConstraintSet,
+        DesignOptConfig,
         DesignOptimizerConfig,
-        ParetoFront, compute_pareto_front,
+        DesignOptLoop,
+        DesignOptResult,
+        DragObjective,
+        MassConservationConstraint,
+        ParetoFront,
+        PhysicsSurrogate,
         PINNRefinement,
+        StructuralObjective,
+        SurrogateConfig,
+        ThermalEfficiencyObjective,
+        WeightMinimizationObjective,
+        compute_pareto_front,
     )
 except Exception:  # pragma: no cover
     pass
@@ -267,19 +304,34 @@ except Exception:  # pragma: no cover
 # Inverse problems
 try:
     from pinneapple_analysis.inverse_problems import (
-        # Noise models
-        GaussianMisfit, HuberMisfit, CauchyMisfit, StudentTMisfit, HeteroscedasticMisfit,
-        # Regularization
-        TikhonovRegularizer, SparsityRegularizer, TotalVariationRegularizer,
-        CompositeRegularizer, LCurveSelector,
-        # Observation operators
-        PointObsOperator, LinearObsOperator, IntegralObsOperator, ComposedObsOperator,
-        # Sensitivity
-        LocalSensitivity, IdentifiabilityAnalyzer, GlobalSensitivity,
+        CauchyMisfit,
+        ComposedObsOperator,
+        CompositeRegularizer,
         # EKI
-        EKIConfig, EnsembleKalmanInversion, IteratedEKI,
+        EKIConfig,
+        EnsembleKalmanInversion,
+        # Noise models
+        GaussianMisfit,
+        GlobalSensitivity,
+        HeteroscedasticMisfit,
+        HuberMisfit,
+        IdentifiabilityAnalyzer,
+        IntegralObsOperator,
+        InverseProblemSolver,
         # Solver
-        InverseSolverConfig, InverseProblemSolver,
+        InverseSolverConfig,
+        IteratedEKI,
+        LCurveSelector,
+        LinearObsOperator,
+        # Sensitivity
+        LocalSensitivity,
+        # Observation operators
+        PointObsOperator,
+        SparsityRegularizer,
+        StudentTMisfit,
+        # Regularization
+        TikhonovRegularizer,
+        TotalVariationRegularizer,
     )
 except Exception:  # pragma: no cover
     pass
@@ -290,8 +342,13 @@ except Exception:  # pragma: no cover
 # ---------------------------------------------------------------------------
 try:
     from pinneapple_physics.symbolic_pde import (
-        SymbolicPDE, pde_from_sympy, auto_residual,
-        HardBC, PeriodicBC, DirichletBC, NeumannBC,
+        DirichletBC,
+        HardBC,
+        NeumannBC,
+        PeriodicBC,
+        SymbolicPDE,
+        auto_residual,
+        pde_from_sympy,
     )
 except Exception:  # pragma: no cover
     pass
@@ -299,11 +356,14 @@ except Exception:  # pragma: no cover
 # New architectures (Features 2, 3, 6, 7, 8)
 try:
     from pinneapple_neural.architectures import (
-        SIREN, SineLayer,
-        ModifiedMLP, FourierFeatureEmbedding,
-        HashGridEncoding, HashGridMLP,
-        MeshGraphNet,
         AFNO,
+        SIREN,
+        FourierFeatureEmbedding,
+        HashGridEncoding,
+        HashGridMLP,
+        MeshGraphNet,
+        ModifiedMLP,
+        SineLayer,
     )
 except Exception:  # pragma: no cover
     pass
@@ -311,7 +371,9 @@ except Exception:  # pragma: no cover
 # DoMINO domain decomposition (Feature 9)
 try:
     from pinneapple_physics.pinn_solver import (
-        DoMINO, Subdomain, SubdomainPINN,
+        DoMINO,
+        Subdomain,
+        SubdomainPINN,
     )
 except Exception:  # pragma: no cover
     pass
@@ -319,10 +381,14 @@ except Exception:  # pragma: no cover
 # Advanced training: time-marching, DDP, causal (Features 11, 13, 14)
 try:
     from pinneapple_neural.trainer import (
+        CausalPINNTrainer,
+        CausalWeightScheduler,
+        DDPPINNTrainer,
+        DDPTrainerConfig,
         TimeMarchingTrainer,
-        DDPTrainerConfig, DDPPINNTrainer,
-        is_distributed, get_rank, get_world_size,
-        CausalWeightScheduler, CausalPINNTrainer,
+        get_rank,
+        get_world_size,
+        is_distributed,
     )
 except Exception:  # pragma: no cover
     pass
@@ -330,7 +396,9 @@ except Exception:  # pragma: no cover
 # RANS turbulence presets (Feature 10)
 try:
     from pinneapple_physics.pde_environment import (
-        KOmegaSSTResiduals, SpalartAllmarasResiduals, get_rans_preset,
+        KOmegaSSTResiduals,
+        SpalartAllmarasResiduals,
+        get_rans_preset,
     )
 except Exception:  # pragma: no cover
     pass
@@ -338,21 +406,41 @@ except Exception:  # pragma: no cover
 # CSG geometry (Feature 12)
 try:
     from pinneapple_design.geometry import (
-        CSGRectangle, CSGCircle, CSGEllipse, CSGPolygon,
-        CSGUnion, CSGIntersection, CSGDifference,
-        lshape, csg_annulus, channel_with_hole, t_junction,
+        CSGCircle,
+        CSGDifference,
+        CSGEllipse,
+        CSGIntersection,
+        CSGPolygon,
+        CSGRectangle,
+        CSGUnion,
+        channel_with_hole,
+        csg_annulus,
+        lshape,
+        t_junction,
     )
 except Exception:  # pragma: no cover
     pass
 
 # Unified problem description (geometry, physics, conditions, parameters with units and roles)
 try:
-    from pinneapple_physics.physical_problem import (Constraint, Fidelity, Objective, Parameter,
-                                                     PhysicalProblem, Quantity)
-    from pinneapple_physics.solving import (
-        Comparison, MethodNotAvailable, Solution, compare, list_methods, register_method, solve,
-    )
     from pinneapple_physics.experiment import Experiment, ExperimentResult
+    from pinneapple_physics.physical_problem import (
+        Constraint,
+        Fidelity,
+        Objective,
+        Parameter,
+        PhysicalProblem,
+        Quantity,
+    )
+    from pinneapple_physics.solving import (
+        Comparison,
+        MethodNotAvailable,
+        Solution,
+        compare,
+        list_methods,
+        register_method,
+        solve,
+    )
 except Exception:  # pragma: no cover
     pass
 
@@ -371,8 +459,12 @@ except Exception:  # pragma: no cover
 # Streamline / isosurface post-processing (Feature 17)
 try:
     from pinneapple_neural.predictor import (
-        FlowVisualizer, compute_streamlines, compute_isosurface,
-        plot_streamlines_2d_from_model, plot_isosurface_3d, plot_volume_slice,
+        FlowVisualizer,
+        compute_isosurface,
+        compute_streamlines,
+        plot_isosurface_3d,
+        plot_streamlines_2d_from_model,
+        plot_volume_slice,
     )
 except Exception:  # pragma: no cover
     pass
@@ -380,8 +472,12 @@ except Exception:  # pragma: no cover
 # Multi-backend JAX support (Feature 15)
 try:
     from pinneapple_tools.compute_backends import (
-        get_backend, set_backend, Backend,
-        JAXBackend, jit_pinn, vmap_residual,
+        Backend,
+        JAXBackend,
+        get_backend,
+        jit_pinn,
+        set_backend,
+        vmap_residual,
     )
 except Exception:  # pragma: no cover
     pass
@@ -389,9 +485,13 @@ except Exception:  # pragma: no cover
 # Differentiable dynamics: rigid body, MPM, particles (Feature 18)
 try:
     from pinneapple_simulation.particle_dynamics import (
-        RigidBody, RigidBodySystem, RigidBodyState,
-        MPMSimulator, MPMState,
-        SPHParticles, ParticleSystem,
+        MPMSimulator,
+        MPMState,
+        ParticleSystem,
+        RigidBody,
+        RigidBodyState,
+        RigidBodySystem,
+        SPHParticles,
     )
 except Exception:  # pragma: no cover
     pass
@@ -399,9 +499,11 @@ except Exception:  # pragma: no cover
 # World foundation model integration (Feature 19)
 try:
     from pinneapple_worldmodel import (
-        PhysicsWorldModel, WorldModelConfig,
-        WorldModelDataset, WorldModelTrainer,
         PhysicsScenario,
+        PhysicsWorldModel,
+        WorldModelConfig,
+        WorldModelDataset,
+        WorldModelTrainer,
     )
 except Exception:  # pragma: no cover
     pass
@@ -409,8 +511,10 @@ except Exception:  # pragma: no cover
 # Adjoint shape optimization (Feature 16)
 try:
     from pinneapple_design.design_optimizer import (
-        ContinuousAdjointSolver, ShapeParametrization,
-        DragAdjointObjective, naca_parametric,
+        ContinuousAdjointSolver,
+        DragAdjointObjective,
+        ShapeParametrization,
+        naca_parametric,
     )
 except Exception:  # pragma: no cover
     pass
@@ -418,7 +522,9 @@ except Exception:  # pragma: no cover
 # CAD → mesh → NS CFD pipeline (Feature 20)
 try:
     from pinneapple_simulation.numerical_solvers import (
-        CFDMesh, NSFlowSolver, CADToCFDPipeline,
+        CADToCFDPipeline,
+        CFDMesh,
+        NSFlowSolver,
     )
 except Exception:  # pragma: no cover
     pass
@@ -428,8 +534,12 @@ except Exception:  # pragma: no cover
 # ---------------------------------------------------------------------------
 try:
     from pinneapple_tools.benchmark_suite import (
-        PINNArenaBenchmark, BenchmarkConfig, BenchmarkResult,
-        BenchmarkTaskBase, ModelSpec, DEFAULT_MODELS,
+        DEFAULT_MODELS,
+        BenchmarkConfig,
+        BenchmarkResult,
+        BenchmarkTaskBase,
+        ModelSpec,
+        PINNArenaBenchmark,
     )
 except Exception:  # pragma: no cover
     pass
@@ -437,8 +547,10 @@ except Exception:  # pragma: no cover
 # Transfer learning benchmark
 try:
     from pinneapple_tools.benchmark_suite import (
-        TransferBenchmarkPipeline, TransferBenchmarkConfig,
-        TransferBenchmarkResult, TransferScenario,
+        TransferBenchmarkConfig,
+        TransferBenchmarkPipeline,
+        TransferBenchmarkResult,
+        TransferScenario,
     )
 except Exception:  # pragma: no cover
     pass
@@ -446,8 +558,10 @@ except Exception:  # pragma: no cover
 # Meta-learning benchmark
 try:
     from pinneapple_tools.benchmark_suite import (
-        MetaBenchmarkPipeline, MetaBenchmarkConfig,
-        MetaBenchmarkResult, MetaBenchmarkFamily,
+        MetaBenchmarkConfig,
+        MetaBenchmarkFamily,
+        MetaBenchmarkPipeline,
+        MetaBenchmarkResult,
     )
 except Exception:  # pragma: no cover
     pass
@@ -513,7 +627,7 @@ def quickstart(problem_id: str = "burgers_1d", **problem_kwargs):
     if method != "pinn":
         print(f"     # '{method}' needs no training; after it looks right, train a network:")
         print(f"     # sol = pp.solve({problem_id!r}, method='pinn', epochs=2000)")
-    print(f"  2. print(sol.metadata())                       # what was solved, by which method")
+    print("  2. print(sol.metadata())                       # what was solved, by which method")
     print(f"     X = np.random.rand(500, {len(coords)}); sol.predict(X)   # values anywhere")
     print(f"  3. pp.card({problem_id!r}){' ' * max(1, 22 - len(problem_id))}# what it takes and gives back")
     print(f"  4. pp.compare({problem_id!r}, methods=['pinn'], reference={method!r})")
@@ -620,6 +734,8 @@ _SUBMODULES = {
     "geom":      "pinneapple_design.geometry",
     "inference": "pinneapple_neural.predictor",
     "pinn":      "pinneapple_physics.pinn_solver",
+    # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
+    "fokasnets": "pinneapple_physics.fokasnets",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
     # advanced
@@ -627,11 +743,15 @@ _SUBMODULES = {
     "transfer":  "pinneapple_adaptation.transfer_learning",
     "meta":      "pinneapple_adaptation.meta_learning",
     "export":    "pinneapple_tools.model_export",
+    # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
+    "pipeline":  "pinneapple.pipeline",
     # quantum
     "quantum":   "pinneapple_quantum",
     # new features (v0.5)
     "symbolic":   "pinneapple_physics.symbolic_pde",
     "backend":    "pinneapple_tools.compute_backends",
+    # native execution backends behind one C ABI (C/C++ now; Rust/Fortran speak the same header)
+    "native":     "pinneapple_core.native",
     "dynamics":   "pinneapple_simulation.particle_dynamics",
     "worldmodel": "pinneapple_worldmodel",
     # decision layer (which experiment to run next)
@@ -719,6 +839,9 @@ _SUBMODULES = {
     "presets":    "pinneapple_presets",
     # science by area: experiments (academic / research, theory / practice, 0-D to 3-D + time) and the atlas
     "science":    "pinneapple_science",
+    # speculative physics and engineering: what-if questions, plausibility classes and the Futures Lab's three
+    # demonstrators, built as an application layer on pinneapple_science
+    "futures":    "pinneapple_futures",
     # derivative trees from a potential: Legendre transforms, Maxwell relations, consistency checks, adapters
     "potential":  "pinneapple_physics.potential",
     # plugins installed from packages (the `pinneapple.plugins` entry point): list, inspect, doctor, enable, disable
@@ -776,6 +899,10 @@ _LAZY_ATTRS = {
     "approval_for": ("pinneapple_data.review", "approval_for"),
     "tensor": ("pinneapple_core.physics_tensor", "tensor"),
     "PhysicsTensor": ("pinneapple_core.physics_tensor", "PhysicsTensor"),
+    "study": ("pinneapple_intent", "study"),
+    "compile_study": ("pinneapple_intent", "compile_study"),
+    # a problem in words -> the study pipeline it needs, as a diagram and as JSON (pinneapple_advisor)
+    "advise": ("pinneapple_advisor", "advise"),
     "PhysicsModule": ("pinneapple_core.module", "PhysicsModule"),
     "Sequential": ("pinneapple_core.module", "Sequential"),
     "SolverModule": ("pinneapple_core.module", "SolverModule"),
@@ -807,6 +934,19 @@ _LAZY_ATTRS = {
     "StudyModel":      ("pinneapple_analysis.study_models", "StudyModel"),
     "score_against_reference": ("pinneapple_analysis.verification.physics_confidence_score",
                                 "score_against_reference"),
+    # The analysis contract: a calculation that declares its inputs, never raises at the caller and words its
+    # own finding in English or Portuguese (pinneapple_core/analysis)
+    "analysis":        ("pinneapple_core.analysis", "analysis"),
+    "analyses":        ("pinneapple_core.analysis", "analyses"),
+    "run_analysis":    ("pinneapple_core.analysis", "run_analysis"),
+    "analysis_card":   ("pinneapple_core.analysis", "analysis_card"),
+    "check_analysis":  ("pinneapple_core.analysis", "check_analysis"),
+    # the surrogate-model pipeline (pinneapple_pipeline), one object for the whole cycle
+    "SurrogatePipeline": ("pinneapple_pipeline", "SurrogatePipeline"),
+    # the pipeline's own configuration; pp.SurrogateConfig is pinneapple_design's (they are different objects)
+    "PipelineConfig": ("pinneapple_pipeline", "PipelineConfig"),
+    "PipelineRejected": ("pinneapple_pipeline", "PipelineRejected"),
+    "PipelineFailed": ("pinneapple_pipeline", "PipelineFailed"),
 }
 
 
@@ -962,8 +1102,12 @@ __all__ = [
     "DragAdjointObjective", "naca_parametric",
     # CAD → CFD (Feature 20)
     "CFDMesh", "NSFlowSolver", "CADToCFDPipeline",
+    # Surrogate pipeline: problem -> data -> model -> verification -> export
+    "SurrogatePipeline", "PipelineConfig", "PipelineRejected", "PipelineFailed", "pipeline",
     # Lazy submodule aliases (v0.5)
     "symbolic", "backend", "dynamics", "worldmodel",
     # Decision layer (lazy): which physics-AI experiment to run next
     "decision", "decide", "execute", "verify", "run_tree", "decision_engine",
+    # Analysis contract (lazy): what a calculation takes, what it gives back, the sentence it words
+    "analysis", "analyses", "run_analysis", "analysis_card", "check_analysis",
 ]

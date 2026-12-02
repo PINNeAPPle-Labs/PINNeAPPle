@@ -1,0 +1,12 @@
+{
+ "code_hash": "1d5c5821b33339d9",
+ "figures": [],
+ "id": "example:examples/lpm_five_models",
+ "ok": true,
+ "recorded": "2026-11-29",
+ "seconds": 0.54,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Five Large Physics Models, one per design space | neural surrogates for engineering design spaces | not curated",
+ "timed_out": false
+}

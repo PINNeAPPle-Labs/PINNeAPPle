@@ -156,6 +156,11 @@ warp = [
 newton = [
   "newton>=1.6",
 ]
+# The shared Julia bridge (pinneapple_simulation.julia, #506): juliacall brings Julia itself and installs the pinned
+# environment (DifferentialEquations.jl, ModelingToolkit.jl) on first use -- nothing else is needed here.
+julia = [
+  "juliacall>=0.9.30",
+]
 # Positional astronomy (pinneapple_physics.astro): SGP4 satellites, the public-domain JPL DE421 kernel, and skyfield
 # as an independent cross-check in the validation suite
 sky = [
@@ -300,6 +305,12 @@ hub = [
   "safetensors>=0.4",
   "onnx>=1.16",
   "onnxruntime>=1.18",
+]
+
+# The lab's index on a shared database (pinneapple_lab.remote): Postgres with psycopg. Without it the lab runs on
+# SQLite exactly as before; the object storage side needs fsspec, which is a declared dependency.
+postgres = [
+  "psycopg[binary]>=3.1",
 ]
 
 # PINNeAPPle Flow + Flow Studio (pinneapple_flow; python -m pinneapple_flow studio): the store (SQLite by default,
@@ -516,6 +527,7 @@ packages = [
   "pinneapple_data",
   "pinneapple_pdb",
   "pinneapple_problemdesign",
+  "pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
   "pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
   "pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
 
@@ -529,6 +541,7 @@ packages = [
   "pinneapple_systems",      # time_series + cosimulation + digital_twin
   "pinneapple_design",       # geometry + design_optimizer
   "pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
+  "pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
 
   # ── extended packages ─────────────────────────────────────────────────────
   "pinneapple_worldmodel",
@@ -551,11 +564,13 @@ packages = [
   "pinneapple_reason",       # chain of whys: naive concept -> computed failure modes -> countermeasures -> verified design
   "pinneapple_presets",      # industrial presets: engineering cases set up, solved, validated (pp.presets)
   "pinneapple_science",      # science by area: experiments in 0-D to 3-D + time, and the atlas (pp.science)
+  "pinneapple_futures",      # speculative physics and engineering: what-if engine, plausibility, demonstrators
   "pinneapple_autolab",      # Autonomous Physics Lab: mission -> plan of controlled library calls -> evidence
   "pinneapple_query",        # Physics Query Engine: query(quantity, where, time, conditions, accuracy) with a planner
   "pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
   "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
   "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
+  "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
 
   # ── arena + compatibility shims ───────────────────────────────────────────
   "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
@@ -615,9 +630,11 @@ include = [
   "pinneapple_reason/**",
   "pinneapple_presets/**",
   "pinneapple_science/**",
+  "pinneapple_futures/**",
   "pinneapple_autolab/**",
   "pinneapple_condense/**",
   "pinneapple_query/**",
+  "pinneapple_intent/**",
   "pinneapple_arena/**",
   "pinneapple_models/**",
   "pinneapple_train/**",

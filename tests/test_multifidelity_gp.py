@@ -1,6 +1,11 @@
 import numpy as np
 import pytest
-from pinneapple_systems.process_components.multifidelity_gp import fit_residual_gp,predict_residual_gp
+
+from pinneapple_systems.process_components.multifidelity_gp import (
+    fit_residual_gp,
+    predict_residual_gp,
+)
+
 
 def test_residual():
     x=np.linspace(0,1,60)[:,None]

@@ -1,5 +1,9 @@
 import numpy as np
-from pinneapple_systems.process_components.axisymmetric_thermoelastic import solve_radial_thermoelastic
+
+from pinneapple_systems.process_components.axisymmetric_thermoelastic import (
+    solve_radial_thermoelastic,
+)
+
 
 def test_free_uniform_expansion():
     r=np.linspace(.01,.02,101)

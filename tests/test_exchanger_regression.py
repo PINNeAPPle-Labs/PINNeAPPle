@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
+
 from pinneapple_systems.process_components.axisymmetric_cht import solve_cht
-from pinneapple_systems.process_components.exchanger_surrogate import fit_surrogate,predict
 from pinneapple_systems.process_components.design_search import pareto_front
+from pinneapple_systems.process_components.exchanger_surrogate import fit_surrogate, predict
 from pinneapple_systems.process_components.thermal_expansion import axial_thermal_screen
 
 

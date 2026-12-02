@@ -1,6 +1,7 @@
 """Compare matched predictions and independent measurements; no certification."""
 import numpy as np
 
+
 def compare_measurements(predicted, measured, standard_uncertainty, absolute_tolerance):
     p,m,u=map(lambda x:np.asarray(x,float),(predicted,measured,standard_uncertainty))
     if p.ndim!=1 or not len(p) or p.shape!=m.shape or p.shape!=u.shape or not all(np.isfinite(x).all() for x in (p,m,u)) or np.any(u<=0) or not np.isfinite(absolute_tolerance) or absolute_tolerance<=0:

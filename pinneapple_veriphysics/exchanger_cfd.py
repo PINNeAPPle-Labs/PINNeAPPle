@@ -1,6 +1,7 @@
 """F3 numerical screening, not experimental qualification or authenticated evidence."""
 from math import isfinite
-from .surrogate_gates import SurrogateGateResult, SurrogateGateReport
+
+from .surrogate_gates import SurrogateGateReport, SurrogateGateResult
 
 
 def verify_cfd(result, evidence):

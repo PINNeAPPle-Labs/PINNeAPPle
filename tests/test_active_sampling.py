@@ -1,6 +1,8 @@
 import numpy as np
-from pinneapple_systems.process_components.gaussian_surrogate import fit_gp
+
 from pinneapple_systems.process_components.active_sampling import select_candidates
+from pinneapple_systems.process_components.gaussian_surrogate import fit_gp
+
 
 def test_acquisition():
     x=np.linspace(0,1,40)[:,None]

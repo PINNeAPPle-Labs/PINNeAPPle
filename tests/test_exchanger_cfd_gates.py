@@ -1,5 +1,7 @@
 import pytest
-from pinneapple_veriphysics.exchanger_cfd import verify_cfd, compare_heat_duty
+
+from pinneapple_veriphysics.exchanger_cfd import compare_heat_duty, verify_cfd
+
 
 def test_f3_policy():
     r=dict(hot_mass_relative_error=0.,cold_mass_relative_error=0.,energy_relative_error=0.,

@@ -1,5 +1,7 @@
 from pinneapple_systems.process_components.cht_execution import (
-    mesh_verdict, verify_region_logs, preflight_adapter_params,
+    mesh_verdict,
+    preflight_adapter_params,
+    verify_region_logs,
 )
 
 

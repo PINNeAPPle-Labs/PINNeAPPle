@@ -2,7 +2,7 @@
 
 OpenFOAM blockMesh dictionary only; splitMeshRegions and solver setup remain separate.
 """
-from math import cos, sin, pi, sqrt, isfinite
+from math import cos, isfinite, pi, sin
 
 
 def concentric_block_mesh(radii, length, axial_cells=80, quadrant_cells=8, radial_cells=(8,4,8)):
@@ -29,11 +29,14 @@ def concentric_block_mesh(radii, length, axial_cells=80, quadrant_cells=8, radia
             block([4*layer+i,4*(layer+1)+i,4*(layer+1)+j,4*layer+j],zone,radial_cells[layer],quadrant_cells)
     patches={k:[] for k in ("hotInlet","hotOutlet","coldInlet","coldOutlet","solidEnds","outerWall")}
     for face,zone,_,_ in blocks:
-        bottom=face[:4][::-1]; top=face[4:]
+        bottom=face[:4][::-1]
+        top=face[4:]
         if zone=="hot":
-            patches["hotInlet"].append(bottom);patches["hotOutlet"].append(top)
+            patches["hotInlet"].append(bottom)
+            patches["hotOutlet"].append(top)
         elif zone=="cold":
-            patches["coldOutlet"].append(bottom);patches["coldInlet"].append(top)
+            patches["coldOutlet"].append(bottom)
+            patches["coldInlet"].append(top)
         else:
             patches["solidEnds"].extend((bottom,top))
     for i in range(4):

@@ -1,6 +1,7 @@
 """Conservative parser for ASCII OpenFOAM boundary dictionaries."""
 import re
 from pathlib import Path
+
 from .cht_execution import verify_region_logs
 
 PAIRS=(("hot","wall"),("cold","wall"))
@@ -28,8 +29,10 @@ def verify_interfaces(case, names):
     patches={r:read_boundary(root/"constant"/r/"polyMesh"/"boundary") for r in ("hot","wall","cold")}
     checks={}
     for a,b in PAIRS:
-        ab=names[a+"_to_"+b];ba=names[b+"_to_"+a]
-        x=patches[a].get(ab,{});y=patches[b].get(ba,{})
+        ab=names[a+"_to_"+b]
+        ba=names[b+"_to_"+a]
+        x=patches[a].get(ab,{})
+        y=patches[b].get(ba,{})
         checks[a+"_"+b]=(
             x.get("type")=="mappedWall" and y.get("type")=="mappedWall"
             and x.get("sampleRegion")==b and y.get("sampleRegion")==a

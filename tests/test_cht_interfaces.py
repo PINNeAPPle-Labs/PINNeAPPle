@@ -1,5 +1,9 @@
 import pytest
-from pinneapple_systems.process_components.cht_interfaces import verify_interfaces, solver_adapter_params
+
+from pinneapple_systems.process_components.cht_interfaces import (
+    solver_adapter_params,
+    verify_interfaces,
+)
 
 NAMES={"hot_to_wall":"hot_to_wall","wall_to_hot":"wall_to_hot",
        "cold_to_wall":"cold_to_wall","wall_to_cold":"wall_to_cold"}

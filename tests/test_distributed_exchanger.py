@@ -1,6 +1,10 @@
-import pytest
 import numpy as np
-from pinneapple_systems.process_components.distributed_exchanger import counterflow_profile, circular_tube_nusselt
+import pytest
+
+from pinneapple_systems.process_components.distributed_exchanger import (
+    circular_tube_nusselt,
+    counterflow_profile,
+)
 
 
 @pytest.mark.parametrize("ch,cc", [(1000,1000),(1000,2000),(2000,1000)])

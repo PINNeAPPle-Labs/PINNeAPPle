@@ -1,6 +1,7 @@
 """Constant-property counterflow profiles; no axial wall conduction."""
-import numpy as np
 from math import isfinite
+
+import numpy as np
 
 
 def counterflow_profile(hot_in, cold_in, hot_capacity, cold_capacity, ua, length, nodes=101):

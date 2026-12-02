@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
-from pinneapple_systems.process_components.gaussian_surrogate import fit_gp,predict_gp
+
+from pinneapple_systems.process_components.gaussian_surrogate import fit_gp, predict_gp
+
 
 def test_gp():
     x=np.linspace(0,1,60)[:,None]

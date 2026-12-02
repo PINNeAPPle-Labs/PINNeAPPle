@@ -1,6 +1,7 @@
 """Revolve cell-centered axisymmetric fields into a conforming wedge/hex mesh."""
-import numpy as np
 from math import pi
+
+import numpy as np
 
 
 def revolve_field(radial_edges, axial_edges, field, regions, sectors=24):
@@ -25,7 +26,10 @@ def revolve_field(radial_edges, axial_edges, field, regions, sectors=24):
                 points.append((rr*np.cos(angle),rr*np.sin(angle),zz))
     def node(i,k,j):
         return ids[i,k,j%sectors if i else 0]
-    cells=[]; types=[]; values=[]; labels=[]
+    cells=[]
+    types=[]
+    values=[]
+    labels=[]
     for i in range(len(r)-1):
         for k in range(len(z)-1):
             for j in range(sectors):
@@ -37,7 +41,10 @@ def revolve_field(radial_edges, axial_edges, field, regions, sectors=24):
                     cell=[node(i,k,j),node(i+1,k,j),node(i+1,k,j+1),node(i,k,j+1),
                           node(i,k+1,j),node(i+1,k+1,j),node(i+1,k+1,j+1),node(i,k+1,j+1)]
                     typ=12
-                cells.append(cell); types.append(typ); values.append(float(t[i,k])); labels.append(int(regions[i]))
+                cells.append(cell)
+                types.append(typ)
+                values.append(float(t[i,k]))
+                labels.append(int(regions[i]))
     return dict(points=points,cells=cells,types=types,temperature=values,region=labels)
 
 

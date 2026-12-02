@@ -19,7 +19,7 @@ def solve_cht(radii, length, conductivity, capacity_rates, inlet_temperatures,
         raise ValueError("Invalid physical parameters")
     if len(radial_cells)!=3 or any(not isinstance(n,int) or not 2<=n<=40 for n in radial_cells) or not isinstance(axial_cells,int) or not 2<=axial_cells<=200:
         raise ValueError("Invalid mesh")
-    edges=np.concatenate([np.linspace(a,b,n+1)[:-1] for a,b,n in zip([0,*radii[:-1]],radii,radial_cells)]+[radii[-1:]])
+    edges=np.concatenate([np.linspace(a,b,n+1)[:-1] for a,b,n in zip([0,*radii[:-1]],radii,radial_cells,strict=True)]+[radii[-1:]])
     rc=(edges[:-1]+edges[1:])/2
     area=np.pi*np.diff(edges**2)
     region=np.repeat(np.arange(3),radial_cells)
@@ -38,7 +38,7 @@ def solve_cht(radii, length, conductivity, capacity_rates, inlet_temperatures,
             lo,hi=edges[:-1][mask],edges[1:][mask]
             ro=radii[0] if j==0 else radii[2]
             # Integrate velocity shape against r dr over each annular cell.
-            def primitive(r):
+            def primitive(r,ro=ro,j=j):
                 base=ro**2*r**2/2-r**4/4
                 if j==2:
                     ri=radii[1]

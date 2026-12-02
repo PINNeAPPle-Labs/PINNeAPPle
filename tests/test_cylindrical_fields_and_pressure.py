@@ -1,6 +1,7 @@
-import pytest
 import numpy as np
-from pinneapple_systems.process_components.cylindrical_fields import revolve_field,legacy_vtk
+import pytest
+
+from pinneapple_systems.process_components.cylindrical_fields import legacy_vtk, revolve_field
 from pinneapple_systems.process_components.thick_wall import pressure_stress
 
 

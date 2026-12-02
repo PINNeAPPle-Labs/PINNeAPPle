@@ -2,7 +2,9 @@
 High-fidelity observations must be paired at identical operating points.
 """
 import numpy as np
-from .gaussian_surrogate import fit_gp,predict_gp
+
+from .gaussian_surrogate import fit_gp, predict_gp
+
 
 def fit_residual_gp(x,low,high,seed=42):
     x,low,high=(np.asarray(v,float) for v in (x,low,high))
@@ -22,7 +24,8 @@ def fit_residual_gp(x,low,high,seed=42):
 
 def predict_residual_gp(model,x,low):
     pred=predict_gp(model["residual_model"],x)
-    low=np.asarray(low,float); correction=np.asarray(pred["mean"])
+    low=np.asarray(low,float)
+    correction=np.asarray(pred["mean"])
     if low.shape!=correction.shape or not np.isfinite(low).all():
         raise ValueError("Invalid paired baseline predictions")
     return {"mean":(low+correction).tolist(),"correction":pred["mean"],"std":pred["std"],

@@ -17,22 +17,25 @@ def solve_radial_thermoelastic(edges, temperature, young, poisson, alpha, refere
     lam=young*poisson/((1+poisson)*(1-2*poisson))
     mu=young/(2*(1+poisson))
     D=2*mu*np.eye(3)+lam*np.ones((3,3))
-    K=lil_matrix((len(r),len(r))); f=np.zeros(len(r))
+    K=lil_matrix((len(r),len(r)))
+    f=np.zeros(len(r))
     def B_at(a,b,xi):
         N=np.array([(1-xi)/2,(1+xi)/2])
         radius=N@np.array([a,b])
         return np.vstack((np.array([-1.,1.])/(b-a),N/radius,np.zeros(2))),radius
-    for i,(a,b) in enumerate(zip(r[:-1],r[1:])):
+    for i,(a,b) in enumerate(zip(r[:-1],r[1:],strict=True)):
         imposed=np.array([0.,0.,axial_strain])-alpha*(t[i]-reference)
         for xi in (-1/np.sqrt(3),1/np.sqrt(3)):
-            B,rad=B_at(a,b,xi); w=2*np.pi*rad*(b-a)/2
+            B,rad=B_at(a,b,xi)
+            w=2*np.pi*rad*(b-a)/2
             K[i:i+2,i:i+2]+=B.T@D@B*w
             f[i:i+2]-=B.T@D@imposed*w
     f[0]+=2*np.pi*r[0]*inner_pressure
     f[-1]-=2*np.pi*r[-1]*outer_pressure
-    K=K.tocsr(); u=spsolve(K,f)
+    K=K.tocsr()
+    u=spsolve(K,f)
     stress=[]
-    for i,(a,b) in enumerate(zip(r[:-1],r[1:])):
+    for i,(a,b) in enumerate(zip(r[:-1],r[1:],strict=True)):
         B,_=B_at(a,b,0.)
         stress.append(D@(B@u[i:i+2]+np.array([0.,0.,axial_strain])-alpha*(t[i]-reference)))
     s=np.asarray(stress)

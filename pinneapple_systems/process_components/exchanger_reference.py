@@ -1,8 +1,9 @@
 """Independent steady finite-volume reference with upwind advection."""
+from math import isfinite, log, pi
+
 import numpy as np
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
-from math import pi, log, isfinite
 
 
 def counterflow_fv(hot_in, cold_in, ch, cc, ua, length, cells=100):

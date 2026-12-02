@@ -1,5 +1,7 @@
 import pytest
+
 from pinneapple_veriphysics.exchanger import verify_exchanger
+
 
 @pytest.mark.parametrize("fidelity,extra",[
     ("F0",{}),("F1",{"f0_f1_agreement":True}),

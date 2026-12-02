@@ -1,6 +1,8 @@
 """Compare successive GP fits on the same reserved evaluation set."""
 import numpy as np
-from .gaussian_surrogate import fit_gp,predict_gp
+
+from .gaussian_surrogate import fit_gp, predict_gp
+
 
 def update_gp(previous_x,previous_y,new_x,new_y,holdout_x,holdout_y,seed=42):
     px,py,nx,ny,hx,hy=[np.asarray(v,float) for v in (previous_x,previous_y,new_x,new_y,holdout_x,holdout_y)]
@@ -8,10 +10,12 @@ def update_gp(previous_x,previous_y,new_x,new_y,holdout_x,holdout_y,seed=42):
         raise ValueError("Invalid datasets")
     if px.shape[1]!=nx.shape[1] or px.shape[1]!=hx.shape[1] or py.shape[1]!=ny.shape[1] or py.shape[1]!=hy.shape[1] or len(px)!=len(py) or len(nx)!=len(ny) or len(hx)!=len(hy):
         raise ValueError("Dataset schema mismatch")
-    x=np.vstack((px,nx)); y=np.vstack((py,ny))
+    x=np.vstack((px,nx))
+    y=np.vstack((py,ny))
     if len(np.unique(x,axis=0))!=len(x) or set(map(tuple,x)) & set(map(tuple,hx)):
         raise ValueError("Duplicate training points or holdout leakage")
-    old=fit_gp(px,py,seed=seed); new=fit_gp(x,y,seed=seed)
+    old=fit_gp(px,py,seed=seed)
+    new=fit_gp(x,y,seed=seed)
     inside=np.all((hx>=np.maximum(old["lower"],new["lower"]))&(hx<=np.minimum(old["upper"],new["upper"])),axis=1)
     metrics=None
     if inside.any():

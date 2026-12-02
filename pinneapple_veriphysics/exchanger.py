@@ -1,6 +1,7 @@
 """Native numerical gates; deliberately separate verification from validation."""
 from math import isfinite
-from .surrogate_gates import SurrogateGateResult, SurrogateGateReport
+
+from .surrogate_gates import SurrogateGateReport, SurrogateGateResult
 
 
 def verify_exchanger(result, fidelity):

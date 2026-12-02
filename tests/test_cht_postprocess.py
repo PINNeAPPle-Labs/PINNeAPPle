@@ -1,5 +1,7 @@
 import pytest
-from pinneapple_systems.process_components.cht_postprocess import reduce_patch, exchanger_indicators
+
+from pinneapple_systems.process_components.cht_postprocess import exchanger_indicators, reduce_patch
+
 
 def patch(sign,t,p):
     return dict(mass_flux=[sign*.25,sign*.75],temperature=[t,t],pressure=[p,p],area=[1,2])

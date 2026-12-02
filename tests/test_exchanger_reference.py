@@ -1,6 +1,10 @@
 import pytest
-from pinneapple_systems.process_components.exchanger_reference import counterflow_fv, annular_laminar_pressure_drop
+
 from pinneapple_systems.process_components.distributed_exchanger import counterflow_profile
+from pinneapple_systems.process_components.exchanger_reference import (
+    annular_laminar_pressure_drop,
+    counterflow_fv,
+)
 
 
 @pytest.mark.parametrize("ch,cc",[(1000,1000),(1000,2000),(2000,1000)])

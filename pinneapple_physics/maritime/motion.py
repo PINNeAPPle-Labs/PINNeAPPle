@@ -32,6 +32,10 @@ class Point:
     y: float = 0.0
 
 
+#: a origem do navio, imutável: o valor padrão de quem não diz o ponto
+ORIGIN = Point()
+
+
 @dataclass(frozen=True)
 class Motion:
     """One realization of the vessel's motion: the components, what each mode makes of them, and the water surface."""
@@ -53,11 +57,11 @@ class Motion:
         amplitude = {"heave": self.heave, "roll": self.roll, "pitch": self.pitch}[name]
         return np.cos(self._wave(time)) @ amplitude
 
-    def vertical_displacement(self, time, point: Point = Point()) -> np.ndarray:
+    def vertical_displacement(self, time, point: Point = ORIGIN) -> np.ndarray:
         """``eta_3 + x eta_5 - y eta_4``: how far that point of the deck is above where it started."""
         return self.mode(time, "heave") + point.x * self.mode(time, "pitch") - point.y * self.mode(time, "roll")
 
-    def vertical_acceleration(self, time, point: Point = Point()) -> np.ndarray:
+    def vertical_acceleration(self, time, point: Point = ORIGIN) -> np.ndarray:
         """The second derivative of :meth:`vertical_displacement`, in m/s^2.
 
         This is the number a crane limit is written in: ``0.2 g`` on a lifted load is a quarter of a tonne swinging on
@@ -67,12 +71,12 @@ class Motion:
         amplitude = self.heave + point.x * self.pitch - point.y * self.roll
         return -(np.cos(self._wave(time)) * omega2[None, :]) @ amplitude
 
-    def surface_elevation(self, time, point: Point = Point()) -> np.ndarray:
+    def surface_elevation(self, time, point: Point = ORIGIN) -> np.ndarray:
         """The water surface at the point's longitudinal position, ``sum a_i cos(omega t + phi - k x)``."""
         phase = self._wave(time) - point.x * self.wavenumber[None, :]
         return np.cos(phase) @ self.wave
 
-    def relative_velocity(self, time, point: Point = Point()) -> np.ndarray:
+    def relative_velocity(self, time, point: Point = ORIGIN) -> np.ndarray:
         """How fast the hull at ``point`` is closing on the water surface, m/s: the slamming number.
 
         The hull and the surface are taken **in phase**: the response ratio at each frequency is a magnitude, the phase
@@ -124,7 +128,7 @@ def response(freq, density, transfer: TransferFunction, *, seed: int = 0, count:
                   phase=components.phase, wavenumber=wavenumber)
 
 
-def vertical_response(freq, transfer: TransferFunction, point: Point = Point()) -> np.ndarray:
+def vertical_response(freq, transfer: TransferFunction, point: Point = ORIGIN) -> np.ndarray:
     """``omega^2 (H_3 + x H_5 - y H_4)``: the acceleration a component of unit wave amplitude produces at the point.
 
     ``H_4`` and ``H_5`` are per radian of wave slope, so they are multiplied by ``k = omega^2/g`` in deep water to get a
@@ -141,7 +145,7 @@ def vertical_response(freq, transfer: TransferFunction, point: Point = Point()) 
     return omega ** 2 * (heave + point.x * pitch - point.y * roll)
 
 
-def significant_relative_velocity(freq, density, transfer: TransferFunction, point: Point = Point()) -> float:
+def significant_relative_velocity(freq, density, transfer: TransferFunction, point: Point = ORIGIN) -> float:
     """``4 sqrt(integral omega^2 (A - 1)^2 S df)`` -- the significant relative velocity at a point, m/s.
 
     ``A`` is the hull's own vertical response per metre of wave amplitude at that point, ``omega^2 (A - 1)/g`` being
@@ -159,7 +163,7 @@ def significant_relative_velocity(freq, density, transfer: TransferFunction, poi
                                0.0))
 
 
-def significant_acceleration(freq, density, transfer: TransferFunction, point: Point = Point()) -> float:
+def significant_acceleration(freq, density, transfer: TransferFunction, point: Point = ORIGIN) -> float:
     """``4 sqrt(integral |H_acc|^2 S df)`` -- the significant vertical acceleration at a point, m/s^2.
 
     This is the number an operability criterion is written against: the mean of the one-third highest accelerations,

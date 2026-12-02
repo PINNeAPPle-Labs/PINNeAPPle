@@ -1,0 +1,51 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/offshore_digital_twin",
+ "title": "Offshore Digital Twin \u2014 experimental seed",
+ "description": "This is a **0D/1D lumped, quasi-steady hydraulic experiment**, not an operational digital twin.",
+ "domain": "general",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [
+  "benchmark.py",
+  "export.py",
+  "offshore_twin.py",
+  "scenario_library.py",
+  "scenarios.py",
+  "solvers.py",
+  "surrogate.py",
+  "test_components.py",
+  "test_export.py",
+  "test_offshore_twin.py",
+  "test_scenarios.py",
+  "test_transient.py",
+  "transient.py",
+  "verification.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "ROADMAP.md"
+  ]
+ },
+ "links": {
+  "script": "examples/offshore_digital_twin/benchmark.py",
+  "pr": [
+   1758
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

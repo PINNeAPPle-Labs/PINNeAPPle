@@ -119,18 +119,29 @@ def test_sympy_backend_makes_a_compiler():
 
 
 # ------------------------------------------------------------------------------------------------ domain decomposition
-def test_domino_partition_and_blending():
-    subs = DM.DoMINO.partition(bounds=[(0, 1), (0, 1)], n_splits=(2, 2), overlap=0.1)
+def test_the_domain_decomposition_pinn_partitions_and_blends():
+    subs = DM.DomainDecompositionPINN.partition(bounds=[(0, 1), (0, 1)], n_splits=(2, 2), overlap=0.1)
     assert len(subs) == 4
     torch.manual_seed(0)
     shared = torch.nn.Sequential(torch.nn.Linear(2, 8), torch.nn.Tanh(), torch.nn.Linear(8, 1))
-    dom = DM.DoMINO(subs, model_factory=lambda: shared)                                   # identical subnetworks
+    dom = DM.DomainDecompositionPINN(subs, model_factory=lambda: shared)                 # identical subnetworks
     x = torch.rand(30, 2)
     with torch.no_grad():
         y = dom(x)
         assert torch.allclose(y if torch.is_tensor(y) else y.y, shared(x), atol=1e-6)     # weights sum to one
     s0 = DM.SubdomainPINN(subs[0], shared)
     assert torch.equal(s0(x), shared(x))
+
+
+def test_the_old_name_is_a_deprecated_alias_that_says_it_is_not_nvidias_domino():
+    """``DoMINO`` was this class's name until #562, and it named the wrong model: NVIDIA's DoMINO is PhysicsNeMo's
+    3-D geometry-decomposing operator. The alias keeps old imports running and says so, once, on the way in."""
+    assert issubclass(DM.DoMINO, DM.DomainDecompositionPINN)
+    shared = torch.nn.Sequential(torch.nn.Linear(2, 1))
+    with pytest.warns(DeprecationWarning, match="not NVIDIA's DoMINO"):
+        model = DM.DoMINO([DM.Subdomain([(0.0, 1.0), (0.0, 1.0)])], model_factory=lambda: shared)
+    assert isinstance(model, DM.DomainDecompositionPINN)
+    assert DM.DoMINO.partition(bounds=[(0, 1)], n_splits=(1,), overlap=0.1)              # the helper is inherited
 
 
 # ------------------------------------------------------------------------------------------------ datasets

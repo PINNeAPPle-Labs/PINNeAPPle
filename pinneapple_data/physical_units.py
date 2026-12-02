@@ -184,6 +184,41 @@ def _lookup(tok: str) -> Optional[Tuple[float, Dim, float]]:
     return None
 
 
+def _symbol(tok: str) -> Optional[Tuple[float, Dim, float]]:
+    """A unit symbol exactly as written: ``K`` is kelvin and ``k`` is nothing.
+
+    The split below must not use :func:`_lookup`, which falls back to lower case: it would read the word "na" as
+    N·A (newton times ampere), and a sentence like "300 °C na face quente" would come out with the unit "°C na".
+    """
+    if tok in _BASE:
+        return _BASE[tok]
+    alias = _ALIASES.get(tok)
+    return _symbol(alias) if alias and alias != tok else None
+
+
+def _pieces(tok: str) -> "list[tuple[str, int]] | None":
+    """Split a token nobody recognises into consecutive known symbols: ``mK`` -> m·K, ``m2K`` -> m²·K.
+
+    People write ``W/mK`` and ``J/kgK``; the parser only knew ``W/(m*K)``. The split runs only after the whole token
+    failed to be a unit, and only on exact symbols, so ``mm``, ``MPa`` and ``kg`` keep the meaning they always had
+    and ordinary words are left alone.
+    """
+    out: list[tuple[str, int]] = []
+    i = 0
+    while i < len(tok):
+        for size in range(len(tok) - i, 0, -1):
+            pedaco = tok[i:i + size]
+            m = re.fullmatch(r"([A-Za-zµμ]+)([234])?", pedaco)
+            if not m or _symbol(m.group(1)) is None:
+                continue
+            out.append((m.group(1), int(m.group(2) or 1)))
+            i += size
+            break
+        else:
+            return None
+    return out if len(out) > 1 else None
+
+
 def parse_unit(text: str) -> Unit:
     """Parse a unit expression: ``°C``, ``kg/m^3``, ``W/(m·K)``, ``m³/h``, ``N*m``, ``psig``.
 
@@ -221,6 +256,15 @@ def parse_unit(text: str) -> Unit:
                 if mm:
                     name, power = mm.group(1), int(mm.group(2)) * power
             hit = _lookup(name)
+            if hit is None and power == 1:
+                partes = _pieces(name)                    # "mK" escrito como duas unidades coladas
+                if partes:
+                    for nome_pedaco, potencia in partes:
+                        f_pedaco, d_pedaco, _ = _symbol(nome_pedaco)  # type: ignore[misc]
+                        factor *= f_pedaco ** (potencia * sign)
+                        for i in range(6):
+                            dim[i] += d_pedaco[i] * potencia * sign
+                    continue
             if hit is None:
                 raise UnitError(f"unknown unit '{name}' in '{raw}'")
             f, d, _off = hit                              # °C inside a compound is an interval
@@ -364,6 +408,7 @@ class QuantityGuess:
     reason: str
     alternatives: List[str] = field(default_factory=list)
     is_difference: bool = False
+    source: str = "rules"              # "rules" or "llm"; an llm mapping is always reviewed by a person
 
 
 _DIFF = re.compile(r"(^|[_\s\-])(delta|diff|dt|d_t|Δ)([_\s\-]|$)|Δ|delta", re.I)
@@ -389,8 +434,8 @@ def _kw_score(q: "Quantity", toks: Sequence[str]) -> int:
 _TIME_NAMES = {"time", "timestamp", "date", "datetime", "ts", "utc", "localtime", "epoch"}
 
 
-def infer_quantity(name: str, unit: Optional[Unit] = None) -> QuantityGuess:
-    """Infer the physical quantity of a column from its unit dimension and name keywords."""
+def _infer_by_rules(name: str, unit: Optional[Unit] = None) -> QuantityGuess:
+    """The keyword and dimension rules, unchanged. :func:`infer_quantity` wraps this."""
     tok = _tokens(name)
     is_diff = bool(_DIFF.search(str(name)))
 
@@ -433,6 +478,55 @@ def infer_quantity(name: str, unit: Optional[Unit] = None) -> QuantityGuess:
         return QuantityGuess(None, 0.0, "no unit and no recognisable keyword", is_difference=is_diff)
     alts = [q.name for q in ranked[1:4] if score(q)]
     return QuantityGuess(ranked[0].name, 0.35, "name keyword only, no unit given", alts, is_diff)
+
+
+_LLM_MIN_CONFIDENCE = 0.7
+_LLM_CONFIDENCE_CAP = 0.6
+
+_LLM_SYSTEM = (
+    "You map a measured column to a physical quantity. A plant tag such as TT-101 PV carries no physical "
+    "word, so read the unit and the tag convention. Answer only JSON: {\"quantity\": key}, with one key "
+    "from the list given. If none of them describes the column, omit the key."
+)
+
+
+def infer_quantity(name: str, unit: Optional[Unit] = None, *, llm=None,
+                   min_confidence: float = _LLM_MIN_CONFIDENCE) -> QuantityGuess:
+    """Infer the physical quantity of a column from its unit dimension and name keywords.
+
+    Plant tags end up as low-confidence mappings that a person reviews one by one.
+    When ``llm`` is given and the rules stay below ``min_confidence``, the model is
+    asked for a quantity key -- restricted to the quantities measured in the unit's
+    own dimension, so a pressure can never come back read as a temperature, and a
+    key outside that set is refused rather than used. The answer keeps a capped
+    confidence and ``source="llm"``, because a person still reviews the recipe.
+
+    Without a unit there is no dimension to check an answer against, so the
+    fallback is not used and the rules stand: the guarantee is the point.
+    """
+    guess = _infer_by_rules(name, unit)
+    if llm is None or unit is None or guess.confidence >= min_confidence:
+        return guess
+    return _ask_quantity(name, unit, guess, llm, cap=min(_LLM_CONFIDENCE_CAP, min_confidence))
+
+
+def _ask_quantity(name: str, unit: Unit, guess: QuantityGuess, llm, cap: float) -> QuantityGuess:
+    """The model fallback: one key, chosen among the quantities of this unit's dimension."""
+    from pinneapple_llm.assist import ProposalSchema, SchemaField, propose_and_check
+
+    cands = _quantities_for_dim(unit.dim)
+    if not cands:
+        return guess
+    schema = ProposalSchema([SchemaField("quantity", "str", enum=tuple(cands))])
+    prompt = (f"COLUMN: {name!r}\nUNIT: {unit.symbol} ({dim_str(unit.dim)})\n"
+              f"ALLOWED KEYS ({len(cands)}): {', '.join(cands)}")
+    proposal = propose_and_check(llm, prompt, schema, system=_LLM_SYSTEM,
+                                 module="pinneapple_data.physical_units.infer_quantity")
+    chosen = proposal.values.get("quantity")
+    if chosen is None or not proposal.accepted:
+        return guess
+    return QuantityGuess(chosen, cap, f"model chose {chosen} among the quantities measured in {unit.symbol}",
+                         [c for c in cands if c != chosen][:3], guess.is_difference, source="llm")
 
 
 def describe_unit(u: Unit) -> Dict[str, object]:

@@ -95,6 +95,33 @@ def test_batched_optimizer_step_equals_per_design_step():
     torch.testing.assert_close(torch.tensor(one[-1]), torch.tensor(many[-1]))
 
 
+def test_the_relative_loss_does_not_care_how_big_the_field_is_and_the_absolute_one_does():
+    """A perda ``relative`` normaliza cada desenho pela energia do próprio alvo; a ``mse`` não.
+
+    É a diferença que importa num espaço de projeto onde a norma do campo varia entre corpos: no absoluto, o desenho
+    de alvo grande domina o gradiente e o de alvo pequeno fica perto de zero. Aqui, os mesmos desenhos com o alvo
+    multiplicado por dez: a primeira época do ``relative`` é a mesma, a do ``mse`` explode com o quadrado.
+    """
+    torch.manual_seed(0)
+    designs = ellipse_design_space(6, n_points=24, seed=5)
+
+    def _first_epoch(scale: float, loss: str) -> float:
+        m = LargePhysicsModel(dim=2, n_fields=1, radii=(0.2, 0.8), width=16, n_heads=2, backbone="mlp")
+        scaled = [Design(points=d.points, normals=d.normals, query=d.query, params=d.params,
+                         target=d.target * scale) for d in designs]
+        return fit(m, scaled, epochs=1, loss=loss)[0]
+
+    assert _first_epoch(1.0, "relative") == pytest.approx(_first_epoch(10.0, "relative"), rel=0.05)
+    assert _first_epoch(10.0, "mse") > 50 * _first_epoch(1.0, "mse")
+
+
+def test_an_unknown_loss_is_refused_by_name_instead_of_falling_back_to_mse():
+    designs = ellipse_design_space(3, n_points=12, seed=1)
+    m = LargePhysicsModel(dim=2, n_fields=1, radii=(0.2,), width=8, n_heads=1, backbone="mlp")
+    with pytest.raises(ValueError, match="loss"):
+        fit(m, designs, epochs=1, loss="l1")
+
+
 def test_chunked_epoch_equals_one_chunk():
     """Walking the designs chunk by chunk must give the same loss history as putting them in one chunk.
 

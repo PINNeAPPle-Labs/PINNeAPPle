@@ -315,6 +315,32 @@ class JoukowskiAirfoil(FieldFamily):
         cp, _, _ = _joukowski_cp(*self._circle(spec), self.n_points, spec.operating["alpha_deg"])
         return cp[:, None]
 
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """A sustentação e o arrasto de pressão, integrados no contorno fechado — por metro de envergadura.
+
+        A força sobre o corpo por unidade de envergadura é ``−∮ p n ds``; com ``Cp`` no lugar de ``p`` o resultado já é
+        o coeficiente. Cada painel leva a média de ``Cp`` dos seus dois extremos e a normal externa do ponto, e a
+        projeção em sustentação e arrasto gira o par pelo ângulo de ataque — integrar sem girar daria a força em eixos
+        do corpo, que é outra quantidade.
+
+        É a métrica que o L2 não vê: um modelo pode acertar a distribuição de ``Cp`` e errar 10 % da área sob ela.
+        """
+        cp = np.asarray(field, dtype=np.float64).reshape(-1)
+        surface, normals = self.points_and_normals(spec)
+        if len(cp) != len(surface):
+            return {}
+        following = np.roll(np.arange(len(cp)), -1)
+        ds = np.linalg.norm(surface[following] - surface, axis=1)          # o comprimento de cada painel
+        panel = 0.5 * (cp + cp[following])                                 # a média de Cp no painel
+        # a corda é a referência do coeficiente: a integral de Cp dá a força por unidade de pressão dinâmica em
+        # metros, e dividir pela corda é o que a transforma em Cl — sem isso o número cresce com o tamanho do corpo
+        chord = float(np.ptp(surface[:, 0]))
+        cx = -float(np.sum(panel * normals[:, 0] * ds)) / chord
+        cy = -float(np.sum(panel * normals[:, 1] * ds)) / chord
+        alpha = math.radians(float(spec.operating["alpha_deg"]))
+        return {"cl": cy * math.cos(alpha) - cx * math.sin(alpha),
+                "cd_pressure": cx * math.cos(alpha) + cy * math.sin(alpha)}
+
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         return [
             ("a 36% thick section, four times the trained thickness",

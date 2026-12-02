@@ -160,5 +160,9 @@ def test_the_panel_serves_a_figure_and_refuses_one_it_has_not_got(run):
         with pytest.raises(urllib.error.HTTPError) as missing:
             urllib.request.urlopen(f"http://{host}:{port}/figure/pp_fin/loss.png")
         assert missing.value.code == 404
+        # o corpo do 404 fecha aqui: deixá-lo aberto faz o servidor escrever num soquete que o cliente já abandonou,
+        # e é a única sonda desta suíte que passa perto de um SIGPIPE
+        missing.value.close()
     finally:
         srv.shutdown()
+        srv.server_close()

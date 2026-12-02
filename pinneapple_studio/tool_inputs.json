@@ -2301,6 +2301,29 @@
   },
   "source": "tests/pinneapple_design/test_surrogate_inverse.py:153"
  },
+ "pinneapple_design.suspension.design:bushing_mass_kg": {
+  "inputs": {
+   "rate_n_per_mm": 900.0
+  },
+  "source": "written by hand: the nominal bush rate the corner starts from (tests/test_suspension_design.py measures the same rate through the compliance)"
+ },
+ "pinneapple_design.suspension.study:suspension_study": {
+  "inputs": {
+   "corner_mass_kg": 350.0,
+   "bump_g": 3.0,
+   "toe_target_deg_per_kn": 0.45,
+   "budget": 14,
+   "mesh": "coarse"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
+ "pinneapple_design.suspension.study:suspension_verify": {
+  "inputs": {
+   "budget": 14,
+   "mesh": "fine"
+  },
+  "source": "written by hand: the tool's own defaults, with a short budget so the smoke fits the per-tool limit"
+ },
  "pinneapple_design.thermal.fin_array_speed:design_by_name": {
   "inputs": {
    "name": "baseline"
@@ -4104,6 +4127,15 @@
   },
   "source": "tests/test_heatsink_sizer.py:36"
  },
+ "pinneapple_physics.closed_form.plate_fin_heatsink:radiative_coefficient": {
+  "inputs": {
+   "emissivity": 0.9,
+   "sky_fraction": 1.0,
+   "t_surface_c": 60.0,
+   "t_surround_c": 25.0
+  },
+  "source": "tests/test_nvidia_integrations.py:252"
+ },
  "pinneapple_physics.closed_form.plate_fin_heatsink:spreading_resistance": {
   "inputs": {
    "k": 200.0,
@@ -5554,6 +5586,46 @@
    "n_gap": 480
   },
   "source": "tests/test_core_contracts_last_mile.py:122"
+ },
+ "pinneapple_presets.cases.pipe_bend_erosion:bend_mesh": {
+  "inputs": {
+   "d_inner": 0.08,
+   "r_over_d": 1.5
+  },
+  "source": "tests/test_presets.py:98 (o caso do preset pipe_bend_erosion)"
+ },
+ "pinneapple_presets.cases.pipe_bend_erosion:dnv_bend_screening": {
+  "inputs": {
+   "d_inner": 0.08,
+   "r_over_d": 1.5,
+   "u_gas": 15.0,
+   "sand_rate": 0.0002314814814814815,
+   "d_particle": 0.00015,
+   "rho_particle": 2650.0,
+   "rho_gas": 50.0,
+   "mu_gas": 1.5e-05
+  },
+  "source": "tests/test_presets.py:98 (o caso do preset pipe_bend_erosion)"
+ },
+ "pinneapple_presets.cases.pipe_bend_erosion:stokes_time": {
+  "inputs": {
+   "rho_particle": 2650.0,
+   "d_particle": 0.00015,
+   "mu_gas": 1.5e-05
+  },
+  "source": "tests/test_presets.py:98 (o caso do preset pipe_bend_erosion)"
+ },
+ "pinneapple_presets.cases.pipe_bend_erosion:track_particles": {
+  "inputs": {
+   "d_inner": 0.08,
+   "r_over_d": 1.5,
+   "u_gas": 15.0,
+   "rho_particle": 2650.0,
+   "d_particle": 0.00015,
+   "mu_gas": 1.5e-05,
+   "n_particles": 4000
+  },
+  "source": "tests/test_presets.py:98, com 4 mil partículas para o smoke"
  },
  "pinneapple_presets.core:check": {
   "inputs": {
@@ -8340,6 +8412,20 @@
   },
   "source": "tests/test_digital_twin_library.py:205"
  },
+ "pinneapple_systems.digital_twin.library.carbon_capture:flue_molar_mass": {
+  "inputs": {
+   "co2_fraction": 0.12
+  },
+  "source": "tests/test_digital_twin_library.py:985"
+ },
+ "pinneapple_systems.digital_twin.library.carbon_capture:solvent_capacity": {
+  "inputs": {
+   "circulation_mass_flow": 660.0,
+   "mea_mass_fraction": 0.3,
+   "loading_window": 0.26
+  },
+  "source": "tests/test_digital_twin_library.py:991"
+ },
  "pinneapple_systems.digital_twin.library.chemical_plant:equilibrium_constant": {
   "inputs": {
    "delta_h": -90000.0,
@@ -9044,12 +9130,75 @@
   },
   "source": "tests/pinneapple_tools/test_vlm_curation.py:107"
  },
+ "pinneapple_tools.nvidia.coldplate:plate_for": {
+  "inputs": {
+   "design": {
+    "channel_width": 0.000909,
+    "flow_lpm": 0.5819,
+    "h_scale": 1.007,
+    "n_channels": 27
+   }
+  },
+  "source": "examples/nvidia/07_omniverse_physicsnemo_coldplate/run.py:244"
+ },
+ "pinneapple_tools.nvidia.coldplate:sample_designs": {
+  "inputs": {
+   "n": 4,
+   "seed": 0
+  },
+  "source": "examples/nvidia/07_omniverse_physicsnemo_coldplate/run.py:135"
+ },
+ "pinneapple_tools.nvidia.coldplate:water_properties": {
+  "inputs": {
+   "t_c": 40.0
+  },
+  "source": "examples/nvidia/07_omniverse_physicsnemo_coldplate/run.py:26 (coolant at 40 C)"
+ },
+ "pinneapple_tools.nvidia.heatsink:evaluate_full": {
+  "inputs": {
+   "design": {
+    "base_t": 0.005,
+    "fin_height": 0.032,
+    "fin_t": 0.0015,
+    "n_fins": 14
+   },
+   "grid": 16
+  },
+  "source": "tests/test_nvidia_integrations.py:224"
+ },
  "pinneapple_tools.nvidia.heatsink:sample_designs": {
   "inputs": {
    "n": 6,
    "seed": 0
   },
   "source": "tests/test_nvidia_integrations.py:366"
+ },
+ "pinneapple_tools.nvidia.heatsink:sample_designs_full": {
+  "inputs": {
+   "n": 4,
+   "seed": 0
+  },
+  "source": "examples/nvidia/10_brep_physicsnemo_heatsink/run.py (the 300-design study)"
+ },
+ "pinneapple_tools.nvidia.heatsink:table_rows": {
+  "inputs": {
+   "designs": [
+    {
+     "base_t": 0.005,
+     "fin_height": 0.032,
+     "fin_t": 0.0015,
+     "n_fins": 14
+    },
+    {
+     "base_t": 0.005,
+     "fin_height": 0.04,
+     "fin_t": 0.0015,
+     "n_fins": 18
+    }
+   ],
+   "grid": 16
+  },
+  "source": "tests/test_nvidia_integrations.py:224"
  },
  "pinneapple_tools.nvidia.omniverse:kit_render_script": {
   "inputs": {
@@ -10601,5 +10750,11 @@
    "seed": 1
   },
   "source": "tests/test_nvidia_integrations.py:506"
+ },
+ "preset:pipe_bend_erosion": {
+  "inputs": {
+   "n_particles": 5000
+  },
+  "source": "tests/test_presets.py:98, com 5 mil partículas para o smoke"
  }
 }

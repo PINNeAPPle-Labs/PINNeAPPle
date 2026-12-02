@@ -1,0 +1,45 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/lpm",
+ "title": "Prontid\u00e3o da campanha LPM \u2014 auditoria de 30/11/2026",
+ "description": "",
+ "domain": "general",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "cfd01_cavity_lowRe.json",
+   "cfd02_cavity_moderateRe.json",
+   "cfd03_cavity_viscosity.json",
+   "cfd04_cavity_aspect.json",
+   "cfd05_cavity_speed.json",
+   "fea06_beam_force.json",
+   "fea07_beam_material.json",
+   "fea08_beam_slenderness.json",
+   "fea09_beam_fenics.json",
+   "fea10_beam_fenics_graph.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/campaign/prontidao-lpm.md",
+  "pr": [
+   1520
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

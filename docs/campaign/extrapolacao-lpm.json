@@ -1,0 +1,605 @@
+{
+ "schema": "pinneapple.lpm.extrapolation_audit/1",
+ "out": "/Users/yanbarros/lpm-campaign",
+ "note": "por desenho removido: este arquivo guarda os números e o resumo; a lista por desenho fica na rodada",
+ "families": {
+  "pp_airfoil": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_airfoil",
+   "family": "pp_airfoil",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 2,
+    "median": 0.00011076988448621705,
+    "max": 0.00011076988448621705,
+    "share_under_5pct": 1.0,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 898,
+    "mean_relative_l2": 0.25723976434209156,
+    "pooled_relative_l2": 0.10710405381483072,
+    "p90_relative_l2": 0.5988250445404752,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 2,
+    "mean_relative_l2": 0.7943717549093969,
+    "pooled_relative_l2": 0.7975790058048123,
+    "p90_relative_l2": 0.835941368153189,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 2,
+    "false_negative": 0,
+    "false_positive": 0,
+    "true_negative": 898,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "coverage": {
+    "parameters": {
+     "alpha_deg": {
+      "declared": [
+       -4.0,
+       14.0
+      ],
+      "trained": [
+       -3.9945875782868825,
+       13.992186188697815
+      ],
+      "covered_fraction": 0.9992652092769276,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.9992652092769276,
+    "pressure_and_flow": {},
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_car": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_car",
+   "family": "pp_car",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 4,
+    "median": 0.006483066827058792,
+    "max": 0.010938990861177444,
+    "share_under_5pct": 1.0,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 6,
+    "mean_relative_l2": 0.13050442958636585,
+    "pooled_relative_l2": 0.1334615133089822,
+    "p90_relative_l2": 0.15322573307337667,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 4,
+    "mean_relative_l2": 0.1221737282164504,
+    "pooled_relative_l2": 0.1255358481296793,
+    "p90_relative_l2": 0.144658162257424,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 4,
+    "false_negative": 0,
+    "false_positive": 0,
+    "true_negative": 6,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "coverage": {
+    "parameters": {
+     "speed_ms": {
+      "declared": [
+       20.0,
+       60.0
+      ],
+      "trained": [
+       20.782552361488342,
+       59.74738836288452
+      ],
+      "covered_fraction": 0.9741209000349045,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "slant_deg": {
+      "declared": [
+       0.0,
+       40.0
+      ],
+      "trained": [
+       0.3578075021505356,
+       33.0671763420105
+      ],
+      "covered_fraction": 0.8177342209964991,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "clearance_mm": {
+      "declared": [
+       30.0,
+       80.0
+      ],
+      "trained": [
+       30.601791823282838,
+       79.88955557346344
+      ],
+      "covered_fraction": 0.985755275003612,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.7852250463329169,
+    "pressure_and_flow": {
+     "speed_ms": {
+      "declared": [
+       20.0,
+       60.0
+      ],
+      "trained": [
+       20.782552361488342,
+       59.74738836288452
+      ],
+      "covered_fraction": 0.9741209000349045,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_cavity_ghia": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_cavity_ghia",
+   "family": "pp_cavity_ghia",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 1,
+    "median": 0.0024513627868145704,
+    "max": 0.0024513627868145704,
+    "share_under_5pct": 1.0,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 79,
+    "mean_relative_l2": 0.08447452828185976,
+    "pooled_relative_l2": 0.08518950675538554,
+    "p90_relative_l2": 0.10181875032319361,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 1,
+    "mean_relative_l2": 0.26398864176058534,
+    "pooled_relative_l2": 0.26398864176058534,
+    "p90_relative_l2": 0.26398864176058534,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 1,
+    "false_negative": 0,
+    "false_positive": 0,
+    "true_negative": 79,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "coverage": {
+    "parameters": {
+     "reynolds": {
+      "declared": [
+       100.0,
+       1000.0
+      ],
+      "trained": [
+       102.46465022210032,
+       997.4889159202576
+      ],
+      "covered_fraction": 0.9944714063312858,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.9944714063312858,
+    "pressure_and_flow": {},
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_fin": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_fin",
+   "family": "pp_fin",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 0,
+    "note": "nenhum desenho fora do envelope"
+   },
+   "interpolation": {
+    "n": 300,
+    "mean_relative_l2": 0.14011126130848517,
+    "pooled_relative_l2": 0.2036857522240209,
+    "p90_relative_l2": 0.2606356659487651,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 0,
+    "mean_relative_l2": null,
+    "pooled_relative_l2": null,
+    "p90_relative_l2": null,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 0,
+    "false_negative": 0,
+    "false_positive": 3,
+    "true_negative": 297,
+    "recall": null,
+    "false_positive_rate": 0.01
+   },
+   "coverage": {
+    "parameters": {
+     "power_w": {
+      "declared": [
+       5.0,
+       80.0
+      ],
+      "trained": [
+       5.016627478180453,
+       79.98190402984619
+      ],
+      "covered_fraction": 0.9995370206888765,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "t_ambient_c": {
+      "declared": [
+       15.0,
+       45.0
+      ],
+      "trained": [
+       15.005700048204744,
+       44.997509121894836
+      ],
+      "covered_fraction": 0.9997269691230031,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "air_velocity_m_s": {
+      "declared": [
+       0.0,
+       4.0
+      ],
+      "trained": [
+       0.0,
+       3.9963676929473877
+      ],
+      "covered_fraction": 0.9990919232368469,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.9983567076953352,
+    "pressure_and_flow": {
+     "air_velocity_m_s": {
+      "declared": [
+       0.0,
+       4.0
+      ],
+      "trained": [
+       0.0,
+       3.9963676929473877
+      ],
+      "covered_fraction": 0.9990919232368469,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_nozzle": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_nozzle",
+   "family": "pp_nozzle",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 1,
+    "median": 0.0005911575863137841,
+    "max": 0.0005911575863137841,
+    "share_under_5pct": 1.0,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 399,
+    "mean_relative_l2": 0.03934301604319178,
+    "pooled_relative_l2": 0.04153686179149624,
+    "p90_relative_l2": 0.06197893853029513,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 1,
+    "mean_relative_l2": 0.03920615130130563,
+    "pooled_relative_l2": 0.03920615130130563,
+    "p90_relative_l2": 0.03920615130130563,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 1,
+    "false_negative": 0,
+    "false_positive": 0,
+    "true_negative": 399,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "coverage": {
+    "parameters": {
+     "gamma": {
+      "declared": [
+       1.15,
+       1.3
+      ],
+      "trained": [
+       1.1500880253064678,
+       1.2998463541269303
+      ],
+      "covered_fraction": 0.9983888588030823,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "r_gas_j_kg_k": {
+      "declared": [
+       250.0,
+       400.0
+      ],
+      "trained": [
+       250.0332549563609,
+       399.86555874347687
+      ],
+      "covered_fraction": 0.9988820252474397,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.997272685265703,
+    "pressure_and_flow": {},
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_reservoir_opm": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_reservoir_opm",
+   "family": "pp_reservoir_opm",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 98,
+    "median": 0.5168149471282959,
+    "max": 0.5168149471282959,
+    "share_under_5pct": 0.0,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 0,
+    "mean_relative_l2": null,
+    "pooled_relative_l2": null,
+    "p90_relative_l2": null,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 98,
+    "mean_relative_l2": 0.1701110984609732,
+    "pooled_relative_l2": 0.1567759870855934,
+    "p90_relative_l2": 0.25519413365311966,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 98,
+    "false_negative": 0,
+    "false_positive": 0,
+    "true_negative": 0,
+    "recall": 1.0,
+    "false_positive_rate": null
+   },
+   "coverage": {
+    "parameters": {
+     "injection_rate_mscf_d": {
+      "declared": [
+       26.0,
+       7589.0
+      ],
+      "trained": [
+       34.97604453191161,
+       7588.840871155262
+      ],
+      "covered_fraction": 0.9987921230494976,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "producer_bhp_psia": {
+      "declared": [
+       59.0,
+       89.5
+      ],
+      "trained": [
+       59.07701659447048,
+       81.62230610847473
+      ],
+      "covered_fraction": 0.739189820131287,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "years": {
+      "declared": [
+       0.0,
+       5.37
+      ],
+      "trained": [
+       0.10951402578502893,
+       5.366187563538552
+      ],
+      "covered_fraction": 0.9788963757455349,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "perm_sigma": {
+      "declared": [
+       0.046,
+       0.797
+      ],
+      "trained": [
+       0.04633489172230475,
+       0.5409460484385491
+      ],
+      "covered_fraction": 0.6586034044157714,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "perm_correlation": {
+      "declared": [
+       1.07,
+       2.16
+      ],
+      "trained": [
+       1.0696212975218078,
+       2.16113046169281
+      ],
+      "covered_fraction": 1.0,
+      "above_declared_max": true,
+      "below_declared_min": true
+     },
+     "perm_global_scale": {
+      "declared": [
+       0.71,
+       1.29
+      ],
+      "trained": [
+       0.7099732531896006,
+       1.2913166594505312
+      ],
+      "covered_fraction": 1.0,
+      "above_declared_max": true,
+      "below_declared_min": true
+     }
+    },
+    "box_fraction": 0.4759833681523799,
+    "pressure_and_flow": {},
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  },
+  "pp_shift_wing": {
+   "run": "/Users/yanbarros/lpm-campaign/pp_shift_wing",
+   "family": "pp_shift_wing",
+   "extrapolation_margin": 0.0,
+   "exceedance": {
+    "n": 5,
+    "median": 0.02457730658352375,
+    "max": 0.10908938199281693,
+    "share_under_5pct": 0.8,
+    "note": "fração do vão do parâmetro que mais passa; share_under_5pct diz quantos saem por menos de 5 %"
+   },
+   "interpolation": {
+    "n": 9,
+    "mean_relative_l2": 0.34524702714286004,
+    "pooled_relative_l2": 0.3678929338669181,
+    "p90_relative_l2": 0.5072805912943747,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "extrapolation": {
+    "n": 5,
+    "mean_relative_l2": 0.293985473988372,
+    "pooled_relative_l2": 0.30051379907119025,
+    "p90_relative_l2": 0.32438619261671187,
+    "note": "mean_relative_l2 é a média dos erros por desenho; pooled_relative_l2 é sqrt(Σ erro² / Σ norma²), a mesma conta de `evaluate`, e é o número do cartão"
+   },
+   "alarm": {
+    "true_positive": 3,
+    "false_negative": 2,
+    "false_positive": 0,
+    "true_negative": 9,
+    "recall": 0.6,
+    "false_positive_rate": 0.0
+   },
+   "coverage": {
+    "parameters": {
+     "alpha_deg": {
+      "declared": [
+       0.0177,
+       3.9902
+      ],
+      "trained": [
+       0.0177,
+       3.932000084412098
+      ],
+      "covered_fraction": 0.9853492975234985,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "mach": {
+      "declared": [
+       0.5,
+       0.5
+      ],
+      "trained": [
+       0.5,
+       0.5
+      ],
+      "covered_fraction": null,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "reynolds_mac_million": {
+      "declared": [
+       25.9912,
+       35.8348
+      ],
+      "trained": [
+       26.355293549610675,
+       35.834818775177006
+      ],
+      "covered_fraction": 0.9630140624940395,
+      "above_declared_max": true,
+      "below_declared_min": false
+     },
+     "ar": {
+      "declared": [
+       7.5065,
+       10.9933
+      ],
+      "trained": [
+       7.5065,
+       10.95710005414486
+      ],
+      "covered_fraction": 0.9896180033683777,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "sweep_c4_deg": {
+      "declared": [
+       25.0548,
+       37.473
+      ],
+      "trained": [
+       25.41899999563247,
+       37.08829982010126
+      ],
+      "covered_fraction": 0.9396933391690254,
+      "above_declared_max": false,
+      "below_declared_min": false
+     },
+     "span_over_mac": {
+      "declared": [
+       5.89284,
+       9.80992
+      ],
+      "trained": [
+       5.892839778409927,
+       9.424635536253453
+      ],
+      "covered_fraction": 0.9016399353200661,
+      "above_declared_max": false,
+      "below_declared_min": false
+     }
+    },
+    "box_fraction": 0.795627371369788,
+    "pressure_and_flow": {},
+    "note": "covered_fraction é o vão que o treino cobriu sobre o vão que a família declara; box_fraction é o produto, ou seja, a fração do volume da caixa"
+   }
+  }
+ }
+}

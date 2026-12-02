@@ -1,5 +1,8 @@
 """Accuracy of pinneapple_physics.astro against independent references (USNO NOVAS, JPL Horizons, USNO almanac,
 NASA eclipse predictions, an independent ISS pass finder) and the integrators' conservation laws."""
+import json
+import os
+
 import numpy as np
 import pytest
 
@@ -45,13 +48,102 @@ def test_iss_passes_against_reference():
     _assert_rows(validation.check_iss_passes())
 
 
+def test_load_tles_merges_groups_and_reads_a_file(tmp_path):
+    """``load_tles`` is the merge of :func:`fetch_tles` over several groups (one entry per NORAD number, in the
+    order the groups were read) plus the local-file path the offline demos use."""
+    pytest.importorskip("sgp4")
+    import pinneapple_physics.astro.satellites as sat_module
+    from pinneapple_physics.astro.satellites import load_tles, parse_tle
+
+    d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "pinneapple_physics", "astro", "data",
+                                    "reference", "iss_passes_reference.json")))
+    p = tmp_path / "iss.tle"
+    p.write_text("\n".join(d["tle"]) + "\n")
+    sats, info = load_tles(path=str(p))
+    assert info == {"source": "iss.tle", "offline_file": True}
+    assert [s.norad for s in sats] == [25544] and sats[0].name.startswith("ISS")
+
+    # "stations" has only the ISS, "visual" repeats it and adds a second object: one copy of the ISS, then the new one
+    tiangong = "TIANGONG\n" + "\n".join(["1 48274U 21035A   18234.50000000  .00000000  00000-0  00000-0 0  9994",
+                                         "2 48274  41.4700 100.0000 0001000  90.0000 270.0000 15.60000000 10000"])
+    seen: list[str] = []
+
+    def fake_fetch(group, cache_dir=None, **kw):
+        seen.append(group)
+        return (parse_tle(p.read_text()) if group == "stations" else parse_tle(tiangong)), {"source": group}
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(sat_module, "fetch_tles", fake_fetch)
+        sats, info = load_tles("stations, visual", cache_dir=str(tmp_path))
+    assert seen == ["stations", "visual"] and set(info["groups"]) == {"stations", "visual"}
+    assert [s.norad for s in sats] == [25544, 48274]
+
+
 def test_integrators_conserve():
     _assert_rows(validation.check_integrators())
+
+
+def test_compare_integrators_matches_integrate_and_the_ephemeris():
+    """``compare_integrators`` is ``integrate`` side by side: the same trajectories and conservation histories, and
+    its error is the distance to the JPL state at the same instant."""
+    from pinneapple_physics.astro.ephemeris import default_ephemeris
+    from pinneapple_physics.astro.nbody import (
+        J2000,
+        SOLAR_SYSTEM,
+        compare_integrators,
+        initial_state,
+        integrate,
+    )
+    eph = default_ephemeris()
+    out = compare_integrators(years=0.02, dt_hours=24.0, methods=("leapfrog", "yoshida4"), n_out=5, eph=eph)
+    assert set(out["methods"]) == {"leapfrog", "yoshida4"} and out["years"] == 0.02 and out["dt_hours"] == 24.0
+    r0, v0, mu = initial_state(J2000, eph=eph)
+    res = integrate(r0, v0, mu, 0.02 * 365.25 * 86400, 24.0 * 3600, "yoshida4", n_out=5)
+    y4 = out["methods"]["yoshida4"]
+    assert y4["rel_energy_error"] == res["rel_energy_error"].tolist()
+    assert y4["rel_angmom_error"] == res["rel_angmom_error"].tolist()
+    assert y4["force_evals"] == res["n_force_evals"] and out["t_days"] == (res["t_s"] / 86400).tolist()
+    jd = J2000 + res["t_s"] / 86400
+    p, _ = eph.barycentric("mars", jd)
+    want = np.linalg.norm(res["r"][:, SOLAR_SYSTEM.index("mars")] - p, axis=1).round(2).tolist()
+    assert y4["error_vs_de421_km"]["mars"] == want and set(y4["error_vs_de421_km"]) == {"earth", "mars", "jupiter"}
 
 
 def test_against_skyfield_random():
     pytest.importorskip("skyfield")
     _assert_rows(validation.check_skyfield_live(n=12))
+
+
+def test_resolve_target_matches_the_primitives():
+    """One name in, one apparent place out: the resolver is the body / star branch of ``apparent`` and
+    ``star_apparent`` and must not change a digit of what they return."""
+    from pinneapple_physics.astro import (
+        Observer,
+        Time,
+        UnknownTarget,
+        apparent,
+        resolve_target,
+        star_apparent,
+    )
+    from pinneapple_physics.astro.stars import load_bright_stars
+    t = Time.from_iso("2026-10-13T23:30:00Z")
+    obs = Observer(-23.5505, -46.6333, 760)
+    for name in ("Jupiter", " moon ", "sun", "neptune"):
+        got = resolve_target(name, t, obs)
+        p = apparent(name.strip().lower(), t, obs)
+        assert got == (float(p.ra[0]), float(p.dec[0]), float(p.alt_apparent[0]), float(p.az[0])), name
+    got = resolve_target("hr 2491", t, obs)                       # Sirius, case and spacing do not matter
+    c = load_bright_stars()
+    i = c.index_of(2491)
+    r = star_apparent(c.ra[i:i + 1], c.dec[i:i + 1], t, obs, pm_ra_mas=c.pmra[i:i + 1],
+                      pm_dec_mas=c.pmdec[i:i + 1], parallax_mas=np.nan_to_num(c.plx[i:i + 1]))
+    assert got == (float(r[0][0]), float(r[1][0]), float(r[4][0]), float(r[3][0]))
+    assert resolve_target("mars", t)[2:] == (None, None)          # without an observer there is no alt/az
+    with pytest.raises(UnknownTarget):
+        resolve_target("nowhere", t)
+    with pytest.raises(KeyError) as exc:
+        resolve_target("HR 99999", t)
+    assert not isinstance(exc.value, UnknownTarget)                # a bad name and an absent star differ
 
 
 def test_nutation_truncation_bound():

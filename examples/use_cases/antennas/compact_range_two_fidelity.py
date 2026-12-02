@@ -242,7 +242,7 @@ def step_analyse(out: str, rows: list[dict]) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ 5. figures
-def step_figures(out: str, val: dict, base: dict, rows: list[dict], ana: dict) -> list[str]:
+def step_figures(out: str, val: dict, base: dict, rows: list[dict], ana: dict, *, reuse: bool = False) -> list[str]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -438,7 +438,265 @@ def step_figures(out: str, val: dict, base: dict, rows: list[dict], ana: dict) -
         fig.savefig(p, dpi=160)
         plt.close(fig)
         paths.append(p)
+        # 9. the 3-D range the cost is measured on: PO current on the production mesh, and the whole range to scale
+        views = _views(out)
+        cr = _range_3d()
+        p = os.path.join(figdir, "range3d.png")
+        if not _blender_views(out, views, cr, p):
+            _range3d_flat(views, cr, p)       # no Blender on this machine: the same views, drawn with matplotlib
+        paths.append(p)
+        # 10. the near field the two solvers produce, and where they part company
+        fld = _field_maps(out, reuse=reuse)
+        yg, zg, po_db, di_db, d_db = fld["y"], fld["z"], fld["po_db"], fld["di_db"], fld["diff_db"]
+        fig, axs = plt.subplots(2, 2, figsize=(9.4, 6.4))
+        for a, d, title in zip((axs[0, 0], axs[0, 1]), (po_db, di_db),
+                               ("physical optics", "direct solve (integral equation)"), strict=True):
+            im = a.pcolormesh(yg, zg, d.T, cmap="viridis", vmin=-28, vmax=0, shading="auto")
+            a.set_title(title, fontsize=9)
+            a.set_ylabel("z [m]")
+            fig.colorbar(im, ax=a, fraction=0.046, pad=0.02, label="dB re max")
+        im = axs[1, 0].pcolormesh(yg, zg, d_db.T, cmap="magma", vmin=-20, vmax=6, shading="auto")
+        axs[1, 0].set_title("|PO - direct| re the local field", fontsize=9)
+        axs[1, 0].set_xlabel("y [m]")
+        axs[1, 0].set_ylabel("z [m]")
+        fig.colorbar(im, ax=axs[1, 0], fraction=0.046, pad=0.02, label="dB (+6 dB = error equals the field)")
+        a = axs[1, 1]
+        a.plot(fld["qz_s"], fld["cut_po"], "-", color=alt, lw=1.6, label="PO")
+        a.plot(fld["qz_s"], fld["cut_di"], "-", color=accent, lw=1.6, label="direct")
+        a.set_title(f"the quiet-zone line at z = {fld['qz_z']:.1f} m", fontsize=9)
+        a.set_xlabel("position across the zone [m]")
+        a.set_ylabel("amplitude [dB re max]")
+        a.legend(frameon=False, fontsize=8)
+        a.grid(alpha=0.25)
+        for a in axs.ravel():
+            a.tick_params(labelsize=8)
+        fig.tight_layout()
+        p = os.path.join(figdir, "fields.png")
+        fig.savefig(p, dpi=160)
+        plt.close(fig)
+        paths.append(p)
     return paths
+
+
+def _range_3d():
+    """The 3-D compact range of the baseline: the geometry the 20 s PO and the 391 s operator are measured on."""
+    from pinneapple_simulation.electromagnetics.reflector import CompactRange, OffsetReflector
+    return CompactRange(freq_hz=3.0e9, feed_gain_dbi=12.0,
+                        reflector=OffsetReflector(focal=1.5, half_x=0.6, half_y=0.6, centre_y=0.9, n=6.0, roll=0.15),
+                        qz_z=3.0, qz_diameter=0.6, mesh_per_wavelength=8.0)
+
+
+def _views(out: str) -> dict:
+    """The 3-D surface of the range with its PO current, cached in ``views.json`` beside the other step outputs."""
+    path = os.path.join(out, "views.json")
+    from pinneapple_simulation.electromagnetics.reflector import mesh_reflector
+    from pinneapple_simulation.electromagnetics.reflector.po import (
+        cosq_feed,
+        po_currents,
+        wavenumber,
+    )
+    cr = _range_3d()
+    mesh = mesh_reflector(cr.reflector, cr.wavelength / cr.mesh_per_wavelength)
+    feed = cr.reflector.focus
+    _, H = cosq_feed(mesh.centres, wavenumber(cr.freq_hz), position=feed, axis=cr.reflector.centre - feed,
+                     q=q_from_gain(cr.feed_gain_dbi), pol=(0.0, 1.0, 0.0))
+    Jm = np.linalg.norm(po_currents(mesh.normals, mesh.centres, H, source=feed), axis=1)
+    J = np.clip(20 * np.log10(np.maximum(Jm, 1e-300) / Jm.max()), -12, 0)
+    roll = float(np.mean(Jm[mesh.roll] / Jm.max())) if mesh.roll.any() else 0.0
+    _json(path, {"n_triangles": int(len(mesh.faces)), "n_roll_triangles": int(mesh.roll.sum()),
+                 "roll_mean_current_db": float(20 * np.log10(max(roll, 1e-300))),
+                 "current_db_range": [float(J.min()), float(J.max())], "feed": [float(v) for v in feed],
+                 "qz": [float(v) for v in cr.qz_centre], "qz_diameter": cr.qz_diameter,
+                 "mesh_per_wavelength": cr.mesh_per_wavelength})
+    return {"mesh": mesh, "J": J, "feed": feed}
+
+
+# The surface render is a studio scene: the same triangles the PO solve uses, coloured by the current they carry,
+# lit as an object on a dark stage, through the Blender binary (no ``bpy`` in this process). Without Blender the
+# figure falls back to matplotlib.
+_VIEWS = {   # camera direction from the centre (x, y, z), lens, frame and exposure of the two shots
+    "dish": dict(view=(-0.62, -0.76, 0.26), lens=58, size=(1400, 1200), exposure=-1.4),
+    "range": dict(view=(-0.55, -0.81, 0.14), lens=46, size=(1350, 1600), exposure=-1.4),
+}
+
+
+def _range_scene(views: dict, cr, parts: tuple[str, ...] = ("reflector", "feed", "beam axis", "quiet zone")):
+    """The 3-D range as a studio :class:`Scene`: the mesh carrying its PO current, the feed, the beam axis and the
+    quiet-zone plane, each with its own material (the plane translucent, the feed emitting)."""
+    from pinneapple_tools.visualization import studio
+
+    mesh, J = views["mesh"], np.asarray(views["J"], float)
+    feed, qzc = np.asarray(views["feed"], float), np.asarray(cr.qz_centre, float)
+    vj = np.zeros(len(mesh.vertices))                  # per-vertex current: the mean over the touching faces
+    cnt = np.zeros(len(mesh.vertices))
+    np.add.at(vj, mesh.faces.ravel(), np.repeat(J, 3))
+    np.add.at(cnt, mesh.faces.ravel(), 1.0)
+    vj /= np.maximum(cnt, 1.0)
+
+    made = {
+        "reflector": lambda: studio.Surface("reflector", mesh.vertices, mesh.faces, "metal", fields={"J": vj}),
+        "feed": lambda: studio.sphere_surface(feed, 0.045, name="feed", material="feed"),
+        "beam axis": lambda: studio.rod_surface(feed, qzc, 0.005, name="beam axis"),
+        "quiet zone": lambda: studio.disc_surface(qzc, cr.qz_diameter / 2, name="quiet zone",
+                                                  material="quiet_zone"),
+    }
+    return studio.Scene(surfaces=[made[p]() for p in parts],
+                        labels={"J": "PO surface current |J| (dB re the maximum)"},
+                        materials={"quiet_zone": {"color": [0.16, 0.55, 0.95], "alpha": 0.30, "roughness": 0.15,
+                                           "emissive": [0.20, 0.55, 1.0]},
+                            "feed": {"color": [0.10, 0.42, 0.85], "emissive": [0.20, 0.55, 1.0],
+                                     "roughness": 0.3}})
+
+
+def _blender_views(out: str, views: dict, cr, png: str) -> bool:
+    """Render the two studio views of the range and compose them into ``png``.
+
+    Returns False when this machine has no Blender or the render does not produce both images, so the caller can draw
+    the same two views with matplotlib instead."""
+    from pinneapple_tools.visualization import studio
+
+    if studio.blender_executable() is None:
+        return False
+    work = os.path.join(out, "render")
+    os.makedirs(work, exist_ok=True)
+    shots = {}
+    for name, cam in _VIEWS.items():
+        target = os.path.join(work, f"{name}.png")
+        shots[name] = target
+        if os.path.exists(target):
+            continue
+        scene = _range_scene(views, cr, ("reflector",) if name == "dish" else
+                             ("reflector", "feed", "beam axis", "quiet zone"))
+        try:
+            studio.render_headless(
+                scene, target, field=None, surface_fields={"reflector": ("J", -6.0, 0.0, "magma",
+                                                                         "PO surface current |J| (dB re max)")},
+                background="dark", floor=True, samples=96, cmap="magma", colorbar_on=False, **cam)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:   # pragma: no cover - machine dependent
+            print(f"  studio view '{name}' failed: {exc}", file=sys.stderr)
+            return False
+    if not all(os.path.exists(s) for s in shots.values()):
+        return False
+    _blender_compose(shots["dish"], shots["range"], png)
+    return True
+
+
+def _blender_compose(dish_png: str, range_png: str, out_png: str) -> None:
+    """Put the two renders side by side with a bar for the current ramp the render used."""
+    import matplotlib.image as mpimg
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap, Normalize
+
+    from pinneapple_tools.visualization import studio
+    ramp = LinearSegmentedColormap.from_list("render_magma", [
+        (t, (r / 255.0, g / 255.0, b / 255.0)) for t, (r, g, b) in studio.stops("magma")])
+    fig = plt.figure(figsize=(9.6, 5.1))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.42, 1.0], height_ratios=[1.0, 0.05],
+                          wspace=0.04, hspace=0.14)
+    a = fig.add_subplot(gs[0, 0])
+    a.imshow(mpimg.imread(dish_png))
+    a.set_axis_off()
+    a.set_title("(a) the reflector, coloured by the PO current it carries", fontsize=8.5, loc="left")
+    b = fig.add_subplot(gs[0, 1])
+    full = mpimg.imread(range_png)
+    h, w = full.shape[:2]
+    b.imshow(full[:, int(0.22 * w):int(0.78 * w)])       # cropped to the column of the beam: dish, feed, zone
+    b.set_axis_off()
+    b.set_title("(b) feed, beam axis and quiet zone", fontsize=8.5, loc="left")
+    cax = fig.add_subplot(gs[1, 0])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=Normalize(vmin=-6, vmax=0), cmap=ramp), cax=cax,
+                      orientation="horizontal")
+    cb.set_label("PO surface current |J| [dB re the maximum]", fontsize=7.5)
+    cb.ax.tick_params(labelsize=6.5)
+    fig.savefig(out_png, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def _range3d_flat(views: dict, cr, out_png: str) -> None:
+    """The same 3-D views drawn with matplotlib, used when Blender is not available."""
+    import matplotlib
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    muted, accent = "#7c7b75", "#1c5cab"
+    mesh, J, feed = views["mesh"], views["J"], views["feed"]
+    fig = plt.figure(figsize=(9.6, 3.9))
+    cmap = plt.get_cmap("magma")
+    norm = matplotlib.colors.Normalize(vmin=-12, vmax=0)
+
+    def surface(a, keep, lims, aspect, view, title):
+        a.add_collection3d(Poly3DCollection(mesh.vertices[mesh.faces[keep]], facecolors=cmap(norm(J[keep])),
+                                            linewidths=0))
+        (x0, x1), (y0, y1), (z0, z1) = lims
+        a.set_xlim(x0, x1)
+        a.set_ylim(y0, y1)
+        a.set_zlim(z0, z1)
+        a.set_box_aspect(aspect)
+        a.view_init(elev=view[0], azim=view[1])
+        a.set_title(title, fontsize=8.5)
+        a.tick_params(labelsize=6)
+        a.set_xlabel("x [m]", fontsize=7)
+        a.set_ylabel("y [m]", fontsize=7)
+        a.set_zlabel("z [m]", fontsize=7)
+
+    ax = fig.add_subplot(131, projection="3d")
+    surface(ax, np.ones(len(mesh.faces), bool), ((-0.7, 0.7), (0.2, 1.6), (0, 1.6)), (1.4, 1.4, 1.6), (21, -68),
+            "the range, PO current")
+    ax.plot([feed[0], feed[0]], [feed[1], feed[1]], [feed[2], 0.0], ":", color="#1c5cab", lw=1)
+    ax.scatter(*feed, color="#1c5cab", s=12, depthshade=False)
+    ax2 = fig.add_subplot(132, projection="3d")
+    edge = (mesh.centres[:, 0] > 0.42) & (mesh.centres[:, 1] > 1.25)
+    surface(ax2, edge, ((0.42, 0.68), (1.25, 1.62), (0, 0.46)), (1, 1, 0.9), (26, -104),
+            "the rolled edge, where PO stops")
+    ax3 = fig.add_subplot(133)
+    cut = mesh.vertices[np.abs(mesh.vertices[:, 0]) < 0.02]
+    cut = cut[np.argsort(cut[:, 1])]
+    ax3.plot(cut[:, 1], cut[:, 2], "-", color="#111110", lw=1.4)
+    ax3.scatter([feed[1]], [feed[2]], color="#1c5cab", s=22, zorder=5)
+    qc = cr.qz_centre
+    ax3.plot([feed[1], qc[1]], [feed[2], qc[2]], ":", color=muted, lw=1)
+    ax3.plot([qc[1] - 0.3, qc[1] + 0.3], [qc[2], qc[2]], "-", color=accent, lw=3, solid_capstyle="butt")
+    ax3.annotate(f"quiet zone\n{cr.qz_diameter:.1f} m at z = {qc[2]:.1f} m", (qc[1] + 0.05, qc[2]),
+                 (qc[1] + 0.25, qc[2] - 0.7), fontsize=7, color=accent,
+                 arrowprops=dict(arrowstyle="-", color=accent, lw=0.8))
+    ax3.set_xlim(0.0, 1.7)
+    ax3.set_ylim(-0.2, 3.5)
+    ax3.set_aspect("equal")
+    ax3.set_xlabel("y [m]", fontsize=7)
+    ax3.set_ylabel("z [m]", fontsize=7)
+    ax3.set_title("side elevation, to scale", fontsize=8.5)
+    ax3.tick_params(labelsize=6)
+    ax3.grid(alpha=0.25)
+    cax = fig.add_axes([0.33, 0.04, 0.12, 0.03])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
+    cb.set_label("PO current |J| [dB re max]", fontsize=7)
+    cb.ax.tick_params(labelsize=6)
+    fig.savefig(out_png, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+_MAP_KEYS = ("y", "z", "po_db", "di_db", "diff_db", "qz_s", "cut_po", "cut_di", "qz_z")
+
+
+def _field_maps(out: str, *, reuse: bool = False) -> dict:
+    """PO and the direct solve on the same near-field grid, and the quiet-zone cut: the measured summary in
+    ``fields.json`` and the maps themselves in ``fields.npz``. ``reuse`` draws them from that cache instead of
+    solving again (a re-render); a full run always solves and overwrites it."""
+    path = os.path.join(out, "fields.json")
+    maps = os.path.join(out, "fields.npz")
+    if reuse and os.path.exists(maps) and os.path.exists(path):
+        with np.load(maps) as z:
+            return {k: z[k] for k in _MAP_KEYS}
+    m = P2.near_field_map(P2.Range2D(per_wavelength=MESH))
+    _json(path, {"segments": m["n_segments"], "y": [float(m["y"][0]), float(m["y"][-1])],
+                 "z": [float(m["z"][0]), float(m["z"][-1])], "qz_z": m["qz_z"],
+                 "reference_field": m["reference"], "diff_db_percentiles": m["diff_db_percentiles"],
+                 "cut_po_db_range": [float(m["cut_po_db"].min()), float(m["cut_po_db"].max())],
+                 "cut_direct_db_range": [float(m["cut_direct_db"].min()), float(m["cut_direct_db"].max())],
+                 "seconds": m["seconds"]})
+    drawn = {"y": m["y"], "z": m["z"], "po_db": m["po_db"], "di_db": m["direct_db"], "diff_db": m["diff_db"],
+             "qz_s": m["qz_s"], "cut_po": m["cut_po_db"], "cut_di": m["cut_direct_db"], "qz_z": m["qz_z"]}
+    np.savez_compressed(maps, **drawn)
+    return drawn
 
 
 # ------------------------------------------------------------------------------------------------- 6. report
@@ -672,7 +930,12 @@ run from the solver we would actually use.</p>
 is a different tool</b> (a fast multipole or hierarchical code, with proper near-singular quadrature, on a machine
 built for it). Any workflow that wants a direct number per design in 3-D has to spend it where it changes a
 decision &mdash; which is exactly what Experiment&nbsp;2 measures.</p>
-<figure><img src='{_img(figs[5])}'><figcaption><b>Figure 2.</b> Measured cost. Left: the 2-D model, PO and direct
+<figure><img src='{_img(figs[8])}'><figcaption><b>Figure 2.</b> The range the cost is measured on, as a studio
+render of the production mesh: the offset reflector coloured by the PO surface current it carries (a), and the whole
+range to scale (b) &mdash; feed, beam axis and the quiet-zone plane at {_range_3d().qz_centre[2]:.1f} m. The dark
+edge is where the current falls to the floor of the colour scale: the rolled rim, which is exactly where PO stops
+being a good approximation.</figcaption></figure>
+<figure><img src='{_img(figs[5])}'><figcaption><b>Figure 3.</b> Measured cost. Left: the 2-D model, PO and direct
 on the same mesh. Right: the 3-D production geometry &mdash; PO in full against one dense operator application, at
 four mesh densities; the slope is the measured exponent.</figcaption></figure>
 
@@ -684,7 +947,7 @@ scored on designs it never saw.</p>
 <tbody>{table_metrics}</tbody></table>
 <p>The PO error is <b>systematic, not noise</b>: the bias on the amplitude peak-to-peak is {amp['po_bias']:+.2f} dB
 and on the usable width {1e3 * usable['po_bias']:+.0f} mm, and the residual tracks the design variables
-(Figure&nbsp;5) rather than scattering. That is what makes it learnable at all. On a random five-fold split the
+(Figure&nbsp;7) rather than scattering. That is what makes it learnable at all. On a random five-fold split the
 correction removes {100 * ripple['random']['fraction_removed']:.0f}% of the PO error on the amplitude ripple,
 {100 * usable['random']['fraction_removed']:.0f}% on the usable width, {100 * amp['random']['fraction_removed']:.0f}%
 on the amplitude peak-to-peak and {100 * v['taper_dB']['random']['fraction_removed']:.0f}% on the taper.</p>
@@ -699,13 +962,14 @@ it.</b></p>
 ({1e3 * uw_best:.0f} mm) and the median design {uw_med / (lam_mm / 1e3):.1f}&lambda; ({1e3 * uw_med:.0f} mm). That
 is the 2-D analogue of the quiet-zone diameter the brief asks about; the diameter itself only exists in the 3-D
 geometry, and the number that transfers is the ratio of size to wavelength, not the millimetres.</p>
-<figure><img src='{_img(figs[1])}'><figcaption><b>Figure 3.</b> PO against the direct solve, design by design,
+<figure><img src='{_img(figs[1])}'><figcaption><b>Figure 4.</b> PO against the direct solve, design by design,
 coloured by feed <code>q</code>. The amplitude ripple is systematically under-predicted at wide illumination; the
 usable width is the metric with the most structure, and it is the objective of Experiment 2.</figcaption></figure>
-<figure><img src='{_img(figs[2])}'><figcaption><b>Figure 4.</b> The same designs predicted without the direct
+<figure><img src='{_img(figs[9])}'><figcaption><b>Figure 5.</b> The near field the two solvers produce on the same geometry, and where they part company: PO (top left), the direct solve (top right), the difference as a fraction of the local field (bottom left, +6 dB meaning the error is as large as the field itself), and the quiet-zone line itself (bottom right). Inside the reflector footprint the two agree; behind it and along the rolled rim PO carries current where the exact solution carries almost none, and that is the error the surrogate is asked to learn.</figcaption></figure>
+<figure><img src='{_img(figs[2])}'><figcaption><b>Figure 6.</b> The same designs predicted without the direct
 solve: PO alone (left) and PO plus the learned residual (right), random five-fold. The correction moves the cloud
 onto the diagonal for the ripple and the usable width.</figcaption></figure>
-<figure><img src='{_img(figs[3])}'><figcaption><b>Figure 5.</b> The usable-width residual against the design levers.
+<figure><img src='{_img(figs[3])}'><figcaption><b>Figure 7.</b> The usable-width residual against the design levers.
 It is not noise: it grows with the aperture scale and depends on the feed exponent and on how deep the rolled edge
 is, which is why five design variables carry it.</figcaption></figure>
 
@@ -736,7 +1000,7 @@ the PO ranking loses the best design (it sits at rank {st[12]['po_rank_of_oracle
 in absolute terms and it does not grow with budget</b> beyond 12 solves, because by then every strategy has found
 the neighbourhood of the optimum. The honest reading: at these budgets and this space, the correction is worth a
 few points, not a factor — and the crossover is at the first solve, as the smallest budget in the table shows.</p>
-<figure><img src='{_img(figs[4])}'><figcaption><b>Figure 6.</b> Best objective reached, as a percentage of the best
+<figure><img src='{_img(figs[4])}'><figcaption><b>Figure 8.</b> Best objective reached, as a percentage of the best
 design in the space, at four budgets, mean of four seeds with the spread over seeds as the error bar. The sequential
 strategy is the one a real campaign can run: refit, choose, solve, repeat.</figcaption></figure>
 
@@ -756,7 +1020,7 @@ not the true best. The largest disagreement is at size {d_worst[3]:g}x, q&nbsp;=
 under-predicts the usable width by {1e3 * abs(d_worst[2]):.0f} mm — larger than the width of most zones in the space.
 So the size/illumination trade is exactly the trade that a cheap model alone gets wrong, and it is also the one where
 the direct solve is affordable to check: in 2-D a full grid of 35 designs costs a few seconds.</p>
-<figure><img src='{_img(figs[6])}'><figcaption><b>Figure 7.</b> The same trade twice: the direct solve on the left,
+<figure><img src='{_img(figs[6])}'><figcaption><b>Figure 9.</b> The same trade twice: the direct solve on the left,
 and on the right where PO differs from it. The corner PO mis-reads is the corner that holds the best designs.</figcaption></figure>
 
 <h2><span class='n'>6</span>Coverage: do the 18 edge profiles cover the space?</h2>
@@ -782,7 +1046,7 @@ profiles are <b>enough to train inside the family and not enough to extrapolate 
 explain most of the learnable residual; the profile adds the rest, and holding one out costs the correction all of
 its value on the ripple, the phase ripple and the usable width. So the 18 profiles are sufficient coverage of the
 design directions, and not a model of the edge.</p>
-<figure><img src='{_img(figs[7])}'><figcaption><b>Figure 8.</b> The residual by lever and what each group of inputs
+<figure><img src='{_img(figs[7])}'><figcaption><b>Figure 10.</b> The residual by lever and what each group of inputs
 recovers: PO alone, a Gaussian process on size and illumination, and one on all five variables, on held-out
 designs.</figcaption></figure>
 
@@ -885,7 +1149,7 @@ def main():
         base = step_baseline(out)
         rows = step_sweep(out, a.workers)
         ana = step_analyse(out, rows)
-    figs = step_figures(out, val, base, rows, ana)
+    figs = step_figures(out, val, base, rows, ana, reuse=a.render_only)
     html = step_report(out, val, base, rows, ana, figs)
     pdf = render_pdf(html)
     log(f"report: {html}" + (f" and {pdf}" if pdf else ""))

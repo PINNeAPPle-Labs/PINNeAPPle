@@ -1,0 +1,41 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/trust_every_step",
+ "title": "Trust Every Step \u2014 thermal demonstration",
+ "description": "Integration scaffold for PRs #2385, #2391, #2392 and #2393.",
+ "domain": "general",
+ "methods": [],
+ "modules": [
+  "pinneapple_analysis.uncertainty.interval_admission",
+  "pinneapple_veriphysics.attestation",
+  "pinneapple_veriphysics.fault_campaign",
+  "pinneapple_veriphysics.trust_policy"
+ ],
+ "params": {},
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/trust_every_step/run.py",
+  "pr": [
+   2394
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

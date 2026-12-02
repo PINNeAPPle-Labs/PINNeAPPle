@@ -15,17 +15,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
-import sys
 
 import numpy as np
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simulate import load_run  # noqa: E402
-
-from pinneapple_physics.blackhole.forecast import (  # noqa: E402
+from pinneapple_physics.blackhole.convergence import cell_volumes
+from pinneapple_physics.blackhole.forecast import (
     MassEnvelope,
     MassProjection,
     lead_time_scores,
@@ -34,13 +30,7 @@ from pinneapple_physics.blackhole.forecast import (  # noqa: E402
     trust_horizon,
     window_mass,
 )
-
-
-def cell_volumes(grid, codec):
-    rf, tf = grid["r_faces"], grid["theta_faces"]
-    vr = (rf[1:] ** 3 - rf[:-1] ** 3) / 3.0
-    vt = np.cos(tf[:-1]) - np.cos(tf[1:])
-    return codec.crop(2 * math.pi * vr[:, None] * vt[None, :])
+from pinneapple_physics.blackhole.runs import load_run
 
 
 def main(argv=None):
@@ -72,7 +62,7 @@ def main(argv=None):
     x = codec.encode(rho)
     n = len(x)
     seg0 = int(0.8 * n) if (a.split == "test" and setup["one_sim"]) else int(0.2 * n)
-    vol = cell_volumes(run["grid"], codec)
+    vol = codec.crop(cell_volumes(run["grid"]))
 
     # time-mean flow and mass envelope from the training runs
     train_x, masses = [], []

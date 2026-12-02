@@ -1,0 +1,12 @@
+{
+ "code_hash": "1df98d810c93b8c2",
+ "figures": [],
+ "id": "example:examples/embedded",
+ "ok": true,
+ "recorded": "2026-11-29",
+ "seconds": 0.53,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Embedded inference: the model, its physics residual and its measurement check as one ONNX graph | deployment | curated\nlatency_1_thread 0.547 ms\nrate_1_thread 1827.0 Hz\nrate_4_threads 2841.8 Hz\ngraph_bytes 25042 B\nflagged_out_of_domain 1.0",
+ "timed_out": false
+}

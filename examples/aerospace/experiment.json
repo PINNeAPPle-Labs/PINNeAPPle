@@ -1,0 +1,34 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/aerospace",
+ "title": "Rocket Landing 001 \u2014 SESSION HANDOFF (2026-11-14)",
+ "description": "",
+ "domain": "general",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "guide": "docs/experiments/ROCKET_LANDING_001_HANDOFF.md",
+  "pr": [
+   1743
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

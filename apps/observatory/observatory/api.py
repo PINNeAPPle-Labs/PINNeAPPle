@@ -34,22 +34,17 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from pinneapple_physics.astro import frames
-from pinneapple_physics.astro.astrometry import Observer, airmass, apparent, extinction_mag
-from pinneapple_physics.astro.ephemeris import AU_KM, PLANETS, RADIUS_KM, default_ephemeris
+from pinneapple_physics.astro.astrometry import Observer, airmass, apparent
+from pinneapple_physics.astro.ephemeris import AU_KM, default_ephemeris
 from pinneapple_physics.astro.phenomena import (
-    lunar_eclipses,
-    lunar_phase_events,
-    magnitude,
+    body_summary,
     moon_phase,
-    phase_angle,
-    planet_events,
-    planetary_transits,
+    observing_window,
     rise_transit_set,
-    seasons,
     sky_state,
-    solar_eclipses,
     twilight_events,
 )
+from pinneapple_physics.astro.phenomena import events as phenomena_events
 from pinneapple_physics.astro.timescales import Time, gast_rad
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "_shared"))
@@ -97,10 +92,6 @@ def _obs(lat: float, lon: float, elev: float) -> Observer:
 
 def _iso(jd):
     return None if jd is None else Time(jd).iso()
-
-
-def _r(x, n=5):
-    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
 
 
 @app.get("/health")
@@ -343,28 +334,6 @@ def journey_scene(t: str | None = None):
 
 
 # ------------------------------------------------------------------------------------------------------- sky
-def _body_now(b: str, t: Time, obs: Observer) -> dict:
-    p = apparent(b, t, obs)
-    g = apparent(b, t, None)
-    d = float(p.distance_km[0])
-    out = {"name": b, "ra": _r(p.ra[0]), "dec": _r(p.dec[0]), "alt": _r(p.alt[0]), "az": _r(p.az[0]),
-           "alt_apparent": _r(p.alt_apparent[0]), "hour_angle": _r(p.hour_angle[0]),
-           "ra_j2000": _r(p.ra_astrometric[0]), "dec_j2000": _r(p.dec_astrometric[0]),
-           "distance_km": _r(d, 1), "distance_au": _r(d / AU_KM, 7), "light_time_s": _r(p.light_time_s[0], 3),
-           "range_rate_km_s": _r(p.range_rate_km_s[0], 4),
-           "angular_diameter_arcsec": _r(2 * np.degrees(np.arcsin(RADIUS_KM[b] / d)) * 3600, 2),
-           "magnitude": _r(np.ravel(magnitude(b, t, EPH))[0], 2)}
-    if p.alt_apparent[0] > -0.5:
-        X = float(airmass(p.alt_apparent[0]))
-        out.update(airmass=_r(X, 3), extinction_mag=_r(float(extinction_mag(p.alt_apparent[0])), 3))
-    if b != "sun":
-        i, r, psi = phase_angle(b, t, EPH)
-        out.update(phase_angle=_r(i[0], 3), illuminated=_r((1 + np.cos(np.radians(i[0]))) / 2, 4),
-                   elongation=_r(psi[0], 3), sun_distance_au=_r(r[0] / AU_KM, 6))
-    out["geocentric"] = {"ra": _r(g.ra[0]), "dec": _r(g.dec[0]), "distance_km": _r(g.distance_km[0], 1)}
-    return out
-
-
 @lru_cache(maxsize=64)
 def _almanac(lat, lon, elev, day_jd):
     obs = Observer(lat, lon, elev)
@@ -393,7 +362,7 @@ def sky(lat: float = Query(-23.5505), lon: float = Query(-46.6333), elev: float 
         samples[b] = {"alt": np.round(p.alt_apparent, 4).tolist(), "az": np.round(p.az, 4).tolist(),
                       "ra": np.round(p.ra, 5).tolist(), "dec": np.round(p.dec, 5).tolist(),
                       "dist_km": np.round(p.distance_km, 1).tolist()}
-    now = {b: _body_now(b, tt, obs) for b in BODIES}
+    now = {b: body_summary(b, tt, obs, eph=EPH) for b in BODIES}
     # local "day": from local noon before t to the next, using the longitude for the time zone
     local_noon = math.floor(jd0 + lon / 360.0 - 0.0) + 0.0 - lon / 360.0
     if local_noon > jd0:
@@ -454,23 +423,15 @@ _TLE_LOCK = threading.Lock()
 
 
 def _satellites():
-    from pinneapple_physics.astro.satellites import fetch_tles, parse_tle
+    """The TLEs in memory (the merged groups, or the OBS_TLE_FILE override), reloaded when they go stale: an hour
+    for a good set, ten minutes after a failed one."""
+    from pinneapple_physics.astro.satellites import load_tles
     with _TLE_LOCK:
         age = time.time() - _TLE["t"]
         if (_TLE["sats"] and age < 3600) or (not _TLE["sats"] and _TLE["t"] and age < 600):
             return _TLE["sats"], _TLE["info"]            # failures are retried every 10 min, not per request
-        path = os.environ.get("OBS_TLE_FILE")
-        if path:
-            sats, info = parse_tle(open(path).read()), {"source": os.path.basename(path), "offline_file": True}
-        else:
-            sats, info, seen = [], {"groups": {}}, set()
-            for g in (os.environ.get("OBS_TLE_GROUPS") or "stations,visual").split(","):
-                s, i = fetch_tles(g.strip(), os.environ.get("OBS_CACHE_DIR"))
-                info["groups"][g] = i
-                for x in s:
-                    if x.norad not in seen:
-                        seen.add(x.norad)
-                        sats.append(x)
+        sats, info = load_tles(os.environ.get("OBS_TLE_GROUPS") or "stations,visual",
+                               os.environ.get("OBS_CACHE_DIR"), os.environ.get("OBS_TLE_FILE"))
         _TLE.update(t=time.time(), sats=sats, info=info)
         return sats, info
 
@@ -536,22 +497,12 @@ def passes(lat: float = Query(-23.5505), lon: float = Query(-46.6333), elev: flo
 
 # -------------------------------------------------------------------------------------------------- analyses
 def _target_vec(name: str, t: Time, obs: Observer | None):
-    """(ra, dec, alt, az) of a body name or 'HR <n>' star at t."""
-    from pinneapple_physics.astro.astrometry import star_apparent
-    from pinneapple_physics.astro.stars import load_bright_stars
-    key = name.strip().lower()
-    if key in BODIES:
-        p = apparent(key, t, obs)
-        return (float(p.ra[0]), float(p.dec[0]), None if obs is None else float(p.alt_apparent[0]),
-                None if obs is None else float(p.az[0]))
-    if key.startswith("hr"):
-        c = load_bright_stars()
-        i = c.index_of(int(key[2:].strip()))
-        r = star_apparent(c.ra[i:i + 1], c.dec[i:i + 1], t, obs, pm_ra_mas=c.pmra[i:i + 1],
-                          pm_dec_mas=c.pmdec[i:i + 1], parallax_mas=np.nan_to_num(c.plx[i:i + 1]))
-        return (float(r[0][0]), float(r[1][0]), None if obs is None else float(r[4][0]),
-                None if obs is None else float(r[3][0]))
-    raise _error(404, "unknown_target", f"unknown target {name!r} (use a body name or 'HR <number>')", value=name)
+    """(ra, dec, alt, az) of a body name or 'HR <n>' star at t (astro.astrometry.resolve_target)."""
+    from pinneapple_physics.astro.astrometry import UnknownTarget, resolve_target
+    try:
+        return resolve_target(name, t, obs, eph=EPH)
+    except UnknownTarget as exc:
+        raise _error(404, "unknown_target", exc.args[0], value=name) from exc
 
 
 @app.get("/api/analysis/separation")
@@ -593,16 +544,7 @@ def target(name: str = "jupiter", lat: float = -23.5505, lon: float = -46.6333, 
     msep = frames.angular_separation(ra, dec, moon.ra, moon.dec)
     X = airmass(alt)
     dark = sun < -18
-    ok = dark & (alt >= min_alt)
-    win = None
-    if ok.any():
-        idx = np.nonzero(ok)[0]
-        runs = np.split(idx, np.nonzero(np.diff(idx) > 1)[0] + 1)
-        best = max(runs, key=lambda r: len(r))
-        k = best[np.argmax(alt[best])]
-        win = {"start": _iso(jds[best[0]]), "end": _iso(jds[best[-1]]), "best": _iso(jds[k]),
-               "max_alt": float(alt[k]), "airmass": float(X[k]), "moon_separation": float(msep[k]),
-               "moon_alt": float(moon.alt_apparent[k]), "hours": len(best) / 6.0}
+    win = observing_window(jds, alt, sun, moon.alt_apparent, msep, min_alt)
     return {"name": name, "t": tt.iso(), "jd": jds.tolist(), "times": [Time(j).iso() for j in jds[::6]],
             "alt": np.round(alt, 3).tolist(), "airmass": [None if not np.isfinite(x) or x > 40 else round(float(x), 3)
                                                         for x in X],
@@ -672,27 +614,8 @@ def blackbody(T: float = Query(5772.0, ge=500, le=60000)):
 
 @lru_cache(maxsize=16)
 def _events(day_jd: float, days: int, lat: float, lon: float):
-    obs = Observer(lat, lon, 0.0)
-    jd1 = day_jd + days
-    ev = []
-    for e in lunar_phase_events(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "moon"})
-    for e in seasons(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "season"})
-    for b in PLANETS:
-        for e in planet_events(b, day_jd, jd1, EPH):
-            ev.append({**e, "kind": "planet", "body": b, "type": e["event"], "event": f"{b.capitalize()} {e['event']}"})
-    for e in lunar_eclipses(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "eclipse"})
-    for e in solar_eclipses(day_jd, jd1, obs, EPH):
-        ev.append({**e, "kind": "eclipse"})
-    for e in planetary_transits(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "transit"})
-    for e in ev:
-        e.pop("jd", None)
-        if "local" in e:
-            e["local"].pop("jd", None)
-    return sorted(ev, key=lambda e: e["utc"])
+    """The merged event list, cached (it takes seconds): astro.phenomena.events for this window and place."""
+    return phenomena_events(day_jd, day_jd + days, Observer(lat, lon, 0.0), eph=EPH)
 
 
 @app.get("/api/analysis/events")
@@ -787,27 +710,12 @@ def engine_surrogate(body: str = "mars", t: str | None = None, days: int = Query
 def engine_integrators(years: float = Query(2.0, gt=0, le=20), dt_hours: float = Query(6.0, ge=0.5, le=48)):
     """Leapfrog, Yoshida-4 and RK4 on the Sun-planets-Moon problem from DE421 initial conditions: energy and
     angular-momentum conservation, and the position difference to DE421."""
-    from pinneapple_physics.astro.nbody import SOLAR_SYSTEM, initial_state, integrate
+    from pinneapple_physics.astro.nbody import compare_integrators
     key = ("int", years, dt_hours)
     if key in _CACHE:
         return _CACHE[key]
-    jd0 = 2451545.0
-    r0, v0, mu = initial_state(jd0)
-    out = {"years": years, "dt_hours": dt_hours, "methods": {}}
     with _HEAVY:
-        for m in ("leapfrog", "yoshida4", "rk4"):
-            t0 = time.time()
-            res = integrate(r0, v0, mu, years * 365.25 * 86400, dt_hours * 3600, m, n_out=60)
-            jd = jd0 + res["t_s"] / 86400
-            errs = {}
-            for b in ("earth", "mars", "jupiter"):
-                k = SOLAR_SYSTEM.index(b)
-                p, _ = EPH.barycentric(b, jd)
-                errs[b] = np.linalg.norm(res["r"][:, k] - p, axis=1).round(2).tolist()
-            out["methods"][m] = {"rel_energy_error": res["rel_energy_error"].tolist(),
-                                 "rel_angmom_error": res["rel_angmom_error"].tolist(), "error_vs_de421_km": errs,
-                                 "force_evals": res["n_force_evals"], "seconds": time.time() - t0}
-        out["t_days"] = (res["t_s"] / 86400).tolist()
+        out = compare_integrators(years, dt_hours, eph=EPH)
     _CACHE[key] = out
     return out
 

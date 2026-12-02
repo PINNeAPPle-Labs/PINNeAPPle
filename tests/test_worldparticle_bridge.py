@@ -3,8 +3,12 @@ import numpy as np
 import pytest
 
 from pinneapple_simulation.external_solvers.worldparticle import (
-    WorldParticleState, WorldParticleBackend, load_worldparticle_npz,
-    save_worldparticle_npz, worldparticle_to_upd, validate_worldparticle_rollout,
+    WorldParticleBackend,
+    WorldParticleState,
+    load_worldparticle_npz,
+    save_worldparticle_npz,
+    validate_worldparticle_rollout,
+    worldparticle_to_upd,
 )
 
 
@@ -19,7 +23,7 @@ def test_npz_roundtrip(tmp_path):
 
 
 def test_invalid_csr():
-    with pytest.raises(ValueError, match="CSR"):
+    with pytest.raises(ValueError, match="CSR|out of bounds"):
         WorldParticleState(
             np.zeros((2, 3)), np.zeros((2, 3)), np.ones((2, 1)),
             neighbors_index=np.array([5]), neighbors_row_splits=np.array([0, 1, 1]),
@@ -36,7 +40,7 @@ def test_upd_and_metrics():
 
 
 def test_torch_model_rollout_cpu():
-    torch = pytest.importorskip("torch")
+    pytest.importorskip("torch")
     class ConstantVelocity:
         def __call__(self, pos, vel, feats, box, box_feats, **kwargs):
             return pos + vel * 0.2, vel

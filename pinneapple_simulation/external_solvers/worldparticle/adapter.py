@@ -5,9 +5,10 @@ Uses the upstream TrajectoryModel API, not a copied/modified implementation.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 import numpy as np
 
@@ -28,7 +29,7 @@ class WorldParticleState:
     def validate(self) -> None:
         p, v = np.asarray(self.position), np.asarray(self.velocity)
         f = np.asarray(self.feats)
-        if p.ndim != 2 or p.shape[1] != 3 or v.shape != p:
+        if p.ndim != 2 or p.shape[1] != 3 or v.shape != p.shape:
             raise ValueError("position and velocity must have identical [N,3] shapes")
         if f.ndim != 2 or f.shape[0] != len(p):
             raise ValueError("feats must have shape [N,F]")

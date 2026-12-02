@@ -17,11 +17,11 @@ it, and the verdict:
 The pull requests that implemented it and what is still to do are at the end. `scripts/check_app_helpers.py` (run in CI) keeps new
 duplicates out; see [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-Work streams that were in flight during the audit are left alone and audited after they merge: observatory AI
-features, playground, zoo v2, black-hole zoo (`examples/black_hole_weather`, `pinneapple_physics/blackhole`),
-multiscale ensemble (`pinneapple_physics/ensemble.py`), rover dashboard v3 (`dashboard/static.py`, studio,
-terramechanics), equal-budget benchmark / benchmark API (`pinneapple_analysis/benchmark`, `aero/panel.py`,
-`inverse_problems/heat_transfer.py`, Benchmark `exp/09`).
+Work streams that were in flight during the audit are left alone and audited after they merge: playground, zoo v2,
+black-hole zoo (`examples/black_hole_weather`, `pinneapple_physics/blackhole`), multiscale ensemble
+(`pinneapple_physics/ensemble.py`), rover dashboard v3 (`dashboard/static.py`, studio, terramechanics), equal-budget
+benchmark / benchmark API (`pinneapple_analysis/benchmark`, `aero/panel.py`, `inverse_problems/heat_transfer.py`,
+Benchmark `exp/09`). The observatory AI stream has merged and has been audited (see "Work streams merged").
 
 ## Summary
 
@@ -68,7 +68,7 @@ and `pinneapple_analysis.inverse_problems.heat_transfer`.
 | `model_lineage/api.py` `_graph_payload`, `_is_lineage_json` | per-artifact flags, hash verification, overall status | — | move | `Lineage.summary`, `Lineage.looks_like` |
 | `simulation_comparator/api.py` tolerance roll-up | per-field PASS / FAIL against a tolerance | — | move | `cae.compare.compare(..., tolerance=)` |
 | `simulation_preflight/api.py` `_snippets`, `_is_result` | source lines around each finding; detect result files | — | move | `pinneapple_data.preflight.attach_snippets`, `drop_results` |
-| `observatory/api.py` `target` window, `_target_vec`, `_body_now`, `_events`, `engine_integrators`, `_satellites` | observing window, target resolution, body summary, merged event list, integrator comparison, TLE merging | parts in `pinneapple_physics.astro` | move, **after** the observatory AI stream merges | `astro.phenomena.observing_window`, `astrometry.resolve_target`, `phenomena.body_summary`, `phenomena.events`, `nbody.compare_integrators`, `satellites.load_tles` |
+| `observatory/api.py` `target` window, `_target_vec`, `_body_now`, `_events`, `engine_integrators`, `_satellites` | observing window, target resolution, body summary, merged event list, integrator comparison, TLE merging | parts in `pinneapple_physics.astro` | move | `astro.phenomena.observing_window`, `astrometry.resolve_target`, `phenomena.body_summary`, `phenomena.events`, `nbody.compare_integrators`, `satellites.load_tles` |
 | `observatory/tools/make_textures.py` | procedural planet textures | — | stays (asset build) | — |
 | `simulation_metadata/api.py` | calls the library | — | glue | — |
 
@@ -191,6 +191,14 @@ reusable logic in the library (`pinneapple_hub/zoo/{checks,export,web}`, `pinnea
 | `scripts/zoo/publish_to_hub.py` | command line of the zoo's Hub publication | glue: `plan`, `publish`, the Parquet copies, cards, Space and every Hub check are in `pinneapple_hub.zoo.publish`, `.parquet`, `.hub_cards` |
 | `apps/zoo_space/` (`index.html`, `app.js`, `space.css`) | page of the static zoo demo Space | UI over the data of `pinneapple_hub.zoo.demo.export_space` and the runtime `pinneapple_hub/zoo/web`; charts and widgets are the Playground's |
 
+The observatory AI stream (#663) merged too, and the app was one of the audit's `move` rows. The six analyses it
+composed itself are library functions now — `satellites.load_tles`, `astrometry.resolve_target`,
+`phenomena.body_summary`, `phenomena.observing_window`, `phenomena.events`, `nbody.compare_integrators` — each with
+its docstring and a test that pins the values the app returned before the move (`tests/test_observatory.py`, and the
+library side in `tests/test_astro_accuracy.py`). What stays in `apps/observatory/observatory/api.py` is glue: the
+in-memory TLE cache and its TTL, the `lru_cache` in front of a year of events, the bounded result cache with the
+heavy-slot guard, the `OBS_*` settings and the error codes the page translates.
+
 ## Pull requests
 
 All merged, each with its tests (against closed forms, published values or independent algorithms) and green CI.
@@ -215,7 +223,6 @@ All merged, each with its tests (against closed forms, published values or indep
 
 | Item | Why it waits |
 |---|---|
-| Observatory analyses (`observing_window`, `resolve_target`, `body_summary`, `events`, `compare_integrators`, `load_tles`) | the observatory AI work stream is still open |
 | Black-hole run storage (`load_run`, checkpoint loop) | the black-hole zoo work stream is still open |
 | `apps/inverse_heat/engine.py` alias | the benchmark-API stream edits `inverse_problems/heat_transfer.py` |
 | Physics-ensemble examples: `ic_coefficients`, `ParametricPINN`, the Adam + cosine training loop, ring-graph adapters, selection timeline (duplicated between `five_model_families_gif.py`, `fno_pinn_gnn_solvers.py`, `compare_lookahead_gif.py`, `sensor_noise_gif.py`) | next pass |

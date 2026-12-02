@@ -33,19 +33,25 @@ from . import galactic
 from .astrometry import (
                         Apparent,
                         Observer,
+                        UnknownTarget,
                         airmass,
                         apparent,
                         extinction_mag,
                         refraction_deg,
+                        resolve_target,
                         star_apparent,
 )
 from .ephemeris import AU_KM, BODIES, PLANETS, Ephemeris, default_ephemeris
 from .frames import angular_separation, position_angle
+from .nbody import compare_integrators
 from .phenomena import (
+                        body_summary,
+                        events,
                         lunar_eclipses,
                         lunar_phase_events,
                         magnitude,
                         moon_phase,
+                        observing_window,
                         planet_events,
                         planetary_transits,
                         rise_transit_set,
@@ -56,7 +62,10 @@ from .phenomena import (
 )
 from .timescales import Time, gast_hours
 
-__all__ = ["galactic", "Apparent", "Observer", "airmass", "apparent", "extinction_mag", "refraction_deg", "star_apparent",
+__all__ = ["galactic", "Apparent", "Observer", "UnknownTarget", "airmass", "apparent", "extinction_mag",
+           "refraction_deg", "resolve_target", "star_apparent",
            "AU_KM", "BODIES", "PLANETS", "Ephemeris", "default_ephemeris", "angular_separation", "position_angle",
-           "lunar_eclipses", "lunar_phase_events", "magnitude", "moon_phase", "planet_events", "planetary_transits",
-           "rise_transit_set", "seasons", "sky_state", "solar_eclipses", "twilight_events", "Time", "gast_hours"]
+           "compare_integrators",
+           "body_summary", "events", "lunar_eclipses", "lunar_phase_events", "magnitude", "moon_phase",
+           "observing_window", "planet_events", "planetary_transits", "rise_transit_set", "seasons", "sky_state",
+           "solar_eclipses", "twilight_events", "Time", "gast_hours"]

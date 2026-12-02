@@ -88,6 +88,18 @@ analysis and returns samples a few minutes apart; the browser interpolates them,
 the server's precession-nutation matrix and the sidereal time, and draws (three.js r169, vendored with the library).
 Refraction and extinction of the stars are applied in the vertex shader with the same formulas as the library.
 
+The analyses are library functions, not app code, so a `pip install` user gets the same numbers these panels show:
+
+- `satellites.load_tles` — the CelesTrak groups merged, one entry per NORAD number (or a local TLE file);
+- `astrometry.resolve_target` — "body or `HR <n>`" to `ra, dec, alt, az`;
+- `phenomena.body_summary` — one body now: place, distance, light time, diameter, magnitude, phase, air mass;
+- `phenomena.observing_window` — the best stretch of a sampled night, and the `phenomena.events` list that merges
+  phases, seasons, planets, eclipses and transits;
+- `nbody.compare_integrators` — leapfrog, Yoshida-4 and RK4 side by side against the ephemeris.
+
+The app keeps what is its own: the in-memory TLE cache, the caches in front of a year of events and of the integrator
+runs, the `OBS_*` settings and the error codes the page translates.
+
 ## Checking it
 
 `pytest tests/test_astro_accuracy.py tests/test_observatory.py` runs the accuracy checks

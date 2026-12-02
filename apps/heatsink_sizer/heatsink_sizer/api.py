@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import List, Literal, Optional
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -20,9 +20,8 @@ from pydantic import BaseModel, Field
 
 from pinneapple_design.thermal.heatsink.engine import H_BAND, DesignInput, OperatingInput, evaluate_design
 from pinneapple_design.thermal.heatsink.sizer import PROCESSES, SizingRequest, size
+from pinneapple_design.thermal.heatsink.surrogate import COMMON_RANGES, MODE_RANGES, load_surrogates
 from pinneapple_physics.closed_form.plate_fin_heatsink import MATERIALS
-
-from .surrogate import COMMON_RANGES, MODE_RANGES, load_surrogates
 
 # apps/_shared: login, busy limiter and the vendored three.js used by every app
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "_shared"))
@@ -30,11 +29,14 @@ from appkit import BusyLimiter, install  # noqa: E402
 
 VERSION = "1.0.0"
 STATIC = os.path.join(os.path.dirname(__file__), "static")
+# the app's trained surrogates (python -m pinneapple_design.thermal.heatsink.surrogate --artifacts <this dir>)
+ARTIFACTS = os.environ.get("PINNEAPPLE_HEATSINK_ARTIFACTS") or os.path.join(os.path.dirname(__file__), "..",
+                                                                            "artifacts")
 
 app = FastAPI(title="HeatSink Sizer", version=VERSION,
               description="Plate-fin heat sink sizing with verified physics (PINNeAPPle).")
 install(app, prefix="HSS")
-_SURROGATES = load_surrogates()
+_SURROGATES = load_surrogates(ARTIFACTS)
 _SIZING = BusyLimiter("HSS_MAX_SIZING")
 
 MaterialName = Literal[tuple(MATERIALS)]  # type: ignore[valid-type]
@@ -56,8 +58,8 @@ class OperatingModel(BaseModel):
     air_velocity_m_s: float = Field(2.0, ge=0, le=30)
     source_width_mm: float = Field(30, gt=1, le=500)
     source_depth_mm: float = Field(30, gt=1, le=500)
-    source_x_mm: Optional[float] = Field(None, ge=0)
-    source_y_mm: Optional[float] = Field(None, ge=0)
+    source_x_mm: float | None = Field(None, ge=0)
+    source_y_mm: float | None = Field(None, ge=0)
     tim_k_mm2_w: float = Field(10, ge=0, le=1000)
     t_limit_c: float = Field(85, gt=-40, le=250)
 
@@ -78,9 +80,9 @@ class SizeModel(BaseModel):
     max_width_mm: float = Field(100, gt=5, le=500)
     max_depth_mm: float = Field(100, gt=5, le=500)
     max_height_mm: float = Field(50, gt=10, le=300)
-    materials: List[MaterialName] = ["al6063"]
+    materials: list[MaterialName] = ["al6063"]
     process: Literal[tuple(PROCESSES)] = "extruded"  # type: ignore[valid-type]
-    max_pressure_drop_pa: Optional[float] = Field(None, gt=0)
+    max_pressure_drop_pa: float | None = Field(None, gt=0)
     objective: Literal["mass", "volume", "temperature"] = "mass"
 
 

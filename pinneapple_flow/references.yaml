@@ -208,6 +208,22 @@ brenner2008fem:
   kind: book
   topics: [finite_elements, poisson]
 
+jin2014fem:
+  title: "The Finite Element Method in Electromagnetics (3rd ed.)"
+  authors: [J.-M. Jin]
+  year: 2014
+  venue: "Wiley-IEEE Press"
+  kind: book
+  topics: [finite_elements, edge_elements, electromagnetics]
+
+bossavit1998:
+  title: "Computational Electromagnetism: Variational Formulations, Complementarity, Edge Elements"
+  authors: [A. Bossavit]
+  year: 1998
+  venue: "Academic Press"
+  kind: book
+  topics: [edge_elements, gauge, electromagnetics]
+
 moukalled2016fvm:
   title: "The Finite Volume Method in Computational Fluid Dynamics"
   authors: [F. Moukalled, L. Mangani, M. Darwish]
@@ -569,3 +585,30 @@ kovasznay1948:
   kind: article
   topics: [kovasznay, benchmark, validation]
   checked: "text cited in the CFD repository's PINN references; DOI not resolved online"
+
+stone1974crossvalidation:
+  title: "Cross-Validatory Choice and Assessment of Statistical Predictions"
+  authors: [M. Stone]
+  year: 1974
+  venue: "Journal of the Royal Statistical Society: Series B 36(2), 111-147"
+  doi: "10.1111/j.2517-6161.1974.tb00994.x"
+  kind: article
+  topics: [cross-validation, model-selection]
+
+vovk2015crossconformal:
+  title: "Cross-conformal predictors"
+  authors: [V. Vovk]
+  year: 2015
+  venue: "Annals of Mathematics and Artificial Intelligence 74(1-2), 9-28"
+  doi: "10.1007/s10472-013-9368-4"
+  kind: article
+  topics: [conformal-prediction, uncertainty]
+
+barber2021jackknifeplus:
+  title: "Predictive inference with the jackknife+"
+  authors: [R. F. Barber, E. J. Candes, A. Ramdas, R. J. Tibshirani]
+  year: 2021
+  venue: "Annals of Statistics 49(1), 486-507"
+  doi: "10.1214/20-AOS1965"
+  kind: article
+  topics: [conformal-prediction, uncertainty]

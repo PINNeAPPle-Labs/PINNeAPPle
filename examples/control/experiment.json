@@ -1,0 +1,200 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/control",
+ "title": "Control engineering: an inverted pendulum and a submarine",
+ "description": "Two unstable systems and the control that holds them. Inverted pendulum on a cart: the upright pole at +sqrt(g/l), LQR gains from the Riccati equation, an energy swing-up from hanging, the catch and a push. Submarine depth-keeping: why the depth equilibrium is unstable, and why what the controller commands matters as much as its gains.",
+ "domain": "control engineering",
+ "methods": [
+  "LQR",
+  "Monte Carlo robustness",
+  "Nelder-Mead tuning",
+  "PID",
+  "closed-loop eigenvalues",
+  "energy-based swing-up",
+  "linearisation",
+  "pole placement"
+ ],
+ "modules": [
+  "pinneapple_simulation.naval",
+  "pinneapple_simulation.naval.submarine",
+  "pinneapple_systems.control"
+ ],
+ "params": {
+  "disturbance_kg": 1500.0,
+  "t_disturbance_s": 60.0,
+  "t_end_s": 1800.0,
+  "dt_s": 0.25,
+  "parameters": "illustrative (pinneapple_simulation.naval.ILLUSTRATIVE)"
+ },
+ "scripts": [
+  "cartpole_swing_up.py",
+  "submarine_depth.py"
+ ],
+ "metrics": [
+  {
+   "name": "open_loop_doubling_time",
+   "value": 146.80932907882882,
+   "unit": "s",
+   "how": "ln 2 / sqrt(-dB/dz / m_eff) at 100 m"
+  },
+  {
+   "name": "open_loop_time_to_limit",
+   "value": 642.0,
+   "unit": "s",
+   "how": "no control: time to the 600 m study limit"
+  },
+  {
+   "name": "target_mass_z_min",
+   "value": 99.77488559872776,
+   "unit": "m",
+   "how": "PID -> target tank mass, pump as a rate-limited servo"
+  },
+  {
+   "name": "target_mass_z_max",
+   "value": 102.39006538837005,
+   "unit": "m",
+   "how": "same run"
+  },
+  {
+   "name": "target_mass_final_tank",
+   "value": 18500.00002723524,
+   "unit": "kg",
+   "how": "same run"
+  },
+  {
+   "name": "target_mass_max_real",
+   "value": -0.009933524883258181,
+   "unit": "1/s",
+   "how": "largest real part of the linearised closed loop"
+  },
+  {
+   "name": "pump_flow_max_real",
+   "value": 0.009101154180146509,
+   "unit": "1/s",
+   "how": "same PID commanding the pump flow: linearised closed loop"
+  },
+  {
+   "name": "placed_gains_z_max",
+   "value": 101.96635438427445,
+   "unit": "m",
+   "how": "gains placed on the linear model (wn = 8x growth rate, zeta = 0.8)"
+  },
+  {
+   "name": "optimized_iae",
+   "value": 213.29564982667404,
+   "unit": "m s",
+   "how": "Nelder-Mead from the example's gains, pump travel <= 1.2x"
+  },
+  {
+   "name": "robust_fraction_stable",
+   "value": 1.0,
+   "unit": "-",
+   "how": "32 samples, kh +-30 %, drag /3 to x3"
+  },
+  {
+   "name": "cartpole_unstable_pole",
+   "value": 4.429446918033108,
+   "unit": "1/s",
+   "how": "linearised at upright; analytic sqrt(g/l)"
+  },
+  {
+   "name": "cartpole_catch_time",
+   "value": 4.32,
+   "unit": "s",
+   "how": "energy swing-up from 177 deg, cart acceleration <= 3 m/s^2"
+  },
+  {
+   "name": "cartpole_push_recovery",
+   "value": 1.19,
+   "unit": "s",
+   "how": "back within 2 deg after a 0.1 s push of -25 rad/s^2"
+  },
+  {
+   "name": "cartpole_free_fall_time",
+   "value": 1.185,
+   "unit": "s",
+   "how": "no control: 1 deg to 90 deg"
+  }
+ ],
+ "checks": [
+  {
+   "name": "reproduces_illustrative_open_loop",
+   "passed": true,
+   "value": 642.0,
+   "reference": 642.0,
+   "rtol": null,
+   "atol": 0.5,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "open loop reaches 600 m at t = 642 s (illustrative example)",
+   "kind": "physical"
+  },
+  {
+   "name": "reproduces_illustrative_pid_band",
+   "passed": true,
+   "value": [
+    99.77488559872776,
+    102.39006538837005
+   ],
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "target-mass PID holds 99.77-102.39 m (illustrative example)",
+   "kind": "physical"
+  },
+  {
+   "name": "pump_flow_command_unstable",
+   "passed": true,
+   "value": 0.009101154180146509,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": 0.0,
+   "detail": "",
+   "label": "same PID on the pump flow: linear closed loop unstable",
+   "kind": "physical"
+  },
+  {
+   "name": "cartpole_pole_is_sqrt_g_over_l",
+   "passed": true,
+   "value": 4.429446918033108,
+   "reference": 4.4294469180700204,
+   "rtol": null,
+   "atol": 1e-06,
+   "max": null,
+   "min": null,
+   "detail": "",
+   "label": "linearised unstable pole equals sqrt(g/l)",
+   "kind": "physical"
+  }
+ ],
+ "files": {
+  "figures": [
+   "results/cartpole.png",
+   "results/submarine_depth.png"
+  ],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "results/cartpole.json",
+   "results/submarine_depth.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/guides/control_engineering.md",
+  "script": "examples/control/submarine_depth.py"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "a6b526a7"
+ }
+}

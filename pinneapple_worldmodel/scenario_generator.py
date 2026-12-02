@@ -19,9 +19,10 @@ Supported physical domains
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from .scenario import PhysicsScenario, BUILTIN_SCENARIOS
 
@@ -39,12 +40,12 @@ class ScenarioSpec:
     """
     scenario:    PhysicsScenario
     domain:      str                        # e.g. "pipe", "cylinder", "cavity"
-    geometry:    Dict[str, Any]             # geometry parameters (length, diameter, …)
-    fluid:       Dict[str, Any]             # fluid properties (density, viscosity, …)
-    boundary_conditions: Dict[str, Any]    # inlet/outlet/wall BCs
-    initial_conditions:  Dict[str, Any]    # IC type + parameters
-    sensor_config: Dict[str, Any]           # suggested camera / sensor setup
-    extra: Dict[str, Any] = field(default_factory=dict)
+    geometry:    dict[str, Any]             # geometry parameters (length, diameter, …)
+    fluid:       dict[str, Any]             # fluid properties (density, viscosity, …)
+    boundary_conditions: dict[str, Any]    # inlet/outlet/wall BCs
+    initial_conditions:  dict[str, Any]    # IC type + parameters
+    sensor_config: dict[str, Any]           # suggested camera / sensor setup
+    extra: dict[str, Any] = field(default_factory=dict)
 
     # Convenience pass-throughs
     @property
@@ -95,7 +96,7 @@ class ScenarioGenerator:
 
     def __init__(
         self,
-        default_grid_2d: Tuple[int, int] = (64, 64),
+        default_grid_2d: tuple[int, int] = (64, 64),
         default_n_steps:  int = 32,
         device:           str = "cpu",
     ) -> None:
@@ -107,7 +108,7 @@ class ScenarioGenerator:
     # Public entry points
     # ------------------------------------------------------------------
 
-    def from_dict(self, spec_dict: Dict[str, Any]) -> ScenarioSpec:
+    def from_dict(self, spec_dict: dict[str, Any]) -> ScenarioSpec:
         """Build a ScenarioSpec from a JSON-like dict."""
         return _dict_to_spec(spec_dict, self.default_grid_2d, self.default_n_steps)
 
@@ -115,15 +116,32 @@ class ScenarioGenerator:
         """Build a ScenarioSpec from a JSON string."""
         return self.from_dict(json.loads(json_str))
 
-    def from_prompt(self, prompt: str) -> ScenarioSpec:
+    def from_prompt(self, prompt: str, llm: Any = None) -> ScenarioSpec:
         """Build a ScenarioSpec from a natural-language prompt.
 
         Parses keywords to identify the physics domain, geometry, and
         parameters.  Falls back to a default NS2D cavity scenario if the
         prompt is too ambiguous.
+
+        ``llm`` is consulted only when none of the keyword lists matched, and it
+        only replaces that default -- a prompt that matched returns the spec this
+        method always returned, byte for byte. What a model proposes goes through
+        :func:`_propose_spec` first. ``extra["source"]``, present only when
+        ``llm`` was given, says which of the three answered: ``"keywords"``,
+        ``"llm"`` or ``"default"``.
         """
-        d = _prompt_to_dict(prompt)
-        return self.from_dict(d)
+        d, matched = _matched_from_prompt(prompt)
+        source = None
+        if llm is not None:
+            proposed = None if matched else _propose_spec(prompt, llm)
+            if proposed is not None:
+                d, source = proposed, "llm"
+            else:
+                source = "keywords" if matched else "default"
+        spec = self.from_dict(d)
+        if source is not None:
+            spec.extra["source"] = source
+        return spec
 
     def from_name(self, name: str) -> ScenarioSpec:
         """Return a ScenarioSpec for a built-in scenario by name."""
@@ -169,7 +187,7 @@ class ScenarioGenerator:
 # Internal builders
 # ---------------------------------------------------------------------------
 
-_FLUID_DB: Dict[str, Dict[str, float]] = {
+_FLUID_DB: dict[str, dict[str, float]] = {
     "water":    {"rho": 997.0,  "mu": 8.9e-4, "Pr": 6.9,   "cp": 4182.0},
     "air":      {"rho": 1.225,  "mu": 1.81e-5, "Pr": 0.71, "cp": 1005.0},
     "oil":      {"rho": 870.0,  "mu": 0.05,    "Pr": 300.0, "cp": 1900.0},
@@ -177,7 +195,7 @@ _FLUID_DB: Dict[str, Dict[str, float]] = {
     "co2":      {"rho": 1.977,  "mu": 1.47e-5, "Pr": 0.77,  "cp": 844.0},
 }
 
-_DOMAIN_TO_PDE: Dict[str, str] = {
+_DOMAIN_TO_PDE: dict[str, str] = {
     "pipe":         "ns2d",
     "cylinder":     "ns2d",
     "cavity":       "ns2d",
@@ -194,7 +212,7 @@ _DOMAIN_TO_PDE: Dict[str, str] = {
     "waveguide":    "wave",
 }
 
-_DOMAIN_TO_BC: Dict[str, Dict[str, Any]] = {
+_DOMAIN_TO_BC: dict[str, dict[str, Any]] = {
     "pipe":     {"inlet": "velocity_inlet", "outlet": "pressure_outlet", "walls": "no_slip"},
     "cylinder": {"farfield": "freestream", "body": "no_slip"},
     "cavity":   {"lid": "moving_wall", "walls": "no_slip"},
@@ -202,10 +220,35 @@ _DOMAIN_TO_BC: Dict[str, Dict[str, Any]] = {
     "plate":    {"bottom": "fixed_temperature", "top": "convective"},
 }
 
+# The domains this module documents at the top, and the regimes a draft may
+# claim. Only the two geometries ``classify_flow_regime`` has thresholds for are
+# checked: a cavity or a plate stated as "turbulent" is left alone rather than
+# compared with a pipe-transition table that does not describe it.
+_DOMAINS: tuple[str, ...] = (
+    "fluid_dynamics", "heat_transfer", "mass_transfer", "combustion",
+    "hvac", "reservoir", "structural", "electromagnetics",
+)
+_REGIMES: tuple[str, ...] = ("stokes", "laminar", "transitional", "turbulent")
+_FLOW_GEOMETRY: dict[str, str] = {
+    "pipe": "internal_pipe", "channel": "internal_pipe", "backward_step": "internal_pipe",
+    "cylinder": "external_bluff_body",
+}
+
+# ``PhysicsGuardrail``'s dimensional table is keyed by ProblemSpec kinds and this
+# module's by its own five; the plainest member of each family is what a draft
+# carries.
+_GUARDRAIL_KINDS: dict[str, str] = {
+    "ns2d": "navier_stokes_incompressible",
+    "heat": "heat_equation",
+    "advection": "advection_diffusion",
+    "elasticity": "linear_elasticity",
+    "wave": "wave_equation",
+}
+
 
 def _dict_to_spec(
-    d: Dict[str, Any],
-    default_grid: Tuple[int, int],
+    d: dict[str, Any],
+    default_grid: tuple[int, int],
     default_n_steps: int,
 ) -> ScenarioSpec:
     """Core builder: dict → ScenarioSpec."""
@@ -215,7 +258,7 @@ def _dict_to_spec(
     pde_kind = _DOMAIN_TO_PDE.get(geom_key, "ns2d")
 
     # Geometry
-    geom: Dict[str, Any] = {"type": geom_key}
+    geom: dict[str, Any] = {"type": geom_key}
     for key in ("length", "diameter", "width", "height", "radius",
                 "chord", "span", "thickness", "resolution"):
         if key in d:
@@ -232,7 +275,7 @@ def _dict_to_spec(
     mu   = fluid["mu"]
     rho  = fluid["rho"]
     U    = Re * mu / (rho * Lref)
-    param_ranges: Dict[str, Tuple[float, float]] = {"Re": (Re * 0.5, Re * 2.0)}
+    param_ranges: dict[str, tuple[float, float]] = {"Re": (Re * 0.5, Re * 2.0)}
     if pde_kind == "heat":
         alpha = mu / (rho * fluid.get("cp", 1000.0))
         param_ranges = {"alpha": (alpha * 0.5, alpha * 2.0)}
@@ -293,12 +336,22 @@ def _dict_to_spec(
     )
 
 
-def _prompt_to_dict(prompt: str) -> Dict[str, Any]:
+def _prompt_to_dict(prompt: str) -> dict[str, Any]:
     """Heuristic keyword extractor: prompt → spec dict."""
+    return _matched_from_prompt(prompt)[0]
+
+
+def _matched_from_prompt(prompt: str) -> tuple[dict[str, Any], bool]:
+    """The keyword extractor, and whether any of its lists matched anything.
+
+    ``False`` says every value it returns is a default -- cavity, air, Re = 1000
+    -- which is the one case :meth:`ScenarioGenerator.from_prompt` may offer to a
+    model instead of silently answering with them.
+    """
     p = prompt.lower()
 
     # Geometry detection
-    geom = "cavity"
+    geom, geom_hit = "cavity", False
     for keyword, key in [
         ("pipe", "pipe"), ("cylinder", "cylinder"), ("channel", "channel"),
         ("backward step", "backward_step"), ("cavity", "cavity"),
@@ -307,14 +360,14 @@ def _prompt_to_dict(prompt: str) -> Dict[str, Any]:
         ("beam", "beam"), ("waveguide", "waveguide"),
     ]:
         if keyword in p:
-            geom = key
+            geom, geom_hit = key, True
             break
 
     # Fluid detection
-    fluid = "air"
+    fluid, fluid_hit = "air", False
     for f in ("water", "oil", "hydrogen", "co2", "air"):
         if f in p:
-            fluid = f
+            fluid, fluid_hit = f, True
             break
 
     # Reynolds number
@@ -330,12 +383,117 @@ def _prompt_to_dict(prompt: str) -> Dict[str, Any]:
     elif any(k in p for k in ("mixing", "concentration", "species")):
         domain = "mass_transfer"
 
-    return {
+    d = {
         "domain":   domain,
         "geometry": geom,
         "fluid":    fluid,
         "Re":       Re,
     }
+    return d, geom_hit or fluid_hit or re_match is not None
+
+
+def _propose_spec(prompt: str, llm: Any) -> dict[str, Any] | None:
+    """Ask the model for the dict :meth:`ScenarioGenerator.from_dict` accepts,
+    for a prompt no keyword matched, and keep it only if everything in it checks.
+
+    The enums ``_dict_to_spec`` merely ``.get``s (domain, geometry, fluid) are
+    refused here instead of silently becoming ns2d/pipe/air; ``Re`` must be a
+    positive finite number; the regime the model states must be the one
+    ``classify_flow_regime`` gives the Re the draft carries; and the draft's
+    parameters must pass ``PhysicsGuardrail.check_parameters`` -- the model-free
+    half of the guardrail, which is all a draft can be held to before a trained
+    model exists. ``None`` means the proposal did not survive, and the caller
+    keeps its own default.
+    """
+    from pinneapple_llm.assist import ProposalSchema, SchemaField, propose_and_check
+
+    schema = ProposalSchema([
+        SchemaField("domain", "str", enum=_DOMAINS, required=True),
+        SchemaField("geometry", "str", enum=tuple(_DOMAIN_TO_PDE), required=True),
+        SchemaField("fluid", "str", enum=tuple(_FLUID_DB), required=True),
+        SchemaField("Re", "float", required=True),
+        SchemaField("regime", "str", enum=_REGIMES, required=True),
+        SchemaField("sensors", "list"),
+    ])
+
+    def positive_re(values: dict[str, Any]) -> str | None:
+        re_ = values.get("Re")
+        if re_ is not None and not (math.isfinite(re_) and re_ > 0):
+            return f"Re={re_!r} is not a positive, finite Reynolds number"
+        return None
+
+    def regime_agrees(values: dict[str, Any]) -> str | None:
+        flow = _FLOW_GEOMETRY.get(str(values.get("geometry")))
+        if flow is None or "Re" not in values or "regime" not in values or values.get("fluid") not in _FLUID_DB:
+            return None
+        from pinneapple_analysis.verification.dimensional_analysis import (
+            classify_flow_regime,
+            compute_dimensionless_numbers,
+        )
+
+        props = _FLUID_DB[values["fluid"]]
+        # The number the classifier sees is the one the drafted spec will carry,
+        # recomputed through the fluid it names rather than trusted as typed.
+        numbers = compute_dimensionless_numbers(
+            velocity=values["Re"] * props["mu"] / props["rho"], length=1.0,
+            density=props["rho"], dynamic_viscosity=props["mu"],
+        )
+        if numbers.reynolds is None:
+            return f"the Reynolds number could not be computed from {values['fluid']!r}"
+        actual = classify_flow_regime(numbers.reynolds, geometry=flow).split()[0].lower()
+        if actual != str(values["regime"]).lower():
+            return (f"regime {values['regime']!r} was stated, but Re={numbers.reynolds:.4g} in a "
+                    f"{values['geometry']} is {actual!r}")
+        return None
+
+    def guardrail_accepts(values: dict[str, Any]) -> str | None:
+        missing = [k for k in ("geometry", "fluid", "Re") if k not in values]
+        if missing:
+            return None                       # reported as a missing required field already
+        from pinneapple_llm.guardrail import PhysicsGuardrail
+
+        result = PhysicsGuardrail(_draft_problem_spec(values)).check_parameters()
+        return None if result.passed else f"PhysicsGuardrail: {result.detail}"
+
+    proposal = propose_and_check(
+        llm, prompt, schema, [positive_re, regime_agrees, guardrail_accepts],
+        system=(
+            "You turn a simulation request into a scenario configuration. Answer with JSON only, "
+            "choosing domain, geometry and fluid from the lists given, and stating the Reynolds "
+            "number and the flow regime you believe it implies."
+        ),
+        module="pinneapple_worldmodel.scenario_generator",
+    )
+    if not proposal.accepted:
+        return None
+
+    d: dict[str, Any] = {k: proposal.values[k] for k in ("domain", "geometry", "fluid", "Re")}
+    if proposal.values.get("sensors"):
+        d["sensor_config"] = {**_default_sensor_config(), "sensors": list(proposal.values["sensors"])}
+    return d
+
+
+def _draft_problem_spec(values: dict[str, Any]) -> Any:
+    """The draft as the guardrail's spec: its dimensional table reads only
+    ``pde.kind`` and ``pde.params``, which is all a draft has before a model does.
+    """
+    from pinneapple_physics.pde_environment.spec import PDETermSpec, ProblemSpec
+
+    props = _FLUID_DB[str(values["fluid"])]
+    pde_kind = _DOMAIN_TO_PDE.get(str(values["geometry"]), "ns2d")
+    params: dict[str, Any] = {}
+    if pde_kind == "ns2d":
+        params["Re"] = float(values["Re"])
+    elif pde_kind in ("heat", "advection"):
+        # The same diffusivity _dict_to_spec derives, so the guardrail checks the
+        # coefficient the drafted scenario will actually run with.
+        params["alpha" if pde_kind == "heat" else "kappa"] = props["mu"] / (props["rho"] * props["cp"])
+    coords = ("x", "y")
+    return ProblemSpec(
+        name="draft", dim=2, coords=coords, fields=("u",),
+        pde=PDETermSpec(kind=_GUARDRAIL_KINDS.get(pde_kind, pde_kind), fields=("u",),
+                        coords=coords, params=params),
+    )
 
 
 def _infer_domain_from_pde(pde_kind: str) -> str:
@@ -349,7 +507,7 @@ def _infer_domain_from_pde(pde_kind: str) -> str:
     }.get(pde_kind, "fluid_dynamics")
 
 
-def _default_sensor_config() -> Dict[str, Any]:
+def _default_sensor_config() -> dict[str, Any]:
     return {
         "camera_position": [0.5, 0.5, 2.0],
         "fov":             60.0,

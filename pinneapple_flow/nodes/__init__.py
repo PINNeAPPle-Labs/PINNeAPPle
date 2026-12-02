@@ -4,10 +4,12 @@ from ..registry import REGISTRY
 from . import (  # noqa: F401
     analysis,
     autolab,
+    body_study,
     cfd_pipeline,
     condense,
     data,
     futures,
+    immersed,
     methods,
     physics_learning,
     presets,

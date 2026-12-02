@@ -329,7 +329,7 @@ def classification(*items: Any) -> str:
             found.append(fn())
             continue
         if hasattr(it, "plausibility"):
-            found.append(getattr(it, "plausibility"))
+            found.append(it.plausibility)
             continue
         raise TypeError(f"{it!r} has no epistemic class")
     return weakest(found)

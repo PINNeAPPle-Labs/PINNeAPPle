@@ -13,9 +13,8 @@ All 80+ model keys registered in ModelRegistry are supported:
 """
 from __future__ import annotations
 
-import torch
 import torch.nn as nn
-from typing import Any, Dict, Optional
+from typing import Any
 
 from .config import ModelConfig, NetworkConfig
 
@@ -42,7 +41,7 @@ class _MLP(nn.Module):
 # ── kwargs builder ────────────────────────────────────────────────────────────
 
 def _build_kwargs(net_cfg: NetworkConfig, in_dim: int, out_dim: int,
-                  edge_in_dim: int = 0) -> Dict[str, Any]:
+                  edge_in_dim: int = 0) -> dict[str, Any]:
     """Build a flat kwargs dict covering ALL model families.
 
     instantiate() from pinneapple_neural will filter and normalize these,
@@ -54,7 +53,7 @@ def _build_kwargs(net_cfg: NetworkConfig, in_dim: int, out_dim: int,
     trunk  = net_cfg.trunk_dim  if net_cfg.trunk_dim  > 0 else in_dim
     state  = net_cfg.state_dim  if net_cfg.state_dim  > 0 else in_dim
 
-    kw: Dict[str, Any] = {
+    kw: dict[str, Any] = {
         # ── dimension (all aliases, instantiate normalizes) ──────────────
         "in_dim":       in_dim,
         "input_dim":    in_dim,
@@ -197,8 +196,13 @@ def build_model(cfg: ModelConfig, in_dim: int = 2, out_dim: int = 1,
         "gnn": "gnn",
         "mgn": "mesh_graph_net",
         "meshgraphnet": "mesh_graph_net",
+        "extreme_tfc": "xtfc",
     }
     registry_key = _ALIASES.get(mtype, mtype)
+    if registry_key == "xtfc" and "activation" not in cfg.network.extra:
+        # X-TFC's random Fourier features (cos/sin) take no activation, and it refuses one rather than ignore it;
+        # the NetworkConfig default ("tanh") is not a choice the user made, so it is not passed on
+        kwargs.pop("activation", None)
 
     # ── 1. Try ModelRegistry (covers all ~80+ models) ────────────────────
     try:
@@ -265,9 +269,11 @@ def _build_siren(net_cfg: NetworkConfig, in_dim: int, out_dim: int) -> nn.Module
 def _build_modified_mlp(net_cfg: NetworkConfig, in_dim: int, out_dim: int) -> nn.Module:
     try:
         from pinneapple_neural.architectures.modified_mlp import ModifiedMLP
-        return ModifiedMLP(in_dim=in_dim, out_dim=out_dim,
-                           hidden=net_cfg.hidden, activation=net_cfg.activation,
-                           **net_cfg.extra)
+        hidden = list(net_cfg.hidden or [])
+        return ModifiedMLP(in_dim=in_dim, out_dim=out_dim,         # takes one width and a depth, not a list (#940)
+                           hidden_dim=max(hidden) if hidden else net_cfg.hidden_dim,
+                           n_layers=len(hidden) if hidden else net_cfg.n_layers,
+                           activation=net_cfg.activation, **net_cfg.extra)
     except Exception as e:
         raise RuntimeError(f"could not build the requested model: {e}") from e  # never an MLP in disguise
 

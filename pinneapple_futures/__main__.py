@@ -38,7 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--quick", action="store_true")
 
     ns = ap.parse_args(argv)
-    from .atlas import load as load_atlas, validate as validate_atlas
+    from .atlas import load as load_atlas
+    from .atlas import validate as validate_atlas
 
     if ns.cmd == "atlas":
         at = load_atlas()

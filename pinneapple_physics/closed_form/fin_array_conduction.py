@@ -31,7 +31,6 @@ brake rotor) -- the same real physics, two different real geometries.
 from __future__ import annotations
 
 import math
-from typing import Dict, Optional
 
 FLOAT_FLOOR = 1e-9
 
@@ -46,7 +45,7 @@ def fin_array_profile_params(
     spacing_extent_m: float,
     base_thickness_m: float,
     power_w: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Shared real intermediate quantities behind the fin-array model.
     Computed once so a scalar ground-truth temperature and a spatial
     (position-dependent) profile evaluated from the SAME real physics
@@ -79,19 +78,25 @@ def fin_array_profile_params(
     }
 
 
-def fin_array_base_temperature_c(params: Dict[str, float], t_ambient_c: float, power_w: float) -> float:
+def fin_array_base_temperature_c(params: dict[str, float], t_ambient_c: float, power_w: float) -> float:
     """The real, closed-form scalar ground truth: temperature at the
     base of the fin array (before any further, separate resistance --
     e.g. a downstream product's own die-to-base spreading term -- is
-    added on top by the caller)."""
+    added on top by the caller).
+
+    Returns
+    -------
+    T_base : float [degC]
+        Temperature at the base of the fin array.
+    """
     return t_ambient_c + power_w * params["r_base"] + params["theta_fin_base_c"]
 
 
 def fin_array_temperature_at_position_c(
-    params: Dict[str, float],
+    params: dict[str, float],
     t_ambient_c: float,
     x_from_root_m: float,
-    corrected_length_m: Optional[float] = None,
+    corrected_length_m: float | None = None,
 ) -> float:
     """Real spatial temperature profile *inside* the same fin equation
     ``fin_array_base_temperature_c`` is built on -- not a
@@ -112,6 +117,11 @@ def fin_array_temperature_at_position_c(
     evaluate it along) may pass a different real corrected length
     explicitly. This is not a second, competing derivation --
     ``theta_fin_base_c`` is the one real boundary value both share.
+
+    Returns
+    -------
+    T : float [degC]
+        Fin temperature at ``x_from_root_m``.
     """
     lc = corrected_length_m if corrected_length_m is not None else params["lc_m"]
     x = min(max(x_from_root_m, 0.0), lc)

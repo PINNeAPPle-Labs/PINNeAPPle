@@ -1,4 +1,4 @@
-"""pinneapple_train example 03: Physics-aware training (PINN-style).
+"""pinneapple_neural.trainer example 03: Physics-aware training (PINN-style).
 
 We learn y(x) ~ sin(x) on [-pi, pi] while enforcing the ODE:
 
@@ -11,20 +11,20 @@ This demonstrates:
 
 Run
 ---
-python examples/pinneapple_train/03_physics_aware_pinn_ode.py
+python examples/trainer/03_physics_aware_pinn_ode.py
 """
 
 from __future__ import annotations
 
 import math
 import os
-from typing import Dict, Any, Tuple
+from typing import Any
 
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 
-from pinneapple_train import (
+from pinneapple_neural.trainer import (
     Trainer,
     TrainConfig,
     CombinedLoss,
@@ -52,7 +52,7 @@ class ODESampleDataset(Dataset):
     def __len__(self) -> int:
         return self.x.shape[0]
 
-    def __getitem__(self, idx: int) -> Dict[str, Any]:
+    def __getitem__(self, idx: int) -> dict[str, Any]:
         return {
             "x": self.x[idx],
             "y": self.y[idx],
@@ -82,7 +82,7 @@ class MLP(nn.Module):
 # -----------------------------
 # 3) Physics loss: y'' + y = 0 on collocation points
 # -----------------------------
-def ode_residual_loss(model: nn.Module, batch: Dict[str, Any]):
+def ode_residual_loss(model: nn.Module, batch: dict[str, Any]):
     with torch.enable_grad():
         x_col = batch["x_col"]
         if x_col.ndim == 3:

@@ -182,6 +182,54 @@ patterns). `examples/electrodynamics/08_fdtd_gallery.py` writes `results/fdtd_cy
 the cylinder's field against the series of cylinder functions (1.7 % at 30 cells per wavelength), the snapshots
 through `maxwell_trust_report` (APPROVED), and the dipole pattern and power against the closed forms.
 
+## Charged particles in E and B fields
+
+`pinneapple_simulation.electromagnetics.particles` moves charged particles through electric and magnetic fields
+(#1106).
+
+**The pusher.** `push(x0, v0, q, m, E=..., B=..., dt=..., n_steps=...)` advances any number of particles with the
+relativistic **Boris** scheme. It advances u = γv, with a half electric kick, then an exact-norm magnetic rotation,
+then a half electric kick. The scheme is second order and time-reversible. In a pure magnetic field it keeps the
+kinetic energy to round-off for any step. A `stop(x, v)` condition freezes particles that leave the region of
+interest (lost through a mirror, hit the planet).
+
+**Fields.** Fields are callables `f(x, t)`:
+- `uniform`;
+- `magnetic_dipole`, Earth-like by default;
+- `magnetic_bottle`, paraxial and divergence-free;
+- `penning_trap`;
+- `add_fields`, which sums any of them.
+
+**Closed forms:**
+- `larmor_radius` and `cyclotron_frequency`, both relativistic;
+- `exb_drift` and `gradb_drift`;
+- `loss_cone_angle` and `penning_frequencies`;
+- `guiding_center`, `magnetic_moment` and `dipole_field_line`.
+
+**Studies.** Each study measures a quantity from the motion and returns it next to its closed form.
+`examples/electrodynamics/26_charged_particles.py` draws all of them and animates the radiation belt. These are
+the numbers of its full run:
+
+| Case | Measured from the motion | Reference |
+|---|---|---|
+| 1 MeV electron in 1 T (γ = 2.957): radius | 4.743180 mm | γmv/(qB) = 4.743180 mm; the non-relativistic value would be 1.604 mm |
+| 1 MeV electron: frequency | 5.94760 × 10¹⁰ rad/s | qB/(γm) = 5.94809 × 10¹⁰ rad/s: a phase error of 8 × 10⁻⁵ at 200 steps per turn, which falls as dt² |
+| 1 MeV electron: kinetic energy drift | 1.6 × 10⁻¹⁵ | 0, exact for Boris |
+| E × B drift (100 V/m, 1 mT) | 100 000.016 m/s | E/B = 100 000 m/s |
+| Grad-B drift (10 eV proton, r_L/L∇B = 0.023) | 501.7 m/s | (m v²/2qB) \|∇B\|/B = 500 m/s (guiding-centre limit) |
+| Magnetic bottle, mirror ratio 5 | 40 of 40 protons escape or stay as the loss cone predicts; μ varies 2.1 % along an orbit | loss cone arcsin √(1/5) = 26.57° |
+| Penning trap (proton, 1 T, 900 V, d = 5 mm) | ω₊, ω_z, ω₋ within 0.13 %, 0.02 %, 0.02 % | closed-form ω_z and ω± = ω_c/2 ± √(ω_c²/4 − ω_z²/2) |
+| Mass spectrometer (2 keV C-12/13/14, 0.5 T) | landing points within 3 × 10⁻⁸ | 2r = 2√(2 m E_k)/(qB); C-12 to C-13 lands 3.64 mm apart |
+| 10 MeV proton at L = 2 in an Earth-like dipole: bounce period | 1.165 s | dipole approximation 1.197 s (Hamlin et al. 1961), itself accurate to a few % |
+| Same proton: drift period | 153.6 s, westward | dipole approximation 155.5 s |
+
+The studies take plain numbers, so they run as forms in the Studio, with smoke runs recorded. The tests in
+`tests/test_em_particles.py` check every row, and also:
+- the second-order phase convergence of the pusher;
+- that the bottle field is divergence-free;
+- that dipole field lines are tangent to the field;
+- that the stop condition freezes particles at the right time.
+
 ## Electric machines
 
 The A_z solver includes a polar ring mesher with a moving band, magnets, coils, (anti-)periodic constraints,
@@ -734,6 +782,508 @@ reluctance torque follow:
 
 The torque falls less than the flux because the reluctance torque does not depend on the magnets.
 
+### 3-D edge elements: the solver path for 3-D machines
+
+`pinneapple_simulation.electromagnetics.fem3d` solves 3-D magnetostatics and time-harmonic eddy currents on
+first-order Nedelec (Whitney edge) elements on tetrahedra:
+
+* `mesh.TetMesh`: edges, faces, boundary, region masks and point location; `box_mesh` (structured, no gmsh needed),
+  `read_msh22` / `from_gmsh` for gmsh meshes with named physical volumes.
+* `nedelec.solve_magnetostatic(mesh, nu, J=, Br=, nonlinear={tag: curve}, dirichlet=)`: the `A` formulation, `B`
+  constant per tetrahedron (`div B = 0` exactly), nonlinear B-H by Newton with a line search on the energy, energy and
+  co-energy; `source_work()` gives `i psi`, so `dW'/di = psi` (checked in the tests: the co-energy maps of issue
+  #928 can be built from it).
+* `nedelec.solve_eddy(mesh, nu, sigma, omega, J)`: the modified vector potential `A*` (`E = -j omega A*` in the
+  conductors), eddy-current density and Joule loss.
+* Gauge: the default for magnetostatics keeps every edge and solves the singular, consistent system by conjugate
+  gradients (20 times faster than a sparse LU of the tree-gauged system on 31 000 unknowns: 1.0 s against 20.5 s);
+  `gauge="tree"` removes a spanning tree of the free nodes and factorises (the eddy-current default). Either way the
+  current load is first made discretely solenoidal (its L2 projection on gradients is removed, one P1 Poisson solve).
+* `getdp3d`: GetDP 3.2 on the same gmsh meshes, with its own function spaces, tree gauge, assembly and solver.
+
+Elmer was the other candidate reference; it cannot be installed in this environment (no package for Ubuntu 24.04 in
+the archive, and its PPA is not reachable), so GetDP is the reference.
+
+`python examples/electrodynamics/19_edge3d_verification.py` (run on 2026-10-29, 116 s; gmsh 4.15 and
+GetDP 3.2) writes `results/19_edge3d_verification.json` and `19_edge3d_verification.png`.
+
+**Sphere in a uniform field.** A sphere of radius 1 and `mu_r = 10` in a uniform `B0` has the uniform inner field
+`3 mu_r / (mu_r + 2) B0` and a dipole outside (Jackson, section 5.11). The ball of radius 3 around it carries the exact
+exterior `n x A` on its surface, so the error is discretisation only:
+
+| Target size | Tetrahedra | Unknowns | Mean B in sphere | L2 of B in sphere | L2 of B, whole domain | Time (s) |
+|---|---|---|---|---|---|---|
+| 0.3 | 6 117 | 6 542 | 3.91e-02 | 4.18e-02 | 5.68e-02 | 0.1 |
+| 0.2 | 19 725 | 21 624 | 1.88e-02 | 2.11e-02 | 3.82e-02 | 0.7 |
+| 0.14 | 56 354 | 62 769 | 9.04e-03 | 1.07e-02 | 2.62e-02 | 2.6 |
+| 0.1 | 151 905 | 171 072 | 4.55e-03 | 5.60e-03 | 1.85e-02 | 10.2 |
+| 0.07 | 435 429 | 494 479 | 2.25e-03 | 3.03e-03 | 1.29e-02 | 36.2 |
+
+The observed orders between successive meshes are 1.79, 2.11, 2.04, 2.00 for the mean inner
+field (second order: the mean of a first-order field), 1.67, 1.96, 1.92, 1.74 in the sphere and
+0.97, 1.09, 1.03, 1.01 over the whole domain, the first order expected of a piecewise-constant
+`B` with a singular field at the curved interface.
+
+**GetDP on the same meshes.** With the uniform-field condition `n x A = n x (B0 x r) / 2` on the outer surface, the
+native solver and GetDP solve the same discrete problem (GetDP carries the boundary value in a known field `A0` and
+solves for `A - A0` with `A - A0 = 0` there), so they must agree to solver precision. The last column is the error of
+this truncated problem against the closed form (the truncation at three radii costs 6 to 9 %):
+
+| Target size | Tetrahedra | GetDP mean Bz (T) | Native mean Bz (T) | Relative difference | Energy difference | Error vs closed form |
+|---|---|---|---|---|---|---|
+| 0.3 | 6 117 | 2.274651317896 | 2.274651317896 | 2.0e-14 | 8.0e-13 | 0.090 |
+| 0.2 | 19 725 | 2.323286948248 | 2.323286948248 | 9.4e-14 | 8.0e-13 | 0.071 |
+| 0.14 | 56 354 | 2.346759621187 | 2.346759621187 | 6.9e-14 | 7.9e-13 | 0.061 |
+
+**Manufactured solution** (`A = (0, 0, sin(pi x) sin(pi y))` on the unit cube, structured meshes): B errors
+2.149e-01, 1.064e-01, 5.290e-02, 2.637e-02 for 4, 8, 16 and 32 cells per side, orders
+1.01, 1.01, 1.00.
+
+**Conducting slab in a uniform AC field** (20 mm thick, `sigma = 3.5e7` S/m, 200 Hz, skin depth
+6.02 mm; closed form `B_x = B0 cosh(kz) / cosh(kd)`, loss 327.05 W/m^2, checked against
+the integral of the closed-form field):
+
+| Cells across | Cells in plane | L2 of B | Loss (W/m^2) | Loss error |
+|---|---|---|---|---|
+| 4 | 2 | 0.149 | 406.2 | 24.20 % |
+| 8 | 4 | 0.071 | 347.2 | 6.16 % |
+| 16 | 8 | 0.034 | 332.1 | 1.53 % |
+
+TEAM 13 (nonlinear magnetostatics) is not done: it needs the B-H curve and measured values of its problem
+description, which were not reachable from here. TEAM 7 (eddy currents) is in
+[its own section below](#3-d-eddy-currents-team-problem-7-against-its-measurements).
+
+
+### 3-D skew: cogging in 3-D against multi-slice 2-D
+
+`pinneapple_simulation.electromagnetics.machines3d` builds the surface-PM machine of `SPMMachine` in 3-D on the edge
+elements above.
+
+* `SPM3D(machine, n_theta, stack_layers, end_length, end_layers)` extrudes the 2-D polar mesh along the stack
+  (`extrude`), with air beyond each end.
+  * Every node ring carries `n_theta` equally spaced nodes, so rotor position and magnet skew are relabellings of
+    the rotor elements of each layer, on one mesh for every angle and skew. Cogging therefore carries no
+    remeshing noise.
+  * The rotor core starts at `r_inner`, a flux-tangential boundary standing in for the shaft.
+  * Each angle is a preconditioned CG solve: the tree-gauged matrix is factorised once (PARDISO when pypardiso is
+    installed, SuperLU otherwise) and used as the preconditioner, so a solve takes 5 iterations.
+  * The torque is Arkkio's Maxwell stress over the two gap annuli, as in the 2-D model.
+* `skew.skew_study(model, totals, kinds)` computes, for step skew (2 or 3 segments) and continuous skew (one offset
+  per stack layer), the cogging over one period in 3-D, and in multi-slice 2-D: the mean of straight one-layer
+  models at the same offsets, on the same mesh. The two differ only by the axial flux between segments and the
+  end leakage. Rows are checkpointed (`checkpoint=`), so an interrupted study resumes.
+
+Two discretisation effects had to be removed before the numbers meant anything (both tested in
+`tests/test_machines3d.py`):
+
+* **Mesh handedness.** Cutting every prism into tetrahedra by increasing node number leans all cuts the same way
+  round the axis: a helical bias that gave 0.1 N m of torque on the aligned rotor, where the 2-D model gives
+  exactly 0. Ordering the cuts by alternating ring position removes it. The one-layer 3-D model then matches the
+  2-D code within 0.01 N m and is exactly odd about the aligned position.
+* **Period of the mesh.** The polar mesher's triangulation repeats every two angular steps. With 360 steps a
+  24-slot pitch is 15 steps, an odd number, so the discrete machine repeats only every 30 degrees. The 2-D code
+  shows the same thing: T(16 deg) = 0.127 against T(1 deg) = 0.068 N m (the audit's "mesh-pattern dependence of
+  a few % when the slot pitch has an odd number of steps"). The study uses 720 steps (30 per slot pitch) and
+  whole periods, and `skew_study` refuses an odd number of steps per period.
+
+`python examples/electrodynamics/20_spm_skew_3d.py` (run on 2026-10-30, 32 min) writes
+`results/20_spm_skew_3d.json` and `20_spm_skew_3d.png`.
+
+* Machine: the default `SPMMachine` (24 slots, 4 poles, 50 mm stack, rotor radius 40 mm, 4 mm magnets, 1 mm gap),
+  with linear iron at `mu_r` 1000.
+* 3-D model: 1,175,040 tetrahedra (720 angular steps, 6 stack layers, 20 mm of end
+  air). The finer 1.76 M-tetrahedron model ran out of memory on this 15 GB machine.
+* Cogging over one 15 deg period every 1.5 deg.
+
+The 2-D code on its own mesh gives a straight-rotor peak-to-peak of 1.185 N m.
+Peak-to-peak cogging in N m (difference relative to the straight 3-D cogging):
+
+| Skew | Total (deg) | 3-D | Multi-slice | 3-D - multi-slice | 3-D / straight | Fundamental factor |
+|---|---|---|---|---|---|---|
+| straight | 0 | 1.164 | 1.176 | -1.0 % | 1.000 | 1.000 |
+| step2 | 5 | 0.480 | 0.477 | +0.2 % | 0.413 | 0.500 |
+| step2 | 8 | 0.317 | 0.317 | +0.0 % | 0.273 | 0.105 |
+| step2 | 10 | 0.479 | 0.477 | +0.2 % | 0.412 | 0.500 |
+| step2 | 15 | 1.172 | 1.176 | -0.3 % | 1.007 | 1.000 |
+| step3 | 5 | 0.576 | 0.576 | -0.1 % | 0.495 | 0.667 |
+| step3 | 8 | 0.330 | 0.333 | -0.3 % | 0.283 | 0.264 |
+| step3 | 10 | 0.110 | 0.116 | -0.5 % | 0.095 | 0.000 |
+| step3 | 15 | 0.520 | 0.525 | -0.5 % | 0.446 | 0.333 |
+| continuous | 5 | 0.731 | 0.775 | -3.8 % | 0.628 | 0.827 |
+| continuous | 8 | 0.531 | 0.534 | -0.2 % | 0.456 | 0.594 |
+| continuous | 10 | 0.401 | 0.401 | -0.0 % | 0.344 | 0.413 |
+| continuous | 15 | 0.062 | 0.045 | +1.5 % | 0.053 | 0.000 |
+
+* **Straight stack.** The end regions lower the cogging by 1.0 %.
+* **Best skew of each kind** (3-D, peak-to-peak as a share of the straight stack):
+  * 2 steps at 8 deg: 0.317 N m (27 %);
+  * 3 steps at 10 deg: 0.110 N m (9.5 %);
+  * continuous over one cogging period (15 deg): 0.062 N m (5.3 %).
+* **Two steps never get below 27 %.** The cogging has a strong second harmonic (the straight curve is far from a
+  sine), and two steps cancel only one harmonic. The fundamental skew factor (last column) predicts the trend of
+  the fundamental only.
+* **Two steps over a full period.** Multi-slice reproduces the straight rotor exactly (1.176 N m). 3-D gives 0.7 %
+  more, the axial flux between the two segments.
+
+**Verdict on multi-slice.** Against the 3-D result, as a share of the straight 3-D cogging:
+
+* step skews (2 and 3 segments): multi-slice is within 0.5 %;
+* continuous skew: within 3.8 %, the largest at 5 deg (3.8 %) and 15 deg (1.4 %).
+
+* **It ranks the skews the same way and finds the same optima, so it is adequate to choose a skew.**
+* **Where the residual cogging is small, the relative difference is large.** At the optimal continuous skew
+  multi-slice predicts 0.045 N m, 3-D 0.062 N m: 37 % more, from the axial flux between layers and the end
+  regions. A residual of a few percent of the straight cogging needs the 3-D model, or a margin of that size.
+
+Limits of this study: linear iron (no saturation); no winding currents, so the torque is cogging, not the ripple of
+a driven machine (the section below adds them); one mesh resolution, because the 1.76 M-tetrahedron model did not fit
+in memory.
+
+
+### 3-D at load: the armature current against multi-slice 2-D
+
+The sections above hold only the magnets. `SPM3D.current_density(currents)` adds the second source: the axial
+current density of the stranded winding, `sign x turns x I_phase / A_slot` in every slot of the stack and zero in the
+end regions, with the slot area of this model's own cross-section. The stator does not turn, so the source is the
+same at every rotor angle and the rotor's skew is the only axial variation of the field. `solve(theta, skew,
+currents=...)` and `torque_series(thetas, skew, currents_of=...)` then give the torque of a synchronous drive, and
+`multislice(..., currents_of=...)` puts the same instantaneous currents in every slice.
+
+**What it is checked against.**
+
+* One straight layer with no end region *is* the 2-D problem: the torque agrees with the `SPMMachine` code to 0.01 %
+  at 72 angular steps and 0.29 % at 240 (the two cross-sections are meshed differently, and that is the residual).
+* Zero current is no load exactly -- the source is a zero vector, not a small one -- and with linear iron the magnet
+  torque is the mean of the two current directions (the armature torque is odd in the current).
+* The current density of every slot integrates to `N I` over the cross-section, to 1e-9 (`tests/test_machines3d.py`).
+
+`python examples/electrodynamics/27_spm_load_3d.py` (run on 2026-11-25, 574 s) writes `results/27_spm_load_3d.json`,
+`27_spm_load_3d.png` and `27_spm_load_3d.rows.jsonl`.
+
+* Machine: the default `SPMMachine` (24 slots, 4 poles, rotor radius 40 mm, 4 mm magnets, 1 mm gap, 50 mm stack),
+  linear iron at `mu_r` 1000, 20 turns per slot; 200 A peak on the q-axis (`gamma = 0`, the maximum-torque angle of a
+  surface-PM machine), currents `phase_currents(theta, 200 A, 0)`.
+* 3-D model: 235 008 tetrahedra (288 angular steps, 2 layers in the stack, 20 mm of air beyond each end), the torque
+  sampled at the 12 angles of one 15 deg cogging period. The angular step is 1.25 deg and no skew of the table falls
+  on a half step on any layer, so the 3-D model and the multi-slice model round to the same discrete skew; at 144
+  steps (2.5 deg) the 15 deg continuous skew falls on exactly a half step and the two roundings stop agreeing at
+  every angle, which is why the study runs on this grid.
+* The 2-D code on its own polar mesh, same drive: mean 105.302 N m, peak to peak 16.114 N m (15.30 %), no-load
+  cogging 0.976 N m.
+
+| Skew | Total (deg) | Slice offsets (deg) | Mean, 3-D (N m) | Mean, multi-slice (N m) | pk-pk, 3-D (N m) | pk-pk, multi-slice (N m) |
+|---|---|---|---|---|---|---|
+| straight | 0 | 0, 0 | 105.483 | 105.772 (+0.27 %) | 16.429 (15.58 %) | 16.481 (15.58 %) |
+| step, 2 segments | 8 | -3.75, +3.75 | 105.094 | 105.383 (+0.27 %) | 5.300 (5.04 %) | 5.319 (5.05 %) |
+| step, 2 segments | 15 | -7.5, +7.5 | 104.721 | 105.011 (+0.28 %) | 10.399 (9.93 %) | 10.425 (9.93 %) |
+| continuous | 8 | -2.5, +2.5 | 105.289 | 105.577 (+0.27 %) | 9.435 (8.96 %) | 9.461 (8.96 %) |
+| continuous | 15 | -3.75, +3.75 | 105.094 | 105.383 (+0.28 %) | 5.300 (5.04 %) | 5.319 (5.05 %) |
+
+* **At load the ripple is not cogging.** The straight machine cogs 0.976 N m at no load and ripples 16.4 N m at
+  200 A: the 6th electrical harmonic of the interaction, not the magnet-alone torque. The 2-D code gives 15.30 %
+  where the 3-D model gives 15.58 %, 0.28 points apart on two different meshes.
+* **The skew that helps at load is the one that helps at no load.** Two segments at 3.75 deg each (a continuous
+  15 deg skew over two layers) cut the ripple from 15.58 % to 5.04 %, 68 % of it, for 0.37 % of the mean torque.
+  Twice that skew (two segments at 7.5 deg) is worse -- 9.93 % -- the classic over-skew past the optimum.
+* **Multi-slice carries the load torque.** Against the 3-D model the mean is high by 0.27 to 0.28 % at every skew:
+  a constant, the end leakage that the one-layer slice model (flux-parallel end planes) cannot see, so it is a
+  correction and not an error of the skew study. The peak to peak it reproduces to 0.25 to 0.35 %, that is to say
+  within 0.06 percentage points of ripple.
+* **What the axial resolution costs.** This run has two stack layers, where the axial coupling between segments is
+  one interface and the agreement above is at its best. The no-load study above, with six, found up to 3.8 % in the
+  residual cogging (37 % of a residual that had fallen to 5 % of the straight stack). Multi-slice is therefore
+  adequate at load **for the mean torque and, on this axial discretisation, for the ripple**; where the machine is
+  finely segmented the number of the no-load section governs, and it is not smaller than 0.5 to 3.8 %.
+
+Limits: linear iron; the winding is stranded, straight and uniform over the slot, with no end turns in the mesh, so
+neither their leakage nor their loss is in the torque; the rotor is skewed and the stator is not; one geometry and
+one operating point; the ripple is what the 12 angles of the period sample, so the peak to peak of a curve with
+harmonics above the 6th is a lower bound. What the 3-D model adds over 2-D here is the axial flux path and the end
+regions, and nothing else.
+
+
+### 3-D eddy currents: TEAM problem 7 against its measurements
+
+`fem3d.team7` holds TEAM workshop problem 7 (Fujiwara and Nakata, COMPEL 9 (3), 1990, 137-154): an aluminium plate
+(294 x 294 x 19 mm, `sigma = 3.526e7` S/m) with an off-centre hole under a racetrack coil of 2742 ampere-turns, at 50
+and 200 Hz. The geometry, the coil and the measured tables come from the problem description distributed with
+ElmerCSC's elmer-elmag repository; the tables were checked against the scanned pages. `mesh_team7` builds the gmsh
+mesh, `run(msh)` solves and compares with `MEASURED`: `Bz` (gauss) along A1-B1 and A2-B2 and the eddy-current
+density `Jy` (1e6 A/m^2) on the two faces of the plate, at wt = 0 and 90 deg.
+
+Two changes to `solve_eddy` made the fine meshes possible:
+
+* **A null mode in the gauge.** The tree gauge spans the air from two groups of roots, the outer surface and the
+  plate (the potential `A*` must stay free in the conductor). A forest grown from both leaves one more mode: the
+  gradient of a potential that is 1 on the plate and 0 outside, zero on every gauged edge. The tree-gauged system
+  was singular, and both SuperLU and PARDISO stopped at a relative residual of 1e-4. `tree_gauge(...,
+  link_roots=True)` joins the root groups with one more edge each; the residual is now 2e-14 and the loss did not
+  change (5.19718 W against 5.19712 W on the coarse mesh, so the mode carried no field).
+* **A symmetric factorisation.** `solve_eddy(..., solver="pardiso")` (the default when pypardiso is installed)
+  factorises the real symmetric indefinite form `[[R, -I], [-I, -R]]` of the complex symmetric matrix by
+  LDL^T, then refines to `rtol`. On 197 000 unknowns this needs 7.7 GB against 13.6 GB for an LU of the
+  nonsymmetric real form, and half the time. SuperLU on the complex matrix (`solver="splu"`) gives the same
+  answer to 1e-12 on the conducting slab.
+
+`python examples/electrodynamics/21_team7.py` (run on 2026-10-31, 2 min; peak 7.2 GB) refines the plate from 12
+to 5 mm (the skin depth is 12 mm at 50 Hz and 6 mm at 200 Hz). The coil (20 mm), the probe layer between the plate
+and the coil (10 mm) and the air (80 mm) keep their sizes. `Bz` is averaged over the elements within 4 mm of
+each probe; the columns give the rms difference from the measurements over the 17 points, as a share of the
+largest measured value of the line:
+
+| h_plate (mm) | Tetrahedra | Unknowns | Time (s) | Loss 50 Hz (W) | Loss 200 Hz (W) | Bz A1-B1, 50 Hz, wt = 0 | Bz A2-B2, 50 Hz, wt = 0 | Bz A1-B1, 50 Hz, wt = 90 | Bz A1-B1, 200 Hz, wt = 0 | Bz A1-B1, 200 Hz, wt = 90 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12 | 59 005 | 60 278 | 8 | 4.948 | 10.104 | 6.8 % | 7.0 % | 12.2 % | 8.1 % | 47.9 % |
+| 9 | 73 361 | 75 837 | 12 | 4.868 | 10.669 | 5.5 % | 9.5 % | 7.5 % | 6.9 % | 53.9 % |
+| 7 | 100 478 | 105 384 | 18 | 4.795 | 10.561 | 7.7 % | 10.7 % | 8.7 % | 8.1 % | 51.7 % |
+| 6 | 132 369 | 140 339 | 33 | 4.723 | 10.426 | 6.6 % | 7.7 % | 5.5 % | 7.2 % | 50.7 % |
+| 5 | 182 037 | 194 729 | 44 | 4.675 | 10.226 | 7.1 % | 4.7 % | 7.5 % | 7.8 % | 40.1 % |
+
+* **Bz in phase with the current** is within 5 to 8 % at 5 mm (rms 5.6 gauss on a peak of 78 gauss along A1-B1 at
+  50 Hz), at both frequencies, and changes little with the mesh. The largest differences on A1-B1 are at
+  x = 144 mm (17.5 gauss, where `Bz` peaks) and x = 90 mm (10.5 gauss, where it changes sign).
+* **Bz in quadrature at 50 Hz** (the field of the eddy currents) is within 7.5 %.
+* **Bz in quadrature at 200 Hz is overestimated**: 4 to 7 gauss computed against 1 to 4 gauss measured, 40 % of a
+  peak of 4.9 gauss at 5 mm, falling slowly with the mesh (48, 54, 52, 51, 40 %). At 5 mm the plate holds less than one
+  element per skin depth.
+* **The Joule loss is not converged**: it falls 1 to 2 % per level at 50 Hz (4.95 to 4.68 W) and is not monotonic
+  at 200 Hz. The benchmark gives no measured loss.
+
+**Eddy current on the faces of the plate** (5 mm; rms as a share of the largest tabulated value):
+
+| Computed face | f (Hz) | wt (deg) | Against its own table | Against the other face's table |
+|---|---|---|---|---|
+| z = 19 mm (nearer the coil) | 50 | 0 | 72 % | 13 % |
+| z = 19 mm (nearer the coil) | 50 | 90 | 32 % | 13 % |
+| z = 19 mm (nearer the coil) | 200 | 0 | 74 % | 12 % |
+| z = 19 mm (nearer the coil) | 200 | 90 | 64 % | 10 % |
+| z = 0 | 50 | 0 | 17 % | 55 % |
+| z = 0 | 50 | 90 | 51 % | 52 % |
+| z = 0 | 200 | 0 | 30 % | 13 % |
+| z = 0 | 200 | 90 | 46 % | 24 % |
+
+The computed current is larger on the face nearer the coil, as the skin depth requires: at 200 Hz the plate is
+three skin depths thick. The table puts the larger values on A4-B4 (z = 0), and the computed current on the face
+nearer the coil matches that table within 10 to 13 % at both frequencies and both instants. Against its own label,
+A3-B3, it is 32 to 74 % off. The point values still move by up to 12 % of the line's peak between 6 and 5 mm,
+but the rms differences against the two tables hardly change over the five meshes (z = 19 mm against A3-B3 at
+50 Hz, wt = 0: 75, 77, 75, 74, 72 %), so refinement does not close the gap. Both pairings are reported (`compare` gives
+`rms_rel_peak` and `rms_rel_peak_other_face`); this guide draws no conclusion about the table.
+
+GetDP was not used as a second code on this problem: its tree gauge started on the plate skin fixes the
+tangential `a*` there, which is wrong for a formulation without an electric scalar potential (it gave 1.1 W and
+no current at the surface probes). The sphere above remains the code-to-code check.
+
+### 3-D end effects: magnet flux against L/D
+
+`machines3d.endeffects.end_effect_study(machine, ratios)` measures how much of the 2-D magnet flux a coil links in
+3-D, for stacks of different length. A full-pitch search coil sits at mid-slot radius, centred on the aligned
+magnet. Its flux linkage is the line integral of `A` around it (`search_coil_linkage`). The arcs close it either
+in the stack end faces or 10 mm beyond them, in the air where real end turns run. The 2-D reference is the same
+layered stack with no end air: its end planes are flux-parallel, so the field does not vary along the axis, and
+the ratio `k = lambda_3D / lambda_2D` holds only the end effect, none of the in-plane discretisation.
+
+The line integral is computed exactly: the path is cut where it crosses element faces and each piece is
+integrated by the midpoint rule, which is exact for the linear `A` of a Whitney element. A plain midpoint rule
+over 400 points per side gave 0.5 % of error, as large as the effect: the tree gauge puts large gradients in `A`
+in the air, and a closed loop cancels them only if every piece is exact. With the exact integral the
+difference between the two coils equals the flux of `B` through the 10 mm band between them (3.1999e-6 against
+3.2001e-6 Wb on a test mesh).
+
+`python examples/electrodynamics/22_spm_end_effects_3d.py` (run on 2026-10-31, 91 min, peak 10 GB; checkpointed) runs the
+default `SPMMachine` (bore diameter D = 90 mm, linear iron at `mu_r` 1000) with 240 angular steps, stack layers of
+at most 15 mm and 40 mm of air beyond each end:
+
+| L/D | L (mm) | Stack layers | Tetrahedra | Time (s) | k, coil ends in the end faces | k, coil ends 10 mm beyond | Mean gap flux density, 3-D / 2-D | dL = L (1 - k), end faces (mm) | dL, 10 mm beyond (mm) |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.25 | 22.5 | 2 | 489 600 | 226 | 0.9863 | 0.9906 | 0.9859 | 0.309 | 0.212 |
+| 0.5 | 45.0 | 3 | 538 560 | 457 | 0.9936 | 0.9956 | 0.9938 | 0.286 | 0.199 |
+| 1 | 90.0 | 6 | 685 440 | 746 | 0.9968 | 0.9978 | 0.9969 | 0.286 | 0.199 |
+| 2 | 180.0 | 12 | 979 200 | 1529 | 0.9984 | 0.9989 | 0.9984 | 0.286 | 0.199 |
+
+* **The end effect is a fixed length.** From L/D = 0.5 to 2 the magnet flux lost at the ends equals that of
+  0.286 mm of stack (0.199 mm for the coil that closes 10 mm out), the same to three decimals: a 2-D model
+  corrected by `k = 1 - 0.29 mm / L` reproduces the 3-D linkage of this machine. At L/D = 0.25 (two stack
+  layers) it is 0.309 mm.
+* **It is small for this machine**: 1.4 % at L/D = 0.25, 0.16 % at L/D = 2. The air gap (1 mm) is short against
+  the stack and the magnets are on the surface, so little flux fringes. The coil that closes 10 mm beyond the
+  stack links the equivalent of 0.09 mm of stack more: the radial flux, outward, through the 10 mm band
+  beyond each end face.
+* **Sensitivity** at L/D = 0.5: 80 mm of end air instead of 40 gives k = 0.9936 and 0.9955 (unchanged and
+  -0.0001); 480 angular steps instead of 240 give 0.9940 and 0.9958 (+0.0004 and +0.0002).
+
+Limits: linear iron, no-load magnet flux only (no armature reaction, no end-winding leakage, which
+`machines.endwinding` computes for the Prius); one machine.
+
+### 3-D magnet eddy loss: segmentation against 2-D
+
+The 2-D machine model computes the magnet eddy loss with the current flowing along the axis and no net current per
+piece (`postprocess.magnet_eddy_loss_resistance_limited`): the loss of an infinitely long strip. It sees a cut
+across the width of a magnet, not along its length. In 3-D the current loops in the face of the magnet and closes
+across its width near the ends, so axially short pieces lose much less.
+
+`machines3d.magnet_loss` puts a magnet, flattened into a block and cut into `n_width x n_length` insulated pieces
+(0.2 mm gaps), in a uniform field normal to its face (`segmented_block`, `block_loss_3d`: the full time-harmonic
+eddy-current problem, skin effect included). The reference is the resistance-limited loss of a thin `a x b` piece:
+the current stream function solves `lap(psi) = j w sigma B` with `psi = 0` on the edge, whose double sine series
+gives `plate_loss`; for `b -> inf` it is the 2-D strip, `h sigma w^2 B^2 a^3 b / 24` (`strip_loss`).
+
+`python examples/electrodynamics/23_magnet_eddy_segmentation.py` (run on 2026-10-31, 12 min, peak 8.1 GB) takes the
+magnet of the default `SPMMachine` (52.8 mm over the arc, 50 mm long, 4 mm thick, `sigma = 6.7e5` S/m) in 50 mT
+peak (the loss scales with `B^2`), on 1.5 mm elements in the plane of the magnet:
+
+| Pieces (width x length) | Piece (mm) | f (kHz) | Skin depth (mm) | 3-D (W) | Closed form (W) | 2-D (W) | 3-D / closed form | 3-D / 2-D |
+|---|---|---|---|---|---|---|---|---|
+| 1 x 1 | 52.8 x 50.0 | 1 | 19.4 | 32.14 | 32.32 | 81.02 | 0.994 | 0.3967 |
+| 1 x 1 | 52.8 x 50.0 | 10 | 6.1 | 1966 | 3232 | 8102 | 0.608 | 0.2427 |
+| 1 x 1 | 52.8 x 50.0 | 50 | 2.7 | 7196 | 8.081e+04 | 2.025e+05 | 0.089 | 0.0355 |
+| 1 x 2 | 52.8 x 24.9 | 1 | 19.4 | 12.66 | 12.63 | 80.69 | 1.002 | 0.1569 |
+| 1 x 2 | 52.8 x 24.9 | 10 | 6.1 | 1085 | 1263 | 8069 | 0.859 | 0.1344 |
+| 1 x 2 | 52.8 x 24.9 | 50 | 2.7 | 7944 | 3.158e+04 | 2.017e+05 | 0.252 | 0.0394 |
+| 1 x 4 | 52.8 x 12.3 | 1 | 19.4 | 3.785 | 3.736 | 80.04 | 1.013 | 0.0473 |
+| 1 x 4 | 52.8 x 12.3 | 10 | 6.1 | 369.8 | 373.6 | 8004 | 0.990 | 0.0462 |
+| 1 x 4 | 52.8 x 12.3 | 50 | 2.7 | 6181 | 9341 | 2.001e+05 | 0.662 | 0.0309 |
+| 1 x 8 | 52.8 x 6.1 | 1 | 19.4 | 1.015 | 0.9676 | 78.75 | 1.048 | 0.0129 |
+| 1 x 8 | 52.8 x 6.1 | 10 | 6.1 | 101.2 | 96.76 | 7875 | 1.046 | 0.0129 |
+| 1 x 8 | 52.8 x 6.1 | 50 | 2.7 | 2398 | 2419 | 1.969e+05 | 0.991 | 0.0122 |
+| 2 x 1 | 26.3 x 50.0 | 1 | 19.4 | 13.44 | 13.42 | 20.02 | 1.001 | 0.6712 |
+| 2 x 1 | 26.3 x 50.0 | 10 | 6.1 | 1134 | 1342 | 2002 | 0.845 | 0.5661 |
+| 2 x 1 | 26.3 x 50.0 | 50 | 2.7 | 7912 | 3.356e+04 | 5.006e+04 | 0.236 | 0.1580 |
+| 4 x 1 | 13.0 x 50.0 | 1 | 19.4 | 4.139 | 4.088 | 4.893 | 1.012 | 0.8459 |
+| 4 x 1 | 13.0 x 50.0 | 10 | 6.1 | 402.7 | 408.8 | 489.3 | 0.985 | 0.8231 |
+| 4 x 1 | 13.0 x 50.0 | 50 | 2.7 | 6423 | 1.022e+04 | 1.223e+04 | 0.628 | 0.5251 |
+| 2 x 4 | 26.3 x 12.3 | 1 | 19.4 | 3.117 | 3.077 | 19.78 | 1.013 | 0.1576 |
+| 2 x 4 | 26.3 x 12.3 | 10 | 6.1 | 305 | 307.7 | 1978 | 0.991 | 0.1542 |
+| 2 x 4 | 26.3 x 12.3 | 50 | 2.7 | 5247 | 7692 | 4.946e+04 | 0.682 | 0.1061 |
+
+Mesh convergence (1 x 4 pieces, 1 kHz, 3-D against the closed form): +4.7 %, +2.3 %, +1.3 %, +0.9 % on 3, 2,
+1.5 and 1.2 mm elements (109 000 to 452 000 unknowns), close to second order; the pieces of the 1 x 8 case
+(6.1 mm long, four elements) carry the largest error of the table, +4.8 %.
+
+* **Where the loss is resistance-limited** (skin depth large against the piece), 3-D matches the closed form
+  within the discretisation error (-0.6 to +4.8 %).
+* **2-D overestimates whenever the pieces are not long.** The square magnet keeps 40 % of the 2-D loss; four axial
+  pieces 4.7 %, eight 1.3 %. 2-D gives the same loss for every axial segmentation (it changes only by the gaps).
+  Cuts across the width are seen by 2-D: four of them keep 85 % of the 2-D value of the same pieces.
+* **Segmentation stops working at high frequency.** At 50 kHz (skin depth 2.7 mm) the whole magnet is
+  inductance-limited: 3-D gives 9 % of the resistance-limited value, and two axial pieces lose more than one
+  (7.9 kW against 7.2 kW). A resistance-limited estimate, 2-D or closed form, is wrong there by an order of
+  magnitude; the pieces must be small against the skin depth for cutting to pay.
+
+Limits: a flat magnet in a uniform normal field (one harmonic of the ripple; the curvature and the variation of
+the field over the magnet are left out), insulation perfect between pieces, linear materials.
+
+### 3-D axial-flux machine: quasi-3D against full 3-D
+
+`machines3d.afpm.AFPM3D(AFPMMachine(...))` meshes an axial-flux PM machine on a structured grid in `(r, theta, z)`:
+radial and axial node lines per region, `theta` uniform over the full circle, each cell cut into six tetrahedra, the
+grid closed at `theta = 2 pi` by merging the seam nodes. Turning the rotor by a whole number of steps maps the grid
+onto itself, so rotor angle is a relabelling of the magnet cells and cogging carries no remeshing noise. Two
+topologies: `"single"` (one rotor, a slotted stator with a yoke) and `"double_rotor"` (a yokeless slotted stator
+between two rotors magnetised the same way, so the flux crosses the stator axially).
+
+* **No helical bias.** A plain six-tetrahedron split leans every cell the same way round the axis, which put 0.9 N m
+  of torque on an aligned rotor on a coarse grid. Every other `theta` cell is now cut as the mirror image of its
+  neighbour; the grid is then symmetric about every even `theta` node plane, the aligned rotor carries no torque
+  (1e-11 N m) and the cogging is exactly odd. Rotor angles move by two steps at a time.
+* **Torque** is the Maxwell stress `r B_theta B_z / mu0` averaged over each gap layer. Its sign is checked against
+  the co-energy (`T = dW'/d theta`).
+* **Quasi-3D on the same grid.** `quasi3d_models(n)` cuts the active annulus into `n` radial slices on the same
+  radial nodes, each solved alone with flux-parallel cylindrical faces: the flux cannot cross radius `r_k`, the
+  assumption of the usual quasi-3D model (a 2-D machine per radius, curvature kept). One slice leaves out the
+  fringing at the inner and outer radius; five slices also leave out the radial flux inside the annulus.
+* **Flux linkage** of a coil around a stator tooth at mid tooth height (exact line integral of `A`), with a
+  magnet centred on the tooth.
+
+`python examples/electrodynamics/24_afpm_quasi3d.py` (run on 2026-10-31, 12 min, peak 10.8 GB) runs the default
+`AFPMMachine`: 12 slots, 8 poles, r = 50 to 90 mm, 1 mm gap, 4 mm magnets (80 % of the pole pitch), open slots (half
+the slot pitch), linear iron (`mu_r` 1000). Fine grid: 384 steps round the axis, 4 mm radially, 2.5 mm axially,
+15 mm of air inside, outside, above and below; coarse grid: 192 steps, 8 mm, 4 mm. Cogging over one 15 deg period
+every 1.875 deg (3.75 deg on the coarse grid):
+
+| Topology | Grid | Tetrahedra (3-D) | Cogging pk-pk, 3-D (N m) | Quasi-3D, 1 slice | Quasi-3D, 5 slices | Tooth linkage, 3-D (mWb) | Quasi-3D, 1 slice | Quasi-3D, 5 slices |
+|---|---|---|---|---|---|---|---|---|
+| single | fine | 1 032 192 | 9.199 | 10.234 (+11.3 %) | 10.265 (+11.6 %) | 1.049 | 1.072 (+2.2 %) | 1.071 (+2.1 %) |
+| single | coarse | 196 992 | 10.367 | 11.665 (+12.5 %) | 11.657 (+12.4 %) | 1.060 | 1.083 (+2.2 %) | 1.082 (+2.1 %) |
+| double rotor | fine | 1 179 648 | 17.477 | 19.498 (+11.6 %) | 19.532 (+11.8 %) | 1.062 | 1.091 (+2.8 %) | 1.091 (+2.7 %) |
+| double rotor | coarse | 238 464 | 18.558 | 21.025 (+13.3 %) | 20.965 (+13.0 %) | 1.072 | 1.103 (+2.9 %) | 1.102 (+2.9 %) |
+
+* **Quasi-3D overestimates the cogging by 11 to 12 %** on the fine grid (12 to 13 % on the coarse one) and the
+  flux linkage by 2 to 3 %, for both topologies.
+* **The difference is the fringing at the inner and outer radius, not radial flux inside the annulus**: one slice
+  and five slices agree within 0.3 % in cogging and 0.1 % in linkage.
+* **Discretisation.** The two grids of the table differ in more than the mesh. A cell is magnet when its centre
+  is (`AFPM3D(edges="cell")`, the default), so the 80 % arc is 20 of 24 steps per pole (83.3 %) on the coarse grid
+  and 38 of 48 (79.2 %) on the fine one; and the rotor turns by even steps, so the coarse grid samples the 15 deg
+  period at 4 angles and the fine one at 8. Four samples miss the peak of the cogging: on the coarse grid the
+  peak-to-peak is 6.13 N m from 4 angles and 8.60 N m from 16 (quasi-3D, fractional edges, 32 angles give the
+  same). With `edges="fraction"` (tooth edges on node planes that slide with the slot opening, magnet edges as
+  shares of the cells they cut, the rotor turned by any angle) and 16 angles per period, the default design measures:
+
+  | Grid (steps round the axis, radial x axial) | Cogging pk-pk, quasi-3D (N m) | 3-D (N m) | Quasi-3D / 3-D | Tooth linkage, quasi-3D / 3-D |
+  |---|---|---|---|---|
+  | 192, 8 x 4 mm | 8.604 | 7.626 | 1.128 | 1.021 |
+  | 384, 8 x 4 mm | 10.624 | 9.606 | 1.106 | 1.021 |
+  | 768, 8 x 4 mm | 11.562 | 10.503 | 1.101 | 1.021 |
+  | 384, 4 x 2.5 mm | 11.145 | 9.956 | 1.119 | 1.022 |
+
+  The cogging is still rising with the steps round the axis (by 2.0 and then 0.9 N m in quasi-3D), so the absolute
+  cogging of these grids is a grid value; the overestimate of quasi-3D stays at 10 to 13 % and that of the flux
+  linkage at 2.1 to 2.2 % on every grid, which is the conclusion above. (768 steps: the even steps are the 16
+  angles, 5.5 GB; finest row: 1 032 192 tetrahedra, 222 s, 9.2 GB.)
+* **End turns.** A coil whose end turns run 5 mm inside and outside the annulus links 0.6 % (single) and 1.1 %
+  (double rotor) more than one on the annulus edges (1.055 and 1.073 mWb).
+
+Limits: linear iron, no-load only (no winding currents), open slots on one geometry; two grids, the finer one at
+the memory of this machine.
+
+### 3-D axial-flux machine: surrogates with calibrated uncertainty and physics checks
+
+`machines3d.afpm_surrogate` makes the Axial-Flux Motor Designer's check in 3-D a simulator over four variables of
+the default design: magnet arc (0.6 to 0.9 of the pole pitch), slot opening (0.3 to 0.7 of the slot pitch), gap (0.7
+to 1.5 mm) and magnet thickness (3 to 6 mm). Each design runs the quasi-3D estimate and the 3-D check on the
+designer's grid (192 steps round the axis, 8 x 4 mm, `edges="fraction"`, 16 rotor angles per period) and returns
+the cogging peak-to-peak and the tooth flux linkage of both, and their ratios. `physics_checks` are what a surrogate
+must respect to be eligible, on a Sobol sample of the region: positive cogging and linkage; linkage rising with the
+magnet thickness and falling with the gap on at least 90 % of the sample; predicted ratios inside the measured band
+widened by 50 %. `certify` turns a surrogate's checks into a trust decision
+(`pinneapple_analysis.trust.TrustReport`) and records every check in a VeriPhysics evidence ledger with the SHA-256
+of the dataset. Critical: the physics checks and the test `R^2 >= 0.9`. Not critical: the coverage of the
+conformal 90 % interval (at least two binomial standard deviations below 90 %) and the same two on the designs
+held out for extrapolation.
+
+`python examples/electrodynamics/25_afpm_surrogates.py` (run on 2026-10-31, 48 designs in 29 min, 54 s each; the
+campaign resumes): a maximin design (discrepancy 0.0051 against 0.020 for a random one of the same size); the 8
+designs with magnets thicker than 5.5 mm held out for extrapolation, the rest split 28 / 6 / 6 into train,
+validation and test; Gaussian process (Matern 5/2), MLP ensemble and quadratic response surface compared by
+5-fold cross-validation with cross-conformal 90 % intervals (`pinneapple_autolab.study.benchmark`). The measured
+ranges: cogging 1.66 to 24.1 N m (3-D), tooth linkage 0.69 to 1.28 mWb, quasi-3D / 3-D 0.82 to 1.29 for the
+cogging and 1.011 to 1.040 for the linkage. The selected family is the Gaussian process for every target:
+
+| Target | CV RMSE / std | Test `R^2` | Extrapolation `R^2` | Test / extrapolation coverage, 90 % | Decision |
+|---|---|---|---|---|---|
+| Tooth linkage, 3-D | 0.015 | 1.000 | 0.999 | 6/6, 8/8 | APPROVED |
+| Linkage, quasi-3D / 3-D | 0.029 | 1.000 | 0.999 | 6/6, 8/8 | APPROVED |
+| Cogging pk-pk, 3-D | 0.44 | 0.969 | 0.855 | 6/6, 8/8 | REVIEW (extrapolation `R^2` below 0.9) |
+| Cogging, quasi-3D / 3-D | 0.83 | 0.756 | -0.81 | 6/6, 7/8 | REJECT (test `R^2` below 0.9) |
+
+* **The flux linkage is smooth** in the four variables: a Gaussian process on 28 designs predicts the test designs
+  with an RMSE of 0.6 % of the linkage's standard deviation, and the held-out region with `R^2` 0.999; the
+  quadratic response surface comes close (CV 0.020).
+* **The cogging is not**: on the default design it falls from 5.49 to 1.82 N m as the magnet arc goes from 0.70
+  to 0.74 and is 8.60 N m at 0.80 (quasi-3D, the designer's grid), so its peak-to-peak has a minimum inside the
+  region, and the surrogate is reviewed, not approved. Its
+  quasi-3D / 3-D ratio divides two small numbers near that minimum and is rejected; use the two cogging values,
+  not their ratio, when the cogging is small.
+* **The physics checks pass** for every selected surrogate; the quadratic surface fails positivity of the
+  cogging (it predicts negative values) and is not eligible there.
+* Results: `examples/electrodynamics/results/25_afpm_surrogates.json` (board, physics checks, selection,
+  certification), `25_afpm_surrogates.ledger.json` (the evidence ledger, 22 entries), `25_afpm_surrogates.png`
+  (parity with intervals on the test and extrapolation designs).
+
+Limits: 48 designs in four variables, one grid (the designer's, whose absolute cogging is not converged: see the
+section above), linear materials, no load.
+
 ## Verification
 
 Each case compares a solver or reference implementation with an independent result; where the mesh or step is
@@ -818,8 +1368,12 @@ Notes from the same run:
 
 ## Limits
 
-* The FEM solvers are 2-D (planar or axisymmetric for `eddy_current_fdm`), first order (P1), and resolve
-  geometry on the mesh (polar grids are staircased in angle).
+* The 2-D FEM solvers are planar (axisymmetric for `eddy_current_fdm`), first order (P1), and resolve
+  geometry on the mesh (polar grids are staircased in angle). The 3-D edge-element solver (`fem3d`) is first order
+  too: `B` is constant per tetrahedron. Its magnetostatics is a tree-gauged CG (a factorised preconditioner, a few
+  iterations per solve); its eddy-current solve is a sparse LDL^T of the complex symmetric matrix, 194,729 unknowns
+  in 7.7 GB in the TEAM 7 run below. That problem is compared with its published measurements (Bz within 5 to 8 %
+  at 5 mm, the loss not converged); TEAM 13 is not done (its measured tables were not reachable).
 * FDTD: uniform grids only. The sub-cell averaging is not the full anisotropic smoothing: curved surfaces with E
   normal to them keep an error of a few percent that does not converge (2 % on the Mie sphere below). The CPML is tuned for vacuum; inside
   dispersive or negative-permittivity media its reflection is not measured. Surface plasmon polaritons are
@@ -831,12 +1385,16 @@ Notes from the same run:
   by the integral kinds.
 * `maxwell_checks` uses central differences on tensor grids: fields with discontinuities (material interfaces,
   PEC edges) leave residuals there that are not errors of the field; crop them or check each region separately.
-* Machines: 2-D FEA; end effects as corrections (end-winding inductance from thin filaments, magnet end leakage
-  as one 3-D no-load ratio applied through the remanence, not a coupled 3-D solution at load); skew by
+* Machines: the 2-D module (`machines`) is 2-D FEA, with end effects as corrections (end-winding inductance from
+  thin filaments, magnet end leakage as one 3-D no-load ratio applied through the remanence) and skew by
   multi-slice, without inter-segment axial flux; magnets at a uniform temperature,
   iron loss from B waveforms with the elliptic-to-alternating split (no minor loops, no rotational-loss data),
   magnet eddy loss resistance-limited (valid while the skin depth exceeds the magnet size). The Bertotti fit to the
   M400-50A table has measured errors (see the notes above); the table model is exact at the catalogue points only.
+  The 3-D module (`machines3d`, `fem3d`) is the reference for what 2-D cannot answer, on linear iron only: its
+  winding is stranded, straight and uniform over the slot with no end turns in the mesh, so its load torque holds
+  neither the end-winding leakage nor the loss of the end turns, and its skew is the rotor's alone. Each section
+  above states its own approximations; the numbers are for the geometry and materials it names, not for the class.
 * Thermal: a lumped network whose material, contact and heat-transfer data are illustrative defaults, not
   measured or fitted to a Prius; one temperature per node (no hot spot inside the slot, magnets uniform). `Hcj(T)`
   is the grade minimum with an assumed -0.55 %/K coefficient. The demagnetisation check is static, a square-loop

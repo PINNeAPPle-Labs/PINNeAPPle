@@ -1,0 +1,65 @@
+{
+ "schema": "pinneapple.lpm.encoder_compare/1",
+ "out": "/Users/yanbarros/lpm-encoders",
+ "families": {
+  "pp_car": {
+   "family": "pp_car",
+   "epochs": 150,
+   "seed": 0,
+   "encoders": {
+    "deepsets": {
+     "held_out_relative_l2": 0.179392951747265,
+     "constant_field_baseline_relative_l2": 0.8816451997765822,
+     "extra_over_constant_field": 0.7965247791370894,
+     "encoder_parameters": 14944,
+     "total_parameters": 203588,
+     "inference_ms_per_design": 31.58277500187978,
+     "seconds": 1037.0,
+     "device": "cpu",
+     "epochs": 150,
+     "within_tolerance": false,
+     "tolerance": null
+    },
+    "profile": {
+     "held_out_relative_l2": 0.1838095635220141,
+     "constant_field_baseline_relative_l2": 0.8816451997765822,
+     "extra_over_constant_field": 0.7915152676285275,
+     "encoder_parameters": 4512,
+     "total_parameters": 193156,
+     "inference_ms_per_design": 30.438758403761312,
+     "seconds": 510.4,
+     "device": "cpu",
+     "epochs": 150,
+     "within_tolerance": false,
+     "tolerance": null
+    },
+    "spectral": {
+     "held_out_relative_l2": 0.2375413357897691,
+     "constant_field_baseline_relative_l2": 0.8816451997765822,
+     "extra_over_constant_field": 0.7305703747380868,
+     "encoder_parameters": 4320,
+     "total_parameters": 192964,
+     "inference_ms_per_design": 36.665241804439574,
+     "seconds": 422.2,
+     "device": "cpu",
+     "epochs": 150,
+     "within_tolerance": false,
+     "tolerance": null
+    },
+    "graph": {
+     "held_out_relative_l2": 0.24591574498382174,
+     "constant_field_baseline_relative_l2": 0.8816451997765822,
+     "extra_over_constant_field": 0.7210717587458773,
+     "encoder_parameters": 18976,
+     "total_parameters": 207620,
+     "inference_ms_per_design": 100.08609159849584,
+     "seconds": 1214.3,
+     "device": "cpu",
+     "epochs": 150,
+     "within_tolerance": false,
+     "tolerance": null
+    }
+   }
+  }
+ }
+}

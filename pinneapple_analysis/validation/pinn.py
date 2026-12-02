@@ -95,6 +95,9 @@ class PINNProblem:
     # residual conditions (Neumann, Robin): (name, sampler(n, rng) -> X, fn(u, X) -> residual); train_pinn adds
     # weights["constraint"] x their mean square
     constraints: Sequence[tuple[str, Callable, Callable]] = ()
+    # per-output magnitudes for a problem in physical units: train_pinn divides the boundary, initial and data
+    # misfits of each output by its own (a pressure in Pa and a velocity in m/s then weigh alike)
+    output_scales: Sequence[float] | None = None
 
     @property
     def dim(self) -> int:
@@ -383,12 +386,19 @@ class PINNMonitor:
 
 
 # ----------------------------------------------------------------------------------------------- a reference trainer
-def mlp(n_in: int, n_out: int, width: int = 32, depth: int = 4):
-    """A tanh multilayer perceptron, the usual PINN network."""
+def mlp(n_in: int, n_out: int, width: int = 32, depth: int = 4, activation: str = "tanh"):
+    """A multilayer perceptron, the usual PINN network: ``depth`` hidden layers of ``width``, activation ``"tanh"``
+    or ``"gaussian"`` (``exp(-z^2)``)."""
     import torch
-    layers: list = [torch.nn.Linear(n_in, width), torch.nn.Tanh()]
+
+    class _Gaussian(torch.nn.Module):
+        def forward(self, z):
+            return torch.exp(-z * z)
+
+    act = {"tanh": torch.nn.Tanh, "gaussian": _Gaussian}[activation]
+    layers: list = [torch.nn.Linear(n_in, width), act()]
     for _ in range(depth - 1):
-        layers += [torch.nn.Linear(width, width), torch.nn.Tanh()]
+        layers += [torch.nn.Linear(width, width), act()]
     return torch.nn.Sequential(*layers, torch.nn.Linear(width, n_out))
 
 
@@ -416,6 +426,8 @@ def train_pinn(problem: PINNProblem | str, model=None, *, n_collocation: int = 2
     Xc = P.uniform(n_collocation, rng)
     X = torch.tensor(Xc, dtype=torch.float32, requires_grad=True)
     terms = []
+    osc = torch.tensor(np.asarray(P.output_scales if P.output_scales is not None else [1.0] * len(P.outputs),
+                                  float), dtype=torch.float32)
     for key, sampler in (("boundary", P.boundary), ("initial", P.initial)):
         if sampler is not None and w[key] > 0:
             Xb, T = sampler(n_condition, rng)
@@ -434,7 +446,8 @@ def train_pinn(problem: PINNProblem | str, model=None, *, n_collocation: int = 2
     def loss():
         total = (P.residual(_forward(net, X), X) ** 2).mean() / P.residual_scale ** 2
         for Xb, T, m, wk in terms:
-            total = total + wk * ((_forward(net, Xb)[:, :T.shape[1]] - torch.nan_to_num(T)) ** 2)[m].mean()
+            total = total + wk * (((_forward(net, Xb)[:, :T.shape[1]] - torch.nan_to_num(T)) / osc[:T.shape[1]])
+                                  ** 2)[m].mean()
         for Xk, fn in cons:
             total = total + w["constraint"] * (fn(_forward(net, Xk), Xk) ** 2).mean()
         return total
@@ -569,6 +582,49 @@ def kovasznay(re: float = 40.0) -> PINNProblem:
 
     return PINNProblem(f"kovasznay(Re={re:g})", [(-0.5, 1.0), (-0.5, 1.5)], residual, boundary, None, exact=ue,
                        scale=1.0, residual_scale=1.0, grid=(64, 64), outputs=("u", "v", "p"), gauge=(2,))
+
+
+def problem_from_spec(spec, model, *, ctx: dict | None = None) -> PINNProblem:
+    """A :class:`PINNProblem` from a PDE ``ProblemSpec`` (``ProblemBuilder(...).build()`` or a preset factory): the
+    box of ``spec.domain_bounds`` and the residual the solver trains on
+    (:func:`pinneapple_physics.pinn_solver.compiler.pointwise_residual`), evaluated with ``model``. ``ctx`` gives what
+    the residual needs beyond the spec (``{"source_fn": f}`` for a Poisson source); without it a source is zero.
+    No exact solution is attached, so the checks that need one report "not applicable"."""
+    from pinneapple_physics.pinn_solver.compiler import pointwise_residual
+    coords = list(spec.coords)
+    missing = [c for c in coords if c not in spec.domain_bounds]
+    if missing:
+        raise ValueError(f"the spec has no bounds for coordinates {missing}")
+    res = pointwise_residual(spec, ctx=ctx)
+    dim = len(coords)
+    bounds = [tuple(map(float, spec.domain_bounds[c])) for c in coords]
+    rscale = 1.0                                      # the residual is reported relative to the forcing, if any
+    f = (ctx or {}).get("source_fn") or (ctx or {}).get("f_fn")
+    if f is not None:
+        lo, hi = np.array(bounds).T
+        Xs = lo + (hi - lo) * np.random.default_rng(0).random((4096, dim))
+        fr = float(np.sqrt(np.mean(np.asarray(f(Xs, ctx), float) ** 2)))
+        rscale = fr if np.isfinite(fr) and fr > 0 else 1.0
+    return PINNProblem(name=getattr(spec, "name", "") or getattr(spec, "problem_id", "") or "problem",
+                       bounds=bounds, residual=lambda u, X: res(model, X), outputs=tuple(spec.fields),
+                       residual_scale=rscale,
+                       time_axis=coords.index("t") if "t" in coords else None,
+                       grid={1: (256,), 2: (64, 64), 3: (16, 16, 16)}.get(dim, (8,) * dim))
+
+
+def resolve_problem(problem, model, *, ctx: dict | None = None) -> PINNProblem:
+    """A preset name, a :class:`PINNProblem` (anything with ``.mesh``) or a PDE ``ProblemSpec`` -> a PINNProblem."""
+    if isinstance(problem, str):
+        if problem not in PROBLEMS:
+            raise ValueError(f"unknown PINN problem {problem!r}; use one of {sorted(PROBLEMS)}, a PINNProblem or a "
+                             "ProblemSpec")
+        return PROBLEMS[problem]()
+    if hasattr(problem, "mesh") and hasattr(problem, "residual"):
+        return problem
+    if all(hasattr(problem, a) for a in ("pde", "coords", "domain_bounds", "fields")):
+        return problem_from_spec(problem, model, ctx=ctx)
+    raise ValueError(f"cannot validate a PINN on {type(problem).__name__}: pass a preset name "
+                     f"({', '.join(sorted(PROBLEMS))}), a PINNProblem or a ProblemSpec")
 
 
 PROBLEMS: dict[str, Callable[[], PINNProblem]] = {"burgers_1d": burgers_1d, "poisson_2d": poisson_2d,

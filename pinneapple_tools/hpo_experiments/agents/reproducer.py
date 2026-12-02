@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 
 from ..models import RankedItem
+from ..providers import as_provider
 from ..providers.gemini_provider import GeminiProvider
 from .prompts import REPRODUCE_SYSTEM
 
@@ -39,7 +40,7 @@ class ReproduceResult:
 
 class ReproducerAgent:
     def __init__(self, provider: GeminiProvider):
-        self.provider = provider
+        self.provider = as_provider(provider)
 
     def run(
         self,

@@ -1,8 +1,10 @@
-"""04_domain_decomposition.py — DoMINO domain decomposition PINN.
+"""04_domain_decomposition.py — domain-decomposition PINN (``DomainDecompositionPINN``).
+
+(The model was called ``DoMINO`` until #562; that is NVIDIA's 3-D operator, not this PINN.)
 
 Demonstrates:
-- Splitting a 2D domain into overlapping subdomains with DoMINO.partition
-- Building a DoMINO trainer with per-subdomain networks
+- Splitting a 2D domain into overlapping subdomains with DomainDecompositionPINN.partition
+- Building a trainer with one network per subdomain
 - Interface continuity enforcement
 - Training loop via domino.train
 """
@@ -14,7 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from pinneapple_physics.pinn_solver.domino import DoMINO
+from pinneapple_physics.pinn_solver.domino import DomainDecompositionPINN
 
 
 # ---------------------------------------------------------------------------
@@ -73,9 +75,9 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device: {device}")
 
-    # --- Setup: DoMINO partition ------------------------------------------
+    # --- Setup: the domain partition ------------------------------------------
     # Split [0,2]×[0,1] into 2×2 = 4 subdomains with 10 % overlap
-    subdomains = DoMINO.partition(
+    subdomains = DomainDecompositionPINN.partition(
         bounds=[(0.0, 2.0), (0.0, 1.0)],
         n_splits=(2, 2),
         overlap=0.10,
@@ -92,7 +94,7 @@ def main():
             nn.Linear(64, 1),
         )
 
-    domino = DoMINO(
+    domino = DomainDecompositionPINN(
         subdomains=subdomains,
         model_factory=model_factory,
         interface_weight=20.0,
@@ -123,7 +125,7 @@ def main():
         # BC loss
         loss_bc = bc_loss(domino, device)
 
-        # Interface continuity (built into DoMINO.interface_loss)
+        # Interface continuity (built into DomainDecompositionPINN.interface_loss)
         loss_iface = domino.interface_loss(xy_c.detach())
 
         loss = loss_pde + 10.0 * loss_bc + domino.interface_weight * loss_iface
@@ -159,7 +161,7 @@ def main():
 
     im = axes[0].contourf(xx, yy, u_pred, levels=30, cmap="viridis")
     plt.colorbar(im, ax=axes[0])
-    axes[0].set_title("DoMINO solution u(x,y)")
+    axes[0].set_title("domain-decomposition PINN solution u(x,y)")
     axes[0].set_xlabel("x")
     axes[0].set_ylabel("y")
 
@@ -169,7 +171,7 @@ def main():
     axes[1].set_xlabel("Epoch")
     axes[1].set_ylabel("Loss")
     axes[1].legend()
-    axes[1].set_title("DoMINO training losses")
+    axes[1].set_title("training losses")
     axes[1].grid(True, which="both", alpha=0.3)
 
     plt.tight_layout()

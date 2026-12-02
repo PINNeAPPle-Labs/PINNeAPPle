@@ -45,6 +45,29 @@ if not _DOLFINX_AVAILABLE:
 
 _FENICS_AVAILABLE = _DOLFINX_AVAILABLE or _LEGACY_FENICS_AVAILABLE
 
+
+def _linear_problem_options(linear_problem: Any, ksp_rtol: float) -> dict[str, Any]:
+    """The keyword arguments this ``LinearProblem`` takes, asked of its signature and not of a version table.
+
+    Two things moved under the bridge and both are read from the same place. dolfinx 0.10 made
+    ``petsc_options_prefix`` a required argument (it names the PETSc options database and the KSP monitor prefix), so
+    passing it where 0.8 and 0.9 do not know it would be a crash; and the solver tolerance rides on
+    ``petsc_options``, which is the only way to hold the linear solve tighter than PETSc's 1e-5 default. A release
+    whose signature has neither gets neither -- which is what those releases do anyway.
+    """
+    import inspect
+
+    try:
+        parameters = inspect.signature(linear_problem.__init__).parameters
+    except (TypeError, ValueError):                  # a wrapped or C-level class with no introspectable signature
+        return {}
+    options: dict[str, Any] = {}
+    if "petsc_options_prefix" in parameters:
+        options["petsc_options_prefix"] = "pinneapple"
+        if "petsc_options" in parameters:
+            options["petsc_options"] = {"ksp_rtol": float(ksp_rtol)}
+    return options
+
 # ---------------------------------------------------------------------------
 # Supported PDE kinds
 # ---------------------------------------------------------------------------
@@ -78,6 +101,11 @@ class FEnicsBridge(SolverBase):
         Polynomial degree of the Lagrange elements (default 1 = linear).
     solver_backend:
         ``"dolfinx"`` (default) or ``"legacy"`` to select the FEniCS API.
+    ksp_rtol:
+        Relative residual the linear solve is held to. PETSc's own default is 1e-5, which is coarser than the
+        discretisation: measured on 01/12/2026 with dolfinx 0.10, a *linear* temperature profile -- which P1 elements
+        reproduce exactly -- came back with a 2e-6 relative error that did not fall with mesh refinement, because the
+        error was the solver's, not the mesh's. 1e-10 puts the tolerance below the rounding of the answer.
     """
 
     def __init__(
@@ -86,12 +114,14 @@ class FEnicsBridge(SolverBase):
         mesh_ny: int = 32,
         element_degree: int = 1,
         solver_backend: str = "dolfinx",
+        ksp_rtol: float = 1e-10,
     ) -> None:
         super().__init__()
         self.mesh_nx = int(mesh_nx)
         self.mesh_ny = int(mesh_ny)
         self.element_degree = int(element_degree)
         self.solver_backend = solver_backend
+        self.ksp_rtol = float(ksp_rtol)
 
     # ------------------------------------------------------------------
     # SolverBase interface
@@ -657,7 +687,9 @@ class FEnicsBridge(SolverBase):
         a_form, L_form = self._build_variational_form(problem_spec, V, mesh)
         bcs = self._apply_bcs(problem_spec, V, mesh)
 
-        problem = LinearProblem(a_form, L_form, bcs=bcs)
+        # 0.10 made ``petsc_options_prefix`` a required keyword of ``LinearProblem``, which is also where the solver
+        # tolerance is set; the helper reads both off the signature so 0.8 and 0.9 keep working.
+        problem = LinearProblem(a_form, L_form, bcs=bcs, **_linear_problem_options(LinearProblem, self.ksp_rtol))
         uh = problem.solve()
         meta: dict[str, Any] = {"dofs": uh.x.array.shape, "mesh_cells": mesh.topology.index_map(mesh.topology.dim).size_local}
         return uh, meta

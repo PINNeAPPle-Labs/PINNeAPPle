@@ -27,9 +27,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from benchmarks import _daemon
+from benchmarks import _daemon, lpm_figures
 
-__all__ = ["STAGES", "state", "page", "serve", "main"]
+__all__ = ["CAPTIONS", "STAGES", "state", "page", "serve", "main"]
 
 #: the five stages the pipeline runs, in order (see docs/guides/lpm_pipeline.md)
 STAGES = ("draw", "build", "write", "fit", "card")
@@ -84,12 +84,14 @@ def catalogue() -> dict[str, dict[str, Any]]:
                 n: {"title": f.title, "domain": f.domain, "dim": f.dim, "fields": list(f.field_names),
                     "units": list(f.field_units), "n_points": int(f.n_points),
                     "reference": f.reference.implements, "reference_name": f.reference.name,
+                    "equations": list(getattr(f, "equations", ())),
                     "tolerance": float(f.tolerance), "recipes": RECIPES.get(n, {})}
                 for n, f in fams.items()
             }
         except Exception:                               # noqa: BLE001 - a screen must open with a broken install
             _CATALOGUE = {n: {"title": n, "domain": "", "dim": 0, "fields": [], "units": [], "n_points": 0,
-                              "reference": "?", "reference_name": "", "tolerance": 0.05, "recipes": r}
+                              "reference": "?", "reference_name": "", "equations": [],
+                              "tolerance": 0.05, "recipes": r}
                           for n, r in RECIPES.items()}
         return _CATALOGUE
 
@@ -151,6 +153,10 @@ def family_state(name: str, out: Path) -> dict[str, Any]:
         "ood": None,
         "within_tolerance": None,
         "written": _written(card_p) or _written(manifest_p),
+        # stage 1's second round, when the family had one: what it added, and what it measured afterwards
+        "refinement": _load(model / "refinement.json"),
+        "refined": len((manifest or {}).get("refined_geometries") or ()),
+        "rounds": len((manifest or {}).get("refinement") or ()),
     }
     if manifest is not None:
         row["stages"].update({s: True for s in SECTIONS["dataset"]})
@@ -194,6 +200,57 @@ def family_state(name: str, out: Path) -> dict[str, Any]:
     return row
 
 
+def _when(value: Any) -> datetime | None:
+    """An ISO timestamp from one of the campaign's files, or ``None`` when it is not one."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+
+
+def _queue_state(out: Path) -> dict[str, Any]:
+    """The queue's own record (:mod:`benchmarks.lpm_queue`), with how long each job has been going and its log tail."""
+    path = out / "queue" / "queue.json"
+    document = _load(path) or {}
+    now = datetime.now(UTC)
+    jobs = []
+    for job in document.get("jobs") or []:
+        started = _when(job.get("started_at"))
+        log = Path(job["log"]).expanduser() if job.get("log") else out / "queue" / f"{job.get('id', 'job')}.log"
+        jobs.append({
+            "id": job.get("id"), "title": job.get("title"), "status": job.get("status") or "pending",
+            "started_at": job.get("started_at"), "finished_at": job.get("finished_at"),
+            "detail": job.get("detail") or "",
+            "elapsed_s": (now - started).total_seconds() if (started and job.get("status") == "running") else None,
+            "log_tail": _log_tail(log, 3),
+        })
+    return {
+        "path": str(path), "updated_at": document.get("updated_at"), "present": path.is_file(), "jobs": jobs,
+        "running": next((job for job in jobs if job["status"] == "running"), None),
+        "pending": sum(1 for job in jobs if job["status"] in ("pending", "blocked")),
+        "done": sum(1 for job in jobs if job["status"] in ("done", "skipped")),
+        "failed": sum(1 for job in jobs if job["status"] == "failed"),
+    }
+
+
+def _comparisons(out: Path) -> list[dict[str, Any]]:
+    """Every outside corpus that was scored (:mod:`benchmarks.lpm_compare`), as the rows it wrote."""
+    found = []
+    for path in sorted((out / "report").glob("comparison-*.json")):
+        document = _load(path) or {}
+        found.append({
+            "file": path.name, "corpus": document.get("corpus") or path.stem,
+            "rows": [{"model": row.get("model"), "relative_l2": row.get("relative_l2"),
+                      "baseline": row.get("baseline"), "p90": row.get("p90"), "worst": row.get("worst"),
+                      "gates": row.get("gates") or {}, "budget": row.get("budget")}
+                     for row in document.get("rows") or []],
+            "not_compared": document.get("not_compared") or [],
+        })
+    return found
+
+
 def _log_tail(path: Path | None, lines: int = 14) -> list[str]:
     if path is None or not path.is_file():
         return []
@@ -220,7 +277,9 @@ def state(out: str | Path, log: str | Path | None = None, lines: int = 14) -> di
     campaign = _load(out / "campaign.json") or {}
     failures = _load(out / "failures.json") or {}
     names = list(catalogue())
-    order = runner.get("families") or campaign.get("order") or names
+    # every design space, always: the panel is the whole campaign's screen, so a run of one family does not hide the
+    # other ten. The ones the runner names come first, and the catalogue's order (which is the campaign's) after them.
+    order = list(dict.fromkeys(list(runner.get("families") or []) + list(campaign.get("order") or []) + names))
     rows = [family_state(n, out) for n in order if n in names]
     current = runner.get("current") or (campaign.get("current") if campaign else None)
     alive = _pid_alive(runner.get("pid")) if runner.get("pid") else False
@@ -267,6 +326,15 @@ def state(out: str | Path, log: str | Path | None = None, lines: int = 14) -> di
             "total": len(rows),
         },
         "families": rows,
+        "queue": _queue_state(out),
+        "comparisons": _comparisons(out),
+        "summary": {
+            "families": len(rows),
+            "fitted": finished,
+            "within_tolerance": sum(1 for r in rows if r.get("within_tolerance")),
+            "over_tolerance": sum(1 for r in rows if r.get("within_tolerance") is False),
+            "refined": sum(1 for r in rows if r.get("refinement")),
+        },
         "failures": {k: v.get("error") for k, v in failures.items()},
         "log": _log_tail(log_path, lines),
         "log_path": str(log_path),
@@ -299,30 +367,64 @@ tr td.bad{color:#ff8a65;font-weight:600}
 .pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:var(--wait);color:#fff}
 .pill.running{background:var(--accent)}.pill.done{background:var(--ok)}
 .pill.starting{background:#5a5a5a}.pill.stale{background:var(--warn)}
+.pill.pending{background:#4a4a4a}.pill.blocked{background:#6d4c1f}.pill.skipped{background:#3f5a3f}
+.pill.failed{background:var(--warn)}.pill.waiting{background:#2f4a5a}
+section{margin-top:22px}
+section>h2{font-size:14px;margin:0 0 8px;font-weight:600;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.card .k{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.card .v{font-size:20px;font-weight:600;margin-top:2px}
+.card .s{font-size:11px;color:var(--dim);margin-top:2px}
+tr.job td{padding:8px 8px}
+tr.job .tail{color:var(--dim);font-size:11px;margin-top:2px;white-space:pre-wrap}
 .bar{height:6px;background:#333;border-radius:3px;overflow:hidden;min-width:80px;margin-top:4px}
 .bar>i{display:block;height:100%;background:var(--accent)}
 .stages{display:flex;gap:3px;margin-top:5px}
 .stages span{width:14px;height:4px;border-radius:2px;background:#3a3a3a}
 .stages span.on{background:var(--accent)}
 .fail{border:1px solid var(--warn);background:#2a1a12;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#2b2b2b}
+tr.sel td{background:#22303a}
+.detail{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.detail h2{font-size:14px;margin:0 0 12px;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}
+figure img{width:100%;height:auto;display:block;border-radius:3px}
+figure.missing img{display:none}
+figure figcaption{font-size:11px;color:var(--dim);padding:6px 2px 0}
+figure.wide{grid-column:span 2}
+figure.full{grid-column:1/-1}
+figure iframe{width:100%;height:520px;border:0;border-radius:3px;background:#f4f4f4;display:block}
+figure.missing iframe{display:none}
+figure.missing figcaption::after{content:" — no figures for this family yet (fitted before the view was written)"}
 pre{background:#141414;border:1px solid var(--line);padding:10px;border-radius:6px;overflow:auto;font-size:12px;
 max-height:260px;margin:0}
 footer{padding:0 22px 30px;color:var(--dim);font-size:12px}
 """
 
 _JS = """
+let LAST = null, OPEN = null;
 async function tick(){
   try{
     const r = await fetch('state.json',{cache:'no-store'});
-    const s = await r.json();
-    document.getElementById('root').innerHTML = render(s);
-    document.getElementById('asof').textContent = 'as of ' + s.as_of;
-    document.getElementById('out').textContent = s.out;
-  }catch(e){ document.getElementById('asof').textContent = 'state unreadable — ' + e; }
+    LAST = await r.json();
+    paint();
+  }catch(e){
+    document.getElementById('asof').textContent = 'state unreadable — ' + e;
+  }
 }
+function paint(){
+  const s = LAST;
+  document.getElementById('root').innerHTML = render(s);
+  document.getElementById('asof').textContent = 'as of ' + s.as_of;
+  document.getElementById('out').textContent = s.out;
+}
+function toggle(name){ OPEN = (OPEN === name ? null : name); if(LAST) paint(); }
 function hms(v){ if(v==null) return '—';
   if(v<90) return Math.round(v)+'s'; if(v<5400) return Math.round(v/60)+'m'; return (v/3600).toFixed(1)+'h'; }
-function esc(t){ return String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function pill(r){
   const cls = r.stale ? 'stale' : r.state;
   const label = r.stale ? r.stage+' (stale?)' : (r.state==='done' ? 'done' : (r.state==='running' ? r.stage+'…' : r.state));
@@ -338,7 +440,7 @@ function bar(r){
   return '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>';
 }
 function row(r){
-  const c = r.state==='done' ? 'done' : '';
+  const c = (r.state==='done' ? 'done ' : '') + (OPEN===r.name ? 'sel ' : '') + 'row';
   const ds = (r.designs.done!=null) ? r.designs.done+'/'+r.designs.total+' designs' : '';
   const ep = (r.epochs.done!=null) ? r.epochs.done+'/'+r.epochs.total+' ep' : '';
   const n = [ds, ep].filter(Boolean).join(' · ');
@@ -347,7 +449,7 @@ function row(r){
   const base = (r.baseline!=null) ? Number(r.baseline).toFixed(3) : '—';
   // a model at or above the constant-field baseline has not learnt the design space: it ran, and it did not converge
   const bad = (r.held_out!=null && r.baseline!=null && r.held_out>=r.baseline);
-  return '<tr class="'+c+'"><td><b>'+esc(r.name)+'</b><div class="dim">'+esc(r.title)+'</div></td>'+
+  return '<tr class="'+c+'" onclick="toggle(\\''+esc(r.name)+'\\')"><td><b>'+esc(r.name)+'</b><div class="dim">'+esc(r.title)+'</div></td>'+
     '<td>'+r.dim+'D<div class="dim">'+esc(r.fields.join(', '))+'</div></td>'+
     '<td>'+esc(r.reference)+'<div class="dim">'+esc(r.reference_name)+'</div></td>'+
     '<td>'+pill(r)+stages(r)+'</td>'+
@@ -357,10 +459,107 @@ function row(r){
       '">'+held+' <span class="dim">/ '+base+'</span></td>'+
     '<td class="mono dim">'+esc((r.written||'').slice(0,16).replace('T',' '))+'</td></tr>';
 }
+const CAPTIONS = __CAPTIONS__;
+function detail(s){
+  if(!OPEN) return '';
+  const r = (s.families||[]).find(f=>f.name===OPEN);
+  if(!r) return '';
+  const head = '<h2>'+esc(r.name)+' <span class="dim">'+esc(r.title)+'</span></h2>';
+  if(r.state!=='done')
+    return '<section class="detail">'+head+'<p class="dim">The figures are drawn when the card exists — '
+      + esc(r.stage)+' now. The row above already says how far it got.</p></section>';
+  const t = encodeURIComponent(r.written||'');
+  const fam = encodeURIComponent(r.name);
+  const viewer = '<figure class="full"><iframe loading="lazy" src="figure/'+fam+'/viewer.html?t='+t+'" '
+    + 'title="Studio 3-D viewer" onerror="this.parentNode.classList.add(\\'missing\\')"></iframe>'
+    + '<figcaption>'+esc(CAPTIONS._viewer)+'</figcaption></figure>';
+  const figs = Object.keys(CAPTIONS).filter(k=>k.charAt(0)!=='_').map(k =>
+    '<figure class="'+(k==='geometry'||k==='prediction'?'wide':'')+'"><img loading="lazy" src="figure/'+fam+'/'+k+'.png?t='+t+'" alt="'+k+'" '
+    + 'onerror="this.parentNode.classList.add(\\'missing\\')"><figcaption>'+esc(CAPTIONS[k])+'</figcaption></figure>'
+  ).join('');
+  return '<section class="detail">'+head+'<div class="figs">'+viewer+figs+'</div></section>';
+}
+function hmsElapsed(v){ return v==null ? '' : hms(v)+' in flight'; }
+function queueBlock(s){
+  const q = s.queue || {};
+  if(!q.present) return '<section><h2>Fila</h2><p class="dim">Sem fila: '+esc(q.path||'')+
+    ' não existe. É o benchmarks.lpm_queue que a escreve.</p></section>';
+  const cards = '<div class="cards">'+
+    '<div class="card"><div class="k">na fila</div><div class="v">'+(q.pending||0)+'</div><div class="s">esperando</div></div>'+
+    '<div class="card"><div class="k">feitos</div><div class="v">'+(q.done||0)+'</div><div class="s">nesta fila</div></div>'+
+    '<div class="card"><div class="k">falhas</div><div class="v">'+(q.failed||0)+'</div><div class="s">para olhar</div></div>'+
+    '<div class="card"><div class="k">rodando</div><div class="v">'+(q.running?esc(q.running.id):'—')+'</div>'+
+      '<div class="s">'+esc(hmsElapsed(q.running&&q.running.elapsed_s))+'</div></div></div>';
+  const rows = (q.jobs||[]).map(j=>{
+    const tail = (j.log_tail||[]).slice(-1)[0]||'';
+    return '<tr class="job"><td class="mono dim">'+esc(j.id)+'</td><td><b>'+esc(j.title||'')+'</b>'+
+      (j.detail?'<div class="dim">'+esc(j.detail)+'</div>':'')+
+      (tail&&j.status==='running'?'<div class="tail">'+esc(tail)+'</div>':'')+'</td>'+
+      '<td><span class="pill '+esc(j.status)+'">'+esc(j.status)+'</span></td>'+
+      '<td class="mono dim">'+esc((j.started_at||'').slice(0,16).replace('T',' '))+'</td>'+
+      '<td class="mono">'+hmsElapsed(j.elapsed_s)+'</td></tr>';
+  }).join('');
+  return '<section><h2>Fila — um trabalho por vez</h2>'+cards+
+    '<table><thead><tr><th>id</th><th>trabalho</th><th>estado</th><th>desde</th><th>duração</th></tr></thead><tbody>'+
+    rows+'</tbody></table></section>';
+}
+function refinementBlock(s){
+  const rows = (s.families||[]).filter(r=>r.refinement||r.refined||r.rounds);
+  if(!rows.length) return '<section><h2>Refinamento (estágio 1)</h2><p class="dim">Nenhuma família passou pela '+
+    'segunda rodada ainda: ela é ligada com <span class="mono">--refine N</span>.</p></section>';
+  const body = rows.map(r=>{
+    const ref = r.refinement||{};
+    const after = ref.held_out_relative_l2!=null ? Number(ref.held_out_relative_l2).toFixed(3) : '—';
+    const held = r.held_out!=null ? Number(r.held_out).toFixed(3) : '—';
+    return '<tr><td><b>'+esc(r.name)+'</b></td><td class="mono">'+esc(r.rounds||0)+'</td>'+
+      '<td class="mono">'+esc(r.refined||0)+'</td><td class="mono">'+esc(ref.added!=null?ref.added:'—')+'</td>'+
+      '<td class="mono">'+hms(ref.seconds)+'</td><td class="mono">'+held+' <span class="dim">/ '+after+'</span></td></tr>';
+  }).join('');
+  return '<section><h2>Refinamento (estágio 1)</h2><table><thead><tr><th>família</th><th>rodadas</th>'+
+    '<th>corpos refinados</th><th>nesta rodada</th><th>duração</th><th>held-out (atual / rodada)</th></tr></thead>'+
+    '<tbody>'+body+'</tbody></table><p class="dim">Corpo refinado treina e nunca entra no held-out: foi simulado '+
+    'porque o modelo estava inseguro, então é evidência sobre o amostrador, não sobre o modelo.</p></section>';
+}
+function comparisonBlock(s){
+  const all = s.comparisons||[];
+  if(!all.length) return '<section><h2>Corpora externos</h2><p class="dim">Nenhuma comparação externa registrada '+
+    'ainda (o benchmarks.lpm_compare escreve report/comparison-*.json).</p></section>';
+  const blocks = all.map(c=>{
+    const rows = (c.rows||[]).map(r=>{
+      const g = r.gates||{};
+      const verdict = ['accuracy','baseline'].filter(k=>g[k]).map(k=>k+' '+String(g[k]).split(' ')[0].toLowerCase()).join(' / ');
+      const bad = (r.relative_l2!=null && r.baseline!=null && r.relative_l2>=r.baseline);
+      return '<tr><td><b>'+esc(r.model)+'</b></td><td class="mono">'+esc(r.relative_l2!=null?Number(r.relative_l2).toFixed(3):'—')+
+        '</td><td class="mono">'+esc(r.p90!=null?Number(r.p90).toFixed(3):'—')+'</td><td class="mono">'+
+        esc(r.worst!=null?Number(r.worst).toFixed(3):'—')+'</td><td class="mono'+(bad?' bad':'')+'">'+
+        esc(r.baseline!=null?Number(r.baseline).toFixed(3):'—')+'</td><td class="dim">'+esc(verdict)+'</td>'+
+        '<td class="dim">'+esc(r.budget||'')+'</td></tr>';
+    }).join('');
+    const skipped = (c.not_compared||[]).length ? '<p class="dim">não comparados: '+
+      (c.not_compared||[]).map(n=>esc(n.model)+' ('+esc(n.reason)+')').join('; ')+'</p>' : '';
+    return '<h3 class="mono" style="font-size:12px;color:var(--dim)">'+esc(c.file)+'</h3>'+
+      '<p>'+esc(c.corpus)+'</p><table><thead><tr><th>modelo</th><th>held-out</th><th>p90</th><th>pior</th>'+
+      '<th>campo const.</th><th>portões</th><th>orçamento</th></tr></thead><tbody>'+rows+'</tbody></table>'+skipped;
+  }).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">');
+  return '<section><h2>Corpora externos — o que o modelo diz de geometria que nunca viu</h2>'+blocks+'</section>';
+}
 function render(s){
   const c = s.campaign;
-  const now = c.current ? ('<div class="now"><div class="big"><b>'+esc(c.current)+'</b> — '+esc(c.current_stage||'?')+
-    (c.state==='running'?' <span class="pill running">running</span>':'')+'</div>'+
+  const q = s.queue||{}, sm = s.summary||{};
+  const working = q.running ? ('<b>'+esc(q.running.id)+'</b> — '+esc(q.running.title||'')+
+      ' <span class="pill running">fila</span>'+(q.running.elapsed_s?' <span class="dim mono">'+hms(q.running.elapsed_s)+'</span>':''))
+    : (c.current ? ('<b>'+esc(c.current)+'</b> — '+esc(c.current_stage||'?')+
+      (c.state==='running'?' <span class="pill running">campanha</span>':'')) : '');
+  const counters = '<div class="cards" style="margin-bottom:12px">'+
+    '<div class="card"><div class="k">espaços de projeto</div><div class="v">'+(sm.fitted||0)+' / '+(sm.families||0)+
+      '</div><div class="s">com modelo medido</div></div>'+
+    '<div class="card"><div class="k">dentro da tolerância</div><div class="v">'+(sm.within_tolerance||0)+
+      '</div><div class="s">de '+(sm.families||0)+' (a própria família declarou)</div></div>'+
+    '<div class="card"><div class="k">refinados</div><div class="v">'+(sm.refined||0)+
+      '</div><div class="s">famílias com segunda rodada</div></div>'+
+    '<div class="card"><div class="k">fila</div><div class="v">'+(q.pending||0)+'</div><div class="s">'+
+      (q.running?'1 rodando':'nada rodando')+'</div></div></div>';
+  const now = working ? ('<div class="now"><div class="big">'+working+'</div>'+
     '<div class="dim">'+esc(c.scale||'')+' scale, stage '+esc(c.stage||'')+', one design space at a time — '+
     (c.done||0)+' of '+(c.total||0)+' fitted'+(c.estimate_s?' · about '+hms(c.estimate_s)+' of work in the plan':'')+
     (c.max_hours?' · stops after '+c.max_hours+' h':'')+(c.threads?' · '+(c.threads||0)+' threads':'')+'</div></div>')
@@ -368,10 +567,12 @@ function render(s){
        '</div><div class="dim">runner.json is written by benchmarks.lpm_campaign while it runs</div></div>');
   const fails = Object.keys(s.failures||{}).length
     ? '<div class="fail"><b>Failed:</b> '+Object.entries(s.failures).map(([k,v])=>esc(k)+' — '+esc(v)).join('<br>')+'</div>' : '';
-  return now+fails+
+  return counters+now+fails+
+    '<section><h2>Os onze espaços de projeto, um por linha</h2>'+
     '<table><thead><tr><th>design space</th><th>dim / predicts</th><th>reference</th><th>stage</th>'+
     '<th>progress</th><th>eta</th><th>held-out / baseline</th><th>written</th></tr></thead><tbody>'+
-    (s.families||[]).map(row).join('')+'</tbody></table>';
+    (s.families||[]).map(row).join('')+'</tbody></table></section>'+
+    detail(s)+refinementBlock(s)+queueBlock(s)+comparisonBlock(s);
 }
 tick(); setInterval(tick, 2000);
 """
@@ -387,9 +588,22 @@ geometry; a model at or above its baseline has not learnt the space. The five ba
 <script>__JS__</script></body></html>"""
 
 
+#: what each figure is, in the panel's words. Kept here and injected as JSON, so a caption can hold an apostrophe
+#: without breaking the page it is written into
+CAPTIONS = {
+    "loss": "training loss, log scale — did it converge or stop early",
+    "design": "the design space on its two widest parameters; a second colour is a body held out by geometry",
+    "geometry": "the bodies behind the samples, as the model sees them (the point cloud)",
+    "prediction": "reference (solid) against the model (dashed), one row per field, one column per body",
+    "_viewer": ("the Studio 3-D viewer — drag to orbit, scroll to zoom, switch the field on the top bar; "
+                "the samples stand side by side, each coloured by the model's prediction"),
+}
+
+
 def page() -> str:
     """The panel's HTML, self-contained: it polls ``state.json`` next to it and needs nothing external."""
-    return _PAGE.replace("__CSS__", _CSS).replace("__JS__", _JS)
+    return (_PAGE.replace("__CSS__", _CSS).replace("__JS__", _JS)
+            .replace("__CAPTIONS__", json.dumps(CAPTIONS, ensure_ascii=True).replace("</", "<\\/")))
 
 
 def serve(out: str | Path, port: int = 8130, host: str = "127.0.0.1", log: str | Path | None = None,
@@ -408,11 +622,28 @@ def serve(out: str | Path, port: int = 8130, host: str = "127.0.0.1", log: str |
                     payload, ctype = body, "text/html; charset=utf-8"
                 elif path == "/state.json":
                     payload, ctype = json.dumps(state(out, log), default=float).encode(), "application/json"
+                elif path.startswith("/figure/"):
+                    family, _, name = path[len("/figure/"):].partition("/")
+                    if not family or not name:
+                        self.send_error(404)
+                        return
+                    stem, _, suffix = name.rpartition(".")
+                    target = lpm_figures.ensure(out, family, stem or name)
+                    payload = target.read_bytes()
+                    ctype = "text/html; charset=utf-8" if target.suffix == ".html" else "image/png"
                 else:
                     self.send_error(404)
                     return
             except Exception as exc:                      # noqa: BLE001 - a panel that crashes is worse than a blank one
-                payload, ctype = json.dumps({"error": f"{type(exc).__name__}: {exc}"}).encode(), "application/json"
+                # an <img> that 404s is drawn as missing; a 200 carrying an error would be a broken picture instead
+                status = 404 if path.startswith("/figure/") else 500
+                payload = json.dumps({"error": f"{type(exc).__name__}: {exc}"}).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+                return
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-store")

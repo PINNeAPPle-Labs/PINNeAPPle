@@ -99,6 +99,7 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `jax` | Apache-2.0 |
 | `jax-cfd` | Apache 2.0 |
 | `joblib` | BSD-3-Clause |
+| `juliacall` | MIT License |
 | `matplotlib` | Python Software Foundation License |
 | `meshio` | MIT License |
 | `numpy` | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |

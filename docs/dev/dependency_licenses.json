@@ -46,6 +46,10 @@
    "licence": "BSD-3-Clause",
    "version": "1.6.0"
   },
+  "juliacall": {
+   "licence": "MIT License",
+   "version": "0.9.36"
+  },
   "matplotlib": {
    "licence": "Python Software Foundation License",
    "version": "3.11.2"

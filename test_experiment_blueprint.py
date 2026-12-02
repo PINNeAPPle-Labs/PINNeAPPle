@@ -1,7 +1,8 @@
 import unittest
 
 from pinneapple_core.workflows.experiment_blueprint import (
-    ExperimentRequest, build_experiment_workflow,
+    ExperimentRequest,
+    build_experiment_workflow,
 )
 
 

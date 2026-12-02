@@ -2,10 +2,13 @@ import tempfile
 import unittest
 
 from pinneapple_core.workflows.experiment_blueprint import (
-    ExperimentRequest, build_experiment_workflow,
+    ExperimentRequest,
+    build_experiment_workflow,
 )
 from pinneapple_core.workflows.experiment_execution import (
-    STAGES, executable_workflow, run_experiment,
+    STAGES,
+    executable_workflow,
+    run_experiment,
 )
 
 

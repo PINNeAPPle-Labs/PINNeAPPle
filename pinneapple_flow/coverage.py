@@ -24,6 +24,16 @@ CORE_SNAPSHOT = ROOT / "api" / "core.json"
 
 # package or package.module -> why there is no node (or "covered by <node types>" when the coverage is indirect)
 REASONS: dict[str, str] = {
+    "pinneapple_atlas": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.cli": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.connectors": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.core": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.extra_sources": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.inventory": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.ontology": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.reconcile": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.store": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
+    "pinneapple_atlas.sync": "scientific metadata index and provenance infrastructure; read-only discovery, not an executable physics flow node",
     # design spaces, not calls: a family is a reference plus the bounds it is valid over, and the pipeline that turns
     # one into a dataset and a model is a command line (python -m pinneapple_neural.lpm_pipeline), not a form call
     "pinneapple_neural.lpm_families": "design-space families (a reference and its bounds), consumed by the lpm "

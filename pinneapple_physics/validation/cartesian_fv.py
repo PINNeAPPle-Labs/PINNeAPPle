@@ -73,7 +73,7 @@ def check_cartesian_fv_conservation(
                       absolute_tolerance + relative_tolerance * max(
                 float(np.max(np.abs(high))), float(np.max(np.abs(high_target))))]
             boundary_errors[name] = errors
-            boundary_pass &= all(e <= lim for e, lim in zip(errors, limits))
+            boundary_pass &= all(e <= lim for e, lim in zip(errors, limits, strict=True))
             canonical["boundary"][name] = [low_target.tolist(), high_target.tolist()]
     residual = divergence - source
     local_limit = absolute_tolerance + relative_tolerance * local_scale

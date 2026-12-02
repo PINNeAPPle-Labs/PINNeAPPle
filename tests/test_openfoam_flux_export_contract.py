@@ -3,11 +3,11 @@ import hashlib
 import json
 from unittest.mock import patch
 
-import numpy as np
 import pytest
 
 from pinneapple_simulation.external_solvers.openfoam.flux_export_contract import (
-    SCHEMA, check_openfoam_flux_export,
+    SCHEMA,
+    check_openfoam_flux_export,
 )
 
 

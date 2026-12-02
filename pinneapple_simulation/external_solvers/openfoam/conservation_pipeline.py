@@ -5,7 +5,6 @@ validation are inferred from phi. OpenFOAM is never executed here.
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from .ascii_surface_flux import extract_ascii_surface_scalar_flux

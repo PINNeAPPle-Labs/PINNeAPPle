@@ -454,23 +454,15 @@ _TLE_LOCK = threading.Lock()
 
 
 def _satellites():
-    from pinneapple_physics.astro.satellites import fetch_tles, parse_tle
+    """The TLEs in memory (the merged groups, or the OBS_TLE_FILE override), reloaded when they go stale: an hour
+    for a good set, ten minutes after a failed one."""
+    from pinneapple_physics.astro.satellites import load_tles
     with _TLE_LOCK:
         age = time.time() - _TLE["t"]
         if (_TLE["sats"] and age < 3600) or (not _TLE["sats"] and _TLE["t"] and age < 600):
             return _TLE["sats"], _TLE["info"]            # failures are retried every 10 min, not per request
-        path = os.environ.get("OBS_TLE_FILE")
-        if path:
-            sats, info = parse_tle(open(path).read()), {"source": os.path.basename(path), "offline_file": True}
-        else:
-            sats, info, seen = [], {"groups": {}}, set()
-            for g in (os.environ.get("OBS_TLE_GROUPS") or "stations,visual").split(","):
-                s, i = fetch_tles(g.strip(), os.environ.get("OBS_CACHE_DIR"))
-                info["groups"][g] = i
-                for x in s:
-                    if x.norad not in seen:
-                        seen.add(x.norad)
-                        sats.append(x)
+        sats, info = load_tles(os.environ.get("OBS_TLE_GROUPS") or "stations,visual",
+                               os.environ.get("OBS_CACHE_DIR"), os.environ.get("OBS_TLE_FILE"))
         _TLE.update(t=time.time(), sats=sats, info=info)
         return sats, info
 

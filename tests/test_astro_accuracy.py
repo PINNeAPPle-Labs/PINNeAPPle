@@ -1,5 +1,8 @@
 """Accuracy of pinneapple_physics.astro against independent references (USNO NOVAS, JPL Horizons, USNO almanac,
 NASA eclipse predictions, an independent ISS pass finder) and the integrators' conservation laws."""
+import json
+import os
+
 import numpy as np
 import pytest
 
@@ -43,6 +46,37 @@ def test_nasa_eclipses_and_transits():
 def test_iss_passes_against_reference():
     pytest.importorskip("sgp4")
     _assert_rows(validation.check_iss_passes())
+
+
+def test_load_tles_merges_groups_and_reads_a_file(tmp_path):
+    """``load_tles`` is the merge of :func:`fetch_tles` over several groups (one entry per NORAD number, in the
+    order the groups were read) plus the local-file path the offline demos use."""
+    pytest.importorskip("sgp4")
+    import pinneapple_physics.astro.satellites as sat_module
+    from pinneapple_physics.astro.satellites import load_tles, parse_tle
+
+    d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "pinneapple_physics", "astro", "data",
+                                    "reference", "iss_passes_reference.json")))
+    p = tmp_path / "iss.tle"
+    p.write_text("\n".join(d["tle"]) + "\n")
+    sats, info = load_tles(path=str(p))
+    assert info == {"source": "iss.tle", "offline_file": True}
+    assert [s.norad for s in sats] == [25544] and sats[0].name.startswith("ISS")
+
+    # "stations" has only the ISS, "visual" repeats it and adds a second object: one copy of the ISS, then the new one
+    tiangong = "TIANGONG\n" + "\n".join(["1 48274U 21035A   18234.50000000  .00000000  00000-0  00000-0 0  9994",
+                                         "2 48274  41.4700 100.0000 0001000  90.0000 270.0000 15.60000000 10000"])
+    seen: list[str] = []
+
+    def fake_fetch(group, cache_dir=None, **kw):
+        seen.append(group)
+        return (parse_tle(p.read_text()) if group == "stations" else parse_tle(tiangong)), {"source": group}
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(sat_module, "fetch_tles", fake_fetch)
+        sats, info = load_tles("stations, visual", cache_dir=str(tmp_path))
+    assert seen == ["stations", "visual"] and set(info["groups"]) == {"stations", "visual"}
+    assert [s.norad for s in sats] == [25544, 48274]
 
 
 def test_integrators_conserve():

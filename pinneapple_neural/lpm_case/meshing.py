@@ -138,12 +138,13 @@ def build(case: CaseDefinition, spec: MeshSpec | None = None, *, out_dir: str | 
     spec = spec or case.mesh
     if not 1.0 < float(spec.growth) <= 3.0:
         raise GeometryRejected(f"growth = {spec.growth:g} fora de (1, 3]")
+    # a camada-limite é pedida por `boundary_layer`, não pelo tipo de malha: em 3-D ela vem como prisma de parede,
+    # em 2-D como camada anisotrópica, e quem declara a camada quer a camada
+    layers = spec.kind == "hybrid" or bool(spec.boundary_layer)
     if spec.kind == "structured":
         mesh = structured(case.geometry, spec)
-    elif spec.kind == "hybrid":
-        mesh = unstructured(case.geometry, spec, out_dir=out_dir, layers=True)
-    elif spec.kind == "unstructured":
-        mesh = unstructured(case.geometry, spec, out_dir=out_dir)
+    elif spec.kind in ("hybrid", "unstructured"):
+        mesh = unstructured(case.geometry, spec, out_dir=out_dir, layers=layers)
     else:
         raise GeometryRejected(f"tipo de malha {spec.kind!r}; use structured, unstructured ou hybrid")
     _name_patches(mesh, case.geometry)
@@ -192,15 +193,18 @@ def unstructured(geometry: SurfaceMesh | EdgeMesh, spec: MeshSpec, *, out_dir: s
     except ImportError as exc:                                     # pragma: no cover - ambiente sem gmsh
         raise GeometryRejected("gerar malha não estruturada precisa do gmsh instalado") from exc
     if isinstance(geometry, EdgeMesh):
-        if layers:
-            raise GeometryRejected("camada-limite prismática é 3-D; em 2-D a camada é anisotrópica e não é gerada "
-                                   "aqui")
-        return _mesh_2d(geometry, spec)
+        return _mesh_2d(geometry, spec, layers=layers)
     return _mesh_3d(geometry, spec, layers=layers)
 
 
-def _mesh_2d(geometry: EdgeMesh, spec: MeshSpec) -> Mesh:
-    """gmsh sobre o contorno fechado, com os furos como laços internos."""
+def _mesh_2d(geometry: EdgeMesh, spec: MeshSpec, *, layers: bool = False) -> Mesh:
+    """gmsh sobre o contorno fechado, com os furos como laços internos.
+
+    Com ``layers``, a camada-limite 2-D é **anisotrópica**: o campo ``BoundaryLayer`` do gmsh empilha camadas
+    finas junto às curvas do contorno e engrossa até o tamanho de fundo. Em 2-D não há prisma a extrudar — o que
+    existe é o triângulo alongado, com a altura da primeira camada muito menor que a sua base, e é isso que a
+    medição da malha confere depois.
+    """
     import gmsh
 
     loops = _ordered_loops(geometry)
@@ -231,12 +235,49 @@ def _mesh_2d(geometry: EdgeMesh, spec: MeshSpec) -> Mesh:
             curve_loops.append(gmsh.model.occ.addCurveLoop(tags))
         gmsh.model.occ.addPlaneSurface(curve_loops)
         gmsh.model.occ.synchronize()
+        layer = None
+        if layers:
+            layer = _boundary_layer_2d(spec, [int(tag) for tag in edge_tags.values()])
         gmsh.model.mesh.generate(2)
         points_array, triangles = _gmsh_elements(2)
-        return Mesh(points=points_array, blocks=[CellBlock("triangle", triangles)],
-                    source={"generator": "gmsh", "kind": "unstructured", "h_m": float(spec.h_m)})
+        source = {"generator": "gmsh", "kind": "unstructured", "h_m": float(spec.h_m)}
+        if layer is not None:
+            source["boundary_layer"] = layer
+        return Mesh(points=points_array, blocks=[CellBlock("triangle", triangles)], source=source)
     finally:
         gmsh.finalize()
+
+
+def _boundary_layer_2d(spec: MeshSpec, curves: Sequence[int]) -> dict[str, Any]:
+    """O campo ``BoundaryLayer`` do gmsh: ``n`` camadas a partir de ``first_layer_m``, com razão ``growth``.
+
+    Três detalhes custaram a achar, e cada um deixava a malha **idêntica** sem erro nenhum: a lista de curvas é
+    ``CurvesList`` (o ``EdgesList`` é do caso 3-D), a camada é instalada com ``setAsBoundaryLayer`` e não como campo
+    de fundo (com ``setAsBackgroundMesh`` o gmsh aceita o campo e não aplica), e o tamanho nos pontos da geometria
+    continua valendo para o interior — é ele que dá o tamanho de fundo.
+    """
+    import gmsh
+
+    layer = {key: float(spec.boundary_layer[key]) for key in ("first_layer_m", "growth", "n_layers")
+             if key in spec.boundary_layer}
+    missing = [key for key in ("first_layer_m", "growth", "n_layers") if key not in layer]
+    if missing:
+        raise GeometryRejected(f"a camada-limite precisa de {', '.join(missing)}: em 2-D a camada é a espessura da "
+                               "primeira linha, a razão entre camadas e quantas são")
+    first, growth, count = layer["first_layer_m"], layer["growth"], int(layer["n_layers"])
+    if first <= 0.0 or growth <= 1.0 or count < 1:
+        raise GeometryRejected(f"camada-limite com first_layer_m={first:g}, growth={growth:g}, n_layers={count}: "
+                               "a primeira tem de ser positiva, a razão maior que 1 e há pelo menos uma camada")
+    thickness = sum(first * growth ** index for index in range(count))
+    field = gmsh.model.mesh.field.add("BoundaryLayer")
+    gmsh.model.mesh.field.setNumbers(field, "CurvesList", [int(tag) for tag in curves])
+    gmsh.model.mesh.field.setNumber(field, "Size", first)
+    gmsh.model.mesh.field.setNumber(field, "Ratio", growth)
+    gmsh.model.mesh.field.setNumber(field, "Thickness", thickness)
+    gmsh.model.mesh.field.setNumber(field, "Quads", 0)              # triângulos: é a malha que a camada de caso usa
+    gmsh.model.mesh.field.setAsBoundaryLayer(field)
+    return {"first_layer_m": first, "growth": growth, "n_layers": count,
+            "thickness_m": round(thickness, 12), "curves": len(curves)}
 
 
 def _mesh_3d(geometry: SurfaceMesh, spec: MeshSpec, *, layers: bool = False) -> Mesh:
@@ -603,25 +644,113 @@ def refine(case: CaseDefinition, factor: float = 2.0, *, level: int = 0) -> tupl
 
 
 # --------------------------------------------------------------------------------------------- particionamento
-def partition(mesh: Mesh, n: int, *, method: str = "rcb") -> dict[str, Any]:
-    """Divide as células em ``n`` partes por bisseção recursiva de coordenadas, e mede o balanceamento.
+#: os particionadores, do que olha o grafo ao que só olha as coordenadas
+PARTITION_METHODS = ("metis", "spectral", "rcb")
 
-    O particionamento existe para o solver rodar em paralelo, e o que importa nele é o **balanço** (nenhuma parte com
-    o dobro das células de outra) e a **interface** (quantos nós são compartilhados entre partes, porque cada um
-    deles é uma mensagem a cada iteração). O RCB é mais grosseiro que o METIS — não olha o grafo de vizinhança, só as
-    coordenadas —, e é escolha declarada: ele é determinístico, não precisa de dependência e dá o balanço em O(n log
-    n). Para a contagem de partes de uma rodada local, é o que basta; o METIS fica para a escala de 2027.
+
+def metis_available() -> bool:
+    """Se o METIS está instalado (``pymetis``). Sem ele, o particionamento cai para o espectral, e diz que caiu."""
+    try:
+        import pymetis  # noqa: F401 - a presença é o que se testa
+    except ImportError:
+        return False
+    return True
+
+
+def cell_graph(mesh: Mesh) -> tuple[np.ndarray, np.ndarray]:
+    """O grafo de vizinhança das células: duas células são vizinhas quando dividem uma face.
+
+    É o grafo que o METIS e o espectral consomem. O RCB não precisa dele — e é por isso que ele erra mais numa malha
+    irregular: duas células com o centróide perto podem não compartilhar face nenhuma, e duas que compartilham podem
+    estar longe em coordenada.
     """
-    if method != "rcb":
-        raise GeometryRejected(f"particionamento {method!r}; o único implementado é 'rcb'")
+    return graph_of([(block.linear, conn) for block in mesh.blocks
+                     for conn in np.asarray(block.corners, dtype=np.int64)])
+
+
+def graph_of(cells: Sequence[tuple[str, Sequence[int]]]) -> tuple[np.ndarray, np.ndarray]:
+    """O mesmo grafo, a partir das células como ``(tipo, nós)`` — a forma que o escritor de caso tem em mãos."""
+    faces: dict[tuple[int, ...], int] = {}
+    rows: list[int] = []
+    columns: list[int] = []
+    cell = 0
+    for kind, conn in cells:
+        # numa malha 2-D a vizinhança é pela aresta, não pela face: a tabela das células planares é a de arestas
+        for face in (CELL_FACES.get(kind) or CELL_EDGES[kind]):
+            key = tuple(sorted(int(conn[i]) for i in face))
+            other = faces.get(key)
+            if other is None:
+                faces[key] = cell
+            else:
+                rows.extend((other, cell))
+                columns.extend((cell, other))
+        cell += 1
+    n = cell
+    order = np.argsort(np.asarray(rows, dtype=np.int64), kind="stable")
+    rows_array = np.asarray(rows, dtype=np.int64)[order]
+    columns_array = np.asarray(columns, dtype=np.int64)[order]
+    indptr = np.zeros(n + 1, dtype=np.int64)
+    np.add.at(indptr, rows_array + 1, 1)
+    indptr = np.cumsum(indptr)
+    return indptr, columns_array
+
+
+def partition(mesh: Mesh, n: int, *, method: str = "auto") -> dict[str, Any]:
+    """A partição das células da malha (ver :func:`partition_cells`)."""
+    return partition_cells([(block.linear, conn) for block in mesh.blocks
+                            for conn in np.asarray(block.corners, dtype=np.int64)], mesh.points, n, method=method)
+
+
+def partition_cells(cells: Sequence[tuple[str, Sequence[int]]], points: np.ndarray, n: int, *,
+                    method: str = "auto") -> dict[str, Any]:
+    """Divide as células em ``n`` partes, e mede o balanceamento e a **interface** (as faces cortadas).
+
+    O particionamento existe para o solver rodar em paralelo, e o que importa nele é o balanço (nenhuma parte com o
+    dobro das células de outra) e o corte (cada face entre duas partes é uma troca de dados a cada iteração). Três
+    métodos, em ordem crescente de informação usada:
+
+    ``rcb``
+        bisseção recursiva de **coordenadas**: determinística, sem dependência, O(n log n) — e cega ao grafo, então
+        corta faces que não existem e deixa de cortar faces que existem;
+    ``spectral``
+        bisseção recursiva pelo vetor de Fiedler do Laplaciano do grafo de células: olha a vizinhança, custa um
+        autovetor por nível e não precisa de dependência além do scipy;
+    ``metis``
+        o particionador de referência (``pymetis``), que é o que o OpenFOAM usa via ``decomposePar``.
+
+    ``auto`` usa o METIS quando ele está instalado, senão o espectral — e o relatório diz qual rodou e por quê.
+    """
+    if method not in (*PARTITION_METHODS, "auto"):
+        raise GeometryRejected(f"particionamento {method!r}; os implementados são {', '.join(PARTITION_METHODS)}")
     if n < 1:
         raise GeometryRejected(f"n = {n} não é um número de partes")
-    if n > mesh.n_cells:
-        raise GeometryRejected(f"{n} partes para {mesh.n_cells} células: cada parte ficaria vazia")
-    owner = _cell_nodes(mesh)
-    centroids = np.vstack([mesh.points[np.asarray(block.corners)].mean(axis=1) for block in mesh.blocks])
-    labels = np.zeros(len(centroids), dtype=int)
-    _bisect(centroids, labels, np.arange(len(centroids)), n)
+    if n > len(cells):
+        raise GeometryRejected(f"{n} partes para {len(cells)} células: cada parte ficaria vazia")
+    reason = ""
+    chosen = method
+    if method == "auto":
+        chosen = "metis" if metis_available() else "spectral"
+        reason = "auto: o METIS está instalado" if chosen == "metis" else "auto: sem METIS, bisseção espectral"
+    if chosen == "metis" and not metis_available():
+        chosen, reason = "spectral", "o METIS não está instalado: bisseção espectral no lugar"
+    indptr, indices = graph_of(cells)
+    owner = [np.asarray(conn, dtype=np.int64) for _, conn in cells]
+    centroids = np.vstack([np.asarray(points, float)[np.asarray(conn, dtype=np.int64)].mean(axis=1)
+                           for _, conn in cells])
+    if chosen == "metis":
+        import pymetis
+
+        # o pymetis antigo recebe xadj/adjncy soltos e o novo pede o objeto CSR (o par solto sai em 2027)
+        adjacency = getattr(pymetis, "CSRAdjacency", None)
+        part = (pymetis.part_graph(int(n), adjacency(indptr, indices)) if adjacency is not None else
+                pymetis.part_graph(int(n), xadj=indptr, adjncy=indices))
+        membership = part[1]
+        labels = np.asarray(membership, dtype=int)
+    elif chosen == "spectral":
+        labels = _spectral_partition(indptr, indices, int(n))
+    else:
+        labels = np.zeros(len(centroids), dtype=int)
+        _bisect(centroids, labels, np.arange(len(centroids)), n)
     counts = np.bincount(labels, minlength=n)
     nonempty = counts[counts > 0]
     balance = float(nonempty.max() / max(nonempty.min(), 1)) if len(nonempty) else float("inf")
@@ -630,8 +759,51 @@ def partition(mesh: Mesh, n: int, *, method: str = "rcb") -> dict[str, Any]:
         for node in owner[cell].tolist():
             parts_of_node.setdefault(int(node), set()).add(int(part))
     interface = sum(1 for parts in parts_of_node.values() if len(parts) > 1)
-    return {"parts": int(n), "counts": counts.tolist(), "balance": round(balance, 4), "method": method,
-            "labels": labels, "interface_nodes": int(interface), "empty_parts": int((counts == 0).sum())}
+    rows = np.repeat(np.arange(len(indptr) - 1), np.diff(indptr))
+    cut = int(np.sum(labels[rows] != labels[indices])) // 2      # cada face conta nas duas direções
+    return {"parts": int(n), "counts": counts.tolist(), "balance": round(balance, 4), "method": chosen,
+            "labels": labels, "interface_nodes": int(interface), "interface_faces": cut,
+            "faces": int(len(indices)), "reason": reason, "empty_parts": int((counts == 0).sum())}
+
+
+def _spectral_partition(indptr: np.ndarray, indices: np.ndarray, n: int) -> np.ndarray:
+    """Bisseção recursiva pelo vetor de Fiedler: o autovetor do menor autovalor não nulo do Laplaciano do grafo.
+
+    O corte spectral minimiza a soma dos pesos das arestas cortadas (o teorema de Fiedler), e é o que faz a interface
+    ser menor que a do RCB sem precisar do METIS. A recursão divide na proporção das partes, como o RCB.
+    """
+    import scipy.sparse as sp
+    from scipy.sparse.linalg import eigsh
+
+    cells = len(indptr) - 1
+    labels = np.zeros(cells, dtype=int)
+    graph = sp.csr_matrix((np.ones(len(indices)), indices, indptr), shape=(cells, cells))
+    laplacian = (sp.diags(np.asarray(graph.sum(axis=1)).reshape(-1)) - graph).tocsr()
+
+    def split(index: np.ndarray, parts: int, offset: int) -> None:
+        if parts <= 1 or len(index) <= 1:
+            labels[index] = offset
+            return
+        left = max(1, int(round(len(index) * (parts // 2) / parts)))
+        left = min(left, len(index) - 1)
+        sub = laplacian[index][:, index].astype(float)
+        vector = _fiedler(sub, eigsh, np)
+        order = np.argsort(vector, kind="stable")
+        split(index[order[:left]], parts // 2, offset)
+        split(index[order[left:]], parts - parts // 2, offset + parts // 2)
+
+    split(np.arange(cells), max(1, n), 0)
+    return labels
+
+
+def _fiedler(sub, eigsh, np) -> np.ndarray:
+    """O segundo autovetor do Laplaciano do subgrafo; num grafo que já é conexo com duas partes, ele basta."""
+    size = sub.shape[0]
+    if size <= 3:
+        return np.arange(size, dtype=float)
+    values, vectors = eigsh(sub, k=2, which="SM", tol=1e-6, maxiter=max(1000, 20 * size))
+    order = np.argsort(values)
+    return np.asarray(vectors[:, order[1] if len(order) > 1 else 0]).reshape(-1)
 
 
 def _cell_nodes(mesh: Mesh) -> list[np.ndarray]:
@@ -662,10 +834,29 @@ def _bisect(centroids: np.ndarray, labels: np.ndarray, index: np.ndarray, n: int
     _bisect(centroids, labels, order[cut:], n - left_parts, offset=offset + left_parts)
 
 
-def decompose_par_dict(n: int, *, method: str = "scotch") -> str:
-    """O ``decomposeParDict`` do OpenFOAM: o texto que traduz a partição para o solver."""
+def decompose_par_dict(n: int, *, method: str = "scotch", manual: bool = False) -> str:
+    """O ``decomposeParDict`` do OpenFOAM: o texto que traduz a partição para o solver.
+
+    Com ``manual=True`` o dicionário aponta para o arquivo da partição que este pacote calculou
+    (``constant/cellDecomposition``) em vez de deixar o ``decomposePar`` reparticionar com o scotch/METIS do solver:
+    é o que faz a partição medida na campanha ser a partição que rodou, e não uma segunda opinião do solver.
+    """
     if n < 1:
         raise GeometryRejected(f"n = {n} não é um número de partes")
+    if manual:
+        return ("/*--------------------------------*- C++ -*----------------------------------*\\\n"
+                "| =========                 |                                                 |\n"
+                "| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |\n"
+                "|  \\\\    /   O peration     | Version:  v2606                                 |\n"
+                "|   \\\\  /    A nd           | Website:  www.openfoam.com                      |\n"
+                "|    \\\\/     M anipulation  |                                                 |\n"
+                "\\*---------------------------------------------------------------------------*/\n"
+                "FoamFile\n{\n    version     2.0;\n    format      ascii;\n    class       dictionary;\n"
+                "    object      decomposeParDict;\n}\n\n"
+                f"numberOfSubdomains {int(n)};\n\n"
+                "method          manual;\n\n"
+                "manualCoeffs\n{\n    dataFile    \"cellDecomposition\";\n}\n\n"
+                "// ************************************************************************* //\n")
     return ("/*--------------------------------*- C++ -*----------------------------------*\\\n"
             "| =========                 |                                                 |\n"
             "| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |\n"
@@ -680,6 +871,62 @@ def decompose_par_dict(n: int, *, method: str = "scotch") -> str:
             "simpleCoeffs\n{\n    n           (1 1 1);\n    delta       0.001;\n}\n\n"
             "hierarchicalCoeffs\n{\n    n           (1 1 1);\n    delta       0.001;\n    order       xyz;\n}\n\n"
             "// ************************************************************************* //\n")
+
+
+def manual_decomposition(labels: np.ndarray) -> str:
+    """O ``cellDecomposition`` do ``decomposePar``: **uma parte por linha, sem a contagem antes da lista**.
+
+    A contagem é o que um leitor de lista do OpenFOAM normalmente espera, e aqui ela **quebra**: o
+    ``decomposePar`` lê o arquivo com ``labelIOList::readContents``, que abre a lista direto depois do cabeçalho.
+    Com o ``N`` na frente ele lê o ``N`` como o primeiro rótulo e morre em "expected label, found '('" — a lista
+    certa começa no parêntese.
+    """
+    rows = [str(int(label)) for label in np.asarray(labels, dtype=np.int64)]
+    return ("/*--------------------------------*- C++ -*----------------------------------*\\\n"
+            "| =========                 |                                                 |\n"
+            "| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |\n"
+            "|  \\\\    /   O peration     | Version:  v2606                                 |\n"
+            "|   \\\\  /    A nd           | Website:  www.openfoam.com                      |\n"
+            "|    \\\\/     M anipulation  |                                                 |\n"
+            "\\*---------------------------------------------------------------------------*/\n"
+            "FoamFile\n{\n    version     2.0;\n    format      ascii;\n    class       labelList;\n"
+            "    location    \"constant\";\n    object      cellDecomposition;\n}\n\n"
+            + "(\n" + "\n".join(rows) + "\n)\n;\n")
+
+
+def build_regions(case: CaseDefinition, spec: MeshSpec | None = None, *,
+                  out_dir: str | Path | None = None) -> dict[str, Mesh]:
+    """Uma malha **por componente**: o corpo de cada peça, fechado nas interfaces.
+
+    É o que um caso multirregião exige — o ``chtMultiRegionSimpleFoam`` resolve cada região com a sua malha, e as
+    faces de interface são paredes de cada lado que o acoplamento pareia por posição. A superfície de cada peça é a
+    parte da geometria rotulada com as superfícies daquele componente, e as faces de interface aparecem nos dois (é a
+    mesma face física, e cada lado precisa dela fechando o seu corpo).
+
+    Uma peça cuja superfície não fecha é recusada pela validação do caso da peça, com a razão.
+    """
+    import dataclasses
+
+    spec = spec or case.mesh
+    out: dict[str, Mesh] = {}
+    labels = np.asarray(case.geometry.face_names, dtype=object)
+    for name, component in case.components.items():
+        chosen = np.array([str(label) in set(component.surfaces) for label in labels], dtype=bool)
+        if not chosen.any():
+            raise GeometryRejected(f"componente {name!r}: nenhuma face da geometria pertence às suas superfícies")
+        faces = np.asarray(case.geometry.triangles, np.int64)[chosen]
+        used, inverse = np.unique(faces, return_inverse=True)
+        piece = SurfaceMesh(np.asarray(case.geometry.vertices, float)[used], inverse.reshape(-1, 3),
+                            tuple(str(v) for v in labels[chosen]),
+                            source=f"{case.geometry.source}[{name}]")
+        surfaces = {key: value for key, value in case.surfaces.items() if key in set(component.surfaces)}
+        if not surfaces:
+            raise GeometryRejected(f"componente {name!r}: o caso não declara superfície nenhuma dele")
+        sub = dataclasses.replace(case, name=f"{case.name}:{name}", geometry=piece, surfaces=surfaces,
+                                  components={name: component},
+                                  materials={value: case.materials[value] for value in {component.material}})
+        out[name] = build(sub, spec, out_dir=out_dir)
+    return out
 
 
 # ------------------------------------------------------------------------------------------- exigência do solver

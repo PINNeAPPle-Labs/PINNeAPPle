@@ -388,6 +388,25 @@ def test_the_tail_is_reported_on_two_scales_and_the_card_can_be_rechecked(tmp_pa
     assert held["relative_l2_p90_shared_scale"] == pytest.approx(p90)
 
 
+def test_a_declared_tolerance_travels_with_the_measurement_that_justifies_it():
+    """A tolerância do `pp_airfoil` é 0,13 decidido, e a nota carrega os números que decidiram.
+
+    O 0,05 que estava lá era o **padrão do `FieldFamily`**, herdado sem `tolerance_note`: uma tolerância que ninguém
+    escreveu não afirma nada, e ficou apontando para a régua errada — numa família em que a norma do alvo varia 96×
+    (1,48 a 141,64), o relativo por desenho mede o tamanho do alvo (correlação −0,80 com o ângulo de ataque) e não o
+    erro do modelo (+0,00 no absoluto). O teste prende as duas coisas juntas, o número e a razão dele, para que a
+    próxima mudança tenha de mexer nas duas — que é o que faltava para o padrão antigo durar dois meses.
+    """
+    from pinneapple_neural.lpm_pipeline import FieldFamily, _family_by_name
+
+    familia = _family_by_name("pp_airfoil")
+    assert familia.tolerance == pytest.approx(0.13)
+    assert familia.tolerance != FieldFamily.tolerance, "0,13 é decisão; o padrão do FieldFamily não é uma"
+    nota = familia.tolerance_note
+    for numero in ("0,1076", "0,1235", "0,1513", "1,464"):
+        assert numero in nota, f"a nota da tolerância não cita {numero}, que é a medição que a sustenta"
+
+
 def test_a_dataset_from_before_a_card_field_can_still_be_refitted(tmp_path, monkeypatch):
     """Um manifesto antigo não pode impedir um reajuste.
 

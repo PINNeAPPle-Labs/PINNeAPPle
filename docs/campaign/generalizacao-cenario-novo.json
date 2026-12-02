@@ -1,0 +1,60 @@
+{
+  "schema": "pinneapple.lpm.generalizacao/1",
+  "familia": "pp_reservoir_opm",
+  "data": "2026-12-01",
+  "pergunta": "o erro do cartão (0,157) vale para um cenário novo, ou só para os onze que o modelo viu?",
+  "metodo": {
+    "referencia": "OPM Flow 2026.10 (arm64, nativo) num cenário derivado por simr_pinneapple.campaign.derive_deck",
+    "cenario": {
+      "id": "conf-001",
+      "family": "gas",
+      "perm_sigma": 0.45,
+      "perm_correlation": 1.6,
+      "perm_global_scale": 1.0,
+      "injection_rate_mscf_d": 1500.0,
+      "producer_bhp_psia": 75.0,
+      "seed": 424242
+    },
+    "por_que_e_novo": "a realização de permeabilidade é sorteada com uma semente que a campanha não usou, e os quatro parâmetros caem dentro da caixa treinada: é interpolação nos escalares e cenário novo no campo — exatamente o piso que a referência da família declara",
+    "leitura": "campos extraídos por simr_pinneapple.reservoir.extract_restart, os mesmos 50 passos de relatório",
+    "modelo": "~/lpm-campaign/pp_reservoir_opm/model (o do cartão, sem retreino)",
+    "metrica": "sqrt(Σe²/Σn²) sobre os 49 instantes, com a escala dos campos da família — a mesma do cartão"
+  },
+  "resultado": {
+    "cenario_novo_conf_001": {
+      "agrupado": 0.3317,
+      "media_por_passo": 0.2969,
+      "p90_por_passo": 0.5109,
+      "primeiro_passo_anos": 0.11,
+      "rel_l2_primeiro": 0.108,
+      "ultimo_passo_anos": 5.37,
+      "rel_l2_ultimo": 0.537,
+      "passos_fora_do_envelope": 0,
+      "passos": 49
+    },
+    "controle_gas_003": {
+      "agrupado": 0.1618,
+      "media_por_passo": 0.1898,
+      "rel_l2_primeiro": 0.05,
+      "rel_l2_ultimo": 0.279
+    },
+    "controle_water_000": {
+      "agrupado": 0.1537,
+      "media_por_passo": 0.1504,
+      "rel_l2_primeiro": 0.145,
+      "rel_l2_ultimo": 0.27
+    },
+    "cartao_held_out": 0.15677601563014246,
+    "razao_cenario_novo_sobre_held_out": 2.116
+  },
+  "leituras": [
+    "o held-out do cartão é otimista para um cenário novo: 0,157 é o erro em desenhos de reservatórios que o modelo viu, e 0,332 é o erro num reservatório que ele não viu — 2,1 vezes",
+    "o vigia de fora do envelope não pegou nada: os 49 instantes do cenário novo foram classificados dentro do envelope, com os quatro parâmetros dentro da caixa. O detector olha os escalares, e o que mudou foi o campo",
+    "o erro cresce com o tempo nos dois casos (held-out 0,05 -> 0,28; cenário novo 0,11 -> 0,54), então o número agregado esconde uma cauda que o engenheiro vai ver no fim do horizonte",
+    "o solver é reproduzível: o mesmo cenário gas-003 rodado no flow 2026.10 deu campos idênticos bit a bit aos do acervo de 2026.04 (609 x 2.000 x 3 valores, diferença máxima 0,0) — o acervo não envelheceu com a versão"
+  ],
+  "onde": {
+    "cenario": "~/lpm-campaign/pp_reservoir_opm/cenario-novo/ (deck derivado, extração, manifesto)",
+    "rodada": "VM Lima 'opm', flow 2026.10; ~4 min por cenário"
+  }
+}

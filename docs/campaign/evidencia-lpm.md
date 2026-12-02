@@ -3,13 +3,13 @@
 Este documento é **gerado** de `benchmarks/lpm_evidencia.py`: os cartões que estão em disco viram tabela, e
 a tabela vira texto. Um cartão novo entra na lista e aparece aqui sem ninguém reescrever o Markdown.
 
-**Corte:** 2026-11-30 18:34 UTC · **fontes:** `lpm-campaign`, `2026-11-29`
+**Corte:** 2026-12-01 22:31 UTC · **fontes:** `lpm-campaign`, `2026-11-29`
 
 **89 cartões**, de **69 famílias**. O melhor cartão de cada família fica dentro da
-tolerância dela em **10** caso(s), e 1 deles responde pelo subconjunto **dentro do envelope** de treino; **13** cartões (de qualquer família e de qualquer rodada) passam, e **88** batem o
+tolerância dela em **11** caso(s), e 2 deles respondem pelo subconjunto **dentro do envelope** de treino; **14** cartões (de qualquer família e de qualquer rodada) passam, e **88** batem o
 campo constante — que é a conta que separa "o modelo aprendeu" de "o modelo existe".
 
-**68 família(s) têm cartão anterior ao registro da base** (`tolerance_basis`): nele o
+**67 família(s) têm cartão anterior ao registro da base** (`tolerance_basis`): nele o
 veredicto não diz sobre qual número responde. Para esses, `python -m benchmarks.lpm_tolerance_rebuild`
 recalcula o bloco a partir do modelo salvo, sem retreinar.
 
@@ -28,7 +28,7 @@ lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a rece
 | `pp_aeroelastic` | 2026-11-29 | 120 | 350 | 0.2366 | 0.926 | 0.06 | não | não declarada | 0.25 | — | accuracy:failed, boundary:not run, conservation:not run, residual:failed | 5 |
 | `pp_aeroelastic` | 2026-11-29 | 480 | 350 | 0.2721 | 0.950 | 0.06 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:failed | 5 |
 | `pp_aircraft` | 2026-11-29 | 120 | 350 | 0.3052 | 0.948 | 0.10 | não | não declarada | — | — | — | 0 |
-| `pp_airfoil` | lpm-campaign | 900 | 600 | 0.1076 | 0.977 | 0.05 | não | não declarada | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 2 |
+| `pp_airfoil` | lpm-campaign | 900 | 600 | 0.1076 | 0.977 | 0.13 | sim | envelope (0.1071) | 0.00 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 2 |
 | `pp_airfoil` | 2026-11-29 | 900 | 600 | 0.1235 | 0.977 | 0.05 | não | não declarada | 0.25 | — | accuracy:failed, boundary:not run, conservation:not run, residual:not run | 2 |
 | `pp_airfoil_rans` | 2026-11-29 | 100 | 700 | 0.0545 | 0.959 | 0.10 | sim | não declarada | — | — | — | 0 |
 | `pp_antenna` | 2026-11-29 | 120 | 350 | 0.0660 | 0.300 | 0.06 | não | não declarada | — | — | — | 0 |
@@ -126,6 +126,7 @@ lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a rece
 - `pp_airfoil_rans` — held-out **0.0545** contra tolerância 0.10, baseline 0.959, 100 corpos, 700 épocas
 - `pp_spacethermal` — held-out **0.0549** contra tolerância 0.06, baseline 0.308, 480 corpos, 350 épocas
 - `pp_cavity_ghia` — held-out **0.0873** contra tolerância 0.10, baseline 0.979, 160 corpos, 350 épocas
+- `pp_airfoil` — held-out **0.1076** contra tolerância 0.13, baseline 0.977, 900 corpos, 600 épocas
 - `pp_car` — held-out **0.1303** contra tolerância 0.14, baseline 0.882, 44 corpos, 400 épocas
 
 ## Como regenerar

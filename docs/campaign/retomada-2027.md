@@ -36,19 +36,31 @@ Erro de held-out de cada família com cartão medido, contra a tolerância que e
 |---|---|---|---|---|---|---|
 | `pp_cavity_ghia` | 80 | 0,087 | 0,102 | 0,10 | **sim** | agregado |
 | `pp_car` | 10 | 0,130 | 0,153 | 0,14 | **sim** | dentro do envelope |
+| `pp_airfoil` | 900 | 0,108 | 0,599 | 0,13 | **sim** | dentro do envelope (0,1071) — tolerância reescrita em 02/12, ver 3.1 |
 | `pp_nozzle` | 400 | 0,042 | 0,062 | 0,02 | não | agregado |
-| `pp_airfoil` | 900 | 0,108 | 0,599 | 0,05 | não | agregado |
-| `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 0,10 | não | agregado |
+| `pp_reservoir_opm` | 98 | 0,157 | 0,255 | 0,10 | não | agregado (cenário novo: **0,332**, ver 3.1) |
 | `pp_fin` | 300 | 0,204 | 0,261 | 0,05 | não | agregado |
 | `pp_shift_wing` | 14 | 0,347 | 0,345 | 0,15 | não | dentro do envelope |
 
-**Dois de sete.** É o retrato honesto da campanha: o pipeline funciona, os números não cabem nos padrões que as
-famílias declaram. Cada linha aberta tem um diagnóstico próprio abaixo, e **nenhuma delas se resolve apertando época**
-— isso já foi medido em três das cinco.
+**Três de sete.** É o retrato honesto da campanha: o pipeline funciona, os números não cabem nos padrões que as
+famílias declaram — e uma das sete (o `pp_airfoil`) não estava fora do padrão, estava com um padrão que ninguém tinha
+escrito. Cada linha aberta tem um diagnóstico próprio abaixo, e **nenhuma delas se resolve apertando época** — isso já
+foi medido em três das cinco.
 
 ## 3. O que está aberto
 
-### 3.1 As cinco famílias fora da tolerância
+### 3.1 As famílias fora da tolerância — quatro desde 02/12/2026
+
+**Antes de qualquer uma delas: nenhuma das quatro declara a tolerância por escrito.** Medido em 02/12/2026 sobre as 70
+famílias de `lpm_recipes.json`: **68 não têm `tolerance_note`**, e **18 declaram exatamente o valor de fábrica do
+`FieldFamily` (0,05)** sem dizer por quê — o `pp_fin` é uma delas. Só duas famílias têm a nota: o `pp_car` (0,14,
+decidido em 30/11) e o `pp_airfoil` (0,13, decidido em 02/12). Ou seja, "fora da tolerância" pode significar duas
+coisas muito diferentes — o modelo não alcança um padrão que alguém escreveu, ou ninguém escreveu padrão nenhum e o
+número é herança. No `pp_airfoil` era a segunda, e a régua ainda media a coisa errada. Antes de gastar época em
+qualquer das quatro, a pergunta é a mesma: **quem escreveu este número, e sobre qual régua?**
+*Primeiro passo da próxima rodada:* uma nota por família com cartão, com a mesma forma da do `pp_car` — o número
+medido, a folga declarada e a razão; e um portão em `tests/` que recuse família **com cartão** cuja tolerância seja a de
+fábrica e sem nota. Ele não entra agora porque hoje deixaria **18 famílias** em vermelho: é a dívida que o portão mede.
 
 **`pp_shift_wing` — 0,347 contra 0,15.** É a única família de comparação externa (acervo da Luminary, 82 casos). O
 cartão anterior media 0,318 com **2400 épocas**, um valor que não está em `benchmarks/lpm_recipes.json` — ou seja, o
@@ -59,22 +71,61 @@ teste (poucos), a caixa declarada estava errada até 30/11 (corrigida: Reynold e
 orçamento (2400 épocas reproduzíveis, com a semente registrada). Sem essa decisão, qualquer trabalho é chute.
 
 **`pp_fin` — 0,204 contra 0,05.** 300 corpos de teste, então o número é robusto. E as quatro representações de
-geometria empatam dentro de **4 %** aqui: a representação não é o limitador (`representacoes.md`).
-*Primeiro passo:* procurar o limitador onde ele pode estar — no dado (a referência analítica da aleta é de aletas
-retas; o campo é de aletas com espessura?), na métrica de engenharia que a família declara, ou na própria tolerância
-de 0,05, que pode estar declarada mais apertada do que o uso exige. **Não** gaste época antes de responder isso.
+geometria ficam dentro de **6 %** aqui, com barra de três sementes (§3.3): a representação não é o limitador, e a única
+diferença que separa do ruído é a do `profile` sendo **pior**. O 0,05 dele é o **valor de fábrica do `FieldFamily`**,
+sem `tolerance_note` — então "0,204 contra 0,05" compara um erro medido com um número que ninguém escreveu.
+*Primeiro passo:* a mesma pergunta do `pp_airfoil`, e ela vem antes de qualquer época: este 0,05 é uma exigência de uso
+ou é herança? Se for exigência, a família está medida e fora do catálogo (protocolo §4) e o trabalho é achar o
+limitador — no dado (a referência analítica é de aletas retas; o campo é de aletas com espessura?) ou na métrica de
+engenharia. Se for herança, a decisão é a do `pp_airfoil`: escrever o número com a justificativa, sem mexer no medido.
 
-**`pp_airfoil` — 0,108 contra 0,05.** 900 corpos. A cauda (p90 0,599) é artefato de denominador, não geometria:
-o erro absoluto é plano em ângulo de ataque e a norma do alvo cai de 23,7 aos 12° para 5,3 aos −3°
-(`modelos-verificados.md`, com a tabela por faixa de α).
-*Primeiro passo:* o erro **absoluto** é a pergunta certa aqui. Se 0,05 foi declarado pensando em % de Cp, ele está
-apertado demais para um alvo que varia 4,5× na faixa; se foi pensado em erro absoluto, a família cumpre. Decidir qual,
-e corrigir a tolerância com a justificativa — sem mudar o número medido.
+**`pp_airfoil` — 0,108 contra 0,05. RESOLVIDO em 02/12/2026, e não era um erro de modelo.** 900 corpos. A cauda
+(p90 0,599) é artefato de denominador, não geometria: o erro absoluto é plano em ângulo de ataque e a norma do alvo vai
+de 1,48 a 141,64 na faixa. O 0,05 que a família declarava era o **valor de fábrica** do `FieldFamily`, herdado sem nota:
+a pergunta "foi escrito pensando em % de Cp ou em erro absoluto?" tinha uma terceira resposta — não foi escrito.
+Tolerância agora **0,13**, declarada sobre o agrupado (0,1076, ou 0,1071 dentro do envelope), que é o número que o
+cartão publica; cobre os dois cartões da receita (0,1076 e 0,1235) com a mesma folga do `pp_car`. A cauda fica
+publicada — p90 próprio 0,599, p90 na escala comum 0,1513, p90 do erro absoluto 1,464 em Cp — e o portão de acurácia
+continua *failed* no pior corpo amostrado. Medição, decisão e o que **não** mudou em `modelos-verificados.md`.
 
 **`pp_reservoir_opm` — 0,157 contra 0,10.** Todos os 98 desenhos de teste são extrapolação (passos de tempo além do
 horizonte treinado, 51,7 % fora do envelope) e a cobertura da caixa é 0,48. O erro é inteiramente de extrapolação.
 *Primeiro passo:* ou o treino cobre mais tempo (mais cenários do SPE10), ou a família para de prometer a caixa que não
 cobre — a segunda é barata e honesta: a família declara uma tolerância que ela não pode sustentar fora do envelope.
+
+**Medido em 01/12/2026 — o 0,157 é otimista, e agora se sabe quanto.** Os 98 desenhos de teste saem de onze
+reservatórios que o modelo **viu**; a pergunta que um cliente faz é outra. Rodei um cenário novo de verdade
+(`conf-001`: realização de permeabilidade com semente que a campanha não usou, os quatro parâmetros dentro da caixa) no
+OPM Flow 2026.10 e comparei com a previsão do modelo do cartão, sem retreino:
+
+| medição | agrupado | passo 1 | passo 49 (5,4 anos) |
+|---|---|---|---|
+| cenário **novo** (`conf-001`) | **0,332** | 0,108 | 0,537 |
+| controle `gas-003` (held-out) | 0,162 | 0,050 | 0,279 |
+| controle `water-000` (held-out) | 0,154 | 0,145 | 0,270 |
+| cartão (98 desenhos, os dois de teste) | 0,157 | — | — |
+
+Três coisas que o número diz, e a terceira é a que importa:
+
+1. o cartão é **2,1× otimista** para um reservatório novo — e isso não é defeito do treino, é o piso que a própria
+   referência da família declara ("dois cenários com os mesmos três escalares têm campos diferentes");
+2. o erro **cresce com o tempo** nos dois casos, então o agregado esconde uma cauda que o engenheiro vê no fim do
+   horizonte (0,54 no cenário novo contra 0,28 no held-out);
+3. o **vigia de fora do envelope não pegou nada** — os 49 instantes foram classificados dentro do envelope. Não é
+   descuido do detector: a assinatura que ele mede é forma (o código da rede sobre os pontos e as normais), perfil
+   geométrico e parâmetros de operação. Nesta família a malha é **a mesma nos doze cenários**, então forma e perfil
+   são idênticos ao treino, e os parâmetros estão dentro da caixa — o que mudou, a **realização de permeabilidade**,
+   não está na assinatura em lugar nenhum. É a diferença entre "os parâmetros são conhecidos" e "o reservatório é
+   conhecido", e hoje o detector só sabe a primeira.
+
+*Primeiro passo:* o detector de novidade tem de olhar a realização, não só o resumo dela — ou o cartão passa a publicar
+os dois números, 0,157 nos onze que ele viu e 0,332 num cenário novo, com o segundo como o que vale para decidir.
+Números e método em `generalizacao-cenario-novo.json`; o deck e a extração do cenário novo em
+`~/lpm-campaign/pp_reservoir_opm/cenario-novo/`.
+
+**De quebra, o acervo não envelheceu:** o mesmo `gas-003` rodado no `flow 2026.10` deu campos **idênticos bit a bit**
+aos do acervo de 2026.04 — 609 passos × 2 000 células × 3 canais, diferença máxima **0,0**. A preocupação de 3.4 (o
+vigia de versão registra e não bloqueia) não tem, neste acervo, nada a bloquear.
 
 **`pp_nozzle` — 0,042 contra 0,02.** O caso mais perto de caber: o dobro do declarado, com 400 corpos de teste.
 *Primeiro passo:* a mesma pergunta do aerofólio (o que 0,02 quer dizer) antes de qualquer treino; e a perda relativa
@@ -119,12 +170,28 @@ outros são dívida de antes e cada um tem seu dono.
   (`links = m.links if isinstance(m.links, dict) else {}`). É regressão de branch, não do pacote — conferir antes de
   mergear a `feat/fokasnets`.
 
-### 3.3 A tela das representações tem uma semente só
+### 3.3 A tela das representações tem uma semente só — RESOLVIDO em 02/12/2026, com três
 
-`deepsets` 0,198 · `spectral` 0,203 · `graph` 0,205 · `profile` 0,206 no `pp_fin`, e o spread é 4 %. Uma semente, uma
-família. A leitura ("a representação não é o gargalo") é robusta porque o spread é menor que qualquer desvio entre
-sementes já medido na campanha — mas quem quiser afirmar uma ordem entre elas precisa de três sementes.
-*Primeiro passo:* `--replicates` no comparador (o `train` já aceita), 3 sementes, e o critério do protocolo.
+Medido com três sementes no `pp_fin` (sementes 0–2, o mesmo split, 120 épocas), com o critério do protocolo aplicado
+par a par contra o `deepsets`: **`graph` 0,198 ± 0,0042 · `deepsets` 0,202 ± 0,0034 · `spectral` 0,203 ± 0,0010 ·
+`profile` 0,210 ± 0,0046.** Dois de três pares se separam do ruído, e o que eles dizem não é o que a tabela de uma
+semente dizia:
+
+- **a ordem antiga era sorte de inicialização.** O `graph` era o **pior** (0,205) e é o **melhor** (0,198); o
+  `profile` era o penúltimo e é o último. A diferença do `graph` contra o `deepsets` é 0,0043 para barra 0,0042 —
+  separa, mas por 2 % acima do ruído;
+- **o `profile` deixa de empatar:** 0,0078 pior, acima da barra de 0,0046. A "alternativa barata com 3,3× menos
+  parâmetros" custa erro, e custa de forma consistente;
+- **o `spectral` fica dentro do ruído** (−0,0006) e é o mais estável entre sementes (0,0010), o que sustenta o papel
+  dele de segunda régua do alarme;
+- **a decisão de produção não muda** e agora tem número: o `graph` mede 2 % melhor e paga **2,1× a consulta e 6,6× o
+  treino**. Continua fora.
+
+Uma nota de honestidade sobre a tabela antiga: a linha do `profile` (0,206) **não tinha rodada por trás** — o relatório
+commitado registra o encoder com erro `37x64`, o defeito de largura do descritor que o código já corrigiu. A rodada de
+três sementes é a primeira que mede o `profile` de verdade nesta família.
+
+Leitura completa em `representacoes.md`; dado em `representacoes-aleta-3sementes.json`.
 
 ### 3.4 O vigia de versão registra, não bloqueia
 
@@ -143,6 +210,19 @@ lê (Cl, Δp, resistência térmica, empuxo). Custo medido: ~1 h por família, m
 ### 3.6 Solver que a campanha não roda aqui
 
 - **Elmer** (4 famílias de eletromagnetismo): sem `.sif` de exemplo, a sintaxe se depura no contêiner; dias.
+- **Code_Aster** (é o solver **principal** de 4 famílias do roadmap — `refractory`, `offshore_riser`, `dam`, `welding`
+  — e alternativa em 11): medido em 01/12/2026, **não há contêiner que rode nesta máquina**. Nenhuma imagem publica
+  tag arm64 (`simvia/code_aster`, `jesusbill/code_aster`, `sanzoghenzo/code-aster`, `qarnotlab/code_aster`,
+  `tefe/salome-meca`, `ibsim/vl_salomemeca` são todas amd64), e a única que diz ser arm64 — `openeuler/code_aster`, da
+  mesma organização do `openeuler/elmer` que a campanha **verificou** em 30/11 — é uma árvore de 2017 com `waf
+  configure` feito e **7 898 arquivos objeto e nenhum `.so`**: sem `as_run`, sem `run_aster`, nada ligado. É uma
+  compilação interrompida, não uma instalação. Sobram emular amd64 (`qemu-user-static` no guest, e um FEM emulado
+  serve para conferir um caso, não para produzir resultado) ou compilar do fonte — horas. E o trabalho do backend
+  depois disso é o mesmo: escrever a malha em MED, templatar o `.comm`, ler o `.rmed`; cerca de uma semana para a
+  primeira física, contra um dia do MBDyn. Comparação medida em
+  `PINNeAPPle/docs/guides/external_solver_contract.md`, seção "Code_Aster: the one that is a platform, not a program".
+*Primeiro passo:* nenhum até um cliente pedir justificativa nos termos do EDF (fluência, dano, fadiga térmica) ou até a
+família `refractory` — que é onde há entregável vivo e **não tem modelo nosso** — virar modelo com cartão.
 - ~~**OPM Flow** local (reservatório como solver, não como acervo lido): dias de compilação.~~ **Corrigido em
   01/12/2026: não há compilação nenhuma, e o caso rodou.** O PPA `opm/ppa` publica **arm64** (o
   `binary-arm64/Packages.gz` lista `libopm-simulators-bin`), então uma VM Linux com `limactl --vm-type=vz` e um

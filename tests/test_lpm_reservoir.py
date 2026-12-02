@@ -136,3 +136,46 @@ def test_without_the_dataset_the_family_says_so_instead_of_inventing_a_field(tmp
     assert "não está" in family.validate(spec)
     with pytest.raises(FileNotFoundError):
         family.specs()
+
+
+# ------------------------------------------------------------------ o que o detector não vê, medido e publicado
+def test_the_reservoir_family_declares_the_blind_spot_it_measured():
+    """O detector mede forma, perfil e parâmetros; nesta família a malha é a mesma nos doze cenários e o que muda é o
+    campo oculto. Medido em 01/12/2026: um cenário novo deu 0,332 contra os 0,157 do held-out, e **nenhum** dos 49
+    instantes foi sinalizado. O cartão tem de carregar isso, não só o docstring."""
+    from pinneapple_neural.lpm_pipeline import families
+
+    familia = families()["pp_reservoir_opm"]
+    cegos = familia.ood_blind_spots()
+    assert len(cegos) == 1
+    cego = cegos[0]
+    assert "permeabilidade" in cego["what"]
+    assert cego["measured_error_outside"] > cego["measured_error_held_out"]      # o novo é pior que o held-out
+    assert cego["flagged_out_of_49"] == 0
+    assert cego["why_invisible"] and cego["how_measured"] and cego["advice"]
+    from pathlib import Path
+    assert (Path(__file__).resolve().parents[1] / cego["evidence"]).is_file()
+
+
+def test_a_family_whose_inputs_are_all_visible_declares_no_blind_spot():
+    from pinneapple_neural.lpm_pipeline import families
+
+    assert families()["pp_cavity_ghia"].ood_blind_spots() == []
+
+
+def test_the_ood_section_of_the_card_carries_the_blind_spot():
+    """A seção do cartão é montada a partir da família: um ponto cego declarado aparece nela, com o número."""
+    from pinneapple_neural.lpm_pipeline import families
+    from pinneapple_neural.lpm_stages.fit import _ood_report
+
+    class ModeloFalso:
+        ood_factor = __import__("torch").tensor([1.5])
+
+        def ood(self, design):
+            return {"ood": False, "ood_score": 0.0, "reasons": [], "extrapolates": False}
+
+    familia = families()["pp_reservoir_opm"]
+    secao = _ood_report(ModeloFalso(), familia, [])
+    assert secao["blind_spots"] and secao["blind_spots"][0]["measured_error_outside"] == 0.3317
+    vazia = _ood_report(ModeloFalso(), families()["pp_cavity_ghia"], [])
+    assert vazia["blind_spots"] == []

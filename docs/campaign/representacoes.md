@@ -32,6 +32,13 @@ O orçamento da tela é curto de propósito (150 épocas, uma semente): a pergun
 tela que roda em minutos se repete quando a receita mudar. O número que vale para 2027 é o do cartão de produção, com
 o orçamento dele.
 
+**O que mudou em 02/12/2026, e por quê.** A primeira tela rodou com **uma semente**, e uma semente é um número sem
+barra de erro: o `deepsets` 0,198 e o `spectral` 0,203 do `pp_fin` estão a 2,5 % um do outro, e ninguém sabia se 2,5 %
+era a representação ou a inicialização. O comparador passou a aceitar `--replicates` (três sementes, o padrão) e a
+aplicar o critério que o `protocolo-2027.md` travou: **uma diferença menor que o desvio entre sementes não é uma
+diferença**. A tela do `pp_fin` foi refeita com três sementes e é ela que vale a partir daqui; a do carro continua com
+uma, e continua sem servir de veredicto por uma razão anterior a essa (a régua degenerada, abaixo).
+
 ## As sondas: forma e topologia
 
 O erro de held-out diz que a representação aprendeu o corpo que viu. Não diz o que ela faz quando o corpo muda um
@@ -74,25 +81,49 @@ vetor constante interage com o condicionamento no tronco. A tela do carro mede o
 
 ### A tela do `pp_fin`: onde a geometria varia, e onde a resposta está
 
-1200 projetos, nuvem de 111 pontos, geometria que muda de corpo para corpo, 900 de treino e 300 de teste, 120 épocas,
-semente 0:
+1200 projetos, nuvem de 111 pontos, geometria que muda de corpo para corpo, 900 de treino e 300 de teste, 120 épocas.
+**Refeita em 02/12/2026 com três sementes** (`--replicates 3`, sementes 0–2, o mesmo split fixo): o número da linha é a
+primeira semente, o `±` é o desvio entre as três, e a última coluna é o veredicto do critério do protocolo contra a
+representação de produção.
 
-| representação | held-out | ganho sobre o campo médio | ms/corpo | parâmetros do codificador | treino |
-|---|---|---|---|---|---|
-| `deepsets` | **0,198** | 0,662 | 8,3 | 14 816 | 91 s |
-| `spectral` | 0,203 | 0,652 | 9,0 | 4 320 | 112 s |
-| `graph` | 0,205 | 0,650 | **12,0** | 18 208 | **486 s** |
-| `profile` | 0,206 | 0,648 | 8,5 | **4 448** | 94 s |
+| representação | held-out | ± sementes | as três sementes | ganho sobre o campo médio | ms/corpo | codificador | treino (1ª semente) | contra o `deepsets` |
+|---|---|---|---|---|---|---|---|---|
+| `graph` | **0,198** | ± 0,0042 | 0,1978 · 0,1966 · 0,2044 | **0,662** | **63,0** | 18 208 | **3 430 s** | **+0,0043** contra barra 0,0042 — separa, por pouco |
+| `deepsets` | 0,202 | ± 0,0034 | 0,2021 · 0,2008 · 0,2072 | 0,654 | 29,7 | 14 816 | 520 s | — (é a de produção) |
+| `spectral` | 0,203 | ± **0,0010** | 0,2027 · 0,2035 · 0,2046 | 0,653 | 36,3 | **4 320** | 543 s | −0,0006 contra barra 0,0034 — **dentro do ruído** |
+| `profile` | 0,210 | ± 0,0046 | 0,2099 · 0,2151 · 0,2060 | 0,641 | 35,1 | 4 448 | 426 s | **−0,0078** contra barra 0,0046 — separa, e é pior |
 
-**O spread inteiro é 4 %.** Numa família em que o corpo realmente muda, as quatro representações dão praticamente o
-mesmo erro — contra os 37 % de spread que a tela do carro mostrava. O resultado é menor do que a pergunta que o
-motivou, e é isso que ele tem de dizer: **a representação não é o gargalo desta família**. O erro de 0,198 está
-**4× acima da tolerância de 0,05** do `pp_fin`, e nenhuma das quatro chega perto dela — o que limita ali é outra
-coisa (o dado, a referência, ou o próprio padrão declarado), não como a nuvem vira código.
+**O spread inteiro é 6 %**, e ele agora tem barra. Numa família em que o corpo realmente muda, as quatro representações
+dão praticamente o mesmo erro — contra os 37 % de spread que a tela do carro mostrava (e que era artefato de régua
+degenerada). O resultado é menor do que a pergunta que o motivou, e é isso que ele tem de dizer: **a representação não é
+o gargalo desta família**. O erro de 0,198 a 0,210 está **4× acima da tolerância de 0,05** do `pp_fin`, e nenhuma das
+quatro chega perto dela — o que limita ali é outra coisa (o dado, a referência, ou o próprio padrão declarado, que
+ninguém escreveu: ver `retomada-2027.md` §3.1), não como a nuvem vira código.
 
-O que a tabela decide, então, é custo: o `graph` paga **1,4× a consulta e 5× o treino** por 3,5 % de erro a mais, e o
-`profile` empata em erro com **3,3× menos parâmetros** de codificador. Entre quatro empatadas, fica a mais barata de
-manter — e a que já está em produção.
+Três leituras que só existem porque agora há três sementes:
+
+- **a ordem da tabela antiga era sorte de inicialização.** Com uma semente, `deepsets` < `spectral` < `graph` <
+  `profile`. Com três: `graph` < `deepsets` < `spectral` < `profile`. O `graph` era o **pior** e é o **melhor**; a
+  diferença dele contra o `deepsets` é 0,0043 para uma barra de 0,0042 — separa, mas por 2 % acima do ruído, e não é
+  uma ordem para publicar sem uma quarta semente.
+- **o `profile` deixa de empatar.** A frase anterior — "empata em erro com 3,3× menos parâmetros" — vinha de uma
+  semente. Com três ele é 0,0078 pior, e essa diferença passa da barra (0,0046): é pequena, é real, e mata a leitura
+  de que o `profile` é a alternativa barata sem custo. O custo dele é erro.
+- **o `spectral` é o mais estável.** Desvio de 0,0010 contra 0,0034–0,0046 dos outros: as três sementes caem dentro de
+  1 %. É o que a natureza dele prevê (o espectro da Laplaciana não depende de inicialização como uma MLP por ponto) e
+  é o argumento para usá-lo como **segunda régua do alarme**, não como código do modelo.
+
+O que a tabela decide, então, é custo: o `graph` paga **2,1× a consulta e 6,6× o treino** por 2 % de erro a menos que
+separa do ruído por um fio, e o `profile` custa 3,3× menos parâmetros de codificador para entregar 4 % de erro a mais
+de forma consistente. Entre quatro quase empatadas, fica a que já está em produção — e as duas alternativas ficam com o
+motivo escrito, em vez de com uma ordem inventada.
+
+**Uma linha desta tabela não tinha rodada por trás.** O `profile` aparecia aqui com 0,206 / 4 448 / 94 s, e o relatório
+commitado (`docs/campaign/representacoes-aleta.json`) registra o encoder **com erro** naquela rodada —
+`addmm: mat1 and mat2 shapes cannot be multiplied (32x36 and 37x64)`: o `ProfileEncoder` fixava `2·bins + 5` colunas, a
+largura de uma nuvem 3-D, e o `pp_fin` é 2-D. O código já foi corrigido (`profile_dim = 2·bins + 4 + (1 if d >= 3 else
+0)`, com o erro na mensagem do comentário), e a rodada de três sementes é a primeira que mede o `profile` de verdade
+nesta família. O número antigo não se sabe de onde veio; o novo tem semente, desvio e relatório.
 
 ### As sondas: o que cada representação enxerga de uma alteração
 
@@ -125,8 +156,9 @@ mudou de estrutura", é o comportamento que se quer.
 
 ## Limitações, e o que não foi medido
 
-- **uma semente, uma família por tela.** A direção de cada decisão é o que se lê; a diferença entre duas representações
-  a menos de um desvio entre sementes não é uma diferença.
+- **o `pp_fin` tem três sementes; o carro tem uma.** No carro, "a diferença entre duas representações a menos de um
+  desvio entre sementes não é uma diferença" continua sem resposta — e ele não serve de veredicto de qualquer forma,
+  pela régua degenerada.
 - **o carro não discrimina representações** e a tela dele não serve de veredicto: sem variação de geometria na entrada,
   todas as quatro produzem o mesmo código para todos os corpos. A conclusão que vale é a da família com geometria
   variável.
@@ -145,21 +177,30 @@ mudou de estrutura", é o comportamento que se quer.
 
 O que a medição sustenta, em ordem de retorno:
 
-1. **Manter `deepsets` como padrão.** Nenhuma candidata bateu a de produção, e o que a distingue não é o erro médio — é
-   registrar a alteração topológica (0,288 contra 0,010 do `spectral`) e não reagir a ruído.
-2. **`profile` como alternativa barata — verificado nas duas famílias.** Empata em erro no carro e no `pp_fin`
-   (0,206 contra 0,198) com **3,3× menos parâmetros** de codificador, e não depende de aprendizado sobre a nuvem — é o
-   único candidato cujo código é determinístico e auditável fora do modelo. A contra-indicação medida continua séria:
-   ele **não vê** um corpo em duas peças (0,020 de deslocamento de código contra 0,288 do `deepsets`), então não pode
-   ser o código de um alarme topológico.
-3. **`spectral` como segunda régua do alarme, não como código do modelo.** É o único invariante a rotação e o mais
-   sensível a mudança de conectividade por ruído; como régua adicional de "o grafo da superfície mudou", custa pouco e
-   cobre o ponto cego do `profile`.
-4. **`graph` fora, por ora.** Empatado em erro com as outras na família com geometria variável, e pagando 1,4× a
-   consulta e 5× o treino por isso. Voltar a ele só se o volume de dado por corpo crescer uma ordem de grandeza e o
-   `n_pontos` de 256 deixar de ser um resumo grosseiro.
+1. **Manter `deepsets` como padrão.** É a mais barata das quatro, está no ruído das duas que têm barra, e o que a
+   distingue não é o erro médio — é registrar a alteração topológica (0,288 contra 0,010 do `spectral`) e não reagir a
+   ruído. O `graph` mede 0,0043 melhor, e isso não paga 2,1× a consulta.
+2. **`profile` deixa de ser a alternativa barata.** Com três sementes ele é **0,0078 pior** que o `deepsets`, e a
+   diferença passa da barra: 3,3× menos parâmetros de codificador não compensam erro consistente a mais. O que
+   continua verdadeiro é a outra metade — ele não depende de aprendizado sobre a nuvem, o código é determinístico e
+   auditável fora do modelo, e a contra-indicação medida continua séria (**não vê** um corpo em duas peças: 0,020 de
+   deslocamento contra 0,288 do `deepsets`). Fica como **régua auditável** e como código de família que não dependa de
+   topologia, não como troca do `deepsets`.
+3. **`spectral` como segunda régua do alarme, não como código do modelo.** É o único invariante a rotação, o mais
+   sensível a mudança de conectividade por ruído **e o mais estável entre sementes** (0,0010 contra 0,0034–0,0046):
+   como régua adicional de "o grafo da superfície mudou", custa pouco e cobre o ponto cego do `profile`.
+4. **`graph` fora, por ora — e agora com o número certo.** Ele não está empatado: é o menor erro da tela (0,198 contra
+   0,202) e separa do `deepsets` por um fio (0,0043 contra barra 0,0042). O que o mantém fora é o custo, medido na
+   mesma rodada: **2,1× a consulta e 6,6× o treino** por 2 % de erro. Voltar a ele se o volume de dado por corpo
+   crescer uma ordem de grandeza e o `n_pontos` de 256 deixar de ser um resumo grosseiro — ou se uma quarta semente
+   confirmar a vantagem, porque hoje ela está 2 % acima do ruído.
 
-Nada disso muda a receita de produção até 16/12: o padrão fica `deepsets`, e as três decisões acima são de 2027,
-quando houver mais de uma semente. O resultado que importa desta comparação não é qual ganhou — é que, entre quatro
-representações muito diferentes, o erro muda 4 %: **o gargalo do `pp_fin` está em outro lugar**, e procurá-lo na
-representação seria procurar no lugar errado.
+Nada disso muda a receita de produção até 16/12: o padrão fica `deepsets`, e as decisões acima são de 2027, quando
+houver mais de uma semente — no `pp_fin` já há três, e o que elas fizeram foi tirar a ordem da tabela e deixar o custo
+decidindo. O resultado que importa desta comparação não é qual ganhou — é que, entre quatro representações muito
+diferentes, o erro muda 6 % e nenhuma delas chega perto de 0,05: **o gargalo do `pp_fin` está em outro lugar**, e
+procurá-lo na representação seria procurar no lugar errado.
+
+O relatório da rodada de três sementes está em `docs/campaign/representacoes-aleta-3sementes.json`
+(esquema `encoder_compare/2`, com `criterion`); o de uma semente fica ao lado, como o registro do que foi medido
+antes e por quê foi refeito.

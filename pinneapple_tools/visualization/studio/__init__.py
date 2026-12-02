@@ -88,7 +88,7 @@ def __getattr__(name):
         from .pbr import SHADERS
         return SHADERS
     if name == "benchmark":                                 # the reference scenes and their records
-        import importlib                                    # not `from . import`: that would land back here
+        import importlib  # not `from . import`: that would land back here
         return importlib.import_module(".benchmark", __name__)
     if name == "detail":                                    # bolts, welds and cast seams: pp.viz.detail.hex_bolt(...)
         import importlib

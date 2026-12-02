@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
-from typing import Dict, List, Optional, Sequence
+from collections.abc import Sequence
 
 from .compose import css_gradient, srgb_to_linear
 from .scene import AXES, MATERIALS, Scene, write_glb
@@ -34,7 +34,7 @@ VENDOR = os.path.join(HERE, "web", "vendor")
 BEATS = [(-2.10, 0.24, 3.70), (-0.95, 0.40, 3.10), (0.30, 0.20, 2.80), (1.45, 0.55, 3.40), (2.55, 0.28, 3.90)]
 
 
-def beats_for(n: int) -> List[List[float]]:
+def beats_for(n: int) -> list[list[float]]:
     """``n`` camera beats: the fixed choreography, cycled with a small angular nudge past the fifth."""
     out = []
     for i in range(max(1, n)):
@@ -44,9 +44,9 @@ def beats_for(n: int) -> List[List[float]]:
     return out
 
 
-def _page(scene: Scene, field: Optional[str], cmap: str, rng, sections: Sequence[Dict[str, str]],
+def _page(scene: Scene, field: str | None, cmap: str, rng, sections: Sequence[dict[str, str]],
           css: str = "", head: str = "", lang: str = "pt-BR", home: str = "../",
-          scene_url: str = "scene.glb") -> tuple[str, Dict]:
+          scene_url: str = "scene.glb") -> tuple[str, dict]:
     """The HTML and the ``scene.json`` it works from."""
     label = scene.labels.get(field, field) if field else ""
     lo, hi = (rng if field else (0.0, 1.0))
@@ -75,10 +75,10 @@ def _page(scene: Scene, field: Optional[str], cmap: str, rng, sections: Sequence
     return html, cfg
 
 
-def cinematic_page(scene: Scene, out_dir: str, *, field: Optional[str] = None, cmap: str = "jet",
-                   field_range: Optional[Sequence[float]] = None, title: Optional[str] = None,
-                   sections: Optional[Sequence[Dict[str, str]]] = None, css: str = "", head: str = "",
-                   lang: str = "pt-BR", home: str = "../", scene_url: Optional[str] = None,
+def cinematic_page(scene: Scene, out_dir: str, *, field: str | None = None, cmap: str = "jet",
+                   field_range: Sequence[float] | None = None, title: str | None = None,
+                   sections: Sequence[dict[str, str]] | None = None, css: str = "", head: str = "",
+                   lang: str = "pt-BR", home: str = "../", scene_url: str | None = None,
                    filename: str = "index.html") -> str:
     """Write the page into ``out_dir`` and return the path of its HTML.
 

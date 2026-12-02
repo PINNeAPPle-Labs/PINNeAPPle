@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Dict, Optional, Sequence, Tuple
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -55,8 +55,8 @@ def _linear(c: np.ndarray) -> np.ndarray:
     return np.clip(np.asarray(c, float), 0.0, 1.0) ** 2.2
 
 
-def color_range(scene: Scene, field: str, rng: Optional[Sequence[float]] = None,
-                cmap: str = "jet") -> Tuple[float, float]:
+def color_range(scene: Scene, field: str, rng: Sequence[float] | None = None,
+                cmap: str = "jet") -> tuple[float, float]:
     """The colour range for ``field``: ``rng`` if given, else the scene's own values, symmetric about zero for a
     diverging ``cmap`` (as :func:`~.compose.default_range` does for the renders)."""
     if rng is not None:
@@ -71,13 +71,13 @@ def color_range(scene: Scene, field: str, rng: Optional[Sequence[float]] = None,
 
 
 def vertex_colors(scene: Scene, field: str, *, cmap: str = "jet",
-                  rng: Optional[Sequence[float]] = None) -> Dict[str, np.ndarray]:
+                  rng: Sequence[float] | None = None) -> dict[str, np.ndarray]:
     """Per-surface ``(V, 3)`` colours for ``field`` on the ``cmap`` scale, **sRGB in [0, 1]** (the glTF writer turns
     them into linear). A surface without the field takes its material's base colour, so the whole assembly stays
     visible; a non-finite value takes the low end of the scale."""
     lo, hi = color_range(scene, field, rng, cmap)
     span = (hi - lo) or 1.0
-    out: Dict[str, np.ndarray] = {}
+    out: dict[str, np.ndarray] = {}
     for s in scene.surfaces:
         v = s.fields.get(field)
         if v is None:
@@ -91,11 +91,11 @@ def vertex_colors(scene: Scene, field: str, *, cmap: str = "jet",
     return out
 
 
-def _manifest(scene: Scene, field: Optional[str], cmap: str, rng: Tuple[float, float],
-              files: Dict[str, str]) -> Dict:
+def _manifest(scene: Scene, field: str | None, cmap: str, rng: tuple[float, float],
+              files: dict[str, str]) -> dict:
     """What the editor script and any material of one's own read back: the surfaces, where each field's values sit
     in ``fields.bin``, and the colour range the vertex colours were baked with."""
-    offsets: Dict[str, Dict[str, Dict[str, int]]] = {}
+    offsets: dict[str, dict[str, dict[str, int]]] = {}
     at = 0
     for s in scene.surfaces:
         offsets[s.name] = {}
@@ -307,7 +307,7 @@ main()
 '''
 
 
-def import_script(folder: str, config: Dict) -> str:
+def import_script(folder: str, config: dict) -> str:
     """The editor-side half as text: a self-contained script for Unreal's Python Editor Script Plugin, bound to the
     ``folder`` it sits in and the ``config`` written into ``manifest.json``'s ``unreal`` block."""
     here = os.path.abspath(folder)
@@ -315,7 +315,7 @@ def import_script(folder: str, config: Dict) -> str:
                                  config=json.dumps(config, indent=4))
 
 
-def _readme(scene: Scene, cfg: Dict) -> str:
+def _readme(scene: Scene, cfg: dict) -> str:
     f = cfg["field"]
     if f.get("name"):
         head = (f"**{f['label']}** on the {f['cmap']} scale, {f['range'][0]:.4g} to {f['range'][1]:.4g}")
@@ -357,9 +357,9 @@ is logged in the Output Log with the `[PINNeAPPle]` prefix and the rest of the s
 """
 
 
-def export_unreal(scene: Scene, out_dir: str, *, field: Optional[str] = None, cmap: str = "jet",
-                  field_range: Optional[Sequence[float]] = None, usd: bool = True, cinematic: bool = True,
-                  content_path: str = "/Game/PINNeAPPle", material: Optional[str] = None) -> str:
+def export_unreal(scene: Scene, out_dir: str, *, field: str | None = None, cmap: str = "jet",
+                  field_range: Sequence[float] | None = None, usd: bool = True, cinematic: bool = True,
+                  content_path: str = "/Game/PINNeAPPle", material: str | None = None) -> str:
     """Write ``out_dir`` as a folder Unreal imports; returns the folder path.
 
     ``field``: the field baked into ``COLOR_0`` (default: the first the scene carries; a scene without fields still

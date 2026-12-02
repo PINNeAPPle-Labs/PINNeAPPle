@@ -58,7 +58,7 @@ def build_visual_lods(scene, folder, *, ratios=(0.5, 0.2),
     ratios = tuple(float(x) for x in ratios)
     if not ratios or any(not (0 < x < 1) for x in ratios):
         raise ValueError("ratios must be strictly between 0 and 1")
-    if any(a <= b for a, b in zip(ratios, ratios[1:])):
+    if any(a <= b for a, b in zip(ratios, ratios[1:], strict=False)):
         raise ValueError("ratios must be strictly decreasing")
     if not 0 <= max_relative_bounds_error <= 1:
         raise ValueError("max_relative_bounds_error must be in [0, 1]")

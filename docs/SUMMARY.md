@@ -221,6 +221,7 @@
     * [Engineering Design Optimizer (day 17)](guides/engineering_design_optimizer.md)
     * [Physics Design Optimizer (day 23)](guides/physics_design_optimizer.md)
     * [The Alcubierre warp bubble: curvature, energy conditions and the bill](guides/warp_drive.md)
+    * [An operability window with a measured confidence: a buoy's sea, a vessel's answer and the hours left](guides/maritime_operability.md)
     * [Terraforming Mars: a globe warming over centuries, and the horizon of what a model can say](guides/mars_terraform.md)
     * [A leak in a crude-oil pipeline: when it is heard, where it is, and whether it was ever there](guides/pipeline_leak.md)
     * [Pressure and wall shear stress from 4D-flow MRI: what the phantom gives back](guides/hemodynamics_4dflow.md)

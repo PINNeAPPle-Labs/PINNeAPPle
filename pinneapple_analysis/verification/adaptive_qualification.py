@@ -1,6 +1,8 @@
 """Explicit acquisition, retraining and independent qualification callbacks."""
 from dataclasses import dataclass
+
 from .ood_monitor import select_candidates
+
 
 @dataclass
 class QualificationResult:

@@ -1,6 +1,7 @@
 """Recovery with caller-supplied transaction isolation and persistent audit."""
 from .recovery_journal import append_event, checkpoint
 
+
 def execute_attempt(transaction, propose, verify, *, journal, checkpoint_path):
     """Transaction must provide begin, commit and rollback; external atomicity is backend-specific."""
     transaction.begin()

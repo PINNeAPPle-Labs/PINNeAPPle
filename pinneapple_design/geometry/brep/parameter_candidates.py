@@ -1,6 +1,7 @@
 """Candidate parameters from analytic surface descriptors, not feature-tree reconstruction."""
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class ParameterCandidate:

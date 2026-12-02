@@ -1,6 +1,7 @@
 """Basic geometric invariant comparison; not proof of physical equivalence."""
 import math
 
+
 def compare_invariants(reference,candidate,tolerances):
     errors={}
     for key,tol in tolerances.items():

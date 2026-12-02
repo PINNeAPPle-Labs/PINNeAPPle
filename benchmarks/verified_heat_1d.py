@@ -1,19 +1,25 @@
 """Analytic steady conduction surrogate benchmark with independent residual checks."""
 import numpy as np
+
 from pinneapple_analysis.verification.applicability import CalibratedDistance
 from pinneapple_analysis.verification.ood_metrics import ranking_metrics
+
 
 def run(seed=42):
     rng=np.random.default_rng(seed)
     # T(x)=T0+q*x/k for constant conductivity and prescribed gradient flux.
-    sample=lambda n:rng.uniform([1,1],[3,5],size=(n,2))
-    train=sample(200); cal=sample(200); test=sample(100)
+    def sample(n):
+        return rng.uniform([1,1],[3,5],size=(n,2))
+    train=sample(200)
+    cal=sample(200)
+    test=sample(100)
     detector=CalibratedDistance().fit(train,cal)
     x=np.linspace(0,1,101)
     def fields(p):
         return 300+p[:,1,None]/p[:,0,None]*x
     # Fit a linear surrogate in the physics-transformed coordinate q/k.
-    design=lambda p:np.c_[np.ones(len(p)),p[:,1]/p[:,0]]
+    def design(p):
+        return np.c_[np.ones(len(p)),p[:,1]/p[:,0]]
     weights=np.linalg.lstsq(design(train),fields(train),rcond=None)[0]
     pred=design(test)@weights
     ood=sample(100)+[10,10]

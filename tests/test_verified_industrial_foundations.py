@@ -1,10 +1,12 @@
 import numpy as np
 import pytest
-from pinneapple_analysis.verification.applicability import CalibratedDistance, aggregate
+
+from pinneapple_analysis.verification.applicability import CalibratedDistance
 from pinneapple_analysis.verification.ood_monitor import FeatureMonitor, select_candidates
-from pinneapple_decision.verified_recovery import recover, Diagnostic
-from pinneapple_design.geometry.brep.semantic_mapping import Face, map_faces, transfer_tags
+from pinneapple_decision.verified_recovery import Diagnostic, recover
 from pinneapple_design.geometry.brep.parameter_candidates import discover_candidates
+from pinneapple_design.geometry.brep.semantic_mapping import Face, map_faces, transfer_tags
+
 
 def test_ood_missing_and_far():
     detector=CalibratedDistance()
@@ -45,8 +47,8 @@ def test_parameter_candidates():
 
 
 def test_step_descriptor_bridge():
-    from pinneapple_design.geometry.brep.step import CadBody, CadFace
     from pinneapple_design.geometry.brep.industrial_import import body_descriptors
+    from pinneapple_design.geometry.brep.step import CadBody, CadFace
     body=CadBody("part","mock",1,1,((0,0,0),(1,1,1)),[CadFace(0,"cylinder",1,{"radius_m":.02})],1,1,True,True)
     assert discover_candidates(body_descriptors([body]))[0].value==.02
     body.valid=False
@@ -82,7 +84,11 @@ def test_setup_transfer():
         transfer_setup({},{"a":"b","c":"b"})
 
 def test_field_guard():
-    from pinneapple_analysis.verification.field_applicability import topology_evidence, inference_guard, local_field_evidence
+    from pinneapple_analysis.verification.field_applicability import (
+        inference_guard,
+        local_field_evidence,
+        topology_evidence,
+    )
     assert topology_evidence("a","b").status=="outside"
     assert inference_guard([topology_evidence(None,"a")],lambda:pytest.fail("must not predict"))["prediction"] is None
     assert inference_guard([topology_evidence("a","a")],lambda:42)["prediction"]==42
@@ -98,7 +104,7 @@ def test_study_surrogate():
     assert not train_study(cases,lambda p,r:r,sum,lambda m:True).approved
 
 def test_recovery_journal(tmp_path):
-    from pinneapple_decision.recovery_journal import checkpoint,restore,append_event
+    from pinneapple_decision.recovery_journal import append_event, checkpoint, restore
     path=tmp_path/"checkpoint.json"
     checkpoint(path,{"step":1})
     assert restore(path)=={"step":1}
@@ -140,7 +146,7 @@ def test_linear_pattern():
 
 
 def test_industrial_recipes():
-    from pinneapple_design.geometry.brep.industrial_recipes import TubeRecipe,HeatSinkRecipe
+    from pinneapple_design.geometry.brep.industrial_recipes import HeatSinkRecipe, TubeRecipe
     TubeRecipe(1,.1,.08).validate()
     HeatSinkRecipe(.2,.1,.005,.03,.002,10).validate()
     with pytest.raises(ValueError):

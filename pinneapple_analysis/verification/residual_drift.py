@@ -1,6 +1,8 @@
 """Monitor changes in observed prediction errors; labels are required."""
 import numpy as np
+
 from .drift_monitor import drift_test
+
 
 def residual_drift(reference_truth,reference_prediction,recent_truth,recent_prediction,**kwargs):
     a,b,c,d=map(lambda x:np.asarray(x,float),(reference_truth,reference_prediction,recent_truth,recent_prediction))

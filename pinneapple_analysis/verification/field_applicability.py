@@ -1,6 +1,8 @@
 """Local field and discrete topology applicability evidence."""
 import numpy as np
+
 from .applicability import Evidence
+
 
 def topology_evidence(reference,current):
     """Compare canonical topology signatures supplied by the geometry backend."""

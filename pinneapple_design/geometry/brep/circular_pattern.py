@@ -1,6 +1,7 @@
 """Detect candidate complete, equally spaced circular arrays."""
 import numpy as np
 
+
 def circular_pattern(centers, *, tolerance=1e-6):
     x=np.asarray(centers,float)
     if x.ndim!=2 or x.shape[1]!=3 or len(x)<3 or not np.isfinite(x).all() or not np.isfinite(tolerance) or tolerance<=0:

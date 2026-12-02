@@ -1,6 +1,7 @@
 """Conservative classification using signed curvature and adjacency evidence."""
 import math
 
+
 def classify_cylinder(kind, curvature, radius, *, tolerance=.05):
     if kind!="cylinder" or curvature is None or radius is None:
         return "unknown"
@@ -20,11 +21,15 @@ def segment_faces(faces, compatible):
     for root in graph:
         if root in seen:
             continue
-        stack=[root]; seen.add(root); group=[]
+        stack=[root]
+        seen.add(root)
+        group=[]
         while stack:
-            i=stack.pop(); group.append(i)
+            i=stack.pop()
+            group.append(i)
             for j in graph[i]:
                 if j not in seen and compatible(by_id[i],by_id[j]) and compatible(by_id[j],by_id[i]):
-                    seen.add(j); stack.append(j)
+                    seen.add(j)
+                    stack.append(j)
         groups.append(tuple(sorted(group)))
     return tuple(groups)

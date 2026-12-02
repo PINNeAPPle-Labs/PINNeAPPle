@@ -1,6 +1,7 @@
 """Explicit parameter bounds and coupled constraints for CAD regeneration."""
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class Bound:

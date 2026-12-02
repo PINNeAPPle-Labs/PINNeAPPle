@@ -1,6 +1,7 @@
 """Analytic feature hypotheses; surface type alone never establishes feature semantics."""
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class FeatureHypothesis:
     face_id: str

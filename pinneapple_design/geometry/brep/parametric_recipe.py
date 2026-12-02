@@ -1,6 +1,7 @@
 """Explicit editable CAD recipe for rectangular plates with through holes."""
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class PlateRecipe:

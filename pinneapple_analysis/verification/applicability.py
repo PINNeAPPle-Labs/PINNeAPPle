@@ -1,6 +1,8 @@
 """Generic applicability evidence; not a physical qualification decision."""
 from dataclasses import dataclass
+
 import numpy as np
+
 
 @dataclass(frozen=True)
 class Evidence:

@@ -83,7 +83,7 @@ except Exception:  # pragma: no cover - pinneapple_registry is a real, but optio
     _HAS_MEMORY = False
 
 try:
-    from pinneapple_llm.guardrail import PhysicsGuardrail, GuardrailReport
+    from pinneapple_llm.guardrail import GuardrailReport, PhysicsGuardrail
     _HAS_GUARDRAIL = True
 except Exception:  # pragma: no cover
     _HAS_GUARDRAIL = False

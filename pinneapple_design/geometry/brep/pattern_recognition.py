@@ -1,6 +1,7 @@
 """Detect candidate equally spaced linear arrays of feature centers."""
 import numpy as np
 
+
 def linear_pattern(centers, *, tolerance=1e-6):
     x=np.asarray(centers,float)
     if x.ndim!=2 or x.shape[1]!=3 or len(x)<3 or not np.isfinite(x).all() or tolerance<=0:

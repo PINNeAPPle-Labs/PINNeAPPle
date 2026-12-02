@@ -1,6 +1,7 @@
 """Analytic laminar pipe flow and independent radial quadrature."""
 import numpy as np
 
+
 def run(n=257):
     if n<3:
         raise ValueError("at least three nodes")

@@ -1,6 +1,8 @@
 """Distribution drift via permutation test on standardized mean shift."""
 import numpy as np
+
 from .applicability import Evidence
+
 
 def drift_test(reference,recent,*,permutations=999,alpha=.05,seed=0):
     a,b=np.asarray(reference,float),np.asarray(recent,float)
@@ -8,7 +10,8 @@ def drift_test(reference,recent,*,permutations=999,alpha=.05,seed=0):
         return Evidence("unknown",None,"invalid windows")
     if permutations<1 or not 0<alpha<1:
         raise ValueError("invalid test settings")
-    x=np.concatenate([a,b]); n=len(a)
+    x=np.concatenate([a,b])
+    n=len(a)
     scale=np.maximum(x.std(0),1e-12)
     def statistic(i):
         return float(np.linalg.norm((x[i[:n]].mean(0)-x[i[n:]].mean(0))/scale))

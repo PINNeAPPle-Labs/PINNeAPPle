@@ -1,6 +1,7 @@
 """Transfer CAD face assignments onto a newly tessellated boundary."""
 import numpy as np
 
+
 def boundary_tags(face_ids, assignments, *, require_all=True):
     ids=np.asarray(face_ids)
     if ids.ndim!=1:

@@ -1,6 +1,8 @@
 """Conservative semantic face mapping for normalized CAD descriptors."""
 from dataclasses import dataclass
+
 import numpy as np
+
 
 @dataclass(frozen=True)
 class Face:
@@ -39,7 +41,7 @@ def map_faces(source, target, *, tolerance, ambiguity=1e-8):
             rejected[a.id]="ambiguous"
         else:
             mapping[a.id]=candidates[0][1]
-    for key, value in tuple(mapping.items()):
+    for _, value in tuple(mapping.items()):
         if list(mapping.values()).count(value)>1:
             for k in [k for k,v in mapping.items() if v==value]:
                 rejected[k]="collision"

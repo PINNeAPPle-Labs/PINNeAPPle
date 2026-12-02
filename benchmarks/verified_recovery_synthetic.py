@@ -1,10 +1,11 @@
 """Deterministic fault-injection benchmark for bounded recovery."""
-from pinneapple_decision.verified_recovery import recover,Diagnostic
+from pinneapple_decision.verified_recovery import Diagnostic, recover
+
 
 def run():
     results=[]
     for fault in ("exception","invalid","cycle"):
-        def propose(state,feedback):
+        def propose(state,feedback,fault=fault):
             if fault=="exception":
                 raise RuntimeError("injected")
             return {"value":-1}

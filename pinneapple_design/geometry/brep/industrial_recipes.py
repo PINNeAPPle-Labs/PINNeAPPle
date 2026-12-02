@@ -1,6 +1,7 @@
 """Parametric CAD families. SI inputs, CadQuery millimetre geometry."""
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 
 def positive(*values):
     if not all(math.isfinite(v) and v>0 for v in values):

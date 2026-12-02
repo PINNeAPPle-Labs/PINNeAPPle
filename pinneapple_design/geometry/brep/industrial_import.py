@@ -1,6 +1,7 @@
 """Connect exact STEP import to conservative parameter discovery."""
-from .step import read_step
 from .parameter_candidates import discover_candidates
+from .step import read_step
+
 
 def body_descriptors(bodies):
     result=[]

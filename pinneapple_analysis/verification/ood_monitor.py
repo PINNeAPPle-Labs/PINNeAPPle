@@ -1,7 +1,10 @@
 """Independent applicability checks for named physical features."""
 from dataclasses import dataclass
+
 import numpy as np
-from .applicability import Evidence, CalibratedDistance, aggregate
+
+from .applicability import Evidence, aggregate
+
 
 @dataclass
 class FeatureMonitor:

@@ -1,6 +1,7 @@
 """Train only from approved industrial study results, then independently qualify."""
 from dataclasses import dataclass
 
+
 @dataclass
 class StudyModel:
     model: object

@@ -1,6 +1,8 @@
 """Derive approximate face descriptors and adjacency from a shared tessellation."""
 import numpy as np
+
 from .semantic_mapping import Face
+
 
 def describe_mesh(body, mesh, *, length_scale):
     if not np.isfinite(length_scale) or length_scale<=0:
@@ -14,7 +16,7 @@ def describe_mesh(body, mesh, *, length_scale):
     edges={}
     neighbors={i:set() for i in kinds}
     for tri,i in zip(t,ids,strict=True):
-        for a,b in zip(tri,np.roll(tri,-1)):
+        for a,b in zip(tri,np.roll(tri,-1),strict=True):
             edges.setdefault(tuple(sorted((a,b))),set()).add(i)
     for group in edges.values():
         for i in group:

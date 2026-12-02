@@ -1,6 +1,8 @@
 """Transfer face-associated CAE settings without silently dropping assignments."""
 from copy import deepcopy
+
 from .semantic_mapping import transfer_tags
+
 
 def transfer_setup(setup,mapping):
     """Each category maps source face IDs to settings. Volume assignments are not supported."""

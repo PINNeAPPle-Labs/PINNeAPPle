@@ -14,9 +14,9 @@ Nada aqui lê solvers nem conhece um caso: entram arrays e um ``.npz``, sai ``(t
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 
@@ -75,7 +75,7 @@ def frames_from_field(npz: str | Path, campo: str = "superficie", larg: int = 24
     if limite is None:
         limite = (float(todos[:, 1].min()), float(todos[:, 1].max()),
                   float(todos[:, 2].min()), float(todos[:, 2].max()))
-    quadros = [_imagem(x[:, 1], x[:, 2], k, limite, larg, alt) for x, k in zip(xs, ks)]
+    quadros = [_imagem(x[:, 1], x[:, 2], k, limite, larg, alt) for x, k in zip(xs, ks, strict=False)]
     return t[:len(quadros)], quadros
 
 
@@ -93,7 +93,7 @@ class Table:
     def to_html(self) -> str:
         al = list(self.alinhamento or ["l"] + ["r"] * (len(self.colunas) - 1))
         mapa = {"l": "left", "r": "right", "c": "center"}
-        th = "".join(f'<th align="{mapa.get(a, "left")}">{html.escape(str(c))}</th>' for c, a in zip(self.colunas, al))
+        th = "".join(f'<th align="{mapa.get(a, "left")}">{html.escape(str(c))}</th>' for c, a in zip(self.colunas, al, strict=False))
 
         def cel(v):
             if v is None:
@@ -106,7 +106,7 @@ class Table:
         for i, ln in enumerate(self.linhas):
             peso = " style='font-weight:600'" if i in self.destaque else ""
             tr.append(f"<tr{peso}>" + "".join(f'<td align="{mapa.get(a, "left")}">{cel(v)}</td>'
-                                              for v, a in zip(ln, al)) + "</tr>")
+                                              for v, a in zip(ln, al, strict=False)) + "</tr>")
         nota = f"<p style='font-size:12px;color:#666'>{html.escape(self.nota)}</p>" if self.nota else ""
         return (f"<h3>{html.escape(self.titulo)}</h3>"
                 "<table cellpadding='5' cellspacing='0' border='0' "

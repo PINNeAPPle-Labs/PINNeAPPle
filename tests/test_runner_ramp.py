@@ -1,9 +1,17 @@
 """A rampa do canal de corrida: parâmetros globais, sólido fechado e cotas publicadas do CAD."""
+import dataclasses
+
 import numpy as np
 import pytest
 
-from pinneapple_design.geometry.runner_ramp import (CASOS, PUBLICADO, Rampa, facetas_abertas, piso, solido,
-                                                    validar)
+from pinneapple_design.geometry.runner_ramp import (
+    CASOS,
+    PUBLICADO,
+    facetas_abertas,
+    piso,
+    solido,
+    validar,
+)
 
 
 def test_as_alturas_batem_com_o_cad_publicado():
@@ -11,7 +19,7 @@ def test_as_alturas_batem_com_o_cad_publicado():
     r = validar()
     assert r["ok"], r
     assert r["pior_desvio_mm"] <= r["tolerancia_mm"]
-    for k, (pub_crista, pub_pe) in zip(CASOS, PUBLICADO.values()):
+    for k, (pub_crista, pub_pe) in zip(CASOS, PUBLICADO.values(), strict=False):
         assert abs(r["casos"][k]["altura_crista_mm"] - pub_crista) <= r["tolerancia_mm"]
         assert abs(r["casos"][k]["altura_pe_mm"] - pub_pe) <= r["tolerancia_mm"]
 
@@ -54,5 +62,5 @@ def test_dentro_e_fora():
 
 
 def test_rampa_e_imutavel():
-    with pytest.raises(Exception):
+    with pytest.raises(dataclasses.FrozenInstanceError):
         CASOS["V02"].z_crista = -1.0                          # dataclass frozen: parâmetro não muda por engano

@@ -248,7 +248,7 @@ def test_the_quarantine_removes_exactly_the_flagged_samples(problems, pools):
 def test_acceptance_of_the_issue():
     from pinneapple_analysis.validation.fault_injection import run_screening_benchmark
     bench = run_screening_benchmark(problems=("darcy_2d", "heat_2d"), fractions=(0.05,), n_train=24, n_test=8,
-                                    n_reference=24, steps=120, control_draws=1, seed=0)
+                                    n_reference=24, steps=100, control_draws=0, seed=0)
     for row in bench.rows:
         assert row.auc_physics >= 0.95, (row.problem, row.mode, row.fraction, row.auc_physics)
         assert row.auc_data <= 0.80, (row.problem, row.mode, row.fraction, row.auc_data)

@@ -129,6 +129,8 @@ def control_error(problem: str | BenchmarkProblem, train: list[Case], test: list
     were quarantined, so its test error differs from the clean model's for two reasons at once -- the poisoning is
     gone, and there are fewer samples -- and only this number separates them.
     """
+    if int(draws) <= 0:
+        return math.nan
     rng = np.random.default_rng(seed)
     size = min(int(size), len(train))
     errors = []

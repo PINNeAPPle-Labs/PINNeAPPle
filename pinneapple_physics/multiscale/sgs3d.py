@@ -30,8 +30,9 @@ does not pull the solver in).
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -298,7 +299,6 @@ def closure_eddy_viscosity(closure: Any, case: AprioriCase, stencil: tuple | Non
     """
     import torch
 
-    sp = list(closure.spatial_indices)
     n = case.n_coarse
     h = case.length / n
     axis = np.arange(n) * h
@@ -385,7 +385,7 @@ def _invariant_features(case: AprioriCase) -> np.ndarray:
     add the scale information those components do not carry on their own.
     """
     S = case.S_bar
-    O = 0.5 * (case.g_bar - case.g_bar.transpose(1, 0, 2, 3, 4))
+    O = 0.5 * (case.g_bar - case.g_bar.transpose(1, 0, 2, 3, 4))  # noqa: E741 - O is the vorticity tensor
     d2 = case.delta ** 2
 
     magS = np.sqrt(2.0 * (S * S).sum(axis=(0, 1)))
@@ -514,7 +514,9 @@ def gradient_model_stress(case: AprioriCase) -> np.ndarray:
 def default_closures(delta: float, n_coarse: int) -> dict[str, Any]:
     """The three closures this repo ships, configured for a grid LES (test filter from the grid, not from k-NN)."""
     from pinneapple_physics.pde_environment.turbulence_presets import (
-        DynamicSmagorinskyResiduals, SmagorinskyResiduals, WALEResiduals,
+        DynamicSmagorinskyResiduals,
+        SmagorinskyResiduals,
+        WALEResiduals,
     )
 
     return {

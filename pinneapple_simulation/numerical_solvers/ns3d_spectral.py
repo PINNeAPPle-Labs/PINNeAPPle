@@ -10,8 +10,8 @@ solution requires this integral to diverge -- BKM 1984).
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
@@ -65,7 +65,7 @@ class SpectralNS3D:
 
     # ---------------------------------------------------------------- integration
     def run(self, u0: np.ndarray, t_end: float, diag_every: int = 5,
-            callback: Optional[Callable[[float, Dict], None]] = None) -> Dict[str, List[float]]:
+            callback: Callable[[float, dict], None] | None = None) -> dict[str, list[float]]:
         uh = self.project(self.fwd(u0))
         dt, nu = self.dt, self.nu
         E_half = np.exp(-nu * self.K2 * dt / 2)
@@ -86,7 +86,7 @@ class SpectralNS3D:
                 if last_w is not None:
                     bkm += 0.5 * (wmax + last_w[1]) * (t - last_w[0])
                 last_w = (t, wmax)
-                for k, v in zip(("t", "E", "Z", "eps", "wmax", "bkm"), (t, E, Z, 2 * nu * Z, wmax, bkm)):
+                for k, v in zip(("t", "E", "Z", "eps", "wmax", "bkm"), (t, E, Z, 2 * nu * Z, wmax, bkm), strict=True):
                     hist[k].append(v)
                 if not np.isfinite(E):
                     raise FloatingPointError(f"non-finite energy at t={t}")

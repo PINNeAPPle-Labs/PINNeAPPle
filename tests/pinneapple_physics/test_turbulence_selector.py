@@ -19,7 +19,6 @@ from pinneapple_physics.pde_environment.turbulence_selector import (
     get_turbulence_closure,
 )
 
-
 # ---------------------------------------------------------------------------
 # solver_family="pinn"
 # ---------------------------------------------------------------------------

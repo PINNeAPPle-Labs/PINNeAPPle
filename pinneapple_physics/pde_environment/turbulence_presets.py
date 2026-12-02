@@ -27,15 +27,15 @@ produced on those points -- not a residual, so it is not part of the loss.)
 """
 from __future__ import annotations
 
-import torch
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
 
+import torch
 
 # ---------------------------------------------------------------------------
 # k-omega SST constants  (Menter 1994)
 # ---------------------------------------------------------------------------
 
-SST_CONSTS: Dict[str, float] = {
+SST_CONSTS: dict[str, float] = {
     "sigma_k1":  0.85,
     "sigma_k2":  1.0,
     "sigma_w1":  0.5,
@@ -103,11 +103,14 @@ def _viscous_stress_divergence_2d(
     div[mu_eff grad u] alone drops the mu_eff_x*u_x / mu_eff_y*v_x terms
     that dominate across a turbulent boundary layer.
     """
-    u_x = u_grad[:, 0:1]; u_y = u_grad[:, 1:2]
-    v_x = v_grad[:, 0:1]; v_y = v_grad[:, 1:2]
+    u_x = u_grad[:, 0:1]
+    u_y = u_grad[:, 1:2]
+    v_x = v_grad[:, 0:1]
+    v_y = v_grad[:, 1:2]
     u_xx, u_xy, u_yy = _hessian_components_2d(u, x, u_grad)
     v_xx, v_xy, v_yy = _hessian_components_2d(v, x, v_grad)
-    mu_x = mu_eff_grad[:, 0:1]; mu_y = mu_eff_grad[:, 1:2]
+    mu_x = mu_eff_grad[:, 0:1]
+    mu_y = mu_eff_grad[:, 1:2]
 
     visc_x = 2.0 * (mu_x * u_x + mu_eff * u_xx) + (mu_y * (u_y + v_x) + mu_eff * (u_yy + v_xy))
     visc_y = (mu_x * (u_y + v_x) + mu_eff * (u_xy + v_xx)) + 2.0 * (mu_y * v_y + mu_eff * v_yy)
@@ -150,15 +153,23 @@ def _viscous_stress_divergence_3d(
     ``visc_y``, ``visc_z``); required whenever mu_eff varies spatially,
     exactly as in the 2D case.
     """
-    u_x = u_grad[:, 0:1]; u_y = u_grad[:, 1:2]; u_z = u_grad[:, 2:3]
-    v_x = v_grad[:, 0:1]; v_y = v_grad[:, 1:2]; v_z = v_grad[:, 2:3]
-    w_x = w_grad[:, 0:1]; w_y = w_grad[:, 1:2]; w_z = w_grad[:, 2:3]
+    u_x = u_grad[:, 0:1]
+    u_y = u_grad[:, 1:2]
+    u_z = u_grad[:, 2:3]
+    v_x = v_grad[:, 0:1]
+    v_y = v_grad[:, 1:2]
+    v_z = v_grad[:, 2:3]
+    w_x = w_grad[:, 0:1]
+    w_y = w_grad[:, 1:2]
+    w_z = w_grad[:, 2:3]
 
     u_xx, u_yy, u_zz, u_xy, u_xz, u_yz = _hessian_components_3d(u, x, u_grad)
     v_xx, v_yy, v_zz, v_xy, v_xz, v_yz = _hessian_components_3d(v, x, v_grad)
     w_xx, w_yy, w_zz, w_xy, w_xz, w_yz = _hessian_components_3d(w, x, w_grad)
 
-    mu_x = mu_eff_grad[:, 0:1]; mu_y = mu_eff_grad[:, 1:2]; mu_z = mu_eff_grad[:, 2:3]
+    mu_x = mu_eff_grad[:, 0:1]
+    mu_y = mu_eff_grad[:, 1:2]
+    mu_z = mu_eff_grad[:, 2:3]
 
     visc_x = (
         2.0 * (mu_x * u_x + mu_eff * u_xx)
@@ -222,7 +233,8 @@ class KOmegaSSTResiduals:
     and ``CD_kw`` uses the 3D cross-diffusion ``k_x w_x + k_y w_y + k_z w_z``.
 
     ``__call__`` dispatches on ``x_col.shape[1]`` (2 -> :meth:`_call_2d`,
-    the original, numerically-unchanged 2D path; 3 -> :meth:`_call_3d`,
+    the original, numerically-unchanged 2D path
+    3 -> :meth:`_call_3d`,
     the new 3D path below) so existing 2D callers keep their exact
     residual values. ``self.eddy_viscosity``, ``self._blend_const`` and
     ``SST_CONSTS`` are reused unchanged by both paths -- the constants and
@@ -244,7 +256,7 @@ class KOmegaSSTResiduals:
         self,
         nu: float = 1e-5,
         rho: float = 1.0,
-        consts: Optional[Dict[str, float]] = None,
+        consts: dict[str, float] | None = None,
     ) -> None:
         self.nu = nu          # kinematic viscosity
         self.rho = rho        # density
@@ -293,19 +305,21 @@ class KOmegaSSTResiduals:
         u_tau: float = 1.0,
         delta: float = 1.0,
         F2: float = 1.0,
-    ) -> "tuple[torch.Tensor, torch.Tensor, torch.Tensor]":
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """1D (wall-normal-only) k-omega SST reduction for fully-developed
         plane channel flow -- every streamwise derivative is zero by the
         fully-developed assumption, and the mean-momentum equation reduces
         to a total-shear-stress balance driven by the constant wall-unit
         pressure gradient ``-u_tau**2/delta`` (see e.g. Pope, *Turbulent
         Flows*, Ch. 7, for the derivation). This is the convenience form a
-        1D channel-flow PINN wants; :meth:`__call__` is the general 2D
+        1D channel-flow PINN wants
+        :meth:`__call__` is the general 2D
         form.
 
         Parameters
         ----------
-        y, U, k, omega : (N, 1) tensors; ``y`` must have
+        y, U, k, omega : (N, 1) tensors
+        ``y`` must have
             ``requires_grad=True``.
         u_tau, delta : friction velocity and half-channel height (both 1
             in the usual wall-unit nondimensionalisation, u_tau = 1 by
@@ -344,7 +358,7 @@ class KOmegaSSTResiduals:
         x_col: torch.Tensor,
         F1: float = 0.0,
         F2: float = 1.0,
-    ) -> Dict[str, torch.Tensor]:
+    ) -> dict[str, torch.Tensor]:
         """Compute all RANS + k-omega SST residuals via autograd.
 
         Dispatches on ``x_col.shape[1]``: 2 -> the original 2D closure
@@ -383,7 +397,7 @@ class KOmegaSSTResiduals:
         x_col: torch.Tensor,
         F1: float = 0.0,
         F2: float = 1.0,
-    ) -> Dict[str, torch.Tensor]:
+    ) -> dict[str, torch.Tensor]:
         """Original 2D steady RANS + k-omega SST closure. See
         :meth:`__call__`/the class docstring for the equations;
         numerically unchanged by the 3D generalization."""
@@ -402,11 +416,16 @@ class KOmegaSSTResiduals:
         k_grad = _grad1(k, x)
         w_grad = _grad1(omega, x)
 
-        u_x = u_grad[:, 0:1];  u_y = u_grad[:, 1:2]
-        v_x = v_grad[:, 0:1];  v_y = v_grad[:, 1:2]
-        p_x = p_grad[:, 0:1];  p_y = p_grad[:, 1:2]
-        k_x = k_grad[:, 0:1];  k_y = k_grad[:, 1:2]
-        w_x = w_grad[:, 0:1];  w_y = w_grad[:, 1:2]
+        u_x = u_grad[:, 0:1]
+        u_y = u_grad[:, 1:2]
+        v_x = v_grad[:, 0:1]
+        v_y = v_grad[:, 1:2]
+        p_x = p_grad[:, 0:1]
+        p_y = p_grad[:, 1:2]
+        k_x = k_grad[:, 0:1]
+        k_y = k_grad[:, 1:2]
+        w_x = w_grad[:, 0:1]
+        w_y = w_grad[:, 1:2]
 
         # ---- blended constants ----
         sigma_k = self._blend_const("sigma_k1", "sigma_k2", F1)
@@ -451,7 +470,6 @@ class KOmegaSSTResiduals:
         )
 
         # ---- k-equation ----
-        nu_k = self.nu + sigma_k * nu_t
         lap_k = _laplacian(k, x)
         nu_k_grad = _grad1(
             (self.nu + sigma_k * nu_t) * torch.ones_like(k), x
@@ -497,9 +515,10 @@ class KOmegaSSTResiduals:
         x_col: torch.Tensor,
         F1: float = 0.0,
         F2: float = 1.0,
-    ) -> Dict[str, torch.Tensor]:
+    ) -> dict[str, torch.Tensor]:
         """3D steady RANS + k-omega SST closure. See the class docstring
-        for the equations; a genuine 3D generalization of :meth:`_call_2d`
+        for the equations
+        a genuine 3D generalization of :meth:`_call_2d`
         (third velocity component, z-derivatives, full 3D strain-rate
         tensor, 3D cross-diffusion) -- not a 2D-plus-padding shortcut.
 
@@ -531,12 +550,24 @@ class KOmegaSSTResiduals:
         k_grad  = _grad1(k, x)
         om_grad = _grad1(omega, x)
 
-        u_x = u_grad[:, 0:1];  u_y = u_grad[:, 1:2];  u_z = u_grad[:, 2:3]
-        v_x = v_grad[:, 0:1];  v_y = v_grad[:, 1:2];  v_z = v_grad[:, 2:3]
-        w_x = w_grad[:, 0:1];  w_y = w_grad[:, 1:2];  w_z = w_grad[:, 2:3]
-        p_x = p_grad[:, 0:1];  p_y = p_grad[:, 1:2];  p_z = p_grad[:, 2:3]
-        k_x = k_grad[:, 0:1];  k_y = k_grad[:, 1:2];  k_z = k_grad[:, 2:3]
-        om_x = om_grad[:, 0:1]; om_y = om_grad[:, 1:2]; om_z = om_grad[:, 2:3]
+        u_x = u_grad[:, 0:1]
+        u_y = u_grad[:, 1:2]
+        u_z = u_grad[:, 2:3]
+        v_x = v_grad[:, 0:1]
+        v_y = v_grad[:, 1:2]
+        v_z = v_grad[:, 2:3]
+        w_x = w_grad[:, 0:1]
+        w_y = w_grad[:, 1:2]
+        w_z = w_grad[:, 2:3]
+        p_x = p_grad[:, 0:1]
+        p_y = p_grad[:, 1:2]
+        p_z = p_grad[:, 2:3]
+        k_x = k_grad[:, 0:1]
+        k_y = k_grad[:, 1:2]
+        k_z = k_grad[:, 2:3]
+        om_x = om_grad[:, 0:1]
+        om_y = om_grad[:, 1:2]
+        om_z = om_grad[:, 2:3]
 
         # ---- blended constants ----
         sigma_k = self._blend_const("sigma_k1", "sigma_k2", F1)
@@ -658,7 +689,7 @@ class SpalartAllmarasResiduals:
         # r: dict with 'momentum_x', 'momentum_y', 'continuity', 'sa_eq'
     """
 
-    SA_CONSTS: Dict[str, float] = {
+    SA_CONSTS: dict[str, float] = {
         "cb1":   0.1355,
         "cb2":   0.622,
         "sigma": 2.0 / 3.0,
@@ -701,8 +732,8 @@ class SpalartAllmarasResiduals:
         self,
         model: Callable[[torch.Tensor], torch.Tensor],
         x_col: torch.Tensor,
-        wall_distance_fn: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
-    ) -> Dict[str, torch.Tensor]:
+        wall_distance_fn: Callable[[torch.Tensor], torch.Tensor] | None = None,
+    ) -> dict[str, torch.Tensor]:
         """Compute SA residuals.
 
         Parameters
@@ -735,10 +766,14 @@ class SpalartAllmarasResiduals:
         p_grad  = _grad1(p,    x)
         nt_grad = _grad1(nu_t, x)
 
-        u_x = u_grad[:, 0:1];  u_y = u_grad[:, 1:2]
-        v_x = v_grad[:, 0:1];  v_y = v_grad[:, 1:2]
-        p_x = p_grad[:, 0:1];  p_y = p_grad[:, 1:2]
-        nt_x = nt_grad[:, 0:1]; nt_y = nt_grad[:, 1:2]
+        u_x = u_grad[:, 0:1]
+        u_y = u_grad[:, 1:2]
+        v_x = v_grad[:, 0:1]
+        v_y = v_grad[:, 1:2]
+        p_x = p_grad[:, 0:1]
+        p_y = p_grad[:, 1:2]
+        nt_x = nt_grad[:, 0:1]
+        nt_y = nt_grad[:, 1:2]
 
         # ---- SA auxiliary ----
         chi  = nu_t / self.nu
@@ -855,7 +890,7 @@ def filter_stencil(
     x: torch.Tensor,
     neighbors: int = 8,
     kernel: str = "gaussian",
-    bandwidth: Optional[float] = None,
+    bandwidth: float | None = None,
     spatial_indices=(0, 1, 2),
 ):
     """Neighbour stencil for a mesh-free (scattered-point) spatial filter.
@@ -879,12 +914,14 @@ def filter_stencil(
         construction -- so ``k < 2`` is rejected outright rather than
         silently returning a zero eddy viscosity.
     kernel : {"gaussian", "box"}
-        ``"box"`` gives every neighbour the same weight; ``"gaussian"``
+        ``"box"`` gives every neighbour the same weight
+        ``"gaussian"``
         weights it by ``exp(-r^2 / 2 bandwidth^2)``.
     bandwidth : float or array-like, optional
         Gaussian kernel width, in the units of ``x``: one scalar (same
         width everywhere) or one value per point ``(N,)``. Defaults to the
-        median stencil radius (one filter width); ignored by ``"box"``.
+        median stencil radius (one filter width)
+        ignored by ``"box"``.
     spatial_indices : sequence of int
         Columns of ``x`` that are spatial and therefore enter the distance.
 
@@ -1024,7 +1061,7 @@ class _LESResiduals3D:
         """
         raise NotImplementedError
 
-    def __call__(self, model, x: torch.Tensor, forcing: torch.Tensor = None) -> Dict[str, torch.Tensor]:
+    def __call__(self, model, x: torch.Tensor, forcing: torch.Tensor = None) -> dict[str, torch.Tensor]:
         sp = self.spatial_indices
         y = model(x)
         u, v, w, p = y[:, 0:1], y[:, 1:2], y[:, 2:3], y[:, 3:4]
@@ -1146,7 +1183,7 @@ class SmagorinskyResiduals(_LESResiduals3D):
         nu: float = 1e-5,
         cs: float = 0.17,
         delta: float = 1.0,
-        damping: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
+        damping: Callable[[torch.Tensor], torch.Tensor] | None = None,
         spatial_indices=(0, 1, 2),
         t_index: int = 3,
     ) -> None:
@@ -1243,12 +1280,12 @@ class DynamicSmagorinskyResiduals(_LESResiduals3D):
         test_ratio: float = 2.0,
         neighbors: int = 8,
         kernel: str = "gaussian",
-        bandwidth: Optional[float] = None,
+        bandwidth: float | None = None,
         averaging: str = "batch",
         clip: bool = True,
-        cs_max: Optional[float] = None,
+        cs_max: float | None = None,
         deviatoric: bool = True,
-        stencil: Optional[tuple] = None,
+        stencil: tuple | None = None,
         spatial_indices=(0, 1, 2),
         t_index: int = 3,
     ) -> None:
@@ -1273,7 +1310,7 @@ class DynamicSmagorinskyResiduals(_LESResiduals3D):
             import numpy as np
 
             self.stencil = (np.asarray(stencil[0]), np.asarray(stencil[1]))
-        self.last_germano: Dict[str, Optional[torch.Tensor]] = {"L": None, "M": None, "C": None}
+        self.last_germano: dict[str, torch.Tensor | None] = {"L": None, "M": None, "C": None}
 
     def sgs_viscosity(self, g, S, U, delta, x):
         sp = self.spatial_indices
@@ -1351,7 +1388,8 @@ class WALEResiduals(_LESResiduals3D):
     It is one of three 3D LES closures here, sharing one assembly
     (:class:`_LESResiduals3D`) with :class:`SmagorinskyResiduals` and
     :class:`DynamicSmagorinskyResiduals`, so the three can be compared on
-    the same flow term by term; WALE is the one that needs no ``Cs`` and
+    the same flow term by term
+    WALE is the one that needs no ``Cs`` and
     no damping to give the right ``y^3`` wall behaviour.
 
     ::
@@ -1360,7 +1398,8 @@ class WALEResiduals(_LESResiduals3D):
 
     where ``S`` is the resolved strain-rate tensor and ``Sd`` is the
     traceless symmetric part of the squared velocity-gradient tensor.
-    ``Delta`` is the LES filter width; pass either a constant (uniform
+    ``Delta`` is the LES filter width
+    pass either a constant (uniform
     mesh) or a callable ``delta_fn(x) -> (N, 1)`` (e.g. a mesh-derived
     ``cubeRootVol`` lookup -- see ``pinneapple_simulation.external_solvers
     .openfoam.mesh_reader`` for the per-cell sizes such a lookup would be

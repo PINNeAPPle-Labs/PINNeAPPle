@@ -1,9 +1,8 @@
 """Plan builder: dispatches to FNO-first or PINN-first based on task_type."""
 from __future__ import annotations
 
-from ..schema import ProblemSpec, Plan, PlanStep, Gap, uses_pinn_approach, uses_cfd_approach
 from ..method_selection import recommend_method_from_spec
-
+from ..schema import Gap, Plan, PlanStep, ProblemSpec, uses_cfd_approach, uses_pinn_approach
 
 # ---------------------------------------------------------------------------
 # Optional bridge to pinneapple_worldmodel's PhysicsOrchestrator tool registry

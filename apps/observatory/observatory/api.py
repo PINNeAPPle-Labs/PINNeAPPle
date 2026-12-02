@@ -528,22 +528,12 @@ def passes(lat: float = Query(-23.5505), lon: float = Query(-46.6333), elev: flo
 
 # -------------------------------------------------------------------------------------------------- analyses
 def _target_vec(name: str, t: Time, obs: Observer | None):
-    """(ra, dec, alt, az) of a body name or 'HR <n>' star at t."""
-    from pinneapple_physics.astro.astrometry import star_apparent
-    from pinneapple_physics.astro.stars import load_bright_stars
-    key = name.strip().lower()
-    if key in BODIES:
-        p = apparent(key, t, obs)
-        return (float(p.ra[0]), float(p.dec[0]), None if obs is None else float(p.alt_apparent[0]),
-                None if obs is None else float(p.az[0]))
-    if key.startswith("hr"):
-        c = load_bright_stars()
-        i = c.index_of(int(key[2:].strip()))
-        r = star_apparent(c.ra[i:i + 1], c.dec[i:i + 1], t, obs, pm_ra_mas=c.pmra[i:i + 1],
-                          pm_dec_mas=c.pmdec[i:i + 1], parallax_mas=np.nan_to_num(c.plx[i:i + 1]))
-        return (float(r[0][0]), float(r[1][0]), None if obs is None else float(r[4][0]),
-                None if obs is None else float(r[3][0]))
-    raise _error(404, "unknown_target", f"unknown target {name!r} (use a body name or 'HR <number>')", value=name)
+    """(ra, dec, alt, az) of a body name or 'HR <n>' star at t (astro.astrometry.resolve_target)."""
+    from pinneapple_physics.astro.astrometry import UnknownTarget, resolve_target
+    try:
+        return resolve_target(name, t, obs, eph=EPH)
+    except UnknownTarget as exc:
+        raise _error(404, "unknown_target", exc.args[0], value=name) from exc
 
 
 @app.get("/api/analysis/separation")

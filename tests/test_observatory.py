@@ -79,6 +79,10 @@ def test_system(client):
 def test_analyses(client):
     s = client.get(f"/api/analysis/separation?a=moon&b=HR 6134&t={T}&{SP}").json()
     assert 0 < s["separation_deg"] < 180
+    # the endpoint reports the library's apparent places unchanged (not rounded on the way out)
+    from pinneapple_physics.astro import Observer, Time, resolve_target
+    ref = resolve_target("HR 6134", Time.from_iso(T), Observer(-23.5505, -46.6333, 0))   # the endpoint's sea level
+    assert s["b_radec"] == [ref[0], ref[1]]
     t = client.get(f"/api/analysis/target?name=saturn&t=2026-10-13T20:00:00Z&{SP}").json()
     assert t["best_window"] and t["best_window"]["max_alt"] > 30
     o = client.get(f"/api/analysis/orbit?body=mars&t={T}&{SP}").json()

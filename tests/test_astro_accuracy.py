@@ -88,6 +88,38 @@ def test_against_skyfield_random():
     _assert_rows(validation.check_skyfield_live(n=12))
 
 
+def test_resolve_target_matches_the_primitives():
+    """One name in, one apparent place out: the resolver is the body / star branch of ``apparent`` and
+    ``star_apparent`` and must not change a digit of what they return."""
+    from pinneapple_physics.astro import (
+        Observer,
+        Time,
+        UnknownTarget,
+        apparent,
+        resolve_target,
+        star_apparent,
+    )
+    from pinneapple_physics.astro.stars import load_bright_stars
+    t = Time.from_iso("2026-10-13T23:30:00Z")
+    obs = Observer(-23.5505, -46.6333, 760)
+    for name in ("Jupiter", " moon ", "sun", "neptune"):
+        got = resolve_target(name, t, obs)
+        p = apparent(name.strip().lower(), t, obs)
+        assert got == (float(p.ra[0]), float(p.dec[0]), float(p.alt_apparent[0]), float(p.az[0])), name
+    got = resolve_target("hr 2491", t, obs)                       # Sirius, case and spacing do not matter
+    c = load_bright_stars()
+    i = c.index_of(2491)
+    r = star_apparent(c.ra[i:i + 1], c.dec[i:i + 1], t, obs, pm_ra_mas=c.pmra[i:i + 1],
+                      pm_dec_mas=c.pmdec[i:i + 1], parallax_mas=np.nan_to_num(c.plx[i:i + 1]))
+    assert got == (float(r[0][0]), float(r[1][0]), float(r[4][0]), float(r[3][0]))
+    assert resolve_target("mars", t)[2:] == (None, None)          # without an observer there is no alt/az
+    with pytest.raises(UnknownTarget):
+        resolve_target("nowhere", t)
+    with pytest.raises(KeyError) as exc:
+        resolve_target("HR 99999", t)
+    assert not isinstance(exc.value, UnknownTarget)                # a bad name and an absent star differ
+
+
 def test_nutation_truncation_bound():
     from skyfield.api import load
     from skyfield.nutationlib import iau2000a_radians

@@ -72,30 +72,77 @@ os quatro casos em andamento e a rodada seguinte os completa.
 
 | | |
 |---|---|
-| módulos novos | 8 (`case`, `cad`, `meshing`, `quality`, `doe`, `runner`, `demo`, `regression`) |
-| testes novos | **97** (28 + 23 + 13 + 17 + 16), todos verdes |
+| módulos novos | 9 (`case`, `cad`, `meshing`, `quality`, `doe`, `runner`, `demo`, `regression`, `openfoam`) |
+| testes novos | **128** (28 + 23 + 13 + 17 + 16 + 16 + 9 + 6), todos verdes |
 | testes existentes de malha/geometria do LPM | 27 verdes, sem alteração |
 | `python -m pinneapple_flow coverage` | exit 0 (a razão do pacote está declarada) |
 | `ruff check` | limpo |
 | corpos do conjunto de regressão | 16 |
 | passo de autoteste do executor | 8 s |
+| casos resolvidos pelo OpenFOAM de verdade | 3 (`laplacianFoam` 3-D e 2-D, `simpleFoam` 2-D) |
 
-## O que ficou aberto, e por quê
+O que ficou aberto desta campanha foi resolvido no mesmo dia, no mesmo PR — e o que segue abaixo é o registro de
+cada um, com o número medido.
 
-- **Escritores de caso por solver.** A camada entrega o caso e a malha; o `blockMeshDict`/`polyMesh` do OpenFOAM e o
-  `*INP` do CalculiX continuam sendo escritos pelo caminho antigo (`pinneapple_data.cae.foam`/`ccx`). O que falta é a
-  ponte `CaseDefinition → esses escritores`, que é curta mas não é a mesma coisa que a camada de caso.
+## Os quatro itens que estavam em aberto (2026-12-02)
+
+### 1. O escritor de caso do OpenFOAM (`pinneapple_neural/lpm_case/openfoam.py`)
+
+A ponte entre `CaseDefinition` e o solver que estava faltando: `polyMesh` (points, faces, owner, neighbour, boundary),
+os dicionários em `system/` e os campos em `0/`, por `laplacianFoam` (condução) e `simpleFoam` (incompressível). O
+escritor **não confia na malha**: a orientação de cada face é refeita por geometria (a normal aponta do dono para o
+vizinho, e para fora nas de fronteira), as faces internas vão na ordem triangular superior que o `checkMesh` exige, e
+`owner`/`neighbour` são montados na mesma passagem das faces — duas listas com ordens diferentes davam um polyMesh que
+roda e resolve a malha errada (foi o primeiro erro que o `checkMesh` pegou: 39 faces mal orientadas e 30 células
+côncavas).
+
+O que não tem tradução é recusado com o motivo: `periodic` (falta o par casado), `convection` (Robin não existe no
+`laplacianFoam`) e `traction` (não é caso de escoamento). O `run` roda `checkMesh` antes do solver e **levanta quando
+ele reprova** — o `checkMesh` devolve código 0 mesmo reprovando, e ler só o código de saída deixa a malha errada chegar
+ao solver.
+
+### 2. As peças por sólido do STEP (`cad.import_solids` / `cad.case_from_solids`)
+
+Um STEP de montagem agora volta com as peças: cada sólido é um `Component` com as suas superfícies e o seu material, e
+o volume do CAD (kernel OCC) vem ao lado do volume da superfície fechada — a mesma peça medida duas vezes, com a
+diferença sendo o erro da tesselação. Duas peças que dividem a mesma face, ou que carregam faces **sobrepostas**
+(exportação que duplicou a superfície), são reconhecidas como **interface** e não como duas paredes.
+
+### 3. A aquisição ligada a `lpm_stages.trust` (`doe.TrustProposer`)
+
+O `Proposer` que usa a confiança calibrada do modelo: sorteia candidatos, mede o escore cru, aplica a calibração de
+`trust.calibrate_from_scores` e devolve os `n` menos confiáveis. Cada rodada do laço registra a confiança de cada
+proposta (`trace[round]["acquisition"]`), um ponto que o modelo não consegue avaliar é recusado e **contado**
+(`acquisition_refused`), e a aquisição que não propõe nada deixa o laço cair para o LHS — registrando a queda.
+
+### 4. O OpenFOAM real de ponta a ponta (escrito → rodado → extraído → guardado)
+
+| caso | o que foi medido | o exato |
+|---|---|---|
+| barra de aço 3-D, 10×6×4 células, 300/400 K | fluxo **+1080,0 W** na face quente, **−1080,0 W** na fria, desbalanço **0,0 W** | `k·A·ΔT/L = 45·0,24·100/1 = 1080,0 W` |
+| placa 2-D 17×10, espessura 1,0 m | fluxo **2700,003 W** (erro relativo 1,2e-6), patches `front`/`back` `empty` | `45·0,6·1,0·100/1 = 2700,0 W` |
+| canal 2-D 80×8, U = 1 mm/s | entrada **−2,0000e-4 m³/s**, saída **+2,0000e-4 m³/s**, desbalanço **1,1e-9 m³/s** | `U·A = 1e-3 · 0,2 = 2e-4 m³/s` |
+| Poiseuille plano, L/H = 100, 8 células na altura | `Δp = 0,058839 Pa` (**−1,94 %**), `Umax/Umed = 1,4545`, continuidade 1e-12 | `Δp = 12μLU/H² = 0,06 Pa`, `Umax/Umed = 1,5` |
+
+O `checkMesh` dá `Mesh OK` nos quatro, e o `laplacianFoam` resolve a condução em uma iteração com `ddtSchemes
+steadyState`. A malha de 4 células na altura do Poiseuille fica em −10,4 % e 1,333 — a ordem da convergência é a que se
+espera de um perfil parabólico mal resolvido, e é o motivo de o número publicado ser o de 8 células.
+
+Um caso que **não** serve de verificação, e vale registrar por quê: o Couette num domínio fechado (parede móvel no
+topo, paredes sem escorregamento dos lados) não tem a solução linear do Couette infinito — as paredes laterais freiam o
+escoamento e o resultado é uma cavidade com recirculação. Foi medido e descartado como verificação.
+
+## O que continua aberto
+
 - **Particionamento só RCB.** O METIS não está instalado; o RCB dá balanço em O(n log n) e é determinístico, mas não
   olha o grafo de vizinhança — a interface fica maior que a do METIS.
 - **Camada-limite em 2-D** não é gerada: o gmsh faz camada prismática em 3-D, e a anisotrópica em 2-D exigiria uma
   malha em quadriláteros que o caminho atual não monta.
-- **STEP com várias peças** vira uma superfície com nomes por entidade do CAD; a atribuição de **componentes** por
-  sólido do STEP (e portanto de material por peça) ainda é manual.
-- **O laço adaptativo não está ligado ao modelo do LPM.** A interface (`Proposer`) e o laço estão prontos e testados com
-  um propositor sintético; ligar a confiança de `lpm_stages.trust` é uma linha no `propose`, e não foi feita aqui
-  porque a campanha já tem `--refine` medido e o número precisa ser comparável com ele.
-- **Um caso de solver real de ponta a ponta** (OpenFOAM) não foi rodado neste lote: o `demo.conduction` fecha a cadeia
-  com um sistema linear de verdade em 8 s, e o caminho OpenFOAM exige o escritor de caso do item 1.
+- **Interface acoplada entre sólidos** é identificada e escrita como patch `interface` (gradiente nulo dos dois lados);
+  o acoplamento conjugado de verdade (`mappedWall`/`compressible::turbulentTemperatureCoupledBaffleMixed`) exige um
+  solver com transferência de calor acoplada, que este escritor não configura.
+- **Turbulência** não é escrita: o `turbulenceProperties` sai `laminar`, e é o que o escritor promete. Um caso com
+  `k`/`ε` precisa dos campos e das condições de parede, que não estão nesta camada.
 
 ## Como retomar
 

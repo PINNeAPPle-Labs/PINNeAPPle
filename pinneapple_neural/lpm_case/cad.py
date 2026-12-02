@@ -22,7 +22,9 @@ superfície — parede sem escorregamento, velocidade na entrada, pressão na sa
 from __future__ import annotations
 
 import hashlib
+import itertools
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -465,7 +467,7 @@ def import_cad(path: str | Path, *, scale: float = 1.0, feature_deg: float = 35.
         raise GeometryRejected(f"scale = {scale!r}: o fator para metros tem de ser positivo")
     suffix = path.suffix.lower()
     if suffix in _CAD_SUFFIXES:
-        vertices, triangles, names = _read_occ(path, scale)
+        vertices, triangles, names, _parts = _read_occ(path, scale)
     elif suffix in _MESH_SUFFIXES:
         vertices, triangles = _read_meshio(path)
         vertices = vertices * float(scale)
@@ -480,6 +482,223 @@ def import_cad(path: str | Path, *, scale: float = 1.0, feature_deg: float = 35.
             label[block] = f"surface_{index + 1}"
         mesh = SurfaceMesh(mesh.vertices, mesh.triangles, tuple(str(v) for v in label), source=mesh.source)
     return mesh
+
+
+@dataclass
+class Solids:
+    """As peças de um arquivo CAD: a geometria e **de quem é cada face**.
+
+    Num STEP de montagem os sólidos são as unidades de material — duas peças do mesmo arquivo podem ser de aço e de
+    alumínio —, e a superfície sozinha perde essa informação: as faces viravam ``surface_1``, ``surface_2`` e o corpo
+    inteiro recebia um material só. Aqui cada face sabe a que sólido pertence, e cada sólido traz o volume que o
+    kernel do CAD calculou — que é a conferência da tesselação, não uma segunda medida do mesmo número.
+    """
+
+    geometry: SurfaceMesh
+    parts: dict[str, dict[str, Any]]
+    source: str = ""
+
+    def names(self) -> list[str]:
+        """Os nomes das superfícies, na ordem do arquivo."""
+        return list(self.geometry.names())
+
+    def part_of(self, surface: str) -> list[str]:
+        """As peças donas desta superfície — duas quando ela é a interface entre duas peças."""
+        return [name for name, part in self.parts.items() if surface in part["surfaces"]]
+
+    def _signature(self) -> dict[str, dict[str, Any]]:
+        """Centroide, área e normal de cada superfície nomeada — a assinatura que revela faces sobrepostas."""
+        vertices, triangles = self.geometry.vertices, self.geometry.triangles
+        faces_of: dict[str, list[int]] = {}
+        for face, name in enumerate(self.geometry.face_names):
+            faces_of.setdefault(str(name), []).append(face)
+        out: dict[str, dict[str, Any]] = {}
+        for name, faces in faces_of.items():
+            corners = triangles[np.asarray(faces, dtype=np.int64)]
+            p0, p1, p2 = vertices[corners[:, 0]], vertices[corners[:, 1]], vertices[corners[:, 2]]
+            cross = np.cross(p1 - p0, p2 - p0)
+            areas = 0.5 * np.linalg.norm(cross, axis=1)
+            total = float(areas.sum())
+            if total <= 0.0:
+                continue
+            centres = (p0 + p1 + p2) / 3.0
+            out[name] = {"centroid": (centres * areas[:, None]).sum(axis=0) / total, "area": total,
+                         "normal": cross.sum(axis=0) / (2.0 * total)}
+        return out
+
+    def interfaces(self, tolerance: float | None = None) -> list[dict[str, Any]]:
+        """Os pares de superfícies que são a mesma interface física: a face compartilhada e a face duplicada.
+
+        Duas peças de um STEP podem dividir a **mesma** face (o kernel devolve o mesmo ``tag`` para as duas) ou
+        carregar **duas faces sobrepostas**, quando a exportação duplicou a superfície. As duas formas são a mesma
+        coisa na peça, e o caso precisa saber disso: uma interface não é parede, é continuidade entre materiais.
+        """
+        pairs: list[dict[str, Any]] = []
+        for left, right in itertools.combinations(sorted(self.parts), 2):
+            for name in sorted(set(self.parts[left]["surfaces"]) & set(self.parts[right]["surfaces"])):
+                pairs.append({"a": name, "b": name, "parts": [left, right], "kind": "face compartilhada"})
+        signature = self._signature()
+        extent = float(np.max(np.ptp(self.geometry.vertices, axis=0))) or 1.0
+        tol = float(tolerance if tolerance is not None else 1e-6 * extent)
+        for left, right in itertools.combinations(sorted(signature), 2):
+            if set(self.part_of(left)) & set(self.part_of(right)):
+                continue                                     # mesma peça: não é interface entre materiais
+            a, b = signature[left], signature[right]
+            if float(np.linalg.norm(a["centroid"] - b["centroid"])) > tol:
+                continue
+            if abs(a["area"] - b["area"]) > tol * max(a["area"], 1e-12) ** 0.5 + 1e-12:
+                continue
+            if float(a["normal"] @ b["normal"]) > -0.999:
+                continue                                     # coincidentes, mas viradas para o mesmo lado
+            pairs.append({"a": left, "b": right, "parts": [self.part_of(left)[0], self.part_of(right)[0]],
+                          "kind": "face duplicada", "area_m2": round(a["area"], 12)})
+        return pairs
+
+    def shared(self) -> list[str]:
+        """As superfícies que fazem parte de uma interface — compartilhada pelo kernel ou duplicada no arquivo."""
+        names: set[str] = set()
+        for pair in self.interfaces():
+            names.update((pair["a"], pair["b"]))
+        return sorted(names)
+
+    def volume_of(self, part: str) -> float | None:
+        return self.parts[part].get("volume_m3")
+
+    def volume_error(self) -> dict[str, dict[str, float | None]]:
+        """O volume do CAD ao lado do volume da superfície fechada: a diferença é o erro da tesselação."""
+        out: dict[str, dict[str, float | None]] = {}
+        for name, part in self.parts.items():
+            faces = np.asarray(part.get("faces", []), dtype=np.int64)
+            if not len(faces):
+                continue
+            sub = SurfaceMesh(self.geometry.vertices, self.geometry.triangles[faces],
+                              tuple(np.asarray(self.geometry.face_names, dtype=object)[faces]),
+                              source=self.geometry.source)
+            shell = float(sub.signed_volume()) if sub.edge_statistics()["watertight"] else None
+            cad = part.get("volume_m3")
+            out[name] = {"cad_m3": cad, "surface_m3": shell,
+                         "relative": (abs(shell - cad) / cad if (shell is not None and cad) else None)}
+        return out
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"source": self.source, "surfaces": self.names(),
+                "parts": {name: {"surfaces": list(part["surfaces"]), "volume_m3": part.get("volume_m3"),
+                                 "faces": len(part.get("faces", []))}
+                          for name, part in self.parts.items()},
+                "shared": self.shared(), "interfaces": self.interfaces(),
+                "volume_error": self.volume_error()}
+
+
+def import_solids(path: str | Path, *, scale: float = 1.0, feature_deg: float = 35.0) -> Solids:
+    """Lê um arquivo CAD **com as peças**: cada sólido do STEP vira um componente com as suas superfícies.
+
+    Um STL ou um OBJ não carrega sólidos — a superfície é só uma nuvem de triângulos —, e o arquivo volta com uma
+    peça única chamada ``body``, que é a verdade sobre ele. Um STEP de montagem, não: os volumes existem no arquivo,
+    e ``gmsh.model.getBoundary`` diz quais faces são de cada um.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise GeometryRejected(f"o arquivo de geometria não existe: {path}")
+    if scale <= 0:
+        raise GeometryRejected(f"scale = {scale!r}: o fator para metros tem de ser positivo")
+    suffix = path.suffix.lower()
+    if suffix in _CAD_SUFFIXES:
+        vertices, triangles, names, parts = _read_occ(path, scale)
+    elif suffix in _MESH_SUFFIXES:
+        vertices, triangles = _read_meshio(path)
+        vertices = vertices * float(scale)
+        names = ["surface"] * len(triangles)
+        parts = {"body": {"surfaces": ["surface"], "volume_m3": None, "faces": list(range(len(names)))}}
+    else:
+        raise GeometryRejected(f"formato {suffix!r} não é lido; use {', '.join(_MESH_SUFFIXES + _CAD_SUFFIXES)}")
+    geometry = SurfaceMesh(vertices, triangles, tuple(names), source=f"cad:{path.name}")
+    if feature_deg != 35.0:
+        patches = geometry.patch_components(feature_deg)
+        label = np.empty(len(geometry.triangles), dtype=object)
+        for index, block in enumerate(patches):
+            label[block] = f"surface_{index + 1}"
+        geometry = SurfaceMesh(geometry.vertices, geometry.triangles, tuple(str(v) for v in label),
+                               source=geometry.source)
+    for part in parts.values():
+        part["faces"] = [int(i) for i in part.get("faces", [])]
+    return Solids(geometry=geometry, parts=parts, source=f"cad:{path.name}")
+
+
+def _kinds_by_surface(geometry: SurfaceMesh, *, flow_axis: Sequence[float],
+                      symmetry_axes: Iterable[int] = ()) -> dict[str, str]:
+    """O tipo de cada superfície do CAD pela identificação: a maioria das faces daquela superfície decide."""
+    found = identify(geometry, flow_axis=flow_axis, symmetry_axes=symmetry_axes)
+    found.pop("_report", None)
+    per_face: dict[int, str] = {}
+    for entry in found.values():
+        if isinstance(entry, dict):
+            for face in entry["faces"]:
+                per_face[int(face)] = str(entry["kind"])
+    votes: dict[str, dict[str, int]] = {}
+    for face, name in enumerate(geometry.face_names):       # por face: names() devolve só os nomes únicos
+        kind = per_face.get(face)
+        if kind is None:
+            continue
+        votes.setdefault(name, {}).setdefault(kind, 0)
+        votes[name][kind] += 1
+    return {name: max(counts.items(), key=lambda item: (item[1], item[0]))[0] for name, counts in votes.items()}
+
+
+def case_from_solids(solids: Solids, *, name: str = "", materials: dict[str, Material | str] | None = None,
+                     default_material: Material | str = "steel", mesh: MeshSpec | None = None,
+                     operating: dict[str, float] | None = None, flow_axis: Sequence[float] = (1.0, 0.0, 0.0),
+                     speed_m_s: float = 1.0, pressure_pa: float = 0.0, symmetry_axes: Iterable[int] = (),
+                     surfaces: dict[str, tuple[str, BoundaryCondition]] | None = None,
+                     overrides: dict[str, str] | None = None, characteristic_length_m: float = 0.0,
+                     provenance: dict[str, Any] | None = None) -> CaseDefinition:
+    """O caso de uma montagem: **um componente (e um material) por sólido do CAD**.
+
+    As superfícies mantêm o nome que o CAD deu a elas — ``surface_7`` é o nome que o cliente vai reconhecer —, e o
+    tipo de cada uma vem da identificação (entrada, saída, parede, simetria), com ``overrides`` para corrigir. A
+    superfície compartilhada por duas peças é a **interface**: ela não é fronteira do domínio, é a continuidade entre
+    dois materiais, e o caso a marca como tal em vez de tratá-la como parede.
+    """
+    materials = dict(materials or {})
+    by_part: dict[str, Material] = {}
+    for part in solids.parts:
+        chosen = materials.get(part, default_material)
+        if isinstance(chosen, Material):
+            by_part[part] = chosen
+        elif isinstance(chosen, str) and chosen in DEFAULT_MATERIALS:
+            by_part[part] = DEFAULT_MATERIALS[chosen]
+        else:
+            raise GeometryRejected(f"peça {part!r}: material {chosen!r} não é um Material nem um nome conhecido "
+                                   f"({', '.join(DEFAULT_MATERIALS)})")
+    shared = set(solids.shared())
+    if surfaces is None:
+        kinds = _kinds_by_surface(solids.geometry, flow_axis=flow_axis, symmetry_axes=symmetry_axes)
+        declared: dict[str, tuple[str, BoundaryCondition]] = {}
+        for surface in solids.names():
+            if surface in shared:
+                declared[surface] = ("interface", BoundaryCondition("interface"))
+                continue
+            kind = (overrides or {}).get(surface, kinds.get(surface, "wall"))
+            declared[surface] = (kind, default_bc(kind, speed_m_s=speed_m_s, pressure_pa=pressure_pa))
+    else:
+        declared = dict(surfaces)
+    model: dict[str, Surface] = {}
+    for surface, (kind, bc) in declared.items():
+        owners = solids.part_of(surface)
+        component = "" if surface in shared else (owners[0] if owners else "")
+        model[surface] = Surface(surface, kind, bc, component)
+    components = {part: Component(part, by_part[part].name, tuple(solids.parts[part]["surfaces"]),
+                                  note=("volume do CAD: " + f"{solids.parts[part]['volume_m3']:.6g} m3"
+                                        if solids.parts[part].get("volume_m3") else ""))
+                  for part in solids.parts}
+    file_stem = Path(solids.source.split(":")[-1]).stem
+    return CaseDefinition(
+        name=name or f"montagem:{file_stem}",
+        geometry=solids.geometry, surfaces=model, components=components,
+        materials={material.name: material for material in by_part.values()},
+        mesh=mesh or MeshSpec(h_m=_suggest_h(solids.geometry)), operating=dict(operating or {}),
+        flow_axis=tuple(float(v) for v in flow_axis), characteristic_length_m=float(characteristic_length_m),
+        provenance=dict(provenance or {}, geometry=solids.geometry.source, solids=solids.as_dict()))
+
 
 
 def _read_meshio(path: Path) -> tuple[np.ndarray, np.ndarray]:
@@ -508,8 +727,13 @@ def _read_meshio(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return points, np.vstack(triangles)
 
 
-def _read_occ(path: Path, scale: float) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    """STEP/IGES pelo kernel OpenCASCADE do gmsh, com o nome de cada face vindo das *physical groups* quando há."""
+def _read_occ(path: Path, scale: float) -> tuple[np.ndarray, np.ndarray, list[str], dict[str, dict[str, Any]]]:
+    """STEP/IGES pelo kernel OpenCASCADE do gmsh, com o nome de cada face e **de que sólido ela é**.
+
+    O quarto valor é o mapa das peças: ````{peça: {surfaces, volume_m3}}``. Num STEP de montagem os sólidos são as
+    unidades de material — duas peças do mesmo arquivo podem ser de aço e de alumínio —, e a superfície sozinha perde
+    essa informação. Um arquivo sem sólidos (IGES, ou um STEP só de faces) devolve uma peça única chamada ``body``.
+    """
     try:
         import gmsh
     except ImportError as exc:                                     # pragma: no cover - ambiente sem gmsh
@@ -524,6 +748,24 @@ def _read_occ(path: Path, scale: float) -> tuple[np.ndarray, np.ndarray, list[st
         except Exception as exc:                                    # noqa: BLE001 - arquivo do usuário
             raise GeometryRejected(f"{path.name}: o kernel OCC não abriu o arquivo ({exc})") from exc
         gmsh.model.occ.synchronize()
+        volume_names: dict[int, str] = {}
+        for _, group in gmsh.model.getPhysicalGroups(3):
+            name = gmsh.model.getPhysicalName(3, group)
+            for _, tag in gmsh.model.getEntitiesForPhysicalGroup(3, group):
+                volume_names[int(tag)] = name or f"solid_{tag}"
+        parts: dict[str, dict[str, Any]] = {}
+        surface_of_volume: dict[int, list[int]] = {}
+        for _, tag in gmsh.model.getEntities(3):
+            tag = int(tag)
+            boundary = gmsh.model.getBoundary([(3, tag)], oriented=False, recursive=False)
+            surface_of_volume[tag] = [int(t) for dim, t in boundary if dim == 2]
+            name = volume_names.get(tag, f"solid_{tag}")
+            volume: float | None = None
+            try:
+                volume = float(gmsh.model.occ.getMass(3, tag)) * float(scale) ** 3
+            except Exception:                                       # noqa: BLE001 - o volume é um extra
+                volume = None
+            parts[name] = {"surfaces": [], "volume_m3": volume, "tag": tag}
         if scale != 1.0:
             gmsh.model.occ.dilate(gmsh.model.getEntities(), 0.0, 0.0, 0.0, scale, scale, scale)
             gmsh.model.occ.synchronize()
@@ -538,19 +780,38 @@ def _read_occ(path: Path, scale: float) -> tuple[np.ndarray, np.ndarray, list[st
             name = gmsh.model.getPhysicalName(2, group)
             for _, tag in gmsh.model.getEntitiesForPhysicalGroup(2, group):
                 names_of_tag[int(tag)] = name or f"surface_{tag}"
+        part_of_surface: dict[int, list[str]] = {}
+        for volume, surfaces in surface_of_volume.items():
+            for surface in surfaces:
+                part_of_surface.setdefault(surface, []).append(volume_names.get(volume, f"solid_{volume}"))
+        faces_of_part: dict[str, list[int]] = {name: [] for name in parts}
         triangles, names = [], []
         for _, tag in gmsh.model.getEntities(2):
+            tag = int(tag)
             kinds, _, node_lists = gmsh.model.mesh.getElements(2, tag)
+            label = names_of_tag.get(tag, f"surface_{tag}")
             for kind, nodes in zip(kinds, node_lists, strict=True):
                 if kind != 2:                                      # só triângulos; mande o CAD com faces simples
                     continue
                 tags = np.asarray(nodes, dtype=np.int64).reshape(-1, 3)
-                triangles.append(np.vectorize(index_of.__getitem__, otypes=[np.int64])(tags))
-                names.extend([names_of_tag.get(int(tag), f"surface_{tag}")] * len(tags))
+                block = np.vectorize(index_of.__getitem__, otypes=[np.int64])(tags)
+                for part in part_of_surface.get(tag, []):
+                    if label not in parts[part]["surfaces"]:
+                        parts[part]["surfaces"].append(label)
+                triangles.append(block)
+                names.extend([label] * len(tags))
+                for part in part_of_surface.get(tag, []):
+                    faces_of_part[part].extend(range(len(names) - len(tags), len(names)))
         if not triangles:
             raise GeometryRejected(f"{path.name}: o CAD não gerou triângulos — o arquivo tem faces que não são "
                                    f"superfícies simples?")
-        return vertices, np.vstack(triangles), names
+        if not parts:
+            faces = np.arange(len(names))
+            parts = {"body": {"surfaces": sorted(set(names)), "volume_m3": None, "tag": 0}}
+            faces_of_part = {"body": list(faces)}
+        for name, part in parts.items():
+            part["faces"] = faces_of_part.get(name, [])
+        return vertices, np.vstack(triangles), names, parts
     finally:
         gmsh.finalize()
 

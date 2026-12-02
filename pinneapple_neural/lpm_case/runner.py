@@ -354,27 +354,19 @@ def mesh_for(store: CaseStore, case: Any, spec: Any | None = None) -> tuple[Path
     ``.npz`` e não ``.msh``: o que a campanha consome é a nuvem de pontos, a conectividade e os nomes das fronteiras —
     e um ``.npz`` carrega os três sem leitor de formato e sem ambiguidade de ordem.
     """
-    import numpy as np
-
     from . import meshing
 
     spec = spec or case.mesh
     key = job_id({"geometry": case.case_id(), "spec": spec.as_dict(), "kind": "mesh"})
     path = store.mesh_path(key)
     if path.is_file():
-        data = np.load(path, allow_pickle=True)
-        return path, {"mesh_id": key, "cached": True, "cells": int(data["points"].shape[0]),
-                      "patches": list(data["patch_names"])}
+        mesh = meshing.load_mesh(path)
+        return path, {"mesh_id": key, "cached": True, "cells": int(mesh.n_cells),
+                      "patches": [name for name, _ in mesh.boundary_blocks]}
     mesh = meshing.build(case, spec)
-    blocks = [(block.type, np.asarray(block.conn, dtype=np.int64)) for block in mesh.blocks]
-    patch_names = [name for name, _ in mesh.boundary_blocks]
-    patch_conn = [np.asarray(block.conn, dtype=np.int64) for _, block in mesh.boundary_blocks]
-    np.savez_compressed(path, points=np.asarray(mesh.points, float),
-                        block_types=np.asarray([b[0] for b in blocks], dtype=object),
-                        block_conn=np.asarray([b[1] for b in blocks], dtype=object),
-                        patch_names=np.asarray(patch_names, dtype=object),
-                        patch_conn=np.asarray(patch_conn, dtype=object))
-    return path, {"mesh_id": key, "cached": False, "cells": int(mesh.n_cells), "patches": patch_names}
+    meshing.save_mesh(path, mesh)
+    return path, {"mesh_id": key, "cached": False, "cells": int(mesh.n_cells),
+                  "patches": [name for name, _ in mesh.boundary_blocks]}
 
 
 def run_case(case: Any, solver: str, *, root: str | Path, workers: int = 1, timeout_s: float | None = 3600.0,

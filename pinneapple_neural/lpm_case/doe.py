@@ -45,6 +45,8 @@ __all__ = [
     "LinearConstraint",
     "RangeConstraint",
     "Space",
+    "TrustProposer",
+    "UncertaintyProposer",
     "adaptive_design",
     "design",
     "feasible_fraction",
@@ -348,6 +350,105 @@ class UncertaintyProposer:
         return out
 
 
+@dataclass
+class TrustProposer:
+    """A aquisição ligada à **confiança do modelo do LPM**: propõe onde ele está menos confiante.
+
+    O :class:`UncertaintyProposer` perturbava os pontos com escore perto de um limiar escolhido a dedo — serve para
+    provar o laço, não para decidir a próxima simulação. Este usa o que a campanha já tem: ``lpm_stages.trust``
+    devolve, para um desenho, a distância ao treino medida e a **calibração** que a transforma em confiança em [0, 1]
+    (``trust.calibrate``/``calibrate_from_scores``). A aquisição é a mais simples que se sustenta numa calibração:
+    sorteia candidatos, mede a confiança de cada um, e devolve os ``n`` menos confiáveis.
+
+    ``score`` é o escore **cru** de um ponto do DOE (o ``ood_score`` do modelo, tipicamente ``1.0`` dentro do treino e
+    crescente fora dele), e ``calibration`` o mapa ``cru → confiança``. Sem calibração, a confiança cai como
+    ``1/(1 + escore)`` e o propositor diz isso de si mesmo em :attr:`calibrated` — um número de confiança inventado
+    sem tabela publicada é pior que a incerteza crua.
+
+    Um ponto que o ``score`` não consegue avaliar (a geometria do caso não fecha, o modelo não carrega) é **contado e
+    descartado**, e não vira proposta: a aquisição que engole a exceção propõe o que não sabe medir.
+    """
+
+    score: Callable[[dict[str, float]], float]
+    calibration: Any = None
+    candidates: int = 96
+    spread: float = 0.25
+    #: o que a última chamada mediu: ``[{"confidence", "raw", "point"}]``, do menos confiável para o mais
+    last: list[dict[str, Any]] = field(default_factory=list)
+    refused: int = 0
+
+    @property
+    def calibrated(self) -> bool:
+        return self.calibration is not None
+
+    def confidence(self, point: dict[str, float]) -> float:
+        """A confiança em [0, 1] deste ponto; sem calibração, uma queda monótona no escore cru."""
+        raw = float(self.score(point))
+        if self.calibration is not None:
+            return float(self.calibration(raw))
+        return float(1.0 / (1.0 + max(raw, 0.0)))
+
+    def propose(self, n: int, state: dict[str, Any]) -> list[dict[str, float]]:
+        points = state["points"]
+        space: Space = state["space"]
+        rng = np.random.default_rng(int(state.get("seed", 0)) * 7919 + int(state.get("round", 0)) * 101)
+        existing = [dict(point) for point in points]
+        measured: list[tuple[float, float, dict[str, float]]] = []
+        self.refused = 0
+        for index in range(max(int(self.candidates), int(n))):
+            if index % 2 == 0 and existing:
+                # metade em volta do ponto conhecido: a região de fronteira da confiança é onde a próxima medida
+                # ensina mais, e o ponto já avaliado mais próximo dela é o começo natural da busca
+                base = existing[int(rng.integers(len(existing)))]
+                candidate = {}
+                for name, value in base.items():
+                    low, high = space.bounds[name]
+                    step = self.spread * (high - low)
+                    candidate[name] = float(min(max(value + rng.normal(0.0, step), low), high))
+            else:
+                candidate = space.from_unit(rng.random(space.dim))
+            try:
+                raw = float(self.score(candidate))
+            except Exception:                                     # noqa: BLE001 - o motivo é a recusa
+                self.refused += 1
+                continue
+            confidence = float(self.calibration(raw)) if self.calibration is not None else 1.0 / (1.0 + max(raw, 0.0))
+            measured.append((confidence, raw, candidate))
+        measured.sort(key=lambda item: (item[0], item[1]))
+        out: list[dict[str, float]] = []
+        self.last = []
+        for confidence, raw, candidate in measured:
+            if any(_same(candidate, other) for other in existing):
+                continue
+            existing.append(candidate)
+            out.append(candidate)
+            self.last.append({"confidence": round(confidence, 6), "raw": round(raw, 6), "point": candidate})
+            if len(out) >= int(n):
+                break
+        return out
+
+    @classmethod
+    def from_model(cls, model: Any, build_design: Callable[[dict[str, float]], Any], *,
+                   designs: Iterable[Any] = (), **kwargs: Any) -> TrustProposer:
+        """O atalho para o modelo do LPM: o escore é ``model.ood(build_design(ponto))['ood_score']``.
+
+        ``designs`` são desenhos que o modelo já conhece (os do treino): as confianças deles são a tabela da
+        calibração, exatamente como :func:`pinneapple_neural.lpm_stages.trust.calibrate` faz — e medir uma vez e
+        usar a tabela evita uma segunda passada pelo modelo para cada ponto.
+        """
+        from pinneapple_neural.lpm_stages import trust as trust_module
+
+        def score(point: dict[str, float]) -> float:
+            return float(model.ood(build_design(point))["ood_score"])
+
+        known = list(designs)
+        calibration = None
+        if len(known) >= 2:
+            calibration = trust_module.calibrate_from_scores([float(model.ood(design)["ood_score"]) for design in known])
+        proposer = cls(score=score, calibration=calibration, **kwargs)
+        return proposer
+
+
 def adaptive_design(evaluate: Callable[[dict[str, float]], float], space: Space, budget: int, *,
                     initial: int = 8, method: str = "lhs", seed: int = 0,
                     constraints: Iterable[Constraint] = (), proposer: Proposer | None = None,
@@ -408,7 +509,9 @@ def adaptive_design(evaluate: Callable[[dict[str, float]], float], space: Space,
                 values.append(float(evaluate(point)))
                 added.append(point)
         trace.append({"round": rounds, "added": len(added), "points": added, "rejected": refused,
-                      "fallback": fallback, "values": values[-len(added):] if added else []})
+                      "fallback": fallback, "values": values[-len(added):] if added else [],
+                      "acquisition": list(getattr(proposer, "last", []) or []),
+                      "acquisition_refused": int(getattr(proposer, "refused", 0) or 0)})
         if not added:
             break
     return {"schema": DOE_SCHEMA, "space": space, "points": points, "values": values, "trace": trace,

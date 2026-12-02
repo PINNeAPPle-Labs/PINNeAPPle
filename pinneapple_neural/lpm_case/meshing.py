@@ -83,6 +83,54 @@ def mesh_id(mesh: Mesh) -> str:
     return digest.hexdigest()[:16]
 
 
+#: o tipo de elemento de uma face de fronteira, pelo número de nós — o que o ``.npz`` não precisa guardar
+_FACE_KIND = {2: "line", 3: "triangle", 4: "quad"}
+
+
+def save_mesh(path: str | Path, mesh: Mesh) -> str:
+    """A malha num ``.npz``: pontos, conectividade por bloco e os nomes das fronteiras.
+
+    ``.npz`` e não ``.msh``: o que a campanha consome é a nuvem de pontos, a conectividade e os nomes das fronteiras —
+    e um ``.npz`` carrega os três sem leitor de formato e sem ambiguidade de ordem. O arquivo é gravado de forma
+    atômica (``.tmp`` + ``replace``): um processo morto no meio não deixa uma malha pela metade no cache.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # o numpy só respeita o nome se ele terminar em ``.npz`` — um temporário sem a extensão vira ``.tmp.npz`` e o
+    # ``replace`` falha com o arquivo escrito ao lado
+    temporary = path.with_name(path.name + ".tmp.npz")
+    np.savez_compressed(
+        temporary,
+        points=np.asarray(mesh.points, float),
+        block_types=np.asarray([block.type for block in mesh.blocks], dtype=object),
+        block_conn=np.asarray([np.asarray(block.conn, np.int64) for block in mesh.blocks], dtype=object),
+        patch_names=np.asarray([name for name, _ in mesh.boundary_blocks], dtype=object),
+        patch_conn=np.asarray([np.asarray(block.conn, np.int64) for _, block in mesh.boundary_blocks], dtype=object),
+        dim=np.asarray(int(mesh.dim)),
+        mesh_id=np.asarray(mesh_id(mesh)),
+    )
+    temporary.replace(path)
+    return mesh_id(mesh)
+
+
+def load_mesh(path: str | Path) -> Mesh:
+    """A malha de volta do ``.npz`` — com os blocos de célula e os ``boundary_blocks`` que o escritor consome."""
+    data = np.load(Path(path), allow_pickle=True)
+    blocks = [CellBlock(str(kind), np.asarray(conn, np.int64))
+              for kind, conn in zip(data["block_types"], data["block_conn"], strict=True)]
+    boundary = []
+    for name, conn in zip(data["patch_names"], data["patch_conn"], strict=True):
+        conn = np.asarray(conn, np.int64)
+        if conn.size == 0:
+            continue
+        width = int(conn.shape[1])
+        if width not in _FACE_KIND:
+            raise GeometryRejected(f"a fronteira {str(name)!r} do cache tem faces de {width} nós")
+        boundary.append((str(name), CellBlock(_FACE_KIND[width], conn)))
+    return Mesh(points=np.asarray(data["points"], float), blocks=blocks, boundary_blocks=boundary,
+                source={"format": "npz", "path": str(path), "mesh_id": str(data["mesh_id"])})
+
+
 # -------------------------------------------------------------------------------------------------- construção
 def build(case: CaseDefinition, spec: MeshSpec | None = None, *, out_dir: str | Path | None = None) -> Mesh:
     """A malha do caso, no tipo que o ``spec`` pede, com as superfícies do caso nomeadas na saída."""

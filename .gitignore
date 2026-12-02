@@ -35,6 +35,8 @@ examples/_out/
 examples/suspension_elastokinematics/_out/
 examples/_runs*/
 examples/results_chassis/
+# o exemplo continua versionado: o manifesto da pasta não é saída de rodada
+!examples/results_chassis/experiment.json
 examples/use_cases/*/outputs/
 examples/geometry/outputs/
 # MeshGraphNet examples: downloaded data and run outputs

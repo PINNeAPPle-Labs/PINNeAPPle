@@ -3,5 +3,8 @@
 # have to pass here, on the machine that pushes. `git push --no-verify` skips it; `STRICT=1` also blocks on the
 # repository-wide checks; `PY=...` picks the interpreter (the gate finds one that can import pytest when it is unset).
 set -u
+# o git exporta GIT_DIR/GIT_WORK_TREE para o hook: sem limpá-los, todo `git` que o teste dispara num repositório
+# temporário responde "this operation must be run in a work tree" e a bateria dos módulos tocados falha no push
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 cd "$(git rev-parse --show-toplevel)"
 exec ./scripts/local_gate.sh

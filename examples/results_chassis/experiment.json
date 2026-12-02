@@ -1,0 +1,42 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/results_chassis",
+ "title": "Volume 8 \u2014 Apps, exemplos, reprodu\u00e7\u00f5es, scripts e CI",
+ "description": "",
+ "domain": "vehicle dynamics",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [
+   "collocation.png",
+   "field_ux.png",
+   "field_uy.png",
+   "field_uz.png",
+   "field_vm.png",
+   "loss_history.png"
+  ],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "field_data.json",
+   "loss_data.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/pt/mapa_completo/v08_apps_exemplos_ci.md"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "4ffa8d02a"
+ },
+ "cinema": {},
+ "quality": {}
+}

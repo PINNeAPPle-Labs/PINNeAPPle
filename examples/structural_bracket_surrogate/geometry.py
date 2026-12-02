@@ -4,6 +4,7 @@ Geometry is a simplified *solid* L profile, not a reproduction of the
 source CAD. Coordinates are metres. Shared grid vertices are deduplicated.
 """
 from __future__ import annotations
+
 import numpy as np
 
 

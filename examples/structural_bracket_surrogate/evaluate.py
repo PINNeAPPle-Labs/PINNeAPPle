@@ -4,9 +4,11 @@ Run: python evaluate.py prepared.npz model.pt --output metrics.json
 Checkpoint must be produced by train_prepared.py on the same dataset.
 """
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path
+
 import numpy as np
 import torch
 from deeponet import BracketDeepONet

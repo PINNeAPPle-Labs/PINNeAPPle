@@ -1,5 +1,5 @@
 """Regression tests for evidence-gated paper-to-reproduction compilation."""
-from pinneapple_llm.reproduction import compile_reproduction, STAGES
+from pinneapple_llm.reproduction import STAGES, compile_reproduction
 
 
 def test_rejects_unsupported_numeric_claims():

@@ -1,7 +1,8 @@
 """CAD regression tests (requires cadquery)."""
 import pytest
-cq = pytest.importorskip("cadquery")
 from cad_brackets import build, export_family
+
+cq = pytest.importorskip("cadquery")
 
 
 @pytest.mark.parametrize("family", ["L", "G", "U", "Z"])

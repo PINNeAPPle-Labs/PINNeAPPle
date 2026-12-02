@@ -6,10 +6,12 @@ bracket the sign changes (or the minima), then refine by bisection / golden-sect
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from . import frames
-from .astrometry import Observer, apparent
+from .astrometry import Observer, airmass, apparent, extinction_mag
 from .ephemeris import AU_KM, PLANETS, RADIUS_KM, default_ephemeris
 from .timescales import DAY_S, Time, datetime_from_jd
 
@@ -146,6 +148,36 @@ def sky_state(sun_alt_deg: float) -> str:
     return "night"
 
 
+def observing_window(jds, alt, sun_alt, moon_alt, moon_sep, min_alt: float = 30.0, step_min: float = 10.0,
+                     dark_sun_alt: float = -18.0) -> dict | None:
+    """The best stretch of an observing run for a target, from curves sampled at ``step_min`` minutes.
+
+    The window is the longest run of consecutive samples with the Sun below ``dark_sun_alt`` (astronomical night)
+    and the target at or above ``min_alt``; inside it, the sample where the target is highest is the best moment.
+    ``jds`` are UTC Julian dates; ``alt``, ``moon_alt`` and ``moon_sep`` are the target's apparent altitude, the
+    Moon's apparent altitude and the angular separation between the two, in degrees, at those samples.
+
+    Returns ``{"start", "end", "best", "max_alt", "airmass", "moon_separation", "moon_alt", "hours"}`` — times as
+    UTC ISO 8601, the air mass from :func:`.astrometry.airmass`, the length in hours — or ``None`` when no sample
+    qualifies, which is the honest answer for a target that is below ``min_alt`` all night (or in permanent
+    daylight). Runs are taken on the sampled grid: a gap of more than one step ends a run.
+    """
+    jds, alt = np.asarray(jds, dtype=float), np.asarray(alt, dtype=float)
+    ok = (np.asarray(sun_alt, dtype=float) < dark_sun_alt) & (alt >= min_alt)
+    if not ok.any():
+        return None
+    idx = np.nonzero(ok)[0]
+    runs = np.split(idx, np.nonzero(np.diff(idx) > 1)[0] + 1)
+    best = max(runs, key=len)
+    k = best[np.argmax(alt[best])]
+    X = airmass(alt)
+    return {"start": Time(jds[best[0]]).iso(), "end": Time(jds[best[-1]]).iso(), "best": Time(jds[k]).iso(),
+            "max_alt": float(alt[k]), "airmass": float(X[k]),
+            "moon_separation": float(np.asarray(moon_sep, dtype=float)[k]),
+            "moon_alt": float(np.asarray(moon_alt, dtype=float)[k]),
+            "hours": len(best) * step_min / 60.0}
+
+
 # ---------------------------------------------------------------------------------------- phases, magnitudes
 def phase_angle(body: str, t: Time, eph=None):
     """Sun-body-Earth angle (deg) and the Sun-body distance (km), geocentric."""
@@ -209,6 +241,43 @@ def magnitude(body: str, t: Time, eph=None):
         "pluto": -1.00 + 0 * i,
     }[body]
     return f + rd
+
+
+# ------------------------------------------------------------------------------------------------- body summary
+def _r(x, n=5):
+    """Rounded for display; ``None`` (JSON null) where the number is missing or infinite."""
+    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
+
+
+def body_summary(body: str, t: Time, observer: Observer, eph=None) -> dict:
+    """Everything the sky view needs about one body at one instant, rounded for display (5 decimals ~ 0.04″).
+
+    Topocentric apparent place of date and the astrometric (J2000) one, distance in km and au, light time, range
+    rate, angular diameter from the body's mean radius and visual magnitude. Above about the horizon it adds the
+    air mass and the V extinction; below, those two keys are absent, because the air mass there is meaningless.
+    Everything but the Sun also gets the phase angle, the illuminated fraction, the elongation and the distance
+    from the Sun. ``geocentric`` repeats the place without the observer.
+    """
+    eph = eph or default_ephemeris()
+    p = apparent(body, t, observer, eph)
+    g = apparent(body, t, None, eph)
+    d = float(p.distance_km[0])
+    out = {"name": body, "ra": _r(p.ra[0]), "dec": _r(p.dec[0]), "alt": _r(p.alt[0]), "az": _r(p.az[0]),
+           "alt_apparent": _r(p.alt_apparent[0]), "hour_angle": _r(p.hour_angle[0]),
+           "ra_j2000": _r(p.ra_astrometric[0]), "dec_j2000": _r(p.dec_astrometric[0]),
+           "distance_km": _r(d, 1), "distance_au": _r(d / AU_KM, 7), "light_time_s": _r(p.light_time_s[0], 3),
+           "range_rate_km_s": _r(p.range_rate_km_s[0], 4),
+           "angular_diameter_arcsec": _r(2 * np.degrees(np.arcsin(RADIUS_KM[body] / d)) * 3600, 2),
+           "magnitude": _r(np.ravel(magnitude(body, t, eph))[0], 2)}
+    if p.alt_apparent[0] > -0.5:
+        X = float(airmass(p.alt_apparent[0]))
+        out.update(airmass=_r(X, 3), extinction_mag=_r(float(extinction_mag(p.alt_apparent[0])), 3))
+    if body != "sun":
+        i, r, psi = phase_angle(body, t, eph)
+        out.update(phase_angle=_r(i[0], 3), illuminated=_r((1 + np.cos(np.radians(i[0]))) / 2, 4),
+                   elongation=_r(psi[0], 3), sun_distance_au=_r(r[0] / AU_KM, 6))
+    out["geocentric"] = {"ra": _r(g.ra[0]), "dec": _r(g.dec[0]), "distance_km": _r(g.distance_km[0], 1)}
+    return out
 
 
 # ------------------------------------------------------------------------ elongation, opposition, conjunction
@@ -429,6 +498,38 @@ def planetary_transits(jd0: float, jd1: float, eph=None):
     return sorted(out, key=lambda e: e["jd"])
 
 
-__all__ = ["find_roots", "find_minima", "rise_transit_set", "twilight_events", "sky_state", "moon_phase",
-           "magnitude", "illuminated_fraction", "phase_angle", "planet_events", "lunar_phase_events", "seasons",
-           "lunar_eclipses", "solar_eclipses", "planetary_transits", "PLANETS"]
+def events(jd0: float, jd1: float, observer: Observer | None = None, eph=None) -> list[dict]:
+    """Every almanac event between two Julian dates, in one list ordered by time.
+
+    Moon phases, equinoxes and solstices, the planets' oppositions, conjunctions and greatest elongations, lunar and
+    solar eclipses (with the local circumstances at ``observer`` when one is given) and the transits of Mercury and
+    Venus. Each entry is the dict of the function that found it plus ``kind`` — ``moon``, ``season``, ``planet``,
+    ``eclipse`` or ``transit`` — and the planetary ones also carry ``body``, ``type`` and a readable ``event``
+    ("Jupiter opposition"). The Julian date is dropped on the way out: ``utc`` is the entry's contract.
+    """
+    eph = eph or default_ephemeris()
+    ev = []
+    for e in lunar_phase_events(jd0, jd1, eph):
+        ev.append({**e, "kind": "moon"})
+    for e in seasons(jd0, jd1, eph):
+        ev.append({**e, "kind": "season"})
+    for b in PLANETS:
+        for e in planet_events(b, jd0, jd1, eph):
+            ev.append({**e, "kind": "planet", "body": b, "type": e["event"],
+                       "event": f"{b.capitalize()} {e['event']}"})
+    for e in lunar_eclipses(jd0, jd1, eph):
+        ev.append({**e, "kind": "eclipse"})
+    for e in solar_eclipses(jd0, jd1, observer, eph):
+        ev.append({**e, "kind": "eclipse"})
+    for e in planetary_transits(jd0, jd1, eph):
+        ev.append({**e, "kind": "transit"})
+    for e in ev:
+        e.pop("jd", None)
+        if "local" in e:
+            e["local"].pop("jd", None)
+    return sorted(ev, key=lambda e: e["utc"])
+
+
+__all__ = ["find_roots", "find_minima", "rise_transit_set", "twilight_events", "sky_state", "observing_window",
+           "moon_phase", "magnitude", "illuminated_fraction", "phase_angle", "planet_events", "lunar_phase_events",
+           "seasons", "lunar_eclipses", "solar_eclipses", "planetary_transits", "events", "body_summary", "PLANETS"]

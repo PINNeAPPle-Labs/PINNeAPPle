@@ -6,7 +6,7 @@ Requires numpy, scipy, torch and pytest.
 import numpy as np
 import torch
 from deeponet import BracketDeepONet, relative_l2, stress_weighted_mse
-from fem_reference import constitutive_matrix, tetra_b_matrix, solve_elasticity
+from fem_reference import constitutive_matrix, solve_elasticity, tetra_b_matrix
 from geometry import demo_case
 
 

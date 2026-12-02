@@ -7,10 +7,10 @@ experimental inputs are unavailable. Execution belongs to separately audited
 capability-registry workers, not to the LLM.
 """
 from __future__ import annotations
-from dataclasses import dataclass
-from hashlib import sha256
+
 import math
 import re
+from hashlib import sha256
 from typing import Any
 
 SCHEMA_VERSION = "1.0"
@@ -51,7 +51,17 @@ def _evidence(source: str, quote: str) -> bool:
     return bool(quote.strip()) and quote.strip() in source
 
 
-def _value_in_quote(value: float, quote: str) -> bool:\n    for token in re.findall(r"(?<![\\w.])[-+]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:[eE][-+]?\\d+)?", quote):\n        try:\n            if math.isclose(float(token.replace(",", ".")), float(value), rel_tol=1e-9, abs_tol=1e-12):\n                return True\n        except ValueError:\n            continue\n    return False\n\n\ndef compile_reproduction(source: str, extraction: dict[str, Any],
+def _value_in_quote(value: float, quote: str) -> bool:
+    for token in re.findall(r"(?<![\w.])[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?", quote):
+        try:
+            if math.isclose(float(token.replace(",", ".")), float(value), rel_tol=1e-9, abs_tol=1e-12):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def compile_reproduction(source: str, extraction: dict[str, Any],
                          *, source_type: str = "text",
                          supplied_artifacts: dict[str, str] | None = None) -> dict:
     if source_type not in {"text", "paper", "pdf_text"}:

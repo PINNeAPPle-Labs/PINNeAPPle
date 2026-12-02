@@ -5,14 +5,16 @@ Run from this directory:
     python run_cad_fem.py --family G --output-dir artifacts/gusset
 """
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path
+
 import numpy as np
 from cad_brackets import export_family
+from fem_reference import solve_elasticity
 from mesh_step import mesh_step
 from surface_loads import bracket_boundary_case
-from fem_reference import solve_elasticity
 
 
 def run(family: str, output_dir: str | Path, *, size_mm: float = 4.0,

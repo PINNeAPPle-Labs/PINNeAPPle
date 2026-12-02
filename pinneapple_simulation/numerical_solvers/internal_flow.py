@@ -617,6 +617,41 @@ runTimeModifiable false;
         res.timings = t
         return res
 
+    def mesh_study(self, case: str, factors: Sequence[float], procs: int = 2,
+                   quantities: Sequence[str] = ("friction_factor", "pressure_drop"),
+                   stations: tuple[float, float] = (10.0, 40.0), log: Callable[[str], None] = print,
+                   max_band: float = 0.05) -> dict:
+        """Run the same pipe on a family of mesh densities and return the GCI band of each quantity (#437).
+
+        ``factors`` scales the cross-section and axial resolution together (``n_core``, ``n_radial`` up,
+        ``axial_cell_D`` down), with a constant ratio and coarse first; each level is solved in ``<case>_m<i>``.
+        ``friction_factor`` is the Darcy factor between the two arc lengths ``stations`` (in diameters), and
+        ``pressure_drop`` the kinematic pressure drop of the whole route. Returns the per-quantity dict of
+        :class:`pinneapple_analysis.verification.mesh_family.MeshFamily`.
+        """
+        from pinneapple_analysis.verification.mesh_family import mesh_family
+
+        factors = [float(f) for f in factors]
+
+        def _at(f: float) -> dict:
+            import dataclasses
+            level = dataclasses.replace(self, n_core=max(2, int(round(self.n_core * f))),
+                                        n_radial=max(2, int(round(self.n_radial * f))),
+                                        axial_cell_D=self.axial_cell_D / f)
+            res = level.solve(f"{case}_m{factors.index(f)}", procs, log)
+            values = {"friction_factor": res.friction_factor(*stations),
+                      "pressure_drop": float(res.pressure_drop)}
+            return {q: values[q] for q in quantities}
+
+        family = mesh_family(_at, factors, quantities, h_of=lambda f: 1.0 / f)
+        for q in quantities:
+            log(f"  {q}: {family.quantities[q]['values']} -> GCI {family.band(q):.2%}, "
+                f"observed order {family.quantities[q]['order']:.2f}")
+        over = [q for q in quantities if family.band(q) > max_band]
+        if over:
+            log(f"  the band is above {max_band:.0%} for {', '.join(over)}: the finest mesh is not converged yet")
+        return family.quantities
+
     # -- reading
     def read(self, case: str, n_sections: int | None = None, n_lines: int = 40, slice_at_D: Sequence[float] = ()) -> InternalResult:
         from pinneapple_data.cae.foam import read_field

@@ -6,12 +6,13 @@ The Claude response is treated as untrusted extraction. No generated code runs.
 PDFs require a text extraction step; scanned papers need vision/OCR review.
 """
 from __future__ import annotations
+
 import argparse
 import json
 import os
 from pathlib import Path
 
-from .reproduction import SCHEMA, compile_reproduction
+from .reproduction import compile_reproduction
 
 
 def propose(source: str, *, model: str | None = None, client=None) -> dict:

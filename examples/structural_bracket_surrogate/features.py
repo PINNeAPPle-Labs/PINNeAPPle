@@ -5,6 +5,7 @@ author's exact preprocessing, family vocabulary and length/force scales were
 not provided. It must not be called an exact reproduction.
 """
 from __future__ import annotations
+
 import numpy as np
 from scipy.spatial import cKDTree
 

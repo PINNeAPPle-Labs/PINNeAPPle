@@ -1,7 +1,7 @@
 """Feature-contract and fail-closed verification tests."""
 import numpy as np
 import pytest
-from features import branch_features, trunk_features, BRANCH_FEATURES, TRUNK_FEATURES
+from features import BRANCH_FEATURES, TRUNK_FEATURES, branch_features, trunk_features
 from verification import verify_fem
 
 

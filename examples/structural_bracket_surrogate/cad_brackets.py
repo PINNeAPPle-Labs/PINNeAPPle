@@ -5,8 +5,10 @@ published study, not exact copies of the author's undisclosed CAD.
 Requires cadquery. Exports watertight B-rep STEP, not voxel geometry.
 """
 from __future__ import annotations
+
 import argparse
 from pathlib import Path
+
 import cadquery as cq
 
 

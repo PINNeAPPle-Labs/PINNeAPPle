@@ -16,8 +16,15 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import frames
-from .ephemeris import AU_KM, C_KM_S, GM_SUN, RADIUS_KM, default_ephemeris
+from .ephemeris import AU_KM, C_KM_S, GM_SUN, PLANETS, RADIUS_KM, default_ephemeris
 from .timescales import DAY_S, Time, gast_rad
+
+# The targets resolve_target knows by name: the Sun, the Moon and the planets DE421 gives apparent places for.
+TARGET_BODIES = ("sun", "moon", *PLANETS)
+
+
+class UnknownTarget(KeyError):
+    """A target name that :func:`resolve_target` does not know (neither a body nor an ``HR <n>``)."""
 
 
 @dataclass
@@ -191,3 +198,33 @@ def star_apparent(ra_j2000, dec_j2000, t: Time, observer: Observer | None = None
     ha = np.mod(last - ra, 360.0)
     alt, az = frames.equatorial_to_horizontal(np.radians(ha), np.radians(dec), np.radians(observer.lat))
     return ra, dec, alt, az, alt + refraction_deg(alt, observer.pressure_mbar, observer.temperature_c)
+
+
+def resolve_target(name: str, t: Time, observer: Observer | None = None, eph=None
+                   ) -> tuple[float, float, float | None, float | None]:
+    """Apparent place of one named target at the instant ``t``: ``(ra, dec, alt, az)`` in degrees.
+
+    ``name`` is a solar-system body from :data:`TARGET_BODIES` ("sun", "moon", a planet; case and surrounding
+    spaces do not matter) or a Yale Bright Star Catalogue number written ``"HR <n>"``. Right ascension and
+    declination are of date, topocentric when an ``observer`` is given; altitude is the apparent (refracted) one
+    and azimuth is from north through east. Both are ``None`` without an observer, which is still enough to work
+    with a catalogued position.
+
+    Raises :class:`UnknownTarget` for a name that is neither a body nor an HR number. An HR number outside the
+    catalogue raises the ``KeyError`` of :meth:`stars.BrightStars.index_of`, so a caller can tell a bad name apart
+    from a name it merely does not carry.
+    """
+    from .stars import load_bright_stars
+    key = name.strip().lower()
+    if key in TARGET_BODIES:
+        p = apparent(key, t, observer, eph)
+        return (float(p.ra[0]), float(p.dec[0]), None if observer is None else float(p.alt_apparent[0]),
+                None if observer is None else float(p.az[0]))
+    if key.startswith("hr"):
+        c = load_bright_stars()
+        i = c.index_of(int(key[2:].strip()))
+        r = star_apparent(c.ra[i:i + 1], c.dec[i:i + 1], t, observer, pm_ra_mas=c.pmra[i:i + 1],
+                          pm_dec_mas=c.pmdec[i:i + 1], parallax_mas=np.nan_to_num(c.plx[i:i + 1]), eph=eph)
+        return (float(r[0][0]), float(r[1][0]), None if observer is None else float(r[4][0]),
+                None if observer is None else float(r[3][0]))
+    raise UnknownTarget(f"unknown target {name!r} (use a body name or 'HR <number>')")

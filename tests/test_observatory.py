@@ -68,6 +68,58 @@ def test_sky_matches_library(client):
     assert client.get("/api/sky?lat=95&lon=0").status_code == 400
 
 
+def test_sky_now_is_body_summary(client):
+    """The "now" block of /api/sky is astro.phenomena.body_summary, and these are the values it gave before the
+    analysis moved out of the app (characterization: a change here has to be deliberate)."""
+    from pinneapple_physics.astro import Observer, Time
+    from pinneapple_physics.astro.phenomena import body_summary
+    d = client.get(f"/api/sky?{SP}&t={T}&span_h=2&step_min=10").json()
+    obs = Observer(-23.5505, -46.6333, 760)
+    for b in ("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"):
+        assert d["now"][b] == body_summary(b, Time.from_iso(T), obs), b
+    saturn = d["now"]["saturn"]
+    assert (saturn["alt"], saturn["alt_apparent"], saturn["az"]) == (41.70066, 41.71801, 64.44714)
+    assert (saturn["airmass"], saturn["extinction_mag"], saturn["magnitude"]) == (1.501, 0.375, 0.63)
+    assert (saturn["distance_au"], saturn["illuminated"], saturn["elongation"]) == (8.4478352, 0.9999, 169.563)
+    assert d["now"]["mars"]["alt"] == -73.994 and "airmass" not in d["now"]["mars"]    # below the horizon
+    assert "phase_angle" not in d["now"]["sun"] and "illuminated" not in d["now"]["sun"]
+    assert d["now"]["moon"]["airmass"] > 1 and d["now"]["moon"]["phase_angle"] > 0
+
+
+def test_observing_window_selection():
+    """The window is the longest dark run above ``min_alt`` and its highest sample; a gap of more than one step
+    splits a run, and a target that never qualifies has no window."""
+    from pinneapple_physics.astro import Time
+    from pinneapple_physics.astro.phenomena import observing_window
+    jd0 = 2460000.5
+    jds = jd0 + np.arange(0, 13) / 24.0                       # one sample an hour
+    alt = np.array([10.0, 40.0, 35.0, 20.0, 20.0, 35.0, 20.0, 70.0, 45.0, 30.0, 20.0, 10.0, 5.0])
+    sun = np.array([-20.0] * 4 + [-10.0] + [-20.0] * 8)       # sample 4 is not dark
+    moon_alt, moon_sep = np.full(13, -30.0), np.linspace(10.0, 130.0, 13)
+    w = observing_window(jds, alt, sun, moon_alt, moon_sep, min_alt=30.0, step_min=60.0)
+    # runs of samples above 30 deg in the dark: [1, 2], [5], [7, 8, 9] -- the third is the longest
+    assert (w["start"], w["end"], w["best"]) == (Time(jds[7]).iso(), Time(jds[9]).iso(), Time(jds[7]).iso())
+    assert w["max_alt"] == 70.0 and w["hours"] == 3.0 and w["moon_alt"] == -30.0
+    assert w["moon_separation"] == 80.0
+    assert observing_window(jds, alt, sun, moon_alt, moon_sep, min_alt=80.0) is None
+    assert observing_window(jds, alt, np.zeros(13), moon_alt, moon_sep, min_alt=30.0) is None   # daylight
+
+
+def test_target_best_window_is_observing_window(client):
+    """The best window of /api/analysis/target, with the values it gave before the analysis moved into the library."""
+    d = client.get(f"/api/analysis/target?name=saturn&t=2026-10-13T20:00:00Z&{SP}").json()
+    w = d["best_window"]
+    assert (w["start"], w["end"], w["best"]) == ("2026-10-13T22:40:00.000005Z", "2026-10-14T06:00:00Z",
+                                                 "2026-10-14T02:20:00.000022Z")
+    assert w["hours"] == 7.5 and w["max_alt"] == pytest.approx(64.77263024277737, abs=1e-9)
+    assert w["airmass"] == pytest.approx(1.104852994534268, abs=1e-9)
+    assert w["moon_separation"] == pytest.approx(130.07896701177972, abs=1e-9)
+    assert w["moon_alt"] == pytest.approx(-24.515956912188283, abs=1e-9)
+    star = client.get(f"/api/analysis/target?name=HR 6134&t=2026-10-13T20:00:00Z&{SP}&min_alt=20").json()["best_window"]
+    assert star["hours"] == 1.0 and star["start"] == "2026-10-13T22:30:00Z"    # the 'HR <n>' path
+    assert client.get(f"/api/analysis/target?name=jupiter&t=2026-10-13T20:00:00Z&{SP}&min_alt=60").json()["best_window"] is None
+
+
 def test_system(client):
     d = client.get(f"/api/system?t={T}&days=10").json()
     assert len(d["jd"]) == 21 and set(d["planets"]) >= {"earth", "mars", "jupiter"}
@@ -79,6 +131,10 @@ def test_system(client):
 def test_analyses(client):
     s = client.get(f"/api/analysis/separation?a=moon&b=HR 6134&t={T}&{SP}").json()
     assert 0 < s["separation_deg"] < 180
+    # the endpoint reports the library's apparent places unchanged (not rounded on the way out)
+    from pinneapple_physics.astro import Observer, Time, resolve_target
+    ref = resolve_target("HR 6134", Time.from_iso(T), Observer(-23.5505, -46.6333, 0))   # the endpoint's sea level
+    assert s["b_radec"] == [ref[0], ref[1]]
     t = client.get(f"/api/analysis/target?name=saturn&t=2026-10-13T20:00:00Z&{SP}").json()
     assert t["best_window"] and t["best_window"]["max_alt"] > 30
     o = client.get(f"/api/analysis/orbit?body=mars&t={T}&{SP}").json()
@@ -97,6 +153,28 @@ def test_analyses(client):
     png = client.get("/api/analysis/lensing.png?ra=83.8&dec=-5.4&fov=40&r_cam=30&width=64")
     assert png.status_code == 200 and png.content[:4] == b"\x89PNG"
     assert png.headers["x-disc"] in ("0", "1") and int(png.headers["x-bright-stars"]) >= 0
+
+
+def test_events_are_the_merged_library_list(client):
+    """The event list is astro.phenomena.events: one kind per source, the readable planet event, the local
+    circumstances of a solar eclipse and no Julian date left in the payload."""
+    import math
+
+    from pinneapple_physics.astro import Observer, Time
+    from pinneapple_physics.astro import events as merge
+    d = client.get(f"/api/analysis/events?t=2026-10-13T00:00:00Z&days=120&{SP}").json()
+    tt = Time.from_iso("2026-10-13T00:00:00Z")
+    day = math.floor(float(tt.utc) - 0.5) + 0.5                 # the local noon-ish day the endpoint starts from
+    ref = merge(day, day + 120, Observer(round(-23.5505, 1), round(-46.6333, 1), 0.0))
+    assert d["events"] == ref
+    assert len(ref) == 25 and [e["utc"] for e in ref] == sorted(e["utc"] for e in ref)
+    assert {e["kind"] for e in ref} == {"moon", "season", "planet", "eclipse"}
+    assert not any("jd" in e or "jd" in e.get("local", {}) for e in ref)
+    planet = next(e for e in ref if e["kind"] == "planet")
+    assert planet["event"] == f"{planet['body'].capitalize()} {planet['type']}"
+    eclipse = next(e for e in ref if "local" in e)
+    assert (eclipse["event"], eclipse["local"]["max_utc"]) == ("annular solar eclipse", "2027-02-06T16:21:36Z")
+    assert eclipse["local"]["magnitude"] == pytest.approx(0.8482311918682482, abs=1e-9)
 
 
 def test_satellites_offline_file(client):
@@ -118,6 +196,16 @@ def test_engine_integrators_and_validation(client):
     d = client.get("/api/engine/integrators?years=0.5&dt_hours=12").json()
     assert max(abs(v) for v in d["methods"]["yoshida4"]["rel_energy_error"]) < 1e-8
     assert max(abs(v) for v in d["methods"]["rk4"]["rel_energy_error"]) > 0
+    # the numbers the panel gave before the comparison moved into the library (characterization)
+    assert (d["years"], d["dt_hours"], len(d["t_days"])) == (0.5, 12.0, 60)
+    assert d["t_days"][0] == 0.0 and d["t_days"][-1] == pytest.approx(182.625)
+    y4, lf, rk = (d["methods"][m] for m in ("yoshida4", "leapfrog", "rk4"))
+    assert max(abs(v) for v in lf["rel_energy_error"]) == pytest.approx(6.198969282854589e-07, rel=1e-9)
+    assert max(abs(v) for v in y4["rel_energy_error"]) == pytest.approx(2.1718933543604283e-09, rel=1e-9)
+    assert (lf["force_evals"], y4["force_evals"], rk["force_evals"]) == (826, 2478, 1652)
+    assert set(lf["error_vs_de421_km"]) == {"earth", "mars", "jupiter"}
+    assert lf["error_vs_de421_km"]["earth"][-1] == pytest.approx(13748.33)   # a 12 h leapfrog over half a year
+    assert y4["error_vs_de421_km"]["mars"][-1] == pytest.approx(9.4)
     v = client.get("/api/validation").json()
     assert "rows" in v
 

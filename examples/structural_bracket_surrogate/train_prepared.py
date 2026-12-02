@@ -6,12 +6,14 @@ Cases sharing a geometry group must never span train and validation.
 The 31/8 feature encoding is intentionally external until fully specified.
 """
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path
+
 import numpy as np
 import torch
-from deeponet import BracketDeepONet, stress_weighted_mse, relative_l2
+from deeponet import BracketDeepONet, relative_l2, stress_weighted_mse
 
 
 def group_split(groups: np.ndarray, val_fraction: float = 0.2, seed: int = 42):

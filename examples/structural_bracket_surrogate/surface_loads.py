@@ -5,6 +5,7 @@ its three nodes. This avoids mesh-dependent equal-per-node loading.
 All geometry must be in metres, traction in Pa (N/m^2).
 """
 from __future__ import annotations
+
 import numpy as np
 
 

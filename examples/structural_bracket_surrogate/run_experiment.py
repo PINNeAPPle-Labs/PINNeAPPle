@@ -8,12 +8,14 @@ Requires CadQuery, Gmsh, NumPy, SciPy and PyTorch. All outputs are tagged
 unverified until independent FEM and mesh-convergence gates pass.
 """
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path
+
 from build_benchmark import make_benchmark
-from train_prepared import train
 from evaluate import evaluate
+from train_prepared import train
 
 
 def run(output_dir: str, *, variants: int = 3, loads: int = 3,

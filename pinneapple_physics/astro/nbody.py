@@ -10,9 +10,12 @@ compared back against the ephemeris to show what Newtonian point masses miss (re
 """
 from __future__ import annotations
 
+import time
+
 import numpy as np
 
 from .ephemeris import GM, default_ephemeris
+from .timescales import J2000
 
 SOLAR_SYSTEM = ["sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"]
 
@@ -113,3 +116,36 @@ def integrate(r0, v0, mu, t_end_s: float, dt_s: float, method: str = "yoshida4",
                    for k in range(len(t_out))])
     return {"t_s": t_out, "r": R, "v": V, "rel_energy_error": dE, "rel_angmom_error": dL, "method": method,
             "n_force_evals": int(nfev)}
+
+
+def compare_integrators(years: float = 2.0, dt_hours: float = 6.0, methods=("leapfrog", "yoshida4", "rk4"),
+                        jd0: float = J2000, reference_bodies=("earth", "mars", "jupiter"), n_out: int = 60,
+                        eph=None) -> dict:
+    """Run several integrators over the same span from the ephemeris' own state and compare them to it.
+
+    All start from :func:`initial_state` at ``jd0`` over ``years`` of Julian years with the step ``dt_hours``. For
+    each method the result holds its relative energy and angular-momentum error histories, its position error
+    against the JPL ephemeris for every body in ``reference_bodies`` (km, at the ``n_out`` output times), its
+    number of force evaluations and the seconds it took. ``t_days`` is the common time axis.
+
+    The error against the ephemeris is the honest limit of Newtonian point masses: the integrators do not contain
+    relativity, the asteroids or the planets' figure effects, so past the advertised accuracy (a few 10 km over a
+    year) a smaller step stops helping and ``dop853`` is the reference that shows it.
+    """
+    eph = eph or default_ephemeris()
+    r0, v0, mu = initial_state(jd0, eph=eph)
+    out = {"years": years, "dt_hours": dt_hours, "methods": {}}
+    for m in methods:
+        t0 = time.time()
+        res = integrate(r0, v0, mu, years * 365.25 * 86400, dt_hours * 3600, m, n_out=n_out)
+        jd = jd0 + res["t_s"] / 86400
+        errs = {}
+        for b in reference_bodies:
+            k = SOLAR_SYSTEM.index(b)
+            p, _ = eph.barycentric(b, jd)
+            errs[b] = np.linalg.norm(res["r"][:, k] - p, axis=1).round(2).tolist()
+        out["methods"][m] = {"rel_energy_error": res["rel_energy_error"].tolist(),
+                             "rel_angmom_error": res["rel_angmom_error"].tolist(), "error_vs_de421_km": errs,
+                             "force_evals": res["n_force_evals"], "seconds": time.time() - t0}
+    out["t_days"] = (res["t_s"] / 86400).tolist()
+    return out

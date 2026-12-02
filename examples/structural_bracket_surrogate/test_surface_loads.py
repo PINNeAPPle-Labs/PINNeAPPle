@@ -1,7 +1,7 @@
 """Tests for physically consistent boundary-face traction."""
 import numpy as np
 import pytest
-from surface_loads import exterior_faces, plane_faces, traction_nodal_forces, bracket_boundary_case
+from surface_loads import bracket_boundary_case, exterior_faces, plane_faces, traction_nodal_forces
 
 
 def test_single_tetra_faces_and_uniform_traction():

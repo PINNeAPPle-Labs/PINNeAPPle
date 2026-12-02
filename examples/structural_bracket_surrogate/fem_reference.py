@@ -6,6 +6,7 @@ This is a linear-elastic baseline; point loads and sharp corners may create
 mesh-dependent stress singularities. Use distributed traction for production.
 """
 from __future__ import annotations
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
@@ -38,9 +39,12 @@ def tetra_b_matrix(x: np.ndarray) -> tuple[np.ndarray, float]:
         b[0, j] = gx
         b[1, j + 1] = gy
         b[2, j + 2] = gz
-        b[3, j] = gy; b[3, j + 1] = gx
-        b[4, j + 1] = gz; b[4, j + 2] = gy
-        b[5, j] = gz; b[5, j + 2] = gx
+        b[3, j] = gy
+        b[3, j + 1] = gx
+        b[4, j + 1] = gz
+        b[4, j + 2] = gy
+        b[5, j] = gz
+        b[5, j + 2] = gx
     return b, volume
 
 

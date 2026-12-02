@@ -14,7 +14,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from fem_reference import solve_elasticity
 from geometry import demo_case
 

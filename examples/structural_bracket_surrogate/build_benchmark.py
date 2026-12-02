@@ -6,16 +6,17 @@ Requires CadQuery and Gmsh. Each geometry is meshed once, then multiple
 traction load cases are solved. Geometry groups remain intact for splitting.
 """
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path
-import numpy as np
 
+import numpy as np
 from cad_brackets import export_family
+from features import BRANCH_FEATURES, TRUNK_FEATURES, branch_features, trunk_features
+from fem_reference import solve_elasticity
 from mesh_step import mesh_step
 from surface_loads import bracket_boundary_case, exterior_faces, plane_faces
-from fem_reference import solve_elasticity
-from features import branch_features, trunk_features, BRANCH_FEATURES, TRUNK_FEATURES
 
 
 def make_benchmark(output: str | Path, *, families=("L", "G", "U", "Z"),

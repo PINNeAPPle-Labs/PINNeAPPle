@@ -5,8 +5,10 @@ The resulting mesh is converted to SI metres for the FEM solver.
 Boundary condition selection remains a separate validation step.
 """
 from __future__ import annotations
+
 import argparse
 from pathlib import Path
+
 import numpy as np
 
 
@@ -32,7 +34,7 @@ def mesh_step(step_path: str, output: str, size_mm: float = 3.0) -> dict:
         tag_to_idx = {int(tag): i for i, tag in enumerate(tags)}
         types, _, connectivity = gmsh.model.mesh.getElements(3)
         cells = []
-        for kind, conn in zip(types, connectivity):
+        for kind, conn in zip(types, connectivity, strict=True):
             name, _, _, node_count, _, _ = gmsh.model.mesh.getElementProperties(kind)
             if name.startswith("Tetrahedron") and node_count == 4:
                 cells.append(np.array([tag_to_idx[int(t)] for t in conn], dtype=int).reshape(-1, 4))

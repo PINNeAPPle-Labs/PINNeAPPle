@@ -113,6 +113,36 @@ def fetch_tles(group: str = "stations", cache_dir: str | None = None, max_age_ho
         return [], {"source": url, "error": str(exc)}
 
 
+def load_tles(groups=("stations", "visual"), cache_dir: str | None = None, path: str | None = None
+              ) -> tuple[list[Satellite], dict]:
+    """Merged TLEs of one or more CelesTrak groups, one entry per NORAD catalogue number.
+
+    ``groups`` is a sequence of group names or a comma-separated string; a satellite listed in more than one group
+    is kept once, the first time it is seen (the groups are read in order). ``path`` reads the TLEs from a local
+    file instead of the network, which is what offline demos and tests use (``info`` then carries
+    ``offline_file``). Returns (satellites, info), where ``info`` has ``groups`` with the provenance of each group:
+    its source URL, when it was fetched, or the error that made it fall back to the disk cache.
+
+    The disk cache of :func:`fetch_tles` (``cache_dir``, six hours) applies; holding the result in memory between
+    requests, and for how long, is the caller's business.
+    """
+    if path:
+        return parse_tle(open(path).read()), {"source": os.path.basename(path), "offline_file": True}
+    if isinstance(groups, str):
+        groups = groups.split(",")
+    sats, info, seen = [], {"groups": {}}, set()
+    for g in (x.strip() for x in groups):
+        if not g:
+            continue
+        s, i = fetch_tles(g, cache_dir)
+        info["groups"][g] = i
+        for x in s:
+            if x.norad not in seen:
+                seen.add(x.norad)
+                sats.append(x)
+    return sats, info
+
+
 def _enu(lat_deg, lon_deg):
     la, lo = np.radians(lat_deg), np.radians(lon_deg)
     e = np.array([-np.sin(lo), np.cos(lo), 0.0])

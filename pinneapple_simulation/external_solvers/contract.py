@@ -64,7 +64,7 @@ from typing import Any
 __all__ = [
     # the neutral description
     "SolverCase", "conduction_profile",
-    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "HEAT_TRANSFER", "OPAQUE",
+    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "COMPRESSIBLE_FLOW", "HEAT_TRANSFER", "MULTIBODY", "OPAQUE",
     # what the environment says
     "Requirement", "EnvironmentReport", "EXECUTABLE", "VERSION", "LICENCE", "ENVIRONMENT", "MODULE",
     # what a run says
@@ -79,13 +79,20 @@ __all__ = [
 LINEAR_ELASTICITY = "linear_elasticity"
 #: A flow case: an incompressible case directory or deck the backend stages as it is.
 INCOMPRESSIBLE_FLOW = "incompressible_flow"
+#: A compressible (Euler) flow past a body: the free-stream Mach and the angle of attack are the case, the grid is a
+#: file the backend takes as it is (SU2's ``.su2``). Kept apart from :data:`INCOMPRESSIBLE_FLOW` because the two do not
+#: share a case layout, a solver or a reference: one is a case directory, the other is a ``.cfg`` and a mesh.
+COMPRESSIBLE_FLOW = "compressible_flow"
 #: Steady or transient heat conduction.
 HEAT_TRANSFER = "heat_transfer"
+#: Rigid-body dynamics: bodies, joints and the integration of the equations of motion in time. The answer is a
+#: **trajectory**, not a field -- which is why the case carries the period of the motion rather than a mesh.
+MULTIBODY = "multibody"
 #: The backend stages ``source`` as it is; the neutral description carries no physics of its own (a case directory, a
 #: deck, a journal, a script).
 OPAQUE = "opaque"
 
-_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, HEAT_TRANSFER, OPAQUE)
+_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, COMPRESSIBLE_FLOW, HEAT_TRANSFER, MULTIBODY, OPAQUE)
 
 
 @dataclass
@@ -137,6 +144,46 @@ class SolverCase:
                    boundary_conditions=[{"type": "clamp", "side": "x-", "dofs": [0, 1]}],
                    loads=[{"type": "uniform_load", "direction": [0.0, -1.0], "value": q}],
                    outputs=("U",))
+
+    @classmethod
+    def compressible_airfoil(cls, *, mach: float = 0.5, aoa_deg: float = 2.0, mesh: str | None = None,
+                             iterations: int = 3000, markers: dict[str, str] | None = None) -> SolverCase:
+        """An inviscid (Euler) flow past a profile at a free-stream Mach and an angle of attack.
+
+        The neutral description carries the **flow** — the two numbers that decide the answer — and points at the
+        grid, which is the backend's own file (SU2 needs a ``.su2``): a case is the physics, not the meshing tool.
+        The closed form for a thin symmetric profile is ``Cl = 2*pi*alfa / sqrt(1 - M^2)``, so a lift coefficient
+        from any backend that takes this case can be judged against a number, not an impression.
+        """
+        return cls(physics=COMPRESSIBLE_FLOW, dimension=2, geometry={"mach": float(mach), "aoa_deg": float(aoa_deg)},
+                   parameters={"iterations": int(iterations), "markers": dict(markers or {})},
+                   source=mesh, outputs=("CL", "CD"))
+
+    @classmethod
+    def pendulum(cls, *, length: float = 1.0, mass: float = 1.0, gravity: float = 9.80665,
+                 angle_deg: float = 5.0, time_step: float = 1e-3,
+                 final_time: float | None = None) -> SolverCase:
+        """A simple pendulum released from rest at ``angle_deg``: the case a multibody solver is judged on.
+
+        The reference is the **exact period**, ``T = 4 sqrt(L/g) K(sin(theta0/2))``, and not the textbook
+        ``2*pi*sqrt(L/g)``: at five degrees the textbook formula is 0,048 % short, which is the same order as the
+        error being measured. A backend that reproduces the closed form is reproducing the motion; one that matches
+        the small-angle formula has matched an approximation worse than itself.
+
+        ``final_time`` defaults to two periods inside the backend -- enough for one full oscillation plus the part
+        that shows the integrator is not drifting.
+        """
+        if length <= 0 or mass <= 0 or gravity <= 0:
+            raise ValueError("length, mass and gravity must all be positive")
+        if not 0.0 < angle_deg < 45.0:
+            raise ValueError(f"angle_deg {angle_deg} is outside (0, 45): past that the simple pendulum the closed "
+                             f"form describes is no longer the case being solved")
+        return cls(physics=MULTIBODY, dimension=2, geometry={"length": float(length), "angle_deg": float(angle_deg)},
+                   material={"mass": float(mass)}, loads=[{"type": "gravity", "value": float(gravity),
+                                                           "direction": [0.0, 0.0, -1.0]}],
+                   parameters={"time_step": float(time_step),
+                               "final_time": None if final_time is None else float(final_time)},
+                   outputs=("period",))
 
     @classmethod
     def conduction(cls, *, L: float = 1.0, H: float = 1.0, k: float = 1.0, source: float = 0.0,

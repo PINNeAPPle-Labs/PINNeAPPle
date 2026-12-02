@@ -168,6 +168,14 @@ class PhysicsKnowledgeGraph:
             self.add_node(mechanism, "mechanism")
             self.add_edge(name, "requires", mechanism)
 
+    def copy(self) -> PhysicsKnowledgeGraph:
+        """An independent graph with the same nodes and edges. The node and edge objects are new, so a copy can be
+        annotated (a case's statuses on the catalogue's nodes) without touching the catalogue it came from."""
+        new = PhysicsKnowledgeGraph()
+        new.nodes = {k: Node(n.id, n.kind, n.label, dict(n.data)) for k, n in self.nodes.items()}
+        new.edges = [Edge(e.src, e.rel, e.dst, dict(e.data)) for e in self.edges]
+        return new
+
     def add_equation(self, name: str, assumptions: Iterable[str | Assumption] = (), mechanisms: Iterable[str] = ()) -> None:
         self.add_node(name, "equation")
         for a in assumptions:
@@ -297,19 +305,23 @@ class PhysicsKnowledgeGraph:
                          f"{', '.join(u['missing'])}" + (f" -> {'; '.join(fix)}" if fix else ""))
         return lines
 
-    def to_mermaid(self, kinds: Iterable[str] = KINDS) -> str:
+    def to_mermaid(self, kinds: Iterable[str] = KINDS, ids: Iterable[str] | None = None) -> str:
+        """Mermaid source. ``ids`` keeps only those nodes (and the edges between them), for drawing one case's part
+        of the graph instead of the whole catalogue."""
         keep = set(kinds)
-        ids = {nid: f"n{k}" for k, nid in enumerate(self.nodes)}
+        only = None if ids is None else set(ids)
+        ids_of = {nid: f"n{k}" for k, nid in enumerate(self.nodes)}
         shape = {"phenomenon": ("((", "))"), "equation": ("[", "]"), "assumption": ("{{", "}}"),
                  "parameter": ("([", "])"), "mechanism": ("[/", "/]"), "model": ("[[", "]]")}
         lines = ["graph LR"]
         for n in self.nodes.values():
-            if n.kind in keep:
+            if n.kind in keep and (only is None or n.id in only):
                 a, b = shape[n.kind]
-                lines.append(f'  {ids[n.id]}{a}"{n.id}"{b}')
+                lines.append(f'  {ids_of[n.id]}{a}"{n.id}"{b}')
         for e in self.edges:
-            if self.nodes[e.src].kind in keep and self.nodes[e.dst].kind in keep:
-                lines.append(f"  {ids[e.src]} -->|{e.rel}| {ids[e.dst]}")
+            if self.nodes[e.src].kind in keep and self.nodes[e.dst].kind in keep and \
+                    (only is None or (e.src in only and e.dst in only)):
+                lines.append(f"  {ids_of[e.src]} -->|{e.rel}| {ids_of[e.dst]}")
         return "\n".join(lines)
 
 

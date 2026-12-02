@@ -29,6 +29,7 @@ def call_llm(
     max_tokens: int | None = None,
     temperature: float | None = None,
     module: str = "unknown",
+    run_id: str | None = None,
     conversation_store=None,
     **provider_kwargs,
 ) -> str:
@@ -123,6 +124,7 @@ def call_llm(
         conversation_store.log(
             module=module, provider=provider, model=model,
             system_prompt=system or None, user_prompt=prompt, response=response,
+            run_id=run_id,
         )
 
     return response

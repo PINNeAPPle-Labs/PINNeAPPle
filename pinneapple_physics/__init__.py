@@ -4,8 +4,9 @@ Sub-modules
 -----------
 pde_environment  (was pinneapple_environment)
     PDE problem specification: ProblemSpec, boundary/initial conditions,
-    presets (NS, heat, wave, Burgers, elasticity …), RANS turbulence models,
-    and PDE-family knowledge base.
+    presets (NS, heat, wave, Burgers, elasticity …), RANS turbulence models
+    (k-omega SST, Spalart-Allmaras) and LES subgrid closures (Smagorinsky,
+    dynamic Smagorinsky, WALE), and PDE-family knowledge base.
 
 pinn_solver      (was pinneapple_pinn)
     PINN compiler: translates a ProblemSpec into callable loss functions.
@@ -38,12 +39,16 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import closed_form
-from . import pde_environment
-from . import pinn_solver
-from . import symbolic_pde
-from .physical_problem import PARAMETER_ROLES, Parameter, Objective, Constraint, Fidelity, PhysicalProblem, Quantity
-from . import metrics
+from . import closed_form, metrics, pde_environment, pinn_solver, symbolic_pde
+from .physical_problem import (
+    PARAMETER_ROLES,
+    Constraint,
+    Fidelity,
+    Objective,
+    Parameter,
+    PhysicalProblem,
+    Quantity,
+)
 
 # backward-compat aliases (old names still work)
 environment = pde_environment
@@ -52,92 +57,98 @@ symbolic    = symbolic_pde
 
 # ── pde_environment re-exports ────────────────────────────────────────────────
 from .pde_environment import (
+    SST_CONSTS,
     ConditionSpec,
-    DirichletBC,
-    NeumannBC,
-    RobinBC,
-    InitialCondition,
     DataConstraint,
+    DirichletBC,
+    DynamicSmagorinskyResiduals,
+    InitialCondition,
+    # RANS/LES turbulence
+    KOmegaSSTResiduals,
+    NeumannBC,
+    # PDE knowledge base
+    PDEFamily,
     PDETermSpec,
-    ProblemSpec,
-    ScaleSpec,
     ProblemBuilder,
+    ProblemSpec,
+    RobinBC,
+    ScaleSpec,
+    SmagorinskyResiduals,
+    SpalartAllmarasResiduals,
+    WALEResiduals,
     # Presets — academic
     burgers_1d_default,
+    channel_flow_3d,
+    darcy_pressure_only_3d_default,
+    get_pde_family,
+    # Preset registry
+    get_preset,
+    get_rans_preset,
+    helmholtz_acoustics_3d_default,
+    identify_pde,
     laplace_2d_default,
-    poisson_2d_default,
+    lid_driven_cavity_3d,
+    linear_elasticity_3d_default,
+    list_pde_families,
+    list_presets,
     # Presets — CFD
     ns_incompressible_2d_default,
     ns_incompressible_3d_default,
-    lid_driven_cavity_3d,
-    channel_flow_3d,
     pipe_flow_3d,
+    poisson_2d_default,
+    reaction_diffusion_2d_default,
+    register_preset,
     # Presets — industry
     steady_heat_conduction_3d_default,
-    transient_heat_3d_default,
-    linear_elasticity_3d_default,
-    darcy_pressure_only_3d_default,
-    helmholtz_acoustics_3d_default,
-    wave_ultrasound_3d_default,
-    reaction_diffusion_2d_default,
-    # Preset registry
-    get_preset,
-    list_presets,
-    register_preset,
-    # RANS/LES turbulence
-    KOmegaSSTResiduals,
-    SpalartAllmarasResiduals,
-    WALEResiduals,
-    get_rans_preset,
-    SST_CONSTS,
-    # PDE knowledge base
-    PDEFamily,
-    list_pde_families,
-    get_pde_family,
-    identify_pde,
     suggest_problem_spec,
+    transient_heat_3d_default,
+    van_driest,
+    wave_ultrasound_3d_default,
 )
 
 try:
     from .pde_environment import (
-        plane_stress_2d_default,
-        plane_strain_2d_default,
-        von_mises_2d_default,
-        linear_elasticity_3d,
         drill_pipe_torsion_default,
+        linear_elasticity_3d,
+        plane_strain_2d_default,
+        plane_stress_2d_default,
         thermoelasticity_2d_default,
+        von_mises_2d_default,
     )
 except ImportError:
     pass
 
 # ── pinn_solver re-exports ────────────────────────────────────────────────────
 from .pinn_solver import (
-    LossWeights,
+    OPENFOAM_SYMM_TENSOR_PAIRS,
     AdaptiveWeights,
-    compile_problem,
-    Subdomain,
-    SubdomainPINN,
+    CorrelatedLatentField,
     DoMINO,
     LatentConditionedModel,
-    sample_latent,
-    CorrelatedLatentField,
+    LossWeights,
+    Subdomain,
+    SubdomainPINN,
+    compile_problem,
     ensemble_forward,
     mean_covariance_loss,
-    OPENFOAM_SYMM_TENSOR_PAIRS,
+    sample_latent,
+)
+from .symbolic_pde import (
+    DirichletBC as SymbolicDirichletBC,
 )
 
 # ── symbolic_pde re-exports ───────────────────────────────────────────────────
 from .symbolic_pde import (
-    SymbolicPDE,
-    pde_from_sympy,
-    auto_residual,
     HardBC,
-    PeriodicBC,
     MultiPeriodicBC,
-    DirichletBC as SymbolicDirichletBC,
+    PeriodicBC,
+    SymbolicPDE,
+    auto_residual,
+    pde_from_sympy,
+)
+from .symbolic_pde import (
     NeumannBC as SymbolicNeumannBC,
 )
-
 
 # ── Integration helpers ────────────────────────────────────────────────────────
 
@@ -167,7 +178,7 @@ class TagConditionsUnresolved(ValueError):
     """
 
 
-def compile_physics(spec: "ProblemSpec", **kwargs):
+def compile_physics(spec: ProblemSpec, **kwargs):
     """Compile a ProblemSpec into weighted PINN loss functions."""
     return compile_problem(spec, **kwargs)
 
@@ -177,7 +188,7 @@ def identify(description: str):
     return identify_pde(description)
 
 
-def define_problem(preset: str | None = None, **spec_kwargs) -> "ProblemSpec":
+def define_problem(preset: str | None = None, **spec_kwargs) -> ProblemSpec:
     """Quick ProblemSpec builder.
 
     Parameters
@@ -194,7 +205,7 @@ def define_problem(preset: str | None = None, **spec_kwargs) -> "ProblemSpec":
 
 
 def solve_pde(
-    spec: "ProblemSpec",
+    spec: ProblemSpec,
     model,
     *,
     epochs: int = 5000,
@@ -309,10 +320,10 @@ def solve_pde(
     loss_fn = compile_problem(spec, weights=weights, cache_derivatives=cache_derivatives)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
 
-    def _sample_domain_np(n: int) -> "np.ndarray":
+    def _sample_domain_np(n: int) -> np.ndarray:
         return np.stack([np.random.uniform(*bounds[c], size=n) for c in coords], axis=1).astype(np.float64)
 
-    def _sample_domain(n: int) -> "torch.Tensor":
+    def _sample_domain(n: int) -> torch.Tensor:
         return torch.as_tensor(_sample_domain_np(n), device=device_t, dtype=dtype)
 
     def _empty_xy():
@@ -525,7 +536,7 @@ class PhysicsPipeline:
     ``get_preset``/``solve_pde`` already produce -- this is a thin
     wrapper, not a new abstraction to learn."""
 
-    def __init__(self, model, spec: "ProblemSpec", history: dict):
+    def __init__(self, model, spec: ProblemSpec, history: dict):
         self.model = model
         self.spec = spec
         self.history = history
@@ -630,7 +641,9 @@ __all__ = [
     "helmholtz_acoustics_3d_default", "wave_ultrasound_3d_default",
     "reaction_diffusion_2d_default",
     "get_preset", "list_presets", "register_preset",
-    "KOmegaSSTResiduals", "SpalartAllmarasResiduals", "WALEResiduals", "get_rans_preset", "SST_CONSTS",
+    "KOmegaSSTResiduals", "SpalartAllmarasResiduals", "WALEResiduals",
+    "SmagorinskyResiduals", "DynamicSmagorinskyResiduals", "van_driest",
+    "get_rans_preset", "SST_CONSTS",
     "PDEFamily", "list_pde_families", "get_pde_family", "identify_pde", "suggest_problem_spec",
     # pinn_solver
     "LossWeights", "AdaptiveWeights", "compile_problem", "Subdomain", "SubdomainPINN", "DoMINO",
@@ -643,10 +656,22 @@ __all__ = [
 
 
 # Entry points defined after solve_pde, which they use.
-from .solving import (  # noqa: E402
-    Comparison, MethodNotAvailable, Solution, compare, list_methods, register_method, solve,
+from .active_design import (  # noqa: E402
+    ActivePolicy,
+    ActiveRun,
+    active_design,
+    benchmark_active_design,
+    design_box,
+    probe,
+    source_rod,
 )
 from .experiment import Experiment, ExperimentResult  # noqa: E402
-from .active_design import (  # noqa: E402
-    ActivePolicy, ActiveRun, active_design, benchmark_active_design, design_box, probe, source_rod,
+from .solving import (  # noqa: E402
+    Comparison,
+    MethodNotAvailable,
+    Solution,
+    compare,
+    list_methods,
+    register_method,
+    solve,
 )

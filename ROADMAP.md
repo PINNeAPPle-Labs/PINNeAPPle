@@ -1728,3 +1728,44 @@ Physics IR, Data, Compute, AI, Engineering, Validation e Evidence. Uma funcional
 
 ### Namespace público
 O mapa alvo (`pp.physics`, `pp.nn`, `pp.optim`, `pp.mesh`, `pp.surrogate`, `pp.analysis`, `pp.experiments`, `pp.workflows`, …), o que já resolve hoje e as regras de renomeação estão em [docs/architecture/public_namespace.md](docs/architecture/public_namespace.md). Os aliases são aditivos: cada um é um módulo fino que reexporta o pacote que nomeia, com teste, e nenhum deles muda o layout interno. `tests/test_public_namespace.py` fixa o que existe e falha no dia em que um nome do mapa alvo aparecer, para que documento e código mudem no mesmo PR.
+
+## 14. VeriPhysics history-aware — verificação de modelos dependentes do histórico
+
+Registrado em 2026-11-28, a partir das perguntas do Alireza sobre modelos constitutivos neurais (consistência
+termodinâmica, variáveis internas, histórico de carregamento). O documento completo — as 12 frentes, as 104 features,
+o mapa do que já existe, o roadmap em 6 fases e a demonstração — está em
+[docs/strategy/history_aware_verification.md](docs/strategy/history_aware_verification.md).
+
+### O que muda
+Hoje `pinneapple_veriphysics.validated_domain` valida uma **caixa no espaço de entradas**: este ponto tem evidência
+medida. Um modelo com memória — plasticidade, fadiga, fluência, dano, baterias, histerese, gêmeo digital de processo —
+não pode ser julgado assim: duas trajetórias que terminam no mesmo estado podem merecer confiança diferente, e o erro
+que parece um deslocamento pequeno de tensão muda a tangente, as iterações de Newton e a convergência do solver. O
+domínio validado precisa virar estados mais as transições que a evidência cobre.
+
+### Onde cada frente está (leitura do código, não auditoria)
+| Frente | Estado |
+|---|---|
+| Domínio validado dependente do histórico | parcial — só a caixa paramétrica |
+| Verificação termodinâmica (1ª e 2ª leis, Clausius–Duhem, dissipação) | parcial — só conservação de campos (`pinneapple_check` PC101–PC105) |
+| Verificação constitutiva (objetividade, superfície de escoamento, regra de fluxo, tangente algorítmica) | falta |
+| Bring your own model (PyTorch, TF, JAX, ONNX, callable, API, modelo com estado) | parcial — `pinneapple_analysis.study_models` (callable, ONNX, zoo) |
+| Laboratório de ensaios virtuais (tração, cíclico, fluência, relaxação, ratcheting) | falta |
+| Stress testing e falsificação (adversarial, contraexemplos, metamórfico) | existe para campos — `pinneapple_analysis.validation.arena` (#707) e `validation/metamorphic.py` |
+| Compatibilidade numérica com solvers (Newton, passo, incremento) | parcial — `verification.convergence` |
+| UQ física (conformal, propagação por trajetória, risk–coverage) | parcial |
+| Expansão automática de domínio | parcial — `pinneapple_data.active_learning` é de colocação, não de domínio |
+| Contratos físicos e relatórios de evidência | quase tudo existe (`dossier`, `ledger`, `evidence_report`, `model_grade`, `usecase`); falta o contrato declarativo em arquivo |
+| Multiescala (Hill–Mandel, RVE, homogeneização) | falta |
+| Runtime physics guard (monitoramento, bloqueio de estado, rollback, fallback) | parcial — `physics_audit` monitora, não bloqueia |
+
+### Ordem recomendada
+Três capacidades primeiro, porque respondem direto às perguntas do Alireza e servem de fundação para o resto:
+**Bring Your Own Model**, **History-Aware Validated Domains** e **Thermodynamic Verification**. Depois o laboratório
+de ensaios e a falsificação, a compatibilidade com solver, incerteza e expansão de domínio, e por último a
+multiescala.
+
+### O que este item não é
+Proposta de arquitetura e roadmap, não compromisso de entrega nem auditoria do código. Algumas das 104 features já
+existem em parte e devem ser reaproveitadas, não reconstruídas. As verificações aqui são empíricas: um passe é
+evidência sobre a amostra que rodou, não garantia matemática nem certificação formal.

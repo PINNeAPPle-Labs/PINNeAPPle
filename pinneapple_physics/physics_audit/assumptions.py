@@ -346,6 +346,24 @@ class ModelProfile:
         self.equations = tuple(self.equations)
         self.mechanisms = tuple(self.mechanisms)
 
+    @classmethod
+    def from_problem(cls, problem: Any, **kwargs: Any) -> ModelProfile:
+        """The profile of a model built for ``problem``, read from the problem instead of written by hand: its
+        equation family from :data:`~.problem_profile.CASE_EQUATIONS`, that entry's assumptions and mechanisms from
+        :data:`~.knowledge.EQUATIONS`, and its envelope from ``training_params``
+        (:meth:`Envelope.from_samples`). See :func:`~.problem_profile.profile_from_problem` for the arguments
+        (``training_params``, ``preset``, ``family``, ``cost``)."""
+        from .problem_profile import profile_from_problem
+        return profile_from_problem(problem, **kwargs)
+
+    @classmethod
+    def from_run(cls, run: Any, **kwargs: Any) -> ModelProfile:
+        """The profile of a model trained in a lab run, read from the run record and its siblings in the same
+        experiment. See :func:`~.problem_profile.profile_from_run` (``store``, ``problem``, ``preset``,
+        ``family``)."""
+        from .problem_profile import profile_from_run
+        return profile_from_run(run, **kwargs)
+
 
 @dataclass
 class AssumptionAudit:
@@ -390,6 +408,8 @@ class AssumptionAudit:
 
 
 _ORDER = {VALID: 0, MARGINAL: 1, UNKNOWN: 2, VIOLATED: 3}
+#: the same order, for callers that combine statuses (an equation's status is the worst of its assumptions)
+STATUS_ORDER = _ORDER
 
 
 def audit_assumptions(profile: ModelProfile, features: Mapping[str, float]) -> AssumptionAudit:

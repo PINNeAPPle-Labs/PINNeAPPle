@@ -187,7 +187,7 @@ reusable logic in the library (`pinneapple_hub/zoo/{checks,export,web}`, `pinnea
 | `apps/playground/build.py`, `site/js/*`, `tools/`, deploy files | static-site build, browser UI over the zoo web bundle (checks come from the ONNX graph) | glue |
 | `examples/physics_ensemble/multiscale_turbulence.py` | wires `pinneapple_physics.multiscale` and the architectures for one benchmark | glue |
 | `examples/studio/07_lunar_rover_dashboard.py` | loads the zoo contact model, renders the dashboard | glue |
-| `scripts/zoo/build_assets.py` `hub_only_entry`, `_carry_versions` | zoo release manifest | stays for now; candidate for `pinneapple_hub.zoo._artifacts` once the open zoo PRs (#656, #674) land |
+| `scripts/zoo/build_assets.py` | command line of the zoo's release manifest | glue: the manifest entry built from the generated files, the version history and the writer are in `pinneapple_hub.zoo.release` (`hub_only_entry`, `carry_versions`, `write_manifest`) |
 | `scripts/zoo/publish_to_hub.py` | command line of the zoo's Hub publication | glue: `plan`, `publish`, the Parquet copies, cards, Space and every Hub check are in `pinneapple_hub.zoo.publish`, `.parquet`, `.hub_cards` |
 | `apps/zoo_space/` (`index.html`, `app.js`, `space.css`) | page of the static zoo demo Space | UI over the data of `pinneapple_hub.zoo.demo.export_space` and the runtime `pinneapple_hub/zoo/web`; charts and widgets are the Playground's |
 
@@ -218,7 +218,6 @@ All merged, each with its tests (against closed forms, published values or indep
 | Observatory analyses (`observing_window`, `resolve_target`, `body_summary`, `events`, `compare_integrators`, `load_tles`) | the observatory AI work stream is still open |
 | Black-hole run storage (`load_run`, checkpoint loop) | the black-hole zoo work stream is still open |
 | `apps/inverse_heat/engine.py` alias | the benchmark-API stream edits `inverse_problems/heat_transfer.py` |
-| Zoo manifest and Hub verification in `scripts/zoo/` | open zoo PRs #656, #674 |
 | Physics-ensemble examples: `ic_coefficients`, `ParametricPINN`, the Adam + cosine training loop, ring-graph adapters, selection timeline (duplicated between `five_model_families_gif.py`, `fno_pinn_gnn_solvers.py`, `compare_lookahead_gif.py`, `sensor_noise_gif.py`) | next pass |
 | Unstructured-mesh streamlines, strict OpenFOAM dictionary editor, particle-erosion models, MCMC inverse with identifiability, rollout evaluator against persistence | larger items that need their own validation; to be written from the literature |
 | Abramowicz–Jones crush, the 2-D demo solvers of `benchmark_suite/14` | need a published reference test before they move |

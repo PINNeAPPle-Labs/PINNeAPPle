@@ -456,30 +456,6 @@ try:
 except Exception:  # pragma: no cover
     pass
 
-# One constraint object, applied in training, in an optimizer and in a deployment guard (#221)
-try:
-    from pinneapple_physics.constraint_engine import (
-        ConstraintCheck,
-        ConstraintGuard,
-        ConstraintReport,
-        ConstraintViolation,
-        optimizer_constraints,
-    )
-except Exception:  # pragma: no cover
-    pass
-
-# One constraint object, applied in training, in an optimizer and in a deployment guard (#221)
-try:
-    from pinneapple_physics.constraint_engine import (
-        ConstraintCheck,
-        ConstraintGuard,
-        ConstraintReport,
-        ConstraintViolation,
-        optimizer_constraints,
-    )
-except Exception:  # pragma: no cover
-    pass
-
 # Streamline / isosurface post-processing (Feature 17)
 try:
     from pinneapple_neural.predictor import (

@@ -102,7 +102,7 @@ EXAMPLE_NODES: dict[str, tuple[str, ...]] = {
                "node:chip.", "node:satellite."),
     "systems": ("node:systems.",),
     "electromagnetics": ("node:em.", "node:inspection.", "node:antenna.", "node:potential.machine_coenergy"),
-    "time-series": ("node:forecast_lab.", "node:ts.", "node:enso.", "node:study.twin"),
+    "time-series": ("node:forecast_lab.", "node:ts.", "node:enso.", "node:study.twin", "node:climate."),
     "data": ("node:study.dataset",),
     "reports": ("node:render.", "node:study.report"),
     "automation": ("node:security.",),

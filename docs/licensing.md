@@ -91,6 +91,7 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `anthropic` | Apache Software License |
 | `cryptography` | Apache-2.0 OR BSD-3-Clause |
 | `fastapi` | MIT |
+| `galpy` | BSD License |
 | `gmsh` | GNU General Public License v2 or later (GPLv2+) |
 | `h5py` | BSD-3-Clause |
 | `httpx` | BSD License |

@@ -714,27 +714,12 @@ def engine_surrogate(body: str = "mars", t: str | None = None, days: int = Query
 def engine_integrators(years: float = Query(2.0, gt=0, le=20), dt_hours: float = Query(6.0, ge=0.5, le=48)):
     """Leapfrog, Yoshida-4 and RK4 on the Sun-planets-Moon problem from DE421 initial conditions: energy and
     angular-momentum conservation, and the position difference to DE421."""
-    from pinneapple_physics.astro.nbody import SOLAR_SYSTEM, initial_state, integrate
+    from pinneapple_physics.astro.nbody import compare_integrators
     key = ("int", years, dt_hours)
     if key in _CACHE:
         return _CACHE[key]
-    jd0 = 2451545.0
-    r0, v0, mu = initial_state(jd0)
-    out = {"years": years, "dt_hours": dt_hours, "methods": {}}
     with _HEAVY:
-        for m in ("leapfrog", "yoshida4", "rk4"):
-            t0 = time.time()
-            res = integrate(r0, v0, mu, years * 365.25 * 86400, dt_hours * 3600, m, n_out=60)
-            jd = jd0 + res["t_s"] / 86400
-            errs = {}
-            for b in ("earth", "mars", "jupiter"):
-                k = SOLAR_SYSTEM.index(b)
-                p, _ = EPH.barycentric(b, jd)
-                errs[b] = np.linalg.norm(res["r"][:, k] - p, axis=1).round(2).tolist()
-            out["methods"][m] = {"rel_energy_error": res["rel_energy_error"].tolist(),
-                                 "rel_angmom_error": res["rel_angmom_error"].tolist(), "error_vs_de421_km": errs,
-                                 "force_evals": res["n_force_evals"], "seconds": time.time() - t0}
-        out["t_days"] = (res["t_s"] / 86400).tolist()
+        out = compare_integrators(years, dt_hours, eph=EPH)
     _CACHE[key] = out
     return out
 

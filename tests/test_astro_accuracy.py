@@ -83,6 +83,32 @@ def test_integrators_conserve():
     _assert_rows(validation.check_integrators())
 
 
+def test_compare_integrators_matches_integrate_and_the_ephemeris():
+    """``compare_integrators`` is ``integrate`` side by side: the same trajectories and conservation histories, and
+    its error is the distance to the JPL state at the same instant."""
+    from pinneapple_physics.astro.ephemeris import default_ephemeris
+    from pinneapple_physics.astro.nbody import (
+        J2000,
+        SOLAR_SYSTEM,
+        compare_integrators,
+        initial_state,
+        integrate,
+    )
+    eph = default_ephemeris()
+    out = compare_integrators(years=0.02, dt_hours=24.0, methods=("leapfrog", "yoshida4"), n_out=5, eph=eph)
+    assert set(out["methods"]) == {"leapfrog", "yoshida4"} and out["years"] == 0.02 and out["dt_hours"] == 24.0
+    r0, v0, mu = initial_state(J2000, eph=eph)
+    res = integrate(r0, v0, mu, 0.02 * 365.25 * 86400, 24.0 * 3600, "yoshida4", n_out=5)
+    y4 = out["methods"]["yoshida4"]
+    assert y4["rel_energy_error"] == res["rel_energy_error"].tolist()
+    assert y4["rel_angmom_error"] == res["rel_angmom_error"].tolist()
+    assert y4["force_evals"] == res["n_force_evals"] and out["t_days"] == (res["t_s"] / 86400).tolist()
+    jd = J2000 + res["t_s"] / 86400
+    p, _ = eph.barycentric("mars", jd)
+    want = np.linalg.norm(res["r"][:, SOLAR_SYSTEM.index("mars")] - p, axis=1).round(2).tolist()
+    assert y4["error_vs_de421_km"]["mars"] == want and set(y4["error_vs_de421_km"]) == {"earth", "mars", "jupiter"}
+
+
 def test_against_skyfield_random():
     pytest.importorskip("skyfield")
     _assert_rows(validation.check_skyfield_live(n=12))

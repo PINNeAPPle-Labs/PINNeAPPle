@@ -196,6 +196,16 @@ def test_engine_integrators_and_validation(client):
     d = client.get("/api/engine/integrators?years=0.5&dt_hours=12").json()
     assert max(abs(v) for v in d["methods"]["yoshida4"]["rel_energy_error"]) < 1e-8
     assert max(abs(v) for v in d["methods"]["rk4"]["rel_energy_error"]) > 0
+    # the numbers the panel gave before the comparison moved into the library (characterization)
+    assert (d["years"], d["dt_hours"], len(d["t_days"])) == (0.5, 12.0, 60)
+    assert d["t_days"][0] == 0.0 and d["t_days"][-1] == pytest.approx(182.625)
+    y4, lf, rk = (d["methods"][m] for m in ("yoshida4", "leapfrog", "rk4"))
+    assert max(abs(v) for v in lf["rel_energy_error"]) == pytest.approx(6.198969282854589e-07, rel=1e-9)
+    assert max(abs(v) for v in y4["rel_energy_error"]) == pytest.approx(2.1718933543604283e-09, rel=1e-9)
+    assert (lf["force_evals"], y4["force_evals"], rk["force_evals"]) == (826, 2478, 1652)
+    assert set(lf["error_vs_de421_km"]) == {"earth", "mars", "jupiter"}
+    assert lf["error_vs_de421_km"]["earth"][-1] == pytest.approx(13748.33)   # a 12 h leapfrog over half a year
+    assert y4["error_vs_de421_km"]["mars"][-1] == pytest.approx(9.4)
     v = client.get("/api/validation").json()
     assert "rows" in v
 

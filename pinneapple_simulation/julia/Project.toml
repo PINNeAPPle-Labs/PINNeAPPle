@@ -1,0 +1,26 @@
+# The Julia environment PINNeAPPle runs in (#506).
+#
+# This file is shipped in the wheel and is the pin that travels with PINNeAPPle: on first use it is copied to
+# $PINNEAPPLE_JULIA_ENV (or $XDG_CACHE_HOME/pinneapple/julia-env-<hash of this file>) and `Pkg.instantiate` installs
+# exactly what it names. The `Manifest.toml` that records what a machine actually resolved is written next to that
+# copy, in the cache, and never in the package: a manifest resolved on one Julia version and platform cannot be
+# instantiated on another, so the pin here is the Project.toml and the manifest is the record of the install.
+#
+# The version requirements are `~` (>= that version, < the next minor). Bumping one is a change to this pin: the
+# environment directory is keyed by the hash of this file, so the next session installs a new one instead of reusing
+# the old.
+#
+# DifferentialEquations.jl: stiff (Rodas, BDF), non-stiff (Tsit5, Vern), DAE, SDE and delay solvers (MIT).
+# ModelingToolkit.jl: acausal component models and symbolic index reduction (MIT).
+# ForwardDiff.jl: forward sensitivities, and the Jacobians the stiff solvers ask for (MIT).
+
+[deps]
+DifferentialEquations = "0c46a032-eb83-5123-abaf-570d42b7fbaa"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+ModelingToolkit = "961ee093-0014-501f-94e3-6117800e7a78"
+
+[compat]
+DifferentialEquations = "~8.1.1"
+ForwardDiff = "~1.5.0"
+ModelingToolkit = "~11.47.0"
+julia = "1.10"

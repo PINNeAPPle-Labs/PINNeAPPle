@@ -20,6 +20,7 @@ Regularization:
 
 Observation operators:
   PointObsOperator          evaluate u at sparse sensor locations
+  BoundaryObsOperator       boundary values / normal derivatives
   LinearObsOperator         y = A u (projections, Radon, …)
   IntegralObsOperator       y = ∫ k(x) u(x) dx
   ComposedObsOperator       stack multiple operators
@@ -101,6 +102,22 @@ from .forward import (
     TabulatedModel,
     jacobian,
 )
+
+# Symbolic regression by genetic programming, with the physics filter and the SINDy comparison
+from .gp_symbolic import (
+    DimensionError,
+    Expression,
+    ExpressionVerdict,
+    GeneticProgramming,
+    PhysicsConstraints,
+    PolicyViolation,
+    SymbolicRegressionResult,
+    advection_diffusion_reaction_case,
+    compare_gp_and_sindy,
+    discover_expression,
+    noise_sweep,
+    parse_expression,
+)
 from .identifiability import (
     IdentifiabilityReport,
     analyze_identifiability,
@@ -132,6 +149,7 @@ from .noise_models import (
 
 # Observation operators
 from .obs_operator import (
+    BoundaryObsOperator,
     ComposedObsOperator,
     IntegralObsOperator,
     LinearObsOperator,
@@ -139,6 +157,9 @@ from .obs_operator import (
     PointObsOperator,
 )
 from .presets import get_preset, list_presets, model_from_spec
+
+# A recovered parameter with an interval whose coverage was measured against synthetic truths
+from .recovery import CoverageReport, ParameterInterval, RecoveryResult, coverage_study, recover
 
 # Regularization
 from .regularization import (
@@ -169,6 +190,23 @@ from .solver import (
 )
 from .studio import METHODS, InverseProblem, available_methods, compare_methods, solve_inverse
 
+# From an inverse model to an equation: sampling inside the support, several symbolic-regression back ends, the
+# identifiability of the terms across replicates, and verification of the equation in a solver (#400)
+from .symbolic_distillation import (
+    Dataset,
+    DistillationConfig,
+    EquationReport,
+    OptionalBackendMissing,
+    PolynomialSurface,
+    Support,
+    distill,
+    field_dataset,
+    module_dataset,
+    outside_support,
+    simulate_evolution,
+    verify,
+)
+
 __version__ = "0.1.0"
 
 __all__ = [
@@ -190,6 +228,7 @@ __all__ = [
     # Observation operators
     "ObsOperatorBase",
     "PointObsOperator",
+    "BoundaryObsOperator",
     "LinearObsOperator",
     "IntegralObsOperator",
     "ComposedObsOperator",
@@ -223,6 +262,19 @@ __all__ = [
     "ResidualAnalyzer",
     "NeuralTermConfig",
     "NeuralTermDiscovery",
+    # Symbolic regression by genetic programming (#353)
+    "Expression",
+    "ExpressionVerdict",
+    "PhysicsConstraints",
+    "GeneticProgramming",
+    "SymbolicRegressionResult",
+    "DimensionError",
+    "PolicyViolation",
+    "discover_expression",
+    "compare_gp_and_sindy",
+    "parse_expression",
+    "advection_diffusion_reaction_case",
+    "noise_sweep",
     # Identifiability, calibration, inverse studio
     "Parameter",
     "ParameterSet",
@@ -241,6 +293,11 @@ __all__ = [
     "analyze_identifiability",
     "d_optimal_design",
     "profile_likelihood",
+    "RecoveryResult",
+    "ParameterInterval",
+    "CoverageReport",
+    "recover",
+    "coverage_study",
     "CalibrationResult",
     "calibrate",
     "residual_metrics",
@@ -257,4 +314,17 @@ __all__ = [
     "get_preset",
     "list_presets",
     "model_from_spec",
+    # From an inverse model to an equation (#400)
+    "Support",
+    "Dataset",
+    "DistillationConfig",
+    "EquationReport",
+    "OptionalBackendMissing",
+    "PolynomialSurface",
+    "field_dataset",
+    "module_dataset",
+    "outside_support",
+    "distill",
+    "verify",
+    "simulate_evolution",
 ]

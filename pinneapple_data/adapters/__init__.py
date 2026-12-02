@@ -37,6 +37,19 @@ from .splash_archive_adapter import (
     load_dense_volumes,
 )
 
+try:
+    from .well_adapter import (
+        Channel,
+        WellVolumes,
+        channel_names,
+        load_well_volumes,
+        well_file_url,
+        discover_well_files,
+        persistence_baseline,
+    )
+except Exception:
+    pass
+
 __all__ = [
     "GeometryInput",
     "GeometryLoadOptions",
@@ -59,4 +72,12 @@ __all__ = [
     "save_mesh_cache",
     "load_mesh_cache",
     "load_dense_volumes",
+    # The Well: same frames/times format, from a scenario file on disk or over HTTP
+    "Channel",
+    "WellVolumes",
+    "channel_names",
+    "load_well_volumes",
+    "well_file_url",
+    "discover_well_files",
+    "persistence_baseline",
 ]

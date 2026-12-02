@@ -155,6 +155,28 @@ def test_analyses(client):
     assert png.headers["x-disc"] in ("0", "1") and int(png.headers["x-bright-stars"]) >= 0
 
 
+def test_events_are_the_merged_library_list(client):
+    """The event list is astro.phenomena.events: one kind per source, the readable planet event, the local
+    circumstances of a solar eclipse and no Julian date left in the payload."""
+    import math
+
+    from pinneapple_physics.astro import Observer, Time
+    from pinneapple_physics.astro import events as merge
+    d = client.get(f"/api/analysis/events?t=2026-10-13T00:00:00Z&days=120&{SP}").json()
+    tt = Time.from_iso("2026-10-13T00:00:00Z")
+    day = math.floor(float(tt.utc) - 0.5) + 0.5                 # the local noon-ish day the endpoint starts from
+    ref = merge(day, day + 120, Observer(round(-23.5505, 1), round(-46.6333, 1), 0.0))
+    assert d["events"] == ref
+    assert len(ref) == 25 and [e["utc"] for e in ref] == sorted(e["utc"] for e in ref)
+    assert {e["kind"] for e in ref} == {"moon", "season", "planet", "eclipse"}
+    assert not any("jd" in e or "jd" in e.get("local", {}) for e in ref)
+    planet = next(e for e in ref if e["kind"] == "planet")
+    assert planet["event"] == f"{planet['body'].capitalize()} {planet['type']}"
+    eclipse = next(e for e in ref if "local" in e)
+    assert (eclipse["event"], eclipse["local"]["max_utc"]) == ("annular solar eclipse", "2027-02-06T16:21:36Z")
+    assert eclipse["local"]["magnitude"] == pytest.approx(0.8482311918682482, abs=1e-9)
+
+
 def test_satellites_offline_file(client):
     ref = json.load(open(os.path.join(REF, "iss_passes_reference.json")))["observers"][0]
     t = "2018-07-04T07:30:00Z"

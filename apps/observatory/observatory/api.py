@@ -35,21 +35,16 @@ from fastapi.staticfiles import StaticFiles
 
 from pinneapple_physics.astro import frames
 from pinneapple_physics.astro.astrometry import Observer, airmass, apparent
-from pinneapple_physics.astro.ephemeris import AU_KM, PLANETS, default_ephemeris
+from pinneapple_physics.astro.ephemeris import AU_KM, default_ephemeris
 from pinneapple_physics.astro.phenomena import (
     body_summary,
-    lunar_eclipses,
-    lunar_phase_events,
     moon_phase,
     observing_window,
-    planet_events,
-    planetary_transits,
     rise_transit_set,
-    seasons,
     sky_state,
-    solar_eclipses,
     twilight_events,
 )
+from pinneapple_physics.astro.phenomena import events as phenomena_events
 from pinneapple_physics.astro.timescales import Time, gast_rad
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "_shared"))
@@ -623,27 +618,8 @@ def blackbody(T: float = Query(5772.0, ge=500, le=60000)):
 
 @lru_cache(maxsize=16)
 def _events(day_jd: float, days: int, lat: float, lon: float):
-    obs = Observer(lat, lon, 0.0)
-    jd1 = day_jd + days
-    ev = []
-    for e in lunar_phase_events(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "moon"})
-    for e in seasons(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "season"})
-    for b in PLANETS:
-        for e in planet_events(b, day_jd, jd1, EPH):
-            ev.append({**e, "kind": "planet", "body": b, "type": e["event"], "event": f"{b.capitalize()} {e['event']}"})
-    for e in lunar_eclipses(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "eclipse"})
-    for e in solar_eclipses(day_jd, jd1, obs, EPH):
-        ev.append({**e, "kind": "eclipse"})
-    for e in planetary_transits(day_jd, jd1, EPH):
-        ev.append({**e, "kind": "transit"})
-    for e in ev:
-        e.pop("jd", None)
-        if "local" in e:
-            e["local"].pop("jd", None)
-    return sorted(ev, key=lambda e: e["utc"])
+    """The merged event list, cached (it takes seconds): astro.phenomena.events for this window and place."""
+    return phenomena_events(day_jd, day_jd + days, Observer(lat, lon, 0.0), eph=EPH)
 
 
 @app.get("/api/analysis/events")

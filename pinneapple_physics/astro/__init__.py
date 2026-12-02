@@ -45,6 +45,7 @@ from .ephemeris import AU_KM, BODIES, PLANETS, Ephemeris, default_ephemeris
 from .frames import angular_separation, position_angle
 from .phenomena import (
                         body_summary,
+                        events,
                         lunar_eclipses,
                         lunar_phase_events,
                         magnitude,
@@ -63,6 +64,6 @@ from .timescales import Time, gast_hours
 __all__ = ["galactic", "Apparent", "Observer", "UnknownTarget", "airmass", "apparent", "extinction_mag",
            "refraction_deg", "resolve_target", "star_apparent",
            "AU_KM", "BODIES", "PLANETS", "Ephemeris", "default_ephemeris", "angular_separation", "position_angle",
-           "body_summary", "lunar_eclipses", "lunar_phase_events", "magnitude", "moon_phase", "observing_window",
-           "planet_events", "planetary_transits", "rise_transit_set", "seasons", "sky_state", "solar_eclipses",
-           "twilight_events", "Time", "gast_hours"]
+           "body_summary", "events", "lunar_eclipses", "lunar_phase_events", "magnitude", "moon_phase",
+           "observing_window", "planet_events", "planetary_transits", "rise_transit_set", "seasons", "sky_state",
+           "solar_eclipses", "twilight_events", "Time", "gast_hours"]

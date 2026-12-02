@@ -498,6 +498,38 @@ def planetary_transits(jd0: float, jd1: float, eph=None):
     return sorted(out, key=lambda e: e["jd"])
 
 
-__all__ = ["find_roots", "find_minima", "rise_transit_set", "twilight_events", "sky_state", "moon_phase",
-           "magnitude", "illuminated_fraction", "phase_angle", "planet_events", "lunar_phase_events", "seasons",
-           "lunar_eclipses", "solar_eclipses", "planetary_transits", "PLANETS"]
+def events(jd0: float, jd1: float, observer: Observer | None = None, eph=None) -> list[dict]:
+    """Every almanac event between two Julian dates, in one list ordered by time.
+
+    Moon phases, equinoxes and solstices, the planets' oppositions, conjunctions and greatest elongations, lunar and
+    solar eclipses (with the local circumstances at ``observer`` when one is given) and the transits of Mercury and
+    Venus. Each entry is the dict of the function that found it plus ``kind`` — ``moon``, ``season``, ``planet``,
+    ``eclipse`` or ``transit`` — and the planetary ones also carry ``body``, ``type`` and a readable ``event``
+    ("Jupiter opposition"). The Julian date is dropped on the way out: ``utc`` is the entry's contract.
+    """
+    eph = eph or default_ephemeris()
+    ev = []
+    for e in lunar_phase_events(jd0, jd1, eph):
+        ev.append({**e, "kind": "moon"})
+    for e in seasons(jd0, jd1, eph):
+        ev.append({**e, "kind": "season"})
+    for b in PLANETS:
+        for e in planet_events(b, jd0, jd1, eph):
+            ev.append({**e, "kind": "planet", "body": b, "type": e["event"],
+                       "event": f"{b.capitalize()} {e['event']}"})
+    for e in lunar_eclipses(jd0, jd1, eph):
+        ev.append({**e, "kind": "eclipse"})
+    for e in solar_eclipses(jd0, jd1, observer, eph):
+        ev.append({**e, "kind": "eclipse"})
+    for e in planetary_transits(jd0, jd1, eph):
+        ev.append({**e, "kind": "transit"})
+    for e in ev:
+        e.pop("jd", None)
+        if "local" in e:
+            e["local"].pop("jd", None)
+    return sorted(ev, key=lambda e: e["utc"])
+
+
+__all__ = ["find_roots", "find_minima", "rise_transit_set", "twilight_events", "sky_state", "observing_window",
+           "moon_phase", "magnitude", "illuminated_fraction", "phase_angle", "planet_events", "lunar_phase_events",
+           "seasons", "lunar_eclipses", "solar_eclipses", "planetary_transits", "events", "body_summary", "PLANETS"]

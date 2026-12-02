@@ -9,6 +9,9 @@ returned on a fixed grid, and the parameters of the equation. The two problems w
 * :class:`BurgersProblem`: ``u_t + (u^2/2)_x = nu u_xx`` on the periodic interval [0, 1); the field is the space-time
   solution ``u(t_k, x_j)`` at ``n_t`` snapshots from 0 to ``t_end`` (what a space-time PINN or an autoregressive
   operator returns).
+* :class:`HeatProblem`: ``u_t = k (u_xx + u_yy)`` on the unit square, ``u = 0`` on the boundary; the field is the
+  space-time solution ``u(t_k, x_i, y_j)`` at ``n_t`` snapshots, from a Crank-Nicolson integration of a sine-mode
+  initial condition whose exact solution is known (#640).
 
 Every case is reproducible from its ``seed`` and its ``variation`` (the knobs of the false-alarm search: coefficient
 contrast, feature size, amplitude, viscosity, solver resolution), so a stored regression case is a few numbers.
@@ -21,7 +24,8 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["Case", "Dataset", "BenchmarkProblem", "DarcyProblem", "BurgersProblem", "get_problem", "PROBLEMS"]
+__all__ = ["Case", "Dataset", "BenchmarkProblem", "DarcyProblem", "BurgersProblem", "HeatProblem",
+           "get_problem", "PROBLEMS"]
 
 
 @dataclass
@@ -260,14 +264,142 @@ class BurgersProblem(BenchmarkProblem):
         return {**field_features(u0), "u0_max": float(np.abs(u0).max()), "nu": float(case.params["nu"])}
 
 
-PROBLEMS: dict[str, type[BenchmarkProblem]] = {"darcy_2d": DarcyProblem, "burgers_1d": BurgersProblem}
+# ====================================================================== Heat 2-D
+_BASIS: dict[tuple[int, int], tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+
+def sine_basis(n: int, modes: int = 4):
+    """The ``modes^2`` Dirichlet eigenfunctions ``sin(p pi x) sin(q pi y)`` on the ``n x n`` grid of ``[0, 1]^2``
+    (boundary nodes included), and their eigenvalues ``p^2 + q^2``. Orthogonal on the nodes as long as
+    ``2 * modes < 2 (n - 1)``, so a field built from them is represented and recovered exactly."""
+    key = (int(n), int(modes))
+    if key not in _BASIS:
+        x = np.linspace(0.0, 1.0, int(n))
+        X, Y = np.meshgrid(x, x, indexing="ij")
+        pq = [(p, q) for p in range(1, int(modes) + 1) for q in range(1, int(modes) + 1)]
+        S = np.stack([np.sin(p * np.pi * X) * np.sin(q * np.pi * Y) for p, q in pq])
+        _BASIS[key] = (x, S, np.array([p * p + q * q for p, q in pq], dtype=np.float64))
+    x, S, lam = _BASIS[key]
+    return x.copy(), S, lam
+
+
+_STEP: dict[tuple[int, float, float], tuple[Any, Any]] = {}
+
+
+def _cn_step(n: int, k: float, dt: float):
+    """``(B, LU)`` of one Crank-Nicolson step of ``u_t = k lap u`` on the ``n x n`` grid (``u = 0`` on the
+    boundary, the interior unknowns solved implicitly). Cached: the factorisation is reused across steps."""
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
+    key = (int(n), float(k), float(dt))
+    hit = _STEP.get(key)
+    if hit is None:
+        m = int(n) - 2
+        e = sp.identity(m, format="csc")
+        lap = (sp.kron(sp.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m), format="csc"), e, format="csc")
+               + sp.kron(e, sp.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m), format="csc"), format="csc")) \
+            / (1.0 / (int(n) - 1)) ** 2
+        i = sp.identity(m * m, format="csc")
+        hit = (i + 0.5 * dt * k * lap, spla.splu((i - 0.5 * dt * k * lap).tocsc()))
+        if len(_STEP) > 64:
+            _STEP.clear()
+        _STEP[key] = hit
+    return hit
+
+
+def heat_solve(u0: np.ndarray, k: float, t_end: float, n_t: int, sub: int = 10) -> np.ndarray:
+    """``u_t = k lap u`` on the unit square, ``u = 0`` on the boundary, ``u(0) = u0``: Crank-Nicolson (second order
+    in time and space) on the same grid, ``n_t`` snapshots from 0 to ``t_end`` with ``sub`` steps between them.
+    Returns ``(n_t, n, n)``; the boundary rows and columns are zero at every time."""
+    n = int(np.asarray(u0).shape[0])
+    t = np.linspace(0.0, t_end, int(n_t))
+    out = np.zeros((int(n_t), n, n))
+    out[0] = u0
+    v = np.asarray(u0, float)[1:-1, 1:-1].ravel().copy()
+    for j in range(1, int(n_t)):
+        B, lu = _cn_step(n, k, (t[j] - t[j - 1]) / int(sub))
+        for _ in range(int(sub)):
+            v = lu.solve(B @ v)
+        out[j, 1:-1, 1:-1] = v.reshape(n - 2, n - 2)
+    return out
+
+
+class HeatProblem(BenchmarkProblem):
+    """``u_t = k (u_xx + u_yy)`` on the unit square, ``u = 0`` on the boundary, ``u(x, y, 0) = u0``.
+
+    ``u0`` is a random combination of the ``modes^2`` lowest Dirichlet eigenfunctions, scaled to unit standard
+    deviation, so the exact solution is known in closed form (``u0`` is recovered from the modes and each mode
+    decays by ``exp(-k pi^2 (p^2 + q^2) t)``); the field returned is the Crank-Nicolson solution on the same grid,
+    which is what a simulation campaign would hand to training, and stays within a small distance of the exact one.
+    The field is ``u(t_j, x_i, y_m)`` at ``n_t`` snapshots (what a space-time PINN or an autoregressive operator
+    returns).
+
+    Options: ``n`` (nodes per side, boundary included), ``n_t`` (snapshots from 0 to ``t_end``), ``k``
+    (diffusivity), ``modes`` (eigenfunctions per direction), ``decay`` (spectral falloff of ``u0``), ``sub``
+    (Crank-Nicolson steps per snapshot interval). Variation (within the training envelope): ``k_factor`` (the
+    case's own diffusivity, 0.8 .. 1.25 times ``k``: the model takes it as an input) and ``decay`` (1.5 .. 3.0,
+    how much of ``u0`` sits in the highest modes).
+    """
+    name = "heat_2d"
+    title = "Heat 2-D"
+    defaults = {"n": 32, "n_t": 6, "t_end": 0.2, "k": 0.1, "modes": 4, "decay": 2.0, "sub": 10, "n_train": 64,
+                "envelope_seed": 7}
+    variation_space = {"k_factor": (0.8, 1.25), "decay": (1.5, 3.0)}
+
+    def _u0(self, seed: int, variation: Mapping[str, float]) -> np.ndarray:
+        o = self.options
+        _, S, lam = sine_basis(int(o["n"]), int(o["modes"]))
+        rng = np.random.default_rng(seed)
+        c = rng.standard_normal(len(lam)) / lam ** (float(variation.get("decay", o["decay"])) / 2.0)
+        u = np.einsum("m,mij->ij", c, S)
+        return u / max(float(u.std()), 1e-300)
+
+    def _k(self, variation: Mapping[str, float]) -> float:
+        return float(self.options["k"]) * float(variation.get("k_factor", 1.0))
+
+    def exact(self, case: Case) -> np.ndarray:
+        """The closed-form solution of the case (the reference the Crank-Nicolson field approximates)."""
+        o = self.options
+        _, S, lam = sine_basis(int(o["n"]), int(o["modes"]))
+        c = np.einsum("mij,ij->m", S, case.inputs["u0"]) / np.einsum("mij,mij->m", S, S)
+        t = np.linspace(0.0, float(o["t_end"]), int(o["n_t"]))
+        return np.einsum("mt,mij->tij", np.exp(-float(case.params["k"]) * np.pi ** 2 * lam[:, None] * t[None, :])
+                         * c[:, None], S)
+
+    def _solve(self, seed: int, variation: dict[str, float]) -> Case:
+        o = self.options
+        u0, k = self._u0(seed, variation), self._k(variation)
+        u = heat_solve(u0, k, float(o["t_end"]), int(o["n_t"]), int(o["sub"]))
+        return Case(self.name, {"u0": u0}, u, {"k": k}, seed, dict(variation))
+
+    def _inputs(self, seed: int, variation: dict[str, float]):
+        return {"u0": self._u0(seed, variation)}, {"k": self._k(variation)}
+
+    def resolve(self, case: Case, *, u0: np.ndarray | None = None, k: float | None = None) -> np.ndarray:
+        o = self.options
+        return heat_solve(case.inputs["u0"] if u0 is None else u0, float(case.params["k"]) if k is None else float(k),
+                          float(o["t_end"]), int(o["n_t"]), int(o["sub"]))
+
+    def coords(self, case: Case) -> dict[str, np.ndarray]:
+        nt, n = case.field.shape[0], case.field.shape[1]
+        x = np.linspace(0.0, 1.0, n)
+        return {"t": np.linspace(0.0, float(self.options["t_end"]), nt), "x": x, "y": x}
+
+    def features(self, case: Case) -> dict[str, float]:
+        from pinneapple_analysis.benchmark.validation import field_features
+        return {**field_features(case.inputs["u0"]), "k": float(case.params["k"])}
+
+
+PROBLEMS: dict[str, type[BenchmarkProblem]] = {"darcy_2d": DarcyProblem, "burgers_1d": BurgersProblem,
+                                               "heat_2d": HeatProblem}
 
 
 def get_problem(problem: str | BenchmarkProblem, **options: Any) -> BenchmarkProblem:
-    """A problem by name (``"darcy_2d"``, ``"burgers_1d"``; ``"darcy"``/``"burgers"`` work too) or as given."""
+    """A problem by name (``"darcy_2d"``, ``"burgers_1d"``, ``"heat_2d"``; ``"darcy"``/``"burgers"``/``"heat"`` work
+    too) or as given."""
     if isinstance(problem, BenchmarkProblem):
         return problem
-    key = {"darcy": "darcy_2d", "burgers": "burgers_1d"}.get(problem, problem)
+    key = {"darcy": "darcy_2d", "burgers": "burgers_1d", "heat": "heat_2d"}.get(problem, problem)
     if key not in PROBLEMS:
         raise KeyError(f"unknown problem {problem!r}; use one of {sorted(PROBLEMS)}")
     return PROBLEMS[key](**options)

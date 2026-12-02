@@ -134,8 +134,12 @@ try:
         load_model,
         make_data,
         mujoco_version,
+        has_batch as mujoco_has_batch,
+        has_mjx as mujoco_has_mjx,
+        summary as mujoco_summary,
         trajectories_to_upd,
         trajectory_to_upd,
+        validate as validate_mujoco,
     )
     from .mujoco import (
         has_batch as mujoco_has_batch,

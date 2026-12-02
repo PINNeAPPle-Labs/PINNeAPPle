@@ -1,7 +1,7 @@
 """CAD regression tests (requires cadquery)."""
 import pytest
 
-pytest.importorskip("cadquery")
+cq = pytest.importorskip("cadquery")
 
 from cad_brackets import build, export_family  # noqa: E402
 

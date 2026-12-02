@@ -1,0 +1,91 @@
+{
+  "study": "3-D geometry PINNs: Laplace in the unit cube and radial conduction in a sphere",
+  "seed": 0,
+  "reference": {
+    "laplace": "manufactured solution u* = sin(pi x) sin(pi y) sinh(sqrt(2) pi z) / sinh(sqrt(2) pi), which satisfies Delta u = 0 in [0, 1]^3 exactly and supplies the six faces",
+    "sphere": "T*(r) = 1 - r, the exact solution of nabla^2 T = -2/r with T(0) = 1 and T(1) = 0"
+  },
+  "training": {
+    "laplace": {
+      "epochs": 5000,
+      "collocation": 5000,
+      "boundary_points": 480,
+      "network": "MLP 3 -> 6 x 128 tanh -> 1",
+      "final_loss": 0.033004458993673325,
+      "seconds": 581.6432766249927
+    },
+    "sphere": {
+      "epochs": 3000,
+      "collocation": 3000,
+      "network": "radial MLP 1 -> 5 x 64 tanh -> 1, boundary values exact by construction",
+      "final_loss": 1.504556923492828e-09,
+      "seconds": 31.705867000011494
+    }
+  },
+  "grid": {
+    "laplace": "100 x 100 on each of z = 0.25, 0.50 and 0.75",
+    "sphere": "500 points on r in [0, 1] and a 120 x 120 midplane, counted inside r <= 1"
+  },
+  "measured": {
+    "rel_l2_laplace_worst_slice": 0.6228228077865805,
+    "rel_l2_laplace_all_slices": 0.12472682617763298,
+    "rel_l2_laplace_z0.25": 0.6228228077865805,
+    "rel_l2_laplace_z0.5": 0.20240823469128918,
+    "rel_l2_laplace_z0.75": 0.09678984771373073,
+    "rel_l2_sphere_radial": 6.061675890123297e-07,
+    "rel_l2_sphere_midplane": 8.76146373229858e-07,
+    "loss_decay_laplace": 0.031034346289724925,
+    "loss_decay_sphere": 7.027334782808862e-10
+  },
+  "checks": [
+    {
+      "name": "rel_l2_laplace_worst_slice",
+      "kind": "reference",
+      "value": 0.6228228077865805,
+      "limit": 0.1,
+      "passed": false,
+      "detail": "worst of the three z = 0.25, 0.50, 0.75 cross-sections against the manufactured solution; 10 % is the threshold the figure itself has always coloured green"
+    },
+    {
+      "name": "rel_l2_laplace_all_slices",
+      "kind": "reference",
+      "value": 0.12472682617763298,
+      "limit": 0.1,
+      "passed": false,
+      "detail": "the same error over the three slices together, which is what the case claims"
+    },
+    {
+      "name": "rel_l2_sphere_radial",
+      "kind": "reference",
+      "value": 6.061675890123297e-07,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "T(r) on 500 points of r in [0, 1] against T = 1 - r: a smooth 1-D problem whose boundary values the ansatz enforces exactly, so 1 % is a loose demand"
+    },
+    {
+      "name": "rel_l2_sphere_midplane",
+      "kind": "reference",
+      "value": 8.76146373229858e-07,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "the same solution revolved into the z = 0 midplane, inside r <= 1"
+    },
+    {
+      "name": "loss_decay_laplace",
+      "kind": "sanity",
+      "value": 0.031034346289724925,
+      "limit": 0.01,
+      "passed": false,
+      "detail": "final over first training loss: a run that did not descend is not a result, whatever its field looks like"
+    },
+    {
+      "name": "loss_decay_sphere",
+      "kind": "sanity",
+      "value": 7.027334782808862e-10,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "the same for the radial solve"
+    }
+  ],
+  "decision": "REVIEW"
+}

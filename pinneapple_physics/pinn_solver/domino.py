@@ -1,18 +1,30 @@
-"""DoMINO: Domain Decomposition for Physics-Informed Neural Networks.
+"""Domain-decomposition PINN: one network per overlapping subdomain, blended at the interfaces.
 
-Splits a large domain into overlapping subdomains, trains a separate PINN per
-subdomain, and enforces interface continuity conditions.
+**This is not NVIDIA's DoMINO.** The class here was called ``DoMINO`` until #562, and the name was a mistake worth
+undoing: NVIDIA's DoMINO (Ranade et al., "DoMINO: A Decomposable Multi-scale Operator Neural Operator for 3D Geometric
+Learning", arXiv:2501.13350) is an operator that reads a 3-D body as a signed-distance grid and returns the surface and
+volume fields of an external-aerodynamics run; it decomposes the *geometry*, not the domain, and it has nothing to do
+with a PINN. That DoMINO is a PhysicsNeMo model, reached through
+:mod:`pinneapple_data.ashton.physicsnemo_models` and, behind the pipeline's interface,
+:class:`pinneapple_neural.lpm_stages.training.DoMINOMember`. What is implemented here is the older idea: split the
+computational domain into overlapping boxes, train one small network per box, and penalise the disagreement between
+them on the overlap, exactly the scheme of Li, Xiang & Xu, "D3M: A Deep Domain Decomposition Method for PDE"
+(arXiv:1909.12236, 2020) -- to which the docstring pointed all along, while the name said otherwise.
 
-Reference: Li et al. 2020 "D3M: A Deep Domain Decomposition Method for PDE"
+The class is :class:`DomainDecompositionPINN`. ``DoMINO`` survives as a deprecated subclass that warns on
+construction, so an old import keeps working and tells whoever wrote it what it is.
 """
 from __future__ import annotations
 
 import itertools
-from typing import Callable, Dict, List, Optional, Tuple
+import warnings
+from collections.abc import Callable
 
 import torch
 import torch.nn as nn
 import torch.optim as optim
+
+__all__ = ["DomainDecompositionPINN", "Subdomain", "SubdomainPINN", "DoMINO"]
 
 
 class Subdomain:
@@ -26,7 +38,7 @@ class Subdomain:
               side to form the extended/interface region.
     """
 
-    def __init__(self, bounds: List[Tuple[float, float]], overlap: float = 0.1):
+    def __init__(self, bounds: list[tuple[float, float]], overlap: float = 0.1):
         self.bounds = bounds  # [(lo0, hi0), (lo1, hi1), ...]
         self.overlap = overlap
         # extended bounds (for contains check — points in overlap count as IN)
@@ -100,11 +112,11 @@ class SubdomainPINN(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# DoMINO
+# DomainDecompositionPINN
 # ---------------------------------------------------------------------------
 
-class DoMINO(nn.Module):
-    """Domain-decomposition PINN trainer.
+class DomainDecompositionPINN(nn.Module):
+    """Domain-decomposition PINN trainer (D3M; **not** NVIDIA's DoMINO -- see the module docstring).
 
     Each subdomain gets its own network (created by ``model_factory``).
     In the overlap region the outputs are combined using a distance-weighted
@@ -114,9 +126,9 @@ class DoMINO(nn.Module):
     -----
     ::
 
-        subdomains = DoMINO.partition(bounds=[(0,1),(0,1)], n_splits=(2,2), overlap=0.1)
-        domino = DoMINO(subdomains, model_factory=lambda: MLP(2, 1, 64, 4))
-        history = domino.train(residual_fn, bc_fn, n_epochs=5000)
+        subdomains = DomainDecompositionPINN.partition(bounds=[(0,1),(0,1)], n_splits=(2,2), overlap=0.1)
+        model = DomainDecompositionPINN(subdomains, model_factory=lambda: MLP(2, 1, 64, 4))
+        history = model.train_domino(residual_fn, bc_fn, x_col, x_bc, n_epochs=5000)
 
     Parameters
     ----------
@@ -127,7 +139,7 @@ class DoMINO(nn.Module):
 
     def __init__(
         self,
-        subdomains: List[Subdomain],
+        subdomains: list[Subdomain],
         model_factory: Callable[[], nn.Module],
         interface_weight: float = 10.0,
     ):
@@ -146,10 +158,10 @@ class DoMINO(nn.Module):
 
     @staticmethod
     def partition(
-        bounds: List[Tuple[float, float]],
-        n_splits: Tuple[int, ...],
+        bounds: list[tuple[float, float]],
+        n_splits: tuple[int, ...],
         overlap: float = 0.1,
-    ) -> List[Subdomain]:
+    ) -> list[Subdomain]:
         """Create a regular grid of overlapping subdomains.
 
         Parameters
@@ -168,14 +180,14 @@ class DoMINO(nn.Module):
             )
 
         # Build tick marks along each axis
-        axis_edges: List[List[Tuple[float, float]]] = []
+        axis_edges: list[list[tuple[float, float]]] = []
         for (lo, hi), ns in zip(bounds, n_splits):
             width = (hi - lo) / ns
             edges = [(lo + i * width, lo + (i + 1) * width) for i in range(ns)]
             axis_edges.append(edges)
 
         # Cartesian product of per-axis edge pairs → one subdomain per cell
-        subdomains: List[Subdomain] = []
+        subdomains: list[Subdomain] = []
         for cell in itertools.product(*axis_edges):
             subdomains.append(Subdomain(list(cell), overlap=overlap))
         return subdomains
@@ -224,7 +236,7 @@ class DoMINO(nn.Module):
         Tensor of shape [N, out_dim].
         """
         weights = self._subdomain_weights(x)  # [N, K]
-        outputs: Optional[torch.Tensor] = None
+        outputs: torch.Tensor | None = None
 
         for k, pinn in enumerate(self.pinn_list):
             w_k = weights[:, k]  # [N]
@@ -283,15 +295,16 @@ class DoMINO(nn.Module):
         x_bc: torch.Tensor,
         bc_fn: Callable[[torch.Tensor], torch.Tensor],
         optimizer: optim.Optimizer,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """Single training step with physics + BC + interface losses.
 
         Parameters
         ----------
         x_col       : collocation points, shape [N_col, D].
         residual_fn : callable(model, x) -> residual tensor [N_col, ...].
-                      The model passed is the full DoMINO (forward combines all
-                      subdomains), but gradients flow through each subnet.
+                      The model passed is the full domain-decomposition PINN
+                      (forward combines all subdomains), but gradients flow
+                      through each subnet.
         x_bc        : boundary points, shape [N_bc, D].
         bc_fn       : callable(x_bc) -> target values [N_bc, out_dim] or scalar.
         optimizer   : any torch optimizer wrapping self.parameters().
@@ -342,8 +355,8 @@ class DoMINO(nn.Module):
         n_epochs: int = 5000,
         lr: float = 1e-3,
         print_every: int = 500,
-        optimizer_kwargs: Optional[Dict] = None,
-    ) -> Dict[str, List[float]]:
+        optimizer_kwargs: dict | None = None,
+    ) -> dict[str, list[float]]:
         """Convenience full training loop.
 
         Parameters
@@ -363,7 +376,7 @@ class DoMINO(nn.Module):
         kwargs = optimizer_kwargs or {}
         optimizer = optim.Adam(self.parameters(), lr=lr, **kwargs)
 
-        history: Dict[str, List[float]] = {
+        history: dict[str, list[float]] = {
             "total": [], "pde": [], "bc": [], "interface": []
         }
 
@@ -374,7 +387,7 @@ class DoMINO(nn.Module):
 
             if print_every > 0 and (epoch % print_every == 0 or epoch == 1):
                 print(
-                    f"[DoMINO] epoch={epoch:05d}  "
+                    f"[domain-decomposition PINN] epoch={epoch:05d}  "
                     f"total={losses['total']:.4e}  "
                     f"pde={losses['pde']:.4e}  "
                     f"bc={losses['bc']:.4e}  "
@@ -382,3 +395,23 @@ class DoMINO(nn.Module):
                 )
 
         return history
+
+
+class DoMINO(DomainDecompositionPINN):
+    """Deprecated name of :class:`DomainDecompositionPINN`, kept so old imports still run.
+
+    It is the same model, and the warning is the documentation: this class is a domain-decomposition PINN, and the
+    model called DoMINO in the literature is PhysicsNeMo's 3-D surface/volume operator, which the pipeline reaches
+    through :class:`pinneapple_neural.lpm_stages.training.DoMINOMember`.
+
+    .. deprecated:: #562
+        Use :class:`DomainDecompositionPINN`. This name will be removed.
+    """
+
+    def __init__(self, *args, **kwargs):
+        warnings.warn(
+            "pinneapple_physics.pinn_solver.domino.DoMINO is a domain-decomposition PINN, not NVIDIA's DoMINO; "
+            "it is now DomainDecompositionPINN (#562). For NVIDIA's DoMINO use PhysicsNeMo's model through "
+            "pinneapple_data.ashton.physicsnemo_models or pinneapple_neural.lpm_stages.training.DoMINOMember.",
+            DeprecationWarning, stacklevel=2)
+        super().__init__(*args, **kwargs)

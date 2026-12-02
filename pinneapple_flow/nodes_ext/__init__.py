@@ -4,6 +4,7 @@ calls; the flows that use them are under ``pinneapple_flow/flows/examples/<domai
 is :mod:`pinneapple_flow.examples` (``docs/flow_studio/EXAMPLES_AS_FLOWS.md``)."""
 from ..examples import register_hook  # noqa: E402
 from . import (  # noqa: F401
+    advisor,
     aero,
     ahmed_design,
     aircraft_surrogate,
@@ -28,10 +29,12 @@ from . import (  # noqa: F401
     em_prius,
     equation_discovery,
     examples,
+    extreme_climate,
     flight,
     football,
     forecasting,
     geomechanics,
+    intent,
     inverse_workflow,
     lbm,
     learned_sim,
@@ -56,7 +59,10 @@ from . import (  # noqa: F401
     structures,
     surrogate_inverse,
     surrogate_modeling,
+    time_series_workflow,
+    suspension,
     terramechanics,
+    ugs,
     use_cases,
     validation,
     validation_gallery,

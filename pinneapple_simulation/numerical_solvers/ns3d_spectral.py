@@ -10,8 +10,8 @@ solution requires this integral to diverge -- BKM 1984).
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
@@ -65,7 +65,7 @@ class SpectralNS3D:
 
     # ---------------------------------------------------------------- integration
     def run(self, u0: np.ndarray, t_end: float, diag_every: int = 5,
-            callback: Optional[Callable[[float, Dict], None]] = None) -> Dict[str, List[float]]:
+            callback: Callable[[float, dict], None] | None = None) -> dict[str, list[float]]:
         uh = self.project(self.fwd(u0))
         dt, nu = self.dt, self.nu
         E_half = np.exp(-nu * self.K2 * dt / 2)
@@ -74,6 +74,8 @@ class SpectralNS3D:
         hist = {"t": [], "E": [], "Z": [], "eps": [], "wmax": [], "bkm": []}
         bkm, t = 0.0, 0.0
         last_w = None
+        self.t = 0.0
+        self.u = None
         for s in range(n + 1):
             if s % diag_every == 0 or s == n:
                 u = self.inv(uh)
@@ -84,7 +86,7 @@ class SpectralNS3D:
                 if last_w is not None:
                     bkm += 0.5 * (wmax + last_w[1]) * (t - last_w[0])
                 last_w = (t, wmax)
-                for k, v in zip(("t", "E", "Z", "eps", "wmax", "bkm"), (t, E, Z, 2 * nu * Z, wmax, bkm)):
+                for k, v in zip(("t", "E", "Z", "eps", "wmax", "bkm"), (t, E, Z, 2 * nu * Z, wmax, bkm), strict=True):
                     hist[k].append(v)
                 if not np.isfinite(E):
                     raise FloatingPointError(f"non-finite energy at t={t}")
@@ -99,4 +101,11 @@ class SpectralNS3D:
             k4 = self.rhs(E_full * uh + dt * E_half * k3)
             uh = E_full * uh + dt / 6 * (E_full * k1 + 2 * E_half * (k2 + k3) + k4)
             t += dt
+        # Keep the final state: ``run`` used to return diagnostics only, so a
+        # caller had no way to continue the run or to look at the field it
+        # produced -- which is what a downstream a-priori test (filtering a DNS
+        # snapshot) needs. Additive: the returned dict is unchanged.
+        self.uh = uh
+        self.u = self.inv(uh)
+        self.t = t
         return hist

@@ -456,6 +456,18 @@ try:
 except Exception:  # pragma: no cover
     pass
 
+# One constraint object, applied in training, in an optimizer and in a deployment guard (#221)
+try:
+    from pinneapple_physics.constraint_engine import (
+        ConstraintCheck,
+        ConstraintGuard,
+        ConstraintReport,
+        ConstraintViolation,
+        optimizer_constraints,
+    )
+except Exception:  # pragma: no cover
+    pass
+
 # Streamline / isosurface post-processing (Feature 17)
 try:
     from pinneapple_neural.predictor import (
@@ -598,7 +610,7 @@ def quickstart(problem_id: str = "burgers_1d", **problem_kwargs):
     # a preset built with default arguments may carry no id: show the name the user typed
     title = getattr(spec, "problem_id", "") or problem_id or getattr(spec, "name", "")
     coords = tuple(getattr(spec, "coords", ()) or ())
-    fields = tuple(getattr(spec, "fields", ()) or ())
+    tuple(getattr(spec, "fields", ()) or ())
     print(border)
     print(f"  pinneapple — Quickstart: {title}")
     print(border)

@@ -51,7 +51,9 @@ from pinneapple_neural.lpm_pipeline import (
 
 def test_the_five_families_are_registered_and_describe_themselves():
     fams = families()
-    assert set(fams) == {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}
+    core = {"pp_fin", "pp_airfoil", "pp_nozzle", "pp_exchanger", "pp_bracket", "pp_airfoil_rans"}
+    industrial = {"pp_motor", "pp_coldplate", "pp_turbine", "pp_aircraft", "pp_car"}
+    assert core | industrial <= set(fams)          # the 3-D five join these from lpm_families_3d
     for name, fam in fams.items():
         described = fam.describe()
         assert described["name"] == name
@@ -59,12 +61,15 @@ def test_the_five_families_are_registered_and_describe_themselves():
         assert len(described["field_scale"]) == fam.n_fields
         assert described["reference"]["name"] and described["reference"]["citation"]
         assert described["reference"]["assumptions"], "a reference without assumptions is an overclaim"
-    # two families hand the target to a solver; the published campaign is the only one this repository did not run
-    assert fams["pp_bracket"].reference.implements == "solver"
-    assert fams["pp_airfoil_rans"].reference.implements == "solver"
-    assert fams["pp_airfoil_rans"].reference.licence and fams["pp_airfoil_rans"].reference.provenance
-    assert all(fams[k].reference.implements == "analytic"
-               for k in fams if k not in ("pp_bracket", "pp_airfoil_rans"))
+    # a family says whether its target is a closed form or a solver, because the two are different claims — and the
+    # catalogue is read from the families, so adding one never leaves this test behind
+    assert {f.reference.implements for f in fams.values()} == {"analytic", "solver"}
+    assert all(fams[k].reference.implements == "solver"
+               for k in ("pp_bracket", "pp_airfoil_rans", "pp_turbine", "pp_aircraft", "pp_car", "pp_capacitor"))
+    assert all(fams[k].reference.implements == "analytic" for k in ("pp_fin", "pp_nozzle", "pp_motor"))
+    # the published corpora carry their licence and where they came from; the ones generated here do not need to
+    for name in ("pp_airfoil_rans", "pp_car"):
+        assert fams[name].reference.licence and fams[name].reference.provenance
 
 
 def test_airfoil_reproduces_the_analytic_ellipse_and_the_kutta_joukowski_theorem():
@@ -311,8 +316,11 @@ def test_a_family_fits_end_to_end_and_writes_a_card(tmp_path):
     report = loaded.predict(design)
     assert report["mean"].shape == design.target.shape and bool(torch.isfinite(report["mean"]).all())
     assert loaded.train_codes.shape[0] > 1, "the training codes must travel with the checkpoint"
-    assert loaded.train_codes.shape[0] <= card["split"]["n_train_geometries"], \
-        "remembered codes are distinct bodies, so there cannot be more of them than training bodies"
+    # a assinatura é o **desenho** — geometria e condição de operação —, então um corpo com duas condições conta duas
+    # vezes. O teto é o número de desenhos de treino, não o de corpos: contar corpos exigiria que duas condições do
+    # mesmo corpo fossem indistinguíveis, que é exatamente o que deixou o alarme do carro sem disparar
+    assert loaded.train_codes.shape[0] <= card["split"]["n_train_designs"], \
+        "remembered signatures are distinct designs, so there cannot be more of them than training designs"
     assert isinstance(loaded.ood(design)["ood"], bool)
 
 

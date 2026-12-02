@@ -1,7 +1,11 @@
 import numpy as np
 import pytest
+
 from pinneapple_simulation.orbital_intent import (
-    propagate, hohmann, ScientificIntent, generate_dataset
+    ScientificIntent,
+    generate_dataset,
+    hohmann,
+    propagate,
 )
 
 

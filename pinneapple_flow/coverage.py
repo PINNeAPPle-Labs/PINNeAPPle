@@ -30,10 +30,53 @@ REASONS: dict[str, str] = {
                                       "pipeline command line rather than called by a node",
     "pinneapple_neural.lpm_families_3d": "the same design spaces in three dimensions; consumed by the lpm pipeline "
                                          "command line rather than called by a node",
+    "pinneapple_neural.lpm_families_space": "the space and propulsion design spaces (thermal shield, cryogenic tank, "
+                                            "radiator panel, sloshing); consumed by the lpm pipeline command line",
+    "pinneapple_neural.lpm_families_multiphysics": "the coupled design spaces (conjugate heat, aeroelasticity, "
+                                                   "consolidation, thermal stress); consumed by the same command line",
     "pinneapple_neural.lpm_pipeline": "the dataset / fit / card pipeline, run as a command line: its stages are "
                                       "driven by run() and train(), which take a design space, not a form",
+    "pinneapple_neural.lpm_families_programme": "the first programme of twenty design spaces; consumed by the lpm "
+                                                "pipeline command line rather than called by a node",
+    "pinneapple_neural.lpm_families_advanced": "the second programme of twenty design spaces; same consumer",
+    "pinneapple_neural.lpm_families_solver": "the two design spaces whose reference is a solver (OpenFOAM for the "
+                                              "channel bump, CalculiX for unilateral contact); consumed by the lpm "
+                                              "pipeline and the campaign queue",
+    "pinneapple_neural.lpm_families_industry": "the five industrial design spaces; same consumer",
+    "pinneapple_neural.lpm_equations": "the LaTeX of each family's governing equation: text the report renders, with "
+                                       "no behaviour to cover",
+    "pinneapple_neural.lpm_meshes": "the mesh primitives a family writes its body with (grids, welds, volumes); "
+                                    "exercised through the families that build a mesh, not by a node",
+    "pinneapple_neural.lpm_stages": "the five stages split out of the pipeline (dataset, fit, space, gates, trust); "
+                                    "driven by the lpm pipeline command line",
+    "pinneapple_neural.lpm_encoders": "the four geometry representations a model can condition on (DeepSets, shape "
+                                      "profile, graph spectrum, message passing); selected by the `encoder` argument "
+                                      "of the pipeline and compared by benchmarks.lpm_encoder_compare",
+    "pinneapple_neural.lpm_real_reservoir": "a campaign of ours (SPE10 no OPM Flow) read back from its dataset: a "
+                                            "design space, consumed by the same command line",
     "pinneapple_neural.lpm_real_data": "a published simulation campaign read through the dataset loader; its gates "
                                        "report what passed, which data_gates() prints outside a node",
+    # the catalogue surfaces: a table about the families (what each one is, what it costs, which route answers it) and
+    # the two callers that read it. The behaviour is reached through the API and the report, not by a flow node.
+    "pinneapple_neural.lpm_fidelity": "the fidelity inventory, one verdict per design space (whether the reference is "
+                                      "worth replacing), read by the routes, the report and the queue rather than "
+                                      "called by a node of its own",
+    "pinneapple_neural.lpm_routes": "the route table -- calculator, solver or surrogate for each family, with the cost "
+                                    "the recipe measured; it answers a question about the catalogue, not a case",
+    "pinneapple_neural.lpm_direct": "the direct path (run the reference for one project, no model in between), reached "
+                                    "as a command line and by the API's catalogue route, which owns its own node",
+    "pinneapple_neural.lpm_jobs": "the worker behind the API's job queue (`python -m pinneapple_neural.lpm_jobs`): it "
+                                  "consumes work the API wrote to disk, so it is a process, not a call a node makes",
+    "pinneapple_neural.lpm_roadmap": "68 candidate design spaces with their solver, cost and phase: a data table the "
+                                     "catalogue is read against, with no computation to cover",
+    "pinneapple_neural.lpm_shift_wing": "the outside check: the SHIFT-Wing corpus read into design specs, consumed by "
+                                        "the pipeline command line and the campaign; the flow that measures it is "
+                                        "benchmarks/lpm_shift_wing.py",
+    "pinneapple_neural.lpm_surrogates": "the eight industrial bodies whose field costs hours: a list of what a "
+                                        "surrogate buys, read by the queue and the report to order the campaign",
+    "pinneapple_data.ashton": "the Ashton automotive corpus as a package: the behaviour lives in its catalog, loader, "
+                              "benchmark and trust modules, each with the reason it gives; the package name is a "
+                              "namespace, so a node of its own would carry a dataset path and nothing else",
     # compatibility shims and infrastructure
     "pinneapple_models": "shim: re-exports pinneapple_neural.architectures (covered there)",
     "pinneapple_train": "shim: re-exports pinneapple_neural.trainer (covered there)",
@@ -44,12 +87,26 @@ REASONS: dict[str, str] = {
                                      "one static geometry, not a step of a flow -- there is nothing to feed a node "
                                      "with, and the output is a verdict about the design, which is what "
                                      "examples/warp_drive reports",
+    "pinneapple_physics.maritime": "the sea state and what it does to a vessel (#364): the JONSWAP/PM spectra with the "
+                                   "significant height fixed by their own integral, the spectral evolution with a "
+                                   "horizon, the 2-D free-surface section problem solved for added mass, damping and "
+                                   "excitation, the motions that follow, the quasi-static mooring catenary and the "
+                                   "operability verdict with the confidence it was measured to have. It is a chain of "
+                                   "measurements over a record and a geometry, not a pipeline of node-sized steps: the "
+                                   "steps are one library call each and what the example argues is the window and its "
+                                   "confidence, which is what examples/maritime_operability reports",
     "pinneapple_physics.multirotor": "flight safety for a multirotor (#335): the BEMT rotor, the 6-DoF airframe with "
                                     "its battery, the injected faults, the cascaded controller, the Newton-Euler "
                                     "residual and the detectors that are compared with it. It is a closed loop in "
                                     "time -- fly, measure, diagnose -- and its unit is a flight, not a call: a flow "
                                     "node would have to run the whole campaign inside one evaluation, which is what "
                                     "examples/multirotor_flight does",
+    "pinneapple_physics.terraform": "terraforming Mars (#374): the zonal energy balance with Mars' own orbit, the CO2 "
+                                    "frost point that pins the cap, the published reservoirs, and the ensemble whose "
+                                    "spread is the answer. It is a planet integrated in time -- the state advances "
+                                    "itself, band by band, and what comes out is a verdict and a trust horizon, not "
+                                    "a field a downstream step would consume: a flow node would have to run the "
+                                    "whole model inside one evaluation, which is what examples/mars_terraform does",
     "pinneapple_physics.pretrained": "the door a model trained somewhere else comes in through (#348): the registry of "
                                      "open models with their licence, the adapters that load one (WeatherBench2, a "
                                      "torch checkpoint, a local array archive, the Hugging Face Hub) and the wrap that "
@@ -60,10 +117,34 @@ REASONS: dict[str, str] = {
                                         "water on terrain (HAND and an admissible flood mask) and frame-to-frame "
                                         "continuity. They are attachable to PhysicsEnsemble(prediction_checks=...), "
                                         "which is the node that weights the experts; alone they judge a prediction",
+    "pinneapple_physics.hemodynamics": "pressure and wall shear stress from 4D-flow MRI (#362): the Womersley closed "
+                                       "form of a straight artery, an acquisition synthesised from it at the "
+                                       "resolution the modality has, an ensemble of axisymmetric Navier-Stokes "
+                                       "PINNs, and the errors both against each other. It is a benchmark with a "
+                                       "verdict -- how far the answer is from the closed form at this voxel size "
+                                       "and this noise -- and its unit is a phantom case trained to convergence, "
+                                       "not a call: a node would hide the training inside one evaluation, which is "
+                                       "what examples/hemodynamics_4dflow reports",
     "pinneapple_physics.embedded": "the export path of #350: the model, its physics residual and its measurement check "
                                    "as one ONNX graph with a fixed-size state and no control flow, plus the runtime "
                                    "that measures the latency. It is how the ensemble node leaves the workstation, not "
                                    "a step of the graph -- a node here would be the deployment of another node",
+    "pinneapple_physics.embedded_flight": "the drone of #335 in the same graph as the field model: one RK4 step of the "
+                                         "6-DoF airframe over the BEMT rotor table, the Newton-Euler channels and the "
+                                         "sensor check, exported as one ONNX file. It is the deployment of the "
+                                         "multirotor node, not a step: a node here would duplicate the flight the "
+                                         "multirotor node already flies, with the file as an intermediate",
+    "pinneapple_physics.embedded_bridge": "the contract between the embedded graph and a flight stack: a fixed 69-byte "
+                                          "frame of active model, trust horizon and suspect sensor, with a CRC and a "
+                                          "publish/subscribe double. It carries the output of the embedded node to a "
+                                          "vehicle; there is nothing to compute, so there is no node to wire",
+    "pinneapple_physics.pipeline_leak": "leak detection on a buried line (#358): the method of characteristics with a "
+                                        "hole as an internal boundary condition, the sampled and quantised transmitters "
+                                        "that watch it with their faults injected, and the detector that says hole, "
+                                        "instrument or unrecorded manoeuvre. Its unit is a record of normal operation "
+                                        "judged -- delay, position, alarms per hour -- not a call, and what it needs "
+                                        "before it can decide is a nominal transient and a stretch of quiet to "
+                                        "calibrate on, which is what examples/pipeline_leak builds",
     "pinneapple_orchestration": "pipeline wiring for Prefect; flows are orchestrated by pinneapple_flow itself",
     "pinneapple_analysis.trust.certificate": "verification as a service (#341): it takes somebody else's prediction and "
                                             "returns the certificate of what the physics says about it -- the "
@@ -87,6 +168,11 @@ REASONS: dict[str, str] = {
                                         "rather than a computation step",
     "pinneapple_mcp": "the MCP server for coding agents (a protocol front end, like Flow Studio)",
     "pinneapple_flow": "this package",
+    "pinneapple_simulation.cfd_direct": "the runners and verdict rule of one research campaign "
+                                        "(docs/research/cfd_direct_from_stl.md), run by "
+                                        "examples/cfd_direct_from_stl/run.py; the solvers it compares are library "
+                                        "calls of their own (immersed.flow, numerical_solvers.taylor_hood, "
+                                        "lbm_tunnel)",
     "pinneapple_stability": "what the library promises (core vs experimental); metadata, not a computation step",
     "pinneapple_registry": "artifact store and model gateway services (deployment, not a computation step)",
     "pinneapple_security": "integrity, signing, web security and audit (infrastructure used by the apps)",
@@ -125,6 +211,8 @@ REASONS: dict[str, str] = {
                                                      "data cannot separate it from another, and the coverage that "
                                                      "interval was measured to have: it is the evidence a calibration "
                                                      "is reported with, not a step of a flow",
+    "pinneapple_analysis.registry": "the registry of the algorithms this deployment runs, with source and verification "
+                                    "state: a flow reads it as the provenance of a result, not as a step of its own",
     "pinneapple_analysis.condition": "what the scales and the loss weights should be before a run starts: it "
                                      "answers a question about the setup of a problem, and the training node "
                                      "consumes the numbers -- the run it changes is the node's, not this",
@@ -222,12 +310,18 @@ REASONS: dict[str, str] = {
     "pinneapple_arena.external": "references to third-party libraries run through their own packages (mostly not installed); not a computation step of a flow",
     "pinneapple_pdb": "dataset builder for benchmark publication (sharding, upload)",
     "pinneapple_veriphysics": "report layer over results; decision records + export.report cover it here",
+    "pinneapple_pipeline": "sequences the steps a flow already has (lib.doe.design, lib.solve.preset, "
+                           "lib.model.architecture, export.*) into one run of reference solves, training, gates and "
+                           "export: it orchestrates nodes rather than computing one. Run it from Python or with "
+                           "`python -m pinneapple.pipeline run experiment.yaml`",
+    "pinneapple.pipeline": "the facade of pinneapple_pipeline under the pp namespace (see pinneapple_pipeline)",
     "pinneapple_design.surrogate_inverse": "inverse design through a surrogate trained per case at start-up "
                                            "(seconds to minutes of MLP training); served by the apps/*_ai apps",
     "pinneapple_design.design_gate": "the staged gate a generated design passes through (geometry, mesh, "
                                      "convergence, physics, objectives) and the record of which stage rejected it: it "
                                      "wraps the steps of a design campaign rather than computing one",
     "pinneapple_check": "the CI physics linter (runs on files in a repository, not in a flow)",
+    "pinneapple_core.analysis": "the analysis contract itself (registry, result envelope, wording): a flow reaches an analysis through pp.run_analysis, and the analyses the library ships are declared in pinneapple_physics.closed_form.analyses",
     "pinneapple_lab": "covered by validate.lab (run, curation tiers, seal)",
     "pinneapple_autolab": "mission campaigns of a reference solver (hours of OpenFOAM runs with a budget); run by "
                           "examples/autolab_aero, not as one flow step",
@@ -249,6 +343,7 @@ REASONS: dict[str, str] = {
     "pinneapple_reason.props": "physical constants and properties read by the failure modes",
     "pinneapple_presets.cases": "the preset classes, run by preset.run / preset.validate",
     "pinneapple_presets.core": "the Preset base class behind preset.run",
+    "pinneapple_presets.i18n": "the presets' English data sheet, read by the Studio and the Hub, not by a run",
     "pinneapple_presets.registry": "the catalogue preset.run chooses from (and the Hub index)",
     "pinneapple_presets.report": "writes the committed preset folders (python -m pinneapple_presets report)",
     "pinneapple_presets.surrogate": "the surrogate behind preset.run with fidelity = surrogate",
@@ -316,6 +411,11 @@ REASONS: dict[str, str] = {
                                               "examples/reproductions/xtfc_schiassi2021 runner, not a flow step",
     "pinneapple_physics.paper_problems_epi": "the compartmental models of the X-TFC parameter-discovery paper, read "
                                              "by the examples/reproductions/schiassi_epi2020 runner, not a flow step",
+    "pinneapple_physics.fokasnets": "the FokasNets construction and its finite Global Relation (arXiv:2611.33549): "
+                                    "the square assembly, its completion solve and the manufactured cases, read by "
+                                    "the examples/reproductions/fokasnets_georgiou2026 runner and by "
+                                    "tests/test_fokasnets.py. The training half lives in "
+                                    "pinneapple_physics.fokasnets.neural, which needs torch",
     "pinneapple_science.report": "writes the committed examples/science folders, manifests and seals "
                                  "(python -m pinneapple_science report)",
     # Evidence, types and checks that cannot be a parameter form. The first four were already unreached on main when

@@ -1,6 +1,8 @@
 """Optional PyAstroDyn-edu adapter; install pyastrodyn-edu on Python >=3.11."""
 import numpy as np
+
 from .orbital_intent import propagate
+
 
 def pyastrodyn_backend(mu, initial, times):
     from pyastrodyn_edu.twobody import propagate_numerical

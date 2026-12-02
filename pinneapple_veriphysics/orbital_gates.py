@@ -1,7 +1,10 @@
 """Verification of unforced two-body trajectories in SI units."""
 import numpy as np
+
 from pinneapple_simulation.orbital_intent import invariants
+
 from .surrogate_gates import SurrogateGateReport, SurrogateGateResult
+
 
 def verify_orbit(mu, states, *, energy_tolerance, momentum_tolerance,
                  reference=None, position_tolerance=None, velocity_tolerance=None,

@@ -9,7 +9,9 @@ the topology so a field stays comparable vertex by vertex:
     displacements, with a symmetry plane and keep-out regions resolved into the parameter vector itself.
 ``RBFMorph``
     handles on chosen surface points, radial-basis interpolation of their displacement, and a set of points held
-    fixed.
+    fixed. Its ``wendland`` kernel has a finite support (#580): a control point deforms the surface around it and
+    leaves everything outside the support bit-identical, which is what lets a study optimize on an STL with no CAD
+    behind it; ``jacobian``/``invertible`` report ``det(I + grad u)`` there.
 ``ShapeModes``
     PCA of a registered mesh family, so a few coefficients span the shapes that were actually measured.
 ``DesignSpace``

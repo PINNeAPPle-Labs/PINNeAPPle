@@ -1,7 +1,9 @@
 import numpy as np
 import pytest
-from pinneapple_simulation.orbital_benchmark import kepler_reference, compare_solvers
+
+from pinneapple_simulation.orbital_benchmark import compare_solvers, kepler_reference
 from pinneapple_simulation.orbital_intent import propagate
+
 
 @pytest.mark.parametrize("e",[0.,0.35,0.8])
 def test_analytic(e):

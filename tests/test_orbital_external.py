@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
-from pinneapple_simulation.orbital_intent import propagate
+
 from pinneapple_simulation.orbital_external import propagate_pyastrodyn
+from pinneapple_simulation.orbital_intent import propagate
 from pinneapple_veriphysics.orbital_gates import verify_orbit
+
 
 def test_pyastrodyn():
     pytest.importorskip("pyastrodyn_edu")

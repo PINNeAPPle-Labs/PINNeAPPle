@@ -1,9 +1,12 @@
 """Independent elliptic Kepler reference and cross-backend verification."""
 import numpy as np
 from scipy.optimize import brentq
-from .orbital_intent import propagate
-from .orbital_external import propagate_pyastrodyn
+
 from pinneapple_veriphysics.orbital_gates import verify_orbit
+
+from .orbital_external import propagate_pyastrodyn
+from .orbital_intent import propagate
+
 
 def kepler_reference(mu, a, e, times):
     """Periapsis initial state in XY plane, SI units; elliptic orbits only."""
@@ -14,7 +17,7 @@ def kepler_reference(mu, a, e, times):
         raise ValueError("Invalid times")
     n = np.sqrt(mu/a**3)
     m = np.remainder(n*(t-t[0]), 2*np.pi)
-    E = np.array([brentq(lambda x: x-e*np.sin(x)-q, 0, 2*np.pi, xtol=1e-14) for q in m])
+    E = np.array([brentq(lambda x, q=q: x-e*np.sin(x)-q, 0, 2*np.pi, xtol=1e-14) for q in m])
     c,s = np.cos(E),np.sin(E)
     b = np.sqrt(1-e*e)
     rate = n/(1-e*c)

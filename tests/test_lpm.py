@@ -95,6 +95,33 @@ def test_batched_optimizer_step_equals_per_design_step():
     torch.testing.assert_close(torch.tensor(one[-1]), torch.tensor(many[-1]))
 
 
+def test_the_relative_loss_does_not_care_how_big_the_field_is_and_the_absolute_one_does():
+    """A perda ``relative`` normaliza cada desenho pela energia do próprio alvo; a ``mse`` não.
+
+    É a diferença que importa num espaço de projeto onde a norma do campo varia entre corpos: no absoluto, o desenho
+    de alvo grande domina o gradiente e o de alvo pequeno fica perto de zero. Aqui, os mesmos desenhos com o alvo
+    multiplicado por dez: a primeira época do ``relative`` é a mesma, a do ``mse`` explode com o quadrado.
+    """
+    torch.manual_seed(0)
+    designs = ellipse_design_space(6, n_points=24, seed=5)
+
+    def _first_epoch(scale: float, loss: str) -> float:
+        m = LargePhysicsModel(dim=2, n_fields=1, radii=(0.2, 0.8), width=16, n_heads=2, backbone="mlp")
+        scaled = [Design(points=d.points, normals=d.normals, query=d.query, params=d.params,
+                         target=d.target * scale) for d in designs]
+        return fit(m, scaled, epochs=1, loss=loss)[0]
+
+    assert _first_epoch(1.0, "relative") == pytest.approx(_first_epoch(10.0, "relative"), rel=0.05)
+    assert _first_epoch(10.0, "mse") > 50 * _first_epoch(1.0, "mse")
+
+
+def test_an_unknown_loss_is_refused_by_name_instead_of_falling_back_to_mse():
+    designs = ellipse_design_space(3, n_points=12, seed=1)
+    m = LargePhysicsModel(dim=2, n_fields=1, radii=(0.2,), width=8, n_heads=1, backbone="mlp")
+    with pytest.raises(ValueError, match="loss"):
+        fit(m, designs, epochs=1, loss="l1")
+
+
 def test_chunked_epoch_equals_one_chunk():
     """Walking the designs chunk by chunk must give the same loss history as putting them in one chunk.
 
@@ -150,6 +177,37 @@ def test_fit_resumes_from_its_checkpoint(tmp_path):
     # a checkpoint of another recipe is not this fit's state, and resuming it would report another run's history
     (tmp_path / "fit.pt").write_bytes(b"")
     assert len(fit(m2, designs, epochs=1, batch_designs=3, checkpoint_dir=tmp_path, checkpoint_every_s=0.0)) == 1
+
+
+def test_the_neighbourhood_cache_gives_the_same_fit():
+    """Caching the multiscale features must not change a single number — it only stops recomputing them.
+
+    ``_multiscale`` rebuilds the query-to-surface distance matrix on every forward, and the geometry never changes
+    during a fit. Storing the features once per design is the cache Luminary's 50x came from.
+    """
+    radii = (0.2, 0.8)
+    designs = ellipse_design_space(6, n_points=32, seed=7)
+    cached = [Design(d.points, d.normals, d.query, d.params, d.target,
+                     multiscale_neighbourhood(d.query, d.points, d.normals, radii))
+              for d in designs]
+
+    def fresh():
+        torch.manual_seed(0)
+        return LargePhysicsModel(dim=2, n_fields=1, radii=radii, width=24, n_heads=2, backbone="attention",
+                                 attn_heads=2, attn_layers=1)
+
+    a, b = fresh(), fresh()
+    b.load_state_dict(a.state_dict())
+    assert fit(a, designs, epochs=2, batch_designs=3) == pytest.approx(
+        fit(b, cached, epochs=2, batch_designs=3), rel=1e-6)
+
+    # a cache built for another radius set is ignored, not trusted: the fit equals the uncached one
+    wrong = [Design(d.points, d.normals, d.query, d.params, d.target,
+                    multiscale_neighbourhood(d.query, d.points, d.normals, (0.5,))) for d in designs]
+    c, e = fresh(), fresh()
+    e.load_state_dict(c.state_dict())
+    assert fit(c, designs, epochs=2, batch_designs=3) == pytest.approx(
+        fit(e, wrong, epochs=2, batch_designs=3), rel=1e-6)
 
 
 def test_design_space_builds_scale_with_the_exact_answer():

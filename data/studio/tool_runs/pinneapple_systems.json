@@ -297,6 +297,28 @@
   "returned": "dict",
   "seconds": 0.0
  },
+ "pinneapple_systems.digital_twin.library.carbon_capture:flue_molar_mass": {
+  "code_hash": "da68d30e2ec0e419",
+  "inputs": {
+   "co2_fraction": 0.12
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "float",
+  "seconds": 17.32
+ },
+ "pinneapple_systems.digital_twin.library.carbon_capture:solvent_capacity": {
+  "code_hash": "74ae10f67743f8d2",
+  "inputs": {
+   "circulation_mass_flow": 660.0,
+   "loading_window": 0.26,
+   "mea_mass_fraction": 0.3
+  },
+  "ok": true,
+  "recorded": "2026-11-17",
+  "returned": "float",
+  "seconds": 0.0
+ },
  "pinneapple_systems.digital_twin.library.chemical_plant:equilibrium_constant": {
   "code_hash": "30ece628ad73d765",
   "inputs": {
@@ -646,12 +668,12 @@
   "seconds": 0.0
  },
  "pinneapple_systems.digital_twin.library.scenarios:manifest": {
-  "code_hash": "28b324995adb400b",
+  "code_hash": "8be2f19ae33f1ed1",
   "inputs": {},
   "ok": true,
   "recorded": "2026-11-17",
   "returned": "dict",
-  "seconds": 1.31
+  "seconds": 3.54
  },
  "pinneapple_systems.digital_twin.library.scenarios:run_scenario": {
   "code_hash": "2345d2ac137729d1",
@@ -1882,6 +1904,22 @@
   "returned": "DataFrame",
   "seconds": 0.03
  },
+ "pinneapple_systems.time_series.statistical:arma_sample": {
+  "code_hash": "1b301f5e661679cb",
+  "inputs": {
+   "n": 200,
+   "phi": [
+    0.5
+   ],
+   "theta": [
+    0.3
+   ]
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "ndarray",
+  "seconds": 7.28
+ },
  "pinneapple_systems.time_series.synthetic:double_well": {
   "code_hash": "5d3f4a65029912b9",
   "inputs": {},
@@ -1990,5 +2028,31 @@
   "ok": false,
   "recorded": "2026-10-31",
   "seconds": 0.0
+ },
+ "pinneapple_systems.time_series.workflow:load_series": {
+  "code_hash": "8722a6bca4de7e25",
+  "inputs": {
+   "name": "arma"
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 0.01
+ },
+ "pinneapple_systems.time_series.workflow:time_series_workflow": {
+  "code_hash": "1d737f460616165e",
+  "inputs": {
+   "models": [
+    "persistence",
+    "mean",
+    "arima"
+   ],
+   "n_folds": 1,
+   "series": "arma"
+  },
+  "ok": true,
+  "recorded": "2026-11-03",
+  "returned": "dict",
+  "seconds": 5.61
  }
 }

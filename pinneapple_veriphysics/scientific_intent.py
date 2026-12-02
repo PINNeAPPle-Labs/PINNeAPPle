@@ -1,7 +1,8 @@
 """Explicit scientific requirements mapped to measured VeriPhysics gates."""
+import json
 from dataclasses import dataclass
 from hashlib import sha256
-import json
+
 
 @dataclass(frozen=True)
 class IntentSpec:

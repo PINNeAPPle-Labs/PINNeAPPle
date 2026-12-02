@@ -397,10 +397,34 @@ def render_pdf(groups: list[dict[str, Any]], title: str, filters: str = "") -> b
     return buf.getvalue()
 
 
+def summary_payload(groups: list[dict[str, Any]], title: str) -> dict[str, Any]:
+    """The numbers a report actually shows, for the plain-language section.
+
+    Deliberately not the whole ``gather()`` dict: file paths and figure names
+    carry digits that are not measurements, and the summary must only be able to
+    quote figures the reader can find in the report.
+    """
+    return {
+        "title": title,
+        "items": [
+            {k: g.get(k) for k in ("key", "title", "experiment", "case", "tier", "tier_name", "score", "usable",
+                                   "coverage", "dimensions", "metrics", "seconds")}
+            for g in groups
+        ],
+        "checks": [c for g in groups for c in (g.get("checks") or [])],
+    }
+
+
 def write_report(store, out: str, *, keys: list[str] | None = None, title: str | None = None, fmt: str | None = None,
-                 filters: str = "", cur: dict[str, Any] | None = None, **select_kw) -> str:
+                 filters: str = "", cur: dict[str, Any] | None = None, llm=None, **select_kw) -> str:
     """Select items (``keys`` or the filters of ``select``) and write the report to ``out``; the format follows the
-    extension (.html, .md, .pdf) unless ``fmt`` is given."""
+    extension (.html, .md, .pdf) unless ``fmt`` is given.
+
+    With ``llm``, an optional section in plain language is appended: accepted only
+    if every number in it is a number this report shows, and refused (with the
+    reasons) when it is not (#549). That section is Markdown, so it is written for
+    the ``.md`` format only.
+    """
     cur = cur or curate(store)
     if keys is None:
         from .spec import available, get
@@ -415,6 +439,8 @@ def write_report(store, out: str, *, keys: list[str] | None = None, title: str |
         raise ValueError("no item matches these filters")
     groups = [gather(store, cur, k) for k in keys]
     fmt = fmt or os.path.splitext(out)[1].lstrip(".").lower() or "html"
+    if llm is not None and fmt != "md":
+        raise ValueError("the plain-language section is Markdown; write the report as .md (fmt='md') to include it")
     title = title or (groups[0]["title"] if len(groups) == 1 else "PINNeAPPle Lab: selected experiments")
     if fmt == "pdf":
         data = render_pdf(groups, title, filters)
@@ -422,6 +448,13 @@ def write_report(store, out: str, *, keys: list[str] | None = None, title: str |
             f.write(data)
     else:
         text = render_md(groups, title, filters) if fmt == "md" else render_html(store, groups, title, filters)
+        if llm is not None:
+            from pinneapple_llm.report_summary import summarise
+
+            summary = summarise(llm, summary_payload(groups, title), module="pinneapple_lab.reports")
+            secao = summary.to_markdown()
+            if secao:
+                text = text + "\n" + secao
         with open(out, "w") as f:
             f.write(text)
     return out

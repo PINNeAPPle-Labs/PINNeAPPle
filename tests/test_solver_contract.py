@@ -88,12 +88,18 @@ def _no_solvers(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PATH", str(empty))
     for var in ("FOAM_BASHRC", "WM_PROJECT_DIR", "FOAM_PROJECT_VERSION", "ANSYSLMD_LICENSE_FILE", "LM_LICENSE_FILE"):
         monkeypatch.delenv(var, raising=False)
+    # o PATH vazio não esconde o Docker: ``_docker_env`` reencontra o binário pelo caminho fixo do Docker Desktop no
+    # macOS. A máquina sem solver do teste não tem contêiner nenhum, então o Docker sai junto.
+    from pinneapple_simulation.external_solvers.calculix import runner as ccx_runner
+
+    monkeypatch.setattr(ccx_runner, "docker_available", lambda: False)
 
 
 # ---------------------------------------------------------------------------------------------- the interface itself
 def test_every_registered_backend_answers_the_same_six_questions():
     assert solver_names() == sorted(BACKENDS)
-    assert set(solver_names()) == {"ansys-fluent", "calculix", "fenicsx", "matlab", "openfoam", "solid-fem"}
+    assert set(solver_names()) == {"ansys-fluent", "calculix", "fenicsx", "matlab", "mbdyn", "openfoam", "solid-fem",
+                                  "su2"}
     for name in solver_names():
         solver = get_solver(name)
         assert isinstance(solver, ExternalSolver)
@@ -409,19 +415,19 @@ def test_real_openfoam_runs_a_case_through_the_contract(tmp_path):
 
 def test_fenicsx_reports_what_it_lacks_and_names_the_fix(tmp_path):
     """The Python-module family: no executable to look for and no licence either. What can be missing is the module --
-    and, once it is installed, the version: DOLFINx 0.10 removed the API the bridge speaks, so "installed" and
+    and, once it is installed, the version: the bridge speaks 0.8 to 0.11 and says so, because "installed" and
     "usable" are different answers and the report has to tell them apart."""
     report = get_solver("fenicsx", workdir=tmp_path).check_environment()
     if report.ok:
-        assert report.version and _version_tuple(report.version) <= (0, 9)
-        pytest.skip("FEniCS 0.8/0.9 is installed here; the runs are in the closed-form test below")
+        assert report.version and _version_tuple(report.version) <= (0, 11)
+        pytest.skip("FEniCS is installed and usable here; the runs are in the closed-form test below")
     kinds = {r.kind for r in report.missing}
     assert kinds <= {"module", "version"}
     assert "fenics-dolfinx" in report.explain()
     if "version" in kinds:
-        # the module is there, the API is not: the fix pins the release, it does not say "install FEniCS"
+        # the module is there, the API is not: the fix names the releases, it does not say "install FEniCS"
         version = next(r for r in report.missing if r.kind == "version")
-        assert "outside what this bridge speaks" in version.detail and "fenics-dolfinx=0.9" in version.fix
+        assert "outside what this bridge speaks" in version.detail and "fenics-dolfinx" in version.fix
 
 
 def test_fenicsx_version_requirement_follows_the_bridge_range(tmp_path):
@@ -440,20 +446,20 @@ def test_fenicsx_version_requirement_follows_the_bridge_range(tmp_path):
 
 
 def test_a_too_new_dolfinx_is_a_missing_version_not_a_crash(tmp_path, monkeypatch):
-    """The gate itself, on any machine: when the installed release is the one the bridge cannot speak (0.10 changed
-    ``FunctionSpace`` and ``dolfinx.fem.petsc``), the answer is a missing *version* with the pin in the fix -- not a
-    ``TypeError`` raised from inside ``prepare()`` a hundred cases into a campaign."""
+    """The gate itself, on any machine: when the installed release is newer than the range the bridge was measured on,
+    the answer is a missing *version* with the range in the fix -- not a ``TypeError`` raised from inside ``prepare()``
+    a hundred cases into a campaign."""
     from pinneapple_simulation.external_solvers import backends
 
     def newer(name, *, fix="", kind="module"):
-        return Requirement(kind, name, True, "0.11.0", "")
+        return Requirement(kind, name, True, "0.12.0", "")
 
     monkeypatch.setattr(backends, "_module_requirement", newer)
     report = backends.FEniCSxBackend(workdir=tmp_path).check_environment()
     assert not report.ok
     version = next(r for r in report.missing if r.kind == "version")
-    assert "0.11.0" in version.detail and "outside what this bridge speaks" in version.detail
-    assert "fenics-dolfinx=0.9" in version.fix
+    assert "0.12.0" in version.detail and "outside what this bridge speaks" in version.detail
+    assert "fenics-dolfinx" in version.fix
     assert report.version is None                      # an unusable release is not a version for provenance
 
 
@@ -480,11 +486,14 @@ def test_fenicsx_plane_case_gives_every_value_a_point(tmp_path):
 
 def test_fenicsx_runs_a_closed_form_case_through_the_contract(tmp_path):
     """#2477: the FEniCSx backend exercised numerically, against an answer that is known rather than against another
-    solver. ``-k T'' = source`` on a rectangle with two held sides has the closed form ``conduction_profile``: a linear
-    exact solution (no source) is *in* the P1 space, so it comes back to solver precision, and a sourced one (whose
-    exact solution is quadratic, so outside the space) is reproduced at the nodes to ~1e-6 of the range at every
-    refinement -- P1 is nodal-superconvergent for this configuration, and what remains lives inside the elements, where
-    the degrees of freedom cannot see it."""
+    solver. ``-k T'' = source`` on a rectangle with two held sides has the closed form ``conduction_profile``: P1 is
+    nodally superconvergent for this configuration, so both the linear (in the space) and the sourced (quadratic, so
+    outside it) solutions come back correct *at the degrees of freedom*.
+
+    The tolerance below is 1e-8 of the range, not the 1e-5 a residual-limited solve would give: until 01/12/2026 the
+    bridge left PETSc's default ``ksp_rtol`` of 1e-5 in place, and the resulting 2e-6 relative error did not fall with
+    mesh refinement -- a mesh study read it as discretisation when it was the Krylov tolerance. The bridge now sets the
+    tolerance it needs the answer to, and the number that remains is rounding."""
     import numpy as np
 
     solver = get_solver("fenicsx", workdir=tmp_path)
@@ -502,8 +511,8 @@ def test_fenicsx_runs_a_closed_form_case_through_the_contract(tmp_path):
     x = np.asarray(results.coords["x"])
     exact = conduction_profile(linear, x)
     error = float(np.abs(np.asarray(results.fields["T"]) - exact).max())
-    assert error / 100.0 < 1e-5, error                # 1.8e-6 of the range here: the Krylov tolerance, not the mesh
-    assert float(np.abs(np.asarray(results.fields["T"]).max() - 100.0)) / 100.0 < 1e-5
+    assert error / 100.0 < 1e-8, error                # 4e-10 of the range here: rounding, not the mesh
+    assert float(np.abs(np.asarray(results.fields["T"]).max() - 100.0)) / 100.0 < 1e-8
 
     for nx in (8, 16, 32):
         case = SolverCase.conduction(L=1.0, H=0.5, k=1.0, source=1.0, T_left=0.0, T_right=1.0, nx=nx, ny=nx // 2)
@@ -515,8 +524,26 @@ def test_fenicsx_runs_a_closed_form_case_through_the_contract(tmp_path):
         x = np.asarray(r.coords["x"])
         values = np.asarray(r.fields["T"])
         assert values.size == x.size
-        assert float(np.abs(values - conduction_profile(case, x)).max()) < 1e-4, nx   # the closed form, on the range
-        assert float(values.max()) == pytest.approx(float(conduction_profile(case, 1.0)), abs=1e-4)
+        assert float(np.abs(values - conduction_profile(case, x)).max()) < 1e-7, nx   # the closed form, on the range
+        assert float(values.max()) == pytest.approx(float(conduction_profile(case, 1.0)), abs=1e-7)
+
+
+def test_the_bridge_sends_the_solver_arguments_the_dolfinx_it_has_requires():
+    """The version adaptation, exercised without FEniCS: the keyword arguments are read off ``LinearProblem``'s own
+    signature. 0.8/0.9 take neither, 0.10 onwards make ``petsc_options_prefix`` required (and that is where the KSP
+    tolerance is set), and a class with no introspectable signature gets nothing -- which is what it would do anyway."""
+    from pinneapple_simulation.numerical_solvers.fenics_bridge import _linear_problem_options
+
+    class OitoOuNove:                                    # dolfinx 0.8 / 0.9
+        def __init__(self, a, L, *, bcs=None) -> None: ...
+
+    class DezOuOnze:                                     # dolfinx 0.10 / 0.11
+        def __init__(self, a, L, *, bcs=None, petsc_options_prefix, petsc_options=None) -> None: ...
+
+    assert _linear_problem_options(OitoOuNove, 1e-10) == {}
+    assert _linear_problem_options(DezOuOnze, 1e-10) == {"petsc_options_prefix": "pinneapple",
+                                                         "petsc_options": {"ksp_rtol": 1e-10}}
+    assert _linear_problem_options(int, 1e-10) == {}     # no signature to read: no keywords invented
 
 
 def test_comsol_is_out_of_scope_and_the_absence_is_explicit():

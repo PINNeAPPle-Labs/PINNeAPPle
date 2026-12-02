@@ -1,0 +1,119 @@
+{
+  "study": "Classic PINN benchmarks: viscous Burgers, the 2-D Poisson equation, the 2-D heat equation",
+  "seed": 0,
+  "reference": {
+    "burgers": "the Cole-Hopf solution of u_t + u u_x = nu u_xx with u(x, 0) = -sin(pi x) and nu = 0.01/pi, integrated from the initial condition by quadrature in this script and checked against the antisymmetry the problem imposes",
+    "heat": "u*(x, y) = sin(pi x) sin(pi y), exact for -Delta u = 2 pi^2 sin(pi x) sin(pi y) with zero boundary values",
+    "poisson": "none exists for two Gaussian sources, so the checks are the properties the exact solution must have: zero on the boundary, odd in x and even in y"
+  },
+  "training": {
+    "burgers": {
+      "epochs": 4000,
+      "collocation": 4000,
+      "network": "MLP 2 -> 5 x 80 tanh -> 1",
+      "nu": 0.003183098861837907,
+      "final_loss": 0.003509731963276863,
+      "seconds": 82.07526487499126
+    },
+    "heat_2d": {
+      "epochs": 4000,
+      "collocation": 5000,
+      "network": "MLP 2 -> 5 x 80 tanh -> 1",
+      "final_loss": 0.0003196898614987731,
+      "seconds": 171.70605308399536
+    },
+    "poisson": {
+      "epochs": 4000,
+      "collocation": 5000,
+      "network": "MLP 2 -> 5 x 80 tanh -> 1",
+      "source": {
+        "amplitude": 8.0,
+        "sigma": 0.15
+      },
+      "final_loss": 0.0007058542687445879,
+      "seconds": 118.96900158401695
+    }
+  },
+  "grid": {
+    "burgers": "200 x values at 10 times from 0.1 to 1.0",
+    "heat_2d": "120 x 120 on the unit square",
+    "poisson": "120 x 120 on [-1, 1]^2"
+  },
+  "measured": {
+    "rel_l2_burgers": 0.06829222618974574,
+    "rel_l2_heat_2d": 0.0017682334873825312,
+    "poisson_dirichlet_residual": 0.02577589638531208,
+    "poisson_odd_symmetry_x": 0.013602248392999172,
+    "poisson_even_symmetry_y": 0.011131414212286472,
+    "loss_decay_burgers": 0.0014093684265929192,
+    "loss_decay_heat_2d": 3.3141615559541872e-06,
+    "loss_decay_poisson": 0.0003064896775541614
+  },
+  "checks": [
+    {
+      "name": "rel_l2_burgers",
+      "kind": "reference",
+      "value": 0.06829222618974574,
+      "limit": 0.15,
+      "passed": true,
+      "detail": "u(x, t) against the Cole-Hopf solution on 200 x 10 points, t = 0.1 ... 1.0"
+    },
+    {
+      "name": "rel_l2_heat_2d",
+      "kind": "reference",
+      "value": 0.0017682334873825312,
+      "limit": 0.05,
+      "passed": true,
+      "detail": "u against sin(pi x) sin(pi y) on the 120 x 120 plotting grid"
+    },
+    {
+      "name": "poisson_dirichlet_residual",
+      "kind": "physics",
+      "value": 0.02577589638531208,
+      "limit": 0.02,
+      "passed": false,
+      "detail": "max |u| on the boundary over max |u| inside: the solution must vanish there"
+    },
+    {
+      "name": "poisson_odd_symmetry_x",
+      "kind": "physics",
+      "value": 0.013602248392999172,
+      "limit": 0.02,
+      "passed": true,
+      "detail": "max |u(-x, y) + u(x, y)| over max |u|: the source is odd in x, so u is too"
+    },
+    {
+      "name": "poisson_even_symmetry_y",
+      "kind": "physics",
+      "value": 0.011131414212286472,
+      "limit": 0.02,
+      "passed": true,
+      "detail": "max |u(x, -y) - u(x, y)| over max |u|: the source is even in y"
+    },
+    {
+      "name": "loss_decay_burgers",
+      "kind": "sanity",
+      "value": 0.0014093684265929192,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "final over first training loss"
+    },
+    {
+      "name": "loss_decay_heat_2d",
+      "kind": "sanity",
+      "value": 3.3141615559541872e-06,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "final over first training loss"
+    },
+    {
+      "name": "loss_decay_poisson",
+      "kind": "sanity",
+      "value": 0.0003064896775541614,
+      "limit": 0.01,
+      "passed": true,
+      "detail": "final over first training loss"
+    }
+  ],
+  "decision": "REVIEW"
+}

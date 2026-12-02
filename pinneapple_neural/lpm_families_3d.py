@@ -22,6 +22,7 @@ from pinneapple_design.aero.geometry import BOUNDS as SECTION_BOUNDS
 from pinneapple_design.aero.geometry import latin_hypercube, naca4, valid
 from pinneapple_design.aero.panel import airfoil_nodes, panel_solve
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["Bracket3D", "FinHeatSink3D", "Wing3D"]
@@ -78,6 +79,10 @@ class Wing3D(FieldFamily):
     characteristic_length_m = 1.0
     n_points = N_STRIPS * 2 * N_PER_SIDE
     tolerance = 0.10
+    # uma asa é uma casca fina: em perspectiva ela lê como uma folha curvada, e o que a identifica é a planta —
+    # envergadura, afilamento, enflechamento —, que só a vista de cima mostra
+    render_view = "top"
+    equations = EQUATIONS["pp_wing3d"]
     geometry_params = {"aspect_ratio": (4.0, 10.0), "taper": (0.30, 1.0), "sweep_le_deg": (0.0, 35.0),
                        "dihedral_deg": (-3.0, 5.0), "twist_deg": (-5.0, 0.0), "incidence_deg": (0.0, 3.0)}
     operating_params = {"alpha_deg": (-2.0, 8.0), "mach": (0.20, 0.82)}
@@ -159,9 +164,24 @@ class Wing3D(FieldFamily):
             normals.append(nrm @ rot.T)
         return np.concatenate(points), np.concatenate(normals)
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A pele da asa: uma grade de estações por anel de seção, com a costura do perfil fechada.
+
+        A nuvem é escrita estação por estação, e cada estação é o anel fechado do perfil. Isso **é** uma malha: o que
+        faltava era dizer que as colunas vizinhas são vizinhas e que a última fecha na primeira. Sem isso a asa saía
+        como doze argolas enfileiradas; com isso é a superfície entre elas. As bordas ficam abertas na raiz e na ponta,
+        que é onde o corpo é cortado.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        stations, section = divmod(points.shape[0], 2 * N_PER_SIDE)
+        if section or stations != N_STRIPS:
+            raise ValueError(f"{self.name}: the cloud is not {N_STRIPS} stations of {2 * N_PER_SIDE} section points")
+        return points, outward(points, grid_shell(stations, 2 * N_PER_SIDE, wrap=True))
+
     def surface_measure(self, spec: DesignSpec) -> np.ndarray:
         """The length of the section panel each point represents, in metres.
-
         A predicted field is only a load once it is integrated, and integrating it needs the measure of the surface at
         each point. For this family a point is the midpoint of a section panel of the real thickness, so the weight is
         that panel's length -- taking the distance between consecutive midpoints instead overestimates it where the
@@ -218,7 +238,30 @@ class Wing3D(FieldFamily):
         return cp[:, None]
 
     # ------------------------------------------------------------------------------------------------- gates
-    def ood_probes(self) -> list[tuple[str, DesignSpec]]:
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """O coeficiente de sustentação integrado no corpo, e a área de planta que serve de referência.
+
+        ``dF = −Cp · n · dA`` sobre a pele fechada: a componente vertical é a sustentação, e a área de referência é a
+        metade da área projetada (``Σ|n_z|·dA/2``), que é a planta da asa — a mesma convenção do coeficiente que vem
+        do vortex lattice. As áreas vêm da malha da família (:meth:`geometry_mesh`), não do espaçamento entre pontos:
+        num bordo de ataque curvo as duas coisas são diferentes, e é ali que está o pico de sucção.
+
+        É a métrica que o L2 do campo não mostra: um modelo pode acertar cada ponto e errar a integral.
+        """
+        from .lpm_meshes import vertex_areas, vertex_normals
+
+        cp = np.asarray(field, dtype=np.float64).reshape(-1)
+        mesh = self.geometry_mesh(spec)
+        if mesh is None or len(cp) != len(mesh[0]):
+            return {}
+        vertices, faces = mesh
+        area = vertex_areas(vertices, faces)
+        normal = vertex_normals(vertices, faces)
+        lift = float(np.sum(-cp * normal[:, 2] * area))
+        reference = 0.5 * float(np.sum(np.abs(normal[:, 2]) * area))
+        if reference <= 0.0:
+            return {}
+        return {"cl": lift / reference}
         """A 60 deg swept, 18 % thick wing at M 0.93: outside the planform and beyond the Mach the family trains on."""
         shape = np.round(naca4("2415"), 6)
         geometry = {"aspect_ratio": 3.0, "taper": 0.2, "sweep_le_deg": 60.0, "dihedral_deg": 8.0,
@@ -287,6 +330,7 @@ class FinHeatSink3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 5 * 5 * (3 + 5 * 7)
     tolerance = 0.05
+    equations = EQUATIONS["pp_fin3d"]
     geometry_params = {"fin_height_mm": (12.0, 40.0), "fin_thickness_mm": (1.0, 3.0),
                        "length_mm": (50.0, 90.0), "base_thickness_mm": (3.0, 8.0)}
     operating_params = {"power_w": (10.0, 80.0), "h_w_m2k": (25.0, 120.0), "t_inf_c": (15.0, 40.0)}
@@ -327,6 +371,69 @@ class FinHeatSink3D(FieldFamily):
             nrm.append(q)
         return np.concatenate(pts), np.concatenate(nrm)
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """O dissipador como corpo: a base e as sete aletas, cada uma uma caixa fechada.
+        A nuvem amostra só as faces expostas — o topo da base e as cinco faces de cada aleta —, então a conectividade
+        não está nela. Mas a geometria está: ``_boxes`` escreve as duas caixas de cada peça, e a malha sai daí. É o
+        caso em que as pastilhas mais mentem: a aleta tem 1 a 3 mm de espessura, a vizinhança mais próxima de um ponto
+        dela está na face oposta, e a normal estimada por PCA aponta para o lado errado.
+        """
+        from .lpm_meshes import box_mesh, merge
+
+        base, fins = self._boxes(spec)
+        return merge(box_mesh(base[0], base[1], n=3), *[box_mesh(lo, hi, n=3) for lo, hi in fins])
+
+    def _exposed_areas(self, spec: DesignSpec) -> np.ndarray:
+        """A área de cada ponto exposto, na ordem em que :meth:`points_and_normals` os escreve.
+
+        Sem ela não há balanço de calor: ``h·Σ(T − T∞)·dA`` precisa da área de cada ponto, e a área de uma face de
+        caixa é uma conta, não uma estimativa. A ordem é a do ``_box_grid``: primeiro as três faces expostas da base,
+        depois as cinco de cada aleta.
+        """
+        g = spec.geometry
+        n = N_FINS
+        length = g["length_mm"] * 1e-3
+        t_f = g["fin_thickness_mm"] * 1e-3
+        h_f = g["fin_height_mm"] * 1e-3
+        t_b = g["base_thickness_mm"] * 1e-3
+        width = (2 * n + 1) * t_f                       # as aletas e os vãos têm a mesma espessura
+        cells = 5 * 5                                   # o `_box_grid` amostra 5 x 5 por face
+
+        def face(area: float) -> np.ndarray:
+            return np.full(cells, area / cells)
+
+        areas = [face(length * width), face(width * t_b), face(length * t_b)]        # base: z+, x+, y−
+        for _ in range(n):
+            areas += [face(t_f * h_f), face(t_f * h_f), face(length * h_f), face(length * h_f), face(length * t_f)]
+        return np.concatenate(areas)
+
+    def field_integral(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> float | None:
+        """O calor que as superfícies expostas entregam ao ar, em watts — o balanço que o sólido tem de fechar.
+
+        É a conservação desta família: o sólido não acumula, então tudo o que entra pela base sai por convecção. A
+        nuvem amostra três das cinco faces da base (as outras duas são o plano de simetria e a face oposta), então a
+        mesma conta na **referência** não dá a potência declarada ao último dígito — dá o que a quadratura da família
+        vê, e é esse número que é o piso do portão: o portão compara a previsão com a referência na mesma conta, e o
+        erro de quadratura se cancela.
+        """
+        areas = self._exposed_areas(spec)
+        values = np.asarray(field, dtype=np.float64).reshape(len(areas), -1)[:, 0]
+        h = float(spec.operating["h_w_m2k"])
+        return float(np.sum(h * (values - float(spec.operating["t_inf_c"])) * areas))
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """A resistência térmica — o número pelo qual o dissipador existe.
+
+        ``R_th = (T_max − T∞)/Q`` é o que um projeto escolhe a geometria por; um modelo que acerta o campo em L2 e erra
+        ``R_th`` em 15 % escolheu a geometria errada sem aparecer no relatório. O calor total não entra aqui porque a
+        sua quadratura tem um viés próprio (ver :meth:`field_integral`); o que entra é a temperatura de pico, que não
+        depende de área.
+        """
+        areas = self._exposed_areas(spec)
+        values = np.asarray(field, dtype=np.float64).reshape(len(areas), -1)[:, 0]
+        return {"r_th_k_per_w": (float(values.max()) - float(spec.operating["t_inf_c"]))
+                                / float(spec.operating["power_w"])}
+
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """A sink with 12x the convection coefficient and 4x the power of the trained family."""
         return [("a 480 W sink at 900 W/m2K",
@@ -348,7 +455,6 @@ class FinHeatSink3D(FieldFamily):
         geo = shapes[0]
         for s in shapes[1:]:
             geo = im.union(geo, s)
-        disc = im.Discretization(geo, self._h(spec), order=1)
         k = 200.0                                        # aluminium 6061, W/m.K
         bcs = [
             im.HeatInput(spec.operating["power_w"],
@@ -356,9 +462,22 @@ class FinHeatSink3D(FieldFamily):
             im.Convection(spec.operating["h_w_m2k"], spec.operating["t_inf_c"],
                           where=lambda X: X[:, 2] > base[0][2] + 1e-6),
         ]
-        sol = im.solve_heat(disc, k, 0.0, bcs)
         pts, _ = self.points_and_normals(spec)
-        return sol(pts)[:, None]
+        # A fin is thinner than the background cell in most of this design space — the gap is as wide as the fin, and
+        # a 1 mm fin on the 8 mm grid the cost budget allows is not resolved where its faces fall inside cells the
+        # grid classifies as outside the body. Rather than refuse the design space, the grid is halved until the whole
+        # surface reads back finite; about one design in fifty needs it, so the average cost barely moves and no
+        # dataset gets a NaN.
+        h = self._h(spec)
+        for _ in range(3):
+            disc = im.Discretization(geo, h, order=1)
+            sol = im.solve_heat(disc, k, 0.0, bcs)
+            field = sol(pts)[:, None]
+            if np.isfinite(field).all():
+                return field
+            h *= 0.5
+        raise ValueError(f"{self.name}: the fin surface is not resolved even at h = {h * 2:.2e} m "
+                         f"({spec.label}); the reference cannot represent this geometry")
 
 
 def _occ_boxes(boxes) -> Callable:                                  # noqa: F821 - gmsh builds it
@@ -394,6 +513,7 @@ class Bracket3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 2 * 6 * 4 * 4
     tolerance = 0.08
+    equations = EQUATIONS["pp_bracket3d"]
     geometry_params = {"arm_mm": (60.0, 100.0), "width_mm": (25.0, 60.0), "thickness_mm": (6.0, 14.0),
                        "upright_mm": (40.0, 80.0)}
     operating_params = {"load_n": (50.0, 500.0)}
@@ -427,6 +547,23 @@ class Bracket3D(FieldFamily):
         p1, n1 = _box_grid(foot[0], foot[1], 4)
         p2, n2 = _box_grid(up[0], up[1], 4)
         return np.concatenate([p1, p2]), np.concatenate([n1, n2])
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """As duas chapas como malha fechada: seis retângulos por caixa, na mesma grade 4 x 4 dos pontos.
+
+        O suporte é a união de duas caixas, e uma caixa tem superfície escrita à mão: seis blocos de ``n x n`` pontos,
+        cada um um retângulo. A malha usa os mesmos pontos que o modelo vê e só acrescenta a vizinhança — o corpo fica
+        fechado, e um render de um corpo fechado é um corpo.
+        """
+        from .lpm_meshes import grid_shell, merge, weld
+
+        foot, up = self._plates(spec)
+        blocks = []
+        for low, high in (foot, up):
+            points, _ = _box_grid(low, high, 4)
+            faces = np.vstack([grid_shell(4, 4, offset=block * 16) for block in range(6)])
+            blocks.append(weld(points, faces))          # as seis faces compartilham as quinas: solda e fecha
+        return merge(*blocks)
 
     def _mesh_size(self, spec: DesignSpec) -> float:
         """Half the plate thickness, so bending has elements through it, but never finer than a twentieth of the arm:
@@ -502,6 +639,8 @@ class ScarfedNozzle3D(FieldFamily):
     characteristic_length_m = 0.25
     n_points = 16 * 8
     tolerance = 0.03
+    equations = EQUATIONS["pp_nozzle3d"]
+    render_view = "side"                                # o eixo do bocal é x: a vista de perfil mostra o alargamento
     geometry_params = {"area_ratio_exit": (2.0, 20.0), "throat_radius_m": (0.020, 0.080),
                        "half_angle_deg": (10.0, 25.0), "scarf_deg": (0.0, 18.0)}
     operating_params = {"gamma": (1.15, 1.30)}
@@ -558,6 +697,26 @@ class ScarfedNozzle3D(FieldFamily):
         normals = -np.broadcast_to(base[None, :, :], (self.N_AX, self.N_TH, 3)).reshape(-1, 3)
         return points, normals
 
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A parede como malha: a grade ``(N_AX, N_TH)`` que já produz os pontos, com a costura fechada.
+
+        O bocal é um cone de revolução, então os pontos da amostra **são** a superfície: o que faltava era dizer quais
+        são vizinhos. Sem isso o render de 128 pontos é uma explosão de pastilhas; com isso é o cone que eles
+        sustentam — aberto na garganta e na saída, que é a geometria de verdade.
+
+        As faces saem orientadas para fora do eixo: a grade é escrita ao longo do eixo e em torno dele, e a ordem que
+        ``grid_shell`` produz as deixa para dentro — o que não muda a figura, mas muda o sinal do volume, e um corpo
+        com as faces ao contrário é um erro que a imagem não mostra.
+        """
+        from .lpm_meshes import align, grid_shell
+
+        points, _ = self.points_and_normals(spec)
+        faces = grid_shell(self.N_AX, self.N_TH, wrap=True)
+        middle = points[faces].mean(axis=1)
+        radial = middle.copy()
+        radial[:, 0] = 0.0                                   # o eixo do bocal é x: para fora é o raio em (y, z)
+        return points, align(points, faces, radial)
+
     def field(self, spec: DesignSpec) -> np.ndarray:
         from pinneapple_physics.closed_form.compressible import isentropic_ratios
         from pinneapple_physics.closed_form.rocket_nozzle import mach_from_area_ratio
@@ -577,6 +736,17 @@ class ScarfedNozzle3D(FieldFamily):
         if spec.geometry["area_ratio_exit"] < 1.0:
             return "the exit must be larger than the throat"
         return ""
+
+    def field_boundaries(self, spec: DesignSpec, points: np.ndarray) -> list[tuple[str, np.ndarray, float]]:
+        """A garganta é sônica: o modelo exige ``M = 1`` ali, e a previsão tem de reproduzir isso.
+
+        Não é um contorno de parede — é a hipótese do próprio modelo de referência (a área mínima é a área crítica),
+        e é por isso que ela serve de portão: um modelo que aprendeu a forma do campo sem aprender a garganta erra
+        exatamente na estação que fixa a vazão. A máscara cobre só o canal do Mach, na primeira estação.
+        """
+        mask = np.zeros((int(np.prod(self.N_AX * self.N_TH)), 2), dtype=bool)
+        mask[: self.N_TH, 0] = True                   # a primeira estação, canal 0 (mach)
+        return [("garganta sônica (M = 1)", mask, 1.0)]
 
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         """A 35 deg scarf with an area ratio of 40: twice the trained angle and twice the trained expansion."""
@@ -614,6 +784,7 @@ class TubeSheet3D(FieldFamily):
     characteristic_length_m = 0.10
     n_points = 9 * 6 * 3 + 2 * 4 * 4
     tolerance = 0.05
+    equations = EQUATIONS["pp_exchanger3d"]
     geometry_params = {"bore_radius_mm": (2.5, 6.0), "pitch_mm": (14.0, 30.0), "thickness_mm": (12.0, 30.0),
                        "margin_mm": (8.0, 20.0)}
     operating_params = {"t_hot_c": (80.0, 180.0), "t_cold_c": (15.0, 45.0),
@@ -667,6 +838,21 @@ class TubeSheet3D(FieldFamily):
             faces.append(pts)
             face_n.append(np.tile([0.0, 0.0, sign], (len(pts), 1)))
         return np.concatenate([wall] + faces), np.concatenate([wall_n] + face_n)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A chapa e os nove tubos que a atravessam: o espelho de tubos, fechado.
+
+        A nuvem tem as paredes dos furos e dezesseis pontos soltos em cada face, e uma chapa furada não se remonta a
+        partir disso. O corpo, porém, é ``_plate``: uma caixa e nove eixos. A malha é a caixa sólida mais nove tubos de
+        parede fina que a atravessam de fora a fora — que é como o espelho de tubos é de verdade, e a parede de dentro
+        do tubo é exatamente a superfície onde a família lê o campo.
+        """
+        from .lpm_meshes import box_mesh, merge, tube_shell
+
+        (lo, hi), r_b, thickness, _, centres = self._plate(spec)
+        tubes = [tube_shell(np.array([cx, cy]), r_b, 0.35 * r_b, -0.2 * thickness, 1.2 * thickness)
+                 for cx, cy in centres]
+        return merge(box_mesh(lo, hi, n=6), *tubes)
 
     def _h(self, spec: DesignSpec) -> float:
         """A quarter of the pitch: the metal between two bores is what the field turns on."""

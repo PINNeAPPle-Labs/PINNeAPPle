@@ -29,6 +29,7 @@ import math
 
 import numpy as np
 
+from .lpm_equations import EQUATIONS
 from .lpm_pipeline import DesignSpec, FieldFamily, Reference
 
 __all__ = ["AIRFOIL", "BRACKET", "EXCHANGER", "FIN", "NOZZLE"]
@@ -60,6 +61,7 @@ class FinHeatSink(FieldFamily):
     characteristic_length_m = 0.05
     n_points = 96
     tolerance = 0.05
+    equations = EQUATIONS["pp_fin"]
     geometry_params = {"n_fins": (6.0, 18.0), "fin_thickness_m": (0.001, 0.0025),
                        "fin_pitch_m": (0.005, 0.010), "fin_height_m": (0.010, 0.045),
                        "base_depth_m": (0.030, 0.080), "base_thickness_m": (0.003, 0.010)}
@@ -91,6 +93,13 @@ class FinHeatSink(FieldFamily):
                     "base_thickness_m": float(rng.uniform(*self.geometry_params["base_thickness_m"])),
                     "base_width_m": n * pitch}
         raise RuntimeError("pp_fin: could not draw a geometry inside the reference's own limits")
+
+    def geometry_from_unit(self, geometry: dict[str, float]) -> dict[str, float]:
+        """Round the fin count and derive the base width, which is what the reference reads instead of the pitch."""
+        g = dict(geometry)
+        g["n_fins"] = float(max(2, int(round(g["n_fins"]))))
+        g["base_width_m"] = g["n_fins"] * float(g["fin_pitch_m"])
+        return g
 
     def sample_operating(self, rng: np.random.Generator) -> dict[str, float]:
         """Still air (the natural-convection branch) or a forced flow well inside the forced correlation's range.
@@ -279,6 +288,7 @@ class JoukowskiAirfoil(FieldFamily):
     characteristic_length_m = 0.5
     n_points = 120
     tolerance = 0.05
+    equations = EQUATIONS["pp_airfoil"]
     geometry_params = {"thickness_x_c_m": (-0.090, -0.010), "camber_y_c_m": (0.0, 0.060)}
     operating_params = {"alpha_deg": (-4.0, 14.0)}
     reference = Reference(
@@ -304,6 +314,32 @@ class JoukowskiAirfoil(FieldFamily):
     def field(self, spec: DesignSpec) -> np.ndarray:
         cp, _, _ = _joukowski_cp(*self._circle(spec), self.n_points, spec.operating["alpha_deg"])
         return cp[:, None]
+
+    def engineering_metrics(self, spec: DesignSpec, points: np.ndarray, field: np.ndarray) -> dict[str, float]:
+        """A sustentação e o arrasto de pressão, integrados no contorno fechado — por metro de envergadura.
+
+        A força sobre o corpo por unidade de envergadura é ``−∮ p n ds``; com ``Cp`` no lugar de ``p`` o resultado já é
+        o coeficiente. Cada painel leva a média de ``Cp`` dos seus dois extremos e a normal externa do ponto, e a
+        projeção em sustentação e arrasto gira o par pelo ângulo de ataque — integrar sem girar daria a força em eixos
+        do corpo, que é outra quantidade.
+
+        É a métrica que o L2 não vê: um modelo pode acertar a distribuição de ``Cp`` e errar 10 % da área sob ela.
+        """
+        cp = np.asarray(field, dtype=np.float64).reshape(-1)
+        surface, normals = self.points_and_normals(spec)
+        if len(cp) != len(surface):
+            return {}
+        following = np.roll(np.arange(len(cp)), -1)
+        ds = np.linalg.norm(surface[following] - surface, axis=1)          # o comprimento de cada painel
+        panel = 0.5 * (cp + cp[following])                                 # a média de Cp no painel
+        # a corda é a referência do coeficiente: a integral de Cp dá a força por unidade de pressão dinâmica em
+        # metros, e dividir pela corda é o que a transforma em Cl — sem isso o número cresce com o tamanho do corpo
+        chord = float(np.ptp(surface[:, 0]))
+        cx = -float(np.sum(panel * normals[:, 0] * ds)) / chord
+        cy = -float(np.sum(panel * normals[:, 1] * ds)) / chord
+        alpha = math.radians(float(spec.operating["alpha_deg"]))
+        return {"cl": cy * math.cos(alpha) - cx * math.sin(alpha),
+                "cd_pressure": cx * math.cos(alpha) + cy * math.sin(alpha)}
 
     def ood_probes(self) -> list[tuple[str, DesignSpec]]:
         return [
@@ -339,6 +375,7 @@ class ConicalNozzle(FieldFamily):
     characteristic_length_m = 0.25
     n_points = 100
     tolerance = 0.02
+    equations = EQUATIONS["pp_nozzle"]
     geometry_params = {"area_ratio_exit": (2.0, 25.0), "chamber_ratio": (2.5, 12.0),
                        "throat_radius_m": (0.020, 0.080), "half_angle_deg": (8.0, 30.0)}
     operating_params = {"gamma": (1.15, 1.30), "r_gas_j_kg_k": (250.0, 400.0)}
@@ -432,6 +469,7 @@ class ShellTubeExchanger(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 80
     tolerance = 0.02
+    equations = EQUATIONS["pp_exchanger"]
     geometry_params = {"tube_od_m": (0.010, 0.025), "n_tubes": (20.0, 160.0), "shell_id_m": (0.10, 0.35),
                        "length_m": (0.6, 3.5), "baffle_spacing_m": (0.05, 0.25)}
     operating_params = {"m_dot_shell_kg_s": (0.5, 3.5), "m_dot_tube_kg_s": (4.0, 12.0)}
@@ -561,6 +599,7 @@ class LoadedBracket(FieldFamily):
     characteristic_length_m = 1.0
     n_points = 96
     tolerance = 0.05
+    equations = EQUATIONS["pp_bracket"]
     geometry_params = {"leg_a_m": (0.40, 1.60), "leg_b_m": (0.30, 1.20), "leg_thickness_m": (0.05, 0.20)}
     operating_params = {"load_n": (1.0e3, 3.0e4), "angle_deg": (-60.0, 60.0), "e_gpa": (60.0, 210.0)}
     reference = Reference(

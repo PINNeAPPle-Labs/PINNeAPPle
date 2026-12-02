@@ -43,6 +43,7 @@
    "FlowSpec": "from .flow_card import FlowSpec",
    "GOOD": "from .record import GOOD",
    "Gate": "from .record import Gate",
+   "GeometrySimilarity": "from .geometry_similarity import GeometrySimilarity",
    "Horizon": "from .record import Horizon",
    "Measurement": "from .record import Measurement",
    "NO_SKILL": "from .record import NO_SKILL",
@@ -68,6 +69,7 @@
    "calibration_uncertainty": "from .adapters import calibration_uncertainty",
    "cfd_surrogate_trust": "from .producers import cfd_surrogate_trust",
    "correction_checks": "from .corrections import correction_checks",
+   "describe_geometry": "from .geometry_similarity import describe_geometry",
    "domain_from_gate": "from .adapters import domain_from_gate",
    "energy_balance": "from .flow_card import energy_balance",
    "ensemble_trust": "from .producers import ensemble_trust",
@@ -76,6 +78,7 @@
    "flow_checks": "from .flow_card import flow_checks",
    "from_ensemble": "from .adapters import from_ensemble",
    "from_solution": "from .adapters import from_solution",
+   "geometry_embedding": "from .geometry_similarity import geometry_embedding",
    "horizon_of_trust": "from .adapters import horizon_of_trust",
    "kovasznay_case": "from .producers import kovasznay_case",
    "mass_balance": "from .flow_card import mass_balance",
@@ -99,6 +102,20 @@
    "trust": "def(model, data=None, problem=None, **options)",
    "verification_measurement": "def(verification, *, source='pinneapple_decision.verifiers')",
    "weather_horizon": "def(horizons, *, requested_lead=None, source='pinneapple_physics.weather.evaluate.horizons')"
+  },
+  "pinneapple_analysis.trust.benchmark": {
+   "Case": {
+    "class": [],
+    "methods": {
+     "as_calibration_case": "()"
+    }
+   },
+   "cfd_surrogate_cases": "def()",
+   "family_cases": "def(family)",
+   "five_family_cases": "def()",
+   "measure": "def()",
+   "table": "def(report=None)",
+   "write": "def(path='results/certificate_five_families.json', *, report=None)"
   },
   "pinneapple_analysis.trust.certificate": {
    "Calibration": {
@@ -270,6 +287,23 @@
    "weather_trust": "def(*, kind='weather', lead_h=48.0)",
    "zonal_wind": "def(lat=None, lon=None)"
   },
+  "pinneapple_analysis.trust.geometry_similarity": {
+   "GeometrySimilarity": {
+    "class": [],
+    "methods": {
+     "scale": "()",
+     "fit": "(embeddings, *, calibration=None, names=None, k=5, level=0.99)",
+     "nearest": "(embeddings)",
+     "scores": "(embeddings)",
+     "score": "(embedding)",
+     "assess": "(embeddings)",
+     "to_check": "(score, *, limit=0.9, name='geometric similarity', critical=False)",
+     "to_dict": "()"
+    }
+   },
+   "describe_geometry": "def(vertices, faces)",
+   "geometry_embedding": "def(vertices, faces)"
+  },
   "pinneapple_analysis.trust.producers": {
    "cfd_surrogate_trust": "def(reynolds=70.0, *, n=GRID, modes=(3, 6), fit=None)",
    "emit": "def(folder)",
@@ -429,7 +463,8 @@
      "fit_from_bounds": "(domain_bounds)",
      "coord_bounds_from_checkpoint": "(checkpoint)",
      "ood_p_values": "(x)",
-     "score": "(model, x, *, residual_fn=None, residual_kwargs=None, ensemble=None)"
+     "score": "(model, x, *, residual_fn=None, residual_kwargs=None, ensemble=None)",
+     "authorize": "(model, x, *, residual_fn, max_residual_rmse, residual_kwargs=None)"
     }
    },
    "TrustScore": {
@@ -452,7 +487,8 @@
      "motivos": "()",
      "to_dict": "()",
      "from_dict": "(d)",
-     "to_markdown": "()"
+     "model_summary": "(llm, *, module='pinneapple_analysis.trust.trust_report')",
+     "to_markdown": "(*, summary=None)"
     }
    },
    "checagem_booleana": "def(nome, passou, *, fonte='', critica=False, peso=1.0, motivo_nao_executada='')",
@@ -484,7 +520,7 @@
   },
   "pinneapple_analysis.validation.analytical": {
    "compare_to_analytical": "def(model, analytical_fn, coord_names, domain_bounds, n_points=5000, field_names=None, device='cpu')",
-   "validate_against_solver": "def(model, solver_data, coord_names, field_names, device='cpu')"
+   "validate_against_solver": "def(model, solver_data, coord_names, field_names, device='cpu', *, prediction_protocol=None, reference_protocol=None)"
   },
   "pinneapple_analysis.validation.arena": {
    "ArenaBudget": "from .loop import ArenaBudget",
@@ -691,29 +727,47 @@
    "pointwise_error": "def(pred, ref)"
   },
   "pinneapple_analysis.validation.fault_injection": {
+   "BenchRow": "from .screening_bench import BenchRow",
    "BenchmarkProblem": "from .problems import BenchmarkProblem",
    "BurgersProblem": "from .problems import BurgersProblem",
    "Case": "from .problems import Case",
    "DATA_FAULTS": "from .faults import DATA_FAULTS",
    "DarcyProblem": "from .problems import DarcyProblem",
+   "DataOnlyDetector": "from .screening import DataOnlyDetector",
    "Dataset": "from .problems import Dataset",
    "DetectionMatrix": "from .matrix import DetectionMatrix",
    "Fault": "from .faults import Fault",
    "FaultInjectionReport": "from .matrix import FaultInjectionReport",
+   "HeatProblem": "from .problems import HeatProblem",
    "MODEL_FAULTS": "from .faults import MODEL_FAULTS",
+   "PHYSICS_KINDS": "from .screening import PHYSICS_KINDS",
+   "POISONING_MODES": "from .screening import POISONING_MODES",
    "PROBLEMS": "from .problems import PROBLEMS",
+   "ScreeningBenchmark": "from .screening_bench import ScreeningBenchmark",
+   "ScreeningError": "from .screening import ScreeningError",
+   "ScreeningRecord": "from .screening import ScreeningRecord",
    "annotations": "from __future__ import annotations",
    "auc": "from .matrix import auc",
+   "calibrate": "from .screening import calibrate",
    "check_library": "from .checks import check_library",
    "data_faults": "from .faults import data_faults",
    "dataset_checks": "from .checks import dataset_checks",
+   "dataset_manifest": "from .screening import dataset_manifest",
    "default_checks": "from .checks import default_checks",
    "flags": "from .checks import flags",
    "get_fault": "from .faults import get_fault",
    "get_problem": "from .problems import get_problem",
    "model_faults": "from .faults import model_faults",
+   "physics_checks": "from .screening import physics_checks",
+   "physics_score": "from .screening import physics_score",
+   "physics_scores": "from .screening import physics_scores",
+   "poison_dataset": "from .screening import poison_dataset",
    "run_fault_injection": "from .matrix import run_fault_injection",
-   "score": "from .checks import score"
+   "run_screening_benchmark": "from .screening_bench import run_screening_benchmark",
+   "score": "from .checks import score",
+   "screen_dataset": "from .screening import screen_dataset",
+   "surrogate_error": "from .screening_bench import surrogate_error",
+   "verify_screening": "from .screening import verify_screening"
   },
   "pinneapple_analysis.validation.fault_injection.checks": {
    "check_library": "def(problem)",
@@ -726,6 +780,7 @@
    "Fault": {
     "class": [],
     "methods": {
+     "applies_to": "(problem)",
      "documented_for": "(problem)"
     }
    },
@@ -815,15 +870,97 @@
      "cases": "()"
     }
    },
-   "get_problem": "def(problem, **options)"
+   "HeatProblem": {
+    "class": [
+     "BenchmarkProblem"
+    ],
+    "methods": {
+     "exact": "(case)",
+     "resolve": "(case, *, u0=None, k=None)",
+     "coords": "(case)",
+     "features": "(case)"
+    }
+   },
+   "get_problem": "def(problem, **options)",
+   "heat_solve": "def(u0, k, t_end, n_t, sub=10)",
+   "sine_basis": "def(n, modes=4)"
+  },
+  "pinneapple_analysis.validation.fault_injection.screening": {
+   "DataOnlyDetector": {
+    "class": [],
+    "methods": {
+     "__init__": "(method='pca', energy=0.99, max_components=64)",
+     "fit": "(reference)",
+     "scores": "(cases)"
+    }
+   },
+   "ScreeningError": {
+    "class": [
+     "ValueError"
+    ],
+    "methods": {}
+   },
+   "ScreeningRecord": {
+    "class": [],
+    "methods": {
+     "decisions": "()",
+     "quarantined": "()",
+     "quarantined_indices": "(split=None)",
+     "apply": "(dataset)",
+     "summary": "()",
+     "to_dict": "()",
+     "sign": "(key)"
+    }
+   },
+   "calibrate": "def(scores, alpha=0.01)",
+   "dataset_manifest": "def(dataset)",
+   "physics_checks": "def(problem, kinds=PHYSICS_KINDS)",
+   "physics_score": "def(problem, case, checks=None)",
+   "physics_scores": "def(problem, cases, checks=None)",
+   "poison_dataset": "def(problem, dataset, mode, fraction, magnitude=None, seed=0)",
+   "screen_dataset": "def(problem, dataset, reference=None, *, alpha=0.01, threshold=None, checks=None)",
+   "verify_screening": "def(envelope, key, manifest=None, expected=None)"
+  },
+  "pinneapple_analysis.validation.fault_injection.screening_bench": {
+   "BenchRow": {
+    "class": [],
+    "methods": {
+     "auc_data": "()",
+     "error_ratio": "()",
+     "control_ratio": "()",
+     "to_dict": "()"
+    }
+   },
+   "ScreeningBenchmark": {
+    "class": [],
+    "methods": {
+     "failures": "(min_physics_auc=0.95, max_data_auc=0.8, max_error_ratio=1.1)",
+     "passed": "(**kw)",
+     "table": "()",
+     "to_markdown": "()",
+     "to_dict": "()",
+     "save": "(path)"
+    }
+   },
+   "control_error": "def(problem, train, test, size, *, seed=0, draws=2, **kw)",
+   "run_screening_benchmark": "def(problems=('darcy_2d', 'heat_2d'), modes=tuple(POISONING_MODES), fractions=(0.01, 0.02, 0.05, 0.1), *, n_train=96, n_test=32, n_reference=128, alpha=0.01, seed=0, steps=800, control_draws=2, progress=None)",
+   "surrogate_error": "def(problem, train, test, *, seed=0, hidden=64, depth=2, steps=800, batch=32, lr=0.003)",
+   "surrogate_spread": "def(problem, train, test, seeds=(0, 1, 2), **kw)"
   },
   "pinneapple_analysis.validation.field_metrics": {
+   "BinnedSpectrumError": {
+    "class": [],
+    "methods": {
+     "to_dict": "()"
+    }
+   },
    "FieldErrorReport": {
     "class": [],
     "methods": {
      "to_dict": "()"
     }
    },
+   "binned_spectral_mse": "def(pred, target, *, ndim, n_bins=16, log_bins=True, eps=1e-30)",
    "field_error_metrics": "def(pred, target, *, ndim, bands=(4, 12), eps=1e-12)",
    "spectral_error_shells": "def(pred, target, ndim)"
   },
@@ -835,6 +972,18 @@
     }
    },
    "conclude": "def(name, good, bad, *, expect, family, physics, out_dir=None)"
+  },
+  "pinneapple_analysis.validation.mesh_adequacy": {
+   "Criterio": {
+    "class": [],
+    "methods": {
+     "to_dict": "()"
+    }
+   },
+   "indice_convergencia": "def(valores, razoes=None, fator_seguranca=1.25)",
+   "resolucao_da_linha": "def(centros, pontos)",
+   "resolver_jato": "def(delta_x, diametro, minimo=10.0)",
+   "verificar": "def(centros=None, pontos=None, valores=None, delta_x=None, diametro=None, razoes=None, minimo_por_diametro=10.0)"
   },
   "pinneapple_analysis.validation.metamorphic": {
    "Invariance": {
@@ -1823,6 +1972,17 @@
    "to_meshdata": "def(source, *, quality='normal', mesher='auto')",
    "volume_mesh": "def(source, h, *, quality='normal', out_dir=None, **kw)"
   },
+  "pinneapple_design.geometry.brep.circular_pattern": {
+   "circular_pattern": "def(centers, *, tolerance=1e-06)"
+  },
+  "pinneapple_design.geometry.brep.constrained_parameters": {
+   "Bound": {
+    "class": [],
+    "methods": {}
+   },
+   "generate_variant": "def(values, bounds, constraints, regenerate, verify)",
+   "validate_parameters": "def(values, bounds, constraints=())"
+  },
   "pinneapple_design.geometry.brep.diagnostics": {
    "discrete_curvature": "def(mesh)",
    "edge_continuity": "def(body, samples=16, angle_tolerance_deg=0.5, curvature_tolerance=0.01)",
@@ -1833,6 +1993,86 @@
    "vertex_face": "def(mesh)",
    "view_direction": "def(elev, azim)",
    "zebra": "def(mesh, normals, *, eye=None, axis=(0.0, 1.0, 0.0), n_stripes=16, sharpness=8.0, view=None)"
+  },
+  "pinneapple_design.geometry.brep.equivalence": {
+   "compare_invariants": "def(reference, candidate, tolerances)"
+  },
+  "pinneapple_design.geometry.brep.feature_confirmation": {
+   "classify_cylinder": "def(kind, curvature, radius, *, tolerance=0.05)",
+   "segment_faces": "def(faces, compatible)"
+  },
+  "pinneapple_design.geometry.brep.feature_hypotheses": {
+   "FeatureHypothesis": {
+    "class": [],
+    "methods": {}
+   },
+   "recognize": "def(descriptors)"
+  },
+  "pinneapple_design.geometry.brep.industrial_import": {
+   "body_descriptors": "def(bodies)",
+   "inspect_step": "def(path, *, backend='auto', heal=False)"
+  },
+  "pinneapple_design.geometry.brep.industrial_recipes": {
+   "HeatSinkRecipe": {
+    "class": [],
+    "methods": {
+     "validate": "()",
+     "build": "()"
+    }
+   },
+   "TubeRecipe": {
+    "class": [],
+    "methods": {
+     "validate": "()",
+     "build": "()"
+    }
+   },
+   "positive": "def(*values)"
+  },
+  "pinneapple_design.geometry.brep.industrial_study": {
+   "StudyCase": {
+    "class": [],
+    "methods": {}
+   },
+   "run_study": "def(designs, *, bounds, constraints, regenerate, verify_geometry, source_faces, describe_faces, setup, tolerance, mesh, verify_mesh, solve, verify_solution)"
+  },
+  "pinneapple_design.geometry.brep.mesh_face_descriptors": {
+   "describe_mesh": "def(body, mesh, *, length_scale)"
+  },
+  "pinneapple_design.geometry.brep.mesh_tag_transfer": {
+   "boundary_tags": "def(face_ids, assignments, *, require_all=True)"
+  },
+  "pinneapple_design.geometry.brep.parameter_candidates": {
+   "ParameterCandidate": {
+    "class": [],
+    "methods": {}
+   },
+   "discover_candidates": "def(descriptors)",
+   "rank_by_sensitivity": "def(candidates, sensitivities)"
+  },
+  "pinneapple_design.geometry.brep.parametric_recipe": {
+   "PlateRecipe": {
+    "class": [],
+    "methods": {
+     "validate": "()",
+     "build": "()"
+    }
+   }
+  },
+  "pinneapple_design.geometry.brep.pattern_recognition": {
+   "linear_pattern": "def(centers, *, tolerance=1e-06)"
+  },
+  "pinneapple_design.geometry.brep.semantic_mapping": {
+   "Face": {
+    "class": [],
+    "methods": {}
+   },
+   "adjacency": "def(faces)",
+   "map_faces": "def(source, target, *, tolerance, ambiguity=1e-08)",
+   "transfer_tags": "def(tags, mapping)"
+  },
+  "pinneapple_design.geometry.brep.setup_transfer": {
+   "transfer_setup": "def(setup, mapping)"
   },
   "pinneapple_design.geometry.brep.step": {
    "CadBody": {
@@ -1854,6 +2094,13 @@
   "pinneapple_design.geometry.brep.study": {
    "step_study": "def(geometry, quality='normal', mesher='auto', stripes=6, refine_view=True, max_faces=150000, bake_formats=('stl',), max_input_mb=None, name=None, out_dir=None)"
   },
+  "pinneapple_design.geometry.brep.study_surrogate": {
+   "StudyModel": {
+    "class": [],
+    "methods": {}
+   },
+   "train_study": "def(cases, encode, train, qualify, *, minimum_cases=2)"
+  },
   "pinneapple_design.geometry.brep.tessellate": {
    "TessMesh": {
     "class": [],
@@ -1870,6 +2117,9 @@
    },
    "circle_segments": "def(radius, sweep_rad, tol, angle_deg)",
    "tessellate": "def(body, quality='normal', mesher='auto')"
+  },
+  "pinneapple_design.geometry.brep.variant_repair": {
+   "repair_variant": "def(initial, propose, validate, fingerprint, *, attempts=3, fallback=None)"
   },
   "pinneapple_design.geometry.core": {
    "GeometryAsset": "from .geometry import GeometryAsset",
@@ -2007,7 +2257,7 @@
   },
   "pinneapple_design.geometry.mesh.generate": {
    "estimate_elements": "def(dim, measure, boundary, h, refine, boundary_layer)",
-   "generate_mesh": "def(geometry='box', dimensions=None, h=0.25, scale=1.0, refine=None, boundary_layer=None, out_dir=None, origin=None, max_input_mb=None, max_elements=MAX_ELEMENTS)"
+   "generate_mesh": "def(geometry='box', dimensions=None, h=0.25, scale=1.0, refine=None, boundary_layer=None, out_dir=None, origin=None, max_input_mb=None, max_elements=MAX_ELEMENTS, vertices=None, enclosure=None)"
   },
   "pinneapple_design.geometry.mesh.mesher_2d": {
    "Mesh2D": {
@@ -2055,15 +2305,21 @@
    "surface_from_pointcloud": "def(points, *, normals=None, method='poisson', depth=8, alpha=0.0, density_quantile=0.05)"
   },
   "pinneapple_neural.architectures.neural_operators": {
+   "ChebyshevBranchOperator": "from .chebyshev import ChebyshevBranchOperator",
+   "ChebyshevPolynomialNeuralOperator": "from .chebyshev import ChebyshevPolynomialNeuralOperator",
    "FNO2d": "from .fno import FNO2d",
    "FourierNeuralOperator": "from .fno import FourierNeuralOperator",
+   "HadamardDeepONet": "from .chebyshev import HadamardDeepONet",
    "MLPFNOSurrogate": "from .fno import MLPFNOSurrogate",
+   "ModulatedPolynomialLayer": "from .chebyshev import ModulatedPolynomialLayer",
    "NeuralOperatorBase": "from .base import NeuralOperatorBase",
    "NeuralOperatorCatalog": "from .registry import NeuralOperatorCatalog",
    "OperatorOutput": "from .base import OperatorOutput",
    "PhysicsAttention": "from .transolver import PhysicsAttention",
    "Transolver": "from .transolver import Transolver",
-   "TransolverLite": "from .transolver import TransolverLite"
+   "TransolverLite": "from .transolver import TransolverLite",
+   "chebyshev_basis": "from .chebyshev import chebyshev_basis",
+   "chebyshev_features": "from .chebyshev import chebyshev_features"
   },
   "pinneapple_neural.architectures.neural_operators.base": {
    "NeuralOperatorBase": {
@@ -2079,6 +2335,46 @@
     "class": [],
     "methods": {}
    }
+  },
+  "pinneapple_neural.architectures.neural_operators.chebyshev": {
+   "ChebyshevBranchOperator": {
+    "class": [
+     "NeuralOperatorBase"
+    ],
+    "methods": {
+     "__init__": "(n_steps, grid, out_dim=2, field_dim=3, trunk_degree=6, branch_order=6, branch_depth=6, branch_hidden=64, modulation_dim=32, parameter_dim=2, saturation_channel=0)",
+     "forward": "(field_coords, theta, times, *, y_true=None, return_loss=False)"
+    }
+   },
+   "ChebyshevPolynomialNeuralOperator": {
+    "class": [
+     "NeuralOperatorBase"
+    ],
+    "methods": {
+     "__init__": "(coordinate_dim=3, parameter_dim=2, out_dim=2, order=6, depth=6, hidden_dim=64, modulation_dim=32)",
+     "forward": "(coords, theta, *, y_true=None, return_loss=False)"
+    }
+   },
+   "HadamardDeepONet": {
+    "class": [
+     "NeuralOperatorBase"
+    ],
+    "methods": {
+     "__init__": "(in_channels, n_steps, grid, out_dim=2, branch_width=16, branch_depth=3, trunk_hidden=32, saturation_channel=0)",
+     "forward": "(branch_fields, times, *, y_true=None, return_loss=False)"
+    }
+   },
+   "ModulatedPolynomialLayer": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(phi_dim, hidden_dim, modulation_dim=32, parameter_dim=2)",
+     "forward": "(phi, theta, hidden)"
+    }
+   },
+   "chebyshev_basis": "def(z, order)",
+   "chebyshev_features": "def(coords, order)"
   },
   "pinneapple_neural.architectures.neural_operators.deeponet": {
    "DeepONet": {
@@ -2794,6 +3090,7 @@
    "OperatorInference": "from .opinf import OperatorInference",
    "POD": "from .pod import POD",
    "ParametricPOD": "from .parametric import ParametricPOD",
+   "PhysicsInformedROM": "from .physics_residual import PhysicsInformedROM",
    "ROMBase": "from .base import ROMBase",
    "ROMCatalog": "from .registry import ROMCatalog",
    "ROMHybrid": "from .rom_hybrid import ROMHybrid",
@@ -2802,6 +3099,7 @@
    "ReducedModel": "from .study import ReducedModel",
    "SINDy": "from .sindy import SINDy",
    "TrustedLatentSurrogate": "from .trusted import TrustedLatentSurrogate",
+   "fit_physics_informed_rom": "from .physics_residual import fit_physics_informed_rom",
    "fit_reduced_model": "from .study import fit_reduced_model",
    "latin_hypercube": "from .parametric import latin_hypercube",
    "rom_study": "from .study import rom_study",
@@ -2929,6 +3227,7 @@
      "b": "()",
      "fit": "(a)",
      "rollout": "(a0, steps)",
+     "rollout_differentiable": "(a0, steps)",
      "fit_continuous": "(a, *, dt, diff='central', drop_ends=True)",
      "rollout_continuous": "(a0, *, dt, steps, integrator='rk4')",
      "forward": "(a, *, return_loss=False)"
@@ -2952,6 +3251,21 @@
     }
    },
    "latin_hypercube": "def(n, bounds, seed=0)"
+  },
+  "pinneapple_neural.architectures.rom.physics_residual": {
+   "PhysicsInformedROM": {
+    "class": [],
+    "methods": {
+     "r": "()",
+     "latents": "(snapshots)",
+     "decode_trajectory": "(a)",
+     "residual_of": "(a)",
+     "rollout": "(a0, steps, *, refined=True)",
+     "predict": "(a0, steps, *, refined=True)",
+     "predict_from_field": "(snapshot, steps, *, refined=True)"
+    }
+   },
+   "fit_physics_informed_rom": "def(snapshots, *, pod, residual, field_shape, kind='opinf', weight_residual=1.0, epochs=200, lr=0.001, log_every=0)"
   },
   "pinneapple_neural.architectures.rom.pod": {
    "POD": {
@@ -3949,6 +4263,12 @@
    "plate_fin_heatsink": "from . import plate_fin_heatsink",
    "rocket_nozzle": "from . import rocket_nozzle"
   },
+  "pinneapple_physics.closed_form.analyses": {
+   "acoustics_helmholtz_frequency": "def(port_radius_m, port_length_m, cabinet_volume_l, end_correction_factor=1.7)",
+   "pipe_friction_factor": "def(Re, rel_rough=0.0)",
+   "pipe_pressure_drop": "def(f, L, D, rho, U)",
+   "thermal_fin_array_base_temperature": "def(k_material_w_mk, h_conv_w_m2k, n_fins, fin_thickness_m, fin_length_m, transverse_extent_m, spacing_extent_m, base_thickness_m, power_w, t_ambient_c)"
+  },
   "pinneapple_physics.closed_form.burgers": {
    "burgers_sine_exact": "def(x, t, nu, n_nodes=120)",
    "burgers_sine_inviscid_exact": "def(x, t)"
@@ -4123,6 +4443,7 @@
    "ConditionSpec": "from .conditions import ConditionSpec",
    "DataConstraint": "from .conditions import DataConstraint",
    "DirichletBC": "from .conditions import DirichletBC",
+   "DynamicSmagorinskyResiduals": "from .turbulence_presets import DynamicSmagorinskyResiduals",
    "InitialCondition": "from .conditions import InitialCondition",
    "KOmegaSSTResiduals": "from .turbulence_presets import KOmegaSSTResiduals",
    "NeumannBC": "from .conditions import NeumannBC",
@@ -4133,11 +4454,14 @@
    "RobinBC": "from .conditions import RobinBC",
    "SST_CONSTS": "from .turbulence_presets import SST_CONSTS",
    "ScaleSpec": "from .scales import ScaleSpec",
+   "SmagorinskyResiduals": "from .turbulence_presets import SmagorinskyResiduals",
    "SpalartAllmarasResiduals": "from .turbulence_presets import SpalartAllmarasResiduals",
    "WALEResiduals": "from .turbulence_presets import WALEResiduals",
+   "apply_stencil": "from .turbulence_presets import apply_stencil",
    "burgers_1d_default": "from .presets.academics import burgers_1d_default",
    "channel_flow_3d": "from .presets.cfd import channel_flow_3d",
    "darcy_pressure_only_3d_default": "from .presets.industry import darcy_pressure_only_3d_default",
+   "filter_stencil": "from .turbulence_presets import filter_stencil",
    "get_pde_family": "from .capabilities import get_pde_family",
    "get_preset": "from .presets.registry import get_preset",
    "get_rans_preset": "from .turbulence_presets import get_rans_preset",
@@ -4157,6 +4481,7 @@
    "steady_heat_conduction_3d_default": "from .presets.industry import steady_heat_conduction_3d_default",
    "suggest_problem_spec": "from .capabilities import suggest_problem_spec",
    "transient_heat_3d_default": "from .presets.industry import transient_heat_3d_default",
+   "van_driest": "from .turbulence_presets import van_driest",
    "wave_ultrasound_3d_default": "from .presets.industry import wave_ultrasound_3d_default"
   },
   "pinneapple_physics.pde_environment.builder": {
@@ -4192,9 +4517,9 @@
     "methods": {}
    },
    "get_pde_family": "def(kind_or_alias)",
-   "identify_pde": "def(description)",
+   "identify_pde": "def(description, llm=None)",
    "list_pde_families": "def()",
-   "suggest_problem_spec": "def(description)"
+   "suggest_problem_spec": "def(description, llm=None)"
   },
   "pinneapple_physics.pde_environment.condition_sampling": {
    "box_face_normals": "def(points, domain_bounds, coords, time_coord='t')",
@@ -4441,12 +4766,30 @@
    }
   },
   "pinneapple_physics.pde_environment.turbulence_presets": {
+   "DynamicSmagorinskyResiduals": {
+    "class": [
+     "_LESResiduals3D"
+    ],
+    "methods": {
+     "__init__": "(nu=1e-05, delta=1.0, test_ratio=2.0, neighbors=8, kernel='gaussian', bandwidth=None, averaging='batch', clip=True, cs_max=None, deviatoric=True, stencil=None, spatial_indices=(0, 1, 2), t_index=3)",
+     "sgs_viscosity": "(g, S, U, delta, x)"
+    }
+   },
    "KOmegaSSTResiduals": {
     "class": [],
     "methods": {
      "__init__": "(nu=1e-05, rho=1.0, consts=None)",
      "eddy_viscosity": "(k, omega, S_mag, F2=1.0)",
      "channel_residuals": "(y, U, k, omega, u_tau=1.0, delta=1.0, F2=1.0)"
+    }
+   },
+   "SmagorinskyResiduals": {
+    "class": [
+     "_LESResiduals3D"
+    ],
+    "methods": {
+     "__init__": "(nu=1e-05, cs=0.17, delta=1.0, damping=None, spatial_indices=(0, 1, 2), t_index=3)",
+     "sgs_viscosity": "(g, S, U, delta, x)"
     }
    },
    "SpalartAllmarasResiduals": {
@@ -4456,12 +4799,18 @@
     }
    },
    "WALEResiduals": {
-    "class": [],
+    "class": [
+     "_LESResiduals3D"
+    ],
     "methods": {
-     "__init__": "(nu=1e-05, cw=0.325, delta=1.0, spatial_indices=(0, 1, 2), t_index=3)"
+     "__init__": "(nu=1e-05, cw=0.325, delta=1.0, spatial_indices=(0, 1, 2), t_index=3)",
+     "sgs_viscosity": "(g, S, U, delta, x)"
     }
    },
-   "get_rans_preset": "def(model_name='k-omega-sst', **kwargs)"
+   "apply_stencil": "def(F, idx, w)",
+   "filter_stencil": "def(x, neighbors=8, kernel='gaussian', bandwidth=None, spatial_indices=(0, 1, 2))",
+   "get_rans_preset": "def(model_name='k-omega-sst', **kwargs)",
+   "van_driest": "def(y_plus, a_plus=25.0)"
   },
   "pinneapple_physics.pde_environment.turbulence_selector": {
    "TurbulenceModel": {
@@ -4477,6 +4826,7 @@
    "AdaptiveWeights": "from .compiler import AdaptiveWeights",
    "CorrelatedLatentField": "from .stochastic import CorrelatedLatentField",
    "DoMINO": "from .domino import DoMINO",
+   "DomainDecompositionPINN": "from .domino import DomainDecompositionPINN",
    "LatentConditionedModel": "from .stochastic import LatentConditionedModel",
    "LossWeights": "from .compiler import LossWeights",
    "OPENFOAM_SYMM_TENSOR_PAIRS": "from .stochastic import OPENFOAM_SYMM_TENSOR_PAIRS",
@@ -4551,6 +4901,14 @@
   },
   "pinneapple_physics.pinn_solver.domino": {
    "DoMINO": {
+    "class": [
+     "DomainDecompositionPINN"
+    ],
+    "methods": {
+     "__init__": "(*args, **kwargs)"
+    }
+   },
+   "DomainDecompositionPINN": {
     "class": [
      "nn.Module"
     ],

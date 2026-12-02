@@ -248,10 +248,11 @@ def test_repo_results_imports_the_stack_examples_with_their_own_checks(tmp_path)
     ok = run("repo_results", {"source": "nvidia_robotsim_pick_and_place"}, root=root)
     assert ok.status == "completed"
     assert len(json.load(open(os.path.join(ok.dir, "validation.json")))) == 12
-    rej = run("repo_results", {"source": "nvidia_omniverse_physicsnemo_coldplate"}, root=root)
+    # o cold-plate foi refeito e hoje sai APPROVED; quem continua em REVIEW é a percepção do robô
+    rej = run("repo_results", {"source": "nvidia_omniverse_robotsim_worldmodel_perception"}, root=root)
     assert rej.status == "failed_validation"
     checks = json.load(open(os.path.join(rej.dir, "validation.json")))
-    assert len(checks) == 7 and sum(1 for c in checks if not c["passed"]) == 3
+    assert len(checks) == 6 and sum(1 for c in checks if not c["passed"]) == 3
 
 
 def test_repo_results_imports_the_naca0012_surrogate_against_the_closed_form(tmp_path):

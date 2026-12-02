@@ -77,7 +77,8 @@ def fine_tune_real(model: SurrogateModel, observations: SurrogateData, *, split:
     f = copy.deepcopy(core)
     device = next(f.module.parameters()).device
     dtype = next(f.module.parameters()).dtype
-    f32 = lambda a: torch.as_tensor(np.asarray(a), dtype=dtype, device=device)
+    def f32(a):
+        return torch.as_tensor(np.asarray(a), dtype=dtype, device=device)
     width = int(np.prod(observations.Y.shape[1:]))
     Yn = observations.Y.reshape(observations.n, width).copy()
     if nonnegative:

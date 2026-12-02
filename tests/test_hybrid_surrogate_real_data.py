@@ -5,12 +5,12 @@ No real-data/industrial benchmark is implied by these synthetic checks.
 import numpy as np
 import pytest
 
-torch = pytest.importorskip("torch")
-
 from pinneapple_analysis.surrogate.data import SurrogateData
 from pinneapple_analysis.surrogate.hybrid import ENCODERS, HybridDeepONet, RBFKANLayer
-from pinneapple_analysis.surrogate.search import real_data_splits
 from pinneapple_analysis.surrogate.methods import CANDIDATES
+from pinneapple_analysis.surrogate.search import real_data_splits
+
+torch = pytest.importorskip("torch")
 
 
 @pytest.mark.parametrize("branch,trunk", [("rbf_kan", "mlp"), ("mlp", "rbf_kan"),

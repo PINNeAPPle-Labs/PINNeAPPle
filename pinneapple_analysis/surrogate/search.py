@@ -106,7 +106,8 @@ def hybrid_search(data: SurrogateData, *, branches: Sequence[str] = ("mlp", "rbf
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(candidates))[:max_trials]
     shape = data.Y.shape[1:]
-    flat = lambda idx: data.Y[idx].reshape(len(idx), -1)
+    def flat(idx):
+        return data.Y[idx].reshape(len(idx), -1)
     Xtr, Ytr, Xva, Yva = data.X[sp.train], flat(sp.train), data.X[sp.val], flat(sp.val)
     scale = Ytr.std(0) + 1e-12
     trials, winner, best_fitted = [], None, None

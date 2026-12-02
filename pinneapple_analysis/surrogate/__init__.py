@@ -16,6 +16,7 @@ PINN), ``limits`` (validity bounds, OOD gate, error concentration), ``model`` (`
 (scikit-learn; Parquet, HDF5 and ONNX support).
 """
 from . import deploy, examples
+from .calibration import CalibrationResult, fine_tune_real
 from .data import (
     SurrogateData,
     field_columns,
@@ -37,16 +38,15 @@ from .geometry import (
     build_geometry_surrogate,
     samples_from_panel,
 )
-from .calibration import CalibrationResult, fine_tune_real
-ENCODERS = ("mlp", "rbf_kan", "fourier")
-from .search import HybridSearchResult, hybrid_search, real_data_splits
 from .limits import OODGate, limitations
 from .methods import CANDIDATES, applicable, candidate_ids
 from .model import MODEL_KIND, SurrogateModel
 from .pde import PDE_TYPES, parse_pde
+from .search import HybridSearchResult, hybrid_search, real_data_splits
 from .splits import Splits, make_splits
 from .study import DEFAULT_TARGETS, StudyResult, evaluate, run_study
 
+ENCODERS = ("mlp", "rbf_kan", "fourier")
 __all__ = ["SurrogateData", "read_table", "from_table", "from_arrays", "field_columns", "inspect_table", "grid_coords",
            "from_snapshots", "snapshot_values", "Splits", "make_splits",
            "CANDIDATES", "applicable", "candidate_ids", "PDE_TYPES", "parse_pde", "OODGate", "limitations",

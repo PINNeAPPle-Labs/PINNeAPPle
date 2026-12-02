@@ -247,6 +247,7 @@ def run_fault_injection(problem: str | BenchmarkProblem = "darcy_2d", *, checks:
     rng = np.random.default_rng(seed)
     clean = p.sample_varied(n_cases, seed=seed)
     faults = list(model_faults) if model_faults is not None else list(MODEL_FAULTS)
+    faults = [F for F in faults if F.applies_to(p.name)]      # a problem without a source has no source to flip
     scores, errors = {}, {}
     for F in faults:
         for m in F.magnitudes:
@@ -266,6 +267,7 @@ def run_fault_injection(problem: str | BenchmarkProblem = "darcy_2d", *, checks:
             idx = rng.permutation(len(pool))[:n_tr + n_te]
             sets.append(Dataset([pool[i] for i in idx[:n_tr]], [pool[i] for i in idx[n_tr:]]))
         dfaults = list(data_faults) if data_faults is not None else list(DATA_FAULTS)
+        dfaults = [F for F in dfaults if F.applies_to(p.name)]
         dscores, derrors = {}, {}
         for F in dfaults:
             for m in F.magnitudes:

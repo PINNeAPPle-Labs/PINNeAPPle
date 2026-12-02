@@ -1,8 +1,10 @@
 """Planning-only Physics AI pipeline architect. No solvers or training are executed."""
 from __future__ import annotations
+
+import json
 from dataclasses import asdict, dataclass, field
 from typing import Any
-import json
+
 
 @dataclass
 class Problem:
@@ -40,10 +42,14 @@ def plan(problem: Problem) -> dict[str, Any]:
     def add(id, title, why, deps=(), verification="", technology=""):
         steps.append(Step(id, title, why, list(deps), verification, technology))
     add("physics", "Review physical formulation", "Confirm equations, assumptions, units, ICs and BCs; propose alternatives for expert approval.", verification="Dimensional consistency, conservation, limiting cases", technology="PhysicalProblem + VeriPhysics")
-    if not problem.governing_equations: questions.append("Which governing equations or physical phenomena apply?")
-    if not problem.boundary_conditions: questions.append("What boundary conditions and external loads are known?")
-    if not problem.initial_conditions: questions.append("Are initial conditions needed, and if so what are they?")
-    if problem.geometry == "unknown": questions.append("Is this a 0D/1D/2D/3D problem, and is the geometry fixed?")
+    if not problem.governing_equations:
+        questions.append("Which governing equations or physical phenomena apply?")
+    if not problem.boundary_conditions:
+        questions.append("What boundary conditions and external loads are known?")
+    if not problem.initial_conditions:
+        questions.append("Are initial conditions needed, and if so what are they?")
+    if problem.geometry == "unknown":
+        questions.append("Is this a 0D/1D/2D/3D problem, and is the geometry fixed?")
     prior = "physics"
     if problem.geometry == "3d" or problem.has_geometry is False:
         if problem.has_geometry is False:
@@ -88,8 +94,10 @@ def plan(problem: Problem) -> dict[str, Any]:
     add("validate", "Define evidence and validation gates", "Specify acceptance tolerances, independent reference and domain of applicability.", [prior], "VeriPhysics evidence; unrun checks remain unvalidated", "pinneapple_veriphysics")
     if problem.goal in ("optimization", "control", "inverse", "parameter_identification", "digital_twin"):
         add("application", "Plan downstream application", f"Goal: {problem.goal}; include observability, uncertainty and safety constraints.", ["validate"], "Independent application-level tests", "Engineering API")
-    if estimated is None: questions.append("What is the measured runtime per representative simulation and required case count?")
-    if problem.max_compute_seconds is None: questions.append("What compute budget or maximum turnaround time is acceptable?")
+    if estimated is None:
+        questions.append("What is the measured runtime per representative simulation and required case count?")
+    if problem.max_compute_seconds is None:
+        questions.append("What compute budget or maximum turnaround time is acceptable?")
     return {"schema_version":"0.1.0","mode":"plan_only","problem":asdict(problem),
             "steps":[asdict(s) for s in steps], "questions":questions,
             "cost_estimate":{"total_serial_seconds":estimated,"basis":"user-supplied measurements" if estimated is not None else "not benchmarked"},

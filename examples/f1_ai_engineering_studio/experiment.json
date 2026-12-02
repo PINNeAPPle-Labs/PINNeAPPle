@@ -1,0 +1,37 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/f1_ai_engineering_studio",
+ "title": "Reproducible F1 concept design-of-experiments (not CFD or validated lap times).",
+ "description": "Reproducible F1 concept design-of-experiments (not CFD or validated lap times).",
+ "domain": "general",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [
+  "f1_doe.py",
+  "test_f1_doe.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/f1_ai_engineering_studio/f1_doe.py",
+  "pr": [
+   1661
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

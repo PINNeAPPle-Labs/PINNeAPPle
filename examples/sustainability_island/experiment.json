@@ -1,0 +1,36 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/sustainability_island",
+ "title": "Sustainability Island \u2014 coupled physics demonstrator",
+ "description": "This is a **screening-level, explicitly hypothetical** tropical coastal campus with",
+ "domain": "general",
+ "methods": [],
+ "modules": [],
+ "params": {},
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/sustainability_island/run.py",
+  "pr": [
+   1645
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/optimizer_curse",
+ "title": "PINNeAPPle physics-validated design: synthetic pilot",
+ "description": "Run from the PINNeAPPle repository root:",
+ "domain": "general",
+ "methods": [],
+ "modules": [
+  "pinneapple_veriphysics.design_evaluation",
+  "pinneapple_veriphysics.design_harness"
+ ],
+ "params": {},
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/optimizer_curse/run.py",
+  "pr": [
+   1599
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

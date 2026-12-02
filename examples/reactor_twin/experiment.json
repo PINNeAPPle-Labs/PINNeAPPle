@@ -17,7 +17,9 @@
   "pinneapple_systems.digital_twin.stirred_reactor"
  ],
  "params": {},
- "scripts": [],
+ "scripts": [
+  "reactor_twin_benchmark.py"
+ ],
  "metrics": [
   {
    "name": "reference_stationary_agreement",
@@ -40,7 +42,7 @@
   {
    "name": "unagitated_temperature",
    "value": 59.14580058489889,
-   "unit": "\u00b0C",
+   "unit": "°C",
    "how": "stationary bulk temperature with the impeller stopped, same feed and tubes"
   },
   {
@@ -52,8 +54,8 @@
   {
    "name": "feed_needed_for_the_post_point",
    "value": 73.3171089564596,
-   "unit": "\u00b0C",
-   "how": "feed temperature a well-mixed tank needs to sit at the post's 75 \u00b0C with 20 % conversion"
+   "unit": "°C",
+   "how": "feed temperature a well-mixed tank needs to sit at the post's 75 °C with 20 % conversion"
   },
   {
    "name": "state_error_temperature_rms",

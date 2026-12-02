@@ -13,6 +13,7 @@ failures these tests pin down stopped a real run:
   not have.
 """
 import pytest
+
 from pinneapple_systems.process_components.cht_case import SPLIT_INTERFACES, assemble_case
 from pinneapple_systems.process_components.cht_case_spec import plan_concentric_cht
 

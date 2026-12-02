@@ -1,4 +1,5 @@
 """The latent-predictive (JEPA-style) architecture: shapes, guards and no leakage."""
+
 from __future__ import annotations
 
 import pytest
@@ -27,9 +28,12 @@ def test_forward_returns_every_loss_component_and_a_finite_total():
     out = model(context=_batch(), target=_batch(seed=1))
     for value in (out.loss, out.prediction_loss, out.variance_loss, out.covariance_loss):
         assert torch.isfinite(value)
-    assert torch.allclose(out.loss, out.prediction_loss
-                          + model.config.variance_weight * out.variance_loss
-                          + model.config.covariance_weight * out.covariance_loss)
+    assert torch.allclose(
+        out.loss,
+        out.prediction_loss
+        + model.config.variance_weight * out.variance_loss
+        + model.config.covariance_weight * out.covariance_loss,
+    )
 
 
 def test_target_encoder_receives_no_gradients():
@@ -41,15 +45,16 @@ def test_target_encoder_receives_no_gradients():
 
 
 def test_update_target_moves_the_target_encoder_towards_the_online_one():
-    model = LatentPredictiveModel(LatentPredictiveConfig(latent_dim=8, hidden_dim=16, ema=0.5),
-                                  in_dim=3)
+    model = LatentPredictiveModel(
+        LatentPredictiveConfig(latent_dim=8, hidden_dim=16, ema=0.5), in_dim=3
+    )
     with torch.no_grad():
         for parameter in model.online.parameters():
             parameter.add_(1.0)
     before = [p.detach().clone() for p in model.target.parameters()]
     model.update_target()
     after = list(model.target.parameters())
-    for old, new in zip(before, after):
+    for old, new in zip(before, after, strict=False):
         assert not torch.equal(old, new)
         # decay 0.5 means exactly halfway between the old target and the online value
         assert torch.allclose(new, old * 0.5 + (old + 1.0) * 0.5, atol=1e-5)

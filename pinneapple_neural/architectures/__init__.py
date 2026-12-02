@@ -1,18 +1,17 @@
-from .base import BaseModel, ModelOutput
-from .registry import ModelRegistry, ModelSpec
-from .instantiate import InstantiateReport
-from .catalog import ModelCatalog
 from .adapters.base import select_adapter
-
-# Group B architectures (standalone building blocks)
-from .siren import SIREN, SineLayer
-from .modified_mlp import ModifiedMLP, FourierFeatureEmbedding
-from .hash_grid import HashGridMLP, HashGridEncoding
 from .afno import AFNO, AFNOLayer
-from .group_b_registry import GroupBCatalog
+from .base import BaseModel, ModelOutput
+from .catalog import ModelCatalog
 
 # MeshGraphNet — canonical implementation lives in graphnn
 from .graphnn.mesh_graph_net import MeshGraphNet
+from .group_b_registry import GroupBCatalog
+from .hash_grid import HashGridEncoding, HashGridMLP
+from .instantiate import InstantiateReport
+
+# Physics-informed training in latent space (issue #472)
+from .latent_physics.latent_pinn import LatentPINN
+from .latent_physics.physics_mgn import PhysicsInformedMeshGraphNet
 
 # Latent-predictive (JEPA-style) representation learning for time series
 from .latent_predictive import (
@@ -21,13 +20,15 @@ from .latent_predictive import (
     LatentPredictiveOutput,
     TemporalEncoder,
 )
-
-# Physics-informed training in latent space (issue #472)
-from .latent_physics.latent_pinn import LatentPINN
-from .latent_physics.physics_mgn import PhysicsInformedMeshGraphNet
+from .modified_mlp import FourierFeatureEmbedding, ModifiedMLP
 
 # Populate ModelRegistry with all families on import
 from .register_all import register_all as _register_all
+from .registry import ModelRegistry, ModelSpec
+
+# Group B architectures (standalone building blocks)
+from .siren import SIREN, SineLayer
+
 _register_all()
 
 __all__ = [

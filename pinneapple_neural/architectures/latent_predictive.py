@@ -45,6 +45,7 @@ Example
     model.update_target()
     z = model.encode(x_context)                     # (B, 32)
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -107,10 +108,15 @@ class LatentPredictiveOutput:
     target: torch.Tensor
 
     def to_dict(self) -> dict[str, float]:
-        return {name: float(value.detach()) for name, value in (
-            ("loss", self.loss), ("prediction_loss", self.prediction_loss),
-            ("variance_loss", self.variance_loss), ("covariance_loss", self.covariance_loss),
-        )}
+        return {
+            name: float(value.detach())
+            for name, value in (
+                ("loss", self.loss),
+                ("prediction_loss", self.prediction_loss),
+                ("variance_loss", self.variance_loss),
+                ("covariance_loss", self.covariance_loss),
+            )
+        }
 
 
 class TemporalEncoder(nn.Module):
@@ -180,21 +186,28 @@ class LatentPredictiveModel(nn.Module):
         """One EMA step of the target encoder towards the online one."""
         decay = self.config.ema
         with torch.no_grad():
-            for target_param, online_param in zip(self.target.parameters(),
-                                                  self.online.parameters()):
+            for target_param, online_param in zip(
+                self.target.parameters(), self.online.parameters(), strict=False
+            ):
                 target_param.mul_(decay).add_(online_param.detach(), alpha=1.0 - decay)
 
     # -- loss --------------------------------------------------------------
-    def forward(self, *, context: torch.Tensor,
-                target: torch.Tensor | None = None) -> LatentPredictiveOutput:
+    def forward(
+        self, *, context: torch.Tensor, target: torch.Tensor | None = None
+    ) -> LatentPredictiveOutput:
         """Latent prediction loss; ``target`` may be omitted to embed only."""
         z_context = self.encode(context)
         if target is None:
             predicted = self.predictor(z_context)
             zero = torch.zeros((), dtype=z_context.dtype, device=z_context.device)
-            return LatentPredictiveOutput(loss=zero, prediction_loss=zero,
-                                          variance_loss=zero, covariance_loss=zero,
-                                          predicted=predicted, target=z_context.detach())
+            return LatentPredictiveOutput(
+                loss=zero,
+                prediction_loss=zero,
+                variance_loss=zero,
+                covariance_loss=zero,
+                predicted=predicted,
+                target=z_context.detach(),
+            )
 
         with torch.no_grad():
             z_target = self.encode_target(target)
@@ -202,13 +215,19 @@ class LatentPredictiveModel(nn.Module):
         prediction_loss = F.mse_loss(predicted, z_target)
         variance_loss = self._variance_term(z_context)
         covariance_loss = self._covariance_term(z_context)
-        loss = (prediction_loss
-                + self.config.variance_weight * variance_loss
-                + self.config.covariance_weight * covariance_loss)
-        return LatentPredictiveOutput(loss=loss, prediction_loss=prediction_loss,
-                                      variance_loss=variance_loss,
-                                      covariance_loss=covariance_loss,
-                                      predicted=predicted, target=z_target)
+        loss = (
+            prediction_loss
+            + self.config.variance_weight * variance_loss
+            + self.config.covariance_weight * covariance_loss
+        )
+        return LatentPredictiveOutput(
+            loss=loss,
+            prediction_loss=prediction_loss,
+            variance_loss=variance_loss,
+            covariance_loss=covariance_loss,
+            predicted=predicted,
+            target=z_target,
+        )
 
     def _variance_term(self, z: torch.Tensor) -> torch.Tensor:
         """Hinge on the per-coordinate standard deviation (VICReg, variance part).

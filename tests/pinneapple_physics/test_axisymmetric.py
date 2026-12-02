@@ -22,7 +22,6 @@ from pinneapple_physics.axisymmetric import (  # noqa: E402
     field_gradients,
 )
 
-
 SCALES = CylindricalScales(H=0.15, dT=60.0, nu=8.0e-4, alpha=2.81e-5,
                            beta=1.5e-4, g=9.81, T_ref=1717.0)
 
@@ -45,7 +44,7 @@ def analytic_residual(x, coef, scales):
     a, b, c, d, e, f = coef
     xi, eta = x[:, 0:1], x[:, 1:2]
     ur, uz, ut = a * xi * eta, b * xi ** 2, c * eta ** 2
-    p, T = d * xi * eta, e * xi ** 2 + f * eta
+    T = e * xi ** 2 + f * eta          # the pressure enters only through its gradient
     zero = torch.zeros_like(xi)
     iRe, iPe, B = 1.0 / scales.Re, 1.0 / scales.Pe, scales.buoyancy
 

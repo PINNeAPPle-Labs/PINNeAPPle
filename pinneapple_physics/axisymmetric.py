@@ -420,7 +420,6 @@ class CurvilinearGridOperators:
         R = self.R
         dur, duz, dut = (self.derivatives(v) for v in (ur, uz, ut))
         dp, dT_ = self.derivatives(p), self.derivatives(T)
-        nu_alpha = 1.0
         with np.errstate(divide="ignore", invalid="ignore"):
             cont = dur["f_r"] + ur / R + duz["f_z"]
             mom_r = (ur * dur["f_r"] + uz * dur["f_z"] - ut ** 2 / R + dp["f_r"]

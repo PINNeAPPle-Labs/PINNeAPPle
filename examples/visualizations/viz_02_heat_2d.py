@@ -31,6 +31,9 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 
 from pinneapple_analysis.validation import compare_to_analytical
+from pinneapple_tools.visualization.style import use_theme
+
+use_theme("report")   # one theme for every figure of the library (#918)
 
 ALPHA   = 0.05
 T_MAX   = 0.5
@@ -129,7 +132,7 @@ def visualize(net: nn.Module) -> None:
     fig.patch.set_facecolor("#0d1117")
 
     vmin, vmax = 0.0, 1.0
-    cmap = plt.cm.get_cmap("RdYlBu_r")
+    cmap = plt.colormaps["RdYlBu_r"]
 
     for row, (label, fn) in enumerate([("Exact", None), ("PINN", net)]):
         for col, tval in enumerate(t_slices):

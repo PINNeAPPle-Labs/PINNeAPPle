@@ -26,8 +26,9 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from dataclasses import dataclass
+
+from pinneapple_core.errors import UnknownName
 
 CATEGORIES = {"S": "solver", "T": "training", "E": "equation", "P": "problem"}
 
@@ -36,18 +37,18 @@ CATEGORIES = {"S": "solver", "T": "training", "E": "equation", "P": "problem"}
 class Method:
     id: str
     name: str
-    code: Tuple[str, ...]
-    probes: Tuple[str, ...]  # strings whose presence in a test file means the test exercises this item
-    refs_in_code: Tuple[str, ...] = ()
-    refs_added: Tuple[str, ...] = ()
-    equations: Tuple[str, ...] = ()  # problems only: the E ids they use
+    code: tuple[str, ...]
+    probes: tuple[str, ...]  # strings whose presence in a test file means the test exercises this item
+    refs_in_code: tuple[str, ...] = ()
+    refs_added: tuple[str, ...] = ()
+    equations: tuple[str, ...] = ()  # problems only: the E ids they use
 
     @property
     def category(self) -> str:
         return CATEGORIES[self.id[0]]
 
     @property
-    def references(self) -> Tuple[str, ...]:
+    def references(self) -> tuple[str, ...]:
         return self.refs_in_code + self.refs_added
 
 
@@ -61,7 +62,9 @@ PC = "pinneapple_systems/process_components/"
 CF = "pinneapple_physics/closed_form/"
 COMPILE = "pinneapple_physics/pinn_solver/compiler/compile.py"
 EMK = "pinneapple_physics/pinn_solver/compiler/em_kinds.py"
+IK = "pinneapple_physics/pinn_solver/compiler/integral_kinds.py"
 EM = "pinneapple_simulation/electromagnetics/"
+DYN = "pinneapple_analysis/dynamics/"
 
 # Standard references reused below.
 LEVEQUE_FD = "LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations, SIAM, 2007"
@@ -81,12 +84,13 @@ JIN = "Jin, The Finite Element Method in Electromagnetics, 3rd ed., Wiley-IEEE P
 TAFLOVE = "Taflove & Hagness, Computational Electrodynamics: The Finite-Difference Time-Domain Method, 3rd ed., Artech House, 2005"
 POZAR = "Pozar, Microwave Engineering, 4th ed., Wiley, 2012"
 BOHREN_HUFFMAN = "Bohren & Huffman, Absorption and Scattering of Light by Small Particles, Wiley, 1983"
+ATKINSON = "Atkinson, The Numerical Solution of Integral Equations of the Second Kind, Cambridge University Press, 1997"
 RAISSI = "Raissi, Perdikaris & Karniadakis, Physics-informed neural networks, J. Comput. Phys. 378 (2019) 686-707"
 RAISSI_I = "Raissi, Perdikaris & Karniadakis, Physics Informed Deep Learning (Part I), arXiv:1711.10561"
 WONG = "Wong, Theory of Ground Vehicles, Wiley, 1978 (4th ed. 2008)"
 BEKKER = "Bekker, Introduction to Terrain-Vehicle Systems, University of Michigan Press, 1969"
 
-METHODS: List[Method] = [
+METHODS: list[Method] = [
     # ── A. Solvers ───────────────────────────────────────────────────────
     _m("S1", "Finite differences 1D/2D/3D", [NS + "fdm.py", NS + "fdm3d.py"], ["numerical_solvers.fdm", "'fdm'", '"fdm"'],
        refs_added=[LEVEQUE_FD]),
@@ -248,6 +252,63 @@ METHODS: List[Method] = [
     _m("S41", "Near-to-far-field transform on a closed box (FDTD radiation patterns)", [EM + "fdtd.py"],
        ["NearToFarField("], refs_in_code=[TAFLOVE, "Balanis, Advanced Engineering Electromagnetics, 2nd ed., "
                                                    "Wiley, 2012"]),
+    _m("S42", "First-passage times: crossing, Kaplan-Meier, SDE Monte Carlo with Brownian bridge, Fokker-Planck "
+              "survival from a PDE solution", [DYN + "first_passage.py"],
+       ["FirstPassageAnalyzer(", "survival_from_density(", "survival_from_solution("],
+       refs_in_code=["Kaplan & Meier, Nonparametric estimation from incomplete observations, JASA 53 (1958) 457-481",
+                     "Redner, A Guide to First-Passage Processes, Cambridge University Press, 2001",
+                     "Gardiner, Stochastic Methods, 4th ed., Springer, 2009"]),
+    _m("S43", "Dimensional analysis: exact Buckingham pi groups, homogeneity checks, curve collapse",
+       [DYN + "dimensional.py"], ["BuckinghamPiAnalyzer(", "CurveCollapseAnalyzer("],
+       refs_in_code=["Barenblatt, Scaling, Self-similarity, and Intermediate Asymptotics, Cambridge University "
+                     "Press, 1996"],
+       refs_added=["Buckingham, On physically similar systems, Phys. Rev. 4 (1914) 345-376"]),
+    _m("S44", "Fisher information, Cramer-Rao bounds and optimal experimental design (D/A/E/c, Fedorov exchange)",
+       [DYN + "fisher.py"], ["FisherInformation.", "ExperimentalDesign(", "ObservationScheduler("],
+       refs_in_code=["Fedorov, Theory of Optimal Experiments, Academic Press, 1972",
+                     "Box & Lucas, Design of experiments in non-linear situations, Biometrika 46 (1959) 77-90"]),
+    _m("S45", "Early-warning indicators of critical slowing down (rolling variance / AC1, surrogate tests)",
+       [DYN + "early_warning.py"], ["EarlyWarningAnalyzer(", "CriticalSlowingDown("],
+       refs_in_code=["Scheffer et al., Early-warning signals for critical transitions, Nature 461 (2009) 53-59",
+                     "Dakos et al., Methods for detecting early warnings of critical transitions in time series "
+                     "illustrated using simulated ecological data, PLoS ONE 7 (2012) e41010"]),
+    _m("S46", "Koopman operator from data: exact / TLS DMD, EDMD, generator EDMD, ResDMD residuals",
+       [DYN + "koopman.py"], ["dynamics.koopman", "EDMD("],
+       refs_in_code=["Williams, Kevrekidis & Rowley, A data-driven approximation of the Koopman operator, "
+                     "J. Nonlinear Sci. 25 (2015) 1307-1346",
+                     "Colbrook & Townsend, Rigorous data-driven computation of spectral properties of Koopman "
+                     "operators for dynamical systems, Comm. Pure Appl. Math. 77 (2024) 221-283",
+                     "Gavish & Donoho, The optimal hard threshold for singular values is 4/sqrt(3), IEEE Trans. "
+                     "Inf. Theory 60 (2014) 5040-5053"]),
+    # ── GPU and external simulation engines (added 2026-11-05) ───────────
+    _m("S47", "NVIDIA Newton rigid-body solvers: XPBD, semi-implicit with penalty contacts, Featherstone, MuJoCo-Warp",
+       ["pinneapple_simulation/external_solvers/newton_physics/runner.py",
+        "pinneapple_simulation/external_solvers/newton_physics/scene.py"],
+       ["newton_physics", "RigidScene", "newton_validate", "newton_simulate"],
+       refs_added=["Newton (newton-physics/newton), Apache-2.0, built on NVIDIA Warp",
+                   "Macklin, Muller & Chentanez, XPBD: position-based simulation of compliant constrained dynamics, "
+                   "MIG 2016",
+                   "Featherstone, Rigid Body Dynamics Algorithms, Springer, 2008"]),
+    _m("S48", "Lid-driven cavity by vorticity-streamfunction (local, CPU/GPU-free engine for the PICT bridge)",
+       ["pinneapple_simulation/external_solvers/pict/local_solver.py"],
+       ["solve_cavity_local", "local_solver", "LocalSolverConfig"],
+       refs_added=["Ghia, Ghia & Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations "
+                   "and a multigrid method, J. Comput. Phys. 48 (1982) 387-411 -- the benchmark it is held to",
+                   "Peyret & Taylor, Computational Methods for Fluid Flow, Springer, 1983"]),
+    _m("S49", "PICT: differentiable multi-block PISO on a structured grid (external, CUDA)",
+       ["pinneapple_simulation/external_solvers/pict/runner.py",
+        "pinneapple_simulation/external_solvers/pict/case.py"],
+       ["run_cavity", "PICTRunConfig", "pict_availability", "pict_available"],
+       refs_added=["Franz, Wei, Guastoni & Thuerey, A differentiable, GPU-accelerated multi-block PISO solver for "
+                   "simulation-coupled learning tasks in fluid dynamics, J. Comput. Phys. 544 (2026) 114433",
+                   "Issa, Solution of the implicitly discretised fluid flow equations by operator-splitting, "
+                   "J. Comput. Phys. 62 (1986) 40-65"]),
+    _m("S50", "NVIDIA Warp kernels: warp.fem weak forms, reverse-mode tape, zero-copy torch buffers",
+       ["pinneapple_tools/compute_backends/warp_backend.py"],
+       # "fem_poisson" is deliberately not a probe: a pre-existing test of the *torch* FEM Poisson carries that
+       # name, and matching it would credit Warp with a reference test it has nothing to do with
+       ["warp_backend", "WarpBackend", "poisson_convergence"],
+       refs_added=["NVIDIA Warp (NVIDIA/warp), Apache-2.0"]),
     # ── B. Training ──────────────────────────────────────────────────────
     _m("T1", "Base trainer: AMP, gradient accumulation, auto batch size, CUDA graphs, profiler",
        [TR + "trainer.py", TR + "hpc.py"], ["trainer.trainer", "from pinneapple_neural.trainer import", "Trainer("],
@@ -287,9 +348,10 @@ METHODS: List[Method] = [
        refs_in_code=["McClenny & Braga-Neto, Self-Adaptive PINNs, arXiv:2009.04544",
                      "Chen et al., GradNorm, ICML 2018, arXiv:1711.02257",
                      "Wang, Yu & Perdikaris, When and why PINNs fail to train: an NTK perspective, arXiv:2007.14527"]),
-    _m("T10", "Domain decomposition: XPINN, DoMINO/D3M", ["pinneapple_neural/architectures/pinns/xpinn.py",
+    _m("T10", "Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO)",
+       ["pinneapple_neural/architectures/pinns/xpinn.py",
                                                           "pinneapple_physics/pinn_solver/domino.py"],
-       ["XPINN", "xpinn", "DoMINO", "pinn_solver.domino"],
+       ["XPINN", "xpinn", "DomainDecompositionPINN", "DoMINO", "pinn_solver.domino"],
        refs_in_code=["Li et al., D3M: a deep domain decomposition method for PDEs, arXiv:1909.12236"],
        refs_added=["Jagtap & Karniadakis, Extended PINNs (XPINNs), Commun. Comput. Phys. 28(5) (2020) 2002-2041"]),
     _m("T11", "Inverse PINN (learnable physical parameters)", [TR + "inverse_pinn.py"], ["InversePINN", "inverse_pinn"],
@@ -328,18 +390,33 @@ METHODS: List[Method] = [
        ["pinneapple_arena/autoresearch.py"], ["AutoResearch", "autoresearch"],
        refs_added=["karpathy/autoresearch (MIT), https://github.com/karpathy/autoresearch"]),
     _m("T22", "Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, "
-              "ensemble UQ, OOD score, fine-tuning)", ["pinneapple_neural/lpm.py"],
-       ["LargePhysicsModel", "pinneapple_neural.lpm"],
+              "ensemble UQ, OOD score, fine-tuning, query-to-surface attention, batched design-space training)",
+       ["pinneapple_neural/lpm.py"],
+       ["LargePhysicsModel", "PointAttention", "DesignBatch", "ellipse_design_space", "pinneapple_neural.lpm"],
        refs_in_code=["Luminary, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026)",
                      "Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, "
                      "arXiv:2006.10739",
                      "Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114",
-                     "Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474"],
+                     "Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474",
+                     "Wu, Hao, Liu et al., Transolver: a fast transformer solver for PDEs on general geometries, "
+                     "ICML 2024, arXiv:2402.02366",
+                     "Herde et al., GeoTransolver: geometry-aware transformer for PDE solving, 2025, arXiv:2507.13822",
+                     "Gao et al., AB-UPT: anchor-based universal physics transformer, 2025, arXiv:2505.18781"],
        refs_added=["Milne-Thomson, Theoretical Hydrodynamics, §9.61 (ellipse potential flow, benchmark reference)"]),
     _m("T23", "MultiAdam: per-loss-term Adam moments for multi-term PINN losses", [TR + "multiadam.py"],
        ["MultiAdam", "multiadam"],
        refs_in_code=["Yao, Su, Hao, Liu, Su & Zhu, MultiAdam: Parameter-wise Scale-invariant Optimizer for "
                      "Multiscale Training of PINNs, ICML 2023, arXiv:2306.02816"]),
+    _m("T24", "FokasNets: Global Relation completion of missing boundary data inside PINN training",
+       ["pinneapple_physics/fokasnets/global_relation.py", "pinneapple_physics/fokasnets/square.py",
+        "pinneapple_physics/fokasnets/neural.py"],
+       ["FokasPINN", "SquareGlobalRelation", "fokasnets"],
+       refs_in_code=["Georgiou, Shukla, Fokas & Karniadakis, FokasNets: Completing missing boundary data in "
+                     "PINNs and Operators via the Global Relation, arXiv:2611.33549",
+                     "Fokas, A unified approach to boundary value problems, SIAM 2008 (the Global Relation)",
+                     "Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems"],
+       refs_added=["Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) "
+                   "113656 -- SSBroyden, the optimizer of Sec. 6.1"]),
     # ── C. Equations (PINN compiler kinds + closed forms) ────────────────
     _m("E1", "Laplace", [COMPILE], ['"laplace"', "laplace_2d"], refs_added=[EVANS]),
     _m("E2", "Poisson", [COMPILE], ['"poisson"', "poisson_2d"], refs_added=[EVANS]),
@@ -486,9 +563,13 @@ METHODS: List[Method] = [
        refs_added=[JACKSON]),
     _m("E71", "Frequency-domain TMz wave equation with complex permittivity", [EMK], ["maxwell_tm_frequency"],
        refs_added=[JIN, "Harrington, Time-Harmonic Electromagnetic Fields, McGraw-Hill, 1961"]),
+    _m("E72", "Fredholm integral equation of the second kind in Nystrom form, bounded and logarithmic kernels",
+       [IK], ["fredholm2"], refs_added=[ATKINSON]),
+    _m("E73", "Volterra integral equation of the second kind in Nystrom form", [IK], ["volterra2"],
+       refs_added=[ATKINSON]),
 ]
 
-# ── D. Problems: the 65 registered presets, grouped; each points at its equations ──
+# ── D. Problems: the registered presets, grouped; each points at its equations ──
 _PRESET_GROUPS = {
     "P1": ("Academic", {
         "burgers_1d": ["E7"], "laplace_2d": ["E1"], "poisson_2d": ["E2"], "reaction_diffusion_2d": ["E8"],
@@ -523,6 +604,9 @@ _PRESET_GROUPS = {
         "schwarzschild_light_bending_weak_field": ["E41"], "nfw_dark_matter_potential": ["E2"],
         "sod_shock_tube_astro": ["E16"]}),
     "P8": ("Terramechanics", {"bekker_wong_surrogate_2d": ["E28"]}),
+    "P10": ("Integral equations", {
+        "integral_fredholm_unit_exp": ["E72"], "integral_fredholm_separable_exp": ["E72"],
+        "integral_volterra_unit_exp": ["E73"], "integral_log_kernel_linear": ["E72"]}),
 }
 for _pid, (_group, _presets) in _PRESET_GROUPS.items():
     for _i, (_preset, _eqs) in enumerate(sorted(_presets.items()), start=1):
@@ -531,7 +615,7 @@ for _pid, (_group, _presets) in _PRESET_GROUPS.items():
 METHODS.append(_m("P9", "PINNeAPPle-CFD v1: pipes + particle erosion (CFD-04 pilot)",
                   ["PINNeAPPle-CFD/pinneapple_cfd/"], ["CFD-04"], equations=["E10", "E45", "E46", "E47", "E48", "E50"]))
 
-_BY_ID: Dict[str, Method] = {}
+_BY_ID: dict[str, Method] = {}
 for _meth in METHODS:
     if _meth.id in _BY_ID:
         raise ValueError(f"duplicate method id: {_meth.id}")
@@ -544,16 +628,19 @@ def get_method(method_id: str) -> Method:
     try:
         return _BY_ID[method_id]
     except KeyError:
-        raise KeyError(f"unknown method '{method_id}'") from None
+        near = [i for i in _BY_ID if str(method_id).upper() in i] or sorted(_BY_ID)[:8]
+        raise UnknownName(f"unknown method {method_id!r}: no entry with that id in the catalog",
+                          fix=f"call list_methods(category) and use one of its ids; the closest entries are {near}"
+                          ) from None
 
 
-def list_methods(category: Optional[str] = None) -> List[Method]:
+def list_methods(category: str | None = None) -> list[Method]:
     if category is None:
         return list(METHODS)
     return [m for m in METHODS if m.category == category]
 
 
-def method_status() -> Dict[str, Dict]:
+def method_status() -> dict[str, dict]:
     """``{id: {"status": ..., "reference_tests": [...], "other_tests": [...]}}`` from the last scan."""
     try:
         with open(_STATUS_PATH) as f:
@@ -562,7 +649,7 @@ def method_status() -> Dict[str, Dict]:
         return {}
 
 
-def validated_methods(category: Optional[str] = None) -> List[Method]:
+def validated_methods(category: str | None = None) -> list[Method]:
     """The official list: only items whose last scan found a reference-comparison test."""
     status = method_status()
     return [m for m in list_methods(category) if status.get(m.id, {}).get("status") == "validated"]

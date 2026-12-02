@@ -95,6 +95,19 @@ RULES: dict[str, Rule] = {r.id: r for r in [
          topic="method"),
     Rule("route.alternatives", "offer the classical + PINN route, a surrogate route and an inverse route when "
          "they apply", uncited="a planning heuristic of this library", topic="route"),
+    Rule("stage.coverage", "report the workflow stages a proposal spans and where at most one external tool is "
+         "wired for that stage",
+         uncited="a property of this repository's own stage map (pinneapple_catalog.stages), not a literature rule",
+         topic="route", evidence=(("test", "tests/test_stage_fit.py", "the stage map joined to a planner proposal"),
+                                  ("library", "pinneapple_catalog/stages.py", "the map of open tools per stage"))),
+    Rule("data.public_dataset.choose", "read the archive the stage map ranks first: tagged with the stage, with a "
+         "bundle reader, a commercial licence unless the run is internal, then priority, then licence verified here, "
+         "then id",
+         uncited="a rule of this repository's own dataset catalogue (priority and licence), not a literature claim",
+         topic="data", evidence=(("test", "tests/pinneapple_data/test_dataset_read.py", "the chooser and its "
+                                                                                       "refusals"),
+                                 ("test", "tests/test_flow_public_dataset.py", "the node records the choice and the "
+                                                                               "candidates it beat"))),
     # ---- surrogates
     Rule("surrogate.deeponet", "DeepONet for maps from parameters / input functions to fields",
          cites=("lu2021deeponet",), topic="architecture", evidence=(_EX_OP,)),
@@ -103,6 +116,11 @@ RULES: dict[str, Rule] = {r.id: r for r in [
     Rule("surrogate.pod_mlp", "POD basis + network for the coefficients (ROM + NN hybrid)",
          cites=("berkooz1993pod", "benner2015pmor"), topic="architecture"),
     Rule("surrogate.mlp", "plain network baseline", uncited="a generic regression baseline", topic="architecture"),
+    Rule("surrogate.selection", "a surrogate family per target: those whose predictions pass every physics check are "
+         "eligible; the lowest cross-validated error wins, and within 5 % of it the narrower cross-conformal 90 % "
+         "interval wins; the test and extrapolation splits never enter the choice",
+         cites=("stone1974crossvalidation", "vovk2015crossconformal", "barber2021jackknifeplus"), topic="architecture",
+         evidence=(("library", "pinneapple_autolab/study/benchmark.py", "SELECTION_RULE and Board.select"),)),
     Rule("surrogate.gnn", "graph network for mesh-based fields", cites=("pfaff2021meshgraphnet",
                                                                         "battaglia2018graphnets"),
          topic="architecture"),

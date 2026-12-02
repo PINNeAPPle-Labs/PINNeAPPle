@@ -76,6 +76,7 @@
   "pmdarima": "2.0",
   "prefect": "2.19",
   "psutil": "5.9",
+  "psycopg": "3.1",
   "pyarrow": "14",
   "pymodbus": "3.6",
   "pymsis": "0.10",

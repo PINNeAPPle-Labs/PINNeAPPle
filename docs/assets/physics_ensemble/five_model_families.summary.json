@@ -1,0 +1,161 @@
+{
+  "study": "Adaptive ensemble of five model families (FNO, GNN, DeepONet, PINN, CNN) on periodic advection-diffusion, one regime each",
+  "seed": 0,
+  "setup": {
+    "scale": 1.0,
+    "cases_per_regime": 16,
+    "mode": "select",
+    "lookahead": 0.0,
+    "regimes": {
+      "FNO": {
+        "c": [
+          0.8,
+          1.2
+        ],
+        "nu": [
+          0.005,
+          0.02
+        ]
+      },
+      "GNN": {
+        "c": [
+          0.3,
+          0.7
+        ],
+        "nu": [
+          0.1,
+          0.3
+        ]
+      },
+      "DeepONet": {
+        "c": [
+          -0.2,
+          0.2
+        ],
+        "nu": [
+          0.02,
+          0.06
+        ]
+      },
+      "PINN": {
+        "c": [
+          -0.7,
+          -0.3
+        ],
+        "nu": [
+          0.1,
+          0.3
+        ]
+      },
+      "CNN": {
+        "c": [
+          -1.2,
+          -0.8
+        ],
+        "nu": [
+          0.005,
+          0.02
+        ]
+      }
+    }
+  },
+  "reference": "the exact periodic advection-diffusion solution of pinneapple_physics.advection_diffusion_1d, one per case",
+  "measured": {
+    "ensemble": 0.07902391276114115,
+    "best_single_in_hindsight": {
+      "name": "PINN",
+      "error": 0.24030039200946737
+    },
+    "ensemble_over_best_single": 0.32885469765703823,
+    "coverage": 0.8976886209029066,
+    "switches": [
+      [
+        0,
+        "FNO"
+      ],
+      [
+        23,
+        "GNN"
+      ],
+      [
+        34,
+        "DeepONet"
+      ],
+      [
+        51,
+        "PINN"
+      ],
+      [
+        66,
+        "CNN"
+      ]
+    ],
+    "families_that_miss_their_own_regime": 0
+  },
+  "per_regime": {
+    "FNO": {
+      "ensemble": 0.013299740392010349,
+      "FNO": 0.013299740392010349,
+      "GNN": 2.474728657328832,
+      "DeepONet": 0.38425632796934517,
+      "PINN": 0.44804309963479716,
+      "CNN": 0.7197500352172173,
+      "chosen_late": "FNO"
+    },
+    "GNN": {
+      "ensemble": 0.10146671314354921,
+      "FNO": 0.16398259868159493,
+      "GNN": 0.052071641349774975,
+      "DeepONet": 0.18302309598246913,
+      "PINN": 0.25962994649782456,
+      "CNN": 0.7388031617126753,
+      "chosen_late": "GNN"
+    },
+    "DeepONet": {
+      "ensemble": 0.1632932597485579,
+      "FNO": 0.3599528830959645,
+      "GNN": 0.6297574156525677,
+      "DeepONet": 0.11288491500291134,
+      "PINN": 0.1774383269224834,
+      "CNN": 0.29295104290759344,
+      "chosen_late": "DeepONet"
+    },
+    "PINN": {
+      "ensemble": 0.07012387774152073,
+      "FNO": 0.46140027176694853,
+      "GNN": 0.28328631795715264,
+      "DeepONet": 0.15896677043204885,
+      "PINN": 0.04176320985081778,
+      "CNN": 0.5106085478032378,
+      "chosen_late": "PINN"
+    },
+    "CNN": {
+      "ensemble": 0.04693597278006757,
+      "FNO": 1.1930189305291596,
+      "GNN": 1.570347755277806,
+      "DeepONet": 0.36874490512036034,
+      "PINN": 0.27462737714141416,
+      "CNN": 0.009556996202686702,
+      "chosen_late": "CNN"
+    }
+  },
+  "checks": [
+    {
+      "name": "ensemble_beats_best_single",
+      "kind": "reference",
+      "value": 0.32885469765703823,
+      "limit": 0.6,
+      "passed": true,
+      "detail": "ensemble error over the error of the best single model in hindsight, on cases whose reference is the exact advection-diffusion solution; the 0.6 is the claim the example's own test makes"
+    },
+    {
+      "name": "families_that_miss_their_own_regime",
+      "kind": "physics",
+      "value": 0.0,
+      "limit": 1.0,
+      "passed": true,
+      "detail": "five models, each in-distribution in exactly one regime: at most one may lose its own, the GNN being the weakest, as tests/test_physics_ensemble_gif.py allows"
+    }
+  ],
+  "decision": "ACCEPT"
+}

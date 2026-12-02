@@ -21,6 +21,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 
 import numpy as np
 
@@ -499,6 +500,212 @@ def _weather(ctx):
           "weather_")
 
 
+# ---------------------------------------------------------------------------------------------- surrogates
+_KINDS = ("reference", "baseline", "physics", "generalization", "verification", "sanity")
+
+
+def _record_checks(ctx, ds, checks, *, prefix: str = "") -> int:
+    """Record a study's own check records on the run and in the dataset -- value, limit and verdict as written.
+
+    Nothing is recomputed and no threshold is invented: a record without a boolean verdict is skipped rather than
+    guessed, and the ``limit`` the study applied becomes the check's bound.
+    """
+    n = 0
+    for c in checks:
+        if not isinstance(c, dict):
+            continue
+        verdict = c.get("passed")
+        if isinstance(verdict, bool):
+            passed = verdict
+        elif isinstance(verdict, (int, float)) and float(verdict) in (0.0, 1.0):
+            passed = bool(verdict)          # a numpy verdict serialises as 0/1
+        else:
+            continue                        # no verdict recorded: skipped, never guessed
+        name = (prefix + re.sub(r"[^\w.]+", "_", str(c.get("name", "check"))).strip("_").lower())[:60]
+        kw = {"kind": c["kind"]} if c.get("kind") in _KINDS else {}
+        if c.get("value") is not None and c.get("limit") is not None:
+            kw["max"] = c["limit"]
+        ctx.check(name, passed, value=c.get("value"), detail=c.get("detail", ""), **kw)
+        ds.add(check=c.get("name", ""), kind=c.get("kind", ""), value=c.get("value"),
+               limit=c.get("limit"), passed=passed)
+        n += 1
+    return n
+
+
+def _coldplate(ctx):
+    """The FNO cold-plate surrogate, imported with its own study's verdict: the certified residual bounds fail.
+
+    Nothing here recomputes a check: the record carries the value, the limit and the study's own ``passed``, so the
+    lab shows a rejected model as rejected instead of hiding it or turning it into a pass.
+    """
+    s = _json("examples/fno_coldplate/results/summary.json")
+    ctx.input("setup", {"model": s["model"], "padding": s["padding"], "parameters": s["fno_parameters"],
+                        "train_steps": s["train_steps"], "training": s["training"], "same_data_as": s["same_data_as"]})
+    ctx.metric("test_rel_l2", s["test_rel_l2"])
+    ctx.metric("max_hotspot_error_K", s["max_hotspot_error_K"])
+    ctx.metric("infer_ms_per_layout", s["infer_ms_per_layout"])
+    ctx.metric("solver_ms_per_layout", s["solver_ms_per_layout"])
+    ds = ctx.dataset("checks", description="The study's own checks of the cold-plate FNO, one row per check")
+    _record_checks(ctx, ds, s["checks"], prefix="coldplate_")
+    ctx.log(f"the study's own decision on this surrogate is {s['decision']}: the certified energy and L2 residual "
+            "bounds and the flux balance fail, so the lab records a failed run rather than a curated pass")
+    _figs(ctx, ["examples/fno_coldplate/results/fields.png", "examples/fno_coldplate/results/checks.png"],
+          "coldplate_")
+
+
+# ---------------------------------------------------------------------------------------------- stack examples
+# The 18 NVIDIA-stack examples commit a results/summary.json carrying the study's own checks (value, limit, verdict)
+# and a decision. One case per stack, so the lab mirrors each decision instead of averaging them into one run.
+_NVIDIA = {
+    "01_omniverse_pump_pipeline": "Pump and pipeline twin: operating point, pressure range and safe closure time",
+    "02_physicsnemo_plume_rollout": "Plume forecast with an FNO rollout: one-step error, trust horizon and mass drift",
+    "03_robotsim_pick_and_place": "Pick-and-place arm: tracking error, peak torque, stress and energy/replay order",
+    "04_worldmodel_physics_video": "Physics-consistent synthetic video, judged by physics rather than pixels",
+    "05_brep_plate_with_hole": "Exact CAD of a plate with a hole: stress concentration against Heywood and Richardson",
+    "06_model_services_zoo": "Zoo models served as services: validity envelope, latency and two worked cases",
+    "07_omniverse_physicsnemo_coldplate": "Cold plate across Omniverse and PhysicsNeMo (the study's own decision is REJECT)",
+    "08_robotsim_physicsnemo_learned_dynamics": "Learned arm dynamics replayed in the robot simulator",
+    "09_worldmodel_physicsnemo_state": "A world model that keeps the physics, checked on its state",
+    "10_brep_physicsnemo_heatsink": "Heat-sink design from exact geometry through a PhysicsNeMo surrogate",
+    "11_model_services_physicsnemo_operator": "A PhysicsNeMo operator served with its physics checks",
+    "12_omniverse_robotsim_arm": "One arm scene shared by Omniverse and the robot simulator",
+    "13_omniverse_worldmodel_inspection": "Synthetic inspection data as USD scene variations",
+    "14_brep_omniverse_bracket": "Exact CAD of a bracket carried into Omniverse",
+    "15_model_services_brep_bracket": "From a sentence to an exact, checked bracket",
+    "16_omniverse_physicsnemo_brep_heatsink": "A verified heat sink in Omniverse, from exact geometry",
+    "17_omniverse_robotsim_worldmodel_perception": "Robot perception from synthetic camera data",
+    "18_all_stacks_heatsink_cell": "A heat-sink work cell using every stack at once",
+}
+
+
+def _nvidia(name):
+    """One stack example, with the checks it recorded itself: the file's value, limit and verdict, nothing recomputed."""
+    def run_(ctx):
+        d = _json(f"examples/nvidia/{name}/results/summary.json")
+        title = _NVIDIA[name]
+        ctx.input("stack", {"example": f"examples/nvidia/{name}", "decision": d.get("decision", ""),
+                            "fields": sorted(k for k in d if k not in ("checks",))})
+        for k, v in d.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(float(v)):
+                ctx.metric(k, float(v))
+        ds = ctx.dataset("checks", description=f"{title}: the study's own checks, one row per check")
+        _record_checks(ctx, ds, d.get("checks", []))
+        ctx.log(f"the study's own decision on this stack example is {d.get('decision', 'not recorded')}; the checks "
+                "above are its records, imported as written")
+        _figs(ctx, sorted(glob.glob(_p(f"examples/nvidia/{name}/results/*.png")))[:4], f"{name}_")
+    return run_
+
+
+# ---------------------------------------------------------------------------------------------- NACA 0012
+_NACA = "examples/benchmark_suite/_out/naca0012/"
+
+
+def _naca0012(ctx):
+    """The NACA 0012 surrogate example, with the checks the script itself recorded against the closed form.
+
+    The reference is the Joukowski potential flow the example computes, so these are reference checks in the strict
+    sense: an exact solution, not a baseline. The thresholds were in the script before the run (10 % on the fields,
+    15 % on the surface Cp) and are imported as written, pass or fail.
+    """
+    s = _json(_NACA + "naca0012_summary.json")
+    ctx.input("setup", {"geometry": s["geometry"], "reference": s["reference"], "surrogate": s["surrogate"],
+                        "training": s["training"], "grid": s["grid"], "decision": s.get("decision", "")})
+    for key, value in s.items():
+        if isinstance(value, (int, float, str)) and not isinstance(value, bool):
+            if isinstance(value, (int, float)) and np.isfinite(float(value)):
+                ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The NACA 0012 surrogate against Joukowski potential flow, one row per "
+                     "check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the thresholds were set before the "
+            "run and the surface Cp is the tightest of them")
+    _figs(ctx, [_NACA + f for f in ("naca0012_flow.png", "naca0012_pinn.png", "naca0012_surface_cp.png")],
+          "naca0012_")
+
+
+# --------------------------------------------------------------------------- 3-D geometry PINNs
+_BS3D = "examples/benchmark_suite/_out/3d_pinn/"
+
+
+def _pinn_3d(ctx):
+    """The 3-D geometry example, with the checks the script recorded against its manufactured solutions.
+
+    Both halves have an exact solution because both were built from one: Laplace in the cube solves the field it was
+    manufactured from, and the sphere solves ``T = 1 - r``. So these are reference checks, and the thresholds were in
+    the script before the run -- 10 % on the cube, 1 % on the sphere, which is loose for a smooth 1-D problem whose
+    boundary values the ansatz enforces exactly.
+    """
+    s = _json(_BS3D + "3d_pinn_summary.json")
+    ctx.input("setup", {"seed": s["seed"], "reference": s["reference"], "training": s["training"],
+                        "grid": s["grid"], "decision": s.get("decision", "")})
+    for key, value in (s.get("measured") or {}).items():
+        if isinstance(value, (int, float)) and np.isfinite(float(value)):
+            ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The 3-D geometry PINNs against their manufactured solutions, one row per "
+                     "check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; both references are exact solutions "
+            "of the equations the networks were trained on")
+    _figs(ctx, [_BS3D + f for f in ("laplace_3d_cross_sections.png", "sphere_heat_3d.png")], "pinn3d_")
+
+
+# --------------------------------------------------------------------------- classic PINN benchmarks
+_BS16 = "examples/benchmark_suite/_out/common_pinns/"
+
+
+def _common_pinns(ctx):
+    """Burgers, Poisson and heat, with the numbers the script now writes.
+
+    Burgers and heat are measured against their exact solutions; the Burgers reference is the Cole-Hopf integral this
+    script evaluates and checks against the antisymmetry the problem imposes. Poisson has no closed form for two
+    Gaussian sources, so its checks are the properties the exact solution must have, which is weaker and says so.
+    """
+    s = _json(_BS16 + "common_pinns_summary.json")
+    ctx.input("setup", {"seed": s["seed"], "reference": s["reference"], "training": s["training"], "grid": s["grid"],
+                        "decision": s.get("decision", "")})
+    for key, value in (s.get("measured") or {}).items():
+        if isinstance(value, (int, float)) and np.isfinite(float(value)):
+            ctx.metric(key, float(value))
+    ds = ctx.dataset("checks", description="The three classic PINN benchmarks against their exact solutions, or "
+                     "against the properties theirs must have, one row per check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the Poisson checks are the boundary "
+            "and the two symmetries of its source, not a comparison with a solution that does not exist")
+    _figs(ctx, [_BS16 + f for f in ("burgers_1d.png", "heat_2d.png", "poisson_2d.png")], "pinn_")
+
+
+# --------------------------------------------------------------------------- ensembles
+_ENSC = "docs/assets/physics_ensemble/"
+
+
+def _physics_ensemble(ctx):
+    """The five-family ensemble, against the exact advection-diffusion field each case is drawn from.
+
+    The two checks are the two claims the example's own test makes, imported with their thresholds as written: the
+    ensemble beats the best single model in hindsight by a factor of 0.6, and no more than one family loses the
+    regime it was trained on. The weights are learned from earlier cases only, so these are forecast numbers.
+    """
+    s = _json(_ENSC + "five_model_families.summary.json")
+    ctx.input("setup", s["setup"])
+    m = s.get("measured") or {}
+    for key in ("ensemble", "ensemble_over_best_single", "coverage", "families_that_miss_their_own_regime"):
+        if isinstance(m.get(key), (int, float)):
+            ctx.metric(key, float(m[key]))
+    if isinstance(m.get("best_single_in_hindsight"), dict):
+        for k, v in m["best_single_in_hindsight"].items():
+            if isinstance(v, (int, float)):
+                ctx.metric(f"best_single_{k}", float(v))
+    for regime, row in (s.get("per_regime") or {}).items():
+        if isinstance(row.get("ensemble"), (int, float)):
+            ctx.metric(f"ensemble_error_{re.sub(r'[^a-z0-9]+', '_', regime.lower()).strip('_')}"[:60], float(row["ensemble"]))
+    ds = ctx.dataset("checks", description="The five-family ensemble against the exact advection-diffusion solution, "
+                     "one row per check")
+    _record_checks(ctx, ds, s.get("checks", []))
+    ctx.log(f"the script's own decision is {s.get('decision', 'not recorded')}; the families are FNO, GNN, DeepONet, "
+            "PINN and CNN, one regime each, and the ensemble picks between them case by case")
+    _figs(ctx, ["docs/assets/physics_ensemble/five_model_families.gif"], "ensemble_")
+
+
 SOURCES = {
     "prius_pmsm": "2004 Toyota Prius interior-PM motor, nonlinear 2-D FEA: torque against current angle vs the "
                   "published curve of Yang et al. (2013), second code GetDP, cogging, step skew, tolerances",
@@ -525,6 +732,18 @@ SOURCES = {
                            "floor shear",
     "benchmark_arena": "Benchmark arena: equal-budget methods on viscous Burgers (exact Cole-Hopf data) in five regimes",
     "weather_era5": "ERA5 64 x 32 global weather model (phase 1): heat-dome forecast and z500 skill previews",
+    "coldplate_fno": "Cold-plate heat sink, 2-D Fourier neural operator surrogate: the study's own certified residual "
+                     "bounds, flux balance and positivity checks, imported with its verdict (REJECT)",
+    "naca0012_surrogate": "NACA 0012 at 5 deg, MLP surrogate over the field: velocity and Cp against the exact "
+                          "Joukowski potential flow, plus the surface Cp on both sides of the airfoil",
+    "classic_pinn_benchmarks": "Burgers 1D against its Cole-Hopf solution, the 2-D heat equation against its exact "
+                               "field, and the 2-D Poisson equation against the boundary and symmetries its source "
+                               "imposes",
+    "physics_ensemble": "Five model families (FNO, GNN, DeepONet, PINN, CNN) on periodic advection-diffusion, one "
+                        "regime each, and an ensemble that picks between them case by case against the exact field",
+    "pinn_3d_geometry": "3-D geometry PINNs: Laplace in the unit cube against its manufactured solution and radial "
+                        "conduction in a sphere against T = 1 - r, imported with the verdict they earned (REVIEW: the "
+                        "cube misses its 10 % limit at 12.5 %)",
 }
 
 SCRIPTS = {
@@ -549,6 +768,11 @@ SCRIPTS = {
     "free_surface_trough": ["examples/handoff_cases/free_surface_trough/simulation/trough_case.py"],
     "benchmark_arena": ["apps/benchmark_arena/run_public_benchmarks.py"],
     "weather_era5": ["examples/weather_forecasting/run_use_cases.py"],
+    "coldplate_fno": ["examples/fno_coldplate/run.py"],
+    "naca0012_surrogate": ["examples/benchmark_suite/15_naca0012_aerodynamic_surrogate.py"],
+    "pinn_3d_geometry": ["examples/benchmark_suite/17_3d_geometry_pinn.py"],
+    "classic_pinn_benchmarks": ["examples/benchmark_suite/16_common_pinn_examples.py"],
+    "physics_ensemble": ["examples/physics_ensemble/five_model_families_gif.py"],
 }
 
 LIMITATIONS = {
@@ -591,6 +815,50 @@ LIMITATIONS = {
     "weather_era5": ["phase 1 only; the model's skill against persistence and climatology is quoted in the README but "
                      "no committed file holds it, so the lab records no check: commit horizon.json from "
                      "run_use_cases.py to curate it"],
+    "coldplate_fno": ["the study rejected this surrogate: the certified energy and L2 residual bounds (0.16 and 0.25 "
+                      "against limits of 0.10 and 0.05) and the flux balance fail, so its lab run ends in "
+                      "failed_validation, which is what the study's own decision says",
+                      "one layout family, one mesh; the surrogate was trained on the layouts of "
+                      "examples/nvidia/07_omniverse_physicsnemo_coldplate"],
+    "naca0012_surrogate": ["the reference is a closed form (Joukowski potential flow), not an experiment: this checks "
+                           "that the surrogate reproduces the reference, not that the reference is the flight",
+                           "inviscid and incompressible: no boundary layer, no stall, one angle of attack; the "
+                           "surface Cp is the tightening check and sits close to its limit",
+                           "the suction peak is under-predicted (-1.91 against -3.22, 41 % low) even though the "
+                           "whole surface curve is within 14 %: a field-trained surrogate smooths the one point "
+                           "where the potential flow is singular, which is why the curve and not the peak is the "
+                           "check"],
+    "pinn_3d_geometry": ["both references are exact solutions of the equations the networks were trained on, so the "
+                         "checks measure the training, not the model of the physics: a good number here says the "
+                         "network fit the problem it was given",
+                         "the cube half ends in failed_validation and the import keeps it that way: the field is 12.5 % "
+                         "off over the three cross-sections against the study's own 10 % limit, and the worst slice "
+                         "(z = 0.25) is 62 % off",
+                         "that 62 % is a small signal, not a worse solution: the manufactured solution peaks at 0.032 "
+                         "on z = 0.25, 0.107 on z = 0.50 and 0.329 on z = 0.75, and the network's absolute error is "
+                         "about 1e-2 on all three, so the relative error follows the amplitude. The slice that is "
+                         "nearly converged (9.7 %) is the one where the field is large",
+                         "the cube is a soft-constrained network (the six faces enter as a penalty) and this run asks "
+                         "100x of the total loss in 5000 epochs while getting 32x; the sphere is solved to 6e-7 "
+                         "because its boundary values are exact by construction",
+                         "the sphere is a 1-D radial solve revolved for the picture; the midplane is not a second "
+                         "calculation"],
+    "classic_pinn_benchmarks": ["Burgers and heat are compared with exact solutions; the Burgers reference is a "
+                                "quadrature of the Cole-Hopf integral, which the script checks against the "
+                                "antisymmetry the problem imposes (4.5e-16) rather than against itself",
+                                "the Burgers error is measured from t = 0.1: closer to zero the Cole-Hopf kernel is "
+                                "narrower than the quadrature step, and the smeared initial condition is the one "
+                                "part of the field this case does not score",
+                                "Poisson has no closed form for two Gaussian sources, so its three checks are the "
+                                "boundary value and the two symmetries of the source -- necessary conditions, not a "
+                                "comparison with a solution"],
+    "physics_ensemble": ["the reference is the exact advection-diffusion field of each case, and the errors are "
+                         "forecast errors: the weights come from earlier cases only, the current case is scored "
+                         "against a solution the ensemble has not seen",
+                         "the two limits are the example's own test claims, imported as written; nothing here sets "
+                         "a new threshold",
+                         "the other two GIFs in docs/assets/physics_ensemble (multiscale, sensor noise) come from "
+                         "separate scripts that record no numbers yet, so they are not part of this case"],
 }
 
 # the short lines seals and showcase tiles print for each item's headline check (see Experiment.check_labels)
@@ -603,6 +871,14 @@ CHECK_LABELS = {
                                  "pt": "torque vs FEA publicado (Yang et al. 2013)"},
     "coaxial_capacitor_p1_fem": {"en": "32 cases vs closed forms and published values",
                                  "pt": "32 casos vs formas fechadas e valores publicados"},
+    "rel_l2_laplace_all_slices": {"en": "Laplace in the cube vs its manufactured solution",
+                                  "pt": "Laplace no cubo vs a solução manufaturada",
+                                  "also": ["rel_l2_sphere_radial"]},
+    "rel_l2_burgers": {"en": "Burgers vs its Cole-Hopf solution", "pt": "Burgers vs a solução de Cole-Hopf",
+                       "also": ["rel_l2_heat_2d"]},
+    "ensemble_beats_best_single": {"en": "the ensemble beats the best single model",
+                                   "pt": "o ensemble supera o melhor modelo isolado",
+                                   "also": ["families_that_miss_their_own_regime"]},
     "cd_vs_xfoil_tripped": {"en": "drag vs XFOIL \u00b7 lift slope vs thin-airfoil theory",
                             "pt": "arrasto vs XFOIL \u00b7 inclina\u00e7\u00e3o vs teoria do aerof\u00f3lio fino",
                             "also": ["lift_slope_vs_thin_airfoil_theory"]},
@@ -627,9 +903,21 @@ CHECK_LABELS = {
                                               "pt": "velocidade no loop \u2265 limite anal\u00edtico (Newton)"},
 }
 
+for _name, _desc in _NVIDIA.items():
+    _case = "nvidia_" + _name.split("_", 1)[1]
+    SOURCES[_case] = f"NVIDIA-stack example {_name.replace('_', ' ')}: {_desc}"
+    SCRIPTS[_case] = [f"examples/nvidia/{_name}/run.py"]
+    LIMITATIONS[_case] = ["the checks are the study's own records, imported as written: a stack whose decision is "
+                          "REVIEW or REJECT ends its lab run in failed_validation",
+                          "the deployment is simulated (USD scene, stand-in services), not a live Omniverse or "
+                          "PhysicsNeMo installation"]
+
 RUN = {"prius_pmsm": _prius_pmsm, "prius_end_effects": _prius_end_effects, "prius_thermal_demag": _prius_thermal_demag,
        "prius_drive": _prius_drive, "em_verification": _em_verification, "motor_spm": _motor_spm,
        "airfoil_handoff": _airfoil_handoff, "airliner_cfd": _airliner, "lunar_rover": _lunar_rover,
        "near_random_forecasting": _near_random, "design_from_intent": _design_from_intent,
        "topology_optimization": _topology, "free_surface_trough": _free_surface, "benchmark_arena": _arena,
-       "weather_era5": _weather}
+       "weather_era5": _weather, "coldplate_fno": _coldplate, "naca0012_surrogate": _naca0012,
+       "pinn_3d_geometry": _pinn_3d, "classic_pinn_benchmarks": _common_pinns,
+       "physics_ensemble": _physics_ensemble,
+       **{"nvidia_" + n.split("_", 1)[1]: _nvidia(n) for n in _NVIDIA}}

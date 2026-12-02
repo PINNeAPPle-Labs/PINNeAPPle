@@ -227,6 +227,92 @@ def test_repo_results_import_and_dataset_catalog(tmp_path):
     assert "`repo_results` / `strouhal`" in text and "-g source=" in text
 
 
+def test_repo_results_coldplate_keeps_the_studys_own_verdict(tmp_path):
+    """The FNO cold plate was rejected by its own study. The import has to reproduce that, not round it up: the
+    check records come from the result file, so the run ends in failed_validation and the numbers stay visible."""
+    r = run("repo_results", {"source": "coldplate_fno"}, root=str(tmp_path))
+    assert r.status == "failed_validation", r.status
+    v = json.load(open(os.path.join(r.dir, "validation.json")))
+    by = {c["name"]: c for c in v}
+    assert by["coldplate_reference_relative_l2"]["passed"], "the surrogate does reproduce the solver to 2.5 %"
+    assert not by["coldplate_flux_balance_net_boundary_flux_source"]["passed"]
+    assert by["coldplate_flux_balance_net_boundary_flux_source"]["max"] == 0.02, "the limit comes from the study"
+    assert r.metrics["solver_ms_per_layout"] > r.metrics["infer_ms_per_layout"]
+
+
+def test_repo_results_imports_the_stack_examples_with_their_own_checks(tmp_path):
+    """Eighteen stack examples each commit a summary with their own checks and a decision. Importing them one by one
+    lets the lab mirror those decisions: an approved stack completes, a rejected one ends in failed_validation with
+    the exact checks the study failed, not a rounded-off pass."""
+    root = str(tmp_path)
+    ok = run("repo_results", {"source": "nvidia_robotsim_pick_and_place"}, root=root)
+    assert ok.status == "completed"
+    assert len(json.load(open(os.path.join(ok.dir, "validation.json")))) == 12
+    # o cold-plate foi refeito e hoje sai APPROVED; quem continua em REVIEW é a percepção do robô
+    rej = run("repo_results", {"source": "nvidia_omniverse_robotsim_worldmodel_perception"}, root=root)
+    assert rej.status == "failed_validation"
+    checks = json.load(open(os.path.join(rej.dir, "validation.json")))
+    assert len(checks) == 6 and sum(1 for c in checks if not c["passed"]) == 3
+
+
+def test_repo_results_imports_the_naca0012_surrogate_against_the_closed_form(tmp_path):
+    """The example now writes the numbers it used to only draw. The lab reads them as written, against the exact
+    Joukowski flow: five reference checks, and the surface curve is the tight one."""
+    r = run("repo_results", {"source": "naca0012_surrogate"}, root=str(tmp_path))
+    assert r.status == "completed", [c for c in json.load(open(os.path.join(r.dir, "validation.json")))
+                                     if not c["passed"]]
+    assert r.metrics["rel_l2_u"] < 0.10 and r.metrics["rel_l2_cp"] < 0.10
+    assert 0.0 < r.metrics["rel_cp_surface"] < 0.15, "the surface Cp is the check that decides this case"
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    assert len(checks) == 5 and all(c["kind"] == "reference" for c in checks)
+    assert all(c["max"] is not None for c in checks), "every limit comes from the study's own record"
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 3, "the three figures travel with the numbers"
+
+
+def test_repo_results_imports_the_3d_geometry_against_its_manufactured_solutions(tmp_path):
+    """Both halves of the 3-D example have an exact solution because both were built from one, so the checks measure
+    the training and not the model of the physics. The cube misses its own 10 % limit, and the import says so: the
+    run ends in failed_validation with the Laplace checks red and the sphere's green."""
+    r = run("repo_results", {"source": "pinn_3d_geometry"}, root=str(tmp_path))
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    failed = {c["name"] for c in checks if not c["passed"]}
+    assert r.status == "failed_validation", "a study that misses its limit does not become completed on import"
+    assert failed == {"rel_l2_laplace_worst_slice", "rel_l2_laplace_all_slices", "loss_decay_laplace"}, failed
+    assert r.metrics["rel_l2_sphere_radial"] < 1e-5, "the sphere is solved to the round-off of its ansatz"
+    assert 0.10 < r.metrics["rel_l2_laplace_all_slices"] < 0.15
+    assert sum(c["kind"] == "reference" for c in checks) == 4, "four errors against an exact solution"
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 2
+
+
+def test_repo_results_imports_the_classic_pinn_benchmarks(tmp_path):
+    """Burgers against Cole-Hopf and heat against its exact field pass; Poisson misses its boundary check, and the
+    import carries that verdict instead of rounding it away."""
+    r = run("repo_results", {"source": "classic_pinn_benchmarks"}, root=str(tmp_path))
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    failed = {c["name"] for c in checks if not c["passed"]}
+    assert r.status == "failed_validation"
+    assert failed == {"poisson_dirichlet_residual"}, failed
+    assert r.metrics["rel_l2_burgers"] < 0.15
+    assert r.metrics["rel_l2_heat_2d"] < 0.01, "the heat field is smooth and the network gets it to two digits"
+    assert r.metrics["poisson_odd_symmetry_x"] < 0.02 and r.metrics["poisson_even_symmetry_y"] < 0.02
+    assert sum(c["kind"] == "reference" for c in checks) == 2
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 3
+
+
+def test_repo_results_imports_the_five_family_ensemble_with_its_own_two_claims(tmp_path):
+    """The ensemble beats the best single model in hindsight, and no family loses the regime it was trained on --
+    the two claims the example's test makes, imported with their thresholds rather than re-chosen here."""
+    r = run("repo_results", {"source": "physics_ensemble"}, root=str(tmp_path))
+    assert r.status == "completed", [c for c in json.load(open(os.path.join(r.dir, "validation.json")))
+                                     if not c["passed"]]
+    assert r.metrics["ensemble_over_best_single"] <= 0.6
+    assert r.metrics["families_that_miss_their_own_regime"] <= 1
+    checks = json.load(open(os.path.join(r.dir, "validation.json")))
+    assert {c["name"] for c in checks} == {"ensemble_beats_best_single", "families_that_miss_their_own_regime"}
+    assert all(c["max"] is not None for c in checks)
+    assert len(os.listdir(os.path.join(r.dir, "figures"))) == 1
 def test_repo_results_black_hole_records_the_mass_budget(tmp_path):
     """The mass check needs no truth: the solver's own per-frame rate is in the file, next to the lead at which each
     model breaks it. The faithful port breaks it at the first frame, the residual one later, which is the finding."""

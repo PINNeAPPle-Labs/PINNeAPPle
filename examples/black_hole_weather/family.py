@@ -19,18 +19,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 
 import numpy as np
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simulate import load_run  # noqa: E402
-
-from pinneapple_physics.blackhole import family as fam  # noqa: E402
-from pinneapple_physics.blackhole.convergence import R_WINDOW, TH_WINDOW, cell_volumes  # noqa: E402
-from pinneapple_physics.blackhole.figures import forecast_gif, plot_family  # noqa: E402
-from pinneapple_physics.blackhole.forecast import DensityCodec, make_blocks  # noqa: E402
+from pinneapple_physics.blackhole import family as fam
+from pinneapple_physics.blackhole.convergence import R_WINDOW, TH_WINDOW, cell_volumes
+from pinneapple_physics.blackhole.figures import forecast_gif, plot_family
+from pinneapple_physics.blackhole.forecast import DensityCodec, make_blocks
+from pinneapple_physics.blackhole.runs import load_run
 
 
 def window(grid) -> tuple[slice, slice]:

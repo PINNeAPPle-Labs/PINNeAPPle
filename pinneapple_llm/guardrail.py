@@ -972,6 +972,21 @@ class PhysicsGuardrail:
         )
 
     # ------------------------------------------------------------------
+    def check_parameters(self) -> CheckResult:
+        """The part of :meth:`check` that needs no model: the dimensional /
+        parameter-sanity of ``self.spec``'s ``pde.kind`` and ``pde.params``.
+
+        A draft has a spec before it has a model, and that is exactly the
+        moment a caller wants to know whether what was proposed is
+        physically admissible (``pinneapple_worldmodel.scenario_generator``
+        uses it on a model-drafted scenario). The residual, conservation
+        and reference checks need a trained model, are not run here, and
+        are not claimed by this call -- the returned ``CheckResult``'s name
+        says which rigor level actually ran.
+        """
+        return self._check_parameter_sanity()
+
+    # ------------------------------------------------------------------
     def check(
         self,
         model,

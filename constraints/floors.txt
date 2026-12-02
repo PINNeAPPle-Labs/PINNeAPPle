@@ -13,5 +13,5 @@ tomli==2.0; python_version<"3.11"
 torch==2.2
 tqdm==4.66
 typing-extensions==4.8
-xarray==2025.6.1
+xarray==2024.1
 zarr==2.16

@@ -17,13 +17,14 @@ from __future__ import annotations
 import json
 import os
 import struct
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 
 # sRGB colours (converted to linear on export), PBR parameters
-MATERIALS: Dict[str, Dict[str, Any]] = {
+MATERIALS: dict[str, dict[str, Any]] = {
     "paint": {"color": [0.93, 0.94, 0.95], "metallic": 0.0, "roughness": 0.28, "clearcoat": 1.0},
     "metal": {"color": [0.72, 0.74, 0.77], "metallic": 0.85, "roughness": 0.32},
     "aluminium": {"color": [0.80, 0.81, 0.83], "metallic": 1.0, "roughness": 0.3},
@@ -86,9 +87,9 @@ class Surface:
     vertices: np.ndarray
     faces: np.ndarray
     material: str = "grey"
-    fields: Dict[str, np.ndarray] = field(default_factory=dict)
+    fields: dict[str, np.ndarray] = field(default_factory=dict)
     group: str = ""                         # free tag ("propeller" parts spin in the aero viewer)
-    uv: Optional[np.ndarray] = None
+    uv: np.ndarray | None = None
 
     def __post_init__(self):
         self.vertices = np.asarray(self.vertices, float).reshape(-1, 3)
@@ -148,14 +149,14 @@ class Lines:
     """Polylines (e.g. streamlines), each with optional per-point values (e.g. speed). ``cmap``: "jet" or the
     diverging "coolwarm" / "bwr"; ``color_range`` (default: 1st..99th percentile, symmetric for a diverging map);
     ``alpha`` < 1 and ``radius`` (tube radius; default from the scene size) for soft translucent wisps."""
-    points: List[np.ndarray]
-    values: Optional[List[np.ndarray]] = None
+    points: list[np.ndarray]
+    values: list[np.ndarray] | None = None
     name: str = "streamlines"
     label: str = ""
     cmap: str = "jet"
     alpha: float = 1.0
-    radius: Optional[float] = None
-    color_range: Optional[Tuple[float, float]] = None
+    radius: float | None = None
+    color_range: tuple[float, float] | None = None
 
 
 @dataclass
@@ -173,25 +174,26 @@ class Slice:
 
 @dataclass
 class Scene:
-    surfaces: List[Surface] = field(default_factory=list)
-    lines: List[Lines] = field(default_factory=list)
-    slices: List[Slice] = field(default_factory=list)
+    surfaces: list[Surface] = field(default_factory=list)
+    lines: list[Lines] = field(default_factory=list)
+    slices: list[Slice] = field(default_factory=list)
     axes: str = "z_up"
     title: str = "PINNeAPPle scene"
     view: str = "iso"                                         # the preset the viewer opens on: iso/front/side/top
-    labels: Dict[str, str] = field(default_factory=dict)     # field name -> label with unit (for colour bars)
-    lighting: Optional[Dict[str, Any]] = None                 # a lighting preset for the browser viewer (see .lighting)
-    materials: Dict[str, Dict[str, Any]] = field(default_factory=dict)   # extra / overriding entries of MATERIALS
+    labels: dict[str, str] = field(default_factory=dict)     # field name -> label with unit (for colour bars)
+    labels_en: dict[str, str] = field(default_factory=dict)  # the same labels in English (a bilingual view)
+    lighting: dict[str, Any] | None = None                 # a lighting preset for the browser viewer (see .lighting)
+    materials: dict[str, dict[str, Any]] = field(default_factory=dict)   # extra / overriding entries of MATERIALS
     animation: Any = None                                     # an .animation.Animation (tracks, arrows, HUD per frame)
     unit: float = 1.0                                         # metres per coordinate unit; see .scale and render(units=)
 
     # ------------------------------------------------------------------ construction
     @classmethod
-    def from_arrays(cls, vertices, faces, name: str = "body", material: str = "grey", **kw) -> "Scene":
+    def from_arrays(cls, vertices, faces, name: str = "body", material: str = "grey", **kw) -> Scene:
         return cls([Surface(name, vertices, faces, material)], **kw)
 
     @classmethod
-    def from_file(cls, path: str, material: str = "grey", **kw) -> "Scene":
+    def from_file(cls, path: str, material: str = "grey", **kw) -> Scene:
         """STL (binary or ASCII, one surface per solid), OBJ, glTF/GLB (fields from float vertex attributes ``_NAME``),
         VTK PolyData .vtp (needs the ``vtk`` package), or any mesh/result ``pinneapple_data.cae`` reads (OpenFOAM
         case directory or zip, Gmsh, VTK .vtk/.vtu, CalculiX .frd, Abaqus .inp ...)."""
@@ -218,8 +220,8 @@ class Scene:
         return cls.from_mesh(read_any(files, fields=True), material=material, **kw)
 
     @classmethod
-    def from_mesh(cls, mesh, fields: Optional[Dict[str, Any]] = None, material: str = "grey", name: str = "body",
-                  **kw) -> "Scene":
+    def from_mesh(cls, mesh, fields: dict[str, Any] | None = None, material: str = "grey", name: str = "body",
+                  **kw) -> Scene:
         """The boundary surface of a ``pinneapple_data.cae`` mesh (volume or surface elements, polyhedral OpenFOAM
         meshes) with its cell or point fields on the vertices: vectors as magnitude, 6-component tensors as von
         Mises. ``fields`` defaults to the mesh's own (``mesh.cell_data`` / ``mesh.point_data``)."""
@@ -248,14 +250,14 @@ class Scene:
         return cls([surf], **kw)
 
     @classmethod
-    def from_parts(cls, parts: Sequence[Any], axes: str = "aircraft", **kw) -> "Scene":
+    def from_parts(cls, parts: Sequence[Any], axes: str = "aircraft", **kw) -> Scene:
         """From objects with name/vertices/faces/material (e.g. ``pinneapple_design.aero`` parts)."""
         return cls([Surface(p.name, p.vertices, p.faces, p.material, group=getattr(p, "group", ""))
                     for p in parts], axes=axes, **kw)
 
     # ------------------------------------------------------------------ fields
     def map_field(self, name: str, points, values, *, k: int = 4, mirror_y: bool = False,
-                  surfaces: Optional[Sequence[str]] = None, label: str = "") -> "Scene":
+                  surfaces: Sequence[str] | None = None, label: str = "") -> Scene:
         """Put ``values`` known at ``points`` (CFD wall faces, FEA nodes, sensors) on every vertex by inverse-distance
         weighting of the ``k`` nearest. ``mirror_y``: the data covers y >= 0 only (half model with a symmetry plane)."""
         from scipy.spatial import cKDTree
@@ -278,34 +280,34 @@ class Scene:
             self.labels[name] = label
         return self
 
-    def field_names(self) -> List[str]:
+    def field_names(self) -> list[str]:
         return list(dict.fromkeys(k for s in self.surfaces for k in s.fields))
 
-    def field_range(self, name: str, pct: Tuple[float, float] = (1, 99)) -> Tuple[float, float]:
+    def field_range(self, name: str, pct: tuple[float, float] = (1, 99)) -> tuple[float, float]:
         a = np.concatenate([s.fields[name] for s in self.surfaces if name in s.fields])
         return float(np.nanpercentile(a, pct[0])), float(np.nanpercentile(a, pct[1]))
 
     def add_lines(self, points, values=None, name: str = "streamlines", label: str = "", cmap: str = "jet",
-                  alpha: float = 1.0, radius: Optional[float] = None,
-                  color_range: Optional[Tuple[float, float]] = None) -> "Scene":
+                  alpha: float = 1.0, radius: float | None = None,
+                  color_range: tuple[float, float] | None = None) -> Scene:
         self.lines.append(Lines([np.asarray(p, float) for p in points],
                                 None if values is None else [np.asarray(v, float) for v in values], name, label,
                                 cmap, alpha, radius, color_range))
         return self
 
-    def add_slice(self, name, origin, u, v, grid, label: str = "", group: str = "") -> "Scene":
+    def add_slice(self, name, origin, u, v, grid, label: str = "", group: str = "") -> Scene:
         """``group``: slices with the same group form a stack the browser viewer steps through with a slider."""
         self.slices.append(Slice(name, np.asarray(origin, float), np.asarray(u, float), np.asarray(v, float),
                                  np.asarray(grid, float), label, group))
         return self
 
-    def set_lighting(self, preset="lunar_south_pole") -> "Scene":
+    def set_lighting(self, preset="lunar_south_pole") -> Scene:
         """Use a preset of :mod:`.lighting` (e.g. ``"lunar_south_pole"``) in the browser viewer."""
         from .lighting import threejs_config
         self.lighting = threejs_config(preset)
         return self
 
-    def unknown_materials(self) -> List[str]:
+    def unknown_materials(self) -> list[str]:
         """Material names of the surfaces found neither in ``MATERIALS`` nor in ``self.materials`` (they export as
         plain grey)."""
         return sorted({s.material for s in self.surfaces} - set(MATERIALS) - set(self.materials))
@@ -313,7 +315,7 @@ class Scene:
     def n_faces(self) -> int:
         return int(sum(len(s.faces) for s in self.surfaces))
 
-    def decimate(self, max_faces: int, keep: Sequence[str] = ()) -> "Scene":
+    def decimate(self, max_faces: int, keep: Sequence[str] = ()) -> Scene:
         """Reduce the surfaces (in place) to about ``max_faces`` triangles in total, each in proportion to its size,
         by vertex clustering; fields are averaged over the merged vertices. Small parts and the surfaces named in
         ``keep`` (e.g. those carrying an animated per-vertex field) are left alone."""
@@ -328,7 +330,7 @@ class Scene:
                 self.surfaces[i] = decimate_surface(srf, target)
         return self
 
-    def bounds(self) -> Tuple[np.ndarray, np.ndarray]:
+    def bounds(self) -> tuple[np.ndarray, np.ndarray]:
         V = np.concatenate([s.vertices for s in self.surfaces])
         return V.min(0), V.max(0)
 
@@ -342,23 +344,23 @@ class Scene:
             f.write(data)
         return path
 
-    def to_glb(self, materials: Optional[Dict[str, Dict[str, Any]]] = None) -> bytes:
+    def to_glb(self, materials: dict[str, dict[str, Any]] | None = None) -> bytes:
         return write_glb(self.surfaces, AXES[self.axes], {**MATERIALS, **self.materials, **(materials or {})},
                          generator="PINNeAPPle pinneapple_tools.visualization.studio")
 
-    def to_usda(self, materials: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
+    def to_usda(self, materials: dict[str, dict[str, Any]] | None = None) -> str:
         return write_usda(self.surfaces, {**MATERIALS, **self.materials, **(materials or {})}, self.title)
 
     def to_stl(self) -> bytes:
         return write_stl(self.surfaces, self.title)
 
-    def extras(self) -> Dict[str, Any]:
+    def extras(self) -> dict[str, Any]:
         """Lines, slices and the animation as JSON (scene axes, same as the surfaces), with the field labels and,
         when the surfaces have two or more groups, those groups as layers."""
         r = lambda a, nd=4: np.round(np.asarray(a, float), nd).tolist()  # noqa: E731
         groups = list(dict.fromkeys(sf.group for sf in self.surfaces if sf.group))
-        return {"axes": self.axes, "title": self.title, "view": self.view, "labels": self.labels,
-                "fields": self.field_names(),
+        return {"axes": self.axes, "title": self.title, "labels": self.labels,
+                **({"labels_en": self.labels_en} if self.labels_en else {}), "fields": self.field_names(),
                 **({"lighting": self.lighting} if self.lighting else {}),
                 # layers the viewer can switch on and off: the surfaces (glTF node indices) of each group
                 **({"groups": [{"name": g, "surfaces": [i for i, sf in enumerate(self.surfaces) if sf.group == g]}
@@ -389,7 +391,7 @@ def _cluster(V: np.ndarray, F: np.ndarray, h: float):
     return cid, G
 
 
-def decimate_surface(srf: "Surface", target_faces: int) -> "Surface":
+def decimate_surface(srf: Surface, target_faces: int) -> Surface:
     """Vertex clustering on a uniform grid whose cell size is searched (bisection) to land near ``target_faces``.
     Fast and robust for display; thin features below the cell size may close up."""
     V, F = srf.vertices, srf.faces
@@ -483,7 +485,7 @@ def disc_surface(centre, radius: float, *, normal=(0.0, 0.0, 1.0), name: str = "
 
 
 
-def _mesh_fields(mesh) -> Dict[str, Tuple[str, np.ndarray]]:
+def _mesh_fields(mesh) -> dict[str, tuple[str, np.ndarray]]:
     out = {}
     for where, d in (("point", getattr(mesh, "point_data", None)), ("cell", getattr(mesh, "cell_data", None))):
         for k, v in (d or {}).items():
@@ -499,10 +501,10 @@ def vertex_normals(V: np.ndarray, F: np.ndarray) -> np.ndarray:
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
-def read_stl(path: str) -> List[Tuple[str, np.ndarray, np.ndarray]]:
+def read_stl(path: str) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """(name, vertices, faces) per solid; duplicate vertices merged."""
     raw = open(path, "rb").read()
-    solids: List[Tuple[str, np.ndarray]] = []
+    solids: list[tuple[str, np.ndarray]] = []
     if len(raw) >= 84 and 84 + 50 * struct.unpack("<I", raw[80:84])[0] == len(raw):
         n = struct.unpack("<I", raw[80:84])[0]
         rec = np.frombuffer(raw, dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")], count=n, offset=84)
@@ -535,7 +537,7 @@ def read_stl(path: str) -> List[Tuple[str, np.ndarray, np.ndarray]]:
     return out
 
 
-def read_obj(path: str) -> Tuple[np.ndarray, np.ndarray]:
+def read_obj(path: str) -> tuple[np.ndarray, np.ndarray]:
     V, F = [], []
     for line in open(path, encoding="latin-1"):
         t = line.split()
@@ -554,7 +556,7 @@ _GL_DTYPE = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 512
 _GL_NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
-def read_gltf(path: str, axes: str = "z_up") -> List[Surface]:
+def read_gltf(path: str, axes: str = "z_up") -> list[Surface]:
     """Triangle meshes of a .glb/.gltf (embedded, data-URI or external buffers), node transforms applied, converted
     from glTF's y-up to the scene ``axes``. Float vertex attributes starting with ``_`` become fields (their original
     names when the file was written by this module). The material names are kept as written, so a scene saved and
@@ -615,7 +617,7 @@ def read_gltf(path: str, axes: str = "z_up") -> List[Surface]:
 
     to_scene = AXES[axes].T                                     # inverse of the (orthogonal) export mapping
     mats = gl.get("materials", [])
-    out: List[Surface] = []
+    out: list[Surface] = []
 
     def walk(ni, parent):
         node = gl["nodes"][ni]
@@ -690,16 +692,19 @@ def read_vtp(path: str, material: str = "grey") -> Surface:
     return srf
 
 
-def write_glb(surfaces, T: np.ndarray, materials: Dict[str, Dict[str, Any]], generator: str = "PINNeAPPle",
-              groups: Optional[Dict[str, List[int]]] = None) -> bytes:
+def write_glb(surfaces, T: np.ndarray, materials: dict[str, dict[str, Any]], generator: str = "PINNeAPPle",
+              groups: dict[str, list[int]] | None = None,
+              colors: dict[str, np.ndarray] | None = None) -> bytes:
     """glTF 2.0 binary with PBR materials (clearcoat, transmission, emissive). Every per-vertex field becomes a
     float attribute ``_NAME`` (upper case; three.js reads it back as ``_name``). ``groups``: node name -> indices of
-    surfaces to parent under one node (e.g. a propeller that spins)."""
+    surfaces to parent under one node (e.g. a propeller that spins). ``colors``: surface name -> (V, 3) RGB,
+    **linear**, written as ``COLOR_0`` vertex colours -- the slot Unreal's importer reads (a ``_NAME`` attribute is
+    ignored by it); see :mod:`.unreal`."""
     mats = list(dict.fromkeys(s.material for s in surfaces))
     buf = bytearray()
     views, accessors, meshes, nodes = [], [], [], []
     images, textures = [], []
-    tex_of: Dict[str, int] = {}
+    tex_of: dict[str, int] = {}
     need_uv = any(materials.get(m, {}).get(k) for m in mats
                   for k in ("base_color_map", "normal_map", "roughness_map"))
 
@@ -746,6 +751,12 @@ def write_glb(surfaces, T: np.ndarray, materials: Dict[str, Dict[str, Any]], gen
         N = (vertex_normals(s.vertices, s.faces) @ T.T).astype(np.float32)
         loops = s.faces.ravel()
         names = {}
+        color_attr = None
+        if colors is not None and s.name in colors and colors[s.name] is not None:
+            C = np.asarray(colors[s.name], np.float32)[:, :3]
+            if C.shape[0] != len(V):
+                raise ValueError(f"surface '{s.name}': colors has {C.shape[0]} entries for {len(V)} vertices")
+            color_attr = np.clip(C, 0.0, 1.0)
         if need_uv:
             # glTF indexes one UV per vertex, so a per-corner layout splits the vertices at the seams: same
             # positions, same normals, same field values, one copy per corner that disagrees with its neighbour
@@ -758,6 +769,8 @@ def write_glb(surfaces, T: np.ndarray, materials: Dict[str, Dict[str, Any]], gen
                 key = "_" + an.upper().lstrip("_")
                 attrs[key] = add(np.asarray(vals, np.float32)[loops], 34962, 5126, "SCALAR")
                 names[key] = an
+            if color_attr is not None:
+                attrs["COLOR_0"] = add(color_attr[loops], 34962, 5126, "VEC3")
             idx = add(np.arange(len(loops), dtype=np.uint32), 34963, 5125, "SCALAR")
         else:
             attrs = {"POSITION": add(V, 34962, 5126, "VEC3", True), "NORMAL": add(N, 34962, 5126, "VEC3")}
@@ -765,6 +778,8 @@ def write_glb(surfaces, T: np.ndarray, materials: Dict[str, Dict[str, Any]], gen
                 key = "_" + an.upper().lstrip("_")
                 attrs[key] = add(np.asarray(vals, np.float32), 34962, 5126, "SCALAR")
                 names[key] = an
+            if color_attr is not None:
+                attrs["COLOR_0"] = add(color_attr, 34962, 5126, "VEC3")
             idx = add(s.faces.astype(np.uint32).ravel(), 34963, 5125, "SCALAR")
         prim = {"attributes": attrs, "indices": idx, "material": mats.index(s.material)}
         if names:
@@ -820,7 +835,7 @@ def write_glb(surfaces, T: np.ndarray, materials: Dict[str, Dict[str, Any]], gen
     return out
 
 
-def write_usda(surfaces, materials: Dict[str, Dict[str, Any]], title: str = "scene", root: str = "Scene") -> str:
+def write_usda(surfaces, materials: dict[str, dict[str, Any]], title: str = "scene", root: str = "Scene") -> str:
     """OpenUSD text: one Mesh per surface with UsdPreviewSurface materials; z up, metres (Omniverse, usdview).
     Per-vertex fields become ``primvars:<name>`` (float, vertex interpolation)."""
     L = ['#usda 1.0', '(', f'    doc = "{title}: PINNeAPPle"', '    metersPerUnit = 1', '    upAxis = "Z"',

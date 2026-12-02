@@ -174,15 +174,32 @@ class SolidFEM:
         return self
 
     def load_body(self, force) -> SolidFEM:
-        """A uniform body force per unit volume (self-weight, a centrifugal stand-in), integrated consistently:
-        ``f_a = ∫ N_a b dV`` over every element, 2x2x2 Gauss."""
-        b = np.asarray(force, dtype=float).reshape(3)
+        """A body force per unit volume (self-weight, a centrifugal stand-in), integrated consistently:
+        ``f_a = ∫ N_a b dV`` over every element, 2x2x2 Gauss.
+
+        ``force`` is a 3-vector (the uniform case) or a callable ``force(points) -> (n, 3)`` evaluated at the Gauss
+        points of every element. The callable form is what a method-of-manufactured-solutions case needs: the
+        consistent load of ``b = -div(sigma(u_exact))`` varies over the mesh (#436).
+        """
         X = self.mesh.nodes[self.mesh.elements]
         gps = np.array([[a, c, d] for d in (-_G, _G) for c in (-_G, _G) for a in (-_G, _G)])
         el = np.zeros((len(X), 8, 3))
+        varying = callable(force)
+        constant = None if varying else np.asarray(force, dtype=float).reshape(3)
         for xi in gps:
+            N = _N(xi)
             det = np.linalg.det(np.einsum("ak,mai->mki", _dN(xi), X))
-            el += _N(xi)[None, :, None] * b[None, None, :] * det[:, None, None]
+            if varying:
+                points = np.einsum("a,mai->mi", N, X)                    # (m, 3) Gauss-point coordinates
+                b = np.asarray(force(points), dtype=float)
+                if b.ndim == 1 and b.size == 3:
+                    b = np.broadcast_to(b, points.shape)
+                b = b.reshape(points.shape)
+                if not np.all(np.isfinite(b)):
+                    raise ValueError("the body-force callable returned non-finite values")
+                el += N[None, :, None] * b[:, None, :] * det[:, None, None]
+            else:
+                el += N[None, :, None] * constant[None, None, :] * det[:, None, None]
         np.add.at(self._f, (3 * self.mesh.elements[:, :, None] + np.arange(3)), el)
         return self
 

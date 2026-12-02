@@ -52,6 +52,14 @@ convergence
     Generic infrastructure only -- it never imports or knows about any
     specific PDE solver (FDM/FEM/LBM/etc.).
 
+mms
+    Code verification by the method of manufactured solutions: the source term
+    that makes a chosen exact solution solve a given operator (derived in
+    SymPy), the observed order of accuracy from three systematically-refined
+    solves, and the registry of solver cases that run in CI (``CASES``) with
+    the solvers still uncovered and why (``NOT_YET_COVERED``). Distinct from
+    ``convergence``, which asks whether *this* result is mesh-independent.
+
 physics_confidence_score
     A transparent, componentized aggregate confidence score built ONLY
     from real, already-executed checks a caller supplies (a
@@ -251,6 +259,22 @@ from pinneapple_analysis.verification.mesh_intelligence import (
     assess_mesh_quality,
     estimate_required_first_cell_height,
 )
+from pinneapple_analysis.verification.mms import (
+    CASES as MMS_CASES,
+)
+from pinneapple_analysis.verification.mms import (
+    NOT_YET_COVERED as MMS_NOT_YET_COVERED,
+)
+from pinneapple_analysis.verification.mms import (
+    GridSolution,
+    ManufacturedSource,
+    MMSResult,
+    manufactured_source,
+    mms_verify,
+)
+from pinneapple_analysis.verification.mms import (
+    run_case as run_mms_case,
+)
 from pinneapple_analysis.verification.physics_confidence_score import (
     CalibrationSummary,
     ConfidenceComponent,
@@ -331,6 +355,15 @@ __all__ = [
     "find_verified_equations",
     "explain_preset",
     "graph_stats",
+    # mms (code verification by manufactured solutions)
+    "MMSResult",
+    "MMS_CASES",
+    "MMS_NOT_YET_COVERED",
+    "GridSolution",
+    "ManufacturedSource",
+    "manufactured_source",
+    "mms_verify",
+    "run_mms_case",
     # convergence
     "ConvergenceResult",
     "MeshIndependenceStudyResult",

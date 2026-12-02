@@ -172,10 +172,12 @@ class PipeErosion(FieldFamily):
         implements="analytic",
     )
 
+    N_BEND, N_TH = 20, 12                              #: estacoes ao longo da curva e pontos em torno da parede
+
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         bend = spec.geometry["bend_radius_ratio"] * spec.geometry["diameter_mm"] / 1000.0
-        theta = np.linspace(0.0, 0.5 * math.pi, 20)                 # a 90 deg bend
-        around = np.linspace(0.0, 2.0 * math.pi, 12, endpoint=False)
+        theta = np.linspace(0.0, 0.5 * math.pi, self.N_BEND)        # a 90 deg bend
+        around = np.linspace(0.0, 2.0 * math.pi, self.N_TH, endpoint=False)
         t, a = np.meshgrid(theta, around, indexing="ij")
         radius = 0.5 * spec.geometry["diameter_mm"] / 1000.0
         centre = bend
@@ -183,6 +185,17 @@ class PipeErosion(FieldFamily):
                            radius * np.sin(a)], axis=-1).reshape(-1, 3)
         normals = np.stack([-np.cos(a) * np.sin(t), np.cos(a) * np.cos(t), -np.sin(a)], axis=-1).reshape(-1, 3)
         return points, normals / np.linalg.norm(normals, axis=1, keepdims=True)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """A parede do cotovelo como malha: a grade curva que ja produz os pontos, com a costura fechada.
+
+        Um tubo e uma curva amostrados em estacoes por anel: o que faltava era dizer que o anel fecha e que estacao
+        vizinha e vizinha. As duas pontas ficam abertas, que e onde o tubo continua.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        return points, outward(points, grid_shell(self.N_BEND, self.N_TH, wrap=True))
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         g, op = spec.geometry, spec.operating
@@ -1083,14 +1096,27 @@ class Mill(FieldFamily):
         implements="analytic",
     )
 
+    N_TH, N_AX = 32, 8                                 #: pontos em torno do casco e estacoes ao longo do eixo
+
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         radius = 0.5 * spec.geometry["diameter_m"]
-        angles = np.linspace(0.0, 2.0 * math.pi, 32, endpoint=False)
-        span = np.linspace(-0.5, 0.5, 8) * spec.geometry["length_m"]
+        angles = np.linspace(0.0, 2.0 * math.pi, self.N_TH, endpoint=False)
+        span = np.linspace(-0.5, 0.5, self.N_AX) * spec.geometry["length_m"]
         a, s = np.meshgrid(angles, span, indexing="ij")
         points = np.stack([radius * np.cos(a), s, radius * np.sin(a)], axis=-1)
         normals = np.stack([-np.cos(a), np.zeros_like(a), -np.sin(a)], axis=-1)
         return points.reshape(-1, 3), normals.reshape(-1, 3)
+
+    def geometry_mesh(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
+        """O casco do moinho como malha: o angulo e a linha e o eixo e a coluna, entao a costura fecha nas linhas.
+
+        E o caso em que ``wrap_rows`` e a diferenca entre um cilindro e uma folha de papel: quem escreve o angulo como
+        linha precisa da costura do outro lado da grade.
+        """
+        from .lpm_meshes import grid_shell, outward
+
+        points, _ = self.points_and_normals(spec)
+        return points, outward(points, grid_shell(self.N_TH, self.N_AX, wrap_rows=True))
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         g, op = spec.geometry, spec.operating

@@ -87,6 +87,59 @@ class ConstantField:
         return np.repeat(self.value.reshape(1, -1), n, axis=0)
 
 
+class NearestShape:
+    """O campo emprestado dos corpos mais parecidos do treino: o piso que o campo constante não é.
+
+    Prever sempre a média do treino é um piso que qualquer coisa bate — inclusive um modelo que não aprendeu nada
+    sobre a forma. Este responde à pergunta que a média não faz: *e se eu pegasse o corpo mais parecido que já vi?*
+    Para cada corpo do held-out, os ``k`` corpos do treino mais próximos no espaço de projeto normalizado, e de cada um
+    deles o campo levado ponto a ponto pelo vizinho mais próximo **na superfície** — dois corpos diferentes não
+    compartilham a indexação dos pontos, então alinhar por distância em três dimensões é o que evita somar o campo de
+    um bordo de ataque com o de um bordo de fuga.
+
+    Não é um modelo e não treina nada: é a interpolação mais barata que usa a forma. Se o modelo não bate esta linha,
+    ele não aprendeu geometria — aprendeu a média com passos extras.
+    """
+
+    def __init__(self, train_params: np.ndarray, train_designs: Sequence[Any], *, k: int = 4,
+                 points_per_design: int = 2048) -> None:
+        self.params = np.asarray(train_params, dtype=np.float64)
+        self.k = max(1, min(int(k), len(self.params)))
+        self.bodies: list[tuple[np.ndarray, np.ndarray, Any]] = []
+        # a superfície de cada corpo do treino entra uma vez: o campo é carregado pelo ponto mais próximo, e a árvore
+        # de cada corpo é construída aqui para que a medição de 300 corpos não pague 300 vezes pela mesma árvore
+        from scipy.spatial import cKDTree
+
+        for design in train_designs:
+            points = np.asarray(design.query if design.query is not None else design.points, dtype=np.float64)
+            if design.target is None:
+                continue
+            field = np.asarray(design.target, dtype=np.float64)
+            if len(points) > points_per_design:      # o custo por corpo é a árvore: amostrar não muda a linha
+                pick = np.unique(np.linspace(0, len(points) - 1, points_per_design).round().astype(int))
+                points, field = points[pick], field[pick]
+            self.bodies.append((points, field, cKDTree(points)))
+        self.n_fields = self.bodies[0][1].shape[1] if self.bodies else 0
+        self.name = f"nearest shape (k={self.k})"
+        self.budget = "no training"
+
+    def predict(self, vector: np.ndarray, query: np.ndarray, scale: np.ndarray) -> np.ndarray | None:
+        """O campo que os ``k`` corpos vizinhos do treino dão nos pontos de consulta deste corpo."""
+        if not self.bodies:
+            return None
+        distance = np.linalg.norm(self.params - np.asarray(vector, dtype=np.float64)[None, :], axis=1)
+        nearest = np.argsort(distance)[:self.k]
+        query = np.asarray(query, dtype=np.float64)
+        total, weights = np.zeros((len(query), self.n_fields)), 0.0
+        for j in nearest:
+            points, field, tree = self.bodies[j]
+            _, passed = tree.query(query, k=1)
+            weight = 1.0 / (1e-9 + float(distance[j]))     # o corpo mais parecido pesa mais, sem zerar os outros
+            total += weight * field[passed]
+            weights += weight
+        return total / weights * np.asarray(scale, dtype=np.float64)
+
+
 @dataclass
 class TrainingMember:
     """A stage-5 backend (DoMINO today) as a candidate: it answers in the target's units, this puts it in physical."""
@@ -135,8 +188,10 @@ class Row:
     p90: float | None = None
     worst: float | None = None
     baseline: float | None = None
+    nearest_shape: float | None = None
     n_designs: int = 0
     designs_lost_to_baseline: int = 0
+    designs_lost_to_nearest: int = 0
     tolerance: float | None = None
     budget: str = ""
     note: str = ""
@@ -155,30 +210,42 @@ class Row:
             return {"accuracy": "not run", "baseline": "not run"}
         out = {"accuracy": "passed" if self.within_tolerance else "FAILED",
                "baseline": "passed" if self.beats_baseline else "FAILED"}
+        # o piso mais forte só é um portão quando foi medido: bater a média do treino é quase de graça, bater o corpo
+        # mais parecido é o que diz que o modelo aprendeu a forma
+        if self.nearest_shape is not None:
+            out["nearest shape"] = "passed" if self.relative_l2 < self.nearest_shape else "FAILED"
         out["conservation"] = out["boundary"] = out["residual"] = "not applicable (point cloud, no quadrature)"
         return out
 
     def as_dict(self) -> dict[str, Any]:
         return {"model": self.model, "relative_l2": self.relative_l2, "p90": self.p90, "worst": self.worst,
-                "baseline": self.baseline, "n_designs": self.n_designs,
-                "designs_lost_to_baseline": self.designs_lost_to_baseline, "tolerance": self.tolerance,
+                "baseline": self.baseline, "nearest_shape": self.nearest_shape, "n_designs": self.n_designs,
+                "designs_lost_to_baseline": self.designs_lost_to_baseline,
+                "designs_lost_to_nearest": self.designs_lost_to_nearest, "tolerance": self.tolerance,
                 "budget": self.budget, "note": self.note, "gates": self.gates()}
 
 
 def compare(candidates: Sequence[Candidate], validation: Sequence[Any], *, train_designs: Sequence[Any],
-            tolerance: float, scales: Any = None) -> list[Row]:
+            tolerance: float, scales: Any = None, train_params: Any = None,
+            validation_params: Any = None) -> list[Row]:
     """Every candidate on every design, with the constant field computed once from the training targets.
 
     Everything is compared in the family's **physical** units: a dataset stores its target divided by
     ``family.scales`` and the model answers in those same divided units, so the scale is undone on both sides here —
     and ``predict`` must answer physical too (see :class:`LPMMember`), otherwise a model in the wrong units is
     visibly wrong rather than quietly rescaled into agreement.
+
+    ``train_params``/``validation_params`` são os vetores normalizados do espaço de projeto, um por corpo, na mesma
+    ordem das listas de designs. Sem eles a linha do vizinho mais próximo não existe — e é a linha que separa um
+    modelo que aprendeu a forma de um que aprendeu a média.
     """
     if not validation:
         raise ValueError("no validation designs: there is nothing to score")
     scale = np.asarray(1.0 if scales is None else scales, dtype=np.float64).ravel()
     stacked = torch.cat([d.target for d in train_designs if d.target is not None])
     constant = ConstantField(stacked.mean(0).numpy() * scale)
+    neighbour = (None if train_params is None or validation_params is None
+                 else NearestShape(train_params, train_designs))
 
     truths = [d.target.numpy() * scale for d in validation]
     baselines = [_relative_l2(constant.predict(d), np.asarray(t, dtype=np.float64))
@@ -186,6 +253,17 @@ def compare(candidates: Sequence[Candidate], validation: Sequence[Any], *, train
     squared_norm = sum(float(np.sum(t ** 2)) for t in truths)
     squared_baseline = sum(float(np.sum((constant.predict(d) - t) ** 2))
                            for d, t in zip(validation, truths, strict=True))
+    neighbours = []
+    neighbour_errors: list[float] = []
+    squared_neighbour = 0.0
+    if neighbour is not None:
+        for design, vector in zip(validation, validation_params, strict=True):
+            query = np.asarray(design.query if design.query is not None else design.points, dtype=np.float64)
+            neighbours.append(neighbour.predict(vector, query, scale))
+        for predicted, truth in zip(neighbours, truths, strict=True):
+            truth = np.asarray(truth, dtype=np.float64)
+            neighbour_errors.append(_relative_l2(predicted, truth))
+            squared_neighbour += float(np.sum((predicted - truth) ** 2))
     rows: list[Row] = []
     for candidate in candidates:
         errors, squared_error = [], 0.0
@@ -203,8 +281,12 @@ def compare(candidates: Sequence[Candidate], validation: Sequence[Any], *, train
             p90=float(np.quantile(finite, 0.9)) if finite else None,
             worst=float(np.max(finite)) if finite else None,
             baseline=math.sqrt(squared_baseline / squared_norm) if squared_norm > 0 else None,
+            nearest_shape=(math.sqrt(squared_neighbour / squared_norm) if neighbour is not None
+                           and squared_norm > 0 else None),
             n_designs=len(validation),
             designs_lost_to_baseline=sum(1 for e, b in zip(errors, baselines, strict=True) if e >= b),
+            designs_lost_to_nearest=(sum(1 for e, n in zip(errors, neighbour_errors, strict=True) if e >= n)
+                                     if neighbour_errors else 0),
             tolerance=tolerance,
             budget=candidate.budget,
             # a candidate that has something to say about itself says it here: Unavailable carries a reason, and a
@@ -215,8 +297,10 @@ def compare(candidates: Sequence[Candidate], validation: Sequence[Any], *, train
 
 
 def table(rows: Sequence[Row], *, title: str = "", corpus: str = "") -> str:
-    """The table a person reads: the error, the baseline, and the verdict on each gate."""
-    head = f"{'model':28s} {'held-out':>9s} {'p90':>7s} {'worst':>7s} {'baseline':>9s} {'beaten':>7s}  gates"
+    """The table a person reads: the error, the two baselines, and the verdict on each gate."""
+    shaped = any(row.nearest_shape is not None for row in rows)
+    head = (f"{'model':28s} {'held-out':>9s} {'p90':>7s} {'worst':>7s} {'baseline':>9s} {'beaten':>7s}"
+            + (f" {'vizinho':>9s}" if shaped else "") + "  gates")
     lines = [f"corpus: {corpus}"] if corpus else []
     if title:
         lines.append(title)
@@ -229,7 +313,8 @@ def table(rows: Sequence[Row], *, title: str = "", corpus: str = "") -> str:
         verdict = f"acc {'ok' if gates['accuracy'] == 'passed' else 'FAIL'} / base " \
                   f"{'ok' if gates['baseline'] == 'passed' else 'FAIL'}"
         lines.append(f"{row.model:28s} {row.relative_l2:9.3f} {row.p90 or 0:7.3f} {row.worst or 0:7.3f} "
-                     f"{row.baseline or 0:9.3f} {row.designs_lost_to_baseline:7d}  {verdict}")
+                     f"{row.baseline or 0:9.3f} {row.designs_lost_to_baseline:7d}"
+                     + (f" {row.nearest_shape or 0:9.3f}" if shaped else "") + f"  {verdict}")
     lines.append(f"tolerance: {rows[0].tolerance:g} (the family's own)" if rows and rows[0].tolerance else "")
     lines.append("conservation/boundary/residual: not applicable on a surface point cloud (no quadrature weights, "
                  "no declared field equation) — see pinneapple_veriphysics.surrogate_gates for the structured path")
@@ -248,19 +333,46 @@ def family_by_name(name: str) -> Any:
     return known[name]
 
 
-def _split_from_view(view_path: Path, designs: list[Any], manifest: dict[str, Any]) -> tuple[list[Any], list[Any]]:
-    """Train and held-out designs on the split the training run recorded, not on a freshly drawn one."""
+def _split_from_view(view_path: Path, designs: list[Any],
+                     manifest: dict[str, Any]) -> tuple[list[Any], list[Any], list[dict[str, Any]],
+                                                        list[dict[str, Any]]]:
+    """Train and held-out designs on the split the training run recorded, not on a freshly drawn one.
+
+    Devolve também os registros do manifesto na mesma ordem: é deles que sai o vetor de projeto do vizinho mais
+    próximo, e um vetor desalinhado do design mediria a distância entre dois corpos que não são os comparados.
+    """
     view = json.loads(view_path.read_text(encoding="utf-8"))
     held = {d["label"] for d in view.get("designs", []) if d.get("held_out")}
     if not held:
         raise ValueError(f"{view_path}: no held-out designs recorded; score the run that produced it instead")
-    train, hold = [], []
+    train, hold, train_records, hold_records = [], [], [], []
     for design, record in zip(designs, manifest["designs"], strict=True):
-        (hold if record.get("label") in held else train).append(design)
+        if record.get("label") in held:
+            hold.append(design)
+            hold_records.append(record)
+        else:
+            train.append(design)
+            train_records.append(record)
     if not hold or not train:
         raise ValueError(f"{view_path}: the recorded split does not match the dataset (train {len(train)}, "
                          f"held out {len(hold)})")
-    return train, hold
+    return train, hold, train_records, hold_records
+
+
+def _design_vectors(family: Any, records: Sequence[dict[str, Any]]) -> np.ndarray:
+    """Um corpo como vetor: os parâmetros de geometria e de operação que a família declara, normalizados no intervalo.
+
+    Normalizar por parâmetro é o que impede o ``sweep_le_deg`` (0–35) de dominar o ``taper`` (0,3–1) só por ter uma
+    escala maior — a distância no espaço de projeto é a dos parâmetros relativos, não a dos seus números.
+    """
+    names = list(family.geometry_params) + list(family.operating_params)
+    bounds = {**family.geometry_params, **family.operating_params}
+    vectors = []
+    for record in records:
+        source = {**(record.get("geometry") or {}), **(record.get("operating") or {})}
+        vectors.append([(float(source.get(name, bounds[name][0])) - bounds[name][0])
+                        / max(1e-12, bounds[name][1] - bounds[name][0]) for name in names])
+    return np.asarray(vectors, dtype=np.float64).reshape(len(records), len(names))
 
 
 def campaign_corpus(run_dir: str | Path) -> dict[str, Any]:
@@ -271,10 +383,12 @@ def campaign_corpus(run_dir: str | Path) -> dict[str, Any]:
     dataset_dir = root / "dataset" if (root / "dataset").is_dir() else root
     designs, manifest = load_dataset(dataset_dir)
     family = family_by_name(manifest["family"]["name"])
-    train, hold = _split_from_view(root / "model" / "view.json", designs, manifest)
+    train, hold, train_records, hold_records = _split_from_view(root / "model" / "view.json", designs, manifest)
     return {"family": family, "model": load_model(root), "train": train, "validation": hold,
+            "train_params": _design_vectors(family, train_records),
+            "validation_params": _design_vectors(family, hold_records),
             "corpus": f"{manifest['family']['name']} held-out split ({len(hold)} designs, split by geometry)",
-            "tolerance": float(manifest["family"].get("tolerance", family.tolerance))}
+            "external": False, "tolerance": float(manifest["family"].get("tolerance", family.tolerance))}
 
 
 def shift_corpus(shift_root: str | Path, family: Any, model: Any, condition_map: dict[str, str], *,
@@ -291,7 +405,7 @@ def shift_corpus(shift_root: str | Path, family: Any, model: Any, condition_map:
     return {"family": family, "model": model, "train": list(train_designs), "validation": validation,
             "corpus": f"{source['dataset']} at {Path(shift_root).name} — an outside corpus, {len(validation)} case(s), "
                       f"{source['licence']}, {source['usage']} only",
-            "tolerance": float(family.tolerance)}
+            "external": True, "tolerance": float(family.tolerance)}
 
 
 def physicsnemo_rows(compared: Sequence[str] = ()) -> list[Unavailable]:
@@ -341,11 +455,17 @@ def main(argv: list[str] | None = None) -> int:
 
     corpus = campaign_corpus(args.run)
     family, model = corpus["family"], corpus["model"]
-    if args.designs and args.designs < len(corpus["validation"]):
+    drawn = len(corpus["validation"])
+    if args.designs and args.designs < drawn:
         # evenly spaced, not the first N: a design file is ordered by geometry, so a prefix is a biased sample and
         # would report a different number from the card without anything being wrong
-        pick = np.unique(np.linspace(0, len(corpus["validation"]) - 1, args.designs).round().astype(int))
+        pick = np.unique(np.linspace(0, drawn - 1, args.designs).round().astype(int))
         corpus["validation"] = [corpus["validation"][i] for i in pick]
+        corpus["validation_params"] = corpus["validation_params"][pick]
+        # o rótulo é reescrito com o número que foi medido: o corte acontece *depois* de o corpus se descrever, e um
+        # JSON dizendo "300 designs" para uma medição de 40 põe dois protocolos lado a lado no relatório sem avisar
+        corpus["corpus"] = (f"{family.name} held-out split ({len(corpus['validation'])} of the {drawn} designs, "
+                            f"evenly spaced, split by geometry)")
     candidates: list[Candidate] = [LPMMember(model, family)]
     if args.shift:
         condition_map = dict(pair.split("=", 1) for pair in args.condition)
@@ -365,6 +485,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         corpus["validation"] = outside["validation"]
         corpus["corpus"] = outside["corpus"]
+        corpus["external"] = outside["external"]
+        # o vizinho mais próximo é uma linha do *nosso* espaço de projeto: num corpus de fora não há vetor de projeto
+        # para o corpo deles, e inventar um seria comparar com um corpo que não existe
+        corpus["train_params"] = corpus["validation_params"] = None
 
     if args.domino_steps or args.geotransolver_steps:
         from pinneapple_neural.lpm_stages import training
@@ -391,8 +515,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"note: {note}")
 
     rows = compare(candidates, corpus["validation"], train_designs=corpus["train"],
-                   tolerance=corpus["tolerance"], scales=family.scales)
+                   tolerance=corpus["tolerance"], scales=family.scales,
+                   train_params=corpus.get("train_params"), validation_params=corpus.get("validation_params"))
     print(table(rows, corpus=corpus["corpus"]))
+    if any(row.nearest_shape is not None for row in rows):
+        print("vizinho = o campo emprestado dos 4 corpos mais parecidos do treino, alinhado ponto a ponto na "
+              "superfície; é o piso que exige interpolar a forma, e não só a média do treino")
     ood = [r for member in candidates if isinstance(member, LPMMember) for r in member.reports]
     if ood:
         flagged = sum(1 for r in ood if r["ood"])
@@ -405,7 +533,8 @@ def main(argv: list[str] | None = None) -> int:
         for row in unavailable:
             print(f"  {row.name:22s} {row.reason}")
     if args.json:
-        Path(args.json).write_text(json.dumps({"corpus": corpus["corpus"], "rows": [r.as_dict() for r in rows],
+        Path(args.json).write_text(json.dumps({"corpus": corpus["corpus"], "external": bool(corpus.get("external")),
+                                               "rows": [r.as_dict() for r in rows],
                                                "not_compared": [{"model": u.name, "reason": u.reason}
                                                                 for u in unavailable]}, indent=1))
     return 0

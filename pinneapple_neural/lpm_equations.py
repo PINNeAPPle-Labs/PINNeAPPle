@@ -1,4 +1,4 @@
-"""As equações das 56 famílias em LaTeX: o que cada referência resolve, na forma em que se lê e se confere.
+"""As equações do catálogo em LaTeX: o que cada referência resolve, na forma em que se lê e se confere.
 
 Fica num módulo e não espalhado pelas classes porque é a única parte do catálogo que é *texto matemático*: o relatório
 renderiza cada linha com o mathtext do matplotlib, e uma equação que não compila aparece como erro na hora de gerar o
@@ -21,6 +21,9 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
     "pp_bracket": (r"\mathbf{K}\mathbf{u}=\mathbf{f},\quad "
                    r"\sigma_{vm}=\sqrt{\sigma_1^2-\sigma_1\sigma_2+\sigma_2^2}",),
     "pp_airfoil_rans": (r"C_p=\frac{2p}{\rho U^2}",),
+    "pp_airfoil_cfd": (r"\nabla\cdot\mathbf{u}=0,\quad \mathbf{u}\cdot\nabla\mathbf{u}=-\nabla p+\nabla\cdot\left["
+                       r"\left(\nu+\nu_t\right)\left(\nabla\mathbf{u}+\nabla\mathbf{u}^{T}\right)\right],\quad "
+                       r"C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
     "pp_wing3d": (r"\mathbf{A}\,\Gamma=\mathbf{b}(\alpha),\quad "
                   r"C_p=\frac{C_{p,\mathrm{sec}}\left(c_l\right)}{\sqrt{1-M^2}}",),
     "pp_nozzle3d": (r"\frac{p}{p_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-\frac{\gamma}{\gamma-1}},\quad "
@@ -109,6 +112,47 @@ EQUATIONS: dict[str, tuple[str, ...]] = {
                    r"T=T_{\mathrm{in}}+\Delta T_{ad}\left(1-e^{-kx/u}\right)",),
     "pp_brain": (r"p_{O_2}(r)=p_{O_2,c}-\frac{M}{4D\alpha}\left(R_t^2-r^2\right)-"
                  r"\frac{Mr_c^2}{2D\alpha}\ln\frac{r}{r_c}",),
+
+    # ---- Space & Propulsion: os subsistemas de um veículo lançador -------------------------------------------
+    "pp_thermalshield": (r"q''=C\sqrt{\frac{\rho}{R_n}}V^3,\quad "
+                         r"T=T_0+\frac{2q''}{k}\sqrt{\alpha t}\;\mathrm{ierfc}\left(\frac{x}{2\sqrt{\alpha t}}\right)",),
+    "pp_cryotank": (r"\dot Q=\frac{T_\infty-T_c}{\frac{r_2-r_1}{4\pi k r_1r_2}+\frac{1}{4\pi r_2^2h}},\quad "
+                    r"T(r)=T_c+\frac{\dot Q}{4\pi k}\left(\frac{1}{r}-\frac{1}{r_1}\right)",),
+    "pp_spacethermal": (r"ktw\frac{d^2T}{dx^2}=2\varepsilon\sigma\left(T^4-T_s^4\right)w,\quad "
+                        r"-ktw\left.\frac{dT}{dx}\right|_{0}=P+\alpha_sS wL",),
+    "pp_slosh": (r"\omega^2=gk\tanh(kh),\quad k=\frac{\varepsilon}{R},\quad "
+                 r"J_1'\left(\varepsilon\right)=0,\quad \eta=A\,J_1(kr)\cos\theta",),
+    # ---- Multiphysics: o acoplamento como campo --------------------------------------------------------------
+    "pp_cht": (r"C_h\frac{dT_h}{dx}=-h\left(T_h-T_w\right),\quad C_c\frac{dT_c}{dx}=h\left(T_c-T_w\right),\quad "
+               r"k_wt_w\frac{d^2T_w}{dx^2}+h\left(T_h-T_w\right)+h\left(T_c-T_w\right)=0",),
+    "pp_aeroelastic": (r"L'(y)=q\,c_0\,2\pi\alpha\sqrt{1-\left(\frac{2y}{b}\right)^2},\quad "
+                       r"EI\,w''=M(y),\quad GJ\,\theta''=\tau(y),\quad "
+                       r"U_D=\sqrt{\frac{\pi^2GJ}{2\rho b^2c^2ea}}",),
+    "pp_poroelastic": (r"\frac{\partial u}{\partial t}=c_v\frac{\partial^2u}{\partial z^2},\quad "
+                       r"u=\sum_{m=1,3,\dots}\frac{4p_0}{m\pi}\sin\frac{m\pi z}{2H}"
+                       r"e^{-m^2\pi^2T_v/4}",),
+    "pp_thermalstress": (r"\sigma(z)=\frac{E\alpha}{1-\nu}\left(T_m-T(z)\right),\quad "
+                         r"T_m=\frac{1}{t}\int_0^tT(z)\,dz",),
+    # ---- alta fidelidade: a referência é o solver ---------------------------------------------------------------
+    "pp_channelbump": (r"\nabla\cdot\mathbf{u}=0,\quad "
+                       r"\rho\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+\mu\nabla^2\mathbf{u},"
+                       r"\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}",),
+    "pp_contact2d": (r"p_n\geq0,\quad g_n\geq0,\quad p_n\,g_n=0,\quad "
+                     r"\left|p_t\right|\leq\mu\,p_n,\quad \bar p=\frac{p_n}{E\,\delta/h}",),
+    # ---- dado de campanha: o campo é o que o solver escreveu, não uma forma que este repositório fecha -------------
+    "pp_reservoir_opm": (r"\frac{\partial}{\partial t}\left(\frac{\phi S_\alpha}{B_\alpha}\right)="
+                         r"\nabla\cdot\left(\frac{k\,k_{r\alpha}}{\mu_\alpha B_\alpha}\nabla p\right)+q_\alpha,"
+                         r"\quad \alpha\in\left\{w,g\right\}",),
+    "pp_cavity_ghia": (r"\nabla\cdot\mathbf{u}=0,\quad "
+                       r"\left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+"
+                       r"\frac{1}{\mathrm{Re}}\nabla^{2}\mathbf{u},\quad "
+                       r"\left.\mathbf{u}\right|_{y=H}=(U,0),\quad \mathrm{Re}=\frac{UL}{\nu}",),
+    # ---- validação externa: o campo foi resolvido fora daqui, na plataforma da Luminary ----------------------------------
+    "pp_shift_wing": (r"\nabla\cdot\left(\rho\mathbf{u}\right)=0,\quad "
+                      r"\nabla\cdot\left(\rho\mathbf{u}\otimes\mathbf{u}\right)=-\nabla p+"
+                      r"\nabla\cdot\left[\left(\mu+\mu_t\right)\left(\nabla\mathbf{u}+"
+                      r"\nabla\mathbf{u}^{T}-\frac{2}{3}\nabla\cdot\mathbf{u}\,\mathbf{I}\right)\right],\quad "
+                      r"C_p=\frac{p-p_\infty}{\frac{1}{2}\rho_\infty U_\infty^{2}}",),
 }
 
 __all__ = ["EQUATIONS"]

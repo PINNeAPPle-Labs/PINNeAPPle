@@ -266,12 +266,127 @@ def _run_report(report: dict[str, Any], out: Path, *, echo) -> None:
     echo(f"report: {'rebuilt' if finished.returncode == 0 else f'failed (exit {finished.returncode})'}, log {log}")
 
 
+def plan(out: Path, *, families: list[str] | None = None, scale: str = "full",
+         validation: bool = True, surrogates_only: bool = True) -> dict[str, Any]:
+    """Build the queue from the campaign's recipes — the one command that plays everything.
+
+    The order is not the recipe's: **validation first**. A campaign that spends two days on sixty design spaces and
+    only then discovers that its own numbers do not reproduce a published solver has spent two days on nothing. So the
+    queue starts with the corpus somebody else solved (the SHIFT-Wing sample) and with the design spaces whose
+    reference is a solver this repository calls, and only then lines up the rest in the recipe's order — cheapest
+    first, which is the order that fails fast on the cheap ones.
+
+    ``surrogates_only`` (the default) keeps **only the families that are the same use case as a Luminary reference
+    model** (:mod:`pinneapple_neural.lpm_surrogates`): a field that costs hours and does not fit a formula. The régua
+    families — the Ghia cavity, the bump, the contact — cost seconds and stay as the pipeline's verification, not as a
+    model to train; queueing them would spend the night producing a model that does not give back the time it cost.
+    ``surrogates_only=False`` queues every recipe.
+
+    Every job carries a ``skip_if``: the artifact that means it is already done. Running the command again is
+    therefore safe, and is how a campaign resumes after being stopped — nothing recomputes what already exists.
+    """
+    from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES
+
+    directory = Path(__file__).resolve().parent.parent
+    recipes = json.loads((directory / "benchmarks" / "lpm_recipes.json").read_text())
+    python = sys.executable or "python"
+
+    #: os espaços de projeto cuja referência é um solver que este repositório chama, e portanto os únicos cujos
+    #: números se conferem contra a verificação publicada do próprio solver — o que tem de funcionar antes do resto
+    solver_first = ["pp_cavity_ghia", "pp_channelbump", "pp_contact2d"]
+    allowed = set(SURROGATE_FAMILIES) if (surrogates_only and families is None) else None
+    order = [name for name in recipes["order"] if (families is None or name in families)
+             and (allowed is None or name in allowed)]
+    ordered = [n for n in solver_first if n in order] + [n for n in order if n not in solver_first]
+
+    jobs: list[dict[str, Any]] = []
+    if validation and (families is None or "pp_shift_wing" in families):
+        # o corpus mora onde a família o procura ($PINNEAPPLE_LPM_SHIFT_WING), não dentro do diretório da campanha:
+        # o dado é cc-by-nc e fica fora do repositório e fora dos artefatos que a campanha publica
+        root = Path(os.environ.get("PINNEAPPLE_LPM_SHIFT_WING") or Path.home() / "luminary-data" / "wing")
+        jobs.append({
+            "id": "shift-wing-data", "title": "SHIFT-Wing: baixar e compactar o corpus da Luminary",
+            "cwd": str(directory), "status": "pending",
+            "command": [python, "-m", "benchmarks.lpm_shift_wing", "build", "--out", str(root)],
+            "skip_if": str(root / "shift_wing.npz")})
+        ordered.insert(0, "pp_shift_wing")
+        ordered = list(dict.fromkeys(ordered))          # a receita já pode listar a validação; ela entra uma vez
+
+    for name in ordered:
+        recipe = recipes.get("families", {}).get(name, {})
+        jobs.append({
+            "id": f"{name}-{scale}", "title": f"{name}: {recipe.get('geometries') or 'publicado'} corpos",
+            "cwd": str(directory), "status": "pending",
+            "command": [python, "-m", "benchmarks.lpm_campaign", "--out", str(out), "--families", name,
+                        "--scale", scale],
+            "skip_if": str(out / name / "model" / "card.json")})
+    return {"schema": QUEUE_SCHEMA, "created_at": _now(), "order": ordered, "jobs": jobs,
+            "roadmap": roadmap_items()}
+
+
+def roadmap_items() -> list[dict[str, Any]]:
+    """As 68 famílias do roadmap, na ordem em que a fila as vai pegar — **depois** do que já está planejado.
+
+    Elas entram no documento como trabalho, não como comando: o que falta em cada uma não é rodar o que existe (a
+    receita atual treinaria sobre a fórmula, que é o erro que a revisão corrigiu), é converter o campo para o solver
+    principal ou criar a família. Por isso cada item carrega o estado real e o que o destrava, e o runner os ignora
+    — eles não são ``jobs``, são a fila de trabalho que a campanha alimenta quando a conversão acontece.
+    """
+    from pinneapple_neural.lpm_fidelity import VERDICTS
+    from pinneapple_neural.lpm_roadmap import FAMILIES
+
+    items = []
+    for name, entry in FAMILIES.items():
+        ours = entry["ours"]
+        if not ours:
+            state, why = "criar", f"a família não existe no catálogo: criar com {entry['main']}"
+        elif ours not in VERDICTS:
+            state, why = "criar", f"{ours} está no roadmap mas não no catálogo: conferir o mapeamento"
+        elif VERDICTS[ours][0] in ("solver", "campanha", "validação"):
+            state, why = "pronta", f"o campo de {ours} já vem de {entry['main']}"
+        else:
+            state, why = "converter", f"{ours} responde por {VERDICTS[ours][0]}; o campo tem de vir de {entry['main']}"
+        items.append({"id": f"roadmap-{name}", "title": f"{name}: {entry['main']}", "kind": "roadmap",
+                      "family": ours or "", "state": state, "why": why, "phase": entry["phase"],
+                      "priority": entry["priority"], "cost": entry["cost"], "complexity": entry["complexity"]})
+    rank = {"P0": 0, "P1": 1, "P2": 2}
+    return sorted(items, key=lambda item: (item["phase"], rank.get(item["priority"], 9)))
+
+
+def merge(planned: dict[str, Any], existing: dict[str, Any] | None) -> dict[str, Any]:
+    """The planned jobs on top of the queue as it is, never resetting a job that already ran.
+
+    A job is identified by its id, so a plan run over a campaign in progress keeps every ``done``, every ``failed``
+    with its detail, and every job a person appended by hand. The planned jobs are written first, which is what makes
+    the plan's order the run's order.
+    """
+    document = existing or {"schema": QUEUE_SCHEMA, "jobs": []}
+    known = {job.get("id"): job for job in document.get("jobs", [])}
+    ordered, seen = [], set()
+    for job in planned["jobs"]:
+        ordered.append(known.get(job["id"], job))
+        seen.add(job["id"])
+    ordered.extend(job for job in document.get("jobs", []) if job.get("id") not in seen)
+    document.update({"schema": QUEUE_SCHEMA, "jobs": ordered, "updated_at": _now(),
+                     "roadmap": planned.get("roadmap", document.get("roadmap", []))})
+    return document
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the campaign's queued jobs one at a time")
     parser.add_argument("--out", type=Path, default=Path.home() / "lpm-campaign", help="the campaign directory")
     parser.add_argument("--queue", type=Path, default=None, help="the queue file (default: <out>/queue/queue.json)")
     parser.add_argument("--idle", type=float, default=60.0, metavar="SECONDS",
                         help="how often to look again while a campaign holds the lock")
+    parser.add_argument("--plan", action="store_true",
+                        help="write the queue from the recipes, validation first, and exit")
+    parser.add_argument("--families", type=str, default=None,
+                        help="with --plan: comma-separated families, or omit for every recipe")
+    parser.add_argument("--scale", choices=("smoke", "full"), default="full", help="with --plan: which recipe to queue")
+    parser.add_argument("--no-validation", action="store_true",
+                        help="with --plan: leave the outside corpus (SHIFT-Wing) out")
+    parser.add_argument("--all-recipes", action="store_true",
+                        help="with --plan: queue every recipe, not only the families that match a Luminary case")
     parser.add_argument("--status", action="store_true", help="print the queue and exit")
     parser.add_argument("--no-report", action="store_true", help="do not rebuild the report after each job")
     parser.add_argument("--detach", type=Path, metavar="LOG", help="run in its own session, so it outlives the shell")
@@ -279,6 +394,31 @@ def main(argv: list[str] | None = None) -> int:
 
     out = args.out.expanduser().resolve()
     queue_path = (args.queue or out / "queue" / "queue.json").expanduser()
+    if args.plan:
+        families = [n.strip() for n in args.families.split(",") if n.strip()] if args.families else None
+        planned = plan(out, families=families, scale=args.scale, validation=not args.no_validation,
+                       surrogates_only=not args.all_recipes)
+        existing = None
+        if queue_path.is_file():
+            try:
+                existing = load(queue_path)
+            except (OSError, ValueError):
+                existing = None
+        document = merge(planned, existing)
+        save(queue_path, document)
+        states = {job.get("id"): job.get("status", "pending") for job in document["jobs"]}
+        for job in planned["jobs"]:
+            print(f"  {states.get(job['id'], 'pending'):8s} {job['id']}")
+        print(f"{queue_path}: {len(document['jobs'])} trabalhos na fila ({len(planned['jobs'])} planejados)")
+        items = document.get("roadmap", [])
+        if items:
+            contagem: dict[str, int] = {}
+            for item in items:
+                contagem[item["state"]] = contagem.get(item["state"], 0) + 1
+            print(f"roadmap anexado: {len(items)} famílias — " + ", ".join(f"{k} {v}" for k, v in sorted(contagem.items())))
+            for item in items[:5]:
+                print(f"  {item['priority']} {item['title'][:58]:58s} {item['state']:10s} {item['why'][:60]}")
+        return 0
     if args.status:
         document = load(queue_path)
         for job in document["jobs"]:

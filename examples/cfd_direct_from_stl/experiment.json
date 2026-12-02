@@ -1,0 +1,38 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/cfd_direct_from_stl",
+ "title": "The campaign of docs/research/cfd_direct_from_stl.md: every method, case, Reynolds number and rung\u2026",
+ "description": "The campaign of docs/research/cfd_direct_from_stl.md: every method, case, Reynolds number and rung of the pre-registered ladders, one fresh subprocess each, one at a time (timed runs never share the machine), with a memory watchdog (14 GB) and a wall-time limit (4 h). Resumable: a finished run is not repeated.",
+ "domain": "fluid dynamics",
+ "methods": [],
+ "modules": [
+  "pinneapple_simulation.cfd_direct.runners"
+ ],
+ "params": {},
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/cfd_direct_from_stl/run.py",
+  "pr": [
+   1031
+  ]
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "58f1c8d52"
+ },
+ "quality": {}
+}

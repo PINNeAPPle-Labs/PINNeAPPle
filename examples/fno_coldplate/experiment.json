@@ -2,7 +2,7 @@
  "schema": "pinneapple.experiment/1",
  "id": "examples/fno_coldplate",
  "title": "Cold plate with the library's FNO",
- "description": "This is the cold plate of `examples/nvidia/07_omniverse_physicsnemo_coldplate`, with the library's own `FNO2d` in place of PhysicsNeMo's FNO. Nothing outside PINNeAPPle is needed.",
+ "description": "This is the cold plate of `examples/nvidia/07_omniverse_physicsnemo_coldplate`, with the library's own `FNO2d` in place of PhysicsNeMo's FNO. Nothing outside PINNeAPPle is needed. Independent physical-validation controls and a separate multi-seed held-out FNO study are documented in EXTERNAL_VALIDATION.md; they are not yet a certified result.",
  "domain": "heat transfer",
  "methods": [
   "FNO"
@@ -19,7 +19,10 @@
   "train_steps": 2700
  },
  "scripts": [
-  "run.py"
+  "run.py",
+  "external_validation.py",
+  "multiseed_study.py",
+  "report_study.py"
  ],
  "metrics": [
   {
@@ -59,7 +62,7 @@
    "limit": 0.05,
    "passed": false,
    "critical": true,
-   "failing_fraction": 1.0,
+   "failing_fraction": 1,
    "detail": "the energy bound with the discrete Poincare inequality: bounds the relative L2 distance of u to the discrete solution"
   },
   {
@@ -69,7 +72,7 @@
    "limit": 0.02,
    "passed": true,
    "critical": true,
-   "failing_fraction": 0.0,
+   "failing_fraction": 0,
    "detail": "RMS of u on the boundary (linear extrapolation from the first two cells) over max |u|"
   },
   {
@@ -89,7 +92,7 @@
    "limit": 0.01,
    "passed": true,
    "critical": true,
-   "failing_fraction": 0.0,
+   "failing_fraction": 0,
    "detail": "most negative value over max |u| (f >= 0 and u = 0 on the boundary give u >= 0)"
   },
   {
@@ -99,14 +102,14 @@
    "limit": 0.05,
    "passed": true,
    "critical": true,
-   "failing_fraction": 0.0,
+   "failing_fraction": 0,
    "detail": "relative L2 error against the reference solution (needs labels: evaluation only)"
   },
   {
    "name": "applicability (coefficient inside the training envelope)",
    "kind": "applicability",
-   "value": 0.0,
-   "limit": 0.0,
+   "value": 0,
+   "limit": 0,
    "passed": true,
    "critical": true,
    "failing_fraction": 0.08,

@@ -16,6 +16,7 @@ PINN), ``limits`` (validity bounds, OOD gate, error concentration), ``model`` (`
 (scikit-learn; Parquet, HDF5 and ONNX support).
 """
 from . import deploy, examples
+from .calibration import CalibrationResult, fine_tune_real
 from .data import (
     SurrogateData,
     field_columns,
@@ -41,13 +42,27 @@ from .limits import OODGate, limitations
 from .methods import CANDIDATES, applicable, candidate_ids
 from .model import MODEL_KIND, SurrogateModel
 from .pde import PDE_TYPES, parse_pde
+from .search import HybridSearchResult, hybrid_search, real_data_splits
 from .splits import Splits, make_splits
 from .study import DEFAULT_TARGETS, StudyResult, evaluate, run_study
 
+ENCODERS = ("mlp", "rbf_kan", "fourier")
 __all__ = ["SurrogateData", "read_table", "from_table", "from_arrays", "field_columns", "inspect_table", "grid_coords",
            "from_snapshots", "snapshot_values", "Splits", "make_splits",
            "CANDIDATES", "applicable", "candidate_ids", "PDE_TYPES", "parse_pde", "OODGate", "limitations",
-           "SurrogateModel", "MODEL_KIND", "run_study", "StudyResult", "evaluate", "DEFAULT_TARGETS", "examples", "deploy",
-           # geometry-agnostic surrogates (#293): the models that learn on the shape itself, behind one interface
+           "SurrogateModel", "MODEL_KIND", "run_study", "StudyResult", "evaluate", "DEFAULT_TARGETS",
+           "examples", "ENCODERS", "deploy",
+           # surrogates que aprendem na própria forma (#293)
            "GeometrySample", "GeometryPrediction", "GeometryEvaluation", "GeometrySurrogate",
-           "build_geometry_surrogate", "available_families", "samples_from_panel", "FAMILIES"]
+           "build_geometry_surrogate", "available_families", "samples_from_panel", "FAMILIES",
+           # a busca híbrida em dados reais e o que ela devolve
+           "HybridDeepONet", "RBFKANLayer", "HybridSearchResult", "hybrid_search",
+           "real_data_splits", "CalibrationResult", "fine_tune_real"]
+
+
+def __getattr__(name: str):
+    """Keep PyTorch optional for table inspection and classical ML workflows."""
+    if name in ("HybridDeepONet", "RBFKANLayer"):
+        from .hybrid import HybridDeepONet, RBFKANLayer
+        return {"HybridDeepONet": HybridDeepONet, "RBFKANLayer": RBFKANLayer}[name]
+    raise AttributeError(name)

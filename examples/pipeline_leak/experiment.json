@@ -19,7 +19,10 @@
   "diameter_m": 0.4,
   "wave_speed_m_s": 1140.31,
   "flow_m3_s": 0.25,
-  "transducers_m": [480.0, 19520.0],
+  "transducers_m": [
+   480.0,
+   19520.0
+  ],
   "transducer_sigma_m": 0.15,
   "sample_s": 0.05,
   "decision_interval_sigma": 12.0
@@ -54,13 +57,13 @@
   },
   {
    "name": "detection_delay_mid_line",
-   "value": 8.30,
+   "value": 8.3,
    "unit": "s",
    "how": "median over six seeds of a 10 mm hole at 9.8 km; the wave needs (9800-480)/a = 8.17 s to reach the upstream transmitter"
   },
   {
    "name": "detection_delay_near_end",
-   "value": 2.30,
+   "value": 2.3,
    "unit": "s",
    "how": "10 mm hole at 3.0 km, 2.52 km from the upstream transmitter: flight time 2.21 s"
   },
@@ -108,7 +111,7 @@
   },
   {
    "name": "minimum_detectable_leak",
-   "value": 5.596e-4,
+   "value": 0.0005596,
    "unit": "m^3/s",
    "how": "2 g A sigma / (a (1 - attenuation)) with the measured 30 % attenuation: 0.22 % of the flow, a hole about 4.6 mm across; the measured floor is between 4 and 6 mm"
   },
@@ -188,7 +191,7 @@
    "results/pipeline_leak.json"
   ]
  },
- "links": [],
+ "links": {},
  "references": [],
  "status": "curated",
  "lab": {},

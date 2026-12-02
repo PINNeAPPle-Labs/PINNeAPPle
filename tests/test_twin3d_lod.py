@@ -1,5 +1,6 @@
 """Visual LOD contract: no physics field resampling and no false compression claims."""
 import json
+
 import numpy as np
 import pytest
 

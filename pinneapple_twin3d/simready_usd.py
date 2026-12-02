@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .scene import Scene, PhysicsProps
+from .scene import Scene
 
 
 def _pxr():
@@ -48,6 +48,10 @@ def inspect_usd(path: str | Path) -> dict:
 
 def _triangulate(counts, indices):
     """Fan-triangulate polygon faces. Concave faces require external triangulation."""
+    # a soma tem de fechar antes de triangular: sem isso, uma contagem maior que os índices estoura IndexError
+    # dentro do laço em vez de dizer o que está errado
+    if sum(int(c) for c in counts) != len(indices):
+        raise ValueError("USD faceVertexCounts do not match faceVertexIndices")
     triangles = []
     offset = 0
     for count in counts:
@@ -56,8 +60,6 @@ def _triangulate(counts, indices):
         offset += count
         for j in range(1, count - 1):
             triangles.append((face[0], face[j], face[j + 1]))
-    if offset != len(indices):
-        raise ValueError("USD faceVertexCounts do not match faceVertexIndices")
     return np.asarray(triangles, dtype=np.uint32).reshape(-1, 3)
 
 

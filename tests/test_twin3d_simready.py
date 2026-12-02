@@ -1,11 +1,15 @@
 """Offline tests for the SimReady Hugging Face integration."""
-from unittest.mock import MagicMock, patch
 import json
+from unittest.mock import MagicMock, patch
+
 import pytest
 
 from pinneapple_twin3d.simready import (
-    SimReadyAsset, _check_revision, download_asset, list_assets,
     PACKAGE_MANIFEST,
+    SimReadyAsset,
+    _check_revision,
+    download_asset,
+    list_assets,
 )
 
 SHA = "a" * 40

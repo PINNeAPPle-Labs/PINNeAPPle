@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from pinneapple_twin3d.simready_usd import _triangulate
 from pinneapple_twin3d.compress import optimize_visual_assets
+from pinneapple_twin3d.simready_usd import _triangulate
 
 
 def test_usd_polygon_triangulation():

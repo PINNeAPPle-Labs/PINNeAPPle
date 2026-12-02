@@ -7,10 +7,9 @@ is silently converted to GLB.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
-import json
 
 DATASET = "nvidia/simready-assets"
 SOURCE_URL = "https://huggingface.co/datasets/nvidia/simready-assets"
@@ -68,7 +67,7 @@ def list_assets(
     *,
     revision: str,
     dataset: str = DATASET,
-    limit: Optional[int] = None,
+    limit: int | None = None,
 ) -> list[SimReadyAsset]:
     """List package manifests without downloading large USD payloads."""
     _check_revision(revision)

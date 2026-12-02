@@ -71,10 +71,13 @@ teste (poucos), a caixa declarada estava errada até 30/11 (corrigida: Reynold e
 orçamento (2400 épocas reproduzíveis, com a semente registrada). Sem essa decisão, qualquer trabalho é chute.
 
 **`pp_fin` — 0,204 contra 0,05.** 300 corpos de teste, então o número é robusto. E as quatro representações de
-geometria empatam dentro de **4 %** aqui: a representação não é o limitador (`representacoes.md`).
-*Primeiro passo:* procurar o limitador onde ele pode estar — no dado (a referência analítica da aleta é de aletas
-retas; o campo é de aletas com espessura?), na métrica de engenharia que a família declara, ou na própria tolerância
-de 0,05, que pode estar declarada mais apertada do que o uso exige. **Não** gaste época antes de responder isso.
+geometria ficam dentro de **6 %** aqui, com barra de três sementes (§3.3): a representação não é o limitador, e a única
+diferença que separa do ruído é a do `profile` sendo **pior**. O 0,05 dele é o **valor de fábrica do `FieldFamily`**,
+sem `tolerance_note` — então "0,204 contra 0,05" compara um erro medido com um número que ninguém escreveu.
+*Primeiro passo:* a mesma pergunta do `pp_airfoil`, e ela vem antes de qualquer época: este 0,05 é uma exigência de uso
+ou é herança? Se for exigência, a família está medida e fora do catálogo (protocolo §4) e o trabalho é achar o
+limitador — no dado (a referência analítica é de aletas retas; o campo é de aletas com espessura?) ou na métrica de
+engenharia. Se for herança, a decisão é a do `pp_airfoil`: escrever o número com a justificativa, sem mexer no medido.
 
 **`pp_airfoil` — 0,108 contra 0,05. RESOLVIDO em 02/12/2026, e não era um erro de modelo.** 900 corpos. A cauda
 (p90 0,599) é artefato de denominador, não geometria: o erro absoluto é plano em ângulo de ataque e a norma do alvo vai
@@ -167,12 +170,28 @@ outros são dívida de antes e cada um tem seu dono.
   (`links = m.links if isinstance(m.links, dict) else {}`). É regressão de branch, não do pacote — conferir antes de
   mergear a `feat/fokasnets`.
 
-### 3.3 A tela das representações tem uma semente só
+### 3.3 A tela das representações tem uma semente só — RESOLVIDO em 02/12/2026, com três
 
-`deepsets` 0,198 · `spectral` 0,203 · `graph` 0,205 · `profile` 0,206 no `pp_fin`, e o spread é 4 %. Uma semente, uma
-família. A leitura ("a representação não é o gargalo") é robusta porque o spread é menor que qualquer desvio entre
-sementes já medido na campanha — mas quem quiser afirmar uma ordem entre elas precisa de três sementes.
-*Primeiro passo:* `--replicates` no comparador (o `train` já aceita), 3 sementes, e o critério do protocolo.
+Medido com três sementes no `pp_fin` (sementes 0–2, o mesmo split, 120 épocas), com o critério do protocolo aplicado
+par a par contra o `deepsets`: **`graph` 0,198 ± 0,0042 · `deepsets` 0,202 ± 0,0034 · `spectral` 0,203 ± 0,0010 ·
+`profile` 0,210 ± 0,0046.** Dois de três pares se separam do ruído, e o que eles dizem não é o que a tabela de uma
+semente dizia:
+
+- **a ordem antiga era sorte de inicialização.** O `graph` era o **pior** (0,205) e é o **melhor** (0,198); o
+  `profile` era o penúltimo e é o último. A diferença do `graph` contra o `deepsets` é 0,0043 para barra 0,0042 —
+  separa, mas por 2 % acima do ruído;
+- **o `profile` deixa de empatar:** 0,0078 pior, acima da barra de 0,0046. A "alternativa barata com 3,3× menos
+  parâmetros" custa erro, e custa de forma consistente;
+- **o `spectral` fica dentro do ruído** (−0,0006) e é o mais estável entre sementes (0,0010), o que sustenta o papel
+  dele de segunda régua do alarme;
+- **a decisão de produção não muda** e agora tem número: o `graph` mede 2 % melhor e paga **2,1× a consulta e 6,6× o
+  treino**. Continua fora.
+
+Uma nota de honestidade sobre a tabela antiga: a linha do `profile` (0,206) **não tinha rodada por trás** — o relatório
+commitado registra o encoder com erro `37x64`, o defeito de largura do descritor que o código já corrigiu. A rodada de
+três sementes é a primeira que mede o `profile` de verdade nesta família.
+
+Leitura completa em `representacoes.md`; dado em `representacoes-aleta-3sementes.json`.
 
 ### 3.4 O vigia de versão registra, não bloqueia
 

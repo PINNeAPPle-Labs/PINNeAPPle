@@ -14,6 +14,14 @@ from .group_b_registry import GroupBCatalog
 # MeshGraphNet — canonical implementation lives in graphnn
 from .graphnn.mesh_graph_net import MeshGraphNet
 
+# Latent-predictive (JEPA-style) representation learning for time series
+from .latent_predictive import (
+    LatentPredictiveConfig,
+    LatentPredictiveModel,
+    LatentPredictiveOutput,
+    TemporalEncoder,
+)
+
 # Physics-informed training in latent space (issue #472)
 from .latent_physics.latent_pinn import LatentPINN
 from .latent_physics.physics_mgn import PhysicsInformedMeshGraphNet
@@ -44,6 +52,10 @@ __all__ = [
     "AFNOLayer",
     "GroupBCatalog",
     # Physics-informed training in latent space
+    "LatentPredictiveConfig",
+    "LatentPredictiveModel",
+    "LatentPredictiveOutput",
+    "TemporalEncoder",
     "LatentPINN",
     "PhysicsInformedMeshGraphNet",
 ]

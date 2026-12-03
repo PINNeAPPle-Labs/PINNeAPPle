@@ -300,3 +300,41 @@ implícita no código.
 | D6 | produção grava **cartão v2**; os 89 antigos são migrados por script | conviver com dois schemas é como a coluna semente ficou vazia |
 | D7 | uma fachada `veriphysics.verify(stage, artifact)` e **uma** tabela de portões | duas tabelas dão dois veredictos para o mesmo caso — já dão |
 | D8 | registro é `ModelStore`/`ExperimentStore`, não pasta `model/` | pasta não tem busca, comparação nem bloqueio por trust |
+
+---
+
+## 11. Estado em 03/12/2026 — as sete entregas executadas
+
+Todas as sete foram implementadas e testadas nesta máquina, cada uma num commit próprio, com a suíte do pacote que ela
+toca verde, `make lint` limpo, fragmento em `changelog.d/` e a referência de módulos regenerada.
+
+| entrega | o que entrou | teste | commit |
+|---|---|---|---|
+| E1 | `pinneapple_data/fieldstore.py` — `FieldStore` e cinco backends | `tests/pinneapple_data/test_fieldstore_conformance.py` (36) | `fcb155b7b` |
+| E2 | `case_provenance.py`, `dataindex.py`, `provenance.from_manifest` | `tests/pinneapple_data/test_dataindex_provenance.py` (19) | `894dd919c` |
+| E3 | `split_artifact.py` — split versionado, regimes, normalizador | `tests/pinneapple_data/test_split_artifact.py` (24) | `f4f5aa255` |
+| E4 | `BaseModel` como raiz das seis famílias, `predict`, `UNet2d` | `tests/pinneapple_neural/test_model_protocol.py` (33) | `9608b36a3` |
+| E5 | acumulação, AMP por dispositivo, normalizador e `save_best` no checkpoint | `tests/pinneapple_train/test_trainer_harness.py` + `test_trainer_ddp.py` (13 + 2 com `PINNEAPPLE_DDP_SMOKE=1`) | `65e837bd3` |
+| E6 | `benchmarks/lpm_leaderboard.py` — sete métricas e baselines | `tests/test_lpm_leaderboard.py` (8) | `451bc62a0` |
+| E7 | `commit`/`dataset.id` no cartão de produção, `trace`, migração | `tests/test_lpm_card_identity.py` (9) | `60496ae1c` |
+| V | `pinneapple_veriphysics/verify.py` e a tabela única de portões | `tests/test_veriphysics_transversal.py` (12) | — |
+
+**Três correções ao que este documento prometia**, porque o critério era melhor que o código possível:
+
+1. **E1 — "o mesmo bundle atravessa os cinco backends" não é o critério certo, e não acontece.** VTK é contêiner de
+   malha e recusa `kind="none"` (uma tabela não tem o que desenhar); parquet guarda os arrays numa tabela longa, que é
+   fiel mas não é "uma coluna por campo". O critério que ficou, e que o teste cobra: **cada backend atravessa exatamente
+   os tipos de malha que declara, recusa os outros nomeando o motivo, e a declaração de interoperabilidade é conferida
+   com a biblioteca de fora** (`h5py`, `zarr`, `meshio`, `pyarrow`).
+2. **E5 — `lpm.fit` continua com o laço próprio, e isso é decisão, não esquecimento.** Os 89 cartões da campanha leem o
+   `fit.pt` que ele escreve e retomam por ele; trocar o laço agora invalidaria a retomada de uma campanha em voo e o
+   horário de um cartão. O `Trainer` ganhou tudo (acumulação, AMP, normalizador, `save_best` retomável, DDP com teste);
+   fazer o pipeline LPM consumi-lo é a primeira tarefa da plataforma em 2027, com a campanha parada.
+3. **E6 — os `benchmarks/verified_*.py` continuam sem wiring.** O caso analítico do leaderboard é a solução exata do
+   canal, com a linha `analytic` provando a medição em `1e-12`; ligar os seis scripts de verificação existentes ao
+   harness é trabalho de 2027, quando as 70 famílias entrarem na tabela.
+
+**O que continua em 2027, e agora com o nome ao lado:** GINO (decisão de dependência), migrar as 70 famílias para o
+contrato novo (2026 provou em três tipos de malha, um por fixture), DDP multi-nó e em GPU, `lpm.fit` sobre o `Trainer`,
+os `verified_*.py` no leaderboard e os ganchos físicos das 51 famílias sem métrica.
+

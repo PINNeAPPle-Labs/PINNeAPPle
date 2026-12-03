@@ -4,8 +4,8 @@
 door for you: an engineer with a problem and no Python, someone learning physics-AI, a researcher
 who wants pipelines and papers, or a team putting this behind a product.
 
-Ten runnable recipes, each with the output it actually prints. Every command below was
-executed against `pinneapple 0.7.0` (Python 3.14, PyTorch 2.x, Apple MPS backend) right
+Thirteen runnable recipes, each with example output. The numbers below are illustrative full-budget runs.
+The displayed commands were executed against `pinneapple 0.7.0` (Python 3.14, PyTorch 2.x, Apple MPS backend) right
 before this page was written. The numbers are real; timings will differ on your hardware.
 
 ```bash
@@ -21,7 +21,12 @@ installation ready), `pinneapple recommend "<problem>"` (which preset, method an
 `pp.card` and `pp.new` in Python.
 
 The scripts are in [`examples/quickstart/`](examples/quickstart/); each is self-contained
-and run from the repository root. Everything they write goes to `runs/` (git-ignored).
+and run from the repository root. Everything they write goes to `runs/` (git-ignored). For the animated GIF in recipe 11, install `imageio>=2.34`.
+
+To exercise the same scripts with a small CPU budget, install `pytest` and `imageio>=2.34`, then
+run `python -m pytest tests/test_quickstart_examples.py` from the repository root. The smoke mode
+uses `PINNEAPPLE_QUICKSTART_SMOKE=1`, writes artifacts in a temporary directory, and does not
+reproduce the full-budget PINN error or timings quoted below.
 
 **Prefer a notebook?** [`notebooks/colab/06_quickstart_ten_recipes.ipynb`](notebooks/colab/06_quickstart_ten_recipes.ipynb)
 is this page as a Colab notebook — the same thirteen recipes, every cell executed, outputs kept.

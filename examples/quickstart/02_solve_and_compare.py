@@ -10,12 +10,16 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 import pinneapple as pp
 
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
+
 PROBLEM = "burgers_1d"
-EPOCHS = 800
+EPOCHS = 2 if SMOKE else 800
 
 # --- 1. Closed form: instant, no training -------------------------------
 closed = pp.solve(PROBLEM, method="analytic")

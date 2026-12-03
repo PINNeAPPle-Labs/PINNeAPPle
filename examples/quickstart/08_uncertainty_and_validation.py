@@ -14,13 +14,17 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import torch
 
 import pinneapple as pp
 from pinneapple_analysis.uncertainty import uq_predict
 
-EPOCHS = 800
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
+
+EPOCHS = 2 if SMOKE else 800
 
 # --- 1. A trained model to inspect --------------------------------------
 sol = pp.solve("burgers_1d", method="pinn", epochs=EPOCHS)
@@ -28,8 +32,8 @@ print("model:", type(sol.model).__name__, "| trained in", f"{sol.metadata()['wal
 
 # --- 2. Uncertainty: MC Dropout over the same network -------------------
 rng = np.random.default_rng(0)
-X = rng.uniform([-1.0, 0.0], [1.0, 1.0], size=(2000, 2)).astype(np.float32)
-uq = uq_predict(sol.model, torch.tensor(X), method="mc_dropout", n_samples=50, dropout_p=0.1, seed=0)
+X = rng.uniform([-1.0, 0.0], [1.0, 1.0], size=(128 if SMOKE else 2000, 2)).astype(np.float32)
+uq = uq_predict(sol.model, torch.tensor(X), method="mc_dropout", n_samples=5 if SMOKE else 50, dropout_p=0.1, seed=0)
 lo, hi = uq.confidence_interval(alpha=0.05)
 print(f"prediction std     : {uq.std.mean():.4f}")
 print(f"95% interval width : {(hi - lo).mean():.4f}")

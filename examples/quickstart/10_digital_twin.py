@@ -11,6 +11,8 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import time
 
 import numpy as np
@@ -20,7 +22,9 @@ from pinneapple_systems.digital_twin import build_digital_twin
 from pinneapple_systems.digital_twin.io import MockStream
 
 # --- 1. A trained surrogate (the model that drives the twin) ------------
-sol = pp.solve("burgers_1d", method="pinn", epochs=400)
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
+
+sol = pp.solve("burgers_1d", method="pinn", epochs=2 if SMOKE else 400)
 print("surrogate:", type(sol.model).__name__)
 
 # --- 2. Wrap it as a twin ------------------------------------------------
@@ -46,7 +50,7 @@ twin.add_stream(MockStream("probe", ["u"], sensor, coords={"x": 0.0, "t": 0.0}))
 
 # --- 4. Run it -----------------------------------------------------------
 with twin:
-    time.sleep(3.0)
+    time.sleep(0.7 if SMOKE else 3.0)
 
 print(f"field mean      : {np.mean(twin.state.fields['u']):.4f}")
 print(f"history records : {len(twin.get_history_df())}")

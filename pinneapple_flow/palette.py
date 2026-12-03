@@ -40,6 +40,7 @@ SECTION_IDS = [s[0] for s in SECTIONS]
 SECTION_OF: dict[str, str] = {
     "autolab.board_cooling": "optimization", "autolab.pipe_twin": "optimization",
     "autolab.aerodynamicist": "optimization",
+    "advisor.pipeline": "problem",
     "study.ahmed_geometry": "problem",
     "study.cfd_campaign": "solvers",
     "study.grid_validation": "validation",
@@ -60,7 +61,7 @@ SECTION_OF: dict[str, str] = {
     "lib.solver.lbm": "solvers", "lib.solver.meshless": "solvers", "lib.solver.terramechanics": "solvers",
     "lib.solver.xtfc": "solvers", "lib.tools.availability": "solvers", "flight.takeoff": "solvers",
     "preset.run": "solvers", "preset.validate": "validation", "science.run": "validation",
-    "lib.solver.pict_cavity": "solvers", "futures.run": "validation", "futures.ask": "validation",
+    "lib.solver.pict_cavity": "solvers", "futures.run": "validation", "futures.ask": "validation", "futures.atlas": "validation",
     "science.atlas": "validation",
     "vehicle.simulate": "solvers", "rover.learn_planet": "solvers", "terramechanics.wheel_model": "solvers",
     "lib.antenna.open_study": "solvers",

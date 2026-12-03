@@ -14,6 +14,33 @@ fragments to `changelog.d/`, which a release folds in here. The entries for
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
+First 1.0 delivery. The package remains **Beta**; the version number does not
+certify complete cross-platform or production validation.
+
+### Added
+
+- A bounded experimental study over `PhysicalProblem`, with seven operations
+  discoverable through MCP and machine-readable evidence.
+- Reproducible numerical preflight for one-dimensional heat conduction with an
+  independent solver and an analytic reference.
+
+### Changed
+
+- Documented install profiles compose the existing extras. Previous extra names
+  still work. The research profile includes the original paper-reading tools
+  plus the documented numerical and visualization groups.
+- Added smoke checks for the thirteen Quickstart recipes, updated the API snapshot,
+  and documented the scope of modules without standalone Flow nodes.
+
+### Fixed
+
+- Wheel and source-archive builds include both the advisor and the surrogate pipeline.
+- Fixed duplicate and missing test shard assignments, the Flow palette mappings,
+  and the generated validation-status table.
+
+
 
 ## [0.8.0] - 2026-11-01
 

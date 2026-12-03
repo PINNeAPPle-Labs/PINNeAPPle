@@ -37,6 +37,20 @@ MaxSeconds = Annotated[float | None, Field(gt=0, description="Wall-time limit of
 
 def _register(server) -> None:
     @server.tool()
+    def physical_study_tools() -> dict[str, Any]:
+        """List the seven bounded operations in the experimental local study."""
+        from .study import list_study_tools
+        return list_study_tools()
+
+    @server.tool()
+    def physical_study(
+        nu: Annotated[float, Field(ge=0.02, le=0.10, description="Burgers viscosity")] = 0.055,
+    ) -> dict[str, Any]:
+        """Run the local Burgers reference study and return evidence for all seven operations."""
+        from .study import run_study
+        return run_study(nu)
+
+    @server.tool()
     def capabilities() -> dict[str, Any]:
         """Version, device, optional APIs present (benchmark, zoo, datasets, geometries), limits and working
         directory of this PINNeAPPle installation."""

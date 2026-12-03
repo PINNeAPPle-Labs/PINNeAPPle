@@ -362,6 +362,11 @@ and the flow runs in `pinneapple_flow/flows/examples/measured.json`. The `genera
 current code, a module has neither a flow node nor a reason, an example folder has neither a flow nor a reason, or the
 docs site does not build.
 
+That whole job runs locally with `make generated` (`python scripts/check_generated.py`). It needs the docs toolchain
+for its last step, so install it once (`pip install -r requirements-docs.txt`); without it the script says so and
+`--skip-docs` runs the other five steps. The commands are read from the workflow by
+`tests/test_generated_job_gate.py`, so the local run cannot cover less than CI without a test failing.
+
 ## Never do
 
 - Do not put reusable logic (physics, numerics, geometry, data processing, metrics, plotting helpers, trust checks,

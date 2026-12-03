@@ -62,6 +62,7 @@ locally means the same thing as a green workflow:
 | `make lint` | the ruff selection CI enforces (`E9`: what ruff reports when a file does not parse) | ~2 s |
 | `make lint-backlog` | the wider selection declared in `pyproject.toml` (`E`, `F`, `I`, `B`, `UP`), as a statistic | ~2 s |
 | `make gates` | `scripts/changelog.py check`, `scripts/reference/build.py --check`, the licensing check, the supply-chain audit (`make audit`) | ~6 s |
+| `make generated` | every step of the `generated` workflow job: hub index check, flow and Studio coverage, the docs build (needs `pip install -r requirements-docs.txt`; `make generated SKIP_DOCS=1` runs the rest without it) | seconds to minutes |
 | `make docs` | regenerate the module reference and build the site (needs `pip install -r requirements-docs.txt`) | minutes |
 | `make clean` | build and cache output, keeping `.venv` | — |
 

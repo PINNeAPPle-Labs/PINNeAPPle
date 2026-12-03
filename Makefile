@@ -7,6 +7,7 @@
 #   make lint         the ruff selection CI enforces (syntax-level, expected to pass)
 #   make lint-backlog the wider selection declared in pyproject.toml (a backlog, not a gate)
 #   make gates        the repository's own checks: changelog, module reference, licensing, supply chain
+#   make generated    reproduce the `generated` CI job locally (needs requirements-docs.txt)
 #   make cost-table   remeasure the catalog cost table (#52, about two minutes) and refresh the module reference
 #   make cost-gate    the cost regression gate (#53): measure again and fail if an operation got more expensive
 #   make docs         regenerate the module reference and build the documentation site
@@ -33,7 +34,7 @@ FAST = tests/test_public_api.py tests/test_front_door.py tests/test_onboarding.p
        tests/test_stability.py tests/test_solve_guide.py tests/test_dev_environment.py \
        tests/test_turntable.py tests/test_supply_chain_audit.py
 
-.PHONY: help setup test e2e test-full lint lint-backlog gates audit cost-table cost-gate docs clean
+.PHONY: help setup test e2e test-full lint lint-backlog gates audit generated cost-table cost-gate docs clean
 
 help:
 	@grep -E '^[a-z-]+:' $(MAKEFILE_LIST) | grep -v '^\.' | awk -F: '{printf "  make %-13s\n", $$1}'
@@ -79,6 +80,11 @@ gates:
 # (constraints/floors.txt, installed by .github/workflows/floors.yml) and the licence of each one is on record.
 audit:
 	$(PY) scripts/licensing/supply_chain.py --check
+
+# #964: the `generated` CI job, in this checkout. Its last step needs the docs toolchain, and nothing said so: this
+# target checks the toolchain first and names the install command instead of failing with ModuleNotFoundError.
+generated:
+	$(PY) scripts/check_generated.py $(if $(SKIP_DOCS),--skip-docs,)
 
 # #52: measure the cost of every catalog method that has a probe, then refresh the module reference for the file's
 # own page. About two minutes; the table records the machine, so it belongs on the machine that produced the baseline

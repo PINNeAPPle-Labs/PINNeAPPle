@@ -9,3 +9,5 @@ The [authors' public code](https://github.com/QimingZhu1992/PINN-AM/tree/2577653
 The analytic 1D arm has an executed [replication and figure](RESULTS_1D.md). The AMB2018-02 3D arm is still open.
 
 The 3D-arm surface-length metric has an executed [conduction-only baseline](RESULTS_CONDUCTION.md), distinct from the missing supervised thermal-fluid reproduction.
+
+The [3D thermal-only enthalpy control](RESULTS_ENTHALPY.md) was also run. Energy balance and a refinement pair passed, but the modeled temperatures remain invalid near the heat source.

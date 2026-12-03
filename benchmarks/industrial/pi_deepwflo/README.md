@@ -73,3 +73,5 @@ python benchmarks/industrial/pi_deepwflo/fetch_zenodo.py /tmp/pi-deepwflo
 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=. python benchmarks/industrial/pi_deepwflo/run_fno.py /tmp/pi-deepwflo --out /tmp/pi-deepwflo-results
 PYTHONPATH=. python benchmarks/industrial/pi_deepwflo/test_protocol.py
 ```
+
+The [model card](MODEL_CARD.md) describes the trained FNO and links the reload-tested checkpoint.

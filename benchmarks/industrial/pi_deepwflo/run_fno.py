@@ -15,7 +15,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 import torch
 
-from pinneapple_neural.architectures.neural_operators.fno import FNO2d
+from model_artifact import ARCHITECTURE, load_weights, make_model, save_weights
 from pinneapple_veriphysics.ledger import EvidenceLedger, sha256_json
 
 GRID=50
@@ -82,7 +82,7 @@ def score(pred,true,inlet):
 
 def train(x,y,parts):
     ti,vi,_=map(torch.as_tensor,parts)
-    model=FNO2d(2,2,width=16,modes1=8,modes2=8,layers=3,padding=5)
+    model=make_model()
     opt=torch.optim.AdamW(model.parameters(),lr=.002)
     # Normalize targets with training statistics, preserving relative channel weight.
     scale=y[ti].std(dim=(0,2,3)).clamp_min(1e-4)[None,:,None,None]
@@ -123,6 +123,16 @@ def main():
     t0=time.perf_counter()
     with torch.no_grad(): pred=mod(x[ei]).y.numpy()
     infer_s=time.perf_counter()-t0
+    model_path=a.out/"pinneapple-fno-seed42.npz"
+    save_weights(mod,model_path)
+    fresh=load_weights(model_path)
+    with torch.no_grad():
+        restored=fresh(x[ei]).y.numpy()
+    np.testing.assert_array_equal(restored,pred)
+    artifact={"architecture":ARCHITECTURE,"seed":SEED,"epochs":EPOCHS,"format":"NumPy ZIP state dict, no pickle",
+              "num_parameters":sum(p.numel() for p in mod.parameters()),"sha256":hashlib.sha256(model_path.read_bytes()).hexdigest(),
+              "file":model_path.name,"reload_max_abs_difference":float(np.max(abs(restored-pred)))}
+    (a.out/"model_manifest.json").write_text(json.dumps(artifact,indent=2)+"\n")
     true=y[ei].numpy()
     base=np.broadcast_to(y[ti].mean(0).numpy(),true.shape)
     zero=np.zeros_like(true)
@@ -145,7 +155,7 @@ def main():
             "grid":GRID,"epochs":EPOCHS,"fit_s":fit_s,"inference_s_test_batch":infer_s,"seed":SEED,
             "case_ids":{name:ids[k].tolist() for name,k in zip(("train","validation","test"),parts)},
             "input_inflow_min_max_m_s":[float(inlet.min()),float(inlet.max())],
-            "plotted_case":case,"scores":sc,"evidence":[l.to_dict() for l in ledger.entries],
+            "plotted_case":case,"scores":sc,"model_artifact":artifact,"evidence":[l.to_dict() for l in ledger.entries],
             "not_evaluated":["annual energy production","exact authors split","momentum residual","3D continuity","CFD runtime comparison"]}
     (a.out/"wind_fno_results.json").write_text(json.dumps(report,indent=2)+"\n")
     fig,axes=plt.subplots(1,3,figsize=(12,4.0),layout="constrained")

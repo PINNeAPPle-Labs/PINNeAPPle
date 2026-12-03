@@ -6,8 +6,8 @@
   "threads": 2,
   "grid": 50,
   "epochs": 32,
-  "fit_s": 11.773882129999947,
-  "inference_s_test_batch": 0.025341593999996803,
+  "fit_s": 12.42213500899993,
+  "inference_s_test_batch": 0.029114413000115746,
   "seed": 42,
   "case_ids": {
     "train": [
@@ -179,6 +179,25 @@
       "planar_centered_difference_mae_m_s_undivided": 0.1028284112495317
     }
   },
+  "model_artifact": {
+    "architecture": {
+      "in_channels": 2,
+      "out_channels": 2,
+      "width": 16,
+      "modes1": 8,
+      "modes2": 8,
+      "layers": 3,
+      "use_grid": true,
+      "padding": 5
+    },
+    "seed": 42,
+    "epochs": 32,
+    "format": "NumPy ZIP state dict, no pickle",
+    "num_parameters": 99234,
+    "sha256": "a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b",
+    "file": "pinneapple-fno-seed42.npz",
+    "reload_max_abs_difference": 0.0
+  },
   "evidence": [
     {
       "check_id": "layout_group_split",
@@ -186,7 +205,7 @@
       "category": "",
       "tool": "run_fno.py",
       "tool_version": "",
-      "inputs_sha256": "1271e53cf9c1aa0108c6503704cfe5988b8052e65eb0c7628ccee8eb7b51ed3d",
+      "inputs_sha256": "2ab82976175d2d5e22b00549ab81ec6375467218c3471b2da0318eb38148fb40",
       "outputs": {
         "value": [
           96,
@@ -194,11 +213,11 @@
           16
         ]
       },
-      "started_at": "2026-12-03T20:33:16.097Z",
-      "finished_at": "2026-12-03T20:33:16.097Z",
+      "started_at": "2026-12-03T20:36:00.670Z",
+      "finished_at": "2026-12-03T20:36:00.670Z",
       "passed": true,
       "error": "",
-      "entry_sha256": "bc8eb1ebf55ea19090df4a27bcc2c858f9c7403cd7120722240a3bb4a7426a0e"
+      "entry_sha256": "b1efb33ca5b06bb2dd5d24e8ec3975ff207e17890b6d63b8feaa44cfa42b846d"
     },
     {
       "check_id": "finite_prediction",
@@ -206,15 +225,15 @@
       "category": "",
       "tool": "run_fno.py",
       "tool_version": "",
-      "inputs_sha256": "1271e53cf9c1aa0108c6503704cfe5988b8052e65eb0c7628ccee8eb7b51ed3d",
+      "inputs_sha256": "2ab82976175d2d5e22b00549ab81ec6375467218c3471b2da0318eb38148fb40",
       "outputs": {
         "value": true
       },
-      "started_at": "2026-12-03T20:33:16.097Z",
-      "finished_at": "2026-12-03T20:33:16.097Z",
+      "started_at": "2026-12-03T20:36:00.670Z",
+      "finished_at": "2026-12-03T20:36:00.670Z",
       "passed": true,
       "error": "",
-      "entry_sha256": "5db683685a5bbff0892cbf0610f75caaf54152153e486a83d63a6c8f50770219"
+      "entry_sha256": "b9edccf682a694efecdd17db18b16cbad65931123a4bdad676eba6863d831e04"
     },
     {
       "check_id": "beats_mean_on_wake_u_rmse",
@@ -222,15 +241,15 @@
       "category": "",
       "tool": "run_fno.py",
       "tool_version": "",
-      "inputs_sha256": "1271e53cf9c1aa0108c6503704cfe5988b8052e65eb0c7628ccee8eb7b51ed3d",
+      "inputs_sha256": "2ab82976175d2d5e22b00549ab81ec6375467218c3471b2da0318eb38148fb40",
       "outputs": {
         "value": 0.6825308951329478
       },
-      "started_at": "2026-12-03T20:33:16.097Z",
-      "finished_at": "2026-12-03T20:33:16.097Z",
+      "started_at": "2026-12-03T20:36:00.670Z",
+      "finished_at": "2026-12-03T20:36:00.670Z",
       "passed": true,
       "error": "",
-      "entry_sha256": "11602acacd22eca636573a1d85226a9c157d80c7902888f9cc8e4e72424d5dbc"
+      "entry_sha256": "a435e1d10d0d7d6b49c2c164d2e6cd3d2bc94d3ec50129e7162cb205cba2ec71"
     }
   ],
   "not_evaluated": [

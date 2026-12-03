@@ -29,6 +29,8 @@ import torch
 
 from .._licencas import bloco_de_publicacao
 from ..lpm import Design, LargePhysicsModel, fit
+from .card import _commit as current_commit
+from .card import dataset_id
 from .dataset import _progress, _solver_versions, load_dataset
 
 if TYPE_CHECKING:                                       # the annotations are strings; this is for the readers of them
@@ -751,6 +753,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     card = {
         "schema": CARD_SCHEMA,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        # qual código mediu isto. Sem o commit, um cartão de 2026 não se refaz em 2027 e ninguém sabe qual das duas
+        # rodadas produziu o número -- o v2 já gravava, a produção não
+        "commit": current_commit(),
         # o que gerou o número: sem isto, um modelo de 2026 não se reproduz em 2027 e ninguém sabe por quê. É o
         # mínimo que a pergunta "com o que isto foi medido?" exige — versão do Python, do torch, do acelerador.
         "environment": {"python": platform.python_version(), "torch": torch.__version__,
@@ -763,6 +768,11 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "solvers_match_dataset": _solvers_match(dataset_solvers, _solver_versions()),
         "family": family_info,
         "dataset": {"schema": manifest["schema"], "seed": manifest["seed"],
+                    # a identidade do acervo: o SHA-256 do manifesto, que lista cada arquivo e o hash dele. Sem isto a
+                    # rastreabilidade caía no pareamento por diretório (catalog.py), que é o mesmo que dizer
+                    # "provavelmente este"
+                    "id": dataset_id(Path(dataset_dir) / "manifest.json") if (Path(dataset_dir) / "manifest.json").exists()
+                    else "",
                     "n_designs": manifest["n_designs"], "n_geometries": manifest["n_geometries"],
                     "conditions_per_geometry": manifest["conditions_per_geometry"],
                     # stage 1's second round, when there was one: which bodies were simulated because the model was

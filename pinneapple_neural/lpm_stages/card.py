@@ -20,7 +20,8 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["CARD_SCHEMA", "build_card", "dataset_id", "read_card", "registry_row", "write_card"]
+__all__ = ["CARD_SCHEMA", "TRACE_FIELDS", "build_card", "dataset_id", "read_card", "registry_row",
+           "trace", "write_card"]
 
 CARD_SCHEMA = "pinneapple.lpm.card/2"
 
@@ -118,3 +119,49 @@ def registry_row(card: dict[str, Any], path: str | Path) -> dict[str, Any]:
         "created_at": card.get("created_at", ""),
         "path": str(path),
     }
+
+
+#: The fields a result has to lead back to for somebody else to check the number. ``dataset_id`` says which data,
+#: ``commit`` which code, ``seed`` which randomness -- the three the campaign's repository-level cards carried in the
+#: v2 schema and the production path did not write.
+TRACE_FIELDS = ("dataset_id", "commit", "seed")
+
+
+def trace(card: dict[str, Any]) -> dict[str, Any]:
+    """Where a card came from: the dataset, the code and the seed, and whether any of the three is missing.
+
+    A card that says 0,13 without saying which manifest, which commit and which seed is a number somebody remembers.
+    This is the one call that turns it into a number somebody else can re-derive -- and ``missing`` names what still
+    has to be filled before that is true."""
+    dataset = card.get("dataset") or {}
+    row = {
+        "family": (card.get("family") or {}).get("name", ""),
+        "dataset_id": dataset.get("id", ""),
+        "commit": card.get("commit", ""),
+        "seed": (card.get("split") or {}).get("seed", dataset.get("seed")),
+        "created_at": card.get("created_at", ""),
+        "schema": card.get("schema", ""),
+    }
+    row["missing"] = [field for field in TRACE_FIELDS if row[field] in ("", None)]
+    row["complete"] = not row["missing"]
+    return row
+
+
+def main(argv: list[str] | None = None) -> int:                                 # pragma: no cover - command line
+    import sys
+
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) < 2 or args[0] != "trace":
+        print("usage: python -m pinneapple_neural.lpm_stages.card trace CARD.json [...]", file=sys.stderr)
+        return 2
+    status = 0
+    for path in args[1:]:
+        row = trace(json.loads(Path(path).read_text(encoding="utf-8")))
+        row["path"] = str(path)
+        print(json.dumps(row, ensure_ascii=False))
+        status = status or (0 if row["complete"] else 1)
+    return status
+
+
+if __name__ == "__main__":                                                      # pragma: no cover
+    raise SystemExit(main())

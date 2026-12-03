@@ -1,0 +1,157 @@
+{
+  "name": "zhu_solidification_1d",
+  "description": "A data-free similarity PINN of one-dimensional solidification: three ModifiedMLP networks (width 18, three layers, six Fourier features) with an endpoint-constrained construction impose the two bath temperatures and two scalars represent the contact temperature and the moving front. Three seeds are shipped; the spread across them is returned as an uncertainty.",
+  "task": "1-D sharp-interface solidification: temperature against the similarity coordinate",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "eta",
+      "unit": "-",
+      "description": "similarity coordinate eta = x/(0.01 sqrt(t)) for SI x, t"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K",
+      "description": "temperature of the similarity field"
+    },
+    {
+      "name": "temperature_std_k",
+      "unit": "K",
+      "description": "spread across the three seeds"
+    }
+  ],
+  "validity_range": {
+    "eta": [
+      -8.0,
+      8.0
+    ],
+    "regime": "the similarity regime of the paper's \u00a74.1 (graphite / solid Al / liquid Al), not the 3-D AM-Bench 2018-02 experiment"
+  },
+  "known_limitations": [
+    "This is the paper's 1-D similarity case, not its unconstrained space-time network and not the 3-D AMB2018-02 benchmark.",
+    "The interface is reported through the two scalars the construction carries; no temperature or front labels were used in training.",
+    "The card's metrics are recomputed by the zoo on the bundled reference; the study's own numbers were temperature RMSE 0.0063 K and a front coefficient of 0.007095375 m/sqrt(s)."
+  ],
+  "architecture": "ModifiedMLP (3 members, endpoint-constrained, similarity construction)",
+  "architecture_config": {
+    "width": 18,
+    "layers": 3,
+    "fourier": 6,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "equations": [
+    "d(theta)/d(eta) integrated per region with erf/erfc",
+    "Stefan balance at the interface: rho L * SCALE^2 / (2 DT) * front = flux jump"
+  ],
+  "domain_bounds": {},
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "steps_adam": 800,
+    "lbfgs_max_iter": 500,
+    "data_labels": 0,
+    "script": "benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py"
+  },
+  "data_lineage": {
+    "dataset": "zhu_solidification_1d_reference",
+    "family": "zhu_am_bench_2018",
+    "reference_source": "doi:10.1007/s00466-020-01952-9",
+    "artifact": "benchmarks/industrial/zhu_am_bench_2018/models/pinneapple-zhu-1d-seeds.npz"
+  },
+  "cost": {
+    "train_seconds": 15.804601976333212,
+    "trainable_parameters": 3533
+  },
+  "validation_metrics": {
+    "heldout/rmse_k": 0.003234153461217846,
+    "heldout/max_abs_error_k": 0.012211852897735298,
+    "heldout/front_relative_error": 0.0,
+    "heldout/n": 1501.0
+  },
+  "reference_source": "The sharp-interface similarity solution by scalar root finding (benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference), an independent solution of the same Stefan problem, cross-checked against the paper's printed coefficients.",
+  "provenance": {
+    "solver": "pinn",
+    "library_version": "1.0.1",
+    "seed": 42,
+    "data_hash": "sha256:9c293f50007eb662e6e029bfeee5b708177602be72511a4babdf39d462f2fa07",
+    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23"
+  },
+  "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, \u00a74.1",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "manufacturing",
+    "solidification",
+    "PINN",
+    "similarity"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "zhu_solidification_1d v1.0.0",
+    "decisao": "APPROVED",
+    "score": 1.0,
+    "cobertura": 1.0,
+    "motivos": [],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "The sharp-interface similarity solution by scalar root finding (benchmarks/industrial/zhu_am_bench_2018/solidification_1",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/rmse_k within the zoo acceptance limit",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.003234153461217846,
+        "limit": 0.1,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "temperature rises monotonically in eta over [-8, 8] (within 0.1 K)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the similarity solution is monotone across the three regions",
+        "reason": ""
+      },
+      {
+        "name": "inside the physical range [298.15, 973.15] K (within 0.1 K)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the two bath temperatures bound the field",
+        "reason": ""
+      },
+      {
+        "name": "temperature RMSE against the root-found similarity solution (K)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.003234153461217846,
+        "limit": 0.1,
+        "source": "independent scalar root finding",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {}
+}

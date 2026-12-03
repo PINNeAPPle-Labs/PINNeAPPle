@@ -1,0 +1,155 @@
+{
+  "scope": "1D sharp-interface similarity PINN; no training labels; not 3D AMB2018-02",
+  "doi": "10.1007/s00466-020-01952-9",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "threads": 1,
+  "data_labels": 0,
+  "reference_front_coefficient": 0.0070952903153364355,
+  "paper_front_coefficient": 0.007095,
+  "reference_flux_residual": -4.973799150320701e-14,
+  "printed_paper_field_rmse_to_root_k": 0.005272914125209368,
+  "runs": [
+    {
+      "seed": 42,
+      "fit_seconds": 15.817286260999936,
+      "steps_adam": 800,
+      "lbfgs_max_iter": 500,
+      "front_coefficient_m_sqrt_s": 0.007095785078481479,
+      "front_at_10s_mm": 22.438842635038114,
+      "front_relative_error": 6.973120521572554e-05,
+      "temperature_rmse_k": 0.007997918183197852,
+      "temperature_max_ae_k": 0.023587232476188547,
+      "heldout_pde_rms": [
+        0.00045609375070094203,
+        0.00019517586023117458,
+        0.0003135326188572973
+      ],
+      "contact_flux_mismatch_scaled": 4.964080028884155e-06,
+      "stefan_balance_mismatch_scaled": 7.388186647716566e-07
+    },
+    {
+      "seed": 43,
+      "fit_seconds": 15.497729933999835,
+      "steps_adam": 800,
+      "lbfgs_max_iter": 500,
+      "front_coefficient_m_sqrt_s": 0.007094712261435413,
+      "front_at_10s_mm": 22.43545008965989,
+      "front_relative_error": 8.147008442674767e-05,
+      "temperature_rmse_k": 0.006806143935327087,
+      "temperature_max_ae_k": 0.025866087845656693,
+      "heldout_pde_rms": [
+        0.0008090526124762852,
+        0.0006225989957953437,
+        0.000742731608344158
+      ],
+      "contact_flux_mismatch_scaled": 6.554681868919942e-07,
+      "stefan_balance_mismatch_scaled": 1.2445632519586525e-06
+    },
+    {
+      "seed": 44,
+      "fit_seconds": 16.098789733999865,
+      "steps_adam": 800,
+      "lbfgs_max_iter": 500,
+      "front_coefficient_m_sqrt_s": 0.0070956286082822385,
+      "front_at_10s_mm": 22.438347832822572,
+      "front_relative_error": 4.767852064794507e-05,
+      "temperature_rmse_k": 0.00418067524816988,
+      "temperature_max_ae_k": 0.01190467032597553,
+      "heldout_pde_rms": [
+        0.0006107623052306697,
+        0.00042724400296778034,
+        0.00042849135909901965
+      ],
+      "contact_flux_mismatch_scaled": 8.235345821105966e-07,
+      "stefan_balance_mismatch_scaled": 6.312568838495736e-07
+    }
+  ],
+  "evidence": [
+    {
+      "check_id": "front_error_against_independent_root",
+      "name": "front_error_against_independent_root",
+      "category": "",
+      "tool": "solidification_1d.py",
+      "tool_version": "",
+      "inputs_sha256": "7019c04408c22920e5a9f308c01d5f5d4c61cebd66358237b2fb9f04b1702d4d",
+      "outputs": {
+        "atol": 0.02,
+        "per_seed": [
+          6.973120521572554e-05,
+          8.147008442674767e-05,
+          4.767852064794507e-05
+        ]
+      },
+      "started_at": "2026-12-03T20:09:31.071Z",
+      "finished_at": "2026-12-03T20:09:31.071Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "251b906b3a58464f868de54577c8906f7b2cd1b44dff24b3972e9cab78c83dff"
+    },
+    {
+      "check_id": "temperature_rmse_against_independent_root_k",
+      "name": "temperature_rmse_against_independent_root_k",
+      "category": "",
+      "tool": "solidification_1d.py",
+      "tool_version": "",
+      "inputs_sha256": "7019c04408c22920e5a9f308c01d5f5d4c61cebd66358237b2fb9f04b1702d4d",
+      "outputs": {
+        "atol": 3.0,
+        "per_seed": [
+          0.007997918183197852,
+          0.006806143935327087,
+          0.00418067524816988
+        ]
+      },
+      "started_at": "2026-12-03T20:09:31.071Z",
+      "finished_at": "2026-12-03T20:09:31.071Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "e40ad1ac7750ac54874e84fd3646e6d5588ae4bb2289be3557ff96c67f86e5f8"
+    },
+    {
+      "check_id": "heldout_similarity_pde_rms",
+      "name": "heldout_similarity_pde_rms",
+      "category": "",
+      "tool": "solidification_1d.py",
+      "tool_version": "",
+      "inputs_sha256": "7019c04408c22920e5a9f308c01d5f5d4c61cebd66358237b2fb9f04b1702d4d",
+      "outputs": {
+        "atol": 0.03,
+        "per_seed": [
+          0.00045609375070094203,
+          0.0008090526124762852,
+          0.0006107623052306697
+        ]
+      },
+      "started_at": "2026-12-03T20:09:31.071Z",
+      "finished_at": "2026-12-03T20:09:31.071Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "d348886543989d7b11a118914bb01fdcfa67a2921c4587baa64c34a75f50779a"
+    },
+    {
+      "check_id": "contact_and_stefan_balance",
+      "name": "contact_and_stefan_balance",
+      "category": "",
+      "tool": "solidification_1d.py",
+      "tool_version": "",
+      "inputs_sha256": "7019c04408c22920e5a9f308c01d5f5d4c61cebd66358237b2fb9f04b1702d4d",
+      "outputs": {
+        "atol": 0.01,
+        "per_seed": [
+          4.964080028884155e-06,
+          1.2445632519586525e-06,
+          8.235345821105966e-07
+        ]
+      },
+      "started_at": "2026-12-03T20:09:31.071Z",
+      "finished_at": "2026-12-03T20:09:31.071Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "5e953d75b9394b995ded7831b4510309786f2b394549ce7027d383826d5ab306"
+    }
+  ]
+}

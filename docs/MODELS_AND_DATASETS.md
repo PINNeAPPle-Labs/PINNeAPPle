@@ -1,0 +1,2531 @@
+# Models and datasets
+
+Every pre-trained model and every dataset the PINNeAPPle library ships, with what each one does, the numbers it
+was measured at, and how it was generated or trained. This page is generated from the zoo by
+`scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot drift from
+what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
+[the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
+(guides/zoo_catalogue.md).
+
+**Two tiers.** *verified* means the card metrics reproduce on an independent reference and the trust report is
+APPROVED. *experimental* means a reproducible base -- weights, card, held-out sample, fine-tuning hook -- whose
+own gate is not met or not yet reviewed outside this repository; its card prints the measured number and the
+verdict verbatim.
+
+## Models at a glance
+
+| Model | Tier | Group | What it does | Headline metric | Verdict |
+|---|---|---|---|---|---|
+| [`airfoil_cst_rans_mlp`](#airfoil-cst-rans-mlp) | verified | aerodynamics | Airfoil aerodynamic coefficients (Cl, Cd, Cm) from shape and angle of attack, 2-D steady RANS | test/Cl_mae = 0.002848; test/Cd_mape_pct = 0.5447; test/Cm_mae = 0.0004539 | APPROVED |
+| [`coldplate_pod_nn`](#coldplate-pod-nn) | experimental | heat transfer | Dual-chip cold plate: mid-plane temperature field from six operating conditions | published/mae_k = 1.448 | REVIEW |
+| [`heatsink_forced_mlp`](#heatsink-forced-mlp) | verified | heat transfer | Plate-fin heat sink in ducted forced convection: base-to-air thermal resistance and pressure drop | test/R_mean_abs_pct = 0.7115; test/dP_mean_abs_pct = 1.041 | APPROVED |
+| [`heatsink_natural_mlp`](#heatsink-natural-mlp) | verified | heat transfer | Plate-fin heat sink in natural convection (vertical fins, free air): base-to-air thermal resistance | test/R_mean_abs_pct = 0.4687 | APPROVED |
+| [`lpm_airfoil`](#lpm-airfoil) | experimental | aerodynamics | Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence | heldout/relative_l2 = 0.1029 | REVIEW |
+| [`lpm_car`](#lpm-car) | experimental | aerodynamics | Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign | heldout/relative_l2 = 0.1303 | REVIEW |
+| [`lpm_cavity_ghia`](#lpm-cavity-ghia) | experimental | fluid dynamics | Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida | heldout/relative_l2 = 0.08728 | REVIEW |
+| [`lpm_fin`](#lpm-fin) | experimental | heat transfer | Extruded-fin heat sink: fin temperature over the design space | heldout/relative_l2 = 0.2223 | REJECT |
+| [`lpm_nozzle`](#lpm-nozzle) | experimental | propulsion | Converging-diverging nozzle: wall Mach and pressure across the design space | heldout/relative_l2 = 0.04313 | REJECT |
+| [`lpm_reservoir_opm`](#lpm-reservoir-opm) | experimental | porous media | SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | heldout/relative_l2 = 0.1568 | REJECT |
+| [`lpm_shift_wing`](#lpm-shift-wing) | experimental | aerodynamics | CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | heldout/relative_l2 = 0.3474 | REJECT |
+| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | verified | terramechanics | Wheel-soil contact forces of a rigid grousered wheel on lunar regolith simulant (terramechanics) | test/Fx_rmse_N = 0.2201; test/Fz_rmse_N = 0.4697; test/My_rmse_Nm = 0.07066 | APPROVED |
+| [`windfarm_fno`](#windfarm-fno) | experimental | wind energy | Wind farm: steady velocity plane from the turbine layout and the upstream speed | published/wake_u_rmse_m_s = 0.6825 | REVIEW |
+| [`zhu_solidification_1d`](#zhu-solidification-1d) | verified | manufacturing | 1-D sharp-interface solidification: temperature against the similarity coordinate | heldout/rmse_k = 0.003234 | APPROVED |
+
+## Datasets at a glance
+
+| Dataset | What it contains | Where it came from | Splits |
+|---|---|---|---|
+| [`airfoil_rans_cst_re4e6`](#airfoil-rans-cst-re4e6) | Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST) | examples/handoff_cases/airfoil_ld/results (campaign_runs.csv | train 340, test 60, naca_reference 36, xfoil_naca2412 9, grid_study 3 |
+| [`airfoil_rans_cst_re4e6_fields`](#airfoil-rans-cst-re4e6-fields) | Airfoil RANS flow fields, CST shapes, Re 4e6 (436 OpenFOAM runs, 20064-cell O-grid) | pinneapple_design.aero.dataset.plan(100, 4) (seed 7) run wit | train 340, test 60, naca_reference 36 |
+| [`blackhole_riaf_density_256`](#blackhole-riaf-density-256) | Accretion onto a Schwarzschild black hole: 2.5-D viscous hydro density frames (256 x 128) | examples/black_hole_weather/simulate.py --nr 256 --ntheta 12 | convergence 12, grid_r 192, grid_theta 96, ood_alpha0.3 401, test 401, train 1604, val 401 |
+| [`burgers_1d_li2021`](#burgers-1d-li2021) | 1-D viscous Burgers, Li et al. (2021) operator-learning benchmark (1200 trajectories, 1024 points) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
+| [`cylinder_wake_lbm`](#cylinder-wake-lbm) | Confined cylinder wake, lattice-Boltzmann, Re 20-100 (9 runs, 720 vorticity snapshots, 240 x 100) | python scripts/zoo/cylinder_data.py generate --out DIR; pinn | train 480, test 240 |
+| [`darcy_2d_li2021`](#darcy-2d-li2021) | 2-D Darcy flow, Li et al. (2021) operator-learning benchmark (1200 coefficient / pressure pairs, 128 x 128) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
+| [`heatsink_forced_convection`](#heatsink-forced-convection) | Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_forced.json.gz (python | test 900, cal 600, val 600, train 3900 |
+| [`heatsink_natural_convection`](#heatsink-natural-convection) | Plate-fin heat sinks in natural convection (5000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_natural.json.gz (seed  | test 750, cal 500, val 500, train 3250 |
+| [`lpm_airfoil_heldout`](#lpm-airfoil-heldout) | Held-out sample of Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 150 |
+| [`lpm_car_heldout`](#lpm-car-heldout) | Held-out sample of Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 10 |
+| [`lpm_cavity_ghia_heldout`](#lpm-cavity-ghia-heldout) | Held-out sample of Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 80 |
+| [`lpm_fin_heldout`](#lpm-fin-heldout) | Held-out sample of Extruded-fin heat sink: fin temperature over the design space | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 150 |
+| [`lpm_nozzle_heldout`](#lpm-nozzle-heldout) | Held-out sample of Converging-diverging nozzle: wall Mach and pressure across the design space | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 150 |
+| [`lpm_reservoir_opm_heldout`](#lpm-reservoir-opm-heldout) | Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 98 |
+| [`lpm_shift_wing_heldout`](#lpm-shift-wing-heldout) | Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 14 |
+| [`navier_stokes_2d_li2021_nu1e-3`](#navier-stokes-2d-li2021-nu1e-3) | 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
+| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel | pinneapple_simulation.terramechanics.WongReeceModel (scripts | train 3600, test 2000 |
+| [`sim_calculix_pipe_param`](#sim-calculix-pipe-param) | Plate with a hole: a parametric CalculiX study (six cases) | calculix | cases 6 |
+| [`sim_su2_naca0012_euler`](#sim-su2-naca0012-euler) | NACA 0012 in Euler flow: SU2 surface distribution and convergence | su2 | surface 7, history 18 |
+| [`single_wheel_tests`](#single-wheel-tests) | Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip) | RoverDevKit, data/validation/single_wheel_experiments.csv, c | all 27 |
+| [`thermal_channel_cfd`](#thermal-channel-cfd) | Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots) | python scripts/zoo/thermal_channel_data.py generate --out DI | train 48, val 8, test_same_family 12, test_unseen_sinusoid 8, test_unseen_edge_steps 6 |
+| [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py | heldout 1 |
+
+---
+
+## The cards
+
+Each section below is the item's own card, rendered from what ships with it.
+
+<a id="airfoil-cst-rans-mlp"></a>
+
+### airfoil_cst_rans_mlp
+
+`pp.zoo.load("airfoil_cst_rans_mlp")` · `pp.zoo.info("airfoil_cst_rans_mlp")` · `pp.zoo.evaluate("airfoil_cst_rans_mlp")`
+
+# airfoil_cst_rans_mlp
+
+Ensemble of 5 MLPs (8 -> 96 -> 96 -> 96 -> 3, SiLU, bootstrap) mapping a 6-weight CST airfoil and the angle of attack to lift, drag and quarter-chord moment coefficients of a fully turbulent, incompressible 2-D RANS solution at Re = 4e6. The ensemble spread is returned as an uncertainty.
+
+**Task:** Airfoil aerodynamic coefficients (Cl, Cd, Cm) from shape and angle of attack, 2-D steady RANS
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `T0` | - | CST thickness weight, leading edge |
+| `T1` | - | CST thickness weight, mid chord |
+| `T2` | - | CST thickness weight, aft |
+| `M0` | - | CST camber weight, front |
+| `M1` | - | CST camber weight, mid chord |
+| `M2` | - | CST camber weight, aft |
+| `alpha_deg` | deg | angle of attack |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `Cl` | - | lift coefficient (per unit span, chord 1) |
+| `Cd` | - | drag coefficient |
+| `Cm` | - | pitching-moment coefficient about c/4 |
+
+## Validity range
+
+- `T0`: [0.1, 0.24]
+- `T1`: [0.08, 0.22]
+- `T2`: [0.08, 0.22]
+- `M0`: [-0.03, 0.08]
+- `M1`: [-0.02, 0.14]
+- `M2`: [-0.04, 0.12]
+- `alpha_deg`: [-2.0, 14.0]
+- `reynolds`: 4000000.0
+- `mach`: incompressible
+- `geometry_family`: 2nd-order Bernstein CST, upper = M + T, lower = M - T, trailing-edge thickness 0.25 % chord
+- `regime`: fully turbulent (k-omega SST), attached to mildly separated; deep stall (Cl swing > 0.1 over the last 500 iterations) was excluded from training
+
+## Known limitations
+
+- Drag at high lift reads ~14 % high on the campaign grid (20k cells) compared with finer grids/XFOIL; the surrogate inherits the solver's bias, it does not correct it.
+- Not valid in deep stall, at other Reynolds numbers, compressible flow or outside the CST bounds.
+- Accuracy is against the same solver and grid that generated the training data (interpolation error); the solver's own error against experiment is the larger term.
+
+## Architecture
+- `MLPEnsemble` — `{"k": 5, "width": 96, "in_dim": 8, "out_dim": 3, "activation": "SiLU", "targets": ["Cl", "log Cd", "Cm"]}`
+
+## Physics
+- steady incompressible RANS, k-omega SST (OpenFOAM v1912 simpleFoam)
+
+## Validation
+Reference: Held-out OpenFOAM RANS runs on 15 airfoil shapes never seen in training (60 runs) and 36 NACA 0012/2412/4412/4415 runs excluded from training. The solver is verified: 3-grid study on NACA 2412 at alpha 4 deg (Cd GCI 1.9 %, observed order 2.4; Cl within 0.02 %), XFOIL 6.99 tripped (Cl -2.3 %, Cd +4.5 %), lift slope 0.110/deg vs 0.110/deg thin-airfoil theory, NASA TMR NACA 0012 SST (Cd 0.00812 vs 0.0081).
+
+| Metric | Value |
+|---|---|
+| test/Cl_mae | 0.0028476635807695894 |
+| test/Cl_max_abs | 0.019326576151895702 |
+| test/Cd_mae | 9.115975415693806e-05 |
+| test/Cd_max_abs | 0.0011104396736285153 |
+| test/Cd_mape_pct | 0.5447462642571239 |
+| test/Cd_p90_pct | 1.0353616187191836 |
+| test/Cm_mae | 0.0004539437796155409 |
+| test/Cm_max_abs | 0.0025451080196258954 |
+| test/n | 60.0 |
+| naca_reference/Cl_mae | 0.003231396365459536 |
+| naca_reference/Cl_max_abs | 0.028683417593309724 |
+| naca_reference/Cd_mae | 0.00013511379859050402 |
+| naca_reference/Cd_max_abs | 0.0013729081470662922 |
+| naca_reference/Cd_mape_pct | 0.615631882294239 |
+| naca_reference/Cd_p90_pct | 1.1373013614073955 |
+| naca_reference/Cm_mae | 0.00022242696868302747 |
+| naca_reference/Cm_max_abs | 0.0019696524520329602 |
+| naca_reference/n | 36.0 |
+| xfoil_naca2412/Cl_mae | 0.010092481383557984 |
+| xfoil_naca2412/Cl_max_abs | 0.02017109433227715 |
+| xfoil_naca2412/Cd_mae | 0.00028128564747221293 |
+| xfoil_naca2412/Cd_max_abs | 0.0009061347505152015 |
+| xfoil_naca2412/Cd_mape_pct | 2.812720929821659 |
+| xfoil_naca2412/Cd_p90_pct | 6.872440265354455 |
+| xfoil_naca2412/Cm_mae | 0.0009800236757100693 |
+| xfoil_naca2412/Cm_max_abs | 0.0012370981942770864 |
+| xfoil_naca2412/n | 9.0 |
+
+## Trust
+Decision: **APPROVED** · score 1.00 · coverage 100%
+
+
+## Training data
+
+- dataset: airfoil_rans_cst_re4e6
+- split: by shape (seed 3, 15 % of LHS shapes held out)
+- source: examples/handoff_cases/airfoil_ld (campaign), apps/aero_optimizer/model/surrogate.pt
+
+License: apache-2.0
+
+## Citation
+```
+PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam, k-omega SST, Re 4e6, 436 runs) and MLP-ensemble surrogate. PINNeAPPle model zoo, https://github.com/PINNeAPPle-Labs/PINNeAPPle
+```
+
+<a id="coldplate-pod-nn"></a>
+
+### coldplate_pod_nn
+
+`pp.zoo.load("coldplate_pod_nn")` · `pp.zoo.info("coldplate_pod_nn")` · `pp.zoo.evaluate("coldplate_pod_nn")`
+
+# coldplate_pod_nn
+
+Four spatial POD modes plus a 6 -> 64 -> 64 -> 32 -> 4 MLP (ReLU, dropout 0.1) map two chip heat fluxes, two inlet mass flow rates and two inlet temperatures to the temperature on the cold plate's mid-plane (11 110 nodes). Three seeds are shipped; their spread is the uncertainty.
+
+**Task:** Dual-chip cold plate: mid-plane temperature field from six operating conditions
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `chip1_thermal_heat_flux` | W/m^2 | chip1.thermal.heat_flux (the study's own field name) |
+| `chip2_thermal_heat_flux` | W/m^2 | chip2.thermal.heat_flux (the study's own field name) |
+| `inlet1_momentum_mass_flow_rate` | kg/s | inlet1.momentum.mass_flow_rate (the study's own field name) |
+| `inlet1_thermal_total_temperature` | K | inlet1.thermal.total_temperature (the study's own field name) |
+| `inlet2_momentum_mass_flow_rate` | kg/s | inlet2.momentum.mass_flow_rate (the study's own field name) |
+| `inlet2_thermal_total_temperature` | K | inlet2.thermal.total_temperature (the study's own field name) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `temperature_k` | K | mid-plane temperature, 11110 nodes |
+| `temperature_std_k` | K | spread across the three seeds |
+
+## Validity range
+
+- `note`: the study's supported conditions: cases 1-100 of the published dataset
+- `nodes`: 11110
+
+## Known limitations
+
+- The reference fields are the published CFD archive (doi:10.1016/j.aitf.2026.100040), not shipped here: the card's metrics are the study's measured values and the zoo did not recompute them.
+- 70 of the 400 test cases fall outside the development box; their error is reported separately in the study's results.
+- Simulation reference, not experimental validation; 2-D mid-plane, not the volumetric field.
+
+## Architecture
+- `POD(4) + MLP 6-64-64-32-4` — `{"pod_modes": 4, "mlp": [6, 64, 64, 32, 4], "seeds": [42, 43, 44]}`
+
+## Physics
+
+## Validation
+Reference: The published CFD dataset of Curl & Hu (doi:10.1016/j.aitf.2026.100040), 400 held-out test fields; the study reports MAE 1.448 K, RMSE 1.973 K, R2 0.99815 on them.
+
+| Metric | Value |
+|---|---|
+| published/mae_k | 1.4481894712469685 |
+| published/rmse_k | 1.9725927297549333 |
+| published/r2 | 0.9981548032413817 |
+| published/peak_mae_k | 3.1957512622385162 |
+| published/inside_box_mae_k | 1.3762107466146685 |
+
+## Cost
+- train_seconds: 7.301308156000005
+- inference_seconds: 0.00994311149997884
+
+## Trust
+Decision: **REVIEW** · score — · coverage 0%
+
+- card metrics reproduced on the stored reference (max relative difference): não executada — the reference cases are external to this repository (see the card's data_lineage)
+- the reference cases are external to this repository (doi:10.1016/j.aitf.2026.100040); the card's metrics are the study's measured values and the zoo did not recompute them here: não executada — reference archive not bundled
+- cobertura 0% abaixo do mínimo de 60%
+
+Published despite REVIEW: experimental tier: REVIEW; measured against a published archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them
+
+## Training data
+
+- family: curl_hu_coldplate
+- reference_source: doi:10.1016/j.aitf.2026.100040
+- artifact: benchmarks/industrial/curl_hu_coldplate/models/pinneapple-coldplate-pod-nn.npz
+- inputs_sha256: 620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7
+
+License: apache-2.0
+
+## Citation
+```
+Curl & Hu (2026) doi:10.1016/j.aitf.2026.100040
+```
+
+<a id="heatsink-forced-mlp"></a>
+
+### heatsink_forced_mlp
+
+`pp.zoo.load("heatsink_forced_mlp")` · `pp.zoo.info("heatsink_forced_mlp")` · `pp.zoo.evaluate("heatsink_forced_mlp")`
+
+# heatsink_forced_mlp
+
+PINNeAPPle ModelRegistry 'bench_mlp' (4 x 128, SiLU) on log-scaled geometry, material and operating variables, trained on 6000 solves of the HeatSink Sizer physics engine (Teertstra composite parallel-plate model, 3-D finite-volume base conduction, developing-flow pressure drop). Returns the resistance, the pressure drop and a split-conformal 95 % upper bound on the resistance.
+
+**Task:** Plate-fin heat sink in ducted forced convection: base-to-air thermal resistance and pressure drop
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `base_width_mm` | mm | base width (across the fins) |
+| `base_depth_mm` | mm | base depth = flow length |
+| `base_thickness_mm` | mm | base plate thickness |
+| `n_fins` | - | number of fins |
+| `fin_thickness_mm` | mm | fin thickness |
+| `fin_height_mm` | mm | fin height |
+| `k_w_mk` | W/(m K) | material thermal conductivity |
+| `source_width_mm` | mm | heat-source footprint width |
+| `source_depth_mm` | mm | heat-source footprint depth |
+| `t_ambient_c` | degC | ambient (inlet) air temperature |
+| `air_velocity_m_s` | m/s | approach air velocity |
+| `power_w` | W | dissipated power |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `r_base_k_w` | K/W | thermal resistance, base to ambient air |
+| `pressure_drop_pa` | Pa | air-side pressure drop |
+| `r_base_upper95_k_w` | K/W | split-conformal 95 % upper bound on r_base_k_w |
+
+## Validity range
+
+- `base_width_mm`: [30.0, 200.0]
+- `base_depth_mm`: [30.0, 200.0]
+- `base_thickness_mm`: [2.0, 15.0]
+- `fin_thickness_mm`: [0.6, 4.0]
+- `fin_height_mm`: [8.0, 80.0]
+- `k_w_mk`: [150.0, 400.0]
+- `source_frac_w`: [0.15, 1.0]
+- `source_frac_d`: [0.15, 1.0]
+- `t_ambient_c`: [0.0, 50.0]
+- `fin_gap_mm`: [0.6, 12.0]
+- `fin_gap_note`: gap sampled in 0.8-10 mm, then the fin count is rounded; the realised gaps of the training designs span 0.56-12.2 mm
+- `air_velocity_m_s`: [0.5, 6.0]
+- `power_w`: [10.0, 400.0]
+- `regime`: ducted (no bypass) laminar/developing forced convection in air
+
+## Known limitations
+
+- Ducted flow: real heat sinks with bypass lose 20-50 % of the airflow; correct the velocity first.
+- Convection correlations carry a typical +-15 % accuracy; the surrogate's own error (<1 % mean) is against the engine, not against a measurement.
+- Screening tool: re-verify a chosen design with the physics engine.
+
+## Architecture
+- `bench_mlp` — `{"in_dim": 13, "out_dim": 2, "width": 128, "depth": 4, "act": "silu", "targets": ["log R", "log dP"]}`
+
+## Physics
+- Teertstra, Yovanovich & Culham (2000) composite parallel-plate Nusselt number
+- 3-D finite-volume conduction in the base (spreading resistance)
+- developing-flow friction + entry/exit losses for the pressure drop
+
+## Validation
+Reference: 900 held-out designs solved by the HeatSink Sizer physics engine (pinneapple_design.thermal.heatsink.engine). The engine is checked against independent methods: Lee et al. spreading (1-5 %), Stephan developing-flow Nu + e-NTU (0-5 %), fully developed friction (2-4 %), FVM grid convergence < 2 %.
+
+| Metric | Value |
+|---|---|
+| test/R_mean_abs_pct | 0.7115466916915623 |
+| test/R_p95_abs_pct | 2.0860917200835067 |
+| test/R_max_abs_pct | 5.880426003868012 |
+| test/dP_mean_abs_pct | 1.040685707438438 |
+| test/dP_p95_abs_pct | 2.6957943093947287 |
+| test/dP_max_abs_pct | 10.00446805248465 |
+| test/R_upper95_coverage_pct | 95.77777777777777 |
+| test/n | 900.0 |
+
+## Trust
+Decision: **APPROVED** · score 1.00 · coverage 100%
+
+
+## Training data
+
+- dataset: heatsink_forced_convection
+- source: apps/heatsink_sizer/artifacts/{surrogate_forced.pt,dataset_forced.json.gz}
+
+License: apache-2.0
+
+## Citation
+```
+PINNeAPPle contributors (2026). HeatSink Sizer forced-convection surrogate. PINNeAPPle model zoo, https://github.com/PINNeAPPle-Labs/PINNeAPPle
+```
+
+<a id="heatsink-natural-mlp"></a>
+
+### heatsink_natural_mlp
+
+`pp.zoo.load("heatsink_natural_mlp")` · `pp.zoo.info("heatsink_natural_mlp")` · `pp.zoo.evaluate("heatsink_natural_mlp")`
+
+# heatsink_natural_mlp
+
+PINNeAPPle ModelRegistry 'bench_mlp' (4 x 128, SiLU) on log-scaled geometry, material and operating variables, trained on 5000 solves of the HeatSink Sizer physics engine in natural convection (Bar-Cohen & Rohsenow composite correlation, 3-D finite-volume base conduction) with monotonicity constraints: a hinge penalty keeps d log R / d log k and d log R / d log(source width) negative on the training designs and on random in-range designs (pinneapple_design.thermal.heatsink.monotone). Returns the resistance and a split-conformal 95 % upper bound.
+
+**Task:** Plate-fin heat sink in natural convection (vertical fins, free air): base-to-air thermal resistance
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `base_width_mm` | mm | base width (across the fins) |
+| `base_depth_mm` | mm | base depth (fin length) |
+| `base_thickness_mm` | mm | base plate thickness |
+| `n_fins` | - | number of fins |
+| `fin_thickness_mm` | mm | fin thickness |
+| `fin_height_mm` | mm | fin height |
+| `k_w_mk` | W/(m K) | material thermal conductivity |
+| `source_width_mm` | mm | heat-source footprint width |
+| `source_depth_mm` | mm | heat-source footprint depth |
+| `t_ambient_c` | degC | ambient air temperature |
+| `power_w` | W | dissipated power |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `r_base_k_w` | K/W | thermal resistance, base to ambient air |
+| `r_base_upper95_k_w` | K/W | split-conformal 95 % upper bound on r_base_k_w |
+
+## Validity range
+
+- `base_width_mm`: [30.0, 200.0]
+- `base_depth_mm`: [30.0, 200.0]
+- `base_thickness_mm`: [2.0, 15.0]
+- `fin_thickness_mm`: [0.6, 4.0]
+- `fin_height_mm`: [8.0, 80.0]
+- `k_w_mk`: [150.0, 400.0]
+- `source_frac_w`: [0.15, 1.0]
+- `source_frac_d`: [0.15, 1.0]
+- `t_ambient_c`: [0.0, 50.0]
+- `fin_gap_mm`: [2.2, 30.6]
+- `fin_gap_note`: gap sampled in 2.5-20 mm, then the fin count is rounded; the realised gaps of the training designs span 2.2-30.6 mm
+- `power_w`: [1.0, 80.0]
+- `regime`: natural convection in free air, vertical fins, no radiation
+
+## Known limitations
+
+- Natural convection without radiation: at low power, radiation can carry a comparable share of the heat for black-anodised sinks; the reference does not model it.
+- Correlation-based reference (typical +-15 % against experiments); the surrogate's own error is against the engine, not against a measurement.
+- The engine's resistance rises with power on 0.5 % of designs (non-monotone correlation blending); the power law is checked on the model but not enforced in training.
+- Screening tool: re-verify a chosen design with the physics engine.
+
+## Architecture
+- `bench_mlp` — `{"in_dim": 12, "out_dim": 1, "width": 128, "depth": 4, "act": "silu", "targets": ["log R"], "monotone": {"log_k": -1, "log_fw": -1}}`
+
+## Physics
+- Bar-Cohen & Rohsenow (1984) composite natural-convection correlation for vertical parallel plates
+- 3-D finite-volume conduction in the base (spreading resistance)
+
+## Validation
+Reference: 750 held-out designs solved by the HeatSink Sizer physics engine (pinneapple_design.thermal.heatsink.engine). The engine is checked against independent methods: natural h vs Elenbaas (1942) 2 %, Lee et al. spreading (1-5 %), FVM grid convergence < 2 %.
+
+| Metric | Value |
+|---|---|
+| test/R_mean_abs_pct | 0.46867034214113035 |
+| test/R_p95_abs_pct | 1.5446053620114195 |
+| test/R_max_abs_pct | 4.433409218069984 |
+| test/R_upper95_coverage_pct | 97.06666666666666 |
+| test/n | 750.0 |
+
+## Trust
+Decision: **APPROVED** · score 1.00 · coverage 100%
+
+
+## Training data
+
+- dataset: heatsink_natural_convection
+- source: apps/heatsink_sizer/artifacts/dataset_natural.json.gz
+
+License: apache-2.0
+
+## Citation
+```
+PINNeAPPle contributors (2026). HeatSink Sizer natural-convection surrogate (monotone). PINNeAPPle model zoo, https://github.com/PINNeAPPle-Labs/PINNeAPPle
+```
+
+<a id="lpm-airfoil"></a>
+
+### lpm_airfoil
+
+`pp.zoo.load("lpm_airfoil")` · `pp.zoo.info("lpm_airfoil")` · `pp.zoo.evaluate("lpm_airfoil")`
+
+# lpm_airfoil
+
+Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 120 to 120 points per design). Domain: aerodynamics / UAV, wind and compressor sections.
+
+**Task:** Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `thickness_x_c_m` | - | design parameter of the family (bounds in validity_range) |
+| `camber_y_c_m` | - | design parameter of the family (bounds in validity_range) |
+| `alpha_deg` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `cp` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `thickness_x_c_m`: [-0.09, -0.01]
+- `camber_y_c_m`: [0.0, 0.06]
+- `alpha_deg`: [-4.0, 14.0]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate accuracy: failed -- relative L2 against the reference on the held-out points
+- the reference itself: analytic — Joukowski conformal map with the Kutta condition (exact potential flow), with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate accuracy: failed
+- the gate conservation: not run
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (900 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 2, "n_fields": 1, "n_params": 1, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- C_p=1-\left(\frac{V}{U}\right)^2,\quad \Gamma=-4\pi aU\sin(\alpha+\beta)
+
+## Validation
+Reference: Joukowski conformal map with the Kutta condition (exact potential flow) -- Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem). Assumptions: incompressible, inviscid, irrotational: no boundary layer, no separation, no drag from pressure; two-dimensional and steady; a cusped trailing edge, so the Kutta condition applies and the circulation is fixed by it
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.10288374158550168 |
+| heldout/relative_l2_p90 | 0.540362153874211 |
+| heldout/absolute_error_p90 | 0.39810862019658083 |
+| heldout/constant_field_baseline_relative_l2 | 0.9759022960211572 |
+| heldout/n_designs | 150.0 |
+| campaign/held_out_relative_l2 | 0.10758843095968437 |
+| campaign/held_out_relative_l2_p90 | 0.5990277388128787 |
+| campaign/constant_field_baseline_relative_l2 | 0.9769649283521985 |
+| campaign/n_designs | 900.0 |
+
+## Cost
+- trainable_parameters: 340964
+- train_seconds: 2901.573
+- device: mps
+
+## Trust
+Decision: **REVIEW** · score 0.67 · coverage 100%
+
+- worst of the 150 stored held-out designs: 1.3175 against the family's tolerance 0.13: falhou
+- score 0.67 abaixo do mínimo de 0.80
+
+Published despite REVIEW: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_airfoil
+- dataset: lpm_airfoil_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 2700, 'n_holdout_designs': 900, 'among_refined': [], 'n_train_geometries': 675, 'n_holdout_geometries': 225, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 3600, 'n_geometries': 900, 'conditions_per_geometry': 4}
+- sample: {'n_designs': 150, 'n_points': 18000, 'n_parameters': 3, 'n_neighbourhood_features': 15}
+
+License: apache-2.0
+
+## Citation
+```
+Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem)
+```
+
+<a id="lpm-car"></a>
+
+### lpm_car
+
+`pp.zoo.load("lpm_car")` · `pp.zoo.info("lpm_car")` · `pp.zoo.evaluate("lpm_car")`
+
+# lpm_car
+
+Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 1751 to 1751 points per design). Domain: aerodynamics / automotive, bluff-body wake (real RANS data).
+
+**Task:** Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `slant_deg` | - | design parameter of the family (bounds in validity_range) |
+| `clearance_mm` | - | design parameter of the family (bounds in validity_range) |
+| `speed_ms` | - | design parameter of the family (bounds in validity_range) |
+| `slant_deg` | - | design parameter of the family (bounds in validity_range) |
+| `clearance_mm` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `cp` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `slant_deg`: [0.0, 40.0]
+- `clearance_mm`: [30.0, 80.0]
+- `speed_ms`: [20.0, 60.0]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- the reference itself: solver — steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model, with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate conservation: not run
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 10-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (10 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 1, "n_params": 3, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- C_p=\frac{p-p_\infty}{\frac{1}{2}\rho U^2}
+
+## Validation
+Reference: steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model -- Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800). Assumptions: steady RANS with a fully turbulent closure: the unsteady wake of a real car is time-averaged, not resolved; half model with a symmetry plane and a moving ground the campaign fixes; the ride height is the clearance parameter; the field is the pressure coefficient on the stored surface; the campaign also reports the drag breakdown, which is not part of this field; the mesh is L1: a grid study is part of the campaign's verification, not of this family
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.13033306281692858 |
+| heldout/relative_l2_p90 | 0.15404428501271217 |
+| heldout/absolute_error_p90 | 0.10008905231952667 |
+| heldout/constant_field_baseline_relative_l2 | 0.8814886936353358 |
+| heldout/n_designs | 10.0 |
+| campaign/held_out_relative_l2 | 0.13033319576436148 |
+| campaign/held_out_relative_l2_p90 | 0.1532260580341371 |
+| campaign/constant_field_baseline_relative_l2 | 0.8816451997765822 |
+| campaign/n_designs | 10.0 |
+
+## Cost
+- trainable_parameters: 344292
+- train_seconds: 920.859
+- device: mps
+
+## Trust
+Decision: **REVIEW** · score 0.67 · coverage 100%
+
+- worst of the 10 stored held-out designs: 0.1614 against the family's tolerance 0.14: falhou
+- score 0.67 abaixo do mínimo de 0.80
+
+Published despite REVIEW: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_car
+- dataset: lpm_car_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 34, 'n_holdout_designs': 10, 'among_refined': [], 'n_train_geometries': 34, 'n_holdout_geometries': 10, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 44, 'n_geometries': 44, 'conditions_per_geometry': 3}
+- sample: {'n_designs': 10, 'n_points': 17510, 'n_parameters': 5, 'n_neighbourhood_features': 21}
+
+License: apache-2.0
+
+## Citation
+```
+Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800)
+```
+
+<a id="lpm-cavity-ghia"></a>
+
+### lpm_cavity_ghia
+
+`pp.zoo.load("lpm_cavity_ghia")` · `pp.zoo.info("lpm_cavity_ghia")` · `pp.zoo.evaluate("lpm_cavity_ghia")`
+
+# lpm_cavity_ghia
+
+Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (u, v on 128 to 128 points per design). Domain: fluids / CFD laminar incompressível, verificado contra Ghia, Ghia & Shin (1982).
+
+**Task:** Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `aspect` | - | design parameter of the family (bounds in validity_range) |
+| `reynolds` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `u` | - | the family's reference field on the body's surface points |
+| `v` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `aspect`: [0.7, 1.4]
+- `reynolds`: [100.0, 1000.0]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate accuracy: failed -- relative L2 against the reference on the held-out points
+- the reference itself: solver — steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982), with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate accuracy: failed
+- the gate conservation: not run
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 80-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (80 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 2, "n_fields": 2, "n_params": 1, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- \nabla\cdot\mathbf{u}=0,\quad \left(\mathbf{u}\cdot\nabla\right)\mathbf{u}=-\nabla p+\frac{1}{\mathrm{Re}}\nabla^{2}\mathbf{u},\quad \left.\mathbf{u}\right|_{y=H}=(U,0),\quad \mathrm{Re}=\frac{UL}{\nu}
+
+## Validation
+Reference: steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982) -- Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 células por altura, resíduo 1e-6. Assumptions: laminar, incompressível, 2-D (a fatia é de uma célula com patches empty) e estacionário: a cavidade real de Ghia é um tanque 3-D e as tabelas são as do regime que já estabilizou; o perfil é comparado em 64 centros de célula, sem as duas paredes: lá o valor é a condição de contorno, e incluí-la premiaria o caso por ler o próprio dado de entrada; a verificação contra Ghia vale na razão de aspecto 1, que é a cavidade do experimento; com outra razão de aspecto o campo é do solver e a tabela não se aplica; acima de Re 1000 o solver estacionário não tem solução para achar nessas malhas, e o caso é recusado em vez de entregar um campo que parece convergido
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.08728002968450946 |
+| heldout/relative_l2_p90 | 0.1024570912675148 |
+| heldout/absolute_error_p90 | 0.03509013205766678 |
+| heldout/constant_field_baseline_relative_l2 | 0.9788295723133336 |
+| heldout/n_designs | 80.0 |
+| campaign/held_out_relative_l2 | 0.08728004812243749 |
+| campaign/held_out_relative_l2_p90 | 0.10242922977000332 |
+| campaign/constant_field_baseline_relative_l2 | 0.9788636415986047 |
+| campaign/n_designs | 80.0 |
+
+## Cost
+- trainable_parameters: 341480
+- train_seconds: 145.813
+- device: mps
+
+## Trust
+Decision: **REVIEW** · score 0.67 · coverage 100%
+
+- worst of the 80 stored held-out designs: 0.2333 against the family's tolerance 0.1: falhou
+- score 0.67 abaixo do mínimo de 0.80
+
+Published despite REVIEW: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_cavity_ghia
+- dataset: lpm_cavity_ghia_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 240, 'n_holdout_designs': 80, 'among_refined': [], 'n_train_geometries': 120, 'n_holdout_geometries': 40, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 320, 'n_geometries': 160, 'conditions_per_geometry': 2}
+- sample: {'n_designs': 80, 'n_points': 10240, 'n_parameters': 2, 'n_neighbourhood_features': 15}
+
+License: apache-2.0
+
+## Citation
+```
+Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 células por altura, resíduo 1e-6
+```
+
+<a id="lpm-fin"></a>
+
+### lpm_fin
+
+`pp.zoo.load("lpm_fin")` · `pp.zoo.info("lpm_fin")` · `pp.zoo.evaluate("lpm_fin")`
+
+# lpm_fin
+
+Extruded-fin heat sink: fin temperature over the design space. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (t_fin_c on 91 to 91 points per design). Domain: thermal / electronics cooling.
+
+**Task:** Extruded-fin heat sink: fin temperature over the design space
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `n_fins` | - | design parameter of the family (bounds in validity_range) |
+| `fin_thickness_m` | - | design parameter of the family (bounds in validity_range) |
+| `fin_pitch_m` | - | design parameter of the family (bounds in validity_range) |
+| `fin_height_m` | - | design parameter of the family (bounds in validity_range) |
+| `base_depth_m` | - | design parameter of the family (bounds in validity_range) |
+| `base_thickness_m` | - | design parameter of the family (bounds in validity_range) |
+| `power_w` | - | design parameter of the family (bounds in validity_range) |
+| `t_ambient_c` | - | design parameter of the family (bounds in validity_range) |
+| `air_velocity_m_s` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `t_fin_c` | degC | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `n_fins`: [6.0, 18.0]
+- `fin_thickness_m`: [0.001, 0.0025]
+- `fin_pitch_m`: [0.005, 0.01]
+- `fin_height_m`: [0.01, 0.045]
+- `base_depth_m`: [0.03, 0.08]
+- `base_thickness_m`: [0.003, 0.01]
+- `power_w`: [5.0, 80.0]
+- `t_ambient_c`: [15.0, 45.0]
+- `air_velocity_m_s`: [0.0, 4.0]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate accuracy: failed -- relative L2 against the reference on the held-out points
+- the reference itself: analytic — 1-D fin theory on the fin-array resistance network, with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate accuracy: failed
+- the gate conservation: not run
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (300 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 2, "n_fields": 1, "n_params": 3, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- q=\frac{T_{\mathrm{fin}}-T_\infty}{R_{\mathrm{tot}}},\quad R=\frac{1}{hA\eta},\quad \eta=\frac{\tanh mL}{mL},\quad m=\sqrt{\frac{hP}{kA}}
+
+## Validation
+Reference: 1-D fin theory on the fin-array resistance network -- Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction. Assumptions: steady state, 1-D conduction along each fin with an adiabatic-tip corrected length; radiation neglected (the module says the part runs cooler than predicted in still air); forced flow assumed ducted: all air passes between the fins; air properties from the module's own correlations, one iteration to convergence
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.22227473745785212 |
+| heldout/relative_l2_p90 | 0.2779828714742776 |
+| heldout/absolute_error_p90 | 63.78204822540282 |
+| heldout/constant_field_baseline_relative_l2 | 0.5590628489080193 |
+| heldout/n_designs | 150.0 |
+| campaign/held_out_relative_l2 | 0.20368574555208416 |
+| campaign/held_out_relative_l2_p90 | 0.26063551332642326 |
+| campaign/constant_field_baseline_relative_l2 | 0.584755510924078 |
+| campaign/n_designs | 300.0 |
+
+## Cost
+- trainable_parameters: 341220
+- train_seconds: 971.2
+- device: mps
+
+## Trust
+Decision: **REJECT** · score 0.33 · coverage 100%
+
+- held-out heldout/relative_l2 within the zoo acceptance limit: falhou (crítica)
+- worst of the 150 stored held-out designs: 0.7029 against the family's tolerance 0.05: falhou
+- score 0.33 abaixo do mínimo de 0.80
+
+Published despite REJECT: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_fin
+- dataset: lpm_fin_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 900, 'n_holdout_designs': 300, 'among_refined': [], 'n_train_geometries': 300, 'n_holdout_geometries': 100, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 1200, 'n_geometries': 400, 'conditions_per_geometry': 3}
+- sample: {'n_designs': 150, 'n_points': 13754, 'n_parameters': 9, 'n_neighbourhood_features': 15}
+
+License: apache-2.0
+
+## Citation
+```
+Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction
+```
+
+<a id="lpm-nozzle"></a>
+
+### lpm_nozzle
+
+`pp.zoo.load("lpm_nozzle")` · `pp.zoo.info("lpm_nozzle")` · `pp.zoo.evaluate("lpm_nozzle")`
+
+# lpm_nozzle
+
+Converging-diverging nozzle: wall Mach and pressure across the design space. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (mach, pressure_over_chamber on 202 to 202 points per design). Domain: propulsion / rocket and gas-turbine nozzles.
+
+**Task:** Converging-diverging nozzle: wall Mach and pressure across the design space
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `area_ratio_exit` | - | design parameter of the family (bounds in validity_range) |
+| `chamber_ratio` | - | design parameter of the family (bounds in validity_range) |
+| `throat_radius_m` | - | design parameter of the family (bounds in validity_range) |
+| `half_angle_deg` | - | design parameter of the family (bounds in validity_range) |
+| `gamma` | - | design parameter of the family (bounds in validity_range) |
+| `r_gas_j_kg_k` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `mach` | - | the family's reference field on the body's surface points |
+| `pressure_over_chamber` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `area_ratio_exit`: [2.0, 25.0]
+- `chamber_ratio`: [2.5, 12.0]
+- `throat_radius_m`: [0.02, 0.08]
+- `half_angle_deg`: [8.0, 30.0]
+- `gamma`: [1.15, 1.3]
+- `r_gas_j_kg_k`: [250.0, 400.0]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate accuracy: failed -- relative L2 against the reference on the held-out points
+- the reference itself: analytic — quasi-1-D isentropic flow of a calorically perfect gas, with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate accuracy: failed
+- the gate conservation: not run
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (400 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 2, "n_fields": 2, "n_params": 2, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- \frac{p}{p_0}=\left(1+\frac{\gamma-1}{2}M^2\right)^{-\frac{\gamma}{\gamma-1}}
+
+## Validation
+Reference: quasi-1-D isentropic flow of a calorically perfect gas -- Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible. Assumptions: one-dimensional section averages, isentropic: no shocks, friction, heat loss or separation; constant gamma, calorically perfect gas; flow attached and expanded to the exit area ratio; the field is p/p_chamber; the physical pressure is that times the chamber pressure
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.04312645949301628 |
+| heldout/relative_l2_p90 | 0.06203617622711732 |
+| heldout/absolute_error_p90 | 0.15784272551536555 |
+| heldout/constant_field_baseline_relative_l2 | 0.6645460212441746 |
+| heldout/n_designs | 150.0 |
+| campaign/held_out_relative_l2 | 0.04153165490475794 |
+| campaign/held_out_relative_l2_p90 | 0.06197898012868805 |
+| campaign/constant_field_baseline_relative_l2 | 0.6655408922752942 |
+| campaign/n_designs | 400.0 |
+
+## Cost
+- trainable_parameters: 341608
+- train_seconds: 1661.392
+- device: mps
+
+## Trust
+Decision: **REJECT** · score 0.33 · coverage 100%
+
+- held-out heldout/relative_l2 within the zoo acceptance limit: falhou (crítica)
+- worst of the 150 stored held-out designs: 0.1485 against the family's tolerance 0.02: falhou
+- score 0.33 abaixo do mínimo de 0.80
+
+Published despite REJECT: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_nozzle
+- dataset: lpm_nozzle_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 1200, 'n_holdout_designs': 400, 'among_refined': [], 'n_train_geometries': 300, 'n_holdout_geometries': 100, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 1600, 'n_geometries': 400, 'conditions_per_geometry': 4}
+- sample: {'n_designs': 150, 'n_points': 30300, 'n_parameters': 6, 'n_neighbourhood_features': 15}
+
+License: apache-2.0
+
+## Citation
+```
+Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible
+```
+
+<a id="lpm-reservoir-opm"></a>
+
+### lpm_reservoir_opm
+
+`pp.zoo.load("lpm_reservoir_opm")` · `pp.zoo.info("lpm_reservoir_opm")` · `pp.zoo.evaluate("lpm_reservoir_opm")`
+
+# lpm_reservoir_opm
+
+SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (pressure_mpa, water_saturation, gas_saturation on 400 to 400 points per design). Domain: reservatórios / simulação de fluxo black-oil, OPM Flow.
+
+**Task:** SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `injection_rate_mscf_d` | - | design parameter of the family (bounds in validity_range) |
+| `producer_bhp_psia` | - | design parameter of the family (bounds in validity_range) |
+| `years` | - | design parameter of the family (bounds in validity_range) |
+| `perm_sigma` | - | design parameter of the family (bounds in validity_range) |
+| `perm_correlation` | - | design parameter of the family (bounds in validity_range) |
+| `perm_global_scale` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `pressure_mpa` | MPa | the family's reference field on the body's surface points |
+| `water_saturation` | - | the family's reference field on the body's surface points |
+| `gas_saturation` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `injection_rate_mscf_d`: [26.0, 7589.0]
+- `producer_bhp_psia`: [59.0, 89.5]
+- `years`: [0.0, 5.37]
+- `perm_sigma`: [0.046, 0.797]
+- `perm_correlation`: [1.07, 2.16]
+- `perm_global_scale`: [0.71, 1.29]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate conservation: failed -- previsão 98.6737 contra alvo 165.806
+- the reference itself: solver — SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios, with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate conservation: failed
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 98-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (98 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 2, "n_fields": 3, "n_params": 6, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- \frac{\partial}{\partial t}\left(\frac{\phi S_\alpha}{B_\alpha}\right)=\nabla\cdot\left(\frac{k\,k_{r\alpha}}{\mu_\alpha B_\alpha}\nabla p\right)+q_\alpha,\quad \alpha\in\left\{w,g\right\}
+
+## Validation
+Reference: SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios -- OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830…), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json. Assumptions: black-oil, três fases, sem composição e sem histerese de permeabilidade relativa; a malha é fixa nos onze cenários (100 x 1 x 20 células, a mesma geometria nos onze): o que varia entre desenhos é a realização de permeabilidade, que entra no campo inteira e chega ao modelo como três escalares — dois cenários com os mesmos três têm campos diferentes, e essa diferença é o piso do erro desta família; as células são amostradas (uma em cinco), então o campo é uma leitura da fatia e não a fatia inteira: um erro localizado entre duas células amostradas não aparece; o primeiro passo de relatório fica fora: ele é o estado inicial do deck, medido idêntico nos onze cenários (0 Pa de diferença), e um erro relativo sobre um campo quase uniforme mede o numerador, não o modelo; o cenário reprovado no portão de QA (gas-002) não está no dataset, e os onze que estão convergiram sem aviso do solver
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.15677598930224 |
+| heldout/relative_l2_p90 | 0.255344391916602 |
+| heldout/absolute_error_p90 | 6.371462345123291 |
+| heldout/constant_field_baseline_relative_l2 | 0.5337928293351419 |
+| heldout/n_designs | 98.0 |
+| campaign/held_out_relative_l2 | 0.15677601563014246 |
+| campaign/held_out_relative_l2_p90 | 0.25519419220011896 |
+| campaign/constant_field_baseline_relative_l2 | 0.5354548876515758 |
+| campaign/n_designs | 98.0 |
+
+## Cost
+- trainable_parameters: 342636
+- train_seconds: 811.515
+- device: mps
+
+## Trust
+Decision: **REJECT** · score 0.33 · coverage 100%
+
+- held-out heldout/relative_l2 within the zoo acceptance limit: falhou (crítica)
+- worst of the 98 stored held-out designs: 0.4040 against the family's tolerance 0.1: falhou
+- score 0.33 abaixo do mínimo de 0.80
+
+Published despite REJECT: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_reservoir_opm
+- dataset: lpm_reservoir_opm_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 441, 'n_holdout_designs': 98, 'among_refined': [], 'n_train_geometries': 9, 'n_holdout_geometries': 2, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 539, 'n_geometries': 11, 'conditions_per_geometry': 3}
+- sample: {'n_designs': 98, 'n_points': 39200, 'n_parameters': 6, 'n_neighbourhood_features': 15}
+
+License: apache-2.0
+
+## Citation
+```
+OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830…), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json
+```
+
+<a id="lpm-shift-wing"></a>
+
+### lpm_shift_wing
+
+`pp.zoo.load("lpm_shift_wing")` · `pp.zoo.info("lpm_shift_wing")` · `pp.zoo.evaluate("lpm_shift_wing")`
+
+# lpm_shift_wing
+
+CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 2048 to 2048 points per design). Domain: aerodinâmica externa subsônica/transônica, dataset SHIFT-Wing (Luminary Cloud).
+
+**Task:** CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `alpha_deg` | - | design parameter of the family (bounds in validity_range) |
+| `mach` | - | design parameter of the family (bounds in validity_range) |
+| `reynolds_mac_million` | - | design parameter of the family (bounds in validity_range) |
+| `ar` | - | design parameter of the family (bounds in validity_range) |
+| `sweep_c4_deg` | - | design parameter of the family (bounds in validity_range) |
+| `span_over_mac` | - | design parameter of the family (bounds in validity_range) |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `cp` | - | the family's reference field on the body's surface points |
+
+## Validity range
+
+- `alpha_deg`: [0.0177, 3.9902]
+- `mach`: [0.5, 0.5]
+- `reynolds_mac_million`: [25.9912, 35.8348]
+- `ar`: [7.5065, 10.9933]
+- `sweep_c4_deg`: [25.0548, 37.473]
+- `span_over_mac`: [5.89284, 9.80992]
+- `regime`: inside the family's declared geometry and operating bounds
+
+## Known limitations
+
+- gate accuracy: failed -- relative L2 against the reference on the held-out points
+- the reference itself: solver — SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5, with the assumptions it lists
+- agreement with a solver or with measured data for any geometry of this family
+- whether the ensemble spread is calibrated: it is the spread between bootstrap heads
+- behaviour outside the declared geometry and operating bounds of the family
+- the gate accuracy: failed
+- the gate boundary: not run
+- the gate residual: not run
+- the metrics shipped with this release are recomputed on a 14-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (14 designs)
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 1, "n_params": 6, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 128, "code": 32, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2}`
+
+## Physics
+- \nabla\cdot\left(\rho\mathbf{u}\right)=0,\quad \nabla\cdot\left(\rho\mathbf{u}\otimes\mathbf{u}\right)=-\nabla p+\nabla\cdot\left[\left(\mu+\mu_t\right)\left(\nabla\mathbf{u}+\nabla\mathbf{u}^{T}-\frac{2}{3}\nabla\cdot\mathbf{u}\,\mathbf{I}\right)\right],\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho_\infty U_\infty^{2}}
+
+## Validation
+Reference: SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5 -- Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/. Assumptions: os oitenta e dois casos são a amostra publicada do SHIFT-Wing, não o repositório completo: o número medido vale para estes corpos, e um modelo treinado neles não viu o resto do espaço de projeto; todos os casos são M = 0,5 e variam em ângulo de ataque (0,02 a 3,99 graus) e em seis parâmetros de asa e fuselagem; o Mach entra na condição como constante; o alvo é o Cp de superfície que o solver deles escreveu na malha adaptada final, amostrado uniformemente em área: a densidade da amostra é a do corpo, não a da malha adaptada, que é mais fina onde o escoamento interessa; a divisão treino/validação/held-out é nossa (um caso em cada seis, sistemático) porque a Luminary não publica uma para a amostra; ela é por geometria; a licença é cc-by-nc-4.0: o modelo ajustado aqui é evidência de que o pipeline funciona, e nunca um produto — ver pinneapple_neural.lpm_stages.shift
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.3474333944082873 |
+| heldout/relative_l2_p90 | 0.4584903844642426 |
+| heldout/absolute_error_p90 | 0.11121799647808076 |
+| heldout/constant_field_baseline_relative_l2 | 0.9103302038442977 |
+| heldout/n_designs | 14.0 |
+| campaign/held_out_relative_l2 | 0.34743339256873906 |
+| campaign/held_out_relative_l2_p90 | 0.344646606055152 |
+| campaign/constant_field_baseline_relative_l2 | 0.9105652739756732 |
+| campaign/n_designs | 14.0 |
+
+## Cost
+- trainable_parameters: 344676
+- train_seconds: 4240.886
+- device: cpu
+
+## Trust
+Decision: **REJECT** · score 0.33 · coverage 100%
+
+- held-out heldout/relative_l2 within the zoo acceptance limit: falhou (crítica)
+- worst of the 14 stored held-out designs: 0.5698 against the family's tolerance 0.15: falhou
+- score 0.33 abaixo do mínimo de 0.80
+
+Published despite REJECT: experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review
+
+## Training data
+
+- family: pp_shift_wing
+- dataset: lpm_shift_wing_heldout
+- campaign: /Users/yanbarros/lpm-campaign
+- split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 67, 'n_holdout_designs': 14, 'among_refined': [], 'n_train_geometries': 67, 'n_holdout_geometries': 14, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
+- full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 81, 'n_geometries': 81, 'conditions_per_geometry': 1}
+- sample: {'n_designs': 14, 'n_points': 28672, 'n_parameters': 6, 'n_neighbourhood_features': 21}
+
+License: apache-2.0
+
+## Citation
+```
+Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
+```
+
+<a id="rover-contact-grc1-viper"></a>
+
+### rover_contact_grc1_viper
+
+`pp.zoo.load("rover_contact_grc1_viper")` · `pp.zoo.info("rover_contact_grc1_viper")` · `pp.zoo.evaluate("rover_contact_grc1_viper")`
+
+# rover_contact_grc1_viper
+
+Physics-informed surrogate (random-Fourier-feature residual tanh MLP, 4 blocks x 96) of the Wong-Reece rigid-wheel model for the NASA VIPER wheel (R 0.25 m, b 0.20 m, 24 grousers, parametric model from public figures) on GRC-1 lunar simulant, with slip-sinkage (sinkage exponent n = n0 + n1 s, Ding et al. 2010/2011; GRC-1 n1 = 0.8). Inputs slip and sinkage, outputs drawbar pull, normal load and driving torque. Trained with soft constraints dFz/dz >= 0, dFx/ds >= 0 (slip <= 0.3), Mohr-Coulomb traction limit and My >= R Fx. The exact physics configuration it was trained on is recorded in data_lineage.physics and config.json (checked by ZooContactSurrogate.check_physics).
+
+**Task:** Wheel-soil contact forces of a rigid grousered wheel on lunar regolith simulant (terramechanics)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `slip` | - | longitudinal slip ratio (negative = skid) |
+| `sinkage_m` | m | static + slip sinkage of the wheel |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `Fx_N` | N | drawbar pull |
+| `Fz_N` | N | normal load carried by the soil |
+| `My_Nm` | N m | driving torque |
+
+## Validity range
+
+- `slip`: [-0.4, 0.9]
+- `sinkage_m`: [0.002, 0.06]
+- `soil`: GRC-1 (pinneapple terramechanics soil database)
+- `wheel`: VIPER wheel, R 0.25 m, b 0.20 m, 24 grousers
+- `slip_angle_deg`: 0.0
+- `physics`: Wong-Reece with slip-sinkage n = n0 + n1 s on driving slip (GRC-1: n0 0.8, n1 0.8); steady state, so the slip that sets the exponent equals the slip
+
+## Known limitations
+
+- Only as good as the Wong-Reece model: against published single-wheel tests the model's drawbar pull RMSE is 4-14 N (digitised data), larger than the surrogate's own error.
+- One soil and one wheel; zero slip angle (no lateral force); steady state.
+- Slip-sinkage makes the forces kink at zero slip (the exponent grows only with driving slip); the network smooths the kink over a small slip interval.
+
+## Architecture
+- `contact_net` — `{"hidden": 96, "depth": 4, "n_fourier": 16, "scale": 2.0, "seed": 0}`
+
+## Physics
+- Wong-Reece rigid wheel on deformable soil (Bekker pressure-sinkage, Janosi-Hanamoto shear)
+
+## Validation
+Reference: 2000 held-out Latin-hypercube states (seed 1000, disjoint from training) of the Wong-Reece model evaluated by adaptive quadrature (analytic reference). The Wong-Reece implementation is compared with published single-wheel tests (Ding et al. 2011; Wang & Han 2016; dataset single_wheel_tests).
+
+| Metric | Value |
+|---|---|
+| test/Fx_rmse_N | 0.22012320923636258 |
+| test/Fx_max_abs_N | 1.6962837221363714 |
+| test/Fx_r2 | 0.9999991370180031 |
+| test/Fz_rmse_N | 0.46965493069413194 |
+| test/Fz_max_abs_N | 5.374369781392943 |
+| test/Fz_r2 | 0.9999981720332396 |
+| test/My_rmse_Nm | 0.07066064857911242 |
+| test/My_max_abs_Nm | 0.6174497678684645 |
+| test/My_r2 | 0.9999985029384229 |
+| test/n | 2000.0 |
+
+## Trust
+Decision: **APPROVED** · score 1.00 · coverage 100%
+
+
+## Training data
+
+- dataset: rover_contact_grc1_viper
+- source: pinneapple_simulation.terramechanics.WongReeceModel(get_soil('GRC-1'), pinneapple_simulation.vehicle.viper().wheel)
+- physics: {'model': 'Wong-Reece', 'soil': {'name': 'GRC-1', 'c': 250.0, 'phi_deg': 38.0, 'K': 0.018, 'Ky': 0.018, 'k_c': 700.0, 'k_phi': 505000.0, 'n0': 0.8, 'n1': 0.8, 'rho': 1620.0, 'a0': 0.4, 'a1': 0.15, 'c3': 0.3333333333333333, 'k_u0': 200000000.0, 'A_u': 0.0}, 'wheel': {'radius': 0.25, 'width': 0.2, 'grouser_count': 24, 'grouser_height': 0.025, 'shear_radius_factor': 1.0}, 'g': 1.62, 'bulldozing': 'lateral', 'slip_sinkage': 'drive', 'R_m': 0.25, 'b_m': 0.2, 'c_Pa': 250.0, 'phi_deg': 38.0}
+
+License: apache-2.0
+
+## Citation
+```
+PINNeAPPle contributors (2026). Wheel-soil contact PINN surrogate (Wong-Reece, GRC-1, VIPER wheel). PINNeAPPle model zoo, https://github.com/PINNeAPPle-Labs/PINNeAPPle
+```
+
+<a id="windfarm-fno"></a>
+
+### windfarm_fno
+
+`pp.zoo.load("windfarm_fno")` · `pp.zoo.info("windfarm_fno")` · `pp.zoo.evaluate("windfarm_fno")`
+
+# windfarm_fno
+
+A compact FNO2d (width 16, 8x8 modes, three blocks) maps turbine occupancy and the supplied upstream speed to a 50x50 steady velocity plane: u/Uin - 1 and v/Uin on the coarse grid. Call predict_layout(turbines, inlet_m_s) with the rotor pixel coordinates of the 400x400 crop.
+
+**Task:** Wind farm: steady velocity plane from the turbine layout and the upstream speed
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `turbines` | pixel | rotor pixel coordinates (n, 2) on the 400x400 crop |
+| `inlet_m_s` | m/s | supplied upstream speed |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `u_m_s` | m/s | streamwise velocity on the 50x50 grid |
+| `v_m_s` | m/s | crosswind velocity on the 50x50 grid |
+
+## Validity range
+
+- `grid`: 50
+- `turbine_pixels`: [0, 399]
+- `regime`: the layouts of the published PI-DeepWFLO archive; steady 2-D
+
+## Known limitations
+
+- Not the authors' PI-DeepWFLO architecture and not a CFD replacement: a coarse-resolution field baseline.
+- The reference fields are the Zenodo archive 10.5281/zenodo.15809637, not shipped here: the card's metrics are the study's measured values.
+- Downstream power is a proxy: the study reports Spearman 0.903 on 16 held-out layouts and only 1 of 3 top layouts matched, which is not an AEP claim.
+
+## Architecture
+- `FNO2d` — `{"in_channels": 2, "out_channels": 2, "width": 16, "modes1": 8, "modes2": 8, "layers": 3, "use_grid": true, "padding": 5}`
+
+## Physics
+
+## Validation
+Reference: The public PI-DeepWFLO CFD archive (doi:10.5281/zenodo.15809637), 16 held-out layouts.
+
+| Metric | Value |
+|---|---|
+| published/u_rmse_m_s | 0.30811527862550786 |
+| published/v_rmse_m_s | 0.20170394394100327 |
+| published/u_r2 | 0.9882302682486118 |
+| published/wake_u_rmse_m_s | 0.6825308951329478 |
+| published/wake_cells_fraction | 0.100675 |
+
+## Cost
+- train_seconds: 12.42213500899993
+- inference_seconds: 0.029114413000115746
+
+## Trust
+Decision: **REVIEW** · score — · coverage 0%
+
+- card metrics reproduced on the stored reference (max relative difference): não executada — the reference cases are external to this repository (see the card's data_lineage)
+- the reference fields are the Zenodo archive 10.5281/zenodo.15809637, not bundled; the card's metrics are the study's measured values: não executada — reference archive not bundled
+- cobertura 0% abaixo do mínimo de 60%
+
+Published despite REVIEW: experimental tier: REVIEW; measured against a Zenodo archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them
+
+## Training data
+
+- family: pi_deepwflo
+- reference_source: doi:10.5281/zenodo.15809637
+- artifact: benchmarks/industrial/pi_deepwflo/models/pinneapple-fno-seed42.npz
+- case_ids: {'train': [0, 2, 3, 4, 5, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 34, 36, 37, 38, 40, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 56, 57, 58, 60, 61, 63, 64, 65, 66, 67, 69, 70, 71, 72, 76, 77, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 100, 101, 102, 103, 105, 106, 108, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 127], 'validation': [1, 6, 8, 49, 53, 68, 74, 75, 79, 96, 104, 107, 109, 110, 125, 126], 'test': [10, 30, 32, 33, 35, 39, 46, 52, 55, 59, 62, 73, 78, 84, 97, 98]}
+
+License: apache-2.0
+
+## Citation
+```
+PI-DeepWFLO public archive doi:10.5281/zenodo.15809637
+```
+
+<a id="zhu-solidification-1d"></a>
+
+### zhu_solidification_1d
+
+`pp.zoo.load("zhu_solidification_1d")` · `pp.zoo.info("zhu_solidification_1d")` · `pp.zoo.evaluate("zhu_solidification_1d")`
+
+# zhu_solidification_1d
+
+A data-free similarity PINN of one-dimensional solidification: three ModifiedMLP networks (width 18, three layers, six Fourier features) with an endpoint-constrained construction impose the two bath temperatures and two scalars represent the contact temperature and the moving front. Three seeds are shipped; the spread across them is returned as an uncertainty.
+
+**Task:** 1-D sharp-interface solidification: temperature against the similarity coordinate
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `eta` | - | similarity coordinate eta = x/(0.01 sqrt(t)) for SI x, t |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `temperature_k` | K | temperature of the similarity field |
+| `temperature_std_k` | K | spread across the three seeds |
+
+## Validity range
+
+- `eta`: [-8.0, 8.0]
+- `regime`: the similarity regime of the paper's §4.1 (graphite / solid Al / liquid Al), not the 3-D AM-Bench 2018-02 experiment
+
+## Known limitations
+
+- This is the paper's 1-D similarity case, not its unconstrained space-time network and not the 3-D AMB2018-02 benchmark.
+- The interface is reported through the two scalars the construction carries; no temperature or front labels were used in training.
+- The card's metrics are recomputed by the zoo on the bundled reference; the study's own numbers were temperature RMSE 0.0063 K and a front coefficient of 0.007095375 m/sqrt(s).
+
+## Architecture
+- `ModifiedMLP (3 members, endpoint-constrained, similarity construction)` — `{"width": 18, "layers": 3, "fourier": 6, "seeds": [42, 43, 44]}`
+
+## Physics
+- d(theta)/d(eta) integrated per region with erf/erfc
+- Stefan balance at the interface: rho L * SCALE^2 / (2 DT) * front = flux jump
+
+## Validation
+Reference: The sharp-interface similarity solution by scalar root finding (benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference), an independent solution of the same Stefan problem, cross-checked against the paper's printed coefficients.
+
+| Metric | Value |
+|---|---|
+| heldout/rmse_k | 0.003234153461217846 |
+| heldout/max_abs_error_k | 0.012211852897735298 |
+| heldout/front_relative_error | 0.0 |
+| heldout/n | 1501.0 |
+
+## Cost
+- train_seconds: 15.804601976333212
+- trainable_parameters: 3533
+
+## Trust
+Decision: **APPROVED** · score 1.00 · coverage 100%
+
+
+## Training data
+
+- dataset: zhu_solidification_1d_reference
+- family: zhu_am_bench_2018
+- reference_source: doi:10.1007/s00466-020-01952-9
+- artifact: benchmarks/industrial/zhu_am_bench_2018/models/pinneapple-zhu-1d-seeds.npz
+
+License: apache-2.0
+
+## Citation
+```
+Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1
+```
+
+<a id="airfoil-rans-cst-re4e6"></a>
+
+### airfoil_rans_cst_re4e6
+
+`pp.datasets.load("airfoil_rans_cst_re4e6")` · `pp.datasets.info("airfoil_rans_cst_re4e6")`
+
+# Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST)
+
+436 steady 2-D RANS runs (OpenFOAM v1912 simpleFoam, k-omega SST, y+ < 1, O-grid 228 x 88 = 20k cells, far field 200 chords): 100 Latin-hypercube CST airfoils x 4 angles and NACA 0012/2412/4412/4415 x 9 angles, plus the grid study and XFOIL polars used to verify the solver.
+
+`airfoil_rans_cst_re4e6` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/airfoil-rans-cst-re4e6` @ v1.0.0.post1 · 1 file(s), 0.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 340 | Latin-hypercube runs whose shape is not held out (as recorded: final-iteration Cl/Cd; Cm not recorded in the campaign table -> NaN). Includes unsteady runs; filter on 'status'. |
+| `test` | 60 | 60 runs on the 15 held-out shapes (s003 s007 s008 s015 s016 s021 s026 s031 s042 s047 s054 s060 s069 s072 s079); training-ready values (unsteady runs averaged over the last 5 snapshots). |
+| `naca_reference` | 36 | 36 NACA 0012/2412/4412/4415 runs (alpha -2..14), never used in training. |
+| `xfoil_naca2412` | 9 | XFOIL 6.99 polar of the CST fit of NACA 2412, Re 4e6, tripped at 1 % chord (independent solver). |
+| `grid_study` | 3 | NACA 2412, alpha 4 deg on 3 grids (solver verification). |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `Cd` | - | float64 | drag coefficient |
+| `Cl` | - | float64 | lift coefficient |
+| `Cm` | - | float64 | moment coefficient, c/4 |
+| `M0` | - | float64 | CST camber weight, front |
+| `M1` | - | float64 | CST camber weight, mid chord |
+| `M2` | - | float64 | CST camber weight, aft |
+| `T0` | - | float64 | CST thickness weight, leading edge |
+| `T1` | - | float64 | CST thickness weight, mid chord |
+| `T2` | - | float64 | CST thickness weight, aft |
+| `alpha_deg` | deg | float64 | angle of attack |
+| `cells` | - | int64 | grid cells (grid_study) |
+| `grid` | - | <U6 | grid name (grid_study) |
+| `run_id` | - | <U7 | run identifier |
+| `shape_id` | - | <U4 | shape identifier |
+| `status` | - | <U10 | converged | steady-ish | unsteady |
+
+## Provenance
+
+examples/handoff_cases/airfoil_ld/results (campaign_runs.csv, baseline/grid_study.csv, reference/xfoil_summary.json) and apps/aero_optimizer/model/surrogate.metrics.json
+
+## Verification
+
+Grid study on NACA 2412 at alpha 4 deg: coarse/medium/fine 6840/20064/45144 cells, Cl 0.6614/0.6625/0.6624, Cd 0.01112/0.010143/0.009908, Richardson Cd 0.00976, GCI(Cd) 1.9 % with observed order 2.4. XFOIL 6.99 tripped: Cl -2.3 %, Cd +4.5 %. Lift slope 0.110/deg (thin-airfoil 0.110/deg), zero-lift angle -2.00 deg (XFOIL -2.04, thin airfoil -2.08). NACA 0012 at Re 6e6 vs NASA TMR SST: Cd 0.00812 vs 0.0081. Re-runs of 3 cases reproduce Cl/Cd to 2e-5.
+
+## Physics audit (WARN)
+
+Generated by `pp.datasets.audit` (`pinneapple_data.audit`).
+
+| Check | Status | Result |
+|---|---|---|
+| finite | warn | missing values (NaN) in train/Cm (340, documented) |
+| physics | not-applicable | no PDE stated for this dataset |
+| constraint: Cd > 0 | pass | 0 of 448 rows violate it |
+| diversity.duplicates | pass | train: 0 exact, 0 near copies of 340; test: 0 exact, 0 near copies of 60 |
+| diversity.effective | pass | effective sample count 6.47 of 340 (no generator stated: only a collapse to one pattern is flagged) |
+| leakage | pass | 0 of 60 test samples are (near) copies of train samples (closest: 1.03 x the median train spacing) |
+| units | pass | 15 column units parse |
+
+## Citation
+
+PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam, k-omega SST, Re 4e6, 436 runs) and MLP-ensemble surrogate. PINNeAPPle model zoo, https://github.com/PINNeAPPle-Labs/PINNeAPPle
+
+
+<a id="airfoil-rans-cst-re4e6-fields"></a>
+
+### airfoil_rans_cst_re4e6_fields
+
+`pp.datasets.load("airfoil_rans_cst_re4e6_fields")` · `pp.datasets.info("airfoil_rans_cst_re4e6_fields")`
+
+# Airfoil RANS flow fields, CST shapes, Re 4e6 (436 OpenFOAM runs, 20064-cell O-grid)
+
+The cell fields of the 436-run airfoil campaign (dataset airfoil_rans_cst_re4e6): steady 2-D RANS, OpenFOAM v1912 simpleFoam, k-omega SST, y+ < 1, the shared 228 x 88 O-grid (20064 cells, far field 200 chords), 100 Latin-hypercube CST airfoils x 4 angles and NACA 0012/2412/4412/4415 x 9 angles. Per run: the 6 CST weights, the angle of attack, the final-iteration Cl, Cd, Cm, the run status (converged / steady-ish / unsteady), the cell centres x, y (the grid moves with the shape) and the kinematic pressure p, velocity Ux, Uy and eddy viscosity nut at every cell (free stream U = 1, chord 1). Cell order: wall-normal level j outer, around-the-airfoil index i inner (j * 228 + i).
+
+`airfoil_rans_cst_re4e6_fields` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/airfoil-rans-cst-re4e6-fields` @ v1.0.0.post1 · 5 file(s), 185.6 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 340 | LHS runs of the 85 training shapes (every run, final-iteration values; filter on status) |
+| `test` | 60 | 60 runs of the 15 held-out shapes of the airfoil surrogates (s003 s007 s008 s015 s016 s021 s026 s031 s042 s047 s054 s060 s069 s072 s079) |
+| `naca_reference` | 36 | 36 NACA 0012/2412/4412/4415 runs (alpha -2..14), never used in training |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `Cd` | - | float64 | drag coefficient (final iteration) |
+| `Cl` | - | float64 | lift coefficient (final iteration) |
+| `Cm` | - | float64 | moment coefficient about c/4 (final iteration) |
+| `M0` | - | float64 | CST camber weight, front |
+| `M1` | - | float64 | CST camber weight, mid chord |
+| `M2` | - | float64 | CST camber weight, aft |
+| `T0` | - | float64 | CST thickness weight, leading edge |
+| `T1` | - | float64 | CST thickness weight, mid chord |
+| `T2` | - | float64 | CST thickness weight, aft |
+| `Ux` | U | float32[20064] | velocity x |
+| `Uy` | U | float32[20064] | velocity y |
+| `alpha_deg` | deg | float64 | angle of attack |
+| `nut` | U c | float32[20064] | turbulent eddy viscosity (molecular nu = 2.5e-7) |
+| `p` | U^2 | float32[20064] | kinematic pressure p / rho (free stream U = 1) |
+| `run_id` | - | <U7 | run identifier |
+| `shape_id` | - | <U4 | shape identifier |
+| `status` | - | <U10 | converged | steady-ish | unsteady |
+| `x` | chord | float32[20064] | cell-centre x (20064 cells) |
+| `y` | chord | float32[20064] | cell-centre y (20064 cells) |
+
+## Provenance
+
+pinneapple_design.aero.dataset.plan(100, 4) (seed 7) run with dataset.run_job (apps/aero_optimizer/tools/generate_dataset.py), written by pinneapple_design.aero.field_dataset.write_field_dataset; same case set-up as the 436-run campaign of airfoil_rans_cst_re4e6
+
+## Verification
+
+Regenerated with the campaign's case set-up; the 436 runs reproduce the coefficients of airfoil_rans_cst_re4e6 (median |dCl| 1.8e-7, median |dCd|/Cd 1.6e-6, same run status in all 436). The only differences above 1e-4 in Cl are 6 runs flagged unsteady, whose final-iteration values move within their recorded oscillation (largest |dCl| 0.037, NACA 0012 at 14 deg); filter on status for steady data. Solver verification of the campaign: grid study on NACA 2412 at alpha 4 deg (6840/20064/45144 cells: Cl 0.6614/0.6625/0.6624, Cd GCI 1.9 %, observed order 2.4), XFOIL 6.99 tripped (Cl -2.3 %, Cd +4.5 %), lift slope 0.110/deg as thin-airfoil theory, NASA TMR NACA 0012 SST (Cd 0.00812 vs 0.0081). Field checks: all values finite; far-field pressure 0 and total pressure 0.5 (U = 1); stagnation pressure within 2 % of 0.5 in 433 runs (max 0.527 in one converged run, 0.587 in an unsteady snapshot). Status: 330 converged, 74 steady-ish, 32 unsteady.
+
+Split rule: pinneapple_design.aero.train.split (15 % of the LHS shapes held out, seed 3)
+
+## Citation
+
+PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam, k-omega SST, Re 4e6, 436 runs): flow fields and MeshGraphNet surrogate (Pfaff T., Fortunato M., Sanchez-Gonzalez A., Battaglia P., Learning Mesh-Based Simulation with Graph Networks, ICLR 2021). PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="blackhole-riaf-density-256"></a>
+
+### blackhole_riaf_density_256
+
+`pp.datasets.load("blackhole_riaf_density_256")` · `pp.datasets.info("blackhole_riaf_density_256")`
+
+# Accretion onto a Schwarzschild black hole: 2.5-D viscous hydro density frames (256 x 128)
+
+Radiatively inefficient accretion flow grown from an equilibrium torus (Paczynski-Wiita potential, Shakura-Sunyaev alpha viscosity, gamma 5/3, r = 4-400 GM/c^2, log-spaced 256 x 128 grid): the set-up of Duarte, Nemmen & Navarro (2022), regenerated with pinneapple_physics.blackhole. Density in the forecaster's window (r < 126.5 GM/c^2, theta in [pi/8, 7 pi/8]) every 20 GM/c^3 for t = 2000-10000 GM/c^3, whole trajectories per split. The training data of the black-hole weather forecaster (#399).
+
+`blackhole_riaf_density_256` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/blackhole-riaf-density-256` @ v1.0.0.post1 · 7 file(s), 91.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `convergence` | 12 | resolution study: one row per grid and seed (90x45 to 256x128, seeds 0-2) |
+| `grid_r` | 192 | radial cells of the window |
+| `grid_theta` | 96 | theta cells of the window |
+| `ood_alpha0.3` | 401 | alpha 0.3, seed 0: other physics, never used in training |
+| `test` | 401 | seed 5, alpha 0.1 (whole trajectory, held out) |
+| `train` | 1604 | seeds 0-3, alpha 0.1: 4 whole trajectories, 401 frames each |
+| `val` | 401 | seed 4, alpha 0.1 (whole trajectory) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `ell_over_kepler_r10` | - | float64 | time-mean specific angular momentum / Keplerian (Paczynski-Wiita), r = 10 |
+| `ell_over_kepler_r30` | - | float64 | same at r = 30 GM/c^2 |
+| `mdot_detrended_rms` | - | float64 | rms of mdot / (500 GM/c^3 running mean) - 1 |
+| `mdot_mean` | code units | float64 | time-mean accretion rate |
+| `mdot_psd_slope` | - | float64 | log-log slope of the accretion-rate power spectrum, 1/2000 to 1/50 per GM/c^3 |
+| `mdot_rms_over_mean` | - | float64 | rms / mean of the accretion rate (includes the secular drain of the torus) |
+| `nr` | - | int32 | radial cells of the grid |
+| `ntheta` | - | int32 | theta cells of the grid |
+| `persistence_mae_1000M` | - | float64 | same, 1000 GM/c^3 |
+| `persistence_mae_100M` | - | float64 | same, 100 GM/c^3 |
+| `persistence_mae_20M` | - | float64 | MAE of persistence at 20 GM/c^3 (normalised log density, log10 rho in [-6, 0]) |
+| `rho_slope_r10_60` | - | float64 | d ln rho / d ln r of the time-mean shell density, r = 10-60 GM/c^2 |
+| `seed` | - | int32 | seed of the initial perturbation |
+| `window_mass_mean` | code units | float64 | time-mean mass in the window |
+| `r` | GM/c^2 | float64 | radius of the cell centres (volume weighted) |
+| `r_face_hi` | GM/c^2 | float64 | outer radial face |
+| `r_face_lo` | GM/c^2 | float64 | inner radial face |
+| `theta` | rad | float64 | polar angle of the cell centres |
+| `theta_face_hi` | rad | float64 | upper theta face |
+| `theta_face_lo` | rad | float64 | lower theta face |
+| `alpha` | - | float32 | Shakura-Sunyaev viscosity parameter |
+| `log10_rho_q` | - | uint16[192, 96] | uint16 (frames, 192 r, 96 theta): log10 rho = -8 + q * 9 / 65535 in the window (pinneapple_physics.blackhole.dataset.decode) |
+| `mdot` | code units | float32 | accretion rate through r_in = 4 GM/c^2 (density maximum of the initial torus = 1) |
+| `run` | - | int16 | trajectory: the seed of the initial torus perturbation |
+| `t` | GM/c^3 | float32 | time |
+
+## Provenance
+
+examples/black_hole_weather/simulate.py --nr 256 --ntheta 128 --viscosity SS --perturbation-kind modes --t-end 10000 --every 10 (runs and seeds in pinneapple_physics.blackhole.dataset.SPLITS); scripts/zoo/build_blackhole.py
+
+## Verification
+
+Solver: mass and angular momentum conserved to 1e-16 with the boundary fluxes counted, exact Bondi accretion steady within 0.5 %, inviscid torus in equilibrium (tests/test_blackhole_weather.py). Resolution study (examples/black_hole_weather/convergence.py; results/convergence.json): grids 90x45, 128x64, 181x90, 256x128 (ratio sqrt 2), seeds 0-2 on every grid with the same seeded perturbation, time averages over t = 2000-10000 GM/c^3 with 95 % intervals (batch means and seeds). Converged within the statistical band (the two finest grids agree within their intervals): mean accretion rate 2.18 +- 0.58 (181) vs 1.97 +- 0.63 (256), window mass 2.65e4 vs 2.58e4, inner density slope -0.41 vs -0.38, persistence error at 100 GM/c^3 0.0034 +- 0.0011 vs 0.0047 +- 0.0011. Not converged: from 181 to 256 the time-mean profiles change more than between the coarser grids (density 6.3 % vs 0.8-1.6 %, specific angular momentum 4.2 % vs 0.5 %, angular-momentum flux 11 % vs 1.5-2.5 %; l / l_Kepler at r = 10 rises 3.8 % beyond its interval), so the observed order is negative and no GCI applies; the number of cells where the speed / temperature ceilings act grows with resolution and is the likely cause. The 256 x 128 grid is the finest the study could afford (a 362 x 181 run did not finish); the 181 -> 256 changes are the uncertainty band of these data. The published PLUTO runs and the paper's values could not be retrieved for a direct comparison.
+
+Split rule: by trajectory (seed), never by time inside a trajectory: train seeds 0-3, val 4, test 5
+
+## Citation
+
+Duarte R., Nemmen R., Navarro J. P. (2022) MNRAS 512, 5848 (set-up and forecaster); Almeida I., Nemmen R. (2020) MNRAS 492, 2553 (simulations); data generated with PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="burgers-1d-li2021"></a>
+
+### burgers_1d_li2021
+
+`pp.datasets.load("burgers_1d_li2021")` · `pp.datasets.info("burgers_1d_li2021")`
+
+# 1-D viscous Burgers, Li et al. (2021) operator-learning benchmark (1200 trajectories, 1024 points)
+
+u_t + (u^2/2)_x = nu u_xx on the periodic interval [0, 1), nu = 0.1, t in [0, 1]. Initial conditions u0 ~ N(0, 625 (-Laplacian + 25 I)^-2), the input distribution stated in Li et al. (2021), section 5.1 (their released generator used alpha 2.5, tau 7, sigma 49 instead; this dataset follows the paper's text). The standard task maps u0 to u(., 1); the 11 snapshots t = 0, 0.1, ..., 1 are stored for time-dependent models. Grid x_j = j / 1024, j = 0..1023; u[:, 0] equals u0.
+
+`burgers_1d_li2021` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/burgers-1d-li2021` @ v1.0.0.post1 · 2 file(s), 54.7 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 1000 | 1000 trajectories |
+| `test` | 200 | 200 trajectories (held out) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `index` | - | int32 | sample index (row of the generated set) |
+| `u` | - | float32[11, 1024] | solution u(x, t) at t = 0, 0.1, ..., 1 (11 snapshots x 1024 points) |
+| `u0` | - | float32[1024] | initial condition u(x, 0) on the 1024-point grid |
+
+## Provenance
+
+python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20211
+
+## Verification
+
+Solver (Fourier pseudo-spectral, 2/3 dealiasing, ETDRK4) checked in tests/test_operator_benchmarks.py against the Cole-Hopf exact solution (max error < 1e-8) and for exact mean conservation. Resolution and time-step study on 4 held-aside inputs against a reference with 4096 points and dt 2.5e-5, all 10 saved times: the dataset setting (1024 points, dt 1e-4) has max rel. L2 error 4.4e-12; halving dt gives 6.3e-13, doubling the points 4.4e-12 (time-step limited, spectrally converged in space). Mean conserved to 8e-17. Stored in float32 (rounding ~6e-8 relative), far below the 1e-3 to 1e-2 errors operator-learning methods reach on this task (scripts/zoo/operator_data.py convergence).
+
+Split rule: rows 0-999 are train, 1000-1199 test; inputs are i.i.d. draws, so the contiguous split is a random split
+
+## Citation
+
+Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anandkumar A. (2021). Fourier Neural Operator for Parametric Partial Differential Equations. ICLR 2021, arXiv:2010.08895. Data generated with PINNeAPPle's reference solvers (pinneapple_simulation.numerical_solvers.operator_benchmarks); PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="cylinder-wake-lbm"></a>
+
+### cylinder_wake_lbm
+
+`pp.datasets.load("cylinder_wake_lbm")` · `pp.datasets.info("cylinder_wake_lbm")`
+
+# Confined cylinder wake, lattice-Boltzmann, Re 20-100 (9 runs, 720 vorticity snapshots, 240 x 100)
+
+2-D flow past a cylinder (diameter D = 20 lattice cells) 3 D downstream of a uniform inlet in a channel 5 D high and 12 D long (blockage 0.2), no-slip walls, pressure outlet; D2Q9 BGK lattice-Boltzmann, inlet velocity 0.1 (Mach 0.17), no turbulence model. Each run covers 200 convective units (t U / D); the last 40 are stored (saturated wake), a vorticity snapshot (normalised by U/D, 0 inside the cylinder) every 0.5 units, labelled by Reynolds number, wake regime (steady or shedding), Strouhal number and wake amplitude. For regime classification, interpolation in Re and wake forecasting. The channel is far shorter than the entrance length, so the cylinder sees a nearly uniform inflow with thin wall boundary layers. Grid: x = i, y = j lattice cells, cylinder centre and solid cells in meta.json.
+
+`cylinder_wake_lbm` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/cylinder-wake-lbm` @ v1.0.0 · 3 file(s), 63.8 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 480 | 6 runs, Re 20, 30, 50, 60, 80, 90 (80 snapshots each) |
+| `test` | 240 | 3 held-out Reynolds numbers, Re 40, 70, 100 (80 snapshots each) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `Re` | - | float64 | Reynolds number U D / nu |
+| `regime` | - | <U8 | wake regime of the run: steady or shedding |
+| `strouhal` | - | float64 | Strouhal number f D / U of the run (0 for a steady wake) |
+| `t` | D/U | float32 | convective time of the snapshot |
+| `vorticity` | U/D | float32[240, 100] | vorticity on the 240 x 100 lattice (x along the channel), 0 in the cylinder |
+| `wake_amplitude` | - | float64 | rms transverse velocity / U, 2 D behind the cylinder |
+
+## Provenance
+
+python scripts/zoo/cylinder_data.py generate --out DIR; pinneapple_simulation.numerical_solvers.cylinder_wake (the lab experiment cylinder_lbm runs the same function)
+
+## Verification
+
+Solver checks (python scripts/zoo/cylinder_data.py verify; pinneapple_simulation.numerical_solvers.cylinder_wake.verify): developed low-Re channel flow against plane Poiseuille, max profile error 7.6 % / 4.3 % on the 2x coarser / dataset grid (first order, full-way bounce-back walls), centreline over mean velocity 1.43 / 1.46 vs 1.5. Resolution study at Re 100 (D = 20, 30, 40 lattice cells, same physical time and sampling): Strouhal 0.2444 / 0.2458 / 0.2460, so the dataset grid (D = 20) is within 0.7 % of D = 40; vorticity rms 2 D behind the cylinder within 0.3 %; transverse-velocity rms within 6.7 % (0.9 % at D = 30). At Re 120, D = 20 gives a Strouhal number 4.4 % below D = 30 (relaxation time 0.55, near the stability limit), so the dataset stops at Re 100. Every shedding run is saturated: the probe rms changes by at most 5 % across the stored window; below the onset (Re <= 50, confinement delays it from the unconfined ~47) disturbances decay. Strouhal number from a Hann-windowed, peak-refined spectrum (raw FFT bins are 0.025 apart). All fields finite.
+
+Split rule: by Reynolds number: every snapshot of a run is in the same split
+
+## Citation
+
+Cylinder wake dataset generated with PINNeAPPle (pinneapple_simulation.numerical_solvers.cylinder_wake, D2Q9 lattice Boltzmann); PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="darcy-2d-li2021"></a>
+
+### darcy_2d_li2021
+
+`pp.datasets.load("darcy_2d_li2021")` · `pp.datasets.info("darcy_2d_li2021")`
+
+# 2-D Darcy flow, Li et al. (2021) operator-learning benchmark (1200 coefficient / pressure pairs, 128 x 128)
+
+-div(a grad u) = 1 on the unit square, u = 0 on the boundary. Coefficients a = 12 where g >= 0 and 3 where g < 0, g ~ N(0, (-Laplacian + 9 I)^-2) (Li et al. 2021, section 5.2). g is drawn as a periodic Gaussian random field on the 128 x 128 cell grid (Li et al. use a cosine expansion on 421 nodes), so a is piecewise constant on the cells of the stored grid. The task maps a to u. Cell centres ((i + 1/2) / 128, (j + 1/2) / 128); u is the cell average of the solution.
+
+`darcy_2d_li2021` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/darcy-2d-li2021` @ v1.0.0.post1 · 2 file(s), 71.1 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 1000 | 1000 pairs |
+| `test` | 200 | 200 pairs (held out) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `a` | - | float32[128, 128] | permeability on the 128 x 128 cells (values 3 and 12) |
+| `index` | - | int32 | sample index (row of the generated set) |
+| `u` | - | float32[128, 128] | pressure, cell averages on the 128 x 128 cells |
+
+## Provenance
+
+python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20212
+
+## Verification
+
+Solver (cell-centred two-point-flux finite volumes, harmonic face coefficients, sparse direct solve) checked in tests/test_operator_benchmarks.py on a manufactured variable-coefficient solution (second order, max error < 2e-3 at 64^2). Each sample is solved on the 512^2 grid (the piecewise-constant coefficient is represented exactly on every refinement) and averaged onto its 128^2 cells. Grid study on 4 held-aside inputs against 1024^2: max rel. L2 error 4.6e-3 (128^2), 1.6e-3 (256^2), 4.3e-4 (512^2, the dataset); observed order 1.36 / 1.21 (reduced from 2 by the coefficient jumps); Richardson estimate of the dataset's discretisation error ~8e-4 rel. L2, ten times below the ~1e-2 operator-learning methods reach on this task. u > 0 and below the a = 3 bound 1/24 in every sample.
+
+Split rule: rows 0-999 are train, 1000-1199 test; inputs are i.i.d. draws, so the contiguous split is a random split
+
+## Citation
+
+Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anandkumar A. (2021). Fourier Neural Operator for Parametric Partial Differential Equations. ICLR 2021, arXiv:2010.08895. Data generated with PINNeAPPle's reference solvers (pinneapple_simulation.numerical_solvers.operator_benchmarks); PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="heatsink-forced-convection"></a>
+
+### heatsink_forced_convection
+
+`pp.datasets.load("heatsink_forced_convection")` · `pp.datasets.info("heatsink_forced_convection")`
+
+# Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves)
+
+Latin-hypercube designs (log-uniform) solved by the HeatSink Sizer physics engine.
+
+`heatsink_forced_convection` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/heatsink-forced-convection` @ v1.0.0.post1 · 1 file(s), 0.7 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `test` | 900 | 900 held-out rows (the surrogate's reported metrics) |
+| `cal` | 600 | 600 rows (conformal calibration) |
+| `val` | 600 | 600 rows |
+| `train` | 3900 | 3900 rows |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `air_velocity_m_s` | m/s | float64 | approach velocity |
+| `base_depth_mm` | mm | float64 | base depth (flow length) |
+| `base_thickness_mm` | mm | float64 | base thickness |
+| `base_width_mm` | mm | float64 | base width |
+| `fin_gap_mm` | mm | float64 | sampled fin gap |
+| `fin_height_mm` | mm | float64 | fin height |
+| `fin_thickness_mm` | mm | float64 | fin thickness |
+| `k_w_mk` | W/(m K) | float64 | conductivity |
+| `n_fins` | - | int64 | fin count derived from width, gap and thickness |
+| `power_w` | W | float64 | power |
+| `pressure_drop_pa` | Pa | float64 | pressure drop (engine; 0 in natural convection) |
+| `r_base_k_w` | K/W | float64 | thermal resistance, base to air (engine) |
+| `source_depth_mm` | mm | float64 | heat-source footprint depth = source_frac_d x base_depth_mm |
+| `source_frac_d` | - | float64 | source depth / base depth |
+| `source_frac_w` | - | float64 | source width / base width |
+| `source_width_mm` | mm | float64 | heat-source footprint width = source_frac_w x base_width_mm |
+| `t_ambient_c` | degC | float64 | ambient temperature |
+
+## Provenance
+
+apps/heatsink_sizer/artifacts/dataset_forced.json.gz (python -m pinneapple_design.thermal.heatsink.surrogate, seed 1)
+
+## Verification
+
+HeatSink Sizer physics engine, checked against independent methods (apps/heatsink_sizer/README.md): FVM spreading vs Lee et al. 1-5 %, forced fin resistance vs Stephan developing-flow Nu + e-NTU 0-5 %, pressure drop vs fully developed friction 2-4 %, natural h vs Elenbaas (1942) 2 %, FVM grid convergence < 2 % (typically 0.1-0.5 %).
+
+Split rule: numpy default_rng(0).permutation(n): test 15 %, cal 10 %, val 10 %, train the rest
+
+## Physics audit (PASS)
+
+Generated by `pp.datasets.audit` (`pinneapple_data.audit`).
+
+| Check | Status | Result |
+|---|---|---|
+| finite | pass | every value finite |
+| physics | not-applicable | no PDE stated for this dataset |
+| constraint: r_base_k_w > 0 | pass | 0 of 6000 rows violate it |
+| constraint: pressure_drop_pa > 0 | pass | 0 of 6000 rows violate it |
+| constraint: source_width_mm == source_frac_w * base_width_mm | pass | 0 of 6000 rows violate it |
+| constraint: source_depth_mm == source_frac_d * base_depth_mm | pass | 0 of 6000 rows violate it |
+| diversity.duplicates | pass | train: 0 exact, 0 near copies of 3900; cal: 0 exact, 0 near copies of 600; test: 0 exact, 0 near copies of 900; val: 0 exact, 0 near copies of 600 |
+| diversity.effective | pass | effective sample count 12 of 3900 (no generator stated: only a collapse to one pattern is flagged) |
+| leakage | pass | 0 of 900 test samples are (near) copies of train samples (closest: 0.392 x the median train spacing) |
+| units | pass | 17 column units parse |
+
+## Citation
+
+PINNeAPPle contributors (2026). HeatSink Sizer physics dataset.
+
+
+<a id="heatsink-natural-convection"></a>
+
+### heatsink_natural_convection
+
+`pp.datasets.load("heatsink_natural_convection")` · `pp.datasets.info("heatsink_natural_convection")`
+
+# Plate-fin heat sinks in natural convection (5000 physics-engine solves)
+
+Latin-hypercube designs (log-uniform) solved by the HeatSink Sizer physics engine (Bar-Cohen & Rohsenow composite correlation, 3-D finite-volume base conduction).
+
+`heatsink_natural_convection` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/heatsink-natural-convection` @ v1.0.0.post1 · 1 file(s), 0.5 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `test` | 750 | 750 rows |
+| `cal` | 500 | 500 rows |
+| `val` | 500 | 500 rows |
+| `train` | 3250 | 3250 rows |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `base_depth_mm` | mm | float64 | base depth (flow length) |
+| `base_thickness_mm` | mm | float64 | base thickness |
+| `base_width_mm` | mm | float64 | base width |
+| `fin_gap_mm` | mm | float64 | sampled fin gap |
+| `fin_height_mm` | mm | float64 | fin height |
+| `fin_thickness_mm` | mm | float64 | fin thickness |
+| `k_w_mk` | W/(m K) | float64 | conductivity |
+| `n_fins` | - | int64 | fin count derived from width, gap and thickness |
+| `power_w` | W | float64 | power |
+| `pressure_drop_pa` | Pa | float64 | pressure drop (engine; 0 in natural convection) |
+| `r_base_k_w` | K/W | float64 | thermal resistance, base to air (engine) |
+| `source_depth_mm` | mm | float64 | heat-source footprint depth = source_frac_d x base_depth_mm |
+| `source_frac_d` | - | float64 | source depth / base depth |
+| `source_frac_w` | - | float64 | source width / base width |
+| `source_width_mm` | mm | float64 | heat-source footprint width = source_frac_w x base_width_mm |
+| `t_ambient_c` | degC | float64 | ambient temperature |
+
+## Provenance
+
+apps/heatsink_sizer/artifacts/dataset_natural.json.gz (seed 2)
+
+## Verification
+
+HeatSink Sizer physics engine, checked against independent methods (apps/heatsink_sizer/README.md): FVM spreading vs Lee et al. 1-5 %, forced fin resistance vs Stephan developing-flow Nu + e-NTU 0-5 %, pressure drop vs fully developed friction 2-4 %, natural h vs Elenbaas (1942) 2 %, FVM grid convergence < 2 % (typically 0.1-0.5 %).
+
+Split rule: numpy default_rng(0).permutation(n): test 15 %, cal 10 %, val 10 %, train the rest
+
+## Physics audit (PASS)
+
+Generated by `pp.datasets.audit` (`pinneapple_data.audit`).
+
+| Check | Status | Result |
+|---|---|---|
+| finite | pass | every value finite |
+| physics | not-applicable | no PDE stated for this dataset |
+| constraint: r_base_k_w > 0 | pass | 0 of 5000 rows violate it |
+| constraint: source_width_mm == source_frac_w * base_width_mm | pass | 0 of 5000 rows violate it |
+| constraint: source_depth_mm == source_frac_d * base_depth_mm | pass | 0 of 5000 rows violate it |
+| diversity.duplicates | pass | train: 0 exact, 0 near copies of 3250; cal: 0 exact, 0 near copies of 500; test: 0 exact, 0 near copies of 750; val: 0 exact, 0 near copies of 500 |
+| diversity.effective | pass | effective sample count 11 of 3250 (no generator stated: only a collapse to one pattern is flagged) |
+| leakage | pass | 0 of 750 test samples are (near) copies of train samples (closest: 0.458 x the median train spacing) |
+| units | pass | 16 column units parse |
+
+## Citation
+
+PINNeAPPle contributors (2026). HeatSink Sizer physics dataset.
+
+
+<a id="lpm-airfoil-heldout"></a>
+
+### lpm_airfoil_heldout
+
+`pp.datasets.load("lpm_airfoil_heldout")` · `pp.datasets.info("lpm_airfoil_heldout")`
+
+# Held-out sample of Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence
+
+150 held-out designs of the pp_airfoil design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_airfoil_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-airfoil-heldout` @ v1.0.0 · 1 file(s), 0.9 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 150 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `thickness_x_c_m` | - | float64 | thickness_x_c_m |
+| `camber_y_c_m` | - | float64 | camber_y_c_m |
+| `alpha_deg` | - | float64 | alpha_deg |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: Joukowski conformal map with the Kutta condition (exact potential flow)
+
+## Citation
+
+Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem)
+
+
+<a id="lpm-car-heldout"></a>
+
+### lpm_car_heldout
+
+`pp.datasets.load("lpm_car_heldout")` · `pp.datasets.info("lpm_car_heldout")`
+
+# Held-out sample of Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign
+
+10 held-out designs of the pp_car design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_car_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-car-heldout` @ v1.0.0 · 1 file(s), 0.8 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 10 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `slant_deg` | - | float64 | slant_deg |
+| `clearance_mm` | - | float64 | clearance_mm |
+| `speed_ms` | - | float64 | speed_ms |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model
+
+## Citation
+
+Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800)
+
+
+<a id="lpm-cavity-ghia-heldout"></a>
+
+### lpm_cavity_ghia_heldout
+
+`pp.datasets.load("lpm_cavity_ghia_heldout")` · `pp.datasets.info("lpm_cavity_ghia_heldout")`
+
+# Held-out sample of Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida
+
+80 held-out designs of the pp_cavity_ghia design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_cavity_ghia_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-cavity-ghia-heldout` @ v1.0.0 · 1 file(s), 0.2 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 80 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `aspect` | - | float64 | aspect |
+| `reynolds` | - | float64 | reynolds |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982)
+
+## Citation
+
+Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 células por altura, resíduo 1e-6
+
+
+<a id="lpm-fin-heldout"></a>
+
+### lpm_fin_heldout
+
+`pp.datasets.load("lpm_fin_heldout")` · `pp.datasets.info("lpm_fin_heldout")`
+
+# Held-out sample of Extruded-fin heat sink: fin temperature over the design space
+
+150 held-out designs of the pp_fin design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_fin_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-fin-heldout` @ v1.0.0 · 1 file(s), 0.2 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 150 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `n_fins` | - | float64 | n_fins |
+| `fin_thickness_m` | - | float64 | fin_thickness_m |
+| `fin_pitch_m` | - | float64 | fin_pitch_m |
+| `fin_height_m` | - | float64 | fin_height_m |
+| `base_depth_m` | - | float64 | base_depth_m |
+| `base_thickness_m` | - | float64 | base_thickness_m |
+| `power_w` | - | float64 | power_w |
+| `t_ambient_c` | - | float64 | t_ambient_c |
+| `air_velocity_m_s` | - | float64 | air_velocity_m_s |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: 1-D fin theory on the fin-array resistance network
+
+## Citation
+
+Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction
+
+
+<a id="lpm-nozzle-heldout"></a>
+
+### lpm_nozzle_heldout
+
+`pp.datasets.load("lpm_nozzle_heldout")` · `pp.datasets.info("lpm_nozzle_heldout")`
+
+# Held-out sample of Converging-diverging nozzle: wall Mach and pressure across the design space
+
+150 held-out designs of the pp_nozzle design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_nozzle_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-nozzle-heldout` @ v1.0.0 · 1 file(s), 0.5 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 150 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `area_ratio_exit` | - | float64 | area_ratio_exit |
+| `chamber_ratio` | - | float64 | chamber_ratio |
+| `throat_radius_m` | - | float64 | throat_radius_m |
+| `half_angle_deg` | - | float64 | half_angle_deg |
+| `gamma` | - | float64 | gamma |
+| `r_gas_j_kg_k` | - | float64 | r_gas_j_kg_k |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: quasi-1-D isentropic flow of a calorically perfect gas
+
+## Citation
+
+Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible
+
+
+<a id="lpm-reservoir-opm-heldout"></a>
+
+### lpm_reservoir_opm_heldout
+
+`pp.datasets.load("lpm_reservoir_opm_heldout")` · `pp.datasets.info("lpm_reservoir_opm_heldout")`
+
+# Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção
+
+98 held-out designs of the pp_reservoir_opm design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_reservoir_opm_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-reservoir-opm-heldout` @ v1.0.0 · 1 file(s), 0.3 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 98 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `injection_rate_mscf_d` | - | float64 | injection_rate_mscf_d |
+| `producer_bhp_psia` | - | float64 | producer_bhp_psia |
+| `years` | - | float64 | years |
+| `perm_sigma` | - | float64 | perm_sigma |
+| `perm_correlation` | - | float64 | perm_correlation |
+| `perm_global_scale` | - | float64 | perm_global_scale |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios
+
+## Citation
+
+OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830…), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json
+
+
+<a id="lpm-shift-wing-heldout"></a>
+
+### lpm_shift_wing_heldout
+
+`pp.datasets.load("lpm_shift_wing_heldout")` · `pp.datasets.info("lpm_shift_wing_heldout")`
+
+# Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui
+
+14 held-out designs of the pp_shift_wing design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
+
+`lpm_shift_wing_heldout` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/lpm-shift-wing-heldout` @ v1.0.0 · 1 file(s), 2.8 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 14 | designs of bodies no training design touched |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `alpha_deg` | - | float64 | alpha_deg |
+| `mach` | - | float64 | mach |
+| `reynolds_mac_million` | - | float64 | reynolds_mac_million |
+| `ar` | - | float64 | ar |
+| `sweep_c4_deg` | - | float64 | sweep_c4_deg |
+| `span_over_mac` | - | float64 | span_over_mac |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `points` | - | float32[2] | surface points, divided by the family's length |
+| `normals` | - | float32[2] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field, divided by the family's field scales |
+| `offsets` | - | int64 | start row of each design in points/target |
+
+## Provenance
+
+LPM campaign (/Users/yanbarros/lpm-campaign)
+
+## Verification
+
+generated by the family's own reference: SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5
+
+## Citation
+
+Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
+
+
+<a id="navier-stokes-2d-li2021-nu1e-3"></a>
+
+### navier_stokes_2d_li2021_nu1e-3
+
+`pp.datasets.load("navier_stokes_2d_li2021_nu1e-3")` · `pp.datasets.info("navier_stokes_2d_li2021_nu1e-3")`
+
+# 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50)
+
+w_t + u . grad w = nu Laplacian(w) + f on the periodic unit square, u = (psi_y, -psi_x), -Laplacian(psi) = w, nu = 1e-3, f(x, y) = 0.1 (sin 2 pi (x + y) + cos 2 pi (x + y)), w0 ~ N(0, 7^(3/2) (-Laplacian + 49 I)^-2.5) (Li et al. 2021, section 5.3). Solved on 128 x 128 and stored on the 64 x 64 grid x_i = i / 64 at t = 0, 1, ..., 50 (51 snapshots; w[:, 0] is w0). The usual task maps the first 10 snapshots to the next 40, or w0 to w(., 50).
+
+`navier_stokes_2d_li2021_nu1e-3` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/navier-stokes-2d-li2021-nu1e-3` @ v1.0.0.post1 · 12 file(s), 919.1 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 1000 | 1000 runs (10 shards of 100) |
+| `test` | 200 | 200 runs (2 shards of 100, held out) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `index` | - | int32 | sample index (row of the generated set) |
+| `w` | - | float32[51, 64, 64] | vorticity (non-dimensional) at t = 0, 1, ..., 50 on the 64 x 64 grid (51 x 64 x 64) |
+
+## Provenance
+
+python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20213
+
+## Verification
+
+Solver (Fourier pseudo-spectral, 2/3 dealiasing, ETDRK4) checked in tests/test_operator_benchmarks.py: exact decay of a Taylor-Green vortex (1e-10) and a mean-free, finite forced flow. Resolution and time-step study on 4 held-aside inputs against a 256^2, dt 5e-3 reference at the stored 64^2 nodes and all 50 saved times: the dataset setting (128^2, dt 5e-2) has max rel. L2 error 4.0e-8 (6.6e-8 at t = 50); dt 2.5e-2 gives 2.5e-9 and dt 1e-2 6.0e-11 (fourth-order time convergence, the error is the time step's; the 128^2 grid is spectrally converged); solving directly on 64^2 would give 1.7e-4. Inputs are band-limited (Nyquist modes removed), so the 128^2 and 256^2 runs start from the same field. Every stored field is finite with spatial mean below 5e-8. Stored in float32 (~6e-8 relative), far below the 8e-3 or more operator-learning methods reach on this task.
+
+Split rule: rows 0-999 are train, 1000-1199 test; inputs are i.i.d. draws, so the contiguous split is a random split
+
+## Citation
+
+Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anandkumar A. (2021). Fourier Neural Operator for Parametric Partial Differential Equations. ICLR 2021, arXiv:2010.08895. Data generated with PINNeAPPle's reference solvers (pinneapple_simulation.numerical_solvers.operator_benchmarks); PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="rover-contact-grc1-viper"></a>
+
+### rover_contact_grc1_viper
+
+`pp.datasets.load("rover_contact_grc1_viper")` · `pp.datasets.info("rover_contact_grc1_viper")`
+
+# Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel
+
+Drawbar pull, normal load and torque of the Wong-Reece model (with slip-sinkage, GRC-1 n1 = 0.8) over slip x sinkage.
+
+`rover_contact_grc1_viper` v1.1.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/rover-contact-grc1-viper` @ v1.1.0.post1 · 1 file(s), 0.2 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 3600 | 40 x 40 grid + 2000 Latin-hypercube states (seed 1): the surrogate's training set |
+| `test` | 2000 | 2000 Latin-hypercube states (seed 1000), disjoint, held out |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `Fx_N` | N | float64 | drawbar pull |
+| `Fz_N` | N | float64 | normal load |
+| `My_Nm` | N m | float64 | driving torque |
+| `sinkage_m` | m | float64 | sinkage |
+| `slip` | - | float64 | slip ratio |
+
+## Provenance
+
+pinneapple_simulation.terramechanics.WongReeceModel (scripts/zoo/build_assets.py)
+
+## Verification
+
+Analytic model evaluated by adaptive quadrature; Gauss-Legendre (96 nodes) vs scipy quad max relative difference 3e-8. Compared with published single-wheel tests (dataset single_wheel_tests): drawbar-pull RMSE 7.7 N smooth / 4.0 N grousered (Ding 2011), 14.4 / 9.2 N (Wang & Han 2016).
+
+## Physics audit (PASS)
+
+Generated by `pp.datasets.audit` (`pinneapple_data.audit`).
+
+| Check | Status | Result |
+|---|---|---|
+| finite | pass | every value finite |
+| physics | not-applicable | no PDE stated for this dataset |
+| diversity.duplicates | pass | train: 0 exact, 0 near copies of 3600; test: 0 exact, 0 near copies of 2000 |
+| diversity.effective | pass | effective sample count 2.53 of 3600 (no generator stated: only a collapse to one pattern is flagged) |
+| leakage | pass | 0 of 2000 test samples are (near) copies of train samples (closest: 0.0193 x the median train spacing) |
+| units | pass | 5 column units parse |
+
+## Citation
+
+PINNeAPPle contributors (2026). Wong-Reece contact dataset.
+
+
+<a id="sim-calculix-pipe-param"></a>
+
+### sim_calculix_pipe_param
+
+`pp.datasets.load("sim_calculix_pipe_param")` · `pp.datasets.info("sim_calculix_pipe_param")`
+
+# Plate with a hole: a parametric CalculiX study (six cases)
+
+Six static CalculiX runs of one plate-with-a-hole study, varying the outer diameter (60/130/200 mm) and the wall thickness (6/11/16 mm): nodal displacement (3 components) and von Mises stress at 1512 nodes over all cases. The cases do not share a mesh; `offsets` splits the flattened arrays back into designs.
+
+`sim_calculix_pipe_param` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-calculix-pipe-param` @ v1.0.0 · 1 file(s), 0.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `cases` | 6 | one static case per block of the flattened arrays |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `node_coords_m` | m | float64[3] | node coordinates, case by case |
+| `node_ids` | - | int64 | the solver's node id |
+| `offsets` | - | int64 | start row of each case |
+| `case_param` | mm | float64 | the varied dimension of each case |
+| `displacement_m` | m | float64[3] | nodal displacement |
+| `von_mises_pa` | Pa | float64 | von Mises stress |
+| `case_label` | - | str | which dimension each case varied |
+
+## Provenance
+
+CalculiX runs kept at /Users/yanbarros/gemeo-param (one directory per case: caso.inp, caso.frd)
+
+## Verification
+
+the fields are read from the solver's .frd with pinneapple_simulation.external_solvers.calculix.frd.read_frd; von Mises is computed here from the six stress components, not read; every case has its own node coordinates because changing the dimensions re-meshes the part
+
+## Citation
+
+PINNeAPPle conjugate-thermal twin work (docs/reports/conjugate-thermal)
+
+
+<a id="sim-su2-naca0012-euler"></a>
+
+### sim_su2_naca0012_euler
+
+`pp.datasets.load("sim_su2_naca0012_euler")` · `pp.datasets.info("sim_su2_naca0012_euler")`
+
+# NACA 0012 in Euler flow: SU2 surface distribution and convergence
+
+SU2 Euler solution of the NACA 0012 at M = 0.5, alpha = 2 deg: the surface distribution (density, momentum, energy at every surface point) and the convergence history of the inner iterations, ending at CL = 0.272349, CD = 0.001428.
+
+`sim_su2_naca0012_euler` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-su2-naca0012-euler` @ v1.0.0 · 1 file(s), 0.1 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `surface` | 7 | surface points of the airfoil |
+| `history` | 18 | inner iterations of the solver |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `surface_x` | m | float64 | surface x |
+| `surface_y` | m | float64 | surface y |
+| `surface_density` | kg/m^3 | float64 | density at the surface point |
+| `surface_momentum_x` | kg/(m^2 s) | float64 | x momentum |
+| `surface_momentum_y` | kg/(m^2 s) | float64 | y momentum |
+| `surface_energy` | J/m^3 | float64 | total energy per volume |
+| `history_inner_iter` | - | float64 | inner iteration |
+| `history_rms_rho` | - | float64 | RMS residual of density |
+| `history_cl` | - | float64 | lift coefficient per iteration |
+| `history_cd` | - | float64 | drag coefficient per iteration |
+
+## Provenance
+
+SU2 run kept at /Users/yanbarros/su2/caso (case file naca0012_euler.cfg, mesh mesh_NACA0012_inv.su2)
+
+## Verification
+
+the run reached 18 inner iterations; CL and CD are the last history row, read from history.csv, not retyped
+
+## Citation
+
+SU2 tutorial case (NACA 0012 inviscid), SU2 v8 series
+
+
+<a id="single-wheel-tests"></a>
+
+### single_wheel_tests
+
+`pp.datasets.load("single_wheel_tests")` · `pp.datasets.info("single_wheel_tests")`
+
+# Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip)
+
+Experimental single-wheel tests digitised from figures of Ding et al. (2011), Wang & Han (2016) and Hurrell et al. (2025) by RoverDevKit (status 'digitised_approx': third-party readings of the figures, not the original data tables). Use for validation of terramechanics models, not for training.
+
+`single_wheel_tests` v1.0.0 · licence mit · Hub `PINNeAPPle-Labs/single-wheel-tests` @ v1.0.0.post1 · 1 file(s), 0.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `all` | 27 | every point (validation only) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `dataset` | - | <U11 | source publication key |
+| `drawbar_pull_N` | N | float64 | measured drawbar pull |
+| `grouser_count` | - | float64 | number of grousers |
+| `grouser_height_m` | m | float64 | grouser height |
+| `load_N` | N | float64 | vertical load |
+| `radius_m` | m | float64 | wheel radius |
+| `sinkage_m` | m | float64 | measured sinkage (NaN = not reported) |
+| `slip` | - | float64 | slip ratio |
+| `soil` | - | <U17 | soil name (pinneapple terramechanics database) |
+| `torque_Nm` | N m | float64 | measured driving torque (NaN = not reported) |
+| `wheel` | - | <U9 | wheel variant |
+| `width_m` | m | float64 | wheel width |
+
+## Provenance
+
+RoverDevKit, data/validation/single_wheel_experiments.csv, commit ec0b198f01bca4c8ce2892577e72e9c9c65914b5 (MIT, Copyright (c) 2026 Coordinated Autonomous Systems Lab, Duke University); copy in pinneapple_simulation/terramechanics/data/single_wheel_tests.csv
+
+## Verification
+
+Public experimental data; digitisation uncertainty not quantified by the source.
+
+## Physics audit (WARN)
+
+Generated by `pp.datasets.audit` (`pinneapple_data.audit`).
+
+| Check | Status | Result |
+|---|---|---|
+| finite | warn | missing values (NaN) in all/torque_Nm (5, documented) |
+| physics | not-applicable | no PDE stated for this dataset |
+| diversity.duplicates | not-applicable | no 'train' split |
+| leakage | not-applicable | needs both 'train' and 'test' splits |
+| units | pass | 12 column units parse |
+
+## Citation
+
+Ding L. et al. (2011) J. Terramechanics 48(1):27-45; Wang & Han (2016) J. Korean Geotech. Soc. 32(11):97-108; Hurrell et al. (2025) Space Sci. Rev. 221:37; digitised by RoverDevKit (MIT).
+
+
+<a id="thermal-channel-cfd"></a>
+
+### thermal_channel_cfd
+
+`pp.datasets.load("thermal_channel_cfd")` · `pp.datasets.info("thermal_channel_cfd")`
+
+# Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots)
+
+Non-dimensional channel [0, 10] x [0, 1], Re 100, Pr 0.71: parabolic inlet with time-varying mean velocity U(t) in [0.6, 1.4] and inlet temperature 0, no-slip walls, adiabatic except a heater on the bottom wall at x in [2, 4] with flux -dT/dy = Q(t) in [0, 2], zero-gradient outlet. After a 15-unit warm-up each trajectory records u, v, p, T on the 128 x 32 cell centres every 0.4 time units over 40 units (101 snapshots), with the actuators and the quantities of interest (bulk outlet temperature, maximum temperature, pressure drop, heat in / out, stored energy). Training actuation is random holds, steps and ramps; two test splits use families never seen in training (chirped sinusoids, steps between the range edges), for digital-twin and forecasting models. Cell centres and all solver settings are in meta.json; fields[:, k] is the state at t = 0.4 k.
+
+`thermal_channel_cfd` v1.0.0 · licence cc-by-4.0 · Hub `PINNeAPPle-Labs/thermal-channel-cfd` @ v1.0.0.post1 · 8 file(s), 360.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 48 | 48 trajectories (random steps and ramps) |
+| `val` | 8 | 8 trajectories (same family) |
+| `test_same_family` | 12 | 12 trajectories (same family, held-out seeds) |
+| `test_unseen_sinusoid` | 8 | 8 trajectories (chirped sinusoids, unseen family) |
+| `test_unseen_edge_steps` | 6 | 6 trajectories (steps between range edges, unseen family) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `Q` | - | float32[101] | heater flux at the record times |
+| `Q_fine` | - | float32[401] | heater flux every 0.1 time units (401 values) |
+| `U` | - | float32[101] | inlet mean velocity at the record times |
+| `U_fine` | - | float32[401] | inlet mean velocity every 0.1 time units (401 values) |
+| `family` | - | <U18 | actuation family |
+| `fields` | - | float32[101, 4, 128, 32] | u, v, p, T on the 128 x 32 cell centres at the 101 record times (trajectory x time x 4 x 128 x 32) |
+| `qoi_T_max` | - | float32[101] | maximum temperature, heater wall included |
+| `qoi_T_out` | - | float32[101] | bulk (flow-weighted) outlet temperature |
+| `qoi_dp` | - | float32[101] | inlet-to-outlet pressure drop |
+| `qoi_energy` | - | float32[101] | thermal energy stored in the channel |
+| `qoi_heat_in` | - | float32[101] | heat input rate of the heater |
+| `qoi_heat_out` | - | float32[101] | advected heat outflow rate at the outlet |
+| `seed` | - | int64 | actuation seed |
+
+## Provenance
+
+python scripts/zoo/thermal_channel_data.py generate --out DIR; recipe of PINNeAPPle-Benchmark experiment 05 (Apache-2.0) on pinneapple_simulation.numerical_solvers.thermal_channel_2d (staggered MAC grid, Chorin projection, dt 0.01), seeds per trajectory in pinneapple_simulation.numerical_solvers.thermal_channel_datasets.PLAN
+
+## Verification
+
+Solver checks (python scripts/zoo/thermal_channel_data.py verify, pinneapple_simulation.numerical_solvers.thermal_channel_datasets.verify): plane Poiseuille flow, max error of the velocity profile 4.8e-3 / 1.3e-3 / 3.5e-4 on 64 x 16 / 128 x 32 (the dataset grid) / 256 x 64 (second order), dp/dx within 1.2 % of -12/Re, max divergence 1e-7; fully developed Nusselt number for one wall at uniform flux and one adiabatic, 5.392 / 5.388 vs 5.385 exact (Shah & London 1978), global energy imbalance 2.7e-8. Three-grid study of an actuated run (64 x 16, 128 x 32, 256 x 64, dt halved with h): GCI of the dataset grid 3.7 % for the bulk outlet temperature (oscillatory convergence, observed order 1.3), 1.1 % for the maximum temperature (order 2.3), 1.3 % for the pressure drop (order 1.3). In every trajectory the change of stored energy matches the trapezoidal integral of the recorded heat in - out to 0.3 % (median, smooth actuation) and at most 4 % (steps, limited by the 0.4 sampling of the actuators). All fields finite; float32 storage.
+
+Split rule: fixed seeds per split (train 0-47, val 1000-1007, test_same_family 2000-2011, test_unseen_sinusoid 3000-3007, test_unseen_edge_steps 4000-4005)
+
+## Citation
+
+PINNeAPPle-Benchmark experiment 05 (actuated heated channel). Data generated with PINNeAPPle (pinneapple_simulation.numerical_solvers.thermal_channel_2d); PINNeAPPle, Zenodo DOI 10.5281/zenodo.23343062.
+
+
+<a id="zhu-solidification-1d-reference"></a>
+
+### zhu_solidification_1d_reference
+
+`pp.datasets.load("zhu_solidification_1d_reference")` · `pp.datasets.info("zhu_solidification_1d_reference")`
+
+# 1-D solidification: the sharp-interface similarity solution
+
+The independent reference of the Zhu/NIST study's 1-D case: the similarity field of the three regions (solid, solidifying, liquid) from scalar root finding on the flux balance, on eta = x/(0.01 sqrt(t)) in [-8, 8].
+
+`zhu_solidification_1d_reference` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/zhu-solidification-1d-reference` @ v1.0.0 · 1 file(s), 0.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `heldout` | 1 | one reference curve (1501 points), never used in training |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `eta` | - | float64 | similarity coordinate |
+| `temperature_k` | K | float64 | reference temperature |
+
+## Provenance
+
+benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference
+
+## Verification
+
+root finding converged to a flux residual of -4.97e-14; the front coefficient 0.007095290 m/sqrt(s) matches the paper's 0.007095 to 5e-6 relative
+
+## Citation
+
+Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1

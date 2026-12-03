@@ -1,0 +1,164 @@
+{
+  "doi": "10.1016/j.aitf.2026.100040",
+  "dataset_revision": "58911fc77390a70a6c71da0612e02b4976976283",
+  "inputs_sha256": "620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7",
+  "test_count": 400,
+  "pilot": false,
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "threads": 1,
+  "pod_s": 0.079551433000006,
+  "pod_variance_fraction": 0.9932337352036634,
+  "temperature_plane_nodes": 11110,
+  "outside_dev_box_count": 70,
+  "pod_nn": [
+    {
+      "seed": 42,
+      "epochs": 388,
+      "fit_s": 2.4310344870000336,
+      "predict_test_batch_median_s": 0.00994311149997884,
+      "mae_k": 1.4481894712469685,
+      "rmse_k": 1.9725927297549333,
+      "r2_flat": 0.9981548032413817,
+      "peak_mae_k": 3.1957512622385162,
+      "inside_box": {
+        "mae_k": 1.3762107466146685,
+        "rmse_k": 1.8727416656967695,
+        "r2_flat": 0.9983381773897193,
+        "peak_mae_k": 3.0144257266293506
+      },
+      "outside_box": {
+        "mae_k": 1.787517744513526,
+        "rmse_k": 2.3877233228947636,
+        "r2_flat": 0.9972732536218685,
+        "peak_mae_k": 4.050571644396008
+      }
+    },
+    {
+      "seed": 43,
+      "epochs": 327,
+      "fit_s": 2.1475248799999918,
+      "predict_test_batch_median_s": 0.010188592999952562,
+      "mae_k": 1.3676226835997658,
+      "rmse_k": 1.8540218424526522,
+      "r2_flat": 0.9983699627865787,
+      "peak_mae_k": 3.0610060783032407,
+      "inside_box": {
+        "mae_k": 1.305180701021597,
+        "rmse_k": 1.7649635526113359,
+        "r2_flat": 0.9985239522727761,
+        "peak_mae_k": 2.9405585527384472
+      },
+      "outside_box": {
+        "mae_k": 1.6619920300397046,
+        "rmse_k": 2.2263904292479784,
+        "r2_flat": 0.99762928474325,
+        "peak_mae_k": 3.628830127394408
+      }
+    },
+    {
+      "seed": 44,
+      "epochs": 443,
+      "fit_s": 2.7227487889999793,
+      "predict_test_batch_median_s": 0.009702747500057285,
+      "mae_k": 1.4389355844288636,
+      "rmse_k": 1.9296755097731662,
+      "r2_flat": 0.9982342207992568,
+      "peak_mae_k": 3.129781336466266,
+      "inside_box": {
+        "mae_k": 1.3729178407751743,
+        "rmse_k": 1.8304600595312313,
+        "r2_flat": 0.998412369506869,
+        "peak_mae_k": 2.978252488852969
+      },
+      "outside_box": {
+        "mae_k": 1.750162090224828,
+        "rmse_k": 2.3414473529343685,
+        "r2_flat": 0.9973779224255255,
+        "peak_mae_k": 3.844131618071806
+      }
+    }
+  ],
+  "mean_field": {
+    "mae_k": 12.041423132460052,
+    "rmse_k": 14.615876930422706,
+    "r2_flat": 0.8986981021623961,
+    "peak_mae_k": 13.146329125976562
+  },
+  "pod_ridge": {
+    "mae_k": 1.3593738541459464,
+    "rmse_k": 1.8545521175862392,
+    "r2_flat": 0.9983690302281895,
+    "peak_mae_k": 3.2927081782868304
+  },
+  "pod_projection_floor": {
+    "mae_k": 0.8491295596513632,
+    "rmse_k": 1.2765183048543336,
+    "r2_flat": 0.9992272804139666,
+    "peak_mae_k": 2.8973762286995264
+  },
+  "seed_spread_mean_k": 0.4349008181294727,
+  "ledger": [
+    {
+      "check_id": "split_integrity",
+      "name": "split_integrity",
+      "category": "",
+      "tool": "coldplate/run.py",
+      "tool_version": "",
+      "inputs_sha256": "620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7",
+      "outputs": {
+        "development": 100,
+        "test": 400
+      },
+      "started_at": "2026-12-03T19:20:54.413Z",
+      "finished_at": "2026-12-03T19:20:54.413Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "e964dc36c13fc5ebc7faccf4c6d816d5acd6d66a9a76de4560dbf80e8473fb23"
+    },
+    {
+      "check_id": "temperature_sanity",
+      "name": "temperature_sanity",
+      "category": "",
+      "tool": "coldplate/run.py",
+      "tool_version": "",
+      "inputs_sha256": "620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7",
+      "outputs": {
+        "min_prediction_k": 300.901194938755,
+        "required": "finite and > 0 K"
+      },
+      "started_at": "2026-12-03T19:20:54.414Z",
+      "finished_at": "2026-12-03T19:20:54.414Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "0d14c7925804a38cceccac6cbce72724dc2c493a9bf14d86bbf0f632519c4cbf"
+    },
+    {
+      "check_id": "published_rmse_reference",
+      "name": "published_rmse_reference",
+      "category": "",
+      "tool": "coldplate/run.py",
+      "tool_version": "",
+      "inputs_sha256": "620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7",
+      "outputs": {
+        "ours_k": 1.9725927297549333,
+        "published_rounded_k": 1.94,
+        "note": "paper comparison, not an engineering acceptance threshold"
+      },
+      "started_at": "2026-12-03T19:20:54.414Z",
+      "finished_at": "2026-12-03T19:20:54.414Z",
+      "passed": false,
+      "error": "",
+      "entry_sha256": "a680be364d866580dcc90a3b020517aa7ab1b671860f7d383145dadc421a947e"
+    }
+  ],
+  "not_run": [
+    "3D momentum/energy balances",
+    "PDE residual",
+    "mesh convergence",
+    "calibrated predictive uncertainty",
+    "experimental validation"
+  ]
+}

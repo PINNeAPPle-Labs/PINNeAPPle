@@ -76,6 +76,10 @@ def build_design(family, values: Mapping[str, float]):
     from pinneapple_neural.lpm_pipeline import DesignSpec
 
     geometry = {k: float(values[k]) for k in family.geometry_params}
+    # some families derive a geometry key the reference reads instead of the drawn one (`pp_fin` reads the base width,
+    # which is the fin count times the pitch); the family owns that derivation and this is where it is applied
+    if hasattr(family, "geometry_from_unit"):
+        geometry = family.geometry_from_unit(geometry)
     operating = {k: float(values[k]) for k in family.operating_params}
     spec = DesignSpec(geometry=geometry, operating=operating, geometry_id=-1, label="zoo query")
     reason = family.validate(spec)
@@ -342,6 +346,36 @@ class LPMFamilyModel(ZooModel):
         return {"epochs": epochs, "loss_first": float(hist[0]) if hist else None,
                 "loss_last": float(hist[-1]) if hist else None, "n_designs": len(designs),
                 "freeze_geometry": freeze_geometry}
+
+    # ------------------------------------------------------------------ the published example
+    def example(self) -> dict[str, Any]:
+        """One stored held-out design: its parameters, the model's field summaries and the reference's, so the README
+        of a field model carries numbers a reader can reproduce with one call."""
+        import warnings
+
+        from . import validate
+
+        cases = self.reference_cases("heldout")
+        row = cases["params"][0]
+        inputs = {k: float(f"{float(v):.6g}") for k, v in zip(self.input_names, row, strict=True)}
+        lo, hi = int(cases["offsets"][0]), int(cases["offsets"][1])
+        target = np.asarray(cases["target"][lo:hi], float) * np.asarray(self.family.scales)
+        note = ""
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                out = self.predict(inputs, warn=False)
+                outputs = {k: float(np.asarray(v).mean()) for k, v in out.items()}
+            except Exception as exc:                      # a family whose design cannot be rebuilt from parameters
+                outputs = {}
+                note = (f"this design cannot be rebuilt from its parameters alone ({exc}); the reference field's own "
+                        f"mean is quoted instead, and pp.zoo.evaluate still recomputes the metrics on the stored sample")
+            decision = validate(self).decisao
+        return {"model": self.name, "version": self.card.version, "inputs": inputs,
+                "in_range": bool(self.in_range(inputs)[0]), "outputs": outputs,
+                "field_summary": "mean over the design's surface points",
+                "reference": {k: float(target[:, j].mean()) for j, k in enumerate(self.field_names)},
+                "query_verdict": None, "trust_decision": decision, **({"note": note} if note else {})}
 
     # ------------------------------------------------------------------ persistence
     def state_dict(self):

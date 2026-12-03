@@ -140,6 +140,19 @@ def _prepare_dataset(it: dict, work: Path) -> None:
     from . import parquet
     name = it["name"]
     e = art.entry("datasets", name)
+    if e.get("tabular") is False:
+        # a dataset of design spaces or of a similarity curve is not a table: its npz carries arrays of different
+        # lengths per row (points, offsets), which has no Parquet view. It publishes as the npz alone, and the README
+        # is built from the manifest so the counts and the columns are still stated.
+        it["layout"] = {"configs": [{"name": "default", "default": True, "columns": list(e["columns"]),
+                                     "types": {c: e["columns"][c].get("dtype", "-") for c in e["columns"]},
+                                     "features": {}, "splits": [{"name": s, "samples": v["n"], "steps": 1,
+                                                                 "exploded": [], "rows": 0, "files": [],
+                                                                 "paths": [], "bytes": 0}
+                                                                for s, v in e["splits"].items()]}]}
+        it["derived"] = {}
+        it["readme"] = hub_cards.dataset_card(name, it["layout"])
+        return
     if it["source"] == "hub":                                   # fetched at the tag(s), SHA-256 checked
         paths = [art.fetch("datasets", name, fn, offline=False) for fn in e["files"]]
     else:

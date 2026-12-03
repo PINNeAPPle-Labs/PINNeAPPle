@@ -1,0 +1,14 @@
+{
+ "adapter": "solidification_1d",
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "eta_limit": 8.0,
+ "cold_k": 298.15,
+ "hot_k": 973.15,
+ "melt_k": 933.15,
+ "tolerance_k": 0.1,
+ "study": "benchmarks/industrial/zhu_am_bench_2018"
+}

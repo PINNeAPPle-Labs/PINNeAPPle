@@ -505,6 +505,141 @@
    "trust_decision": "REJECT",
    "published": false,
    "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "zhu_solidification_1d": {
+   "version": "1.0.0",
+   "adapter": "solidification_1d",
+   "group": "manufacturing",
+   "tier": "verified",
+   "dataset": "zhu_solidification_1d_reference",
+   "task": "1-D sharp-interface solidification: temperature against the similarity coordinate",
+   "tags": [
+    "experimental",
+    "manufacturing",
+    "solidification",
+    "PINN",
+    "similarity"
+   ],
+   "guard_metrics": [
+    "heldout/rmse_k"
+   ],
+   "acceptance": {
+    "heldout/rmse_k": 0.1
+   },
+   "card_tolerance": 1e-06,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/zhu-solidification-1d",
+   "repo_type": "model",
+   "published": false,
+   "files": {
+    "weights.pt": {
+     "sha256": "01fc2f07549c28fbe21e8f6ff074448243725d809c40c2cc60c77b4dbabb26ec",
+     "size": 114669,
+     "bundled": "models/zhu_solidification_1d/weights.pt"
+    },
+    "config.json": {
+     "sha256": "ac21a6d57c4d90cb07b1221bcf1140186f0ed0b1f966ad303c93d0e0c8f0d58b",
+     "size": 218,
+     "bundled": "models/zhu_solidification_1d/config.json"
+    },
+    "model_card.json": {
+     "sha256": "00c8e4026a9bdabf5bfafbf7819a7058d7163e6176fcd275eef1bc212c052603",
+     "size": 5492,
+     "bundled": "models/zhu_solidification_1d/model_card.json"
+    }
+   },
+   "trust_decision": "APPROVED",
+   "tier_reason": "reproduction of the paper's 1-D case, not of the 3-D benchmark; its reference is the independent root-found similarity solution, bundled, so the zoo recomputes every metric"
+  },
+  "coldplate_pod_nn": {
+   "version": "1.0.0",
+   "adapter": "coldplate_pod_nn",
+   "group": "heat transfer",
+   "tier": "experimental",
+   "dataset": null,
+   "task": "Dual-chip cold plate: mid-plane temperature field from six operating conditions",
+   "tags": [
+    "experimental",
+    "heat transfer",
+    "electronics cooling",
+    "POD",
+    "surrogate"
+   ],
+   "guard_metrics": [
+    "published/mae_k"
+   ],
+   "acceptance": {
+    "published/mae_k": 2.0
+   },
+   "card_tolerance": 1e-06,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/coldplate-pod-nn",
+   "repo_type": "model",
+   "published": false,
+   "files": {
+    "weights.pt": {
+     "sha256": "beaeeae8a67558fb142f24768a7474ef343014586a33337b3bc78cb8b01ad2e7",
+     "size": 669251,
+     "bundled": "models/coldplate_pod_nn/weights.pt"
+    },
+    "config.json": {
+     "sha256": "f231a913bd2e418cc91c8d42a317e0e3aa6adb7eb49584c1f694140231a02e05",
+     "size": 138,
+     "bundled": "models/coldplate_pod_nn/config.json"
+    },
+    "model_card.json": {
+     "sha256": "c7da3a960d51b2d9a40fb2bed20e2c210d48a6370f396ad67b299459d1e4c894",
+     "size": 6073,
+     "bundled": "models/coldplate_pod_nn/model_card.json"
+    }
+   },
+   "trust_decision": "REVIEW",
+   "tier_reason": "measured against a published archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them"
+  },
+  "windfarm_fno": {
+   "version": "1.0.0",
+   "adapter": "windfarm_fno",
+   "group": "wind energy",
+   "tier": "experimental",
+   "dataset": null,
+   "task": "Wind farm: steady velocity plane from the turbine layout and the upstream speed",
+   "tags": [
+    "experimental",
+    "wind energy",
+    "neural operator",
+    "FNO",
+    "surrogate"
+   ],
+   "guard_metrics": [
+    "published/wake_u_rmse_m_s"
+   ],
+   "acceptance": {
+    "published/wake_u_rmse_m_s": 1.0
+   },
+   "card_tolerance": 1e-06,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/windfarm-fno",
+   "repo_type": "model",
+   "published": false,
+   "files": {
+    "weights.pt": {
+     "sha256": "5e2aa14bc6d08c7acfc28a2521e092f67fef2ded2a03e6213fbd62c3b31aee64",
+     "size": 795251,
+     "bundled": "models/windfarm_fno/weights.pt"
+    },
+    "config.json": {
+     "sha256": "f13a08987abfef893e33d244369d0d7820b771666676e7b02d4218f35b409d74",
+     "size": 250,
+     "bundled": "models/windfarm_fno/config.json"
+    },
+    "model_card.json": {
+     "sha256": "21a8cf9d075f593c41b9d5c9820cf84421adc4c2e5db0eeef9152edae34171df",
+     "size": 6750,
+     "bundled": "models/windfarm_fno/model_card.json"
+    }
+   },
+   "trust_decision": "REVIEW",
+   "tier_reason": "measured against a Zenodo archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them"
   }
  },
  "datasets": {
@@ -1958,7 +2093,8 @@
      "size": 542161,
      "bundled": "datasets/lpm_nozzle_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_airfoil_heldout": {
    "version": "1.0.0",
@@ -2034,7 +2170,8 @@
      "size": 940320,
      "bundled": "datasets/lpm_airfoil_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_car_heldout": {
    "version": "1.0.0",
@@ -2110,7 +2247,8 @@
      "size": 765175,
      "bundled": "datasets/lpm_car_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_cavity_ghia_heldout": {
    "version": "1.0.0",
@@ -2181,7 +2319,8 @@
      "size": 172353,
      "bundled": "datasets/lpm_cavity_ghia_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_fin_heldout": {
    "version": "1.0.0",
@@ -2287,7 +2426,8 @@
      "size": 183131,
      "bundled": "datasets/lpm_fin_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_reservoir_opm_heldout": {
    "version": "1.0.0",
@@ -2378,7 +2518,8 @@
      "size": 340264,
      "bundled": "datasets/lpm_reservoir_opm_heldout/data.npz"
     }
-   }
+   },
+   "tabular": false
   },
   "lpm_shift_wing_heldout": {
    "version": "1.0.0",
@@ -2468,6 +2609,265 @@
      "sha256": "c8e1fe35024acfcfad7ccde011197b5bb414f4137a2903e36dc00ce0d18471bb",
      "size": 2785853,
      "bundled": "datasets/lpm_shift_wing_heldout/data.npz"
+    }
+   },
+   "tabular": false
+  },
+  "zhu_solidification_1d_reference": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/zhu-solidification-1d-reference",
+   "repo_type": "dataset",
+   "title": "1-D solidification: the sharp-interface similarity solution",
+   "description": "The independent reference of the Zhu/NIST study's 1-D case: the similarity field of the three regions (solid, solidifying, liquid) from scalar root finding on the flux balance, on eta = x/(0.01 sqrt(t)) in [-8, 8].",
+   "license": "apache-2.0",
+   "source": "benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference",
+   "verification": "root finding converged to a flux residual of -4.97e-14; the front coefficient 0.007095290 m/sqrt(s) matches the paper's 0.007095 to 5e-6 relative",
+   "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, \u00a74.1",
+   "splits": {
+    "heldout": {
+     "n": 1,
+     "description": "one reference curve (1501 points), never used in training"
+    }
+   },
+   "columns": {
+    "eta": {
+     "unit": "-",
+     "description": "similarity coordinate",
+     "dtype": "float64"
+    },
+    "temperature_k": {
+     "unit": "K",
+     "description": "reference temperature",
+     "dtype": "float64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "d3464fa8b24438da5766bdba99c63fc83cbf7d21f9fc4c688204d81d79401a42",
+     "size": 12906,
+     "bundled": "datasets/zhu_solidification_1d_reference/data.npz"
+    }
+   },
+   "tabular": false
+  },
+  "sim_su2_naca0012_euler": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/sim-su2-naca0012-euler",
+   "repo_type": "dataset",
+   "title": "NACA 0012 in Euler flow: SU2 surface distribution and convergence",
+   "description": "SU2 Euler solution of the NACA 0012 at M = 0.5, alpha = 2 deg: the surface distribution (density, momentum, energy at every surface point) and the convergence history of the inner iterations, ending at CL = 0.272349, CD = 0.001428.",
+   "license": "apache-2.0",
+   "source": "SU2 run kept at /Users/yanbarros/su2/caso (case file naca0012_euler.cfg, mesh mesh_NACA0012_inv.su2)",
+   "verification": "the run reached 18 inner iterations; CL and CD are the last history row, read from history.csv, not retyped",
+   "citation": "SU2 tutorial case (NACA 0012 inviscid), SU2 v8 series",
+   "tags": [
+    "aerodynamics",
+    "Euler",
+    "SU2",
+    "NACA 0012",
+    "simulation evidence"
+   ],
+   "tabular": false,
+   "published": false,
+   "solver": "su2",
+   "solver_version": "SU2 v8.6.0 \"Harrier\", The Open-Source CFD Code",
+   "mesh": {
+    "file": "mesh_NACA0012_inv.su2",
+    "cells": "as shipped with the SU2 tutorial"
+   },
+   "convergence": {
+    "inner_iterations": 18,
+    "cl_final": 0.2723494483,
+    "cd_final": 0.001427597478
+   },
+   "local_source": "/Users/yanbarros/su2/caso",
+   "splits": {
+    "surface": {
+     "n": 7,
+     "description": "surface points of the airfoil"
+    },
+    "history": {
+     "n": 18,
+     "description": "inner iterations of the solver"
+    }
+   },
+   "columns": {
+    "surface_x": {
+     "unit": "m",
+     "description": "surface x",
+     "dtype": "float64"
+    },
+    "surface_y": {
+     "unit": "m",
+     "description": "surface y",
+     "dtype": "float64"
+    },
+    "surface_density": {
+     "unit": "kg/m^3",
+     "description": "density at the surface point",
+     "dtype": "float64"
+    },
+    "surface_momentum_x": {
+     "unit": "kg/(m^2 s)",
+     "description": "x momentum",
+     "dtype": "float64"
+    },
+    "surface_momentum_y": {
+     "unit": "kg/(m^2 s)",
+     "description": "y momentum",
+     "dtype": "float64"
+    },
+    "surface_energy": {
+     "unit": "J/m^3",
+     "description": "total energy per volume",
+     "dtype": "float64"
+    },
+    "history_inner_iter": {
+     "unit": "-",
+     "description": "inner iteration",
+     "dtype": "float64"
+    },
+    "history_rms_rho": {
+     "unit": "-",
+     "description": "RMS residual of density",
+     "dtype": "float64"
+    },
+    "history_cl": {
+     "unit": "-",
+     "description": "lift coefficient per iteration",
+     "dtype": "float64"
+    },
+    "history_cd": {
+     "unit": "-",
+     "description": "drag coefficient per iteration",
+     "dtype": "float64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "f25385ff11f25815f21734cfc9db426eca26ef295a89a78431895e9ef835a532",
+     "size": 79504,
+     "bundled": "datasets/sim_su2_naca0012_euler/data.npz"
+    }
+   },
+   "provenance": {
+    "solver": "su2",
+    "library_version": "1.0.1",
+    "seed": "deterministic",
+    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23",
+    "data_hash": "sha256:f25385ff11f25815f21734cfc9db426eca26ef295a89a78431895e9ef835a532",
+    "mesh": {
+     "file": "mesh_NACA0012_inv.su2",
+     "cells": "as shipped with the SU2 tutorial"
+    }
+   }
+  },
+  "sim_calculix_pipe_param": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/sim-calculix-pipe-param",
+   "repo_type": "dataset",
+   "title": "Plate with a hole: a parametric CalculiX study (six cases)",
+   "description": "Six static CalculiX runs of one plate-with-a-hole study, varying the outer diameter (60/130/200 mm) and the wall thickness (6/11/16 mm): nodal displacement (3 components) and von Mises stress at 1512 nodes over all cases. The cases do not share a mesh; `offsets` splits the flattened arrays back into designs.",
+   "license": "apache-2.0",
+   "source": "CalculiX runs kept at /Users/yanbarros/gemeo-param (one directory per case: caso.inp, caso.frd)",
+   "verification": "the fields are read from the solver's .frd with pinneapple_simulation.external_solvers.calculix.frd.read_frd; von Mises is computed here from the six stress components, not read; every case has its own node coordinates because changing the dimensions re-meshes the part",
+   "citation": "PINNeAPPle conjugate-thermal twin work (docs/reports/conjugate-thermal)",
+   "tags": [
+    "structures",
+    "CalculiX",
+    "FEM",
+    "parametric study",
+    "simulation evidence"
+   ],
+   "tabular": false,
+   "published": false,
+   "solver": "calculix",
+   "solver_version": "This is Version 2.23",
+   "mesh": {
+    "nodes_per_case": [
+     252,
+     252,
+     252,
+     252,
+     252,
+     252
+    ],
+    "note": "one mesh per case; the .inp of each case is in its directory"
+   },
+   "convergence": {
+    "cases": 6,
+    "note": "static linear-elastic solves; each .frd is the converged step"
+   },
+   "local_source": "/Users/yanbarros/gemeo-param",
+   "splits": {
+    "cases": {
+     "n": 6,
+     "description": "one static case per block of the flattened arrays"
+    }
+   },
+   "columns": {
+    "node_coords_m": {
+     "unit": "m",
+     "description": "node coordinates, case by case",
+     "dtype": "float64[3]"
+    },
+    "node_ids": {
+     "unit": "-",
+     "description": "the solver's node id",
+     "dtype": "int64"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each case",
+     "dtype": "int64"
+    },
+    "case_param": {
+     "unit": "mm",
+     "description": "the varied dimension of each case",
+     "dtype": "float64"
+    },
+    "displacement_m": {
+     "unit": "m",
+     "description": "nodal displacement",
+     "dtype": "float64[3]"
+    },
+    "von_mises_pa": {
+     "unit": "Pa",
+     "description": "von Mises stress",
+     "dtype": "float64"
+    },
+    "case_label": {
+     "unit": "-",
+     "description": "which dimension each case varied",
+     "dtype": "str"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "4d2bfab5abae195c16e8d4e634765f36cce168bb3d052798c8ce8cbc075af9d9",
+     "size": 20730,
+     "bundled": "datasets/sim_calculix_pipe_param/data.npz"
+    }
+   },
+   "provenance": {
+    "solver": "calculix",
+    "library_version": "1.0.1",
+    "seed": "deterministic",
+    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23",
+    "data_hash": "sha256:4d2bfab5abae195c16e8d4e634765f36cce168bb3d052798c8ce8cbc075af9d9",
+    "mesh": {
+     "nodes_per_case": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "note": "one mesh per case; the .inp of each case is in its directory"
     }
    }
   }

@@ -1,0 +1,10 @@
+{
+ "adapter": "coldplate_pod_nn",
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "nodes": 11110,
+ "study": "benchmarks/industrial/curl_hu_coldplate"
+}

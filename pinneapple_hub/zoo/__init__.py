@@ -216,10 +216,16 @@ def evaluate(name: ModelRef, dataset=None, *, split: str | None = None, offline:
         metrics = m.evaluate_splits(splits, offline=offline)
         tol = rtol if rtol is not None else m.spec.get("card_tolerance", 1e-3)
         ok, diff = _compare(metrics, m.card.validation_metrics, tol)
+        bundled = bool(getattr(m, "reference_bundled", True))
         return {"model": m.name, "version": m.card.version, "reference": m.card.reference_source,
                 "metrics": metrics, "card_metrics": {k: v for k, v in m.card.validation_metrics.items()
                                                      if k.split("/")[0] in splits},
-                "matches_card": ok, "max_rel_diff_vs_card": diff, "tolerance": tol}
+                "matches_card": ok, "max_rel_diff_vs_card": diff, "tolerance": tol,
+                "reference_bundled": bundled,
+                # a model measured against an archive that is not shipped cannot be re-scored here, and saying
+                # "False" for matches_card without saying why reads as a failed check
+                **({} if bundled else {"note": "the reference cases are external to this repository: the metrics "
+                                               "above are what the study published, not a recomputation"})}
     if isinstance(dataset, str):
         dataset = datasets.load(dataset, split=split or "test", offline=offline)
     X, Y = _cases(m, dataset)
@@ -241,8 +247,10 @@ def validate(name: ModelRef, inputs=None, *, offline: bool | None = None):
     m = _model(name, offline)
     ev = evaluate(m, offline=offline)
     checks = [checagem_erro_relativo("card metrics reproduced on the stored reference (max relative difference)",
-                                     ev["max_rel_diff_vs_card"], ev["tolerance"], fonte=m.card.reference_source[:120],
-                                     critica=True)]
+                                     ev["max_rel_diff_vs_card"] if ev.get("reference_bundled", True) else None,
+                                     ev["tolerance"], fonte=m.card.reference_source[:120], critica=True,
+                                     motivo_nao_executada="the reference cases are external to this repository "
+                                                          "(see the card's data_lineage)")]
     for key, limit in m.spec.get("acceptance", {}).items():
         checks.append(checagem_erro_relativo(f"held-out {key} within the zoo acceptance limit",
                                              ev["metrics"].get(key), limit, fonte="independent reference",

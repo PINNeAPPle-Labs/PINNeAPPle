@@ -17,6 +17,9 @@ Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from 
 | `lpm_fin` | experimental | 1.0.0 | Extruded-fin heat sink: fin temperature over the design space | heldout/relative_l2 0.222 | REJECT | 1.65 MB | bundled (not published) |
 | `lpm_reservoir_opm` | experimental | 1.0.0 | SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | heldout/relative_l2 0.157 | REJECT | 1.50 MB | bundled (not published) |
 | `lpm_shift_wing` | experimental | 1.0.0 | CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | heldout/relative_l2 0.347 | REJECT | 1.43 MB | bundled (not published) |
+| `zhu_solidification_1d` | verified | 1.0.0 | 1-D sharp-interface solidification: temperature against the similarity coordinate | heldout/rmse_k 0.00323 | APPROVED | 0.12 MB | bundled (not published) |
+| `coldplate_pod_nn` | experimental | 1.0.0 | Dual-chip cold plate: mid-plane temperature field from six operating conditions | published/mae_k 1.45 | REVIEW | 0.68 MB | bundled (not published) |
+| `windfarm_fno` | experimental | 1.0.0 | Wind farm: steady velocity plane from the turbine layout and the upstream speed | published/wake_u_rmse_m_s 0.683 | REVIEW | 0.80 MB | bundled (not published) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -43,8 +46,11 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `lpm_fin_heldout` | 1.0.0 | Held-out sample of Extruded-fin heat sink: fin temperature over the design space | heldout 150 | apache-2.0 | 0.18 MB (bundled) | [PINNeAPPle-Labs/lpm-fin-heldout](https://huggingface.co/datasets/PINNeAPPle-Labs/lpm-fin-heldout/tree/v1.0.0) |
 | `lpm_reservoir_opm_heldout` | 1.0.0 | Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | heldout 98 | apache-2.0 | 0.34 MB (bundled) | [PINNeAPPle-Labs/lpm-reservoir-opm-heldout](https://huggingface.co/datasets/PINNeAPPle-Labs/lpm-reservoir-opm-heldout/tree/v1.0.0) |
 | `lpm_shift_wing_heldout` | 1.0.0 | Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | heldout 14 | apache-2.0 | 2.79 MB (bundled) | [PINNeAPPle-Labs/lpm-shift-wing-heldout](https://huggingface.co/datasets/PINNeAPPle-Labs/lpm-shift-wing-heldout/tree/v1.0.0) |
+| `zhu_solidification_1d_reference` | 1.0.0 | 1-D solidification: the sharp-interface similarity solution | heldout 1 | apache-2.0 | 13 kB (bundled) | [PINNeAPPle-Labs/zhu-solidification-1d-reference](https://huggingface.co/datasets/PINNeAPPle-Labs/zhu-solidification-1d-reference/tree/v1.0.0) |
+| `sim_su2_naca0012_euler` | 1.0.0 | NACA 0012 in Euler flow: SU2 surface distribution and convergence | surface 7, history 18 | apache-2.0 | 80 kB (bundled) | [PINNeAPPle-Labs/sim-su2-naca0012-euler](https://huggingface.co/datasets/PINNeAPPle-Labs/sim-su2-naca0012-euler/tree/v1.0.0) |
+| `sim_calculix_pipe_param` | 1.0.0 | Plate with a hole: a parametric CalculiX study (six cases) | cases 6 | apache-2.0 | 21 kB (bundled) | [PINNeAPPle-Labs/sim-calculix-pipe-param](https://huggingface.co/datasets/PINNeAPPle-Labs/sim-calculix-pipe-param/tree/v1.0.0) |
 
-11 models and 19 datasets, 1765.7 MB in total (19.8 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+14 models and 22 datasets, 1767.4 MB in total (21.5 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

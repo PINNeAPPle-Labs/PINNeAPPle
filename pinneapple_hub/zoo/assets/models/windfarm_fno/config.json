@@ -1,0 +1,15 @@
+{
+ "adapter": "windfarm_fno",
+ "grid": 50,
+ "architecture": {
+  "in_channels": 2,
+  "out_channels": 2,
+  "width": 16,
+  "modes1": 8,
+  "modes2": 8,
+  "layers": 3,
+  "use_grid": true,
+  "padding": 5
+ },
+ "study": "benchmarks/industrial/pi_deepwflo"
+}

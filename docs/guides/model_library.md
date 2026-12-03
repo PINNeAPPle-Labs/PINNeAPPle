@@ -40,6 +40,14 @@ decision without reading its card is exactly the mistake the tier exists to prev
 | `heatsink_natural_mlp` | heat transfer | The same in natural convection | R 0.47 % mean, 1.5 % p95 on 750 designs |
 | `rover_contact_grc1_viper` | terramechanics | Drawbar pull, normal load, torque of a rover wheel on lunar regolith | Fx 0.22 N, Fz 0.47 N RMSE on 2000 held-out states (Wong–Reece) |
 
+### Industrial studies (issue #3150)
+
+| Model | Group | Predicts | Measured | Tier |
+|---|---|---|---|---|
+| `zhu_solidification_1d` | manufacturing | temperature along the similarity coordinate of a 1-D melting front | RMSE 0.0032 K against the independent root-found solution, front within 1e-4 (recomputed by the zoo) | verified |
+| `coldplate_pod_nn` | heat transfer | 11 110 mid-plane temperatures of a dual-chip cold plate from six operating conditions | MAE 1.45 K, RMSE 1.97 K, R² 0.998 on 400 published CFD cases (the study's numbers; archive external) | experimental |
+| `windfarm_fno` | wind energy | 50×50 steady velocity plane from turbine layout and upstream speed | wake-u RMSE 0.68 m/s against the training mean's 1.24 m/s, 16 held-out layouts (the study's numbers; archive external) | experimental |
+
 ### Experimental — the Large Physics Model design spaces
 
 Seven design spaces from the LPM campaign (`docs/campaign/modelos-verificados.md`). Each one takes the geometry of a
@@ -120,8 +128,8 @@ Everything else stays out, with the reason:
 |---|---|
 | The other ~40 LPM design spaces of `pinneapple_neural.lpm_pipeline.families()` | No fitted model was audited for them: the campaign fitted and verified seven. Fitting one is `python -m benchmarks.lpm_campaign --families <name> --out <dir>`, then `scripts/zoo/build_lpm.py`. |
 | `airfoil_cst_rans_gnn` | Rejected during the zoo's own build: the graph model did not beat the MLP at equal budget. See `docs/dev/model_dataset_inventory.md`. |
-| The industrial studies of issue #3150 (`benchmarks/industrial/pi_deepwflo`, `curl_hu_coldplate`, `zhu_am_bench_2018`) | Each has a reload-tested checkpoint, a model card and a protocol, but they live on their own branches with their own loaders. Bringing them under this same entry point is the next batch: one adapter per input convention (a 50×50 wind-farm grid, a 6-input POD-NN, a 1-D similarity variable) and a manifest entry each. |
-| The OpenFOAM, CalculiX, SU2 and OPM runs kept on this machine | They are simulation evidence, not models: they are what a surrogate would be trained on and validated against, and they are recorded in the campaign documents rather than shipped as weights. |
+| ~~The industrial studies of issue #3150~~ | **Now shipped**: `zhu_solidification_1d` (verified — its reference is the root-found similarity solution, bundled), `coldplate_pod_nn` and `windfarm_fno` (experimental — their reference archives are external, so the zoo publishes the studies' numbers and records that it did not recompute them). |
+| The OpenFOAM, CalculiX, SU2 and OPM runs kept on this machine | Simulation evidence, shipped as **datasets** rather than as weights: `sim_su2_naca0012_euler` and `sim_calculix_pipe_param` are in the zoo today (`scripts/zoo/build_simdata.py`), and the larger cases (Ahmed body, the CHT heat exchanger, the channel jet, SPE10 under OPM Flow) are recorded with their paths and sizes in the inventory until their fields are extracted. |
 
 ## Adding a model
 

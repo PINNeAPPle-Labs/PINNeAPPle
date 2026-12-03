@@ -26,7 +26,6 @@ from __future__ import annotations
 from .campaign import STAGES, CampaignSpec, campaign_from_dict, run_campaign
 from .data import AirfRANSStackMissing, case_arrays, case_ids_for, extract_cases, manifest_splits
 from .entry import SUPPORTS, write_entry
-from .identity import CaseIdentity, air_properties, truth_forces, truth_profiles
 from .features import (
                     FEATURE_NAMES,
                     PANEL_FEATURES,
@@ -35,6 +34,7 @@ from .features import (
                     sample_indices,
                     scaled_targets,
 )
+from .identity import CaseIdentity, air_properties, truth_forces, truth_profiles
 from .model import CoordinateNet, WallAwareNet, flat_plate_slope, physics_loss, wall_layer_profile
 from .panel import (
                     PANEL_CHANNELS,

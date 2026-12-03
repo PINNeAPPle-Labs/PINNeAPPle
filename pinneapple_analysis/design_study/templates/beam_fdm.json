@@ -1,0 +1,137 @@
+{
+  "base": {
+    "baseline": {
+      "b_mm": 50.0,
+      "h_mm": 80.0
+    },
+    "description": "2 m aluminium cantilever, rectangular box section, uniform load",
+    "fixed": {
+      "length_m": 2.0
+    },
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:cantilever_box",
+    "variables": [
+      {
+        "description": "section width",
+        "kind": "continuous",
+        "lower": 30.0,
+        "name": "b_mm",
+        "unit": "mm",
+        "upper": 80.0
+      },
+      {
+        "description": "section height",
+        "kind": "continuous",
+        "lower": 50.0,
+        "name": "h_mm",
+        "unit": "mm",
+        "upper": 120.0
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 30,
+    "max_wall_s": null,
+    "n_doe": 20,
+    "n_verify": 2,
+    "seed": 0,
+    "surrogate_evaluations": 400
+  },
+  "constraints": [
+    {
+      "kind": "physical",
+      "label": "von Mises stress",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "sigma_vm_mpa",
+      "upper": 150.0,
+      "upper_frac_of_baseline": null
+    },
+    {
+      "kind": "physical",
+      "label": "tip deflection",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "deflection_mm",
+      "upper": 30.0,
+      "upper_frac_of_baseline": null
+    }
+  ],
+  "evaluator": {
+    "conditions": {
+      "E_gpa": 69.0,
+      "length_m": 2.0,
+      "load_n_per_m": 2000.0,
+      "nx": 200.0,
+      "rho_kg_m3": 2700.0
+    },
+    "description": "Euler-Bernoulli BVP solved by FDM, not a closed-form formula",
+    "fidelity": "reference",
+    "inputs": {
+      "b_mm": "b_mm",
+      "h_mm": "h_mm"
+    },
+    "outputs": [
+      {
+        "description": "",
+        "label": "mass",
+        "name": "mass_kg",
+        "unit": "kg"
+      },
+      {
+        "description": "",
+        "label": "tip deflection",
+        "name": "deflection_mm",
+        "unit": "mm"
+      },
+      {
+        "description": "",
+        "label": "von Mises stress",
+        "name": "sigma_vm_mpa",
+        "unit": "MPa"
+      }
+    ],
+    "settings": {
+      "solver": "pinneapple_simulation.numerical_solvers.beam_bvp_fdm",
+      "stencil": "4th-order finite differences, sparse direct solve"
+    },
+    "tool": "beam.euler_bernoulli_fdm"
+  },
+  "kind": "optimize",
+  "metadata": {
+    "evaluator_ref": "pinneapple_analysis.design_study.examples:beam_fdm",
+    "example": "beam",
+    "model": "the FDM solver in pinneapple_simulation is the reference",
+    "template": "beam_fdm"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "mass",
+      "output": "mass_kg",
+      "sense": "min"
+    },
+    {
+      "label": "tip deflection",
+      "output": "deflection_mm",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Find the smallest section that keeps the tip deflection under 30 mm and the von Mises stress under 150 MPa, for a 2 m aluminium cantilever under 2 kN/m.",
+  "title": "Cantilever box beam: mass against deflection",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 5,
+    "min_verified": 1,
+    "surrogate_target": 0.1
+  }
+}

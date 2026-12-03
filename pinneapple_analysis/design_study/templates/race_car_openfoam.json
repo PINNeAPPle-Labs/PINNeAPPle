@@ -1,0 +1,159 @@
+{
+  "base": {
+    "baseline": {
+      "diffuser_angle": 13.0,
+      "rear_wing_aoa": 6.0,
+      "ride_height": 0.035
+    },
+    "description": "the library Formula car, exterior geometry only; the geometry entry carries the ranges",
+    "fixed": {
+      "front_flap_aoa": 22.0,
+      "front_wing_aoa": 4.0,
+      "rear_flap_aoa": 32.0,
+      "wheelbase": 3.6
+    },
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:f1_car",
+    "variables": [
+      {
+        "description": "rear wing angle of attack",
+        "kind": "continuous",
+        "lower": 0.0,
+        "name": "rear_wing_aoa",
+        "unit": "deg",
+        "upper": 12.0
+      },
+      {
+        "description": "floor-to-ground clearance",
+        "kind": "continuous",
+        "lower": 0.015,
+        "name": "ride_height",
+        "unit": "m",
+        "upper": 0.06
+      },
+      {
+        "description": "diffuser exit ramp angle",
+        "kind": "continuous",
+        "lower": 6.0,
+        "name": "diffuser_angle",
+        "unit": "deg",
+        "upper": 18.0
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 60,
+    "max_wall_s": null,
+    "n_doe": 18,
+    "n_verify": 3,
+    "seed": 0,
+    "surrogate_evaluations": 2000
+  },
+  "constraints": [
+    {
+      "kind": "physical",
+      "label": "drag coefficient",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "cd",
+      "upper": 1.1,
+      "upper_frac_of_baseline": null
+    },
+    {
+      "kind": "physical",
+      "label": "downforce no worse than the reference car",
+      "lower": null,
+      "lower_frac_of_baseline": 1.0,
+      "output": "cl",
+      "upper": null,
+      "upper_frac_of_baseline": null
+    }
+  ],
+  "evaluator": {
+    "conditions": {
+      "alpha_deg": 0.0,
+      "beta_deg": 0.0,
+      "speed_m_s": 40.0
+    },
+    "description": "pinneapple_simulation.numerical_solvers.external_flow: STL -> snappyHexMesh -> simpleFoam k-omega SST with a moving road",
+    "fidelity": "reference",
+    "inputs": {
+      "diffuser_angle": "diffuser_angle",
+      "rear_wing_aoa": "rear_wing_aoa",
+      "ride_height": "ride_height"
+    },
+    "outputs": [
+      {
+        "description": "-CL q S, z down positive",
+        "label": "downforce",
+        "name": "downforce_n",
+        "unit": "N"
+      },
+      {
+        "description": "CD q S along the flow",
+        "label": "drag",
+        "name": "drag_n",
+        "unit": "N"
+      },
+      {
+        "description": "CD on the frontal area",
+        "label": "drag coefficient",
+        "name": "cd",
+        "unit": "1"
+      },
+      {
+        "description": "CL on the frontal area",
+        "label": "lift coefficient",
+        "name": "cl",
+        "unit": "1"
+      }
+    ],
+    "settings": {
+      "ground": true,
+      "half_model": false,
+      "iterations": 1500,
+      "procs": 4,
+      "resolution": "medium",
+      "turbulence": "kOmegaSST"
+    },
+    "tool": "openfoam.external_flow"
+  },
+  "kind": "optimize",
+  "metadata": {
+    "requires": "OpenFOAM (FOAM_BASHRC) and the external_flow adapter; minutes per evaluation",
+    "runnable": false,
+    "template": "race_car_openfoam",
+    "why_not_runnable": "the evaluator is a real OpenFOAM case, so the template parses and describes the study but no test runs it"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "mlp_ensemble",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "downforce",
+      "output": "downforce_n",
+      "sense": "max"
+    },
+    {
+      "label": "drag",
+      "output": "drag_n",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Set the rear wing, the ride height and the diffuser so the car makes the most downforce at 40 m/s with the least drag, without going below 30 mm of ride height or past a drag coefficient of 1.1.",
+  "title": "Formula car: downforce without paying for it in drag",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 4,
+    "min_verified": 2,
+    "surrogate_target": 0.08
+  }
+}

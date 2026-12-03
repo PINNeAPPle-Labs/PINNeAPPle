@@ -1,0 +1,119 @@
+{
+  "base": {
+    "baseline": {
+      "cp_2_1_2_z": 0.0,
+      "cp_3_1_2_x": 0.0
+    },
+    "description": "triangle surface from the geometry library, deformed by a 4 x 3 x 4 FFD lattice with a symmetry plane at y = 0",
+    "fixed": {
+      "lattice": 4.0,
+      "symmetry_plane_y": 1.0
+    },
+    "kind": "stl",
+    "parametrization": "ffd",
+    "ref": "data/geometries/road_car/road_car.light.stl",
+    "variables": [
+      {
+        "description": "vertical displacement of lattice control point (2, 1, 2): the roof arch",
+        "kind": "continuous",
+        "lower": -0.06,
+        "name": "cp_2_1_2_z",
+        "unit": "m",
+        "upper": 0.06
+      },
+      {
+        "description": "streamwise displacement of control point (3, 1, 2): the rear taper",
+        "kind": "continuous",
+        "lower": -0.08,
+        "name": "cp_3_1_2_x",
+        "unit": "m",
+        "upper": 0.08
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 48,
+    "max_wall_s": null,
+    "n_doe": 16,
+    "n_verify": 3,
+    "seed": 0,
+    "surrogate_evaluations": 2000
+  },
+  "constraints": [
+    {
+      "kind": "validity",
+      "label": "the body keeps its volume (no collapse, no self-intersection)",
+      "lower": null,
+      "lower_frac_of_baseline": 0.98,
+      "output": "volume_m3",
+      "upper": null,
+      "upper_frac_of_baseline": 1.02
+    }
+  ],
+  "evaluator": {
+    "conditions": {
+      "alpha_deg": 0.0,
+      "speed_m_s": 30.0
+    },
+    "description": "the STL morphed by FFD, meshed and solved by external_flow; every candidate passes check_surface first",
+    "fidelity": "reference",
+    "inputs": {
+      "cp_2_1_2_z": "cp_2_1_2_z",
+      "cp_3_1_2_x": "cp_3_1_2_x"
+    },
+    "outputs": [
+      {
+        "description": "CD on the frontal area",
+        "label": "drag coefficient",
+        "name": "cd",
+        "unit": "1"
+      },
+      {
+        "description": "signed volume of the deformed mesh, the validity gate",
+        "label": "enclosed volume",
+        "name": "volume_m3",
+        "unit": "m3"
+      }
+    ],
+    "settings": {
+      "ground": true,
+      "half_model": true,
+      "procs": 4,
+      "resolution": "medium",
+      "validity_gate": "pinneapple_design.geometry.morph.check_surface"
+    },
+    "tool": "openfoam.external_flow"
+  },
+  "kind": "optimize",
+  "metadata": {
+    "morphing": "pinneapple_design.geometry.morph (FFD, RBFMorph, ShapeModes, check_surface)",
+    "requires": "the STL at base.ref and OpenFOAM; minutes per evaluation",
+    "runnable": false,
+    "template": "stl_ffd_morph",
+    "why_not_runnable": "the evaluator deforms a real mesh and runs OpenFOAM, so the template parses and describes the study but no test runs it"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "drag coefficient",
+      "output": "cd",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Deform the road car STL with a free-form lattice and find the roof arch and the rear taper that cut drag the most, keeping the volume within 2 % of the reference body.",
+  "title": "The user's own mesh: an FFD study on an STL with no CAD behind it",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 4,
+    "min_verified": 2,
+    "surrogate_target": 0.1
+  }
+}

@@ -280,6 +280,12 @@ REASONS: dict[str, str] = {
                                         "one of them -- the reason pinneapple_data.adaptive_sampling already gives",
     "pinneapple_data.schema": "the data contract a bundle carries -- manifest, fields, locations, units, gates; it "
                               "is a type the adapters fill and the gates read, not a computation step of its own",
+    "pinneapple_data.case_provenance": "fills a bundle's provenance from the files a solver left behind (the parsed "
+                                       "controlDict, materials, mesh counts, hashed inputs, solver version); it is "
+                                       "what a dataset writer calls, not a physics step of its own",
+    "pinneapple_data.dataindex": "the index over a collection of datasets -- which are the same data, which are "
+                                 "broken, which version each one is, which licence is not an identifier; it reads and "
+                                 "reports, never computes, so a node would carry only the root path",
     "pinneapple_data.fieldstore": "the container as a parameter -- one interface to write and read a bundle as hdf5, "
                                   "zarr, vtk, parquet or the native directory, each declaring what it holds and what "
                                   "a third-party reader sees; a flow's node already names the data it reads, so a "

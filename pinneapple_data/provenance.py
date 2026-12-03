@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
 __all__ = ["MINIMAL", "MESH_SOLVERS", "REQUIRED_WHEN_MESHED", "data_hash", "git_commit", "library_version",
-           "build_provenance", "problems", "require", "solver_uses_a_mesh"]
+           "build_provenance", "from_manifest", "problems", "require", "solver_uses_a_mesh"]
 
 #: The fields every record needs. ``mesh`` is required on top of these when the solver discretises a mesh.
 MINIMAL = ("solver", "library_version", "seed", "data_hash", "commit")
@@ -177,4 +177,31 @@ def build_provenance(solver: str, *, seed: int | str, data_hash: str = "", data_
     if mesh is not None:
         record["mesh"] = dict(mesh)
     record.update({k: v for k, v in extra.items() if v is not None})
+    return record
+
+
+def from_manifest(provenance: Any, *, seed: int | str = "deterministic", data_hash: str = "",
+                  mesh: Optional[Mapping[str, Any]] = None, commit: Optional[str] = None) -> Dict[str, Any]:
+    """The minimal record for a bundle's :class:`~pinneapple_data.schema.models.Provenance` -- one vocabulary, not two.
+
+    There are two ``Provenance`` in this package and they are not rivals: the schema's is the *rich* record a dataset
+    carries (solver, version, parsed configuration, hashed inputs, licence), and this module's is the *minimal* record
+    every artifact must have to be reproducible at all. What was missing was the bridge, so a producer filled one and
+    a gate checked the other. This is the bridge: it derives the minimal fields and refuses to invent the one it
+    cannot -- ``data_hash`` comes from the first hashed input, and an artifact with no inputs and no explicit hash is
+    reported by :func:`problems`, which is the right answer."""
+    inputs = list(getattr(provenance, "inputs", []) or [])
+    hashed = next((i for i in inputs if getattr(i, "sha256", "")), None)
+    digest = data_hash or (f"sha256:{hashed.sha256}" if hashed is not None else "")
+    solver = str(getattr(provenance, "solver", "") or getattr(provenance, "adapter", "")
+                 or getattr(provenance, "kind", "") or "unknown")
+    if mesh is None:
+        mesh = (getattr(provenance, "attributes", {}) or {}).get("mesh")
+    record = build_provenance(solver=solver, seed=seed, data_hash=digest, mesh=mesh, commit=commit,
+                              version=library_version())
+    record["solver_version"] = str(getattr(provenance, "solver_version", "") or "")
+    record["license"] = str(getattr(provenance, "license", "") or "")
+    record["source"] = str(getattr(provenance, "source", "") or "")
+    if inputs:
+        record["inputs"] = [str(getattr(i, "path", "")) for i in inputs]
     return record

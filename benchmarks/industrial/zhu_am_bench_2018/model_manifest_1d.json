@@ -1,0 +1,14 @@
+{
+  "format": "pickle-free NumPy ZIP",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "input": "eta=x/(0.01 sqrt(t)), limited to [-8,8]",
+  "output": "temperature in K, moving phase front via SCALE * front * sqrt(t)",
+  "fit_reexecuted": true,
+  "prior_front_match": true,
+  "reload_max_abs_diff_k": 0.0,
+  "sha256": "9c293f50007eb662e6e029bfeee5b708177602be72511a4babdf39d462f2fa07"
+}

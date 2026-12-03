@@ -59,3 +59,63 @@ Two facts that table makes plain, and that neither issue says:
 - It does not check that the docs build or that the catalogue was regenerated: both are CI jobs with their own
   commands, and a local copy of them would be a second implementation to keep in step.
 - It does not decide that an item may be moved. It only reports that it is still open.
+
+## 1.0 readiness checkpoint (2026-12-03)
+
+This is a preparation branch, not a stable tag or a PyPI upload. The repository is still marked 0.8.0/Beta and
+PyPI reports 0.7.0. Keep the version and classifier unchanged until cutting an approved release.
+
+Validated on Linux/Python 3.12 (CPU): both source distribution and wheel contain all 47 declared packages and
+the 12 required runtime data files; `twine check --strict` passes. In fresh virtual environments, both formats
+install, all 47 packages import, and the `pinneapple card` and `pinneapple recommend` CLI commands run. The
+public validation page was regenerated from the committed evidence snapshot, not from a new validation campaign.
+
+Start with the following checks, and keep an explicit record of what did not run:
+
+```bash
+python scripts/release_preflight.py 1.0.0 --github
+python scripts/tier_shards.py --check
+python -m pinneapple_stability.api --check
+python scripts/build_method_status.py --check-public
+python -m build --outdir dist-preflight
+python -m twine check --strict dist-preflight/*
+python scripts/check_dist.py dist-preflight --install
+```
+
+Do not cut the stable tag until:
+
+1. [Milestone v1.0.0](https://github.com/PINNeAPPle-Labs/PINNeAPPle/milestone/5) has explicit dispositions, with
+   evidence for closed items and a written reason for any deferral. In particular, reconcile the compatibility
+   matrix, install profiles, docs, and benchmarks in [#1135](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1135).
+2. The release commit's full suite, install extras, and documentation are green. On the baseline main commit the
+   full suite, Flow, test shard declaration and Hub index were red. The shard declaration and selected Flow
+   palette check are addressed here; the remaining Flow coverage, Hub and full-suite failures are not waived.
+   Regenerate the Lab catalogue for the candidate and check the actual results before publishing.
+3. Reconcile the unreleased fragments, document upgrade notes, and make the version and dated changelog agree.
+   Verify Trusted Publishing using the planned prerelease path, then apply the observation period in
+   [#1134](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1134). A locally built package is not evidence of an
+   upload. After tagging an approved build, verify the actual artifacts on both GitHub and PyPI with a clean install.
+
+### When hosted Actions is unavailable
+
+Keep the same verification gates. Run and record them on a reviewable commit locally or on another authorized
+runner; a local Linux run does not stand in for macOS or Windows results. Use a fresh output directory for the
+exact version and commit, and build the source archive and the wheel together. Verify the files, clean installs,
+CLI, and the expected version before upload. Keep SHA-256 digests next to the local artifacts, not in the set
+passed to Twine.
+
+PyPI accepts a [manual Twine upload](https://docs.pypi.org/publishing/publishing-to-pypi/) by a maintainer
+with a project-scoped API token. Enter it privately at the Twine prompt; do not put it in a command, commit,
+log, or chat. Use the approved release files only, then verify the published version and download digests against
+the local artifacts. This path does not rewrite repository protections, waive verification, or make a candidate stable.
+
+### Decision for the first 1.0 delivery
+
+The maintainer has decided not to require two weeks of candidate observation
+before the first 1.0 delivery and has removed JOSS submission from this delivery.
+Reproducible benchmarks remain in scope. The delivery may use version number
+`1.0.0` while keeping the **Beta** classifier and documenting exactly which
+checks did and did not run. This version number is ordered as a final release by
+PyPI and pip; classifiers do not prevent normal installs from selecting it.
+Use a new version number for subsequent fixes or a stability announcement.
+This decision does not mark missing checks or open issues as complete.

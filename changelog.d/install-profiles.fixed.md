@@ -1,0 +1,1 @@
+- Provide an explicit base `start` profile and align the combined research and all profiles with their documentation. Existing optional dependency names remain valid.

@@ -1,0 +1,121 @@
+{
+  "base": {
+    "baseline": {
+      "alpha": 0.25,
+      "amplitude": 100.0
+    },
+    "description": "1 m slab, analytic solution of the heat equation, fixed (x, t) mesh",
+    "fixed": {
+      "end_time_s": 0.1,
+      "length_m": 1.0
+    },
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:slab_1d",
+    "variables": [
+      {
+        "description": "thermal diffusivity [-]",
+        "kind": "continuous",
+        "lower": 0.15,
+        "name": "alpha",
+        "unit": "1",
+        "upper": 0.35
+      },
+      {
+        "description": "initial amplitude",
+        "kind": "continuous",
+        "lower": 60.0,
+        "name": "amplitude",
+        "unit": "K",
+        "upper": 140.0
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 13,
+    "max_wall_s": null,
+    "n_doe": 12,
+    "n_verify": 0,
+    "seed": 2,
+    "surrogate_evaluations": 100
+  },
+  "constraints": [],
+  "evaluator": {
+    "conditions": {
+      "end_time_s": 0.1,
+      "length_m": 1.0,
+      "n_t": 5.0,
+      "n_x": 7.0
+    },
+    "description": "analytic heat equation on a slab, returned with its (x, t) field",
+    "fidelity": "model",
+    "inputs": {
+      "alpha": "alpha",
+      "amplitude": "amplitude"
+    },
+    "outputs": [
+      {
+        "description": "",
+        "label": "hot end at the end time",
+        "name": "t_end_max",
+        "unit": "K"
+      },
+      {
+        "description": "",
+        "label": "centre at the end time",
+        "name": "t_centre_end",
+        "unit": "K"
+      }
+    ],
+    "settings": {
+      "pinn": {
+        "depth": 3,
+        "hidden": 32,
+        "lr": 0.01,
+        "pde_weight": 0.1
+      },
+      "pinn_steps": 250
+    },
+    "tool": "heat.slab_analytic"
+  },
+  "kind": "pinn",
+  "metadata": {
+    "evaluator_ref": "pinneapple_analysis.design_study.examples:slab_cooling",
+    "example": "slab",
+    "model": "the analytic solution of the heat equation, not a CFD solve",
+    "template": "slab_pinn"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": {
+      "coefficients": {
+        "alpha": "alpha"
+      },
+      "coords": {
+        "t": "t",
+        "x": "x"
+      },
+      "type": "heat"
+    }
+  },
+  "objectives": [
+    {
+      "label": "hot end",
+      "output": "t_end_max",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Fit the temperature field of a cooling slab over diffusivity and initial amplitude, informed by the heat equation, accurate enough to choose a diffusivity with.",
+  "title": "Slab cooling: a PINN of the temperature field over diffusivity and amplitude",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 3,
+    "min_verified": 0,
+    "surrogate_target": 0.15
+  }
+}

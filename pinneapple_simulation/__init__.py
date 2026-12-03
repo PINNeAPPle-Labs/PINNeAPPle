@@ -90,6 +90,8 @@ from .external_solvers import (
     OpenFOAMRunConfig, run_openfoam_case,
     write_sample_dict_cloud, run_sampling,
     read_sampled_scalar_field, export_bundle, openfoam_case_to_upd,
+    generate_case_family, CaseFamily, CaseDesign, DesignParameter, TemplateError,
+    field_statistics, FieldStatistics, available_times, latest_time,
     # Optional (may be None)
     MATLABEngine, run_matlab_script, run_matlab_function,
     load_mat, save_mat, mat_to_upd,
@@ -171,6 +173,8 @@ __all__ = [
     "OpenFOAMRunConfig", "run_openfoam_case",
     "write_sample_dict_cloud", "run_sampling",
     "read_sampled_scalar_field", "export_bundle", "openfoam_case_to_upd",
+    "generate_case_family", "CaseFamily", "CaseDesign", "DesignParameter", "TemplateError",
+    "field_statistics", "FieldStatistics", "available_times", "latest_time",
     "MATLABEngine", "run_matlab_script", "run_matlab_function",
     "load_mat", "save_mat", "mat_to_upd",
     "FMUSimConfig", "simulate_fmu", "fmu_to_upd",

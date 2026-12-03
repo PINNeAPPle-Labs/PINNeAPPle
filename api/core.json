@@ -4122,6 +4122,13 @@
     }
    }
   },
+  "pinneapple_neural.trainer.scipy_lbfgsb": {
+   "LBFGSBResult": {
+    "class": [],
+    "methods": {}
+   },
+   "minimize_lbfgsb": "def(params, loss_fn, *, maxiter=50000, maxfun=50000, maxcor=50, maxls=50, ftol=float(np.finfo(float).eps), gtol=1e-05, callback=None)"
+  },
   "pinneapple_neural.trainer.self_scaled_qn": {
    "SelfScaledQuasiNewton": {
     "class": [

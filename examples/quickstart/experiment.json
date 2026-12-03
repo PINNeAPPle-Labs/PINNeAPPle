@@ -41,8 +41,40 @@
   "12_text_to_twin.py",
   "13_variants_benchmark_inverse.py"
  ],
- "metrics": [],
- "checks": [],
+ "metrics": [
+  {
+   "name": "inverse.h_recovered",
+   "value": 24.97,
+   "unit": "W/m²K",
+   "how": "05_inverse_problem.py; least-squares fit of the fin_h preset, rounded as printed; reference h = 25.0 W/m²K"
+  },
+  {
+   "name": "inverse.held_out_rmse",
+   "value": 0.41,
+   "unit": "°C",
+   "how": "05_inverse_problem.py; RMSE against the reserved sensors from the fin_h preset, rounded as printed"
+  }
+ ],
+ "checks": [
+  {
+   "name": "laplace.reference_approved",
+   "passed": true,
+   "kind": "reference",
+   "how": "03_trust_card.py; APPROVED on the analytic Laplace field"
+  },
+  {
+   "name": "laplace.scaled_field_rejected",
+   "passed": true,
+   "kind": "reference",
+   "how": "03_trust_card.py; REJECT for a 20% scaled field against the unchanged Dirichlet reference"
+  },
+  {
+   "name": "water_hammer.preset_reference",
+   "passed": true,
+   "kind": "reference",
+   "how": "09_industrial_preset.py; preset.validate().all_pass returned True"
+  }
+ ],
  "files": {
   "figures": [],
   "videos": [],
@@ -56,8 +88,13 @@
  "status": "not curated",
  "lab": {},
  "provenance": {
-  "source": "register",
+  "source": "local smoke run of recipes 03, 05 and 09 using the 0.8.0 preflight wheel with archive-parity fixes",
   "methods": "inferred from names",
-  "git": "3e0b30f3"
+  "git": "c47802c80513588c3106773c238248fb81676a71",
+  "environment": {
+   "python": "3.12.16",
+   "platform": "Linux x86_64 CPU"
+  },
+  "created": "2026-12-03"
  }
 }

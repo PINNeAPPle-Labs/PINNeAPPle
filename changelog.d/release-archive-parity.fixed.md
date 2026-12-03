@@ -1,0 +1,1 @@
+- Package the advisor and surrogate pipeline in the source distribution and the wheel built from it. The release checks now catch missing source-package declarations, missing runtime files in either archive, and stale artifacts mixed into the output directory.

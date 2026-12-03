@@ -1,0 +1,121 @@
+{
+  "schema": "pinneapple.release-benchmark/1",
+  "protocol": "heat1d-dirichlet-decay-v1",
+  "release_target": "1.0.0",
+  "status": "preflight_not_a_release",
+  "base_source_revision": "36bcb43a75bfc9b91e6f2a1d54dd76eecef9a0d4",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "visible_logical_cpus": 9,
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cpu",
+    "pinneapple": "0.8.0"
+  },
+  "problem": {
+    "length_m": 0.2,
+    "thermal_diffusivity_m2_s": 0.0001,
+    "wall_temperature_k": 300.0,
+    "initial_sine_amplitude_k": 10.0,
+    "final_time_s": 20.0,
+    "seed": null,
+    "repeats": 5,
+    "reference": "300 + 10 exp(-alpha (pi/L)^2 t) sin(pi x/L)"
+  },
+  "baselines_not_run": [
+    "DeepXDE",
+    "PhysicsNeMo",
+    "PhysicsNeMo-Sym",
+    "neuraloperator"
+  ],
+  "rows": [
+    {
+      "grid_nodes": 21,
+      "dx_m": 0.01,
+      "dt_s": 0.4,
+      "steps": 50,
+      "diffusion_ratio": 0.4,
+      "pinneapple_crank_nicolson": {
+        "relative_l2_excess": 0.0010103727357505664,
+        "rmse_k": 0.004256535253769595,
+        "max_abs_k": 0.00616830559954451,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.0009207930000343367
+      },
+      "numpy_ftcs": {
+        "relative_l2_excess": 0.0014264123302075477,
+        "rmse_k": 0.006009242089682605,
+        "max_abs_k": 0.008708219108086723,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.00013291099998014033
+      }
+    },
+    {
+      "grid_nodes": 41,
+      "dx_m": 0.005,
+      "dt_s": 0.1,
+      "steps": 200,
+      "diffusion_ratio": 0.4,
+      "pinneapple_crank_nicolson": {
+        "relative_l2_excess": 0.0002533994806486951,
+        "rmse_k": 0.0010804708471751701,
+        "max_abs_k": 0.001546998825006085,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.0037640290000240384
+      },
+      "numpy_ftcs": {
+        "relative_l2_excess": 0.00035550240005114255,
+        "rmse_k": 0.0015158278082210515,
+        "max_abs_k": 0.0021703351321207265,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.0005440140000132487
+      }
+    },
+    {
+      "grid_nodes": 81,
+      "dx_m": 0.0025,
+      "dt_s": 0.025,
+      "steps": 800,
+      "diffusion_ratio": 0.4,
+      "pinneapple_crank_nicolson": {
+        "relative_l2_excess": 6.340049226468543e-05,
+        "rmse_k": 0.0002719971663744062,
+        "max_abs_k": 0.00038705875022060354,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.015800479000006362
+      },
+      "numpy_ftcs": {
+        "relative_l2_excess": 8.880712478875257e-05,
+        "rmse_k": 0.0003809952483579321,
+        "max_abs_k": 0.0005421657431270432,
+        "boundary_max_abs_k": 0.0,
+        "median_wall_s": 0.0021671110000056615
+      }
+    }
+  ],
+  "gates": {
+    "pinneapple_crank_nicolson": {
+      "observed_orders": [
+        1.9954021418391468,
+        1.99884762049216
+      ],
+      "passes": true
+    },
+    "numpy_ftcs": {
+      "observed_orders": [
+        2.004459874242809,
+        2.0011119693390254
+      ],
+      "passes": true
+    }
+  },
+  "passed": true
+}

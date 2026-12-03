@@ -37,21 +37,37 @@ DATA_FILES = [
 ]
 
 
-def wheel_packages() -> list[str]:
+def build_targets(pyproject: str | os.PathLike[str] | None = None) -> dict:
     try:
         import tomllib
     except ImportError:  # Python 3.10
         import tomli as tomllib
-    with open(os.path.join(ROOT, "pyproject.toml"), "rb") as f:
-        return list(tomllib.load(f)["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"])
+    with open(pyproject or os.path.join(ROOT, "pyproject.toml"), "rb") as f:
+        return tomllib.load(f)["tool"]["hatch"]["build"]["targets"]
+
+
+def wheel_packages() -> list[str]:
+    return list(build_targets()["wheel"]["packages"])
+
+
+def check_manifest(pyproject: str | os.PathLike[str] | None = None) -> list[str]:
+    """Detect declared wheel packages missing from the source distribution before building."""
+    targets = build_targets(pyproject)
+    includes = {p.removeprefix("/").rstrip("/") for p in targets["sdist"]["include"]}
+    return [
+        f"sdist include list is missing {pkg}/** (declared in wheel packages)"
+        for pkg in targets["wheel"]["packages"]
+        if f"{pkg}/**" not in includes
+    ]
 
 
 def _one(dist: str, pattern: str) -> str:
     found = sorted(glob.glob(os.path.join(dist, pattern)))
     if not found:
         sys.exit(f"no {pattern} in {dist}: run `python -m build` first")
-    return found[-1]
-
+    if len(found) != 1:
+        sys.exit(f"found {len(found)} files matching {pattern} in {dist}; use a fresh dist directory")
+    return found[0]
 
 def check_contents(dist: str, packages: list[str]) -> list[str]:
     sdist, wheel = _one(dist, "*.tar.gz"), _one(dist, "*.whl")
@@ -67,7 +83,11 @@ def check_contents(dist: str, packages: list[str]) -> list[str]:
         if init not in w_names:
             problems.append(f"wheel {os.path.basename(wheel)} has no {init}")
     for f in DATA_FILES:
-        if os.path.exists(os.path.join(ROOT, f)) and f not in w_names:
+        if not os.path.exists(os.path.join(ROOT, f)):
+            continue
+        if f not in s_names:
+            problems.append(f"sdist {os.path.basename(sdist)} has no {f}")
+        if f not in w_names:
             problems.append(f"wheel {os.path.basename(wheel)} has no {f}")
     return problems
 
@@ -107,7 +127,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-deps", action="store_true", help="with --install: reuse the current environment's deps")
     a = ap.parse_args(argv)
     packages = wheel_packages()
-    problems = check_contents(a.dist, packages)
+    problems = check_manifest() + check_contents(a.dist, packages)
     if a.install and not problems:
         problems += check_install(a.dist, packages, a.no_deps)
     for p in problems:

@@ -21,6 +21,7 @@ from . import (  # noqa: F401
     core_ts,
     design,
     design_optimization,
+    design_study,
     digital_twin,
     drone_design,
     electromagnetics,

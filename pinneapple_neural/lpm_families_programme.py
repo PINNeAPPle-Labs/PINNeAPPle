@@ -14,6 +14,7 @@ capacitor's Laplace problem, the channel's gradually-varied profile and the card
 from __future__ import annotations
 
 import math
+import warnings
 
 import numpy as np
 
@@ -46,15 +47,24 @@ def _cylindrical(n_s: int, n_t: int, length: float, radius: float) -> tuple[np.n
 
 
 def _colebrook(reynolds: float, relative_roughness: float) -> float:
-    """Darcy's friction factor from Colebrook-White, by Newton on the implicit equation (3 steps is 1e-6)."""
-    if reynolds < 2000.0:
-        return 64.0 / max(reynolds, 1e-9)
-    friction = 0.02
-    for _ in range(6):
-        left = 1.0 / math.sqrt(friction)
-        right = -2.0 * math.log10(relative_roughness / 3.7 + 2.51 / (reynolds * left))
-        friction = (1.0 / right) ** 2
-    return friction
+    """Darcy's friction factor from this library's canonical Colebrook-White, with the laminar floor below Re = 2000.
+
+    The family used to carry its own fixed-point copy of the equation, and the copy had ``2.51 / (Re * (1 / sqrt(f)))``
+    where Colebrook writes ``2.51 / (Re * sqrt(f))``: the Reynolds term came out ``f`` times too small (about 50x at
+    f = 0.02), so the factor behaved as if the pipe were in the fully rough regime. At Re = 49 800 and eps/D = 9e-4 it
+    returned 0.0192 against Colebrook's 0.0238 (a 19 % low pressure drop), and for a smooth pipe (eps = 0.5 um) 0.0095
+    against 0.0209 -- below the physical floor of a smooth pipe at that Reynolds number. Delegating to
+    :mod:`pinneapple_physics.closed_form.pipe_flow` keeps one implementation of the correlation in the library.
+
+    The correlation warns outside its own range (it holds for Re >= 4e3); the family declares its operating range in
+    ``operating_params`` and reports a design outside it by its own ``validate``, so the warning is not passed on."""
+    from pinneapple_physics.closed_form.pipe_flow import colebrook, laminar
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        if reynolds < 2000.0:
+            return laminar(max(reynolds, 1e-9))
+        return colebrook(reynolds, relative_roughness)
 
 
 # ==================================================================================================== 11. pipe flow
@@ -106,7 +116,7 @@ class PipeFlow(FieldFamily):
         return out
 
     def geometry_feature_values(self, spec: DesignSpec) -> dict[str, float]:
-        return {"n_bends": spec.geometry["n_bends"]}
+        return {"n_bends": float(spec.geometry.get("n_bends", 0.0) or 0.0)}
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         return _cylindrical(24, 12, spec.geometry["length_m"], 0.5 * spec.geometry["diameter_mm"] / 1000.0)
@@ -120,6 +130,9 @@ class PipeFlow(FieldFamily):
 
     def field(self, spec: DesignSpec) -> np.ndarray:
         g = spec.geometry
+        # n_bends is a discrete feature, and a design that does not say it is a straight run: reading it with [] made
+        # a client that followed only ``geometry_params`` fail with a KeyError the API could only report as a 404
+        n_bends = float(g.get("n_bends", 0.0) or 0.0)
         diameter = g["diameter_mm"] / 1000.0
         area = math.pi * diameter ** 2 / 4.0
         velocity = spec.operating["flow_m3h"] / 3600.0 / area
@@ -130,7 +143,7 @@ class PipeFlow(FieldFamily):
         dynamic = 0.5 * RHO_W * velocity ** 2
         length = g["length_m"]
         stations = np.asarray(self.points_and_normals(spec)[0])[:, 0]
-        losses = friction * (stations / diameter) + bend_k * g["n_bends"] * (stations / length)
+        losses = friction * (stations / diameter) + bend_k * n_bends * (stations / length)
         # the drop and not the absolute pressure: 101 kPa at the inlet is a constant the model learns in one step, and
         # the friction along the run is the whole of the physics here
         return (losses * dynamic / 1000.0)[:, None]

@@ -174,13 +174,21 @@ def held_out_report(model: Any, family: Any, hold_designs: list[Any], train_desi
 
 
 def point_gates(report: dict[str, Any], family: Any, *, designs: list[Any] | None = None,
-                predictions: list[Any] | None = None) -> list[dict[str, Any]]:
+                predictions: list[Any] | None = None,
+                evidence: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """The gate table for a point-cloud design space: what ran, what did not, and why.
 
-    ``accuracy`` and ``baseline`` always run. ``conservation``, ``boundary`` and ``residual`` need a structured bundle
-    with quadrature weights (they are the :mod:`pinneapple_veriphysics.surrogate_gates` checks, which is where they
-    live) — here each is reported as not applicable with that reason, unless the family declares its own check in
-    ``identity_checks``, in which case the family's check is what runs and its own tolerance decides.
+    ``accuracy`` and ``baseline`` are computed here from the report. ``conservation``, ``boundary`` and ``residual``
+    are **not computed here at all** any more: they come from ``evidence`` -- the gate table
+    :mod:`pinneapple_neural.lpm_stages.gates` wrote into the card at the end of training -- because two tables that
+    decide the same thing differently is worse than one table nobody can find.
+
+    The old path was the contradiction in practice: this function asked for ``identity_checks``, which none of the
+    seventy families defines, so it reported all three gates as "not applicable" while the training path ran them for
+    the twelve families that declare ``field_integral``/``field_boundaries``/``field_residual``. A reader of this table
+    concluded the model had no physical checks; the card said otherwise. With ``evidence`` given, the statuses here are
+    the card's statuses, and without it the three are "not run" with the reason -- still not a pass, and no longer a
+    claim about the family.
     """
     tol = float(getattr(family, "tolerance", 0.05))
     gates: list[dict[str, Any]] = [
@@ -193,13 +201,19 @@ def point_gates(report: dict[str, Any], family: Any, *, designs: list[Any] | Non
     ]
     hook = getattr(family, "identity_checks", None)
     for name in ("conservation", "boundary", "residual"):
+        recorded = (evidence or {}).get(name)
+        if recorded is not None:
+            gates.append({"check": name, "status": recorded.get("status", "not run"),
+                          "value": recorded.get("value"), "tolerance": recorded.get("tolerance"),
+                          "detail": recorded.get("detail", "recorded by the card, not recomputed here")})
+            continue
         if callable(hook) and designs is not None and predictions is not None:
             outcome = hook(name, designs, predictions)
             if outcome is not None:
                 gates.append(outcome)
                 continue
-        gates.append({"check": name, "status": "not applicable", "value": None, "tolerance": None,
-                      "detail": "a point cloud on a body's surface: no quadrature weights and no declared field "
-                                "equation, so this gate belongs to the structured-bundle path "
-                                "(pinneapple_veriphysics.surrogate_gates)"})
+        gates.append({"check": name, "status": "not run", "value": None, "tolerance": None,
+                      "detail": "the card carries no result for this check; the training path runs it for the "
+                                "families that declare field_integral/field_boundaries/field_residual, and this table "
+                                "reports what it recorded (pinneapple_neural.lpm_stages.gates)"})
     return gates

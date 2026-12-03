@@ -1,0 +1,146 @@
+{
+  "doi": "10.1016/j.aitf.2026.100040",
+  "dataset_revision": "58911fc77390a70a6c71da0612e02b4976976283",
+  "inputs_sha256": "8df81d447ea36fd16811b27cc3e6981b1c2c2163eb689765eac4659061330828",
+  "test_count": 50,
+  "pilot": true,
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "threads": 1,
+  "pod_s": 0.08692805300000828,
+  "pod_variance_fraction": 0.9932337352036634,
+  "temperature_plane_nodes": 11110,
+  "outside_dev_box_count": 10,
+  "pod_nn": [
+    {
+      "seed": 42,
+      "epochs": 388,
+      "fit_s": 2.401267453999992,
+      "predict_test_batch_median_s": 0.0005084000000010747,
+      "mae_k": 1.5119561739456922,
+      "rmse_k": 2.018056624043282,
+      "r2_flat": 0.9980975413492843,
+      "peak_mae_k": 3.317901824163048,
+      "inside_box": {
+        "mae_k": 1.4983670034067613,
+        "rmse_k": 2.006098261768198,
+        "r2_flat": 0.9981238644272385,
+        "peak_mae_k": 3.209176502205048
+      },
+      "outside_box": {
+        "mae_k": 1.5663128561014157,
+        "rmse_k": 2.0651977497923277,
+        "r2_flat": 0.997964132213652,
+        "peak_mae_k": 3.752803111995047
+      }
+    },
+    {
+      "seed": 43,
+      "epochs": 327,
+      "fit_s": 2.0227698090000104,
+      "predict_test_batch_median_s": 0.00045248049997326234,
+      "mae_k": 1.5146715426811102,
+      "rmse_k": 2.05272648142094,
+      "r2_flat": 0.99803161203645,
+      "peak_mae_k": 3.3259282312280116,
+      "inside_box": {
+        "mae_k": 1.508897298922003,
+        "rmse_k": 2.0351840583734178,
+        "r2_flat": 0.9980690670252533,
+        "peak_mae_k": 3.384744716809075
+      },
+      "outside_box": {
+        "mae_k": 1.5377685177175382,
+        "rmse_k": 2.1214460709159644,
+        "r2_flat": 0.9978517230120129,
+        "peak_mae_k": 3.090662288903758
+      }
+    },
+    {
+      "seed": 44,
+      "epochs": 443,
+      "fit_s": 2.779179268000007,
+      "predict_test_batch_median_s": 0.000514428499997166,
+      "mae_k": 1.5365744052259653,
+      "rmse_k": 2.060615248786859,
+      "r2_flat": 0.9980164536675703,
+      "peak_mae_k": 3.222460375584476,
+      "inside_box": {
+        "mae_k": 1.513668882582529,
+        "rmse_k": 2.0288377810202425,
+        "r2_flat": 0.9980810906356753,
+        "peak_mae_k": 3.173749439181789
+      },
+      "outside_box": {
+        "mae_k": 1.6281964957997097,
+        "rmse_k": 2.183104452582167,
+        "r2_flat": 0.9977250318803388,
+        "peak_mae_k": 3.4173041211952238
+      }
+    }
+  ],
+  "mean_field": {
+    "mae_k": 12.761862184392756,
+    "rmse_k": 15.551648836325782,
+    "r2_flat": 0.8870200409690802,
+    "peak_mae_k": 14.27937802734375
+  },
+  "pod_ridge": {
+    "mae_k": 1.4761274259614385,
+    "rmse_k": 2.022242803697813,
+    "r2_flat": 0.9980896403877889,
+    "peak_mae_k": 3.447718619566998
+  },
+  "pod_projection_floor": {
+    "mae_k": 0.944450177386777,
+    "rmse_k": 1.3922060584890643,
+    "r2_flat": 0.9990945685628551,
+    "peak_mae_k": 3.151392243217283
+  },
+  "seed_spread_mean_k": 0.42667701000836356,
+  "ledger": [
+    {
+      "check_id": "split_integrity",
+      "name": "split_integrity",
+      "category": "",
+      "tool": "coldplate/run.py",
+      "tool_version": "",
+      "inputs_sha256": "8df81d447ea36fd16811b27cc3e6981b1c2c2163eb689765eac4659061330828",
+      "outputs": {
+        "development": 100,
+        "test": 50
+      },
+      "started_at": "2026-12-03T19:16:16.835Z",
+      "finished_at": "2026-12-03T19:16:16.835Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "8fe98f692c00ce6f1efdc87ae1afa41210ed36976211ae56d9be6e127934eec7"
+    },
+    {
+      "check_id": "temperature_sanity",
+      "name": "temperature_sanity",
+      "category": "",
+      "tool": "coldplate/run.py",
+      "tool_version": "",
+      "inputs_sha256": "8df81d447ea36fd16811b27cc3e6981b1c2c2163eb689765eac4659061330828",
+      "outputs": {
+        "min_prediction_k": 302.52802898218386,
+        "required": "finite and > 0 K"
+      },
+      "started_at": "2026-12-03T19:16:16.836Z",
+      "finished_at": "2026-12-03T19:16:16.836Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "150c1be9ddb1dee10f6d9be77b42fcdd874dcd598e516635a65c8e670fe58146"
+    }
+  ],
+  "not_run": [
+    "3D momentum/energy balances",
+    "PDE residual",
+    "mesh convergence",
+    "calibrated predictive uncertainty",
+    "experimental validation"
+  ]
+}

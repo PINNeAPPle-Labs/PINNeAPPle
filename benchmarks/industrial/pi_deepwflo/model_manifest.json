@@ -1,0 +1,19 @@
+{
+  "architecture": {
+    "in_channels": 2,
+    "out_channels": 2,
+    "width": 16,
+    "modes1": 8,
+    "modes2": 8,
+    "layers": 3,
+    "use_grid": true,
+    "padding": 5
+  },
+  "seed": 42,
+  "epochs": 32,
+  "format": "NumPy ZIP state dict, no pickle",
+  "num_parameters": 99234,
+  "sha256": "a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b",
+  "file": "pinneapple-fno-seed42.npz",
+  "reload_max_abs_difference": 0.0
+}

@@ -1,0 +1,49 @@
+{
+ "variant": "rans_coarse",
+ "case_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+ "kind": "rans",
+ "solver": "OpenFOAM simpleFoam, k-omega SST, h_wall = 2.5e-3 c",
+ "mesh": {
+  "h_wall": 0.0025,
+  "bl_layers": 8,
+  "bl_ratio": 1.2,
+  "bl_thickness": 0.008,
+  "h_far": 1.2
+ },
+ "work": "/Users/yanbarros/Documents/GitHub/wt-airfrans-proof/examples/end_to_end/airfrans_verification/_runs/cfd/rans_coarse/rans_coarse/airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+ "reynolds": 5213719.631570102,
+ "aoa_deg": -4.91,
+ "speed_ms": 80.803,
+ "run": {
+  "procs": 2,
+  "checkMesh_s": 116.91998054100259,
+  "checkMesh_ok": true,
+  "solver_s": 176.01003162500274,
+  "solver_ok": false
+ },
+ "coefficients": {},
+ "mesh_quality": {
+  "ok": true,
+  "failed_checks": 0,
+  "cells": 12046,
+  "nonorth_max": 35.362274,
+  "nonorth_avg": 5.2513849,
+  "skew_max": 1.148743,
+  "aspect_max": 3.1754667,
+  "min_volume": 3.9735171e-09,
+  "bbox": [
+   -11.45,
+   -12.0,
+   0.0,
+   12.55,
+   12.0,
+   0.01
+  ]
+ },
+ "solver_log": {
+  "iterations": 0,
+  "fatal": true
+ },
+ "ok": false,
+ "seconds": 554.8
+}

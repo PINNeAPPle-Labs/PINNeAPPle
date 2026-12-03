@@ -266,7 +266,7 @@ def integral_quantities(identity: CaseIdentity, grid: np.ndarray) -> dict[str, A
 # ------------------------------------------------------------------------------------- the RANS runs
 def rans_settings(variant: str) -> dict[str, Any]:
     """How the RANS variant is set up."""
-    return {"mesh": dict(RANS_MESH[variant]), "iterations": 2500, "turbulence": variant != "laminar",
+    return {"mesh": dict(RANS_MESH[variant]), "iterations": 1500, "turbulence": variant != "laminar",
             "solver": VARIANTS[variant].solver}
 
 
@@ -311,10 +311,17 @@ def run_rans(identity: CaseIdentity, variant: str, folder: str, *, grid: np.ndar
             u = np.asarray(sampled["U"], float)
             bad = (np.abs(p) > 1e100) | (np.abs(u).max(axis=1) > 1e100)
             frictionless = np.linalg.norm(u, axis=1) / identity.speed_ms
-            record["cp_field"] = np.where(bad, np.nan, 2.0 * p / identity.speed_ms ** 2)[:n_lattice].tolist()
-            record["speed_field"] = np.where(bad, np.nan, frictionless)[:n_lattice].tolist()
-            record["u_field"] = np.where(bad, np.nan, u[:, 0] / identity.speed_ms)[:n_lattice].tolist()
-            record["v_field"] = np.where(bad, np.nan, u[:, 1] / identity.speed_ms)[:n_lattice].tolist()
+            # the probes cover the lattice *outside* the section; the field is scattered back onto the whole lattice
+            # so that every method's picture is the same shape and the same points
+            def full(compact):
+                out = np.full(len(grid), np.nan)
+                out[~inside] = compact
+                return out.tolist()
+
+            record["cp_field"] = full(np.where(bad, np.nan, 2.0 * p / identity.speed_ms ** 2)[:n_lattice])
+            record["speed_field"] = full(np.where(bad, np.nan, frictionless)[:n_lattice])
+            record["u_field"] = full(np.where(bad, np.nan, u[:, 0] / identity.speed_ms)[:n_lattice])
+            record["v_field"] = full(np.where(bad, np.nan, u[:, 1] / identity.speed_ms)[:n_lattice])
             record["cp_wall"] = np.where(bad, np.nan, 2.0 * p / identity.speed_ms ** 2)[n_lattice:].tolist()
             record["wall_speed_ratio"] = float(np.nanmax(frictionless[n_lattice:]))
             _, _, which = surface_samples(identity)
@@ -474,10 +481,14 @@ def judge(variant: str, records: list[dict[str, Any]], truth: dict[str, dict[str
                                   value=float(min(stagnation)) if stagnation else None, threshold=0.85,
                                   message="a stagnation point on the section reaches Cp = 1", critical=True))
     if spec.kind in ("panel", "integral"):
-        gap = max((r.get("kutta_gap") or 0.0) for r in records) if records else None
-        checks.append(VC.CheckVerdict("kutta_trailing_edge", "physics", passed=(gap < 0.05) if gap is not None else None,
-                                      value=float(gap) if gap is not None else None, threshold=0.05,
-                                      message="the pressure is continuous across the trailing edge"))
+        # the lift the surface pressure integrates to against the lift the prescribed circulation implies: two
+        # independent computations of one number, and the check is blind when the record carries only one of them
+        gaps = [abs(r["cl"] - r["kj_lift"]) / abs(r["kj_lift"])
+                for r in records if r.get("cl") is not None and r.get("kj_lift")]
+        checks.append(VC.CheckVerdict("kutta_joukowski", "physics", passed=(max(gaps) < 0.05) if gaps else None,
+                                      value=float(max(gaps)) if gaps else None, threshold=0.05,
+                                      message="the lift the pressure integrates to matches the lift the circulation "
+                                              "implies"))
 
     # the validation group: one check per quantity the use depends on, over every case, against the declared tolerance
     for quantity in ("cd", "cl"):

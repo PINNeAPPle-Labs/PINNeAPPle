@@ -42,11 +42,15 @@ def main() -> int:
                     for case_id in truth if os.path.exists(os.path.join(folder, f"{case_id}.json"))}
         records[variant] = per_case
         errors = verification["errors"][variant]
-        worst = max(per_case, key=lambda c: max(v["error_pct"] or 0.0 for v in errors[c].values()))
+        usable = [c for c in per_case if per_case[c].get("ok")]
+        if not usable:
+            continue
+        worst = max(usable, key=lambda c: max(v["error_pct"] or 0.0 for v in errors[c].values()))
         identity = CaseIdentity.from_name(worst)
         figures.method_figure(identity, per_case[worst], truth[worst], judged, errors[worst],
                               os.path.join(FIGURES, f"{variant}.png"))
         rows.append({"variant": variant, "title": judged["title"], "status": judged["status"],
+                     "n_cases": len(per_case), "n_usable": len(usable),
                      "reason": judged["reason"], "errors": errors, "worst_case": worst,
                      "figure": f"figures/{variant}.png",
                      "checks": {c["check_id"]: c["passed"] for c in judged["checks"]}})
@@ -104,9 +108,13 @@ def main() -> int:
             lines.append(f"- checks that failed: {', '.join(f'`{k}`' for k in failed)}")
         if skipped:
             lines.append(f"- checks that did not apply: {', '.join(f'`{k}`' for k in skipped)}")
-        lines += ["", "| case | Cd | Cd (release) | error | Cl | Cl (release) | error |", "|---|---|---|---|---|---|---|"]
+        lines += ["", f"{row['n_usable']} of {row['n_cases']} cases produced an answer.", "",
+                  "| case | Cd | Cd (release) | error | Cl | Cl (release) | error |", "|---|---|---|---|---|---|---|"]
         for case_id, error in row["errors"].items():
             cd, cl = error["cd"], error["cl"]
+            if cd["measured"] is None or cl["measured"] is None:
+                lines.append(f"| `{case_id}` | — | {cd['reference']:.5f} | — | — | {cl['reference']:+.4f} | — |")
+                continue
             lines.append(f"| `{case_id}` | {cd['measured']:.5f} | {cd['reference']:.5f} | "
                          f"{cd['error_pct']:.1f} % | {cl['measured']:+.4f} | {cl['reference']:+.4f} | "
                          f"{cl['error_pct']:.1f} % |")

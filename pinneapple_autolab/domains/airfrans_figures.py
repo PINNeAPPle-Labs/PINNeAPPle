@@ -42,16 +42,33 @@ def style() -> None:
     })
 
 
-def _grid(field: Iterable[float] | None, spec: dict[str, Any]) -> np.ndarray | None:
+def _grid(record: dict, key: str, spec: dict[str, Any]) -> np.ndarray | None:
+    """A recorded field as an image: the lattice is raveled x-major, so the array is (nx, ny) transposed.
+
+    A RANS record may carry the field only where the probes landed (outside the section); it is scattered back onto
+    the whole lattice using the mask the same run recorded, so every method's picture has the same shape.
+    """
+    field = record.get(key)
     if not field:
         return None
     values = np.asarray(field, float)
-    return values.reshape(int(spec["ny"]), int(spec["nx"]))
+    nx, ny = int(spec["nx"]), int(spec["ny"])
+    if values.size != nx * ny:
+        inside = record.get("inside")
+        if not inside:
+            return None
+        full = np.full(nx * ny, np.nan)
+        mask = ~np.asarray(inside, bool)
+        if mask.sum() != values.size:
+            return None
+        full[mask] = values
+        values = full
+    return values.reshape(nx, ny).T
 
 
 def _streamlines(ax, record: dict, spec: dict, *, color: str = "#e9ecef") -> None:
-    u = _grid(record.get("u_field"), spec)
-    v = _grid(record.get("v_field"), spec)
+    u = _grid(record, "u_field", spec)
+    v = _grid(record, "v_field", spec)
     if u is None or v is None:
         return
     x = np.linspace(spec["x"][0], spec["x"][1], int(spec["nx"]))
@@ -79,20 +96,22 @@ def method_figure(identity, record: dict[str, Any], truth: dict[str, float] | No
     status = judged.get("status", "unvalidated")
     colour = STATUS_COLOR.get(status, MUTED)
     figure = plt.figure(figsize=(13.4, 7.6))
-    grid = GridSpec(2, 3, figure=figure, width_ratios=(1.55, 1.0, 1.0), height_ratios=(1.0, 0.72),
-                    hspace=0.34, wspace=0.28, left=0.055, right=0.975, top=0.86, bottom=0.13)
+    grid = GridSpec(2, 3, figure=figure, width_ratios=(1.42, 1.05, 1.05), height_ratios=(1.0, 0.62),
+                    hspace=0.36, wspace=0.30, left=0.05, right=0.975, top=0.855, bottom=0.10)
 
     # ------------------------------------------------------------------ the field
-    ax = figure.add_subplot(grid[:, 0])
-    cp = _grid(record.get("cp_field"), spec)
+    ax = figure.add_subplot(grid[0, 0])
+    cp = _grid(record, "cp_field", spec)
     if cp is not None:
         x = np.linspace(spec["x"][0], spec["x"][1], int(spec["nx"]))
         y = np.linspace(spec["y"][0], spec["y"][1], int(spec["ny"]))
         limit = float(np.nanpercentile(np.abs(cp), 98)) or 1.0
         mesh = ax.pcolormesh(x, y, np.clip(cp, -limit, limit), cmap="RdBu_r", shading="auto",
                              vmin=-limit, vmax=limit, zorder=1)
-        bar = figure.colorbar(mesh, ax=ax, fraction=0.045, pad=0.02)
-        bar.set_label("Cp = (p − p∞) / ½ρU∞²", color="#c9ced4")
+        bar = figure.colorbar(mesh, ax=ax, fraction=0.04, pad=0.012)
+        bar.set_label("Cp", color="#c9ced4")
+        bar.ax.yaxis.set_label_position("left")
+        bar.ax.yaxis.set_ticks_position("left")
         bar.outline.set_edgecolor("#3a4046")
         _streamlines(ax, record, spec)
     loop = identity.loop(n=400, te_radius=0.0)
@@ -139,10 +158,28 @@ def method_figure(identity, record: dict[str, Any], truth: dict[str, float] | No
         ax.axhline(0.0, color="#3a4046", linewidth=0.8)
         for i, (m, r) in enumerate(zip(measured, reference, strict=True)):
             if r:
-                ax.text(i, max(m, r) * 1.06, f"{abs(m - r) / abs(r) * 100:.1f}%", ha="center", fontsize=8,
-                        color="#e9ecef")
+                ax.text(i, min(0.0, min(measured)) - 0.10 * max(abs(v) for v in measured + reference),
+                        f"{abs(m - r) / abs(r) * 100:.1f} %", ha="center", fontsize=8.4, color="#e9ecef")
         ax.legend(loc="upper left")
     ax.set_title("coefficients against the release", loc="left", fontsize=10)
+
+    # ------------------------------------------------------------------ every check, and whether it ran
+    ax = figure.add_subplot(grid[1, 0])
+    ax.axis("off")
+    checks = judged.get("checks", [])
+    ax.text(0.0, 1.02, "the checks the layer ran", transform=ax.transAxes, color="#c9ced4", fontsize=9.4,
+            fontweight="bold", va="bottom")
+    for i, check in enumerate(checks[:9]):
+        y = 0.90 - i * 0.105
+        passed = check.get("passed")
+        mark = "—" if passed is None else ("ok" if passed else "FAIL")
+        colour = MUTED if passed is None else (GREEN if passed else RUST)
+        ax.text(0.0, y, f"{check['check_id']}", transform=ax.transAxes, color="#d7dbdf", fontsize=8.4,
+                va="center", family="DejaVu Sans Mono")
+        ax.text(0.72, y, mark, transform=ax.transAxes, color=colour, fontsize=8.4, va="center",
+                fontweight="bold", family="DejaVu Sans Mono")
+        ax.text(0.80, y, str(check.get("category", ""))[:10], transform=ax.transAxes, color=MUTED, fontsize=7.6,
+                va="center")
 
     # ------------------------------------------------------------------ the verdict
     ax = figure.add_subplot(grid[1, 1:])
@@ -176,8 +213,9 @@ def parity_figure(rows: list[dict[str, Any]], out_png: str, *, tolerance_pct: fl
     for ax, quantity, label in zip(axes, ("cd", "cl"), ("Cd", "Cl"), strict=True):
         values = []
         for i, row in enumerate(rows):
-            points = np.asarray([[r["measured"], r["reference"]] for r in row["errors"][quantity]
-                                 if r.get("measured") is not None], float)
+            points = np.asarray([[r[quantity]["measured"], r[quantity]["reference"]]
+                                 for r in row["errors"].values()
+                                 if r.get(quantity, {}).get("measured") is not None], float)
             if not len(points):
                 continue
             values.append(points)

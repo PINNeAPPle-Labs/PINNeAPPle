@@ -33,6 +33,15 @@ python -m pip install 'pinneapple[start]'
 Use the normal PyTorch build on macOS. The base does not include CAD packages
 or external solver binaries; PyTorch itself remains required.
 
+In one clean Linux/x86-64 Python 3.12 virtual environment built from the
+1.0.0 Beta wheel, selecting the CPU PyTorch wheel took 5.8 seconds and
+installing the remaining base took 5.6 seconds with a warm package cache.
+The final environment was 1.2 GiB by `du -sh`, including PyTorch and
+transitive dependencies; that size is not a download estimate. The installed
+CLI passed `doctor start`. The other four profiles resolved to wheels on
+that platform in a dry run, but this did not execute their optional tools
+or verify installation on macOS or Windows.
+
 Then check the machine, not just the import:
 
 ```bash

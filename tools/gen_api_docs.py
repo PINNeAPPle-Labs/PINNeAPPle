@@ -242,11 +242,11 @@ def main() -> None:
     # api/index.md
     with mkdocs_gen_files.open(DOCS_API_DIR / "index.md", "w") as f:
         f.write("# Legacy module explorer\n\n[Stable core API reference](core/index.md) · [Experimental index](experimental.md)\n\n")
-        f.write("Generated from docstrings.\n\n")
+        f.write("Historical module index. The checked stable snapshot is the compatibility contract.\n\n")
         f.write("## Packages\n\n")
         for name in TARGET_PACKAGES:
             # link para pasta do pacote (index.md)
-            f.write(f"- [{name}]({name}/)\n")
+            f.write(f"- [{name}]({name}/index.md)\n")
 
     # Leave the checked-in docs/SUMMARY.md as the navigation source.
 
@@ -269,7 +269,11 @@ def main() -> None:
 
             with mkdocs_gen_files.open(out, "w") as f:
                 f.write(f"# {import_path}\n\n")
-                f.write(f"::: {import_path}\n")
+                f.write("[Stable API](%s) · [Experimental index](%s)\n\n" % (
+                    "../" * len(rel.parts) + "core/index.md",
+                    "../" * len(rel.parts) + "experimental.md",
+                ))
+                f.write("Historical module path; this page does not declare a stable API.\n")
 
         pkg_index = DOCS_API_DIR / pkg_name / "index.md"
         with mkdocs_gen_files.open(pkg_index, "w") as f:
@@ -282,8 +286,7 @@ def main() -> None:
                     f.write(f"- [{label}]({link})\n")
             else:
                 f.write("_No public submodules found._\n")
-            f.write("\n\n## Package API\n\n")
-            f.write(f"::: {pkg_name}\n")
+            f.write("\n[Stable API](../core/index.md) · [Experimental index](../experimental.md)\n")
 
 # mkdocs-gen-files executes registered scripts via runpy.run_path.
 if __name__ in {"__main__", "<run_path>"}:

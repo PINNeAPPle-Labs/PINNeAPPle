@@ -209,27 +209,6 @@ def load_pt(path: str) -> list[PhysicalSample]:
 # -------------------------
 # HDF5
 # -------------------------
-def save_hdf5(samples: Sequence[PhysicalSample], path: str) -> None:
-    """
-    Save PhysicalSamples to an HDF5 file.
-
-    Strategy:
-      - store each sample as a torch-saved binary blob (portable, supports tensors)
-      - store small manifest attrs
-    """
-    import h5py  # optional
-
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with h5py.File(path, "w") as f:
-        f.attrs["count"] = len(samples)
-        f.attrs["format"] = "upd_v1_or_legacy_v0"
-
-        blobs = []
-        for s in samples:
-            obj = _to_payload(s)
-            blobs.append(torch.save(obj, _BytesIO(), _use_new_zipfile_serialization=True))  # placeholder
-
-
 # NOTE: We need a real BytesIO helper; keep below outside the HDF5 function to avoid import cycles.
 class _BytesIO:
     """
@@ -247,6 +226,11 @@ class _BytesIO:
 
 
 def save_hdf5(samples: Sequence[PhysicalSample], path: str) -> None:
+    """Save ``PhysicalSample``s as an HDF5 file of torch-saved blobs, one row per sample.
+
+    (This module used to define ``save_hdf5`` twice: the first copy built the blobs and then dropped them on the
+    floor -- a ``torch.save`` whose result was never written -- so the module that won the name was decided by
+    definition order. The dead copy is gone; this is the one.)"""
     import h5py  # optional
     import numpy as np
 

@@ -217,6 +217,11 @@ class Mesh(_Model):
             raise ValueError("a grid mesh declares at least one axis (with its coordinates)")
         if self.kind == "grid" and len({a.name for a in self.axes}) != len(self.axes):
             raise ValueError("axis names must be unique")
+        if self.kind == "point-cloud" and self.nodes is None:
+            # a point cloud is a bag of points, and the only thing that makes it one is the (n_points, dim) array.
+            # Without it the kind is a claim with nothing behind it -- and nothing validated the fields against it,
+            # because `_fields_on_mesh` only ran for grids.
+            raise ValueError("a point cloud needs nodes: the (n_points, dim) array of the points")
         if self.kind == "unstructured":
             if self.nodes is None:
                 raise ValueError("an unstructured mesh needs nodes")
@@ -527,6 +532,20 @@ class BundleManifest(_Model):
     @model_validator(mode="after")
     def _fields_on_mesh(self) -> BundleManifest:
         """A field's shape has to be the shapes of the axes it names (plus one component axis if it is a vector)."""
+        if self.mesh.kind == "point-cloud":
+            # A cloud has one dimension and no axes: the only shape rule that can bite is "one value per point", and
+            # it is the rule that separates a field on the cloud from a field on some other cloud.
+            nodes = self.mesh.nodes
+            if nodes is not None:
+                for f in self.fields.variables:
+                    if f.axes:
+                        raise ValueError(f"field '{f.name}' indexes axes {list(f.axes)} on a point cloud, which has "
+                                         "none; leave `axes` empty and let the leading dimension be the points")
+                    body = tuple(f.data.shape[:-1]) if f.is_vector else tuple(f.data.shape)
+                    if body and int(body[0]) != int(nodes.shape[0]):
+                        raise ValueError(f"field '{f.name}' has {body[0]} samples and the cloud has "
+                                         f"{nodes.shape[0]} points")
+            return self
         if self.mesh.kind != "grid":
             return self
         axes = set(self.mesh.axis_names)

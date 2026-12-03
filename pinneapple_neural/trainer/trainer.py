@@ -35,6 +35,45 @@ from .metrics import Metrics, Metric, default_metrics, MetricBundle
 LossOut = Union[torch.Tensor, dict[str, torch.Tensor]]
 
 
+def amp_settings(enabled: bool, device: torch.device) -> tuple[bool, torch.dtype | None]:
+    """Whether mixed precision runs on this device, and in which dtype.
+
+    ``float16`` is what CUDA wants and what needs a loss scaler; ``bfloat16`` is what CPU wants and does not (its
+    exponent range is float32's); MPS is left out on purpose, because ``torch.autocast("mps")`` still refuses the
+    operators a physics model is made of and a half-precision path that silently falls back per-operator is a
+    measurement nobody can reproduce. Asking for ``amp`` on an unsupported device is therefore a no-op, not an error --
+    the same run has to work everywhere the campaign runs it."""
+    if not enabled:
+        return False, None
+    if device.type == "cuda":
+        return True, torch.float16
+    if device.type == "cpu":
+        return True, torch.bfloat16
+    return False, None
+
+
+def autocast_context(enabled: bool, dtype: torch.dtype | None, device: torch.device):
+    """The autocast context, or a no-op one -- one call site for every device."""
+    if not enabled or dtype is None:
+        from contextlib import nullcontext
+        return nullcontext()
+    return torch.amp.autocast(device_type=device.type, dtype=dtype)
+
+
+def _normalizers_of(preprocess: Any) -> dict[str, Any] | None:
+    """The fitted preprocessing state, or ``None`` when there is none to carry.
+
+    ``Checkpoint.normalizers`` has existed since #76 and nothing ever filled it, which is why a resumed or served model
+    lost the normalization even when the pipeline had fitted one."""
+    if preprocess is None or not hasattr(preprocess, "state_dict"):
+        return None
+    try:
+        state = preprocess.state_dict()
+    except Exception:                                          # a step that cannot describe itself is not a crash
+        return None
+    return state or None
+
+
 @dataclass
 class TrainConfig:
     epochs: int = 50
@@ -43,6 +82,11 @@ class TrainConfig:
     grad_clip: float = 0.0
     amp: bool = False
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
+    #: Micro-batches per optimizer step. The gradient of ``k`` micro-batches of size ``b`` is the gradient of one batch
+    #: of size ``k·b`` (to floating point), which is the only way to get a large effective batch on this machine: a 3-D
+    #: field at batch 64 does not fit, the same data in eight steps of eight does. The per-batch loss is divided by
+    #: ``k`` so the loss curve stays comparable with the un-accumulated run.
+    accumulate_grad_batches: int = 1
 
     # auditability
     seed: int | None = None
@@ -279,7 +323,10 @@ class Trainer:
             # a factory is the only way to schedule the optimizer this class builds itself; an instance is stepped as
             # given (and may schedule an optimizer of its own)
             self.scheduler = self.scheduler(opt)
-        scaler = torch.cuda.amp.GradScaler(enabled=bool(cfg.amp) and device.type == "cuda")
+        amp_on, amp_dtype = amp_settings(bool(cfg.amp), device)
+        # the scaler exists for float16 only: bfloat16 has float32's exponent range and scaling it would divide a
+        # loss that did not need the help
+        scaler = torch.amp.GradScaler(device.type, enabled=amp_on and amp_dtype is torch.float16)
 
         logger = RunLogger(cfg.log_dir, cfg.run_name) if is_rank0 else None
         if logger is not None:
@@ -327,6 +374,10 @@ class Trainer:
                 self.scheduler.load_state_dict(extra["scheduler"])
             if extra.get("loss_balancer") is not None and self.loss_balancer is not None:
                 self.loss_balancer.load_state_dict(extra["loss_balancer"])
+            if saved.normalizers and self.preprocess is not None:
+                # the normalizer used to live only in the process that fitted it: a model reloaded by somebody else
+                # normalized its inputs differently and nobody could tell from the weights
+                self.preprocess.load_state_dict(saved.normalizers)
             restore_rng(extra.get("rng"))
             if is_rank0 and logger is not None:
                 logger.log({"resumed_from": cfg.resume_from, "start_epoch": start_epoch,
@@ -343,7 +394,17 @@ class Trainer:
             tr_total, n_tr = 0.0, 0
             tr_parts: dict[str, float] = {}
 
-            for raw in train_loader:
+            accumulate = max(1, int(cfg.accumulate_grad_batches))
+            step_index = -1
+
+            def optimizer_step() -> None:
+                if cfg.grad_clip and cfg.grad_clip > 0:
+                    scaler.unscale_(opt)
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
+                scaler.step(opt)
+                scaler.update()
+
+            for step_index, raw in enumerate(train_loader):
                 batch = self._xy_batch(raw)
                 if self.preprocess is not None:
                     batch = self.preprocess.apply(batch)
@@ -354,12 +415,11 @@ class Trainer:
                     x = batch.get("x_col", None)
                 if x is None:
                     raise ValueError("Batch must include 'x' or 'x_col'.")
-                if x is None:
-                    raise ValueError("Batch must include 'x' or 'x_col'.")
 
-                opt.zero_grad(set_to_none=True)
+                if step_index % accumulate == 0:
+                    opt.zero_grad(set_to_none=True)
 
-                with torch.cuda.amp.autocast(enabled=bool(cfg.amp) and device.type == "cuda"):
+                with autocast_context(amp_on, amp_dtype, device):
                     y_hat_raw = self.model(x)
                     y_hat = self._unwrap_pred(y_hat_raw, batch=batch)
                     loss_out = self.loss_fn(self.model, y_hat, batch)
@@ -367,14 +427,12 @@ class Trainer:
                     losses = self._add_constraint_penalty(losses, y_hat, batch)
                     loss = losses["total"]
 
-                scaler.scale(loss).backward()
+                # divided by the number of micro-batches, so accumulating k of them gives the gradient of one batch of
+                # k·b and the loss curve is the one the un-accumulated run would have drawn
+                (scaler.scale(loss) / accumulate).backward()
 
-                if cfg.grad_clip and cfg.grad_clip > 0:
-                    scaler.unscale_(opt)
-                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
-
-                scaler.step(opt)
-                scaler.update()
+                if (step_index + 1) % accumulate == 0:
+                    optimizer_step()
 
                 bs = int(x.shape[0]) if isinstance(x, torch.Tensor) and x.ndim > 0 else 1
                 tr_total += float(loss.item()) * bs
@@ -384,6 +442,9 @@ class Trainer:
                     if not isinstance(v, torch.Tensor):
                         continue
                     tr_parts[k] = tr_parts.get(k, 0.0) + float(v.detach().item()) * bs
+
+            if step_index >= 0 and (step_index + 1) % accumulate != 0:
+                optimizer_step()          # the tail of an epoch whose length is not a multiple of the accumulation
 
             train_total = tr_total / max(1, n_tr)
             train_parts = {k: v / max(1, n_tr) for k, v in tr_parts.items()}
@@ -488,17 +549,27 @@ class Trainer:
             if is_rank0 and cfg.save_best and select < best_val:
                 best_val = select
                 best_path = os.path.join(cfg.log_dir, f"{cfg.run_name}.best.pt")
+                # the same resume payload ``save_last`` carries: a ``.best.pt`` used to hold the weights, the optimizer
+                # and a meta block, so resuming from it silently restarted the LR schedule and the RNG. Two files with
+                # the same extension and different amounts of state is how a run continues from the wrong place.
                 ckpt = Checkpoint(
                     model_state=self.model.state_dict(),
                     optim_state=opt.state_dict(),
                     cfg=asdict(cfg),
+                    normalizers=_normalizers_of(self.preprocess),
                     meta={
                         "epoch": epoch,
                         "best_val": best_val,
                         "metrics": metrics_dict,
                         "train_parts": train_parts,
                         "val_parts": val_parts,
+                        "history": list(history),
                     },
+                    resume={"epoch": epoch, "history": list(history), "best_val": best_val, "best_path": best_path,
+                            "rng": rng_state(), "scaler": scaler.state_dict(),
+                            "scheduler": None if self.scheduler is None else self.scheduler.state_dict(),
+                            "loss_balancer": (self.loss_balancer.state_dict()
+                                              if hasattr(self.loss_balancer, "state_dict") else None)},
                 )
                 save_checkpoint(best_path, ckpt)
 
@@ -511,6 +582,7 @@ class Trainer:
                 save_checkpoint(cfg.save_last, Checkpoint(
                     model_state={k: v.detach().cpu().clone() for k, v in self.model.state_dict().items()},
                     optim_state=opt.state_dict(), cfg=asdict(cfg),
+                    normalizers=_normalizers_of(self.preprocess),
                     meta={"epoch": epoch, "best_val": best_val, "history": list(history)},
                     resume={"epoch": epoch, "history": list(history), "best_val": best_val, "best_path": best_path,
                             "rng": rng_state(), "scaler": scaler.state_dict(),

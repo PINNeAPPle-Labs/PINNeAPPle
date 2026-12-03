@@ -61,7 +61,7 @@ SECTION_OF: dict[str, str] = {
     "lib.solver.lbm": "solvers", "lib.solver.meshless": "solvers", "lib.solver.terramechanics": "solvers",
     "lib.solver.xtfc": "solvers", "lib.tools.availability": "solvers", "flight.takeoff": "solvers",
     "preset.run": "solvers", "preset.validate": "validation", "science.run": "validation",
-    "lib.solver.pict_cavity": "solvers", "futures.run": "validation", "futures.ask": "validation",
+    "lib.solver.pict_cavity": "solvers", "futures.run": "validation", "futures.ask": "validation", "futures.atlas": "validation",
     "science.atlas": "validation",
     "vehicle.simulate": "solvers", "rover.learn_planet": "solvers", "terramechanics.wheel_model": "solvers",
     "lib.antenna.open_study": "solvers",

@@ -1,0 +1,1 @@
+- Add an experimental, bounded PhysicalProblem study through the MCP server: simulate, train, evaluate, invert, optimize, visualize, and query a numerical reference case, returning JSON evidence.

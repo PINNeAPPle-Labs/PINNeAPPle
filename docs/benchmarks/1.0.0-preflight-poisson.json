@@ -1,0 +1,401 @@
+[
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "deepxde",
+    "mode": "a1",
+    "seed": 0,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 12.970275583999978,
+    "cpu_s": 12.954207782999998,
+    "loadavg_before": [
+      0.75,
+      0.4,
+      0.17
+    ],
+    "loadavg_after": [
+      0.81,
+      0.43,
+      0.18
+    ],
+    "versions": {
+      "deepxde": "1.15.1",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "final_loss": 6.357358932495117,
+    "n_parameters": 7851,
+    "n_train_points": 10400,
+    "process_wall_s": 14.912562581000032,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 19.949172735214233
+    },
+    "run_id": "A1_poisson_deepxde_s0",
+    "schema_missing": [],
+    "loss_history_len": 2,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.4763064375532924,
+      "max_abs": 1.499168872833252,
+      "finite": true,
+      "residual_rms": 2.3093721339312556,
+      "n_residual": 2000
+    }
+  },
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "deepxde",
+    "mode": "a1",
+    "seed": 1,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 12.385749748999956,
+    "cpu_s": 12.364882458,
+    "loadavg_before": [
+      1.32,
+      0.57,
+      0.24
+    ],
+    "loadavg_after": [
+      1.58,
+      0.65,
+      0.27
+    ],
+    "versions": {
+      "deepxde": "1.15.1",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "final_loss": 7.368212699890137,
+    "n_parameters": 7851,
+    "n_train_points": 10400,
+    "process_wall_s": 13.992506985000034,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 19.48957848548889
+    },
+    "run_id": "A1_poisson_deepxde_s1",
+    "schema_missing": [],
+    "loss_history_len": 2,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.9543327249903206,
+      "max_abs": 2.00132155418396,
+      "finite": true,
+      "residual_rms": 2.413978551474995,
+      "n_residual": 2000
+    }
+  },
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "deepxde",
+    "mode": "a1",
+    "seed": 2,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 12.158064163999939,
+    "cpu_s": 12.121162170000002,
+    "loadavg_before": [
+      1.78,
+      0.78,
+      0.32
+    ],
+    "loadavg_after": [
+      1.74,
+      0.8,
+      0.33
+    ],
+    "versions": {
+      "deepxde": "1.15.1",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "final_loss": 7.187621116638184,
+    "n_parameters": 7851,
+    "n_train_points": 10400,
+    "process_wall_s": 13.355032897000001,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 17.22388768196106
+    },
+    "run_id": "A1_poisson_deepxde_s2",
+    "schema_missing": [],
+    "loss_history_len": 2,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.7000652114542227,
+      "max_abs": 1.6929574012756348,
+      "finite": true,
+      "residual_rms": 2.4506616844664686,
+      "n_residual": 2000
+    }
+  },
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "pinneapple",
+    "mode": "a1",
+    "seed": 0,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 11.460977326000034,
+    "cpu_s": 11.451512205,
+    "loadavg_before": [
+      0.68,
+      0.36,
+      0.16
+    ],
+    "loadavg_after": [
+      0.73,
+      0.39,
+      0.16
+    ],
+    "versions": {
+      "pinneapple": "0.8.0",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "PINNeAPPle at the commit under test: pp.solve(problem, 'pinn') defaults (A2), pinneapple_physics.solve_pde with fixed points (A1)",
+    "final_loss": 6.482405662536621,
+    "n_parameters": 7851,
+    "process_wall_s": 11.489835540000001,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 16.326380014419556
+    },
+    "run_id": "A1_poisson_pinneapple_s0",
+    "schema_missing": [],
+    "loss_history_len": 100,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.4763069967324787,
+      "max_abs": 1.4991695880889893,
+      "finite": true,
+      "residual_rms": 2.30948204579007,
+      "n_residual": 2000
+    }
+  },
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "pinneapple",
+    "mode": "a1",
+    "seed": 1,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 11.908251040000039,
+    "cpu_s": 11.873054952,
+    "loadavg_before": [
+      0.82,
+      0.44,
+      0.19
+    ],
+    "loadavg_after": [
+      1.01,
+      0.49,
+      0.21
+    ],
+    "versions": {
+      "pinneapple": "0.8.0",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "PINNeAPPle at the commit under test: pp.solve(problem, 'pinn') defaults (A2), pinneapple_physics.solve_pde with fixed points (A1)",
+    "final_loss": 7.459809303283691,
+    "n_parameters": 7851,
+    "process_wall_s": 11.931947425000033,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 16.40192723274231
+    },
+    "run_id": "A1_poisson_pinneapple_s1",
+    "schema_missing": [],
+    "loss_history_len": 100,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.9543331741167862,
+      "max_abs": 2.0013222694396973,
+      "finite": true,
+      "residual_rms": 2.41384786868018,
+      "n_residual": 2000
+    }
+  },
+  {
+    "track": "A",
+    "problem": "poisson",
+    "framework": "pinneapple",
+    "mode": "a1",
+    "seed": 2,
+    "threads": 1,
+    "device": "cpu",
+    "status": "ok",
+    "iterations": 100,
+    "wall_s": 11.811934706000045,
+    "cpu_s": 11.788799153,
+    "loadavg_before": [
+      1.69,
+      0.69,
+      0.28
+    ],
+    "loadavg_after": [
+      1.76,
+      0.76,
+      0.31
+    ],
+    "versions": {
+      "pinneapple": "0.8.0",
+      "torch": "2.15.0+cpu"
+    },
+    "config": {
+      "width": 50,
+      "depth": 4,
+      "activation": "tanh",
+      "init": "xavier_uniform (shared arrays per seed), zero bias",
+      "dtype": "float32",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "n_interior": 10000,
+      "n_boundary": 400,
+      "loss_weights": 1.0,
+      "loss": "mean squared PDE residual + mean squared BC error (+ mean squared IC error)",
+      "batch": "full batch, the same points every iteration",
+      "grad_clip": null,
+      "lr_schedule": "constant",
+      "point_seed": 20260,
+      "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
+    },
+    "source": "PINNeAPPle at the commit under test: pp.solve(problem, 'pinn') defaults (A2), pinneapple_physics.solve_pde with fixed points (A1)",
+    "final_loss": 7.2799601554870605,
+    "n_parameters": 7851,
+    "process_wall_s": 11.833010037000008,
+    "driver": {
+      "returncode": 0,
+      "concurrent_jobs_at_start": 1,
+      "jobs_setting": 1,
+      "elapsed_s": 16.24946618080139
+    },
+    "run_id": "A1_poisson_pinneapple_s2",
+    "schema_missing": [],
+    "loss_history_len": 100,
+    "metrics": {
+      "n_test": 10201,
+      "rel_l2": 1.7000656166970451,
+      "max_abs": 1.6929577589035034,
+      "finite": true,
+      "residual_rms": 2.4504502122294487,
+      "n_residual": 2000
+    }
+  }
+]

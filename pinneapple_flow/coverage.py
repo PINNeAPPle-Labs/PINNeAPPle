@@ -183,6 +183,7 @@ REASONS: dict[str, str] = {
                                         "and hands back a model with its provenance, which is what a comparison reads "
                                         "rather than a computation step",
     "pinneapple_mcp": "the MCP server for coding agents (a protocol front end, like Flow Studio)",
+    "pinneapple_mcp.study": "bounded numerical study exposed through MCP; not a separate Flow node",
     "pinneapple_flow": "this package",
     "pinneapple_simulation.cfd_direct": "the runners and verdict rule of one research campaign "
                                         "(docs/research/cfd_direct_from_stl.md), run by "

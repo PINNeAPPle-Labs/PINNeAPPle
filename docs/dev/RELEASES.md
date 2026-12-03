@@ -108,3 +108,14 @@ PyPI accepts a [manual Twine upload](https://docs.pypi.org/publishing/publishing
 with a project-scoped API token. Enter it privately at the Twine prompt; do not put it in a command, commit,
 log, or chat. Use the approved release files only, then verify the published version and download digests against
 the local artifacts. This path does not rewrite repository protections, waive verification, or make a candidate stable.
+
+### Decision for the first 1.0 delivery
+
+The maintainer has decided not to require two weeks of candidate observation
+before the first 1.0 delivery and has removed JOSS submission from this delivery.
+Reproducible benchmarks remain in scope. The delivery may use version number
+`1.0.0` while keeping the **Beta** classifier and documenting exactly which
+checks did and did not run. This version number is ordered as a final release by
+PyPI and pip; classifiers do not prevent normal installs from selecting it.
+Use a new version number for subsequent fixes or a stability announcement.
+This decision does not mark missing checks or open issues as complete.

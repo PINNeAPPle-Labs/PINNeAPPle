@@ -77,3 +77,5 @@ PYTHONPATH=. python benchmarks/industrial/pi_deepwflo/test_protocol.py
 The [model card](MODEL_CARD.md) describes the trained FNO and links the reload-tested checkpoint.
 
 The frozen checkpoint has a [power-proxy ranking audit](RESULTS_POWER_PROXY.md); it is not AEP.
+
+See [the planar-loss ablation](RESULTS_PLANAR_ABLATION.md) for the matched three-seed test. Its five new model files and their SHA-256 hashes are linked from the result.

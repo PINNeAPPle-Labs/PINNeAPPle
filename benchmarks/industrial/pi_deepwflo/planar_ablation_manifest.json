@@ -1,0 +1,63 @@
+{
+  "architecture": {
+    "in_channels": 2,
+    "out_channels": 2,
+    "width": 16,
+    "modes1": 8,
+    "modes2": 8,
+    "layers": 3,
+    "use_grid": true,
+    "padding": 5
+  },
+  "format": "pickle-free NumPy ZIP",
+  "models": [
+    {
+      "file": "models/pinneapple-fno-seed42.npz",
+      "sha256": "a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b",
+      "seed": 42,
+      "arm": "supervised",
+      "loss_weight": 0.0,
+      "reload_max_abs_normalized_difference": 0.0
+    },
+    {
+      "file": "models/fno-planar-seed42.npz",
+      "sha256": "5d45ff966cc838adb7edbfdc15d9cccfc41462e5103a4b9899ef375de2cbe887",
+      "seed": 42,
+      "arm": "planar",
+      "loss_weight": 0.5,
+      "reload_max_abs_normalized_difference": 0.0
+    },
+    {
+      "file": "models/fno-supervised-seed43.npz",
+      "sha256": "e6b5dfb8e83374378f7c47915fc70a36b04d66ef7c42362524aa737c23d9a804",
+      "seed": 43,
+      "arm": "supervised",
+      "loss_weight": 0.0,
+      "reload_max_abs_normalized_difference": 0.0
+    },
+    {
+      "file": "models/fno-planar-seed43.npz",
+      "sha256": "11f11277d86fd59a9cba64d2cf07bf64f3609a944f40050f2581cdde9db8096a",
+      "seed": 43,
+      "arm": "planar",
+      "loss_weight": 0.5,
+      "reload_max_abs_normalized_difference": 0.0
+    },
+    {
+      "file": "models/fno-supervised-seed44.npz",
+      "sha256": "97216ba79e4b373d9167b96ce259099ffa709cb4e16a0483a1a73e732c92c743",
+      "seed": 44,
+      "arm": "supervised",
+      "loss_weight": 0.0,
+      "reload_max_abs_normalized_difference": 0.0
+    },
+    {
+      "file": "models/fno-planar-seed44.npz",
+      "sha256": "b13d3c4424644f60d5c4c2bd5ba996d3199725cdb13bcf97bfe5620a08204b43",
+      "seed": 44,
+      "arm": "planar",
+      "loss_weight": 0.5,
+      "reload_max_abs_normalized_difference": 0.0
+    }
+  ]
+}

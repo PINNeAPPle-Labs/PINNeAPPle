@@ -65,3 +65,5 @@ pressure, turbulence, momentum residual, or 3D continuity claim follows
 from the artifact.
 
 See the [frozen-model power-proxy ranking diagnostic](RESULTS_POWER_PROXY.md) for rotor-sampling sensitivity and limitations.
+
+See [the planar-loss ablation](RESULTS_PLANAR_ABLATION.md) for the matched three-seed test. Its five new model files and their SHA-256 hashes are linked from the result.

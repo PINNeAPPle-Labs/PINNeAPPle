@@ -7,6 +7,7 @@ from .base import ConvModelBase
 from .conv1d import Conv1DModel
 from .conv2d import Conv2DModel
 from .conv3d import Conv3DModel
+from .unet import UNet2d
 
 
 _REGISTRY: dict[str, type[ConvModelBase]] = {
@@ -18,12 +19,19 @@ _REGISTRY: dict[str, type[ConvModelBase]] = {
 
     "conv3d": Conv3DModel,
     "conv_3d": Conv3DModel,
+
+    # the plain multi-scale U-Net: the baseline a field-prediction comparison is expected to have, and the one the
+    # repository did not have anywhere instantiable by name
+    "unet": UNet2d,
+    "u_net": UNet2d,
+    "unet2d": UNet2d,
 }
 
 _GRID_RANK = {
     Conv1DModel: "grid_1d",
     Conv2DModel: "grid_2d",
     Conv3DModel: "grid_3d",
+    UNet2d: "grid_2d",
 }
 
 

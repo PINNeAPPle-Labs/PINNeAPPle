@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+from ..base import BaseModel
 
 
 @dataclass
@@ -18,7 +19,7 @@ class TSOutput:
     extras: dict[str, Any]
 
 
-class TimeSeriesModelBase(nn.Module):
+class TimeSeriesModelBase(BaseModel):
     """
     Base class for sequence forecasting models.
 

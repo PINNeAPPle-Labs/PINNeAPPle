@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+from ..base import BaseModel
 
 
 @dataclass
@@ -22,7 +23,7 @@ class OperatorOutput:
     extras: dict[str, Any]
 
 
-class NeuralOperatorBase(nn.Module):
+class NeuralOperatorBase(BaseModel):
     """
     Base class for Neural Operators.
 

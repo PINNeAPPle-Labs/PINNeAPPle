@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+from ..base import BaseModel
 
 
 @dataclass
@@ -39,7 +40,7 @@ class GraphOutput:
     extras: dict[str, Any]
 
 
-class GraphModelBase(nn.Module):
+class GraphModelBase(BaseModel):
     """
     Base for graph models.
 

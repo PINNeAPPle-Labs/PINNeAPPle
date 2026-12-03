@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+from ..base import BaseModel
 
 
 @dataclass
@@ -18,7 +19,7 @@ class ConvOutput:
     extras: dict[str, Any]
 
 
-class ConvModelBase(nn.Module):
+class ConvModelBase(BaseModel):
     """
     Base class for convolution models.
 

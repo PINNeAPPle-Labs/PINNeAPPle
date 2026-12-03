@@ -147,11 +147,8 @@ class PINNBase(BaseModel):
     # ------------------------------------------------------------------
 
     def predict(self, *inputs: torch.Tensor, **kwargs) -> torch.Tensor:
-        """Run forward and return y only (discards losses and extras)."""
-        out = self.forward(*inputs, **kwargs)
-        if isinstance(out, PINNOutput):
-            return out.y
-        return out
+        """Run forward and return y only (discards losses and extras), through the shared inference door."""
+        return super().predict(*inputs, **kwargs)
 
     def physics_loss(
         self,

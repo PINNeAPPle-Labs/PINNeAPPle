@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+from ..base import BaseModel
 
 
 @dataclass
@@ -21,7 +22,7 @@ class ROMOutput:
     extras: dict[str, Any]
 
 
-class ROMBase(nn.Module):
+class ROMBase(BaseModel):
     def __init__(self):
         super().__init__()
 

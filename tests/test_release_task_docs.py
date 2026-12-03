@@ -45,7 +45,7 @@ def test_reference_is_generated_from_the_frozen_core(monkeypatch):
     mock = types.ModuleType("mkdocs_gen_files")
     mock.open = capture
     monkeypatch.setitem(sys.modules, "mkdocs_gen_files", mock)
-    generator = runpy.run_path(str(ROOT / "tools" / "gen_api_docs.py"))
+    generator = runpy.run_path(str(ROOT / "tools" / "gen_api_docs.py"), run_name="_pinneapple_api_test")
     generator["write_core_reference"]()
     frozen = json.loads((ROOT / "api" / "core.json").read_text(encoding="utf-8"))
     assert "pinneapple.solve" in output["api/core/index.md"]
@@ -60,3 +60,20 @@ def test_reference_is_generated_from_the_frozen_core(monkeypatch):
             assert f"`{name}`" in page or f"`{name}(" in page
     assert "pinneapple_quantum" not in output["api/core/index.md"]
     assert "pinneapple_quantum" in output["api/experimental.md"]
+
+
+
+def test_mkdocs_run_path_generates_reference_without_replacing_navigation(monkeypatch):
+    written = set()
+
+    @contextlib.contextmanager
+    def capture(path, _mode):
+        written.add(Path(path).as_posix())
+        yield io.StringIO()
+
+    mock = types.ModuleType("mkdocs_gen_files")
+    mock.open = capture
+    monkeypatch.setitem(sys.modules, "mkdocs_gen_files", mock)
+    runpy.run_path(str(ROOT / "tools" / "gen_api_docs.py"))
+    assert {"api/core/index.md", "api/experimental.md", "api/index.md"} <= written
+    assert "SUMMARY.md" not in written

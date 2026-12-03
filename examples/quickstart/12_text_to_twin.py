@@ -19,6 +19,8 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import time
 
 import numpy as np
@@ -32,6 +34,8 @@ from pinneapple_neural import Trainer, TrainConfig, build_model
 from pinneapple_simulation.numerical_solvers import HeatConduction3D, HeatConfig3D
 from pinneapple_systems.digital_twin import build_digital_twin
 from pinneapple_systems.digital_twin.io import MockStream
+
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
 
 OUT = "runs/text_to_twin"
 
@@ -56,7 +60,7 @@ for q in needs.questions:
 
 # The answer is read in the unit the question shows (degC): 70 degC, stored as 343.15 K.
 design = pp.design(REQUEST, answers={"t_limit": 70}, out_dir=OUT, verify=False,
-                   n_candidates=30, budget=80)
+                   n_candidates=8 if SMOKE else 30, budget=20 if SMOKE else 80)
 print("\nstatus  :", design.status if hasattr(design, "status") else "design package")
 print("geometry:", design.geometry)
 for q in design.spec.values.values():
@@ -74,7 +78,7 @@ power = design.spec.values["power"].value
 print(f"\n3-D domain: {L * 1e3:.0f} x {W * 1e3:.0f} x {H * 1e3:.0f} mm, source {power:.0f} W")
 
 cfg = HeatConfig3D(
-    nx=24, ny=24, nz=24, nt=40, dt=2e-3, alpha=0.02,
+    nx=12 if SMOKE else 24, ny=12 if SMOKE else 24, nz=12 if SMOKE else 24, nt=12 if SMOKE else 40, dt=2e-3, alpha=0.02,
     source_fn=lambda X, Y, Z, t: 1.0,       # uniform volumetric heating, normalised
 )
 volume = HeatConduction3D(cfg).solve()
@@ -92,7 +96,7 @@ y_all = u.reshape(-1, 1).astype(np.float32)
 print(f"dataset   : {X_all.shape[0]} points of (x, y, z, t) -> T")
 
 rng = np.random.default_rng(0)
-n_keep = min(60_000, X_all.shape[0])
+n_keep = min(1024 if SMOKE else 60_000, X_all.shape[0])
 idx = rng.choice(X_all.shape[0], size=n_keep, replace=False)
 X, y = X_all[idx], y_all[idx]
 
@@ -115,7 +119,7 @@ def mse_loss(model, y_hat, batch):
 
 trainer = Trainer(model, loss_fn=mse_loss)
 history = trainer.fit(train_loader, val_loader,
-                      TrainConfig(epochs=150, lr=2e-3, device="cpu", log_dir=OUT))
+                      TrainConfig(epochs=2 if SMOKE else 150, lr=2e-3, device="cpu", log_dir=OUT))
 last = history["history"][-1]
 print(f"training  : epoch {last['epoch']}, train MSE {last['train_total']:.3e}, "
       f"val MSE {last['val_total']:.3e}")
@@ -148,7 +152,7 @@ twin.add_stream(MockStream("die", ["T"], sensor,
                            coords={"x": probe[0], "y": probe[1], "z": probe[2], "t": probe[3]}))
 
 with twin:
-    time.sleep(2.5)
+    time.sleep(0.7 if SMOKE else 2.5)
 
 events = twin.anomaly_monitor.recent_events()
 print(f"\ntwin      : {len(twin.get_history_df())} updates, "

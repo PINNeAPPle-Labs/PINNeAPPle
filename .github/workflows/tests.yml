@@ -38,8 +38,8 @@ jobs:
 
       - name: Onboarding and the front door — doctor, recommend, card, new, and the entry pages (must pass)
         run: |
-          pip install pyyaml
-          pytest tests/test_onboarding.py tests/test_front_door.py tests/test_public_api.py tests/test_agents_md.py -q -p no:warnings
+          pip install pyyaml "imageio>=2.34"
+          pytest tests/test_quickstart_examples.py tests/test_onboarding.py tests/test_front_door.py tests/test_public_api.py tests/test_agents_md.py -q -p no:warnings
           pinneapple doctor start -q
           pinneapple card burgers_1d --json > /dev/null
           pinneapple recommend "heat sink cooled by a fan" > /dev/null

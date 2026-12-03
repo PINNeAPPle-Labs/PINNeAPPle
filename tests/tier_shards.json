@@ -744,6 +744,7 @@
     "tests/test_reflector_exact.py",
     "tests/test_reflector_po.py",
     "tests/test_regime_arena_and_gateway.py",
+    "tests/test_quickstart_examples.py",
     "tests/test_release_version.py",
     "tests/test_reproducibility.py",
     "tests/test_reproduction_metrics.py",

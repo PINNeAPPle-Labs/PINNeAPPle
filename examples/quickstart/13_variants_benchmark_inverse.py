@@ -15,6 +15,8 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -25,6 +27,8 @@ from pinneapple_design.geometry import sdf3d_sphere
 from pinneapple_neural import Trainer, TrainConfig, build_model
 from pinneapple_simulation.numerical_solvers import HeatConduction3D, HeatConfig3D
 from pinneapple_analysis.inverse_problems import EnsembleKalmanInversion, EKIConfig
+
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
 
 OUT = "runs/variants"
 
@@ -45,7 +49,7 @@ for r in RADII:
 def run_case(r: float) -> np.ndarray:
     """3-D heat conduction with the source confined to the sphere of radius r."""
     cfg = HeatConfig3D(
-        nx=20, ny=20, nz=20, nt=30, dt=2e-3, alpha=0.02,
+        nx=12 if SMOKE else 20, ny=12 if SMOKE else 20, nz=12 if SMOKE else 20, nt=12 if SMOKE else 30, dt=2e-3, alpha=0.02,
         source_fn=lambda X, Y, Z, t, r=r: (
             sdf3d_sphere(np.column_stack([X.ravel(), Y.ravel(), Z.ravel()]),
                          (0.5, 0.5, 0.5), r) <= 0.0
@@ -72,7 +76,7 @@ coords = np.column_stack([Xg.ravel(), Yg.ravel(), Zg.ravel(), Tg.ravel()]).astyp
 
 Xs, ys = [], []
 rng = np.random.default_rng(0)
-n_per_case = 8000
+n_per_case = 512 if SMOKE else 8000
 for r in RADII:
     rows = rng.choice(len(coords), size=n_per_case, replace=False)
     Xs.append(np.column_stack([coords[rows], np.full(len(rows), r, dtype=np.float32)]))
@@ -98,7 +102,7 @@ for arch in ("vanilla_pinn", "siren", "modified_mlp"):
         if arch != "siren" else build_model("siren", in_dim=5, out_dim=1, hidden_dim=48, n_layers=3)
     trainer = Trainer(model, loss_fn=lambda m, yh, b: F.mse_loss(yh, b["y"]))
     history = trainer.fit(train_loader, val_loader,
-                          TrainConfig(epochs=80, lr=2e-3, device="cpu", log_dir=f"{OUT}/{arch}"))
+                          TrainConfig(epochs=2 if SMOKE else 80, lr=2e-3, device="cpu", log_dir=f"{OUT}/{arch}"))
     last = history["history"][-1]
     with torch.no_grad():
         pred = model(torch.tensor(X[va])).y.numpy()
@@ -135,7 +139,7 @@ def forward(theta: np.ndarray) -> np.ndarray:
 
 
 y_obs = forward(np.array([R_TRUE]))[0]
-eki = EnsembleKalmanInversion(forward, EKIConfig(n_ensemble=60, n_iterations=40, noise_std=0.005, seed=0))
+eki = EnsembleKalmanInversion(forward, EKIConfig(n_ensemble=60, n_iterations=4 if SMOKE else 40, noise_std=0.005, seed=0))
 history = eki.run(y_obs, theta_init=np.array([0.18]), ensemble=np.linspace(0.10, 0.35, 60).reshape(-1, 1))
 r_hat = float(np.mean(history.theta_mean_history[-1]))
 misfit = history.final_misfit

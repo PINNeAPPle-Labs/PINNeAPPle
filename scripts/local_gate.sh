@@ -5,14 +5,25 @@
 #
 #   scripts/local_gate.sh                 # everything touched since origin/main, plus the full touched test files
 #   scripts/local_gate.sh --all           # ruff over the whole tree and the structural checks
+#   scripts/local_gate.sh --lint-only     # only the ruff stage -- what `make lint` runs
 #   scripts/local_gate.sh tests/test_x.py # a specific list instead of the diff
 #   STRICT=1 scripts/local_gate.sh        # the repo-wide checks fail the gate too
 #
 # The lint and the touched tests decide the gate. The repository-wide checks are advisory by default: they read the whole
 # tree (118 template imports are broken on this branch before any of these changes) or need a package this environment
 # does not install, so they report a state the diff does not decide — visible, not blocking. STRICT=1 makes them block.
+#
+# `--lint-only` exists so `make lint` and this hook cannot drift apart again: both run the same rules from
+# pyproject.toml (E, F, I, B, UP) over the same scope (the files the branch touches). Before that, `make lint` was E9
+# over the whole tree and the hook was five rule families over the diff, so a green `make lint` pushed a red gate.
 set -u
 cd "$(dirname "$0")/.."
+
+lint_only=0
+if [ "${1:-}" = "--lint-only" ]; then
+    lint_only=1
+    shift
+fi
 
 # the hook runs with the ambient PATH, which on macOS is usually a python3 that has neither pytest nor torch: pick the
 # first interpreter that can actually import pytest, and let PY override it
@@ -69,6 +80,12 @@ if [ "${#python_files[@]}" -gt 0 ] || [ "${1:-}" = "--all" ]; then
     if "$RUFF" check "${targets[@]}"; then pass "ruff check"; else fail "ruff check"; fi
 else
     pass "nothing to lint"
+fi
+
+if [ "$lint_only" = "1" ]; then
+    echo
+    if [ "$status" -eq 0 ]; then echo "LINT PASS"; else echo "LINT FAIL"; fi
+    exit "$status"
 fi
 
 echo "== tests of the touched modules"

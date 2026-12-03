@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from collections import defaultdict
 from pathlib import Path
 import mkdocs_gen_files
 
@@ -188,43 +190,65 @@ def to_import_path(pkg_dir: Path, py_file: Path) -> str:
     rel = py_file.relative_to(pkg_dir).with_suffix("")
     return ".".join((pkg_dir.name, *rel.parts))
 
+def write_core_reference() -> None:
+    """Generate the versioned reference without importing application modules."""
+    snapshot = json.loads((ROOT / "api" / "core.json").read_text(encoding="utf-8"))
+    if snapshot["schema"] != "pinneapple-core-api/v1":
+        raise ValueError("unsupported core API snapshot schema")
+    core = DOCS_API_DIR / "core"
+    groups = defaultdict(dict)
+    for module, exports in sorted(snapshot["modules"].items()):
+        groups[module.split(".")[0]][module] = exports
+    with mkdocs_gen_files.open(core / "index.md", "w") as f:
+        f.write("# Stable core API reference\n\n")
+        f.write("Generated from the checked core API snapshot. "
+                "This page lists compatibility, not scientific validation.\n\n")
+        f.write("[Compatibility policy](../../api_stability.md) · "
+                "[Experimental index](../experimental.md)\n\n")
+        f.write("## Top-level facade\n\n")
+        for name, declaration in sorted(snapshot["pp"].items()):
+            f.write(f"- `pinneapple.{name}`: `{declaration}`\n")
+        f.write("\n## Core modules\n\n")
+        for package in sorted(groups):
+            f.write(f"- [{package}]({package}.md)\n")
+
+    for package, modules in sorted(groups.items()):
+        with mkdocs_gen_files.open(core / f"{package}.md", "w") as f:
+            f.write(f"# {package} — stable members\n\n[Core index](index.md)\n")
+            for module, exports in modules.items():
+                f.write(f"\n## {module}\n\n")
+                for name, entry in sorted(exports.items()):
+                    if isinstance(entry, dict):
+                        args = ", ".join(entry.get("class", []))
+                        f.write(f"- Class `{name}({args})`\n")
+                        for method, signature in sorted(entry.get("methods", {}).items()):
+                            f.write(f"    - `{method}`: `{signature}`\n")
+                    else:
+                        f.write(f"- `{name}`: `{entry}`\n")
+
+    outside = sorted(set(TARGET_PACKAGES) - set(groups) - {"pinneapple"})
+    with mkdocs_gen_files.open(DOCS_API_DIR / "experimental.md", "w") as f:
+        f.write("# Experimental API index\n\n")
+        f.write("Any entry point or member not included in the [stable core snapshot](core/index.md) "
+                "is outside the stable compatibility contract, including names inside partially core modules. "
+                "[Read the stability notice](../api_stability.md).\n\n")
+        f.write("[Browse historical module documentation](index.md). The explorer is not a stability promise.\n\n")
+        for package in outside:
+            f.write(f"- [{package}]({package}/index.md)\n")
+
+
 def main() -> None:
+    write_core_reference()
     # api/index.md
     with mkdocs_gen_files.open(DOCS_API_DIR / "index.md", "w") as f:
-        f.write("# API Reference\n\n")
-        f.write("Generated from docstrings.\n\n")
+        f.write("# Legacy module explorer\n\n[Stable core API reference](core/index.md) · [Experimental index](experimental.md)\n\n")
+        f.write("Historical module index. The checked stable snapshot is the compatibility contract.\n\n")
         f.write("## Packages\n\n")
         for name in TARGET_PACKAGES:
             # link para pasta do pacote (index.md)
-            f.write(f"- [{name}]({name}/)\n")
+            f.write(f"- [{name}]({name}/index.md)\n")
 
-    # SUMMARY (sidebar humana)
-    nav_lines: list[str] = [
-        "# SUMMARY\n",
-        "* [Home](index.md)\n",
-        "* [Philosophy](philosophy.md)\n",
-        "* [Why PINNeAPPle?](why.md)\n",
-        "* [Architecture](architecture/system_overview.md)\n",
-        "  * [Execution Model](architecture/execution_model.md)\n",
-        "  * [Package Layers](architecture/package_layers.md)\n",
-        "* [Getting Started](getting_started/installation.md)\n",
-        "  * [Quickstart](getting_started/quickstart.md)\n",
-        "  * [First PINN](getting_started/first_pinn.md)\n",
-        "  * [Project Layout](getting_started/project_layout.md)\n",
-        "* [Core Concepts](core_concepts/overview.md)\n",
-        "  * [PhysicalSample](core_concepts/physical_sample.md)\n",
-        "  * [ProblemDefinition](core_concepts/problem_definition.md)\n",
-        "  * [Geometry & Domain](core_concepts/geometry_domain.md)\n",
-        "  * [Model](core_concepts/model.md)\n",
-        "  * [PINN / Physics](core_concepts/pinn.md)\n",
-        "  * [Solver](core_concepts/solver.md)\n",
-        "  * [Backend](core_concepts/backend.md)\n",
-        "  * [Training Pipeline](core_concepts/training_pipeline.md)\n",
-        "  * [Researcher & Benchmarking](core_concepts/researcher_benchmarking.md)\n",
-        "* [API Reference](api/index.md)\n",
-    ]
-    for name in TARGET_PACKAGES:
-        nav_lines.append(f"  * [{name}](api/{name}/index.md)\n")
+    # Leave the checked-in docs/SUMMARY.md as the navigation source.
 
     # Gera: api/<pkg>/index.md + api/<pkg>/<submodule>.md
     for pkg_dir in iter_target_packages():
@@ -245,7 +269,11 @@ def main() -> None:
 
             with mkdocs_gen_files.open(out, "w") as f:
                 f.write(f"# {import_path}\n\n")
-                f.write(f"::: {import_path}\n")
+                f.write("[Stable API](%s) · [Experimental index](%s)\n\n" % (
+                    "../" * len(rel.parts) + "core/index.md",
+                    "../" * len(rel.parts) + "experimental.md",
+                ))
+                f.write("Historical module path; this page does not declare a stable API.\n")
 
         pkg_index = DOCS_API_DIR / pkg_name / "index.md"
         with mkdocs_gen_files.open(pkg_index, "w") as f:
@@ -258,11 +286,8 @@ def main() -> None:
                     f.write(f"- [{label}]({link})\n")
             else:
                 f.write("_No public submodules found._\n")
-            f.write("\n\n## Package API\n\n")
-            f.write(f"::: {pkg_name}\n")
+            f.write("\n[Stable API](../core/index.md) · [Experimental index](../experimental.md)\n")
 
-    with mkdocs_gen_files.open("SUMMARY.md", "w") as f:
-        f.writelines(nav_lines)
-
-if __name__ == "__main__":
+# mkdocs-gen-files executes registered scripts via runpy.run_path.
+if __name__ in {"__main__", "<run_path>"}:
     main()

@@ -1,0 +1,29 @@
+{
+  "format": "pickle-free NumPy ZIP",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "input_order_si": [
+    "chip1.thermal.heat_flux",
+    "chip2.thermal.heat_flux",
+    "inlet1.momentum.mass_flow_rate",
+    "inlet1.thermal.total_temperature",
+    "inlet2.momentum.mass_flow_rate",
+    "inlet2.thermal.total_temperature"
+  ],
+  "architecture": [
+    6,
+    64,
+    64,
+    32,
+    4
+  ],
+  "output": "11110 yz-mid temperatures in K",
+  "fit_reexecuted": true,
+  "full_test_cases": 400,
+  "reload_max_abs_diff_k": 0.0,
+  "prior_metrics_match": true,
+  "sha256": "0f6f81a5b0bad8e58c24120c82ac71f28f5c65d96ec542144c93fa3739bf4e3a"
+}

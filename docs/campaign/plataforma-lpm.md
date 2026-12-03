@@ -310,11 +310,11 @@ toca verde, `make lint` limpo, fragmento em `changelog.d/` e a referência de m�
 
 | entrega | o que entrou | teste | commit |
 |---|---|---|---|
-| E1 | `pinneapple_data/fieldstore.py` — `FieldStore` e cinco backends | `tests/pinneapple_data/test_fieldstore_conformance.py` (36) | `fcb155b7b` |
+| E1 | `pinneapple_data/fieldstore.py` — `FieldStore` e cinco backends | `tests/pinneapple_data/test_fieldstore_conformance.py` (39) | `fcb155b7b` |
 | E2 | `case_provenance.py`, `dataindex.py`, `provenance.from_manifest` | `tests/pinneapple_data/test_dataindex_provenance.py` (19) | `894dd919c` |
 | E3 | `split_artifact.py` — split versionado, regimes, normalizador | `tests/pinneapple_data/test_split_artifact.py` (24) | `f4f5aa255` |
 | E4 | `BaseModel` como raiz das seis famílias, `predict`, `UNet2d` | `tests/pinneapple_neural/test_model_protocol.py` (33) | `9608b36a3` |
-| E5 | acumulação, AMP por dispositivo, normalizador e `save_best` no checkpoint | `tests/pinneapple_train/test_trainer_harness.py` + `test_trainer_ddp.py` (13 + 2 com `PINNEAPPLE_DDP_SMOKE=1`) | `65e837bd3` |
+| E5 | acumulação, AMP por dispositivo, normalizador e `save_best` no checkpoint | `tests/pinneapple_train/test_trainer_harness.py` + `test_trainer_ddp.py` (10 + 2 com `PINNEAPPLE_DDP_SMOKE=1`) | `65e837bd3` |
 | E6 | `benchmarks/lpm_leaderboard.py` — sete métricas e baselines | `tests/test_lpm_leaderboard.py` (8) | `451bc62a0` |
 | E7 | `commit`/`dataset.id` no cartão de produção, `trace`, migração | `tests/test_lpm_card_identity.py` (9) | `60496ae1c` |
 | V | `pinneapple_veriphysics/verify.py` e a tabela única de portões | `tests/test_veriphysics_transversal.py` (12) | — |
@@ -337,4 +337,16 @@ toca verde, `make lint` limpo, fragmento em `changelog.d/` e a referência de m�
 **O que continua em 2027, e agora com o nome ao lado:** GINO (decisão de dependência), migrar as 70 famílias para o
 contrato novo (2026 provou em três tipos de malha, um por fixture), DDP multi-nó e em GPU, `lpm.fit` sobre o `Trainer`,
 os `verified_*.py` no leaderboard e os ganchos físicos das 51 famílias sem métrica.
+
+**Total: 156 testes novos** (154 passam; os 2 pulados são o smoke de DDP, que só roda com `PINNEAPPLE_DDP_SMOKE=1`).
+
+**O lint que estava escondido atrás do `make lint`.** O `make lint` seleciona só `E9`; o hook de pré-push roda o `ruff`
+que o `pyproject` declara — `E`, `F`, `I`, `B`, `UP` — sobre **cada arquivo tocado, inteiro**. Na primeira tentativa de
+push apareceram 125 avisos, e 89 deles já estavam no `main` nesses mesmos arquivos: tocar um arquivo herdado cobra a
+dívida dele. Tudo corrigido em `befdb39c4`, e não era só estilo — `verify.py` usava `field` como variável de laço,
+sombreando o `field` de `dataclasses`; `_grid_geometry` atribuía `mesh` e nunca usava; o `from __future__` estava acima
+do docstring em oito arquivos de arquitetura, o que transforma o docstring em expressão e faz todo import seguinte virar
+`E402` (a PEP 236 pede o contrário). Decisão para a próxima campanha: ou o `make lint` passa a ser o do hook, ou o hook
+deixa de lintar arquivo herdado inteiro — hoje o repositório cobra no push um padrão que não cobra em nenhum outro lugar.
+
 

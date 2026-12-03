@@ -7,7 +7,6 @@ method produced, one rust for the reference it is being judged against.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
 from typing import Any
 
 import numpy as np

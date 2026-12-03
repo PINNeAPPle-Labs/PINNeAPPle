@@ -12,7 +12,6 @@ Run from the repository root:
 from __future__ import annotations
 
 import os
-
 import time
 
 import numpy as np
@@ -21,10 +20,15 @@ import pinneapple as pp
 from pinneapple_systems.digital_twin import build_digital_twin
 from pinneapple_systems.digital_twin.io import MockStream
 
-# --- 1. A trained surrogate (the model that drives the twin) ------------
-SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
+# PINNEAPPLE_QUICKSTART_SMOKE=1 shrinks every budget in this folder so the whole set runs in CI
+# (tests/test_quickstart_scripts.py). Without it the script runs the budget the guide quotes.
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE", "0") == "1"
+EPOCHS = 60 if SMOKE else 400
+RUN_SECONDS = 0.6 if SMOKE else 3.0
+FAULT_AFTER = 0.3 if SMOKE else 1.5
 
-sol = pp.solve("burgers_1d", method="pinn", epochs=2 if SMOKE else 400)
+# --- 1. A trained surrogate (the model that drives the twin) ------------
+sol = pp.solve("burgers_1d", method="pinn", epochs=EPOCHS)
 print("surrogate:", type(sol.model).__name__)
 
 # --- 2. Wrap it as a twin ------------------------------------------------
@@ -40,17 +44,17 @@ twin.set_domain_coords({
     "t": np.repeat(np.linspace(0.0, 1.0, 20), 40),
 })
 
-# --- 3. A sensor stream (a fault appears after 1.5 s) -------------------
+# --- 3. A sensor stream (a fault appears partway through the run) --------
 def sensor(t: float) -> dict:
-    value = float(sol.predict([[0.0, min(t / 3.0, 1.0)]])[0, 0])
-    return {"u": value + (5.0 if t > 1.5 else 0.0)}
+    value = float(sol.predict([[0.0, min(t / RUN_SECONDS, 1.0)]])[0, 0])
+    return {"u": value + (5.0 if t > FAULT_AFTER else 0.0)}
 
 
 twin.add_stream(MockStream("probe", ["u"], sensor, coords={"x": 0.0, "t": 0.0}))
 
 # --- 4. Run it -----------------------------------------------------------
 with twin:
-    time.sleep(0.7 if SMOKE else 3.0)
+    time.sleep(RUN_SECONDS)
 
 print(f"field mean      : {np.mean(twin.state.fields['u']):.4f}")
 print(f"history records : {len(twin.get_history_df())}")

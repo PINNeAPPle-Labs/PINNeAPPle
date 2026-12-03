@@ -22,9 +22,12 @@ import torch
 import pinneapple as pp
 from pinneapple_analysis.uncertainty import uq_predict
 
-SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
-
-EPOCHS = 2 if SMOKE else 800
+# PINNEAPPLE_QUICKSTART_SMOKE=1 shrinks every budget in this folder so the whole set runs in CI
+# (tests/test_quickstart_scripts.py). Without it the script runs the budget the guide quotes.
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE", "0") == "1"
+EPOCHS = 60 if SMOKE else 800
+N_POINTS = 500 if SMOKE else 2000
+N_SAMPLES = 10 if SMOKE else 50
 
 # --- 1. A trained model to inspect --------------------------------------
 sol = pp.solve("burgers_1d", method="pinn", epochs=EPOCHS)
@@ -32,8 +35,8 @@ print("model:", type(sol.model).__name__, "| trained in", f"{sol.metadata()['wal
 
 # --- 2. Uncertainty: MC Dropout over the same network -------------------
 rng = np.random.default_rng(0)
-X = rng.uniform([-1.0, 0.0], [1.0, 1.0], size=(128 if SMOKE else 2000, 2)).astype(np.float32)
-uq = uq_predict(sol.model, torch.tensor(X), method="mc_dropout", n_samples=5 if SMOKE else 50, dropout_p=0.1, seed=0)
+X = rng.uniform([-1.0, 0.0], [1.0, 1.0], size=(N_POINTS, 2)).astype(np.float32)
+uq = uq_predict(sol.model, torch.tensor(X), method="mc_dropout", n_samples=N_SAMPLES, dropout_p=0.1, seed=0)
 lo, hi = uq.confidence_interval(alpha=0.05)
 print(f"prediction std     : {uq.std.mean():.4f}")
 print(f"95% interval width : {(hi - lo).mean():.4f}")

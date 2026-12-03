@@ -45,6 +45,17 @@ jobs:
                       scikit-learn statsmodels hypothesis
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
 
+      # #954, second layer: the recipes in examples/quickstart at the budget GETTING_STARTED.md used, with the accuracy
+      # claims the guide makes asserted as bounds (02 "~15 % relative error", 04 the heat PINN against the closed form,
+      # 05 the recovered h, 09 the pressure-surge verdict, 10 the injected fault, 13 the recovered radius). The same
+      # file's smoke layer runs on every push in tests.yml; this one is too slow for the push path and belongs here.
+      - name: Quickstart guide numbers — the recipes at full budget (must pass)
+        env:
+          PINNEAPPLE_QUICKSTART_FULL: "1"
+        run: |
+          pip install imageio
+          pytest tests/test_quickstart_scripts.py -q -p no:warnings -k "02_ or 04_ or 05_ or 09_ or 10_ or 13_"
+
       - name: Suite — everything tests.yml does not run as a must-pass step
         id: suite
         # `--continue-on-collection-errors`: one un-importable module must not switch off the other

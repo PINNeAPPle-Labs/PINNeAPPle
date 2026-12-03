@@ -16,10 +16,17 @@ import numpy as np
 
 import pinneapple as pp
 
-SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
-
 OUT = "runs/visualisation"
 os.makedirs(OUT, exist_ok=True)
+
+# PINNEAPPLE_QUICKSTART_SMOKE=1 shrinks every budget in this folder so the whole set runs in CI
+# (tests/test_quickstart_scripts.py). Without it the script runs the budget the guide quotes.
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE", "0") == "1"
+EPOCHS = 60 if SMOKE else 800
+N_PROFILE = 120 if SMOKE else 300
+FEM_N = 24 if SMOKE else 64
+VOLUME = (10, 10, 10, 8) if SMOKE else (28, 28, 28, 60)
+FRAMES, PIXELS = (8, 24) if SMOKE else (24, 48)
 
 import matplotlib
 matplotlib.use("Agg")
@@ -30,15 +37,15 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------------
 print("[1-D] solving burgers_1d with a PINN and plotting it against the Cole-Hopf solution")
 
-pinn = pp.solve("burgers_1d", method="pinn", epochs=2 if SMOKE else 800)
+pinn = pp.solve("burgers_1d", method="pinn", epochs=EPOCHS)
 closed = pp.solve("burgers_1d", method="analytic")
 
-x = np.linspace(-1.0, 1.0, 300, dtype=np.float32)
+x = np.linspace(-1.0, 1.0, N_PROFILE, dtype=np.float32)
 fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
 for ax, t in zip(axes, (0.25, 0.75)):
     X = np.column_stack([x, np.full_like(x, t)])
     ax.plot(x, closed.predict(X).ravel(), "k-", lw=2, label="Cole-Hopf (exact)")
-    ax.plot(x, pinn.predict(X).ravel(), "C3--", lw=2, label="PINN (smoke budget)" if SMOKE else "PINN (800 epochs)")
+    ax.plot(x, pinn.predict(X).ravel(), "C3--", lw=2, label=f"PINN ({EPOCHS} epochs)")
     ax.set_title(f"u(x, t={t})")
     ax.set_xlabel("x")
     ax.grid(alpha=0.3)
@@ -63,7 +70,7 @@ exact = lambda X: np.sin(np.pi * X[:, 0]) * np.sin(np.pi * X[:, 1])
 b = ProblemBuilder("poisson_showcase").domain(x=(0, 1), y=(0, 1)).fields("u").pde("poisson")
 for face in (("x", "min"), ("x", "max"), ("y", "min"), ("y", "max")):
     b = b.bc(kind="dirichlet", field="u", value=0.0, on=face)
-fem = pp.solve(b.build(), method="fem", ctx={"source_fn": source}, n=16 if SMOKE else 64)
+fem = pp.solve(b.build(), method="fem", ctx={"source_fn": source}, n=FEM_N)
 
 gx, gy = fem.grid["x"], fem.grid["y"]
 XX, YY = np.meshgrid(gx, gy, indexing="ij")
@@ -94,7 +101,7 @@ print("[3-D] 3-D heat conduction (fdm3d), three orthogonal slices")
 
 from pinneapple_simulation.numerical_solvers import HeatConduction3D, HeatConfig3D
 
-cfg = HeatConfig3D(nx=12 if SMOKE else 28, ny=12 if SMOKE else 28, nz=12 if SMOKE else 28, nt=12 if SMOKE else 60, dt=2e-3, alpha=0.01,
+cfg = HeatConfig3D(nx=VOLUME[0], ny=VOLUME[1], nz=VOLUME[2], nt=VOLUME[3], dt=2e-3, alpha=0.01,
                    source_fn=lambda X, Y, Z, t: 1.0)
 vol = HeatConduction3D(cfg).solve()
 T = vol.u[-1]                      # last time step: (nx, ny, nz)
@@ -121,8 +128,8 @@ print("[4-D] a field that depends on space and time, animated")
 
 from pinneapple_tools.visualization.dashboard import Chart, Dashboard, Series, Tile
 
-nx = ny = 48
-t = np.linspace(0.0, 1.0, 4 if SMOKE else 24)
+nx = ny = PIXELS
+t = np.linspace(0.0, 1.0, FRAMES)
 xs = np.linspace(-1.0, 1.0, nx)
 ys = np.linspace(-1.0, 1.0, ny)
 Xg, Yg = np.meshgrid(xs, ys, indexing="ij")

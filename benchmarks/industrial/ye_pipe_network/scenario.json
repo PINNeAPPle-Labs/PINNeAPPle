@@ -1,0 +1,19 @@
+{
+  "study": "Ye et al. 2024, Water Research 257 121648, section 3.1 and Figure 2",
+  "pipes": [[6,1],[1,2],[2,3],[3,4],[4,7],[1,5],[5,2]],
+  "length_m": 50.0,
+  "diameter_m": 0.2,
+  "celerity_m_s": 1000.0,
+  "darcy_factor": 0.012,
+  "gravity_m_s2": 9.81,
+  "reservoir_heads_m": [50.0,48.0],
+  "sensor_nodes": [1,4],
+  "test_nodes": [2,3,5],
+  "demand_node": 3,
+  "duration_s": 5.0,
+  "cells_per_pipe": 40,
+  "refinement_cells_per_pipe": 80,
+  "orifice_reference_head_m": 49.0,
+  "orifice_knots_s": [0,0.18,0.36,0.5,0.65,0.90,1.08,1.32,1.61,1.80,1.98,2.35,2.64,2.86,3.03,3.28,3.54,3.74,3.94,4.30,4.61,4.82,5.0],
+  "orifice_nominal_demand_m3_s": [0,0.0035,0.0115,0.017,0.0156,0.0188,0.0158,0.0247,0.0166,0.0187,0.0175,0.0235,0.0168,0.0202,0.0177,0.026,0.0183,0.0203,0.0188,0.025,0.0183,0.0217,0.0193]
+}

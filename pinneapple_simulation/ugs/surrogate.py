@@ -146,15 +146,23 @@ class UGSSurrogate:
     n_train: int = 0
 
     def fields(self, dataset: Any) -> np.ndarray:
-        """The predicted pressure field, ``(n_scen, n_t, n_cells)`` [Pa], on the dataset's own cell order."""
+        """The predicted pressure field, ``(n_scen, n_t, n_cells)`` [Pa], on the dataset's own cell order.
+
+        The *training* scales are used to normalise the inputs and to bring the output back to pascals, never the
+        scales of the dataset being predicted: a mean and a standard deviation taken over the test scenarios would let
+        the answer see the set it is being scored on, which is the one thing a held-out score may not do.
+        """
         import torch
 
         arrays = build_arrays(dataset)
-        batch = _ScenarioDataset(arrays, np.arange(dataset.n_scenarios))
+        scaled = _Arrays(features=arrays.features, fields=arrays.fields,
+                         feature_mean=self.arrays.feature_mean, feature_scale=self.arrays.feature_scale,
+                         field_mean=self.arrays.field_mean, field_scale=self.arrays.field_scale, shape=arrays.shape)
+        batch = _ScenarioDataset(scaled, np.arange(dataset.n_scenarios))
         self.model.eval()
         with torch.no_grad():
             prediction = self.model(batch.x).y.cpu().numpy()[:, 0]
-        pressure = prediction * arrays.field_scale + arrays.field_mean
+        pressure = prediction * self.arrays.field_scale + self.arrays.field_mean
         return pressure.reshape(dataset.n_scenarios, pressure.shape[1], -1)
 
 

@@ -7,6 +7,8 @@ is a statement for the benchmark's output, not for a unit test whose answer woul
 """
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import pytest
 
@@ -76,6 +78,15 @@ def test_the_surrogate_does_not_claim_a_mass_balance_it_does_not_enforce(dataset
     """It predicts a field; conservation is not part of the operator, so the number is NaN rather than invented."""
     surrogate = train_surrogate(dataset, epochs=1, modes=2, width=4, layers=1, batch_size=2)
     assert np.isnan(predict_surrogate(surrogate, dataset)["mass_balance_error"])
+
+
+def test_the_prediction_does_not_look_at_the_fields_it_is_scored_on(dataset) -> None:
+    """The answer uses the training scales, never the statistics of the set being predicted: that is leakage."""
+    surrogate = train_surrogate(dataset, epochs=1, modes=2, width=4, layers=1, batch_size=2)
+    first = surrogate.fields(dataset)
+    elsewhere = copy.copy(dataset)
+    elsewhere.pressure = dataset.pressure * 3.0
+    assert np.allclose(first, surrogate.fields(elsewhere))
 
 
 def test_a_benchmark_without_a_surrogate_says_so_instead_of_quoting_a_number() -> None:

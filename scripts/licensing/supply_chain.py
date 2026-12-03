@@ -89,8 +89,15 @@ def declared(pyproject: Path = PYPROJECT) -> dict[str, dict[str, Any]]:
 
     ``extra`` is ``"core"`` or the name of the extra; a dependency that appears in several extras keeps the
     sorted list, so the record says where it is used.
+
+    A requirement that names this same distribution -- ``all = ["pinneapple[cfd,research]"]``, the profiles that
+    compose other extras -- is not a dependency of anything: it is the extra mechanism, resolved by pip against the
+    release being installed. It has no third-party floor to test and no licence to read, so it is not collected.
     """
+    from packaging.utils import canonicalize_name
+
     project = _toml(pyproject)["project"]
+    own = canonicalize_name(project.get("name", ""))
     table: dict[str, dict[str, Any]] = {}
 
     def add(requirement: str, extra: str) -> None:
@@ -99,6 +106,8 @@ def declared(pyproject: Path = PYPROJECT) -> dict[str, dict[str, Any]]:
         except Exception:                                    # unparseable: keep the text, no floor
             req = None
         name = req.name if req is not None else re.split(r"[<>=!~;\[ ]", requirement.strip(), maxsplit=1)[0]
+        if canonicalize_name(name) == own:
+            return
         marker = str(req.marker).replace(" ", "") if req is not None and req.marker is not None else None
         key = f"{name}[{marker}]" if marker else name
         entry = table.setdefault(key, {"name": name, "marker": marker, "floor": _floor(req, requirement),

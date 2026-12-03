@@ -70,6 +70,21 @@ def test_the_key_says_which_extra_declares_it(project):
     assert deps["tomli[python_version<\"3.11\"]"]["extras"] == ["core"]
 
 
+def test_an_extra_that_composes_other_extras_is_not_a_dependency(tmp_path):
+    """A profile names this distribution, not a dependency: no third-party floor, no licence to read."""
+    path = tmp_path / "pyproject.toml"
+    path.write_text(PYPROJECT.replace(
+        'viz = [',
+        'all = ["example[viz]>=1.0", "plotly>=5.18"]\nviz = ['), encoding="utf-8")
+    deps = supply_chain.declared(path)
+    names = {entry["name"] for entry in deps.values()}
+    assert "example" not in names
+    assert {"numpy", "plotly", "tomli"} <= names
+    floors, licences = _records(deps)
+    assert supply_chain.audit(deps, floors, licences,
+                              policy=Path("/nonexistent/licensing.md"), installed={}) == []
+
+
 def test_a_lower_bound_becomes_the_floor_and_a_bare_name_has_none():
     assert supply_chain._floor(None, "numpy>=1.24") == "1.24"
     assert supply_chain._floor(None, "zarr") is None

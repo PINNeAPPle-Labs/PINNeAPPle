@@ -39,6 +39,16 @@ from .lab import AutonomousLab
 from .ledger import BudgetExhaustedError, Ledger, RunRecord, environment
 from .mission import Budget, Limit, Mission, UnresolvedLimitError
 from .simulator import FunctionSimulator, SimOutcome, Simulator
+from .study_spec import (
+    IMPLEMENTED_KINDS,
+    KINDS,
+    SPEC_FORMAT,
+    StudySpec,
+    ToolEvaluator,
+    ToolSimulator,
+    run_study,
+    tool_from_catalog,
+)
 from .surrogates import (
     FAMILIES,
     FieldSurrogate,
@@ -66,6 +76,9 @@ __all__ = [
     "NextExperiment", "QuadraticRSM", "RunRecord", "SimOutcome", "Simulator", "UnresolvedLimitError",
     "ValidatedDomain", "assess_candidates", "choose_next", "compare_models", "cross_validate", "environment",
     "field_errors", "verification_checks",
+    # a design study as data (#1036, step 1)
+    "StudySpec", "ToolEvaluator", "ToolSimulator", "run_study", "tool_from_catalog",
+    "SPEC_FORMAT", "KINDS", "IMPLEMENTED_KINDS",
 ]
 
 # experimental (labs): see pinneapple_stability and docs/api_stability.md; nothing here changes behaviour

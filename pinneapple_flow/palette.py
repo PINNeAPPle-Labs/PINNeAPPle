@@ -40,6 +40,7 @@ SECTION_IDS = [s[0] for s in SECTIONS]
 SECTION_OF: dict[str, str] = {
     "autolab.board_cooling": "optimization", "autolab.pipe_twin": "optimization",
     "autolab.aerodynamicist": "optimization",
+    "advisor.pipeline": "problem",
     "study.ahmed_geometry": "problem",
     "study.cfd_campaign": "solvers",
     "study.grid_validation": "validation",

@@ -1,0 +1,1 @@
+- Assign newly merged tests to a pending-measurement shard and remove duplicate owners, without changing the existing blocking shards or the nightly full-suite selection. Place the pipeline advisor under Problem & geometry in Flow Studio.

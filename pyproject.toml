@@ -598,6 +598,8 @@ include = [
   "pinneapple_data/**",
   "pinneapple_pdb/**",
   "pinneapple_problemdesign/**",
+  "pinneapple_advisor/**",
+  "pinneapple_pipeline/**",
   "pinneapple_core/**",
   "pinneapple_stability/**",
   "pinneapple_plugins/**",

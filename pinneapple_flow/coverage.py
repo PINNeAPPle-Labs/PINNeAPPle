@@ -280,6 +280,9 @@ REASONS: dict[str, str] = {
                                         "one of them -- the reason pinneapple_data.adaptive_sampling already gives",
     "pinneapple_data.schema": "the data contract a bundle carries -- manifest, fields, locations, units, gates; it "
                               "is a type the adapters fill and the gates read, not a computation step of its own",
+    "pinneapple_data.split_artifact": "the split written down -- indices, seed, the digest of the data they apply to, "
+                                      "the groups, the regime bands and the normalizer fitted on the training rows; a "
+                                      "node would carry only the file path and the part it wants",
     "pinneapple_data.case_provenance": "fills a bundle's provenance from the files a solver left behind (the parsed "
                                        "controlDict, materials, mesh counts, hashed inputs, solver version); it is "
                                        "what a dataset writer calls, not a physics step of its own",

@@ -7,10 +7,10 @@ simulator, a **tank (material balance) baseline**, the *ruler* -- relative L2 an
 field, bottom-hole-pressure error at the wells, deliverability error per day, inference time per scenario and
 the break-even number of evaluations -- and the conservation check a predicted field has to pass.
 
-**The neural surrogate is not here.** The neural-operator work is #1084 (three-dimensional and space-time FNO,
-factorised spectral weights, Sobolev H1 loss) and this pass did not do it, so
-:func:`run_benchmark` reports ``surrogate: {"present": False}`` with the reason rather than a number it does
-not have. What the surrogate has to beat is measured and reported.
+**The neural surrogate runs beside them.** :mod:`pinneapple_simulation.ugs.surrogate` trains the dense FNO-3D of
+the library on the dataset's ``train`` split; :func:`run_benchmark` scores it on every split, counts its training
+time in the speed-up, and -- when no surrogate is trained -- reports ``surrogate: {"present": False}`` with the
+reason rather than a number it does not have. What the surrogate has to beat is measured and reported either way.
 
 The synthetic model
 -------------------
@@ -362,8 +362,15 @@ def metrics(dataset: ScenarioDataset, prediction: dict[str, Any], *, split: str 
     return out
 
 
-def run_benchmark(*, n_scenarios: int = 12, seed: int = 0, dt_days: float = 1.0) -> dict[str, Any]:
-    """Generate the dataset, run the tank baseline and report the ruler -- and the surrogate that is missing."""
+def run_benchmark(*, n_scenarios: int = 12, seed: int = 0, dt_days: float = 1.0,
+                  surrogate_epochs: int = 0, surrogate: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Generate the dataset, run the tank baseline and the trained surrogate, and report the ruler for both.
+
+    ``surrogate_epochs=0`` (the default) trains nothing and reports why: a benchmark of a surrogate that was not
+    trained is not a benchmark. With a positive value the dense FNO-3D of
+    :mod:`pinneapple_simulation.ugs.surrogate` is trained on the dataset's ``train`` split and every split is
+    scored, including the ``extrapolation`` one it must not be trusted on.
+    """
     dataset = generate_dataset(n_scenarios=n_scenarios, seed=seed, dt_days=dt_days)
     baseline = TankBaseline(dataset.model)
     t0 = time.perf_counter()
@@ -389,19 +396,64 @@ def run_benchmark(*, n_scenarios: int = 12, seed: int = 0, dt_days: float = 1.0)
             "mass_balance_error": prediction["mass_balance_error"],
             "metrics": {name: metrics(dataset, prediction, split=name) for name in dataset.splits()},
         },
-        "surrogate": {
-            "present": False,
-            "reason": "the neural operator of #1084 (3-D / space-time FNO with factorised spectral weights and "
-                      "a Sobolev H1 loss) is not in this pass, so there is no trained surrogate, no inference "
-                      "time and no speed-up to report; the dataset and the ruler it has to beat are here",
-        },
-        "speedup": {
-            "simulator_seconds_per_scenario": per_scenario,
-            "baseline_seconds_per_scenario": baseline_seconds / dataset.n_scenarios,
-            "break_even_evaluations": None,
-            "reason": "a break-even needs a surrogate's inference time and its training cost; neither exists "
-                      "yet, so the number is not quoted",
-        },
+        "surrogate": _surrogate_report(dataset, surrogate_epochs, surrogate, seed),
     }
     report["baseline"]["metrics"]["all"] = metrics(dataset, prediction)
+    report["speedup"] = _speedup(dataset, per_scenario, report["surrogate"])
     return report
+
+
+def _surrogate_report(dataset: ScenarioDataset, epochs: int, given: dict[str, Any] | None,
+                      seed: int) -> dict[str, Any]:
+    """Train (or take) the surrogate and score it; say why when there is none."""
+    if epochs <= 0 and not given:
+        return {
+            "present": False,
+            "reason": "no surrogate was trained for this run (surrogate_epochs=0): pass a positive number of "
+                      "epochs to train the dense FNO-3D on the train split and score it on every split",
+        }
+    from .surrogate import predict_surrogate, train_surrogate
+
+    trained = given or train_surrogate(dataset, epochs=epochs, seed=seed)
+    t0 = time.perf_counter()
+    prediction = predict_surrogate(trained, dataset)
+    inference_seconds = time.perf_counter() - t0
+    return {
+        "present": True,
+        "name": "dense FNO-3D (pinneapple_neural.architectures.neural_operators.fno)",
+        "config": dict(trained.config),
+        "train_seconds": float(trained.train_seconds),
+        "n_train": int(trained.n_train),
+        "inference_seconds": inference_seconds,
+        "inference_seconds_per_scenario": inference_seconds / max(dataset.n_scenarios, 1),
+        "metrics": {name: metrics(dataset, prediction, split=name) for name in dataset.splits()},
+        "metrics_all": metrics(dataset, prediction),
+        "mass_balance_error": None,
+        "mass_balance_note": "the operator predicts the field and does not enforce conservation, so a mass "
+                             "balance error is not quoted for it; the field metrics above are what it is scored on",
+    }
+
+
+def _speedup(dataset: ScenarioDataset, simulator_per_scenario: float, surrogate: dict[str, Any]) -> dict[str, Any]:
+    """What the surrogate buys, counting its training cost against the simulations it replaces."""
+    if not surrogate.get("present"):
+        return {"simulator_seconds_per_scenario": simulator_per_scenario,
+                "break_even_evaluations": None,
+                "reason": "a break-even needs a surrogate's inference time and its training cost; neither exists "
+                          "in this run"}
+    inference = float(surrogate["inference_seconds_per_scenario"])
+    training = float(surrogate["train_seconds"])
+    simulations_spent = int(surrogate["n_train"])
+    # the training cost is the simulations already spent plus the ones the inference would have cost
+    per_scenario_total = inference + training / max(simulations_spent, 1)
+    return {
+        "simulator_seconds_per_scenario": simulator_per_scenario,
+        "surrogate_seconds_per_scenario_inference": inference,
+        "surrogate_seconds_per_scenario_with_training": per_scenario_total,
+        "speedup_inference_only": (simulator_per_scenario / inference) if inference > 0 else None,
+        "speedup_counting_training": (simulator_per_scenario / per_scenario_total) if per_scenario_total > 0 else None,
+        "break_even_evaluations": (training / (simulator_per_scenario - inference)
+                                   if simulator_per_scenario > inference else None),
+        "note": "the training cost is amortised over the scenarios evaluated with the surrogate; the break-even "
+                "is the number of scenarios after which the surrogate has paid for the simulations it replaced",
+    }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/readme/logo-horizontal.png" width="400" alt="PINNeAPPle"/>
+<img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/logo-horizontal.png" width="400" alt="PINNeAPPle"/>
 
 ### Physics AI that tells you when to trust it
 
@@ -12,7 +12,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23343062.svg)](https://doi.org/10.5281/zenodo.23343062)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-<img src="docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
+<img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 </div>
 
 ---
@@ -92,13 +92,13 @@ Most Physics AI libraries stop at the prediction. PINNeAPPle adds a **trust laye
 
 | | |
 |:---:|:---:|
-| <img src="docs/assets/physics_ensemble/sensor_noise_comparison.gif" width="100%"/> | <img src="docs/assets/apps/13-aircraft-render-streamlines.jpg" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/physics_ensemble/sensor_noise_comparison.gif" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/apps/13-aircraft-render-streamlines.jpg" width="100%"/> |
 | **Regime change or sensor noise?** Five model families (FNO, GNN, DeepONet, PINN, CNN); with the physics check of the reading (right), noisy readings never switch the model. | **OpenFOAM in the loop.** An airliner designed and optimised in the library, verified with 3D RANS; streamlines coloured by speed. |
-| <img src="docs/assets/physics_ensemble/five_model_families.gif" width="100%"/> | <img src="docs/assets/studio/ahmed-streamlines.jpg" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/physics_ensemble/five_model_families.gif" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/studio/ahmed-streamlines.jpg" width="100%"/> |
 | **Adaptive physics ensembles.** The model chosen on each case against the exact field, as the regime drifts. | **External aerodynamics from any STL.** The Ahmed body, meshed and solved automatically. |
-| <img src="examples/meshgraphnet/_out/cylinder_flow/rollout.png" width="100%"/> | <img src="docs/assets/qualitative/heat_sink_preview.png" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/examples/meshgraphnet/_out/cylinder_flow/rollout.png" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/qualitative/heat_sink_preview.png" width="100%"/> |
 | **Neural operators and graph networks.** A MeshGraphNet rollout of the flow past a cylinder against the solver. | **Qualitative preview before any solver.** Which design change should help, by which mechanism, and how sure it is. |
-| <img src="docs/assets/studio/f1-cp-top.jpg" width="100%"/> | <img src="docs/assets/studio/f1-drs-components.png" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/studio/f1-cp-top.jpg" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/studio/f1-drs-components.png" width="100%"/> |
 | **A Formula car in OpenFOAM.** A parametric open-wheel car with wings, floor and diffuser, solved at 70 m/s with a moving road; skin pressure coefficient. | **Forces by component.** Opening the DRS flap cuts the rear-wing drag by 56 %; the wheels give part of it back. A pipeline demonstration, not a validated F1 model. |
 
 </div>
@@ -120,7 +120,7 @@ codes, SARIF and JUnit; the GitHub Action annotates the line that caused the vio
 pinneapple check cases/ models/            # locally: same rules, readable output, exit code 1 on a violation
 ```
 
-<div align="center"><img src="docs/assets/physics_check/pr_blocked.gif" width="80%" alt="A pull request blocked because the lid boundary condition of an OpenFOAM cavity changed"/></div>
+<div align="center"><img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/physics_check/pr_blocked.gif" width="80%" alt="A pull request blocked because the lid boundary condition of an OpenFOAM cavity changed"/></div>
 
 Rules, configuration and the Action: [docs/guides/physics_checks_in_ci.md](docs/guides/physics_checks_in_ci.md).
 
@@ -132,9 +132,9 @@ The same library that solves equations also finds them. Each discovery is an exp
 
 | | |
 |:---:|:---:|
-| <img src="docs/assets/discovery/pendulum_video.gif" width="100%"/> | <img src="docs/assets/discovery/kepler.png" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/discovery/pendulum_video.gif" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/discovery/kepler.png" width="100%"/> |
 | **Law from video, video from the law.** The angle is measured from the frames (left). Weak-form sparse regression finds θ'' = −0.152 θ' − 12.23 sin θ, so g = 9.787 m/s² (0.24 % off). The discovered law is re-rendered (right) and keeps predicting after the camera stops. | **Kepler's third law from real orbits.** Nineteen bodies around the Sun, Jupiter and Saturn (NASA fact sheets) give P ∝ a^1.4999 and the masses of the three centres within 0.1 %. All of them collapse onto P = 2π√(a³/GM). |
-| <img src="docs/assets/discovery/lorenz.png" width="100%"/> | <img src="docs/assets/blackhole/interstellar_frame.png" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/discovery/lorenz.png" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/blackhole/interstellar_frame.png" width="100%"/> |
 | **Chaos, AI-Lorenz style.** From noisy, subsampled data, extreme-learning-machine smoothing (the free function of X-TFC) plus sparse selection recovers σ, ρ, β within 2 %. | **Black-hole weather.** A U-Net forecast of the gas around a black hole (Duarte, Nemmen & Navarro 2022), ray-traced through curved spacetime, with the mass check that flags drift without the truth. |
 
 </div>
@@ -155,17 +155,17 @@ in the **[experiment catalogue](https://pinneapple-labs.github.io/PINNeAPPle/lab
 
 | | |
 |---|---|
-| ![Stirred tank: 12 000 DEM particles suspended as the impeller speeds up](docs/assets/lab/stirred_tank.gif) | ![Cantilever under load, von Mises in post-processor bands](docs/assets/lab/cantilever_loading.gif) |
+| ![Stirred tank: 12 000 DEM particles suspended as the impeller speeds up](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/stirred_tank.gif) | ![Cantilever under load, von Mises in post-processor bands](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/cantilever_loading.gif) |
 | **Solids suspension in a stirred tank** ([MP4](docs/assets/lab/stirred_tank.mp4)): 90 % off the bottom at 288 rpm, inside Zwietering's 237-474 rpm (`particle_suspension`) | **3-D FEA, C3D8I hexahedra**: tip deflection within 0.6 % of Timoshenko, CalculiX on the same mesh within 3e-6 (`solid_fem`) |
-| ![L bracket in CalculiX, von Mises](docs/assets/lab/bracket_calculix_render.jpg) | ![Bar in torsion, von Mises](docs/assets/lab/torsion_von_mises.png) |
+| ![L bracket in CalculiX, von Mises](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/bracket_calculix_render.jpg) | ![Bar in torsion, von Mises](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/torsion_von_mises.png) |
 | **CalculiX from Python** (`pp.fea`): gmsh C3D10 bracket, bending stress vs M c / I, fillet peak converged (`calculix_case`) | **Square bar in torsion**: twist rate and shear within 1 % of Saint-Venant |
-| ![Turbulent flow through a 90 degree bend](docs/assets/lab/pipe_bend_streamlines.jpg) | ![Kenics static mixer, concentration on cross-sections](docs/assets/lab/kenics_striations.png) |
+| ![Turbulent flow through a 90 degree bend](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/pipe_bend_streamlines.jpg) | ![Kenics static mixer, concentration on cross-sections](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/kenics_striations.png) |
 | **90° pipe bend, k-omega SST**: friction within 3.6 % of Colebrook, Dean vortices (`pipe_flow`) | **Kenics static mixer**: striations double at each element, 6x better mixing than the empty pipe |
-| ![Worn bar end coloured by wear depth](docs/assets/lab/bar_wear_render.jpg) | ![Running-in of a crowned bar end](docs/assets/lab/bar_wear_running_in.gif) |
+| ![Worn bar end coloured by wear depth](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/bar_wear_render.jpg) | ![Running-in of a crowned bar end](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/bar_wear_running_in.gif) |
 | **Sliding wear of eight materials**: worn volume = K F s exactly, steady rate vs flat punch (`bar_wear`) | **Running-in**: contact pressure from a Hertz-like peak to a flat punch |
-| ![Road car in OpenFOAM](docs/assets/lab/car_cfd_beauty.jpg) | ![Black-hole accretion forecast, Interstellar style](docs/assets/lab/interstellar_forecast.gif) |
+| ![Road car in OpenFOAM](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/car_cfd_beauty.jpg) | ![Black-hole accretion forecast, Interstellar style](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/interstellar_forecast.gif) |
 | **Road car, OpenFOAM 3-D**: CD 0.288 (`vehicle_cfd`) | **Black-hole weather**: forecast vs simulation (`repo_results`) |
-| ![Parametric ROM errors on unseen designs](docs/assets/lab/rom_errors.png) | ![Kenics mixer streamlines](docs/assets/lab/kenics_streamlines.jpg) |
+| ![Parametric ROM errors on unseen designs](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/rom_errors.png) | ![Kenics mixer streamlines](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/kenics_streamlines.jpg) |
 | **Reduced-order models**: POD-GPR of a 3-D FEM beam, 0.4 % median error on unseen designs, 16 000x faster (`rom_study`) | **Static mixer streamlines** through six Kenics elements |
 
 ## Install
@@ -386,7 +386,7 @@ The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh qu
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/assets/apps/01-heatsink-sizer.jpg" width="100%"/> | <img src="docs/assets/apps/09-mesh-quality.jpg" width="100%"/> | <img src="docs/assets/apps/11-model-lineage.jpg" width="100%"/> |
+| <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/apps/01-heatsink-sizer.jpg" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/apps/09-mesh-quality.jpg" width="100%"/> | <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/apps/11-model-lineage.jpg" width="100%"/> |
 | Heat-sink sizer | Mesh quality | Model lineage |
 
 </div>

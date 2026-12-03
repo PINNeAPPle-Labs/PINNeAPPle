@@ -4,6 +4,7 @@ from .bekker_wong import BekkerWongSolver
 from .crash_fem import CrashResult, CrashSolver, Material, RigidPole, RigidWall, qoi_from_history
 from .crash_cases import (DESIGN_BOUNDS as CRASH_DESIGN_BOUNDS, Assembly as CrashAssembly,
                           bumper_beam_assembly, pole_impact, sample_design as sample_crash_design)
+from .elasticity2d import PlaneStressResult, RectMesh2D, solve_plane_stress
 from .problem_runner import generate_pinn_dataset
 from .cfd_pipeline import CFDMesh, NSFlowSolver, CADToCFDPipeline
 from .fdm3d import (
@@ -54,6 +55,8 @@ __all__ = [
     # explicit crash dynamics and the pole-impact coupon
     "CrashSolver", "CrashResult", "Material", "RigidPole", "RigidWall", "qoi_from_history",
     "CrashAssembly", "bumper_beam_assembly", "pole_impact", "sample_crash_design", "CRASH_DESIGN_BOUNDS",
+    # plane stress on a structured Q4 mesh
+    "RectMesh2D", "PlaneStressResult", "solve_plane_stress",
     # CAD-to-CFD pipeline (Feature 20)
     "CFDMesh",
     "NSFlowSolver",

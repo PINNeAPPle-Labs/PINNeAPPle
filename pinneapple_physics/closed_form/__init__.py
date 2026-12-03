@@ -51,6 +51,9 @@ rocket_nozzle
     Ideal rocket nozzle: exit Mach from the area ratio, choked mass flow, c*, thrust coefficient, Isp.
 ideal_reactors
     Ideal isothermal first-order reactors: plug-flow and stirred-tank conversion, tube volume and residence time.
+crush
+    Axial crushing of thin-walled square tubes: the Abramowicz-Jones (1984) mean force, and the force, energy and
+    specific energy absorption over the stroke.
 """
 from __future__ import annotations
 
@@ -58,6 +61,7 @@ from . import (
     burgers,
     cantilever_fatigue,
     compressible,
+    crush,
     fin_array_conduction,
     heat,
     helmholtz_resonator,
@@ -72,4 +76,4 @@ from . import (
 
 __all__ = ["fin_array_conduction", "plate_fin_heatsink", "cantilever_fatigue", "membrane_diffusion",
            "helmholtz_resonator", "pcb_thermal", "burgers", "pipe_flow", "heat", "compressible", "particle_drag",
-           "rocket_nozzle", "ideal_reactors"]
+           "rocket_nozzle", "ideal_reactors", "crush"]

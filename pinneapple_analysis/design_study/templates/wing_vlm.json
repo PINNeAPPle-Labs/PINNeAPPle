@@ -1,0 +1,133 @@
+{
+  "base": {
+    "baseline": {
+      "aspect_ratio": 7.0,
+      "taper_ratio": 0.5
+    },
+    "description": "straight tapered wing, 30 m^2 of reference area",
+    "fixed": {
+      "area_m2": 30.0
+    },
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:wing_planform",
+    "variables": [
+      {
+        "description": "span^2 / area [-]",
+        "kind": "continuous",
+        "lower": 4.0,
+        "name": "aspect_ratio",
+        "unit": "1",
+        "upper": 10.0
+      },
+      {
+        "description": "tip chord / root chord [-]",
+        "kind": "continuous",
+        "lower": 0.3,
+        "name": "taper_ratio",
+        "unit": "1",
+        "upper": 0.8
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 20,
+    "max_wall_s": null,
+    "n_doe": 10,
+    "n_verify": 3,
+    "seed": 3,
+    "surrogate_evaluations": 600
+  },
+  "constraints": [
+    {
+      "kind": "physical",
+      "label": "lift coefficient",
+      "lower": 0.55,
+      "lower_frac_of_baseline": null,
+      "output": "cl",
+      "upper": null,
+      "upper_frac_of_baseline": null
+    },
+    {
+      "kind": "physical",
+      "label": "mass",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "mass_kg",
+      "upper": null,
+      "upper_frac_of_baseline": 1.05
+    }
+  ],
+  "evaluator": {
+    "conditions": {
+      "alpha0_deg": -2.0,
+      "alpha_deg": 5.0,
+      "area_m2": 30.0,
+      "cd0": 0.008
+    },
+    "description": "finite-wing lift slope with span efficiency and a span-driven mass",
+    "fidelity": "model",
+    "inputs": {
+      "aspect_ratio": "aspect_ratio",
+      "taper_ratio": "taper_ratio"
+    },
+    "outputs": [
+      {
+        "description": "",
+        "label": "lift coefficient",
+        "name": "cl",
+        "unit": "1"
+      },
+      {
+        "description": "",
+        "label": "drag coefficient",
+        "name": "cd",
+        "unit": "1"
+      },
+      {
+        "description": "",
+        "label": "structural mass",
+        "name": "mass_kg",
+        "unit": "kg"
+      }
+    ],
+    "settings": {},
+    "tool": "vlm.wing_planform"
+  },
+  "kind": "optimize",
+  "metadata": {
+    "evaluator_ref": "pinneapple_analysis.design_study.examples:wing_vlm",
+    "example": "wing",
+    "model": "finite-wing approximation, not a solver",
+    "template": "wing_vlm"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "drag coefficient",
+      "output": "cd",
+      "sense": "min"
+    },
+    {
+      "label": "structural mass",
+      "output": "mass_kg",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Find a planform with the least drag and the least structural mass, keeping the lift coefficient at 5 deg above 0.55 and the mass within 5 % of the reference design.",
+  "title": "Wing planform: lower drag without a heavier wing",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 5,
+    "min_verified": 1,
+    "surrogate_target": 0.1
+  }
+}

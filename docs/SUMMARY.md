@@ -123,6 +123,7 @@
     * [Geometry library](guides/geometry_library.md)
     * [Morphing a surface mesh: a design space on an existing body](guides/geometry_morphing.md)
     * [Design studies: optimisers and verified candidates](guides/design_studies.md)
+    * [Design studies as documents: templates, a sentence, one node](guides/design_study.md)
     * [Quality-diversity: a map of designs, and where a model fails](guides/quality_diversity.md)
     * [Colab notebooks](guides/colab_notebooks.md)
     * [PINNeAPPle from coding agents (MCP server)](guides/mcp_server.md)

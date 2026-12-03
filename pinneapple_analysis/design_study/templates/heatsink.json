@@ -1,0 +1,145 @@
+{
+  "base": {
+    "baseline": {
+      "fin_height_mm": 25.0,
+      "fin_pitch_mm": 6.67,
+      "fin_thickness_mm": 1.5
+    },
+    "description": "100 mm x 100 mm ducted aluminium fin array on a 4 mm base",
+    "fixed": {
+      "base_thickness_m": 0.004,
+      "length_m": 0.1,
+      "width_m": 0.1
+    },
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:plate_fin_heatsink",
+    "variables": [
+      {
+        "description": "fin height",
+        "kind": "continuous",
+        "lower": 10.0,
+        "name": "fin_height_mm",
+        "unit": "mm",
+        "upper": 40.0
+      },
+      {
+        "description": "fin thickness",
+        "kind": "continuous",
+        "lower": 0.8,
+        "name": "fin_thickness_mm",
+        "unit": "mm",
+        "upper": 3.0
+      },
+      {
+        "description": "centre-to-centre fin spacing",
+        "kind": "continuous",
+        "lower": 4.5,
+        "name": "fin_pitch_mm",
+        "unit": "mm",
+        "upper": 8.0
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 38,
+    "max_wall_s": null,
+    "n_doe": 32,
+    "n_verify": 3,
+    "seed": 5,
+    "surrogate_evaluations": 600
+  },
+  "constraints": [
+    {
+      "kind": "physical",
+      "label": "pressure drop",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "pressure_drop_pa",
+      "upper": 10.0,
+      "upper_frac_of_baseline": null
+    },
+    {
+      "kind": "physical",
+      "label": "thermal resistance",
+      "lower": null,
+      "lower_frac_of_baseline": null,
+      "output": "r_th_k_w",
+      "upper": null,
+      "upper_frac_of_baseline": 1.0
+    }
+  ],
+  "evaluator": {
+    "conditions": {
+      "base_thickness_m": 0.004,
+      "length_m": 0.1,
+      "speed_m_s": 1.5,
+      "width_m": 0.1
+    },
+    "description": "laminar parallel-plate correlations with straight-fin efficiency",
+    "fidelity": "model",
+    "inputs": {
+      "fin_height_mm": "fin_height_mm",
+      "fin_pitch_mm": "fin_pitch_mm",
+      "fin_thickness_mm": "fin_thickness_mm"
+    },
+    "outputs": [
+      {
+        "description": "",
+        "label": "thermal resistance",
+        "name": "r_th_k_w",
+        "unit": "K/W"
+      },
+      {
+        "description": "",
+        "label": "aluminium mass",
+        "name": "mass_kg",
+        "unit": "kg"
+      },
+      {
+        "description": "",
+        "label": "air-side pressure drop",
+        "name": "pressure_drop_pa",
+        "unit": "Pa"
+      }
+    ],
+    "settings": {},
+    "tool": "convection.fin_array_laminar"
+  },
+  "kind": "optimize",
+  "metadata": {
+    "evaluator_ref": "pinneapple_analysis.design_study.examples:heatsink_model",
+    "example": "heatsink",
+    "model": "laminar parallel-plate correlations, not a CFD solve",
+    "template": "heatsink"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "thermal resistance",
+      "output": "r_th_k_w",
+      "sense": "min"
+    },
+    {
+      "label": "mass",
+      "output": "mass_kg",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Find the fin array with the lowest thermal resistance and the lowest mass, without exceeding 10 Pa of pressure drop and without losing thermal resistance against the reference design.",
+  "title": "Forced-convection heatsink: thermal resistance against mass",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 5,
+    "min_verified": 1,
+    "surrogate_target": 0.1
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "base": {
+    "baseline": {
+      "alpha_deg": 2.0,
+      "mach": 0.6
+    },
+    "description": "NACA 2412 section, thin-airfoil polar with a compressibility factor",
+    "fixed": {},
+    "kind": "geometry",
+    "parametrization": "",
+    "ref": "pp.geometries:naca2412",
+    "variables": [
+      {
+        "description": "free-stream Mach number",
+        "kind": "continuous",
+        "lower": 0.3,
+        "name": "mach",
+        "unit": "1",
+        "upper": 0.79
+      },
+      {
+        "description": "angle of attack",
+        "kind": "continuous",
+        "lower": 0.0,
+        "name": "alpha_deg",
+        "unit": "deg",
+        "upper": 8.0
+      }
+    ]
+  },
+  "budget": {
+    "max_evaluations": 34,
+    "max_wall_s": null,
+    "n_doe": 30,
+    "n_verify": 0,
+    "seed": 7,
+    "surrogate_evaluations": 200
+  },
+  "constraints": [],
+  "evaluator": {
+    "conditions": {
+      "ar": 8.0,
+      "cd0": 0.0065,
+      "e": 0.85
+    },
+    "description": "thin-airfoil lift with Prandtl-Glauert and a parabolic drag polar",
+    "fidelity": "model",
+    "inputs": {
+      "alpha_deg": "alpha_deg",
+      "mach": "mach"
+    },
+    "outputs": [
+      {
+        "description": "",
+        "label": "lift coefficient",
+        "name": "cl",
+        "unit": "1"
+      },
+      {
+        "description": "",
+        "label": "drag coefficient",
+        "name": "cd",
+        "unit": "1"
+      }
+    ],
+    "settings": {},
+    "tool": "aero.thin_airfoil_polar"
+  },
+  "kind": "surrogate",
+  "metadata": {
+    "evaluator_ref": "pinneapple_analysis.design_study.examples:polar_model",
+    "example": "polar",
+    "model": "thin-airfoil polar, not a RANS solve",
+    "template": "polar_surrogate"
+  },
+  "model": {
+    "families": [
+      "gp",
+      "quadratic"
+    ],
+    "notes": "",
+    "pde": null
+  },
+  "objectives": [
+    {
+      "label": "lift coefficient",
+      "output": "cl",
+      "sense": "max"
+    },
+    {
+      "label": "drag coefficient",
+      "output": "cd",
+      "sense": "min"
+    }
+  ],
+  "schema": "pinneapple-design-study/v1",
+  "statement": "Build a surrogate of the airfoil polar over Mach 0.30-0.80 and 0 to 8 degrees, accurate enough to choose an operating point with.",
+  "title": "Airfoil polar: a fast model of cl and cd over Mach and angle of attack",
+  "verifier": {
+    "agreement_tol": {},
+    "folds": 4,
+    "min_verified": 0,
+    "surrogate_target": 0.1
+  }
+}

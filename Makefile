@@ -4,8 +4,8 @@
 #   make test         the fast suite: what has to pass before opening a pull request
 #   make e2e          the blocking end-to-end tier (#37): ten flows, input to kept artifact
 #   make test-full    everything, the same selection the full-suite workflow runs
-#   make lint         the ruff selection CI enforces (syntax-level, expected to pass)
-#   make lint-backlog the wider selection declared in pyproject.toml (a backlog, not a gate)
+#   make lint         the ruff selection the pre-push hook enforces, over the files the branch touches
+#   make lint-backlog the whole tree under that same selection, as a statistic (a backlog, not a gate)
 #   make gates        the repository's own checks: changelog, module reference, licensing, supply chain
 #   make generated    reproduce the `generated` CI job locally (needs requirements-docs.txt)
 #   make cost-table   remeasure the catalog cost table (#52, about two minutes) and refresh the module reference
@@ -17,8 +17,8 @@
 #     make test PY=/usr/bin/python3
 #
 # Measured on an M-series laptop on 2026-11-21 with the development environment installed:
-# `make test` 17-29 s (127 tests, depending on what the import cache holds), `make lint` 2 s, `make gates` 5 s. The full suite is minutes, which is why it is a
-# separate target.
+# `make test` 17-29 s (127 tests, depending on what the import cache holds), `make lint` 1-3 s (it grows with the size
+# of the branch), `make gates` 5 s. The full suite is minutes, which is why it is a separate target.
 
 PY ?= .venv/bin/python
 PIP ?= $(PY) -m pip
@@ -60,15 +60,20 @@ test-full:
 
 # The same selection .github/workflows/tests.yml runs. E9 is what ruff reports when the file does not parse
 # (syntax error, undefined name in a comprehension scope), which is worth failing on and passes today.
+# Exactly what the pre-push hook runs: `[tool.ruff.lint]` from pyproject.toml -- E, F, I, B and UP -- over the files
+# this branch touches. Both now call `scripts/local_gate.sh`, so a green `make lint` is what the push will demand and a
+# red one is visible before the push. Before this target changed, `make lint` was E9 over the whole tree: a branch could
+# lint green here and fail the hook on import order, an unused import or a `from __future__` in the wrong place --
+# which is exactly what happened on 03/12/2026, with 125 findings and 89 of them already on `main`.
 lint:
-	$(PY) -m ruff check . --select E9 --target-version py310 --no-cache --output-format concise
+	PY="$(PY)" ./scripts/local_gate.sh --lint-only
 
-# [tool.ruff.lint] in pyproject.toml selects E, F, I, B and UP. The tree does not satisfy that yet -- about
-# 21,000 findings, mostly UP006/UP045 (typing to builtin generics) and I001 (import order) -- so this prints the
-# backlog instead of pretending to be a gate. Burn it down a rule at a time, then move the selection into `lint`.
+# The same selection over the whole tree: ~9,700 findings today, mostly UP006/UP045 (typing to builtin generics) and
+# I001 (import order). Printing it as a statistic is the honest shape for a backlog nobody can burn in one commit --
+# `make lint` is the gate, and it only asks the files a branch changes to be clean.
 lint-backlog:
 	@$(PY) -m ruff check . --no-cache --statistics | head -30
-	@echo "Backlog, not a gate: CI runs 'make lint'."
+	@echo "Backlog, not a gate: 'make lint' is the gate, and it lints what the branch touches."
 
 gates:
 	$(PY) scripts/changelog.py check

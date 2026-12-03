@@ -226,7 +226,7 @@ O CI do GitHub não é o portão (billing desligado). O portão é local e são 
 
 ```bash
 pytest tests/test_lpm_*.py tests/pinneapple_data/ tests/pinneapple_neural/ -q   # a suíte que conta
-make lint                                                                        # ruff E9
+make lint                                                                        # ruff E/F/I/B/UP nos arquivos do diff (o mesmo do hook)
 make gates                                                                       # changelog + referência + licenças + supply chain
 make e2e                                                                         # dez fluxos ponta a ponta, ~5 s
 ```
@@ -346,7 +346,9 @@ push apareceram 125 avisos, e 89 deles já estavam no `main` nesses mesmos arqui
 dívida dele. Tudo corrigido em `befdb39c4`, e não era só estilo — `verify.py` usava `field` como variável de laço,
 sombreando o `field` de `dataclasses`; `_grid_geometry` atribuía `mesh` e nunca usava; o `from __future__` estava acima
 do docstring em oito arquivos de arquitetura, o que transforma o docstring em expressão e faz todo import seguinte virar
-`E402` (a PEP 236 pede o contrário). Decisão para a próxima campanha: ou o `make lint` passa a ser o do hook, ou o hook
-deixa de lintar arquivo herdado inteiro — hoje o repositório cobra no push um padrão que não cobra em nenhum outro lugar.
+`E402` (a PEP 236 pede o contrário). **A decisão foi tomada no mesmo dia:** o `make lint` passou a ser o do hook — os
+dois chamam `scripts/local_gate.sh`, `make lint` com `--lint-only` —, então um `make lint` verde é exatamente o que o
+push vai exigir. O backlog da árvore inteira continua visível em `make lint-backlog` (~9.700 achados, medidos com
+`ruff 0.17.4`), porque ninguém queima isso num commit; o que o portão cobra é o arquivo que a branch toca.
 
 

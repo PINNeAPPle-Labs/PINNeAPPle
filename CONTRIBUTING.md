@@ -59,8 +59,8 @@ locally means the same thing as a green workflow:
 | `make setup` | `python3 -m venv .venv`, then `pip install -e ".[dev]"` | a few minutes, once |
 | `make test` | the fast suite: public surface, front door, executed documentation, changelog and licensing rules, the module reference scripts | ~20 s |
 | `make test-full` | `tests/`, the same selection the full-suite workflow runs | minutes |
-| `make lint` | the ruff selection CI enforces (`E9`: what ruff reports when a file does not parse) | ~2 s |
-| `make lint-backlog` | the wider selection declared in `pyproject.toml` (`E`, `F`, `I`, `B`, `UP`), as a statistic | ~2 s |
+| `make lint` | the ruff selection the pre-push hook enforces (`E`, `F`, `I`, `B`, `UP` from `pyproject.toml`) over the files the branch touches | 1-3 s |
+| `make lint-backlog` | the same selection over the whole tree, as a statistic (~9,700 findings) | ~2 s |
 | `make gates` | `scripts/changelog.py check`, `scripts/reference/build.py --check`, the licensing check, the supply-chain audit (`make audit`) | ~6 s |
 | `make generated` | every step of the `generated` workflow job: hub index check, flow and Studio coverage, the docs build (needs `pip install -r requirements-docs.txt`; `make generated SKIP_DOCS=1` runs the rest without it) | seconds to minutes |
 | `make docs` | regenerate the module reference and build the site (needs `pip install -r requirements-docs.txt`) | minutes |
@@ -109,15 +109,17 @@ exists because a flow that stops working rarely breaks a unit test.
 ## Lint / format
 
 ```bash
-make lint            # what CI enforces: ruff with `--select E9`, expected to pass
-make lint-backlog    # the selection declared in pyproject.toml, currently ~21,000 findings
+make lint            # the pre-push hook's selection, over the files your branch touches: expected to pass
+make lint-backlog    # the same selection over the whole tree, currently ~9,700 findings
 ruff format <files>  # a file you changed; there is no repository-wide format pass in CI
 ```
 
 `[tool.ruff.lint]` in `pyproject.toml` selects `E`, `F`, `I`, `B` and `UP`, and the tree does not satisfy that
-selection yet — mostly `UP006`/`UP045` (typing to builtin generics) and `I001` (import order). It is a backlog to
-burn down one rule at a time, not a gate, which is why CI runs only `E9` and why `make lint` matches CI. A new file
-should not add to the backlog, and the last rule burned down moves from `make lint-backlog` into `make lint`.
+selection yet — mostly `UP006`/`UP045` (typing to builtin generics) and `I001` (import order). It is a backlog to burn
+down one rule at a time, not a whole-tree gate. What *is* a gate is the branch: `make lint` and the pre-push hook are
+the same script (`scripts/local_gate.sh --lint-only`), so the rules apply to every file you change, inherited debt
+included. A file you touch has to be clean even if it was not before — which is how the backlog shrinks without anyone
+scheduling it. `git push --no-verify` skips the hook, and the pull request then says why.
 
 ## Where code goes
 Reusable logic goes in the library; apps and examples only compose library calls. Physics, numerics, geometry,

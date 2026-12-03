@@ -33,7 +33,7 @@ def figure_base(count, title, subtitle, bottom):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "text.color": "#10243b",
                          "axes.edgecolor": "#8295a6"})
     fig, axes = plt.subplots(count, 1, figsize=(8.0, 2.72 * count + 1.25))
-    fig.subplots_adjust(left=.115, right=.89, top=.84 if count==2 else .87, bottom=.11, hspace=.37)
+    fig.subplots_adjust(left=.115, right=.89, top=.84 if count==2 else .87, bottom=.18 if count==2 else .11, hspace=.39)
     fig.text(.10, .958, title, fontsize=19, weight="bold", va="top")
     fig.text(.10, .913, subtitle, fontsize=10.5, color="#405a73", va="top")
     fig.text(.10, .036, bottom, fontsize=9, color="#405a73", va="bottom")

@@ -248,46 +248,7 @@ def main() -> None:
             # link para pasta do pacote (index.md)
             f.write(f"- [{name}]({name}/)\n")
 
-    # SUMMARY (sidebar humana)
-    nav_lines: list[str] = [
-        "# SUMMARY\n",
-        "* [Home](index.md)\n",
-        "* [Philosophy](philosophy.md)\n",
-        "* [Why PINNeAPPle?](why.md)\n",
-        "* [Architecture](architecture/system_overview.md)\n",
-        "  * [Execution Model](architecture/execution_model.md)\n",
-        "  * [Package Layers](architecture/package_layers.md)\n",
-        "* [Getting Started](getting_started/installation.md)\n",
-        "  * [Quickstart](getting_started/quickstart.md)\n",
-        "  * [First PINN](getting_started/first_pinn.md)\n",
-        "  * [Project Layout](getting_started/project_layout.md)\n",
-        "  * [Tasks you can run](getting_started/tasks/index.md)\n",
-        "    * [Solve a PDE with a PINN](getting_started/tasks/pinn.md)\n",
-        "    * [Train a neural operator](getting_started/tasks/operator.md)\n",
-        "    * [Validate against a reference](getting_started/tasks/validate.md)\n",
-        "    * [Run an industrial preset](getting_started/tasks/industrial.md)\n",
-        "    * [Import and mesh STEP](getting_started/tasks/step.md)\n",
-        "    * [Run a finite-element study](getting_started/tasks/fem.md)\n",
-        "    * [Solve an inverse problem](getting_started/tasks/inverse.md)\n",
-        "    * [Quantify uncertainty](getting_started/tasks/uncertainty.md)\n",
-        "    * [Guarantees and limits](getting_started/tasks/guarantees.md)\n",
-        "* [Core Concepts](core_concepts/overview.md)\n",
-        "  * [PhysicalSample](core_concepts/physical_sample.md)\n",
-        "  * [ProblemDefinition](core_concepts/problem_definition.md)\n",
-        "  * [Geometry & Domain](core_concepts/geometry_domain.md)\n",
-        "  * [Model](core_concepts/model.md)\n",
-        "  * [PINN / Physics](core_concepts/pinn.md)\n",
-        "  * [Solver](core_concepts/solver.md)\n",
-        "  * [Backend](core_concepts/backend.md)\n",
-        "  * [Training Pipeline](core_concepts/training_pipeline.md)\n",
-        "  * [Researcher & Benchmarking](core_concepts/researcher_benchmarking.md)\n",
-        "* [Stable core API](api/core/index.md)\n",
-        "* [Experimental API index](api/experimental.md)\n",
-        "* [Preparing to migrate to 1.0](migration/1.0.md)\n",
-    ]
-
-    if (ROOT / "docs" / "guides" / "agent_physics_study.md").is_file():
-        nav_lines.append("* [Agent-guided physical study](guides/agent_physics_study.md)\n")
+    # Leave the checked-in docs/SUMMARY.md as the navigation source.
 
     # Gera: api/<pkg>/index.md + api/<pkg>/<submodule>.md
     for pkg_dir in iter_target_packages():
@@ -324,8 +285,6 @@ def main() -> None:
             f.write("\n\n## Package API\n\n")
             f.write(f"::: {pkg_name}\n")
 
-    with mkdocs_gen_files.open("SUMMARY.md", "w") as f:
-        f.writelines(nav_lines)
-
-if __name__ == "__main__":
+# mkdocs-gen-files executes registered scripts via runpy.run_path.
+if __name__ in {"__main__", "<run_path>"}:
     main()

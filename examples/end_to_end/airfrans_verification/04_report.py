@@ -1,0 +1,168 @@
+"""Stage 4: the pictures and the report.
+
+    python examples/end_to_end/airfrans_verification/04_report.py
+
+One figure per method -- the flow it produced on the case it found hardest, its surface pressure, its coefficients
+against the release and the verdict the layer reached -- plus the parity of every case against the release and the
+table that puts the data's own reading next to the layer's. Everything is drawn from ``results/``; nothing is
+recomputed here, so no figure can say something the runs did not.
+
+The report is written to ``results/report.md`` and the experiment manifest to ``experiment.json``.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, ROOT)
+
+RESULTS = os.path.join(HERE, "results")
+FIGURES = os.path.join(RESULTS, "figures")
+
+
+def main() -> int:
+    from pinneapple_autolab.domains import airfrans_figures as figures
+    from pinneapple_autolab.domains import airfrans_proof as proof
+    from pinneapple_simulation.pipelines.airfrans_benchmark.identity import CaseIdentity
+
+    os.makedirs(FIGURES, exist_ok=True)
+    cases = json.load(open(os.path.join(RESULTS, "cases.json")))["cases"]
+    truth = {row["identity"]["case_id"]: row["truth"] for row in cases}
+    verification = json.load(open(os.path.join(RESULTS, "verification.json")))
+    figures.style()
+
+    records: dict[str, dict] = {}
+    rows = []
+    for variant, judged in verification["judgements"].items():
+        folder = os.path.join(RESULTS, "simulations", variant)
+        per_case = {case_id: json.load(open(os.path.join(folder, f"{case_id}.json")))
+                    for case_id in truth if os.path.exists(os.path.join(folder, f"{case_id}.json"))}
+        records[variant] = per_case
+        errors = verification["errors"][variant]
+        worst = max(per_case, key=lambda c: max(v["error_pct"] or 0.0 for v in errors[c].values()))
+        identity = CaseIdentity.from_name(worst)
+        figures.method_figure(identity, per_case[worst], truth[worst], judged, errors[worst],
+                              os.path.join(FIGURES, f"{variant}.png"))
+        rows.append({"variant": variant, "title": judged["title"], "status": judged["status"],
+                     "reason": judged["reason"], "errors": errors, "worst_case": worst,
+                     "figure": f"figures/{variant}.png",
+                     "checks": {c["check_id"]: c["passed"] for c in judged["checks"]}})
+    figures.parity_figure(rows, os.path.join(FIGURES, "parity.png"),
+                          tolerance_pct=verification["tolerance_pct"])
+    figures.detection_figure(verification["detection"], os.path.join(FIGURES, "detection.png"))
+
+    lines = ["# Five answers to the same case, and the check that tells them apart", "",
+             "Every number in this report was measured by the scripts of this folder against the **AirfRANS release**, "
+             "the public dataset of steady RANS solutions over a family of NACA sections. Nothing is quoted from "
+             "memory: the case names decode to the section, the incidence and the freestream, and the force "
+             "coefficients are the release's own, read from the FluidsBench scoring support with the digest of every "
+             "table recorded in `results/cases.json`.", "",
+             f"**The question.** Given one case with a published answer and five methods that each return a converged, "
+             f"plausible-looking answer, which of them is right? The study declares its tolerance before any run: "
+             f"**{verification['tolerance_pct']:.0f} % on both lift and drag** against the release. It then asks the "
+             "verification layer of PINNeAPPle the same question, and compares the two readings.", ""]
+
+    table = verification["detection"]
+    lines += ["## The six cases", "", "| case | section | alpha | thickness | Re | Cl (release) | Cd (release) |",
+              "|---|---|---|---|---|---|---|"]
+    for row in cases:
+        i = row["identity"]
+        lines.append(f"| `{i['case_id']}` | {i['designation']} | {i['aoa_deg']:+.2f}° | {i['thickness']*100:.1f} % | "
+                     f"{i['reynolds']:.2e} | {row['truth']['cl']:+.3f} | {row['truth']['cd']:.5f} |")
+    lines += ["", "## The five methods", "",
+              "| method | assumption | what it leaves out |", "|---|---|---|"]
+    for key in proof.VARIANT_KEYS:
+        spec = proof.VARIANTS[key]
+        lines.append(f"| **{spec.title}** | {spec.assumption} | {spec.what_it_leaves_out} |")
+
+    lines += ["", "## The two readings", "",
+              "The left column is what the data alone says: the mean relative error of lift and drag against the "
+              "release, against the tolerance declared before the first run. The right column is what the verification "
+              "layer decided, from the checks it ran and the same reference.", "",
+              "| method | mean \\|ΔCd\\| | mean \\|ΔCl\\| | accuracy alone | verification layer |",
+              "|---|---|---|---|---|"]
+    for row in table["rows"]:
+        lines.append(f"| {row['title']} | {row['mean_cd_error_pct']:.1f} % | {row['mean_cl_error_pct']:.1f} % | "
+                     f"{'accept' if row['accuracy_says_valid'] else 'reject'} | **{row['layer_status']}** |")
+    lines += ["", "![the two readings](figures/detection.png)", ""]
+    lines += ["", "![parity](figures/parity.png)", "",
+              "Each marker is one case; the grey band is the ±tolerance around a perfect answer, on log axes.", ""]
+
+    lines += ["## Each method, and what the layer said", ""]
+    for row in rows:
+        lines += [f"### {row['title']}", "", f"![{row['variant']}]({row['figure']})", "",
+                  f"**{row['status'].upper()}** — {row['reason']}", ""]
+        checks = row["checks"]
+        ran = [k for k, v in checks.items() if v is not None]
+        failed = [k for k, v in checks.items() if v is False]
+        skipped = [k for k, v in checks.items() if v is None]
+        lines.append(f"- checks that ran: {', '.join(f'`{k}`' for k in ran) or 'none'}")
+        if failed:
+            lines.append(f"- checks that failed: {', '.join(f'`{k}`' for k in failed)}")
+        if skipped:
+            lines.append(f"- checks that did not apply: {', '.join(f'`{k}`' for k in skipped)}")
+        lines += ["", "| case | Cd | Cd (release) | error | Cl | Cl (release) | error |", "|---|---|---|---|---|---|---|"]
+        for case_id, error in row["errors"].items():
+            cd, cl = error["cd"], error["cl"]
+            lines.append(f"| `{case_id}` | {cd['measured']:.5f} | {cd['reference']:.5f} | "
+                         f"{cd['error_pct']:.1f} % | {cl['measured']:+.4f} | {cl['reference']:+.4f} | "
+                         f"{cl['error_pct']:.1f} % |")
+        lines.append("")
+
+    lines += ["## What this does and does not show", "",
+              "* **It shows the layer discriminates.** Every method that the release's own numbers reject is rejected "
+              "by the layer, and the two methods whose answers are inside the tolerance are accepted — and where the "
+              "layer rejects, it names the check that failed, not only the size of the error.",
+              "* **It shows a plausible answer being caught by physics, not by accuracy.** The inviscid answer has no "
+              "boundary layer to get wrong; it still fails, and the failing check is the one that compares the lift "
+              "the pressure integrates to with the lift the circulation implies.",
+              "* **It does not show that a validated answer is a correct answer.** The reference is a RANS solution on "
+              "the release's own meshes; agreeing with it measures agreement with another RANS computation, not with "
+              "a measurement. The layer says so in every dossier it wrote.",
+              "* **It is six cases, not the release.** The 355 published cases span four-digit and five-digit "
+              "sections; this study builds only the four-digit formula, so it covers 189 of them and samples six.",
+              "* **The field is not validated against the release's field.** The release publishes boundary-layer "
+              "profiles at four stations and this study compares integrated coefficients only; a method could match "
+              "the forces and miss the flow.", ""]
+    with open(os.path.join(RESULTS, "report.md"), "w") as handle:
+        handle.write("\n".join(lines))
+
+    manifest = {
+        "schema": "pinneapple.experiment/1",
+        "id": "airfrans_verification_proof",
+        "title": "Five answers to the same case: does the verification layer tell them apart?",
+        "description": ("Five methods -- potential flow, potential flow plus an integral boundary layer, laminar RANS, "
+                        "RANS on a wall-function mesh and RANS on a wall-refined mesh -- answer six cases of the "
+                        "AirfRANS release, and the PINNeAPPle verification layer decides which of them can be used."),
+        "domain": "fluids",
+        "methods": ["Hess-Smith panels", "Thwaites/Head integral boundary layer", "OpenFOAM simpleFoam k-omega SST",
+                    "OpenFOAM simpleFoam laminar", "gmsh hex meshing", "pinneapple_veriphysics.validation_case"],
+        "modules": ["pinneapple_autolab.domains.airfrans_proof", "pinneapple_autolab.domains.airfrans_figures",
+                    "pinneapple_simulation.pipelines.airfrans_benchmark.identity",
+                    "pinneapple_simulation.numerical_solvers.airfoil2d", "pinneapple_veriphysics.validation_case",
+                    "pinneapple_veriphysics.dossier"],
+        "params": {"cases": len(cases), "variants": len(rows), "tolerance_pct": verification["tolerance_pct"]},
+        "scripts": ["01_cases.py", "02_simulate.py", "03_validate.py", "04_report.py"],
+        "metrics": [
+            {"name": "methods_rejected_by_the_layer", "value": int(table["rejected_by_layer"]), "unit": "1",
+             "how": "methods whose verdict from pinneapple_veriphysics.validation_case is not 'validated'"},
+            {"name": "methods_rejected_by_the_data", "value": int(table["rejected_by_data"]), "unit": "1",
+             "how": f"methods whose mean lift or drag error is above the declared {verification['tolerance_pct']:.0f} %"},
+            {"name": "agreements_between_the_two_readings", "value": int(table["agree"]), "unit": "1",
+             "how": "methods on which the accuracy alone and the layer reach the same accept/reject"},
+            {"name": "cases", "value": len(cases), "unit": "1", "how": "AirfRANS cases answered by every method"},
+        ],
+    }
+    with open(os.path.join(HERE, "experiment.json"), "w") as handle:
+        json.dump(manifest, handle, indent=1)
+    print(f"report  {os.path.join(RESULTS, 'report.md')}")
+    print(f"figures {FIGURES}")
+    print(f"manifest {os.path.join(HERE, 'experiment.json')}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,1734 @@
+{
+ "tolerance_pct": 10.0,
+ "judgements": {
+  "potential": {
+   "variant": "potential",
+   "title": "Potential flow (Hess-Smith panels, Kutta)",
+   "kind": "panel",
+   "status": "failed",
+   "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)",
+   "findings": [
+    {
+     "finding_id": "VP-001",
+     "rule": "VP-CHECK-FAIL",
+     "status": "fail",
+     "category": "verification",
+     "title": "A mandatory check failed",
+     "what_happened": "reference_cd: value 863.961 against a threshold of 10 -- worst cd error over the cases against the release",
+     "why_it_matters": "A check that the configured criteria treated as mandatory failed for this result, so the result cannot be used as evidence for the declared use.",
+     "what_is_unknown": "A failed check establishes that the property does not hold for the evaluated points; it does not by itself identify whether the cause is the model, the discretisation of the check, or the inputs.",
+     "actions": [
+      "Read the recorded value and threshold of the check and reproduce it, so the failure is not a harness artefact.",
+      "Fix the cause; do not relax the threshold to make it pass.",
+      "Record the new run as a new revision: the failure stays in the history."
+     ],
+     "evidence": [
+      "reference_cd"
+     ],
+     "observed": 863.9614942169525,
+     "threshold": 10.0,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-002",
+     "rule": "VP-CHECK-FAIL",
+     "status": "fail",
+     "category": "verification",
+     "title": "A mandatory check failed",
+     "what_happened": "reference_cl: value 264.521 against a threshold of 10 -- worst cl error over the cases against the release",
+     "why_it_matters": "A check that the configured criteria treated as mandatory failed for this result, so the result cannot be used as evidence for the declared use.",
+     "what_is_unknown": "A failed check establishes that the property does not hold for the evaluated points; it does not by itself identify whether the cause is the model, the discretisation of the check, or the inputs.",
+     "actions": [
+      "Read the recorded value and threshold of the check and reproduce it, so the failure is not a harness artefact.",
+      "Fix the cause; do not relax the threshold to make it pass.",
+      "Record the new run as a new revision: the failure stays in the history."
+     ],
+     "evidence": [
+      "reference_cl"
+     ],
+     "observed": 264.5207773769506,
+     "threshold": 10.0,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-003",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd': 409.012 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd"
+     ],
+     "observed": 409.01228877492093,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-004",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl': 16.2599 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl"
+     ],
+     "observed": 16.259857263915084,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-005",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd': 195.665 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd"
+     ],
+     "observed": 195.66467414121635,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-006",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl': 27.9108 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl"
+     ],
+     "observed": 27.91077328679718,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-007",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd': 863.961 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd"
+     ],
+     "observed": 863.9614942169525,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-008",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd': 107.224 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd"
+     ],
+     "observed": 107.2243426193375,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-009",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl': 264.521 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl"
+     ],
+     "observed": 264.5207773769506,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-010",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd': 22.6611 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd"
+     ],
+     "observed": 22.661121109180304,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-011",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl': 44.7008 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl"
+     ],
+     "observed": 44.700834486412326,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-012",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd': 74.2819 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd"
+     ],
+     "observed": 74.28188991453996,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-013",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl': 35.6566 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl"
+     ],
+     "observed": 35.65660332778353,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-014",
+     "rule": "VP-PROVENANCE",
+     "status": "warning",
+     "category": "provenance",
+     "title": "RunProvenance incomplete",
+     "what_happened": "provenance: no SHA-256 of the inputs.",
+     "why_it_matters": "Part of what produced this evidence is not recorded, so the comparison cannot be reproduced from the case alone.",
+     "what_is_unknown": "Whether a later run of the same checks would give the same numbers is unknown -- inputs, code, seeds or tolerances are missing from the record.",
+     "actions": [
+      "Record the missing items (input hashes, tool versions, seeds, tolerances, compute configuration).",
+      "Re-run the checks once the record is complete: an evidence that cannot be reproduced cannot be audited."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-015",
+     "rule": "VP-PROVENANCE",
+     "status": "warning",
+     "category": "provenance",
+     "title": "RunProvenance incomplete",
+     "what_happened": "provenance: no seed recorded, so a stochastic step cannot be repeated.",
+     "why_it_matters": "Part of what produced this evidence is not recorded, so the comparison cannot be reproduced from the case alone.",
+     "what_is_unknown": "Whether a later run of the same checks would give the same numbers is unknown -- inputs, code, seeds or tolerances are missing from the record.",
+     "actions": [
+      "Record the missing items (input hashes, tool versions, seeds, tolerances, compute configuration).",
+      "Re-run the checks once the record is complete: an evidence that cannot be reproduced cannot be audited."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-016",
+     "rule": "VP-CRITICAL-NOT-ASSESSED",
+     "status": "not run",
+     "category": "validation",
+     "title": "The declared critical quantity was not assessed",
+     "what_happened": "'airfoil surface' is declared critical in the profile and no evidence in this case measures it.",
+     "why_it_matters": "The profile names a quantity or region the decision depends on, and no evidence in this case measured it. A global error figure does not substitute for it.",
+     "what_is_unknown": "Whether the model is right where the decision is made is unknown, even if it is right on average.",
+     "actions": [
+      "Measure the critical quantity against the reference, or assess the critical region locally.",
+      "If it cannot be measured, say so in the declared scope instead of averaging it away."
+     ],
+     "evidence": [
+      "airfoil surface"
+     ],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-017",
+     "rule": "VP-UQ-MISSING",
+     "status": "not run",
+     "category": "uncertainty",
+     "title": "No uncertainty estimate",
+     "what_happened": "the case carries no uncertainty estimate.",
+     "why_it_matters": "The prediction is a point estimate: the case carries no uncertainty, so the risk of the declared decision cannot be characterised.",
+     "what_is_unknown": "How far the true value can be from the prediction is unknown, which is exactly what a decision with consequences needs.",
+     "actions": [
+      "Estimate epistemic uncertainty (ensemble of independent trainings, conformal prediction, Bayesian posterior) and report the method with its limitations.",
+      "Calibrate it against reference data before using it as a bound."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-018",
+     "rule": "VP-REVIEW-PENDING",
+     "status": "not run",
+     "category": "process",
+     "title": "Expert review pending",
+     "what_happened": "no expert decision is recorded; automated checks alone do not authorize use.",
+     "why_it_matters": "The automated checks do not authorize use on their own. This case has no expert decision recorded, so it cannot be reported as validated whatever the checks say.",
+     "what_is_unknown": "Whether the evidence is sufficient for the intended use, and inside which conditions, is a judgement this case has not received yet.",
+     "actions": [
+      "Have a qualified engineer review the evidence, the findings and the limitations, and record a decision with its justification and the conditions it applies to.",
+      "If the reviewer needs more evidence, record that request: it becomes a task, not a change of status."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-019",
+     "rule": "VP-CHECKS-RAN",
+     "status": "pass",
+     "category": "verification",
+     "title": "Automated checks recorded",
+     "what_happened": "9 check(s) produced a verdict: 7 passed, 2 failed; 1 recorded check(s) did not run.",
+     "why_it_matters": "The case carries verdicts of automated checks, each traced to the entry that produced it.",
+     "what_is_unknown": "Which checks are missing is more important than how many ran: the coverage of the declared criteria is reported separately, and a check that did not run is not a pass.",
+     "actions": [
+      "Read the not-run findings next to this one; they are the actual gaps."
+     ],
+     "evidence": [
+      "ran_every_case",
+      "finite_values",
+      "no_penetration",
+      "drag_decomposition",
+      "friction_non_negative",
+      "stagnation_pressure",
+      "kutta_trailing_edge",
+      "reference_cd",
+      "reference_cl"
+     ],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-020",
+     "rule": "VP-ERR-OK",
+     "status": "pass",
+     "category": "validation",
+     "title": "Error within the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl': 6.45689 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error is inside the tolerance configured for the declared use, on the quantities and region this comparison covered.",
+     "what_is_unknown": "Agreement on the sampled points does not establish agreement outside them, and a mean or global figure can hide a region where the sign of the error changes. Passing here is a precondition of validation, not validation.",
+     "actions": [
+      "Confirm the comparison covers the critical quantities and regions declared in the profile.",
+      "Add a case at the edge of the intended operating range if none was run."
+     ],
+     "evidence": [
+      "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl"
+     ],
+     "observed": 6.456888287390737,
+     "threshold": 10.0,
+     "unit": "%"
+    }
+   ],
+   "checks": [
+    {
+     "check_id": "ran_every_case",
+     "category": "verification",
+     "passed": true,
+     "value": 6.0,
+     "threshold": 6.0,
+     "message": "6 of 6 cases produced an answer",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "finite_values",
+     "category": "verification",
+     "passed": true,
+     "value": null,
+     "threshold": null,
+     "message": "every coefficient is a finite number",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "no_penetration",
+     "category": "verification",
+     "passed": true,
+     "value": 4.302177729452245e-05,
+     "threshold": 0.01,
+     "message": "the no-penetration condition holds on every panel",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "no_slip_wall",
+     "category": "physics",
+     "passed": null,
+     "value": null,
+     "threshold": null,
+     "message": "an inviscid model has no wall shear to impose: the check does not apply",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "drag_decomposition",
+     "category": "physics",
+     "passed": true,
+     "value": 0.0,
+     "threshold": 1e-08,
+     "message": "drag is the sum of its pressure and viscous parts",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "friction_non_negative",
+     "category": "physics",
+     "passed": true,
+     "value": 0.0,
+     "threshold": 0.0,
+     "message": "the viscous part of drag is not negative",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "stagnation_pressure",
+     "category": "physics",
+     "passed": true,
+     "value": 0.9766820616642563,
+     "threshold": 0.85,
+     "message": "a stagnation point on the section reaches Cp = 1",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "kutta_trailing_edge",
+     "category": "physics",
+     "passed": true,
+     "value": 0.0,
+     "threshold": 0.05,
+     "message": "the pressure is continuous across the trailing edge",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "reference_cd",
+     "category": "validation",
+     "passed": false,
+     "value": 863.9614942169525,
+     "threshold": 10.0,
+     "message": "worst cd error over the cases against the release",
+     "critical": true,
+     "evidence": "results/simulations"
+    },
+    {
+     "check_id": "reference_cl",
+     "category": "validation",
+     "passed": false,
+     "value": 264.5207773769506,
+     "threshold": 10.0,
+     "message": "worst cl error over the cases against the release",
+     "critical": true,
+     "evidence": "results/simulations"
+    }
+   ],
+   "references": [
+    {
+     "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 409.01228877492093,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.885Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 16.259857263915084,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.886Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 195.66467414121635,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.886Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 27.91077328679718,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.887Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 863.9614942169525,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_33.012_6.968_1.841_4.84_5.618 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.887Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 6.456888287390737,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_33.012_6.968_1.841_4.84_5.618 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.895Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 107.2243426193375,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.898Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 264.5207773769506,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.898Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 22.661121109180304,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.899Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 44.700834486412326,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.900Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 74.28188991453996,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:46.900Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 35.65660332778353,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:46.901Z"
+    }
+   ]
+  },
+  "integral": {
+   "variant": "integral",
+   "title": "Potential flow + integral boundary layer",
+   "kind": "integral",
+   "status": "failed",
+   "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)",
+   "findings": [
+    {
+     "finding_id": "VP-001",
+     "rule": "VP-CHECK-FAIL",
+     "status": "fail",
+     "category": "verification",
+     "title": "A mandatory check failed",
+     "what_happened": "reference_cd: value 792.543 against a threshold of 10 -- worst cd error over the cases against the release",
+     "why_it_matters": "A check that the configured criteria treated as mandatory failed for this result, so the result cannot be used as evidence for the declared use.",
+     "what_is_unknown": "A failed check establishes that the property does not hold for the evaluated points; it does not by itself identify whether the cause is the model, the discretisation of the check, or the inputs.",
+     "actions": [
+      "Read the recorded value and threshold of the check and reproduce it, so the failure is not a harness artefact.",
+      "Fix the cause; do not relax the threshold to make it pass.",
+      "Record the new run as a new revision: the failure stays in the history."
+     ],
+     "evidence": [
+      "reference_cd"
+     ],
+     "observed": 792.5428084366292,
+     "threshold": 10.0,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-002",
+     "rule": "VP-CHECK-FAIL",
+     "status": "fail",
+     "category": "verification",
+     "title": "A mandatory check failed",
+     "what_happened": "reference_cl: value 264.521 against a threshold of 10 -- worst cl error over the cases against the release",
+     "why_it_matters": "A check that the configured criteria treated as mandatory failed for this result, so the result cannot be used as evidence for the declared use.",
+     "what_is_unknown": "A failed check establishes that the property does not hold for the evaluated points; it does not by itself identify whether the cause is the model, the discretisation of the check, or the inputs.",
+     "actions": [
+      "Read the recorded value and threshold of the check and reproduce it, so the failure is not a harness artefact.",
+      "Fix the cause; do not relax the threshold to make it pass.",
+      "Record the new run as a new revision: the failure stays in the history."
+     ],
+     "evidence": [
+      "reference_cl"
+     ],
+     "observed": 264.5207773769506,
+     "threshold": 10.0,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-003",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd': 326.543 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd"
+     ],
+     "observed": 326.54276896700895,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-004",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl': 16.2599 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl"
+     ],
+     "observed": 16.259857263915084,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-005",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd': 141.943 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd"
+     ],
+     "observed": 141.94257288042232,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-006",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl': 27.9108 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl"
+     ],
+     "observed": 27.91077328679718,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-007",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd': 792.543 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd"
+     ],
+     "observed": 792.5428084366292,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-008",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd': 28.23 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd"
+     ],
+     "observed": 28.22998028093857,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-009",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl': 264.521 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl"
+     ],
+     "observed": 264.5207773769506,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-010",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd': 74.2218 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd"
+     ],
+     "observed": 74.22175815535184,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-011",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl': 44.7008 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl"
+     ],
+     "observed": 44.700834486412326,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-012",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cd against benchmark 'airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd': 21.8427 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd"
+     ],
+     "observed": 21.84268105021325,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-013",
+     "rule": "VP-ERR-OVER",
+     "status": "fail",
+     "category": "validation",
+     "title": "Error above the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl': 35.6566 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error of the primary quantity is larger than the tolerance the declared use accepts, so this result does not satisfy the criterion that was set for it.",
+     "what_is_unknown": "This comparison does not tell whether the excess comes from the surrogate, from the reference itself (resolution, convergence, measurement), or from both. It also says nothing about the region the decision depends on: the figure reported is the one in the record.",
+     "actions": [
+      "Check the convergence of the reference before touching the model: a reference that is not converged cannot condemn or exonerate a surrogate.",
+      "Break the error down by region and by quantity, and look at the one the decision actually uses.",
+      "Re-run the comparison with an independent second reference if one is available."
+     ],
+     "evidence": [
+      "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl"
+     ],
+     "observed": 35.65660332778353,
+     "threshold": 10.0,
+     "unit": "%"
+    },
+    {
+     "finding_id": "VP-014",
+     "rule": "VP-PROVENANCE",
+     "status": "warning",
+     "category": "provenance",
+     "title": "RunProvenance incomplete",
+     "what_happened": "provenance: no SHA-256 of the inputs.",
+     "why_it_matters": "Part of what produced this evidence is not recorded, so the comparison cannot be reproduced from the case alone.",
+     "what_is_unknown": "Whether a later run of the same checks would give the same numbers is unknown -- inputs, code, seeds or tolerances are missing from the record.",
+     "actions": [
+      "Record the missing items (input hashes, tool versions, seeds, tolerances, compute configuration).",
+      "Re-run the checks once the record is complete: an evidence that cannot be reproduced cannot be audited."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-015",
+     "rule": "VP-PROVENANCE",
+     "status": "warning",
+     "category": "provenance",
+     "title": "RunProvenance incomplete",
+     "what_happened": "provenance: no seed recorded, so a stochastic step cannot be repeated.",
+     "why_it_matters": "Part of what produced this evidence is not recorded, so the comparison cannot be reproduced from the case alone.",
+     "what_is_unknown": "Whether a later run of the same checks would give the same numbers is unknown -- inputs, code, seeds or tolerances are missing from the record.",
+     "actions": [
+      "Record the missing items (input hashes, tool versions, seeds, tolerances, compute configuration).",
+      "Re-run the checks once the record is complete: an evidence that cannot be reproduced cannot be audited."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-016",
+     "rule": "VP-CRITICAL-NOT-ASSESSED",
+     "status": "not run",
+     "category": "validation",
+     "title": "The declared critical quantity was not assessed",
+     "what_happened": "'airfoil surface' is declared critical in the profile and no evidence in this case measures it.",
+     "why_it_matters": "The profile names a quantity or region the decision depends on, and no evidence in this case measured it. A global error figure does not substitute for it.",
+     "what_is_unknown": "Whether the model is right where the decision is made is unknown, even if it is right on average.",
+     "actions": [
+      "Measure the critical quantity against the reference, or assess the critical region locally.",
+      "If it cannot be measured, say so in the declared scope instead of averaging it away."
+     ],
+     "evidence": [
+      "airfoil surface"
+     ],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-017",
+     "rule": "VP-UQ-MISSING",
+     "status": "not run",
+     "category": "uncertainty",
+     "title": "No uncertainty estimate",
+     "what_happened": "the case carries no uncertainty estimate.",
+     "why_it_matters": "The prediction is a point estimate: the case carries no uncertainty, so the risk of the declared decision cannot be characterised.",
+     "what_is_unknown": "How far the true value can be from the prediction is unknown, which is exactly what a decision with consequences needs.",
+     "actions": [
+      "Estimate epistemic uncertainty (ensemble of independent trainings, conformal prediction, Bayesian posterior) and report the method with its limitations.",
+      "Calibrate it against reference data before using it as a bound."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-018",
+     "rule": "VP-REVIEW-PENDING",
+     "status": "not run",
+     "category": "process",
+     "title": "Expert review pending",
+     "what_happened": "no expert decision is recorded; automated checks alone do not authorize use.",
+     "why_it_matters": "The automated checks do not authorize use on their own. This case has no expert decision recorded, so it cannot be reported as validated whatever the checks say.",
+     "what_is_unknown": "Whether the evidence is sufficient for the intended use, and inside which conditions, is a judgement this case has not received yet.",
+     "actions": [
+      "Have a qualified engineer review the evidence, the findings and the limitations, and record a decision with its justification and the conditions it applies to.",
+      "If the reviewer needs more evidence, record that request: it becomes a task, not a change of status."
+     ],
+     "evidence": [],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-019",
+     "rule": "VP-CHECKS-RAN",
+     "status": "pass",
+     "category": "verification",
+     "title": "Automated checks recorded",
+     "what_happened": "9 check(s) produced a verdict: 7 passed, 2 failed; 1 recorded check(s) did not run.",
+     "why_it_matters": "The case carries verdicts of automated checks, each traced to the entry that produced it.",
+     "what_is_unknown": "Which checks are missing is more important than how many ran: the coverage of the declared criteria is reported separately, and a check that did not run is not a pass.",
+     "actions": [
+      "Read the not-run findings next to this one; they are the actual gaps."
+     ],
+     "evidence": [
+      "ran_every_case",
+      "finite_values",
+      "no_penetration",
+      "drag_decomposition",
+      "friction_non_negative",
+      "stagnation_pressure",
+      "kutta_trailing_edge",
+      "reference_cd",
+      "reference_cl"
+     ],
+     "observed": null,
+     "threshold": null,
+     "unit": ""
+    },
+    {
+     "finding_id": "VP-020",
+     "rule": "VP-ERR-OK",
+     "status": "pass",
+     "category": "validation",
+     "title": "Error within the declared tolerance",
+     "what_happened": "cl against benchmark 'airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl': 6.45689 % error, tolerance 10 % (declared for this use), source: AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "why_it_matters": "The measured error is inside the tolerance configured for the declared use, on the quantities and region this comparison covered.",
+     "what_is_unknown": "Agreement on the sampled points does not establish agreement outside them, and a mean or global figure can hide a region where the sign of the error changes. Passing here is a precondition of validation, not validation.",
+     "actions": [
+      "Confirm the comparison covers the critical quantities and regions declared in the profile.",
+      "Add a case at the edge of the intended operating range if none was run."
+     ],
+     "evidence": [
+      "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl"
+     ],
+     "observed": 6.456888287390737,
+     "threshold": 10.0,
+     "unit": "%"
+    }
+   ],
+   "checks": [
+    {
+     "check_id": "ran_every_case",
+     "category": "verification",
+     "passed": true,
+     "value": 6.0,
+     "threshold": 6.0,
+     "message": "6 of 6 cases produced an answer",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "finite_values",
+     "category": "verification",
+     "passed": true,
+     "value": null,
+     "threshold": null,
+     "message": "every coefficient is a finite number",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "no_penetration",
+     "category": "verification",
+     "passed": true,
+     "value": 4.302177729452245e-05,
+     "threshold": 0.01,
+     "message": "the no-penetration condition holds on every panel",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "no_slip_wall",
+     "category": "physics",
+     "passed": null,
+     "value": null,
+     "threshold": null,
+     "message": "an inviscid model has no wall shear to impose: the check does not apply",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "drag_decomposition",
+     "category": "physics",
+     "passed": true,
+     "value": 0.0,
+     "threshold": 1e-08,
+     "message": "drag is the sum of its pressure and viscous parts",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "friction_non_negative",
+     "category": "physics",
+     "passed": true,
+     "value": 0.005295824769349127,
+     "threshold": 0.0,
+     "message": "the viscous part of drag is not negative",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "stagnation_pressure",
+     "category": "physics",
+     "passed": true,
+     "value": 0.9766820616642563,
+     "threshold": 0.85,
+     "message": "a stagnation point on the section reaches Cp = 1",
+     "critical": true,
+     "evidence": ""
+    },
+    {
+     "check_id": "kutta_trailing_edge",
+     "category": "physics",
+     "passed": true,
+     "value": 0.0,
+     "threshold": 0.05,
+     "message": "the pressure is continuous across the trailing edge",
+     "critical": false,
+     "evidence": ""
+    },
+    {
+     "check_id": "reference_cd",
+     "category": "validation",
+     "passed": false,
+     "value": 792.5428084366292,
+     "threshold": 10.0,
+     "message": "worst cd error over the cases against the release",
+     "critical": true,
+     "evidence": "results/simulations"
+    },
+    {
+     "check_id": "reference_cl",
+     "category": "validation",
+     "passed": false,
+     "value": 264.5207773769506,
+     "threshold": 10.0,
+     "message": "worst cl error over the cases against the release",
+     "critical": true,
+     "evidence": "results/simulations"
+    }
+   ],
+   "references": [
+    {
+     "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 326.54276896700895,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.254Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 16.259857263915084,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.255Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 141.94257288042232,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.255Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 27.91077328679718,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.256Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 792.5428084366292,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_33.012_6.968_1.841_4.84_5.618 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.257Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 6.456888287390737,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_33.012_6.968_1.841_4.84_5.618 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.257Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 28.22998028093857,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.257Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 264.5207773769506,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.260Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 74.22175815535184,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.260Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 44.700834486412326,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.261Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
+     "kind": "benchmark",
+     "metric": "cd",
+     "value_pct": 21.84268105021325,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cd of airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cd"
+     ],
+     "created_at": "2026-12-03T22:18:47.262Z"
+    },
+    {
+     "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
+     "kind": "benchmark",
+     "metric": "cl",
+     "value_pct": 35.65660332778353,
+     "tolerance_pct": 10.0,
+     "independent": true,
+     "description": "cl of airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343 against the AirfRANS measurement",
+     "source": "AirfRANS release (Bonnet et al., NeurIPS 2022 Datasets & Benchmarks), FluidsBench scoring support airfrans-native-support-v1",
+     "artefact_sha256": "",
+     "covers": [
+      "cl"
+     ],
+     "created_at": "2026-12-03T22:18:47.272Z"
+    }
+   ]
+  }
+ },
+ "errors": {
+  "potential": {
+   "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254": {
+    "cd": {
+     "measured": -0.031181562269437708,
+     "reference": 0.010090719172708955,
+     "error_pct": 409.01228877492093
+    },
+    "cl": {
+     "measured": -0.36287845048561934,
+     "reference": -0.3121270393975016,
+     "error_pct": 16.259857263915084
+    },
+    "cd_pressure": {
+     "measured": -0.031181562269437708,
+     "reference": 0.0029741466175158405,
+     "error_pct": 1148.420480880063
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.0071165725551931135,
+     "error_pct": 100.0
+    }
+   },
+   "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438": {
+    "cd": {
+     "measured": -0.009430445551810466,
+     "reference": 0.009857813907241894,
+     "error_pct": 195.66467414121635
+    },
+    "cl": {
+     "measured": 0.6086905980367991,
+     "reference": 0.8443572303229051,
+     "error_pct": 27.91077328679718
+    },
+    "cd_pressure": {
+     "measured": -0.009430445551810466,
+     "reference": 0.00294611120180976,
+     "error_pct": 420.0980854360643
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.006911702705432134,
+     "error_pct": 100.0
+    }
+   },
+   "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618": {
+    "cd": {
+     "measured": -0.09378741839478578,
+     "reference": 0.012276458840496444,
+     "error_pct": 863.9614942169525
+    },
+    "cl": {
+     "measured": 0.8949337510213665,
+     "reference": 0.95670727072973,
+     "error_pct": 6.456888287390737
+    },
+    "cd_pressure": {
+     "measured": -0.09378741839478578,
+     "reference": 0.005618417765336771,
+     "error_pct": 1769.2852385134825
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.006658041075159674,
+     "error_pct": 100.0
+    }
+   },
+   "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129": {
+    "cd": {
+     "measured": -0.0006226861715913669,
+     "reference": 0.008619277966200182,
+     "error_pct": 107.2243426193375
+    },
+    "cl": {
+     "measured": -0.07583096728948073,
+     "reference": 0.04609203074438224,
+     "error_pct": 264.5207773769506
+    },
+    "cd_pressure": {
+     "measured": -0.0006226861715913669,
+     "reference": 0.002013642429813738,
+     "error_pct": 130.92337360257974
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.006605635536386444,
+     "error_pct": 100.0
+    }
+   },
+   "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903": {
+    "cd": {
+     "measured": 0.007637972041517011,
+     "reference": 0.009875979780233995,
+     "error_pct": 22.661121109180304
+    },
+    "cl": {
+     "measured": 0.24523309802537266,
+     "reference": 0.4434661820802991,
+     "error_pct": 44.700834486412326
+    },
+    "cd_pressure": {
+     "measured": 0.007637972041517011,
+     "reference": 0.002506151599049012,
+     "error_pct": 204.7689550949482
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.007369828181184983,
+     "error_pct": 100.0
+    }
+   },
+   "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343": {
+    "cd": {
+     "measured": 0.002881213558834101,
+     "reference": 0.011203053215263355,
+     "error_pct": 74.28188991453996
+    },
+    "cl": {
+     "measured": 0.34739944620121044,
+     "reference": 0.5399146830419318,
+     "error_pct": 35.65660332778353
+    },
+    "cd_pressure": {
+     "measured": 0.002881213558834101,
+     "reference": 0.003316108571716275,
+     "error_pct": 13.11461924351563
+    },
+    "cd_viscous": {
+     "measured": 0.0,
+     "reference": 0.00788694464354708,
+     "error_pct": 100.0
+    }
+   }
+  },
+  "integral": {
+   "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254": {
+    "cd": {
+     "measured": -0.022859794622539724,
+     "reference": 0.010090719172708955,
+     "error_pct": 326.54276896700895
+    },
+    "cl": {
+     "measured": -0.36287845048561934,
+     "reference": -0.3121270393975016,
+     "error_pct": 16.259857263915084
+    },
+    "cd_pressure": {
+     "measured": -0.031181562269437708,
+     "reference": 0.0029741466175158405,
+     "error_pct": 1148.420480880063
+    },
+    "cd_viscous": {
+     "measured": 0.008321767646897982,
+     "reference": 0.0071165725551931135,
+     "error_pct": 16.935049595263553
+    }
+   },
+   "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438": {
+    "cd": {
+     "measured": -0.004134620782461339,
+     "reference": 0.009857813907241894,
+     "error_pct": 141.94257288042232
+    },
+    "cl": {
+     "measured": 0.6086905980367991,
+     "reference": 0.8443572303229051,
+     "error_pct": 27.91077328679718
+    },
+    "cd_pressure": {
+     "measured": -0.009430445551810466,
+     "reference": 0.00294611120180976,
+     "error_pct": 420.0980854360643
+    },
+    "cd_viscous": {
+     "measured": 0.005295824769349127,
+     "reference": 0.006911702705432134,
+     "error_pct": 23.378869215729367
+    }
+   },
+   "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618": {
+    "cd": {
+     "measured": -0.08501973283054093,
+     "reference": 0.012276458840496444,
+     "error_pct": 792.5428084366292
+    },
+    "cl": {
+     "measured": 0.8949337510213665,
+     "reference": 0.95670727072973,
+     "error_pct": 6.456888287390737
+    },
+    "cd_pressure": {
+     "measured": -0.09378741839478578,
+     "reference": 0.005618417765336771,
+     "error_pct": 1769.2852385134825
+    },
+    "cd_viscous": {
+     "measured": 0.00876768556424485,
+     "reference": 0.006658041075159674,
+     "error_pct": 31.685663474741816
+    }
+   },
+   "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129": {
+    "cd": {
+     "measured": 0.0061860574959825875,
+     "reference": 0.008619277966200182,
+     "error_pct": 28.22998028093857
+    },
+    "cl": {
+     "measured": -0.07583096728948073,
+     "reference": 0.04609203074438224,
+     "error_pct": 264.5207773769506
+    },
+    "cd_pressure": {
+     "measured": -0.0006226861715913669,
+     "reference": 0.002013642429813738,
+     "error_pct": 130.92337360257974
+    },
+    "cd_viscous": {
+     "measured": 0.006808743667573954,
+     "reference": 0.006605635536386444,
+     "error_pct": 3.0747704754328398
+    }
+   },
+   "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903": {
+    "cd": {
+     "measured": 0.01720610560819072,
+     "reference": 0.009875979780233995,
+     "error_pct": 74.22175815535184
+    },
+    "cl": {
+     "measured": 0.24523309802537266,
+     "reference": 0.4434661820802991,
+     "error_pct": 44.700834486412326
+    },
+    "cd_pressure": {
+     "measured": 0.007637972041517011,
+     "reference": 0.002506151599049012,
+     "error_pct": 204.7689550949482
+    },
+    "cd_viscous": {
+     "measured": 0.00956813356667371,
+     "reference": 0.007369828181184983,
+     "error_pct": 29.828448254749734
+    }
+   },
+   "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343": {
+    "cd": {
+     "measured": 0.00875600603356772,
+     "reference": 0.011203053215263355,
+     "error_pct": 21.84268105021325
+    },
+    "cl": {
+     "measured": 0.34739944620121044,
+     "reference": 0.5399146830419318,
+     "error_pct": 35.65660332778353
+    },
+    "cd_pressure": {
+     "measured": 0.002881213558834101,
+     "reference": 0.003316108571716275,
+     "error_pct": 13.11461924351563
+    },
+    "cd_viscous": {
+     "measured": 0.005874792474733619,
+     "reference": 0.00788694464354708,
+     "error_pct": 25.512441886602545
+    }
+   }
+  }
+ },
+ "case_files": {
+  "potential": [
+   "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+   "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438",
+   "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618",
+   "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129",
+   "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903",
+   "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343"
+  ],
+  "integral": [
+   "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+   "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438",
+   "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618",
+   "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129",
+   "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903",
+   "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343"
+  ]
+ },
+ "dossiers": {
+  "potential": "/Users/yanbarros/Documents/GitHub/wt-airfrans-proof/examples/end_to_end/airfrans_verification/results/dossiers/potential.html",
+  "integral": "/Users/yanbarros/Documents/GitHub/wt-airfrans-proof/examples/end_to_end/airfrans_verification/results/dossiers/integral.html"
+ },
+ "detection": {
+  "rows": [
+   {
+    "variant": "potential",
+    "title": "Potential flow (Hess-Smith panels, Kutta)",
+    "mean_cd_error_pct": 278.8009684626913,
+    "mean_cl_error_pct": 65.91762233820823,
+    "accuracy_says_valid": false,
+    "layer_status": "failed",
+    "layer_says_valid": false
+   },
+   {
+    "variant": "integral",
+    "title": "Potential flow + integral boundary layer",
+    "mean_cd_error_pct": 230.8870949617607,
+    "mean_cl_error_pct": 65.91762233820823,
+    "accuracy_says_valid": false,
+    "layer_status": "failed",
+    "layer_says_valid": false
+   }
+  ],
+  "tolerance_pct": 10.0,
+  "rejected_by_data": 2,
+  "rejected_by_layer": 2,
+  "agree": 2,
+  "total": 2
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "variant": "laminar",
+ "case_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903",
+ "kind": "rans",
+ "solver": "OpenFOAM simpleFoam, laminar, default wall-function mesh",
+ "mesh": {
+  "h_wall": 0.0025,
+  "bl_layers": 8,
+  "bl_ratio": 1.2,
+  "bl_thickness": 0.008,
+  "h_far": 1.2
+ },
+ "work": "/Users/yanbarros/Documents/GitHub/wt-airfrans-proof/examples/end_to_end/airfrans_verification/_runs/cfd/laminar/laminar/airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903",
+ "reynolds": 3225159.4874497233,
+ "aoa_deg": -2.893,
+ "speed_ms": 49.984,
+ "run": {
+  "procs": 2,
+  "checkMesh_s": 35.781760083991685,
+  "checkMesh_ok": true,
+  "solver_s": 37.61731079099991,
+  "solver_ok": false
+ },
+ "coefficients": {},
+ "mesh_quality": {
+  "ok": true,
+  "failed_checks": 0,
+  "cells": 11923,
+  "nonorth_max": 35.955603,
+  "nonorth_avg": 5.5086197,
+  "skew_max": 1.2062885,
+  "aspect_max": 2.7951964,
+  "min_volume": 2.4860738e-09,
+  "bbox": [
+   -11.45,
+   -12.0,
+   0.0,
+   12.55,
+   12.0,
+   0.01
+  ]
+ },
+ "solver_log": {
+  "iterations": 0,
+  "fatal": true
+ },
+ "ok": false,
+ "seconds": 184.5
+}

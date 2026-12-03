@@ -52,6 +52,19 @@ except Exception:
     AdaptiveSweepConfig = None   # type: ignore
     run_adaptive_sweep = None    # type: ignore
 
+# Surrogate fabric (#944): the per-target comparison of trained model families. Its entry point
+# stays in the submodule (`pinneapple_train.surrogate_fabric.fit`) rather than as a bare `fit` here.
+from pinneapple_neural.trainer.surrogate_fabric import (
+    Candidate,
+    ConformalInterval,
+    FabricBundle,
+    Selection,
+    TargetMetrics,
+    ValidityEnvelope,
+    default_candidates,
+    register_family,
+)
+
 __all__ = [
     "Trainer", "TrainConfig",
     "EarlyStopping", "ModelCheckpoint",
@@ -61,4 +74,6 @@ __all__ = [
     "Checkpoint", "save_checkpoint",
     "SweepConfig", "run_parallel_sweep",
     "AdaptiveSweepConfig", "run_adaptive_sweep",
+    "Candidate", "ConformalInterval", "FabricBundle", "Selection", "TargetMetrics",
+    "ValidityEnvelope", "default_candidates", "register_family",
 ]

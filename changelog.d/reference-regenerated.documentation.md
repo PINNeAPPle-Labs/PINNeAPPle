@@ -1,0 +1,1 @@
+- The committed module reference is regenerated, so `make gates` finds it up to date with the source again.

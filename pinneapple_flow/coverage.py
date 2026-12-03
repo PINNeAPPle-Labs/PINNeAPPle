@@ -519,6 +519,119 @@ REASONS: dict[str, str] = {
     "pinneapple_analysis.trust.signed_report": "the signed trust report: it binds a report to the artifact and the "
                                                "residuals it was computed from and verifies the signature, which is "
                                                "the integrity of the evidence a node already produced",
+    # Public modules introduced before release 1.0 that deliberately have no standalone Flow node.
+    "pinneapple.lpm": (
+        "campaign orchestration facade: the API coordinates solver, dataset, training and evidence "
+        "stages; no standalone Flow node is registered for that facade"
+    ),
+    "pinneapple_analysis.spatial_sampling": (
+        "guards the comparability of sampling protocols before evidence is compared; it consumes "
+        "typed protocol records rather than standalone node inputs"
+    ),
+    "pinneapple_analysis.trust.benchmark": (
+        "offline benchmark for measuring trust certificates across solver families; not an individual "
+        "runtime certificate check"
+    ),
+    "pinneapple_analysis.trust.geometry_similarity": (
+        "geometry descriptors and a fitted similarity model support applicability assessment; no "
+        "typed Flow contract for the fitted reference set"
+    ),
+    "pinneapple_analysis.validation.fault_injection.screening": (
+        "defensive dataset integrity screening requires a governed reference dataset and screening "
+        "records; not exposed as a general-purpose Flow operation"
+    ),
+    "pinneapple_analysis.validation.fault_injection.screening_bench": (
+        "offline evaluation of defensive dataset screening; not an operation exposed in a Flow graph"
+    ),
+    "pinneapple_analysis.validation.mesh_adequacy": (
+        "postprocessing assessment of mesh refinement evidence; not a mesh generator or an "
+        "independent solver operation"
+    ),
+    "pinneapple_core.native": (
+        "discovery and diagnostics for the compiled execution backend selected by the Python runtime; "
+        "not a physics task"
+    ),
+    "pinneapple_data.aerozoo": (
+        "AeroZoo dataset adapter and sample utilities; no dedicated Flow input contract for its "
+        "dataset records"
+    ),
+    "pinneapple_data.audit_admission": (
+        "admission-policy adapter for a pre-existing audit card; it does not verify the dataset bytes "
+        "or perform an audit"
+    ),
+    "pinneapple_data.procedural": (
+        "on-demand PDE benchmark datasets and rollout scoring; no standalone Flow adapter for the "
+        "generated dataset contract"
+    ),
+    "pinneapple_neural.architectures.rom.physics_residual": (
+        "physics-informed reduced model fit requires training snapshots and residual configuration; "
+        "no dedicated Flow node for that training contract"
+    ),
+    "pinneapple_neural.case_surrogate": (
+        "whole dataset-to-surrogate study over a directory of cases; not one isolated Flow task"
+    ),
+    "pinneapple_neural.trainer.scipy_lbfgsb": (
+        "trainer primitive consumes live PyTorch parameters and a Python loss callback; neither is a "
+        "Flow form value"
+    ),
+    "pinneapple_physics.axisymmetric": (
+        "axisymmetric residuals operate on a differentiable model and coordinates, as training "
+        "components rather than a standalone solve"
+    ),
+    "pinneapple_physics.closed_form.analyses": (
+        "declarations and wrappers for the closed-form analysis registry; no separate Flow node for "
+        "that registry"
+    ),
+    "pinneapple_physics.engineering_trace": (
+        "requirement and evidence records carry engineering provenance; they are data contracts "
+        "rather than computation nodes"
+    ),
+    "pinneapple_physics.engineering_verification": (
+        "records an existing check result against a requirement; it neither runs the solver nor "
+        "verifies physics independently"
+    ),
+    "pinneapple_physics.paper_problems_raissi": (
+        "reference grids and fields for reproducing a published PINN benchmark; not a distinct Flow "
+        "operation"
+    ),
+    "pinneapple_physics.pipe_pressure_reference": (
+        "bounded straight-pipe correlation used as verification evidence; no standalone Flow "
+        "registration for this reference case"
+    ),
+    "pinneapple_physics.validation": (
+        "namespace for numerical validation helpers that support independent checks; the package "
+        "itself exposes no separate Flow operation"
+    ),
+    "pinneapple_simulation.fmi": (
+        "FMU export and archive assembly require an export target and packaging environment; distinct "
+        "from Flow's simulation of an existing FMU"
+    ),
+    "pinneapple_simulation.julia": (
+        "runtime bridge starts and configures the Julia backend for solver integrations; not a "
+        "standalone engineering operation"
+    ),
+    "pinneapple_simulation.meshing": (
+        "OpenFOAM mesh lifecycle requires an existing case and solver-side file orchestration; no "
+        "standalone Flow contract for those artifacts"
+    ),
+    "pinneapple_simulation.oilfield": (
+        "illustrative oilfield simulation and monitoring study has no dedicated Flow data contract"
+    ),
+    "pinneapple_simulation.orbital_benchmark": (
+        "standalone cross-backend benchmark for an independent orbital reference; not part of the "
+        "Flow validation catalog"
+    ),
+    "pinneapple_simulation.orbital_external": (
+        "optional external-backend adapter delegated by its Python caller; not a registered Flow "
+        "operation"
+    ),
+    "pinneapple_simulation.orbital_intent": (
+        "orbital reference solver and backend interface have no dedicated typed Flow contract"
+    ),
+    "pinneapple_systems.wind": (
+        "wind-farm engineering vertical combines SCADA, power-curve and wake models; no dedicated "
+        "Flow contract for the coupled study"
+    ),
 }
 
 

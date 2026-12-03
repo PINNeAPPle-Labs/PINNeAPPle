@@ -95,3 +95,16 @@ Do not cut the stable tag until:
    Verify Trusted Publishing using the planned prerelease path, then apply the observation period in
    [#1134](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1134). A locally built package is not evidence of an
    upload. After tagging an approved build, verify the actual artifacts on both GitHub and PyPI with a clean install.
+
+### When hosted Actions is unavailable
+
+Keep the same verification gates. Run and record them on a reviewable commit locally or on another authorized
+runner; a local Linux run does not stand in for macOS or Windows results. Use a fresh output directory for the
+exact version and commit, and build the source archive and the wheel together. Verify the files, clean installs,
+CLI, and the expected version before upload. Keep SHA-256 digests next to the local artifacts, not in the set
+passed to Twine.
+
+PyPI accepts a [manual Twine upload](https://docs.pypi.org/publishing/publishing-to-pypi/) by a maintainer
+with a project-scoped API token. Enter it privately at the Twine prompt; do not put it in a command, commit,
+log, or chat. Use the approved release files only, then verify the published version and download digests against
+the local artifacts. This path does not rewrite repository protections, waive verification, or make a candidate stable.

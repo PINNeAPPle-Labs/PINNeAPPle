@@ -63,3 +63,5 @@ simulation layouts, not field measurements; no generalization beyond the
 provided layouts or inlet range (2.54–14.99 m/s) was established. No AEP,
 pressure, turbulence, momentum residual, or 3D continuity claim follows
 from the artifact.
+
+See the [frozen-model power-proxy ranking diagnostic](RESULTS_POWER_PROXY.md) for rotor-sampling sensitivity and limitations.

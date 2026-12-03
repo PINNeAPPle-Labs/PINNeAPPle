@@ -1,0 +1,429 @@
+{
+  "scope": "single operating condition per layout; cubed normalized axial velocity sampled on a horizontal strip; NOT AEP",
+  "archive": "10.5281/zenodo.15809637",
+  "model_sha256": "a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b",
+  "primary_scheme_native_pixels": [
+    16,
+    8
+  ],
+  "aggregate": {
+    "(16, 8)": {
+      "FNO_vs_coarse_CFD": {
+        "spearman": 0.9147058823529413,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 1.3801822454815094,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 1,
+        "pairs_reference_nontied": 120
+      },
+      "FNO_vs_native_CFD": {
+        "spearman": 0.9029411764705882,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 1.3768290605305655,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 1,
+        "pairs_reference_nontied": 120
+      },
+      "coarsening_effect": {
+        "spearman": 0.9588235294117649,
+        "kendall_tau": 0.8666666666666667,
+        "median_absolute_error_percentage_points": 0.37273935022305027,
+        "pair_agreement": 0.9333333333333333,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      },
+      "raw_cubic_power_proxy_rank": {
+        "spearman": 0.9970588235294118,
+        "kendall_tau": 0.9833333333333333,
+        "pair_agreement": 0.9916666666666667,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      }
+    },
+    "(8, 8)": {
+      "FNO_vs_coarse_CFD": {
+        "spearman": 0.9411764705882352,
+        "kendall_tau": 0.8333333333333333,
+        "median_absolute_error_percentage_points": 5.02990774804632,
+        "pair_agreement": 0.9166666666666666,
+        "top_3_overlap": 1,
+        "pairs_reference_nontied": 120
+      },
+      "FNO_vs_native_CFD": {
+        "spearman": 0.8911764705882352,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 5.9563394375905245,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 1,
+        "pairs_reference_nontied": 120
+      },
+      "coarsening_effect": {
+        "spearman": 0.9794117647058824,
+        "kendall_tau": 0.9166666666666666,
+        "median_absolute_error_percentage_points": 1.1237600858721275,
+        "pair_agreement": 0.9583333333333334,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      },
+      "raw_cubic_power_proxy_rank": {
+        "spearman": 0.9970588235294118,
+        "kendall_tau": 0.9833333333333333,
+        "pair_agreement": 0.9916666666666667,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      }
+    },
+    "(24, 8)": {
+      "FNO_vs_coarse_CFD": {
+        "spearman": 0.9029411764705882,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 1.1106813590783138,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "FNO_vs_native_CFD": {
+        "spearman": 0.9029411764705882,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 1.0318174210048547,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "coarsening_effect": {
+        "spearman": 1.0,
+        "kendall_tau": 1.0,
+        "median_absolute_error_percentage_points": 0.3282602629708309,
+        "pair_agreement": 1.0,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      },
+      "raw_cubic_power_proxy_rank": {
+        "spearman": 1.0,
+        "kendall_tau": 1.0,
+        "pair_agreement": 1.0,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      }
+    },
+    "(16, 4)": {
+      "FNO_vs_coarse_CFD": {
+        "spearman": 0.9147058823529413,
+        "kendall_tau": 0.75,
+        "median_absolute_error_percentage_points": 1.83390511897637,
+        "pair_agreement": 0.875,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "FNO_vs_native_CFD": {
+        "spearman": 0.9323529411764706,
+        "kendall_tau": 0.7999999999999999,
+        "median_absolute_error_percentage_points": 3.5561157096492266,
+        "pair_agreement": 0.9,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "coarsening_effect": {
+        "spearman": 0.9705882352941176,
+        "kendall_tau": 0.8833333333333333,
+        "median_absolute_error_percentage_points": 1.2689767237258065,
+        "pair_agreement": 0.9416666666666667,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "raw_cubic_power_proxy_rank": {
+        "spearman": 0.9970588235294118,
+        "kendall_tau": 0.9833333333333333,
+        "pair_agreement": 0.9916666666666667,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      }
+    },
+    "(16, 12)": {
+      "FNO_vs_coarse_CFD": {
+        "spearman": 0.9441176470588234,
+        "kendall_tau": 0.8166666666666667,
+        "median_absolute_error_percentage_points": 1.4238013588894982,
+        "pair_agreement": 0.9083333333333333,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "FNO_vs_native_CFD": {
+        "spearman": 0.9382352941176471,
+        "kendall_tau": 0.7999999999999999,
+        "median_absolute_error_percentage_points": 1.2162466388121962,
+        "pair_agreement": 0.9,
+        "top_3_overlap": 1,
+        "pairs_reference_nontied": 120
+      },
+      "coarsening_effect": {
+        "spearman": 0.95,
+        "kendall_tau": 0.8499999999999999,
+        "median_absolute_error_percentage_points": 0.5769850103978347,
+        "pair_agreement": 0.925,
+        "top_3_overlap": 2,
+        "pairs_reference_nontied": 120
+      },
+      "raw_cubic_power_proxy_rank": {
+        "spearman": 1.0,
+        "kendall_tau": 1.0,
+        "pair_agreement": 1.0,
+        "top_3_overlap": 3,
+        "pairs_reference_nontied": 120
+      }
+    }
+  },
+  "test_results_primary": [
+    {
+      "id": 10,
+      "inlet_m_s": 14.990952950000006,
+      "turbines": 14,
+      "native_cfd": 0.9374090807804832,
+      "coarse_cfd": 0.9387150770174303,
+      "fno": 0.9607850909233093,
+      "raw_cubic_cfd": 44212.483959114994,
+      "raw_cubic_fno": 45315.00390625,
+      "min_native_sample_m_s": 12.947623390266209,
+      "min_fno_sample_m_s": 13.438329696655273
+    },
+    {
+      "id": 30,
+      "inlet_m_s": 8.816060013,
+      "turbines": 29,
+      "native_cfd": 0.8911666978228658,
+      "coarse_cfd": 0.8941766096753225,
+      "fno": 0.9109987020492554,
+      "raw_cubic_cfd": 17708.450441343437,
+      "raw_cubic_fno": 18102.53515625,
+      "min_native_sample_m_s": 6.4874199613624945,
+      "min_fno_sample_m_s": 7.349414348602295
+    },
+    {
+      "id": 32,
+      "inlet_m_s": 6.319287175,
+      "turbines": 29,
+      "native_cfd": 0.8408705293254715,
+      "coarse_cfd": 0.8624846150700165,
+      "fno": 0.8943527936935425,
+      "raw_cubic_cfd": 6153.630364051627,
+      "raw_cubic_fno": 6545.0224609375,
+      "min_native_sample_m_s": 4.430259886041183,
+      "min_fno_sample_m_s": 4.727420330047607
+    },
+    {
+      "id": 33,
+      "inlet_m_s": 10.661075949999999,
+      "turbines": 12,
+      "native_cfd": 0.9835123983045946,
+      "coarse_cfd": 0.98028212600445,
+      "fno": 0.9902282953262329,
+      "raw_cubic_cfd": 14300.92723829432,
+      "raw_cubic_fno": 14398.580078125,
+      "min_native_sample_m_s": 10.021478006975174,
+      "min_fno_sample_m_s": 10.194133758544922
+    },
+    {
+      "id": 35,
+      "inlet_m_s": 4.028543856,
+      "turbines": 11,
+      "native_cfd": 0.9517108401712395,
+      "coarse_cfd": 0.9507295552841878,
+      "fno": 0.9454331994056702,
+      "raw_cubic_cfd": 684.4504113149193,
+      "raw_cubic_fno": 679.9356689453125,
+      "min_native_sample_m_s": 3.6290094481030852,
+      "min_fno_sample_m_s": 3.6803393363952637
+    },
+    {
+      "id": 39,
+      "inlet_m_s": 5.231510538999999,
+      "turbines": 15,
+      "native_cfd": 0.9603718629430747,
+      "coarse_cfd": 0.9565218257989749,
+      "fno": 0.9604278802871704,
+      "raw_cubic_cfd": 2062.5856897759404,
+      "raw_cubic_fno": 2062.7060546875,
+      "min_native_sample_m_s": 4.664107050383781,
+      "min_fno_sample_m_s": 4.822164535522461
+    },
+    {
+      "id": 46,
+      "inlet_m_s": 12.415807019999999,
+      "turbines": 26,
+      "native_cfd": 0.9276985991730948,
+      "coarse_cfd": 0.9212951982266928,
+      "fno": 0.9390363097190857,
+      "raw_cubic_cfd": 46164.178312193784,
+      "raw_cubic_fno": 46728.3671875,
+      "min_native_sample_m_s": 10.760101286770292,
+      "min_fno_sample_m_s": 11.466190338134766
+    },
+    {
+      "id": 52,
+      "inlet_m_s": 12.68680537,
+      "turbines": 13,
+      "native_cfd": 0.9446843681776182,
+      "coarse_cfd": 0.945328275105197,
+      "fno": 0.9616594314575195,
+      "raw_cubic_cfd": 25077.65442566291,
+      "raw_cubic_fno": 25528.275390625,
+      "min_native_sample_m_s": 11.342343295367566,
+      "min_fno_sample_m_s": 11.843297958374023
+    },
+    {
+      "id": 55,
+      "inlet_m_s": 10.589518279999998,
+      "turbines": 30,
+      "native_cfd": 0.8866972774354559,
+      "coarse_cfd": 0.8903020272958171,
+      "fno": 0.8968571424484253,
+      "raw_cubic_cfd": 31588.226459750127,
+      "raw_cubic_fno": 31950.16796875,
+      "min_native_sample_m_s": 7.92543343433381,
+      "min_fno_sample_m_s": 9.379661560058594
+    },
+    {
+      "id": 59,
+      "inlet_m_s": 12.46190853,
+      "turbines": 12,
+      "native_cfd": 0.8583761186352076,
+      "coarse_cfd": 0.8802591857272347,
+      "fno": 0.9024398922920227,
+      "raw_cubic_cfd": 19934.830626515057,
+      "raw_cubic_fno": 20958.162109375,
+      "min_native_sample_m_s": 9.554767831054324,
+      "min_fno_sample_m_s": 11.203093528747559
+    },
+    {
+      "id": 62,
+      "inlet_m_s": 8.863469584,
+      "turbines": 27,
+      "native_cfd": 0.8825240738534053,
+      "coarse_cfd": 0.8894723856432144,
+      "fno": 0.8984876275062561,
+      "raw_cubic_cfd": 16592.109353838347,
+      "raw_cubic_fno": 16892.236328125,
+      "min_native_sample_m_s": 6.3590509146743734,
+      "min_fno_sample_m_s": 7.45888090133667
+    },
+    {
+      "id": 73,
+      "inlet_m_s": 12.801877170000003,
+      "turbines": 21,
+      "native_cfd": 0.9489412462330407,
+      "coarse_cfd": 0.9429000075480128,
+      "fno": 0.9458311200141907,
+      "raw_cubic_cfd": 41809.9440616599,
+      "raw_cubic_fno": 41672.91015625,
+      "min_native_sample_m_s": 11.73119104910758,
+      "min_fno_sample_m_s": 11.849812507629395
+    },
+    {
+      "id": 78,
+      "inlet_m_s": 9.253473986000001,
+      "turbines": 23,
+      "native_cfd": 0.9015056221815594,
+      "coarse_cfd": 0.8864324708573686,
+      "fno": 0.9181022644042969,
+      "raw_cubic_cfd": 16428.983773942437,
+      "raw_cubic_fno": 16731.439453125,
+      "min_native_sample_m_s": 7.85507294575892,
+      "min_fno_sample_m_s": 8.248997688293457
+    },
+    {
+      "id": 84,
+      "inlet_m_s": 10.79235898,
+      "turbines": 32,
+      "native_cfd": 0.8659182872414755,
+      "coarse_cfd": 0.8609928275405353,
+      "fno": 0.8957141041755676,
+      "raw_cubic_cfd": 34831.8095935545,
+      "raw_cubic_fno": 36030.35546875,
+      "min_native_sample_m_s": 9.321893645131873,
+      "min_fno_sample_m_s": 8.927279472351074
+    },
+    {
+      "id": 97,
+      "inlet_m_s": 9.151423842,
+      "turbines": 30,
+      "native_cfd": 0.8706329355770052,
+      "coarse_cfd": 0.8717443331528807,
+      "fno": 0.8822059631347656,
+      "raw_cubic_cfd": 20018.0770531318,
+      "raw_cubic_fno": 20284.171875,
+      "min_native_sample_m_s": 6.710772567867625,
+      "min_fno_sample_m_s": 7.490797996520996
+    },
+    {
+      "id": 98,
+      "inlet_m_s": 8.593564672,
+      "turbines": 35,
+      "native_cfd": 0.8452777931792476,
+      "coarse_cfd": 0.8437054767976118,
+      "fno": 0.8549779653549194,
+      "raw_cubic_cfd": 18775.328867908782,
+      "raw_cubic_fno": 18990.7890625,
+      "min_native_sample_m_s": 6.506598225405963,
+      "min_fno_sample_m_s": 7.1896514892578125
+    }
+  ],
+  "not_evaluated": [
+    "official turbine power curve",
+    "rotor disk averaging",
+    "warm/cold starts",
+    "annual wind rose",
+    "AEP reproduction"
+  ],
+  "evidence": [
+    {
+      "check_id": "frozen_model_and_16_heldout_cases",
+      "name": "frozen_model_and_16_heldout_cases",
+      "category": "",
+      "tool": "check_power_proxy.py",
+      "tool_version": "",
+      "inputs_sha256": "08d8fbebf9daddc84a8373ac56deffe5d43e926e412e2e60b720fae05fe2eee5",
+      "outputs": {
+        "cases": 16,
+        "model_sha256": "a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b"
+      },
+      "started_at": "2026-12-03T20:46:31.586Z",
+      "finished_at": "2026-12-03T20:46:31.586Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "5d90dccd1af3d0b67cd2ff70acabfb71ac5c7180f211291ba9e53fb7dedf73fa"
+    },
+    {
+      "check_id": "positive_primary_rotor_strip_samples",
+      "name": "positive_primary_rotor_strip_samples",
+      "category": "",
+      "tool": "check_power_proxy.py",
+      "tool_version": "",
+      "inputs_sha256": "08d8fbebf9daddc84a8373ac56deffe5d43e926e412e2e60b720fae05fe2eee5",
+      "outputs": {
+        "min_m_s": 3.6803393363952637
+      },
+      "started_at": "2026-12-03T20:46:31.586Z",
+      "finished_at": "2026-12-03T20:46:31.586Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "429eda573a09ca6e60a0127235c28ad1fb4f9fe5dff950a08277b368d73a961d"
+    },
+    {
+      "check_id": "screening_rank_spearman_at_least_0_8",
+      "name": "screening_rank_spearman_at_least_0_8",
+      "category": "",
+      "tool": "check_power_proxy.py",
+      "tool_version": "",
+      "inputs_sha256": "08d8fbebf9daddc84a8373ac56deffe5d43e926e412e2e60b720fae05fe2eee5",
+      "outputs": {
+        "rho": 0.9029411764705882,
+        "cutoff": 0.8
+      },
+      "started_at": "2026-12-03T20:46:31.586Z",
+      "finished_at": "2026-12-03T20:46:31.586Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "2658dd38a1a561f8fd60486521defed78372b69f7030998a9f152b1edb8c2f39"
+    }
+  ]
+}

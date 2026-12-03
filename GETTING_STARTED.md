@@ -759,3 +759,14 @@ for f in examples/quickstart/*.py; do python "$f"; done
 ```
 
 Recipes 02, 04, 07, 08, 12 and 13 train or solve for 15–70 s each on CPU; the rest finish in seconds.
+To run all thirteen in a few seconds instead — the budgets shrunk, the lines printed the same — set
+`PINNEAPPLE_QUICKSTART_SMOKE=1`, which is what CI does on every push:
+
+```bash
+for f in examples/quickstart/*.py; do PINNEAPPLE_QUICKSTART_SMOKE=1 python "$f"; done
+```
+
+`tests/test_quickstart_scripts.py` is that loop as a gate: every script must exit 0 and still print the line this
+page quotes. The accuracy claims above are checked separately, at the full budget, by the nightly job
+(`PINNEAPPLE_QUICKSTART_FULL=1`), because a smoke budget cannot produce them.
+

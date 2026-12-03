@@ -10,12 +10,17 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 import pinneapple as pp
 
 PROBLEM = "burgers_1d"
-EPOCHS = 800
+# PINNEAPPLE_QUICKSTART_SMOKE=1 shrinks every budget in this folder so the whole set runs in CI
+# (tests/test_quickstart_scripts.py). Without it the script runs the budget the guide quotes.
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE", "0") == "1"
+EPOCHS = 60 if SMOKE else 800
 
 # --- 1. Closed form: instant, no training -------------------------------
 closed = pp.solve(PROBLEM, method="analytic")

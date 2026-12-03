@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T20:36:58Z",
+ "generated_at": "2026-12-03T21:11:07Z",
  "sources": "sources.json",
  "count": 100,
  "studies": [
@@ -36,7 +36,7 @@
    "type": "journal-article",
    "oa_status": "closed",
    "references_count": 44,
-   "note": "",
+   "note": "closed access",
    "status": "not_started"
   },
   {
@@ -78,7 +78,7 @@
    "type": "journal-article",
    "oa_status": "closed",
    "references_count": 31,
-   "note": "",
+   "note": "closed access",
    "status": "not_started"
   },
   {
@@ -156,7 +156,7 @@
    "type": "journal-article",
    "oa_status": "closed",
    "references_count": 42,
-   "note": "",
+   "note": "closed access",
    "status": "not_started"
   },
   {
@@ -190,7 +190,7 @@
    "type": "journal-article",
    "oa_status": "closed",
    "references_count": 36,
-   "note": "",
+   "note": "closed access: no full text, audit blocked",
    "status": "not_started"
   },
   {
@@ -269,7 +269,7 @@
    "type": "journal-article",
    "oa_status": "closed",
    "references_count": 37,
-   "note": "",
+   "note": "closed access",
    "status": "not_started"
   },
   {
@@ -307,8 +307,9 @@
    "type": "journal-article",
    "oa_status": "hybrid",
    "references_count": 33,
-   "note": "",
-   "status": "not_started"
+   "note": "benchmarks/industrial/ye_pipe_pinn",
+   "status": "in_progress",
+   "data_availability": "on request (paper's data statement); reference regenerated with MOC here"
   },
   {
    "index": 9,
@@ -626,7 +627,7 @@
    "type": "standard",
    "oa_status": "closed",
    "references_count": 0,
-   "note": "",
+   "note": "publisher page refuses automated clients; resolve by hand",
    "status": "not_started"
   },
   {

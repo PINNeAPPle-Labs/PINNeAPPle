@@ -7,7 +7,7 @@
    "slug": "hot_rolling_width_spread",
    "title": "Hot rolling width spread",
    "link": "https://doi.org/10.1007/s42243-026-01851-y",
-   "note": ""
+   "note": "closed access"
   },
   {
    "index": 2,
@@ -15,7 +15,7 @@
    "slug": "steel_billet_reheating_3d",
    "title": "Steel billet reheating 3D temperature",
    "link": "https://doi.org/10.1016/j.icheatmasstransfer.2026.112154",
-   "note": ""
+   "note": "closed access"
   },
   {
    "index": 3,
@@ -31,7 +31,7 @@
    "slug": "steel_strip_rolling_generative",
    "title": "Steel strip rolling generative regression",
    "link": "https://doi.org/10.1016/j.eswa.2025.127713",
-   "note": ""
+   "note": "closed access"
   },
   {
    "index": 5,
@@ -39,7 +39,7 @@
    "slug": "hxpinn_heat_exchanger",
    "title": "HxPINN heat exchanger",
    "link": "https://doi.org/10.1080/10407790.2024.2325648",
-   "note": ""
+   "note": "closed access: no full text, audit blocked"
   },
   {
    "index": 6,
@@ -55,7 +55,7 @@
    "slug": "transient_pipe_unsteady_friction",
    "title": "Transient pipe flow with unsteady friction",
    "link": "https://doi.org/10.1016/j.watres.2025.123779",
-   "note": ""
+   "note": "closed access"
   },
   {
    "index": 8,
@@ -63,7 +63,9 @@
    "slug": "pipe_network_pressure_reconstruction",
    "title": "Pipe network pressure reconstruction",
    "link": "https://doi.org/10.1016/j.watres.2024.121648",
-   "note": ""
+   "note": "benchmarks/industrial/ye_pipe_pinn",
+   "status": "in_progress",
+   "data_availability": "on request (paper's data statement); reference regenerated with MOC here"
   },
   {
    "index": 9,
@@ -135,7 +137,7 @@
    "slug": "wind_turbine_power_evidential",
    "title": "Wind turbine power and evidential uncertainty",
    "link": "https://www.sciencedirect.com/science/article/pii/S0952197625033627",
-   "note": ""
+   "note": "publisher page refuses automated clients; resolve by hand"
   },
   {
    "index": 18,

@@ -15,7 +15,7 @@ reproduction — the data, code and protocol still have to be read out of that t
 `data_availability`, `code_url`, `status` and `note`. A study's own evidence lives in its
 benchmark folder and in the issue row, not here.
 
-Audit run: **2026-12-03T20:36:58Z**. Access: blocked 3, closed 19, open 70, open (landing) 8. Status: not_started 100.
+Audit run: **2026-12-03T21:11:07Z**. Access: blocked 3, closed 19, open 70, open (landing) 8. Status: in_progress 1, not_started 99.
 
 ## Round 1 — 18 studies
 
@@ -28,7 +28,7 @@ Audit run: **2026-12-03T20:36:58Z**. Access: blocked 3, closed 19, open 70, open
 | 5 | [HxPINN: A hypernetwork-based physics-informed neural network for real-time monitoring of an industrial heat exchanger](https://doi.org/10.1080/10407790.2024.2325648) | Numerical Heat Transfer, Part B: Fundamentals (2024) | closed | — | https://doi.org/10.1080/10407790.2024.2325648 |
 | 6 | [Experimental and CFD Simulation in Modified heat Exchanger with Baffles](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6298528) | International Journal of Science and Research (IJSR) (2024) | open | — | https://doi.org/10.21275/sr24118151854 |
 | 7 | [Physics-informed neural networks involving unsteady friction for transient pipe flow](https://doi.org/10.1016/j.watres.2025.123779) | Water Research (2025) | closed | https://doi.org/10.15223/policy-004; https://doi.org/10.1... | https://doi.org/10.1016/j.watres.2025.123779 |
-| 8 | [Reconstructing transient pressures in pipe networks from local observations by using physics-informed neural networks](https://doi.org/10.1016/j.watres.2024.121648) | Water Research (2024) | open | http://creativecommons.org/licenses/by/4.0/; https://www.... | https://doi.org/10.1016/j.watres.2024.121648 |
+| 8 | [Reconstructing transient pressures in pipe networks from local observations by using physics-informed neural networks](https://doi.org/10.1016/j.watres.2024.121648) (in_progress) | Water Research (2024) | open | http://creativecommons.org/licenses/by/4.0/; https://www.... | https://doi.org/10.1016/j.watres.2024.121648 |
 | 9 | [A physics-informed machine learning framework for predicting the failure pressure of buried PVC pipelines with axial cracks](https://doi.org/10.1016/j.engfailanal.2025.109896) | Engineering Failure Analysis (2025) | closed | https://doi.org/10.15223/policy-004; https://doi.org/10.1... | https://doi.org/10.1016/j.engfailanal.2025.109896 |
 | 10 | [Multi-physical fields prediction model for turbine cascades based on physical information neural networks](https://doi.org/10.1016/j.ast.2024.109709) | Aerospace Science and Technology (2024) | closed | https://doi.org/10.15223/policy-004; https://doi.org/10.1... | https://doi.org/10.1016/j.ast.2024.109709 |
 | 11 | [Research on a Rapid Three-Dimensional Compressor Flow Field Prediction Method Integrating U-Net and Physics-Informed Neural Networks](https://doi.org/10.3390/math13152396) | Mathematics (2025) | open | https://creativecommons.org/licenses/by/4.0/ | https://doi.org/10.3390/math13152396 |

@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Registry and catalog for convolution model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -8,7 +8,6 @@ from .conv1d import Conv1DModel
 from .conv2d import Conv2DModel
 from .conv3d import Conv3DModel
 from .unet import UNet2d
-
 
 _REGISTRY: dict[str, type[ConvModelBase]] = {
     "conv1d": Conv1DModel,

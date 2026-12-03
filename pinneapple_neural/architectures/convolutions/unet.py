@@ -1,4 +1,3 @@
-from __future__ import annotations
 """U-Net for regular grids: the baseline every field-prediction benchmark is expected to have.
 
 Why this is here and not in a domain package
@@ -19,6 +18,7 @@ What it guarantees, because a physics field punishes the alternative
 * no sampling, no padding trick: the same input gives the same output, which is what makes it a deterministic
   baseline instead of one more thing to debug.
 """
+from __future__ import annotations
 
 from typing import Any
 

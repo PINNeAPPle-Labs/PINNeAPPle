@@ -35,13 +35,13 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
-from .regimes import RegimeSpec
 from .splits import SplitSpec, _counts, split_indices
 
 __all__ = [

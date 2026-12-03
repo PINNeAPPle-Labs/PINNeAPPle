@@ -16,6 +16,6 @@ which raised ``ModuleNotFoundError`` unconditionally -- none of that code
 could have ever run. This submodule (and its siblings ``losses.py``,
 ``metrics.py``) makes that import path real.
 """
-from pinneapple_neural.trainer.trainer import Trainer, TrainConfig, amp_settings, autocast_context
+from pinneapple_neural.trainer.trainer import TrainConfig, Trainer, amp_settings, autocast_context
 
 __all__ = ["Trainer", "TrainConfig", "amp_settings", "autocast_context"]

@@ -13,13 +13,12 @@ from __future__ import annotations
 
 import copy
 
-import pytest
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from pinneapple_data.split_artifact import SplitArtifact
-from pinneapple_train.trainer import Trainer, TrainConfig, amp_settings, autocast_context
 from pinneapple_neural.trainer.checkpoint import load_checkpoint
+from pinneapple_train.trainer import TrainConfig, Trainer, amp_settings, autocast_context
 
 
 class Net(torch.nn.Module):
@@ -76,7 +75,8 @@ def _train_once(tmp_path, *, accumulate: int, batch_size: int, batches: int, epo
 def test_four_micro_batches_of_eight_equal_one_batch_of_thirty_two(tmp_path):
     accumulated = _train_once(tmp_path, accumulate=4, batch_size=8, batches=4)
     single = _train_once(tmp_path, accumulate=1, batch_size=32, batches=1)
-    for (name_a, a), (name_b, b) in zip(accumulated.state_dict().items(), single.state_dict().items()):
+    for (name_a, a), (name_b, b) in zip(accumulated.state_dict().items(), single.state_dict().items(),
+                                        strict=True):
         assert name_a == name_b
         assert torch.allclose(a, b, atol=1e-6, rtol=1e-6), (
             f"'{name_a}' differs: accumulating four batches must be the gradient of one batch of four times the size")

@@ -10,7 +10,6 @@ which is the whole reason both are columns.
 """
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from benchmarks.lpm_leaderboard import (

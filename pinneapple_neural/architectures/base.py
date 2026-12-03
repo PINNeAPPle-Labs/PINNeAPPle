@@ -16,12 +16,14 @@ Models that need different inputs (coords+params, graph objects, sequences,
 fields, etc.) should override ``forward_batch``.
 """
 from __future__ import annotations
+
 import functools
 import importlib
 import inspect
 import os
 from dataclasses import dataclass
 from typing import Any
+
 import torch
 import torch.nn as nn
 

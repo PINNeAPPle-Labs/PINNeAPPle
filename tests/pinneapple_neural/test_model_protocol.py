@@ -7,8 +7,8 @@ is: every family base inherits ``BaseModel``, so every model in it has ``predict
 """
 from __future__ import annotations
 
-import torch
 import pytest
+import torch
 
 import pinneapple_neural.architectures  # noqa: F401  (registers the families)
 from pinneapple_neural.architectures.base import BaseModel, ModelOutput, as_tensor, load_checkpoint

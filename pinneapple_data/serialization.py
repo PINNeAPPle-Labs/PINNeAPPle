@@ -6,10 +6,10 @@ This module is backward/forward compatible:
 """
 from __future__ import annotations
 
-from typing import Any
-from collections.abc import Sequence
-import os
 import json
+import os
+from collections.abc import Sequence
+from typing import Any
 
 import torch
 
@@ -26,7 +26,7 @@ def save_manifest(path: str, manifest: dict[str, Any]) -> None:
 
 
 def load_manifest(path: str) -> dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -250,9 +250,10 @@ def save_hdf5(samples: Sequence[PhysicalSample], path: str) -> None:
 
 
 def load_hdf5(path: str) -> list[PhysicalSample]:
+    import io
+
     import h5py  # optional
     import numpy as np
-    import io
 
     with h5py.File(path, "r") as f:
         n = int(f.attrs["count"])

@@ -1,11 +1,12 @@
-from __future__ import annotations
 """Base classes and PINNOutput for physics-informed neural networks.
 
 Single source of truth — all PINN variants import from here.
 """
+from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Callable, Union, Tuple
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -16,9 +17,9 @@ from pinneapple_neural.architectures.base import BaseModel
 @dataclass
 class PINNOutput:
     """Standard output for all PINN-family models."""
-    y: Union[torch.Tensor, List[torch.Tensor], Any]
-    losses: Dict[str, torch.Tensor]
-    extras: Dict[str, Any] = field(default_factory=dict)
+    y: torch.Tensor | list[torch.Tensor] | Any
+    losses: dict[str, torch.Tensor]
+    extras: dict[str, Any] = field(default_factory=dict)
 
 
 class PINNBase(BaseModel):
@@ -59,7 +60,7 @@ class PINNBase(BaseModel):
         except StopIteration:
             pass
 
-        def _find(obj: Any) -> Optional[torch.Tensor]:
+        def _find(obj: Any) -> torch.Tensor | None:
             if torch.is_tensor(obj):
                 return obj
             if isinstance(obj, dict):
@@ -153,10 +154,10 @@ class PINNBase(BaseModel):
     def physics_loss(
         self,
         *,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
         **kwargs,
-    ) -> Dict[str, torch.Tensor]:
+    ) -> dict[str, torch.Tensor]:
         """
         Compute physics loss via an external *physics_fn*.
 
@@ -179,7 +180,7 @@ class PINNBase(BaseModel):
         # Thin adapter so factory loss functions (which expect model.forward(x)
         # to return a Tensor) can be used without modification.
         class _Adapter(nn.Module):
-            def __init__(self, base: "PINNBase"):
+            def __init__(self, base: PINNBase):
                 super().__init__()
                 self.base = base
                 inv = getattr(base, "inverse_params", None)
@@ -202,7 +203,7 @@ class PINNBase(BaseModel):
             total, comps = res
             if not torch.is_tensor(total):
                 total = torch.tensor(float(total), device=ref.device, dtype=ref.dtype)
-            out: Dict[str, torch.Tensor] = {"physics": total}
+            out: dict[str, torch.Tensor] = {"physics": total}
             if isinstance(comps, dict):
                 for k, v in comps.items():
                     out[f"physics/{k}"] = (
@@ -236,7 +237,7 @@ class PINNBase(BaseModel):
     # Model export (delegates to pinneapple_export)
     # ------------------------------------------------------------------
 
-    def export_torchscript(self, path: str, example_input: Optional[torch.Tensor] = None) -> str:
+    def export_torchscript(self, path: str, example_input: torch.Tensor | None = None) -> str:
         """Export model to TorchScript (.pt). See ``pinneapple_export.export_torchscript``."""
         from pinneapple_tools.model_export import export_torchscript as _fn
         return _fn(self, path, example_input)
@@ -245,10 +246,10 @@ class PINNBase(BaseModel):
         self,
         path: str,
         example_input: torch.Tensor,
-        input_names: Optional[List[str]] = None,
-        output_names: Optional[List[str]] = None,
+        input_names: list[str] | None = None,
+        output_names: list[str] | None = None,
         opset_version: int = 17,
-        dynamic_axes: Optional[Dict[str, Any]] = None,
+        dynamic_axes: dict[str, Any] | None = None,
     ) -> str:
         """Export model to ONNX format. See ``pinneapple_export.export_onnx``."""
         from pinneapple_tools.model_export import export_onnx as _fn

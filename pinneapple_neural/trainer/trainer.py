@@ -6,12 +6,11 @@ Key capabilities:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
-from typing import Any, Union
-from collections.abc import Callable
-
 import os
 import time
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -25,14 +24,13 @@ except Exception:  # pragma: no cover
     DDP = None
     DistributedSampler = None
 
-from .preprocess import PreprocessPipeline
+from .audit import RunLogger, env_fingerprint, set_deterministic, set_seed
 from .callbacks import EarlyStopping, ModelCheckpoint
-from .audit import set_seed, set_deterministic, RunLogger, env_fingerprint
 from .checkpoint import Checkpoint, load_checkpoint, restore_rng, rng_state, save_checkpoint
-from .metrics import Metrics, Metric, default_metrics, MetricBundle
+from .metrics import Metric, MetricBundle, Metrics, default_metrics
+from .preprocess import PreprocessPipeline
 
-
-LossOut = Union[torch.Tensor, dict[str, torch.Tensor]]
+LossOut = torch.Tensor | dict[str, torch.Tensor]
 
 
 def amp_settings(enabled: bool, device: torch.device) -> tuple[bool, torch.dtype | None]:

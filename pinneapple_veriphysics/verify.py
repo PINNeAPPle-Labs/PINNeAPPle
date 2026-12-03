@@ -114,9 +114,9 @@ def _data(artifact: Any, **_: Any) -> Report:
     bad_units = []
     for axis in artifact.manifest.mesh.axes:
         bad_units.extend(f"axis {axis.name}: {axis.unit}" for _ in [0] if not _unit(axis.unit))
-    for field in artifact.manifest.fields.variables:
-        if not _unit(field.unit):
-            bad_units.append(f"field {field.name}: {field.unit}")
+    for variable in artifact.manifest.fields.variables:
+        if not _unit(variable.unit):
+            bad_units.append(f"field {variable.name}: {variable.unit}")
     report.checks.append(Check("units", "passed" if not bad_units else "failed",
                                detail="; ".join(bad_units) or "every axis and field declares a unit that parses"))
     return report

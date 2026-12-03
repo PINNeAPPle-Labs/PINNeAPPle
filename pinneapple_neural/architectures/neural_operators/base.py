@@ -1,11 +1,11 @@
-from __future__ import annotations
 """Base classes for neural operator models."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 
 import torch
-import torch.nn as nn
+
 from ..base import BaseModel
 
 

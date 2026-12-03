@@ -37,8 +37,9 @@ from __future__ import annotations
 import hashlib
 import os
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional
+from typing import Any
 
 __all__ = ["MINIMAL", "MESH_SOLVERS", "REQUIRED_WHEN_MESHED", "data_hash", "git_commit", "library_version",
            "build_provenance", "from_manifest", "problems", "require", "solver_uses_a_mesh"]
@@ -66,7 +67,7 @@ def library_version() -> str:
         return ""
 
 
-def git_commit(path: Optional[str] = None) -> str:
+def git_commit(path: str | None = None) -> str:
     """The commit of the checkout that contains ``path`` (default: this file), or ``""`` outside a git tree.
 
     ``PINNEAPPLE_COMMIT`` wins when it is set: a container or a CI runner that knows the commit (and strips
@@ -119,7 +120,7 @@ def _missing(value: Any) -> bool:
     return False
 
 
-def problems(record: Optional[Mapping[str, Any]], *, uses_a_mesh: Optional[bool] = None) -> list[str]:
+def problems(record: Mapping[str, Any] | None, *, uses_a_mesh: bool | None = None) -> list[str]:
     """What is missing from a provenance ``record``, one readable line each (empty list = complete).
 
     ``uses_a_mesh`` overrides the guess from the solver name: a record for a solver this module does not know can
@@ -151,7 +152,7 @@ def problems(record: Optional[Mapping[str, Any]], *, uses_a_mesh: Optional[bool]
     return out
 
 
-def require(record: Optional[Mapping[str, Any]], *, uses_a_mesh: Optional[bool] = None) -> Mapping[str, Any]:
+def require(record: Mapping[str, Any] | None, *, uses_a_mesh: bool | None = None) -> Mapping[str, Any]:
     """``record`` if it is complete, else ``ValueError`` listing what is missing and how to fill it (issue #39)."""
     missing = problems(record, uses_a_mesh=uses_a_mesh)
     if missing:
@@ -161,8 +162,8 @@ def require(record: Optional[Mapping[str, Any]], *, uses_a_mesh: Optional[bool] 
 
 
 def build_provenance(solver: str, *, seed: int | str, data_hash: str = "", data_hash_of: str | Path | None = None,
-                     mesh: Optional[Mapping[str, Any]] = None, commit: Optional[str] = None,
-                     version: Optional[str] = None, **extra: Any) -> Dict[str, Any]:
+                     mesh: Mapping[str, Any] | None = None, commit: str | None = None,
+                     version: str | None = None, **extra: Any) -> dict[str, Any]:
     """A complete provenance record, filling in what can be determined: version, commit, the hash of a file.
 
     ``data_hash_of`` hashes a path; ``data_hash`` takes a hash the caller already computed. ``commit=None`` looks
@@ -171,7 +172,7 @@ def build_provenance(solver: str, *, seed: int | str, data_hash: str = "", data_
     ``source``, ...).
     """
     digest = data_hash or (_file_hash(data_hash_of) if data_hash_of is not None else "")
-    record: Dict[str, Any] = {"solver": solver, "library_version": version if version is not None else library_version(),
+    record: dict[str, Any] = {"solver": solver, "library_version": version if version is not None else library_version(),
                               "seed": seed, "data_hash": digest,
                               "commit": git_commit() if commit is None else commit}
     if mesh is not None:
@@ -181,7 +182,7 @@ def build_provenance(solver: str, *, seed: int | str, data_hash: str = "", data_
 
 
 def from_manifest(provenance: Any, *, seed: int | str = "deterministic", data_hash: str = "",
-                  mesh: Optional[Mapping[str, Any]] = None, commit: Optional[str] = None) -> Dict[str, Any]:
+                  mesh: Mapping[str, Any] | None = None, commit: str | None = None) -> dict[str, Any]:
     """The minimal record for a bundle's :class:`~pinneapple_data.schema.models.Provenance` -- one vocabulary, not two.
 
     There are two ``Provenance`` in this package and they are not rivals: the schema's is the *rich* record a dataset

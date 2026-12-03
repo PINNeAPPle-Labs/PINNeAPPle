@@ -55,7 +55,7 @@ from typing import Any, ClassVar
 import numpy as np
 
 from .schema import PhysicsDataBundle
-from .schema.bundle import ARRAYS_NAME, MANIFEST_NAME
+from .schema.bundle import MANIFEST_NAME
 from .schema.models import BundleManifest
 
 __all__ = [
@@ -442,7 +442,7 @@ class ParquetStore(FieldStore):
         shapes = {ref.key: tuple(ref.shape) for ref in _referenced(manifest)}
         by_key: dict[str, list[float]] = {}
         for key, _index, value in zip(table["key"].to_pylist(), table["index"].to_pylist(),
-                                      table["value"].to_pylist()):
+                                      table["value"].to_pylist(), strict=True):
             by_key.setdefault(key, []).append(value)
         arrays: dict[str, np.ndarray] = {}
         for key, values in by_key.items():
@@ -474,7 +474,6 @@ def _grid_geometry(bundle: PhysicsDataBundle) -> tuple[np.ndarray, list[tuple[st
 
     The time axis is not a spatial one: it is dropped here and kept in the sidecar, which is why a time series of a
     whole field does not become a grid of ``n_t × n_x`` points with a meaningless picture attached."""
-    mesh = bundle.manifest.mesh
     coords = [bundle.axis_array(ax) for ax in _spatial_axes(bundle)]
     if not coords:
         return np.zeros((0, 3)), [("vertex", np.zeros((0, 1), dtype=np.int64))]

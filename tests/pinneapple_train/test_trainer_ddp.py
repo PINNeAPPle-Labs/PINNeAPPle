@@ -21,7 +21,7 @@ import torch.distributed as dist
 import torch.multiprocessing as mp
 from torch.utils.data import DataLoader, TensorDataset
 
-from pinneapple_train.trainer import Trainer, TrainConfig
+from pinneapple_train.trainer import TrainConfig, Trainer
 
 WORLD = 2
 PORT = "29581"

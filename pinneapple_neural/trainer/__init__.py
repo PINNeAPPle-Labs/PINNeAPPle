@@ -19,6 +19,16 @@ from .hpc import (
     AutoBatchSizeFinder,
 )
 from .splits import SplitSpec, split_indices
+from .surrogate_fabric import (
+    Candidate,
+    ConformalInterval,
+    FabricBundle,
+    Selection,
+    TargetMetrics,
+    ValidityEnvelope,
+    default_candidates,
+    register_family,
+)
 from .normalizers import Normalizer, StandardScaler, MinMaxScaler
 from .preprocess import PreprocessPipeline, SolverFeatureStep
 from .metrics import Metrics, RegressionMetrics, default_metrics
@@ -115,6 +125,16 @@ __all__ = [
     "AutoBatchSizeFinder",
     "SplitSpec",
     "split_indices",
+    # Surrogate fabric: compare trained families per target on one held-out split. Its entry point
+    # stays in the module (`surrogate_fabric.fit`) rather than as a bare `fit` in this namespace.
+    "Candidate",
+    "ConformalInterval",
+    "FabricBundle",
+    "Selection",
+    "TargetMetrics",
+    "ValidityEnvelope",
+    "default_candidates",
+    "register_family",
     "Normalizer",
     "StandardScaler",
     "MinMaxScaler",

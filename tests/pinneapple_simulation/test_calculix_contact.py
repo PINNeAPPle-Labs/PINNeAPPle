@@ -18,10 +18,13 @@ from pinneapple_simulation.external_solvers.calculix.contact import verify as V
 SOLVER = R.ccx_binary()
 needs_solver = pytest.mark.skipif(SOLVER is None, reason="no ccx binary (set CCX_BIN) in this environment")
 CONTACT_KEYWORDS = ("*SURFACE INTERACTION", "*FRICTION", "*CONTACT PAIR", "*SURFACE BEHAVIOR", "*CONTACT FILE")
+# The catalog is shared with the axisymmetric Lamé case, which carries no contact and names its own test
+# (`tests/test_calculix_axisym.py`). The contact keywords belong to the cases that keep the default one.
+CONTACT_CASES = sorted(case_id for case_id, case in K.CASES.items() if case.test == K.Case.test)
 
 
 # ----------------------------------------------------------------------------------------------------- the cases
-@pytest.mark.parametrize("case_id", sorted(K.CASES))
+@pytest.mark.parametrize("case_id", CONTACT_CASES)
 def test_every_case_writes_a_deck_the_solver_can_read_and_prepomax_can_open(case_id):
     case, params, built = K.build(case_id, {})
     assert case_id == case.id and case.title and case.summary and case.physics
@@ -41,10 +44,10 @@ def test_the_parameters_are_checked_against_the_range_the_case_is_built_for(case
         case.resolve({"nao_existe": 1.0})
 
 
-def test_the_catalog_is_the_menu_of_the_seven_cases():
+def test_the_catalog_lists_every_case_the_library_carries():
     catalog = K.catalog()
-    assert {c["id"] for c in catalog["cases"]} == {"bloco_plano", "junta_dupla", "cilindro_hertz", "rampa",
-                                                  "parafuso_pretensao", "ajuste_forcado", "plastificacao_hertz"}
+    assert {c["id"] for c in catalog["cases"]} == set(K.CASES)
+    assert len(CONTACT_CASES) == 7, "the contact menu is seven cases; the axisymmetric one is tested on its own"
     assert catalog["units"].startswith("mm, N, MPa")
     for entry in catalog["cases"]:
         assert entry["references"] and entry["params"] and entry["assumptions"]

@@ -712,3 +712,40 @@ DATASETS.update(BLACKHOLE_DATASETS)
 def hf_repo(kind: str, name: str) -> str:
     """Hub repo of a model/dataset: PINNeAPPle-Labs/<name with dashes>."""
     return f"{HF_ORG}/{name.replace('_', '-')}"
+
+
+# ---------------------------------------------------------------------------------------------- the library's shape
+#: How the shipped models are grouped, by the problem a caller arrives with -- not by architecture. ``pp.zoo.groups()``
+#: reads this, and a model whose manifest entry carries its own ``group`` (the LPM design spaces do, because the family
+#: records its domain) keeps that one.
+GROUPS: dict[str, str] = {
+    "airfoil_cst_rans_mlp": "aerodynamics",
+    "heatsink_forced_mlp": "heat transfer",
+    "heatsink_natural_mlp": "heat transfer",
+    "rover_contact_grc1_viper": "terramechanics",
+}
+
+#: The LPM design spaces' groups, keyed by **family** (the cards carry their domain in Portuguese and in prose, which
+#: is the right thing for the card and the wrong thing for a filter): ``scripts/zoo/build_lpm.py`` writes the group
+#: into each manifest entry from here.
+LPM_GROUPS: dict[str, str] = {
+    "pp_airfoil": "aerodynamics",
+    "pp_car": "aerodynamics",
+    "pp_shift_wing": "aerodynamics",
+    "pp_cavity_ghia": "fluid dynamics",
+    "pp_fin": "heat transfer",
+    "pp_nozzle": "propulsion",
+    "pp_reservoir_opm": "porous media",
+}
+
+#: What a model's release passed. ``verified`` -- the zoo gate: the card metrics reproduce on an independent reference
+#: and the trust report is APPROVED. ``experimental`` -- a reproducible base (weights, card, held-out sample, fine-tune
+#: hook) whose own gate is NOT met or not yet reviewed by anyone outside this repository; the card prints the measured
+#: number and the verdict verbatim. ``pp.zoo.list(tier=...)`` filters on it and ``pp.zoo.info(name).known_limitations``
+#: carries the reason.
+TIERS: dict[str, str] = {
+    "airfoil_cst_rans_mlp": "verified",
+    "heatsink_forced_mlp": "verified",
+    "heatsink_natural_mlp": "verified",
+    "rover_contact_grc1_viper": "verified",
+}

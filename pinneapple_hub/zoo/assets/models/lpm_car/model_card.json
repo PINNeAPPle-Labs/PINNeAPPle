@@ -1,0 +1,229 @@
+{
+  "name": "lpm_car",
+  "description": "Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 1751 to 1751 points per design). Domain: aerodynamics / automotive, bluff-body wake (real RANS data).",
+  "task": "Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "slant_deg",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "clearance_mm",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "speed_ms",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "slant_deg",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "clearance_mm",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "cp",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "slant_deg": [
+      0.0,
+      40.0
+    ],
+    "clearance_mm": [
+      30.0,
+      80.0
+    ],
+    "speed_ms": [
+      20.0,
+      60.0
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "the reference itself: solver \u2014 steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model, with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate conservation: not run",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 10-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (10 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 1,
+    "n_params": 3,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "C_p=\\frac{p-p_\\infty}{\\frac{1}{2}\\rho U^2}"
+  ],
+  "domain_bounds": {
+    "slant_deg": [
+      0.0,
+      40.0
+    ],
+    "clearance_mm": [
+      30.0,
+      80.0
+    ],
+    "speed_ms": [
+      20.0,
+      60.0
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 400,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 0.23395729064941406,
+    "loss_last": 0.004098622594028711,
+    "loss": "mse",
+    "seconds": 920.859,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_car",
+    "dataset": "lpm_car_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "the published split of the dataset: a held-out body was held out before training",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 34,
+      "n_holdout_designs": 10,
+      "among_refined": [],
+      "n_train_geometries": 34,
+      "n_holdout_geometries": 10,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 44,
+      "n_geometries": 44,
+      "conditions_per_geometry": 3
+    },
+    "sample": {
+      "n_designs": 10,
+      "n_points": 17510,
+      "n_parameters": 5,
+      "n_neighbourhood_features": 21
+    }
+  },
+  "cost": {
+    "trainable_parameters": 344292,
+    "train_seconds": 920.859,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.13033306281692858,
+    "heldout/relative_l2_p90": 0.15404428501271217,
+    "heldout/absolute_error_p90": 0.10008905231952667,
+    "heldout/constant_field_baseline_relative_l2": 0.8814886936353358,
+    "heldout/n_designs": 10.0,
+    "campaign/held_out_relative_l2": 0.13033319576436148,
+    "campaign/held_out_relative_l2_p90": 0.1532260580341371,
+    "campaign/constant_field_baseline_relative_l2": 0.8816451997765822,
+    "campaign/n_designs": 10.0
+  },
+  "reference_source": "steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model -- Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800). Assumptions: steady RANS with a fully turbulent closure: the unsteady wake of a real car is time-averaged, not resolved; half model with a symmetry plane and a moving ground the campaign fixes; the ride height is the clearance parameter; the field is the pressure coefficient on the stored surface; the campaign also reports the drag breakdown, which is not part of this field; the mesh is L1: a grid study is part of the campaign's verification, not of this family",
+  "provenance": {
+    "solver": "openfoam",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:1748a39ba755de356c073c540e50b5ac4afd92ecf0d4b4455075fe406c09f09c",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d",
+    "mesh": {
+      "note": "the mesh belongs to the reference's own case; the cell count and the mesh hash are recorded by the campaign that produced this dataset, not shipped with the model"
+    }
+  },
+  "citation": "Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800)",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "aerodynamics"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_car v1.0.0",
+    "decisao": "REVIEW",
+    "score": 0.6666666666666666,
+    "cobertura": 1.0,
+    "motivos": [
+      "worst of the 10 stored held-out designs: 0.1614 against the family's tolerance 0.14: falhou",
+      "score 0.67 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model -- Ahmed, Ramm & Faltin (1984), Some ",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.13033306281692858,
+        "limit": 0.14700000000000002,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 10 stored held-out designs: 0.1614 against the family's tolerance 0.14",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model)",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REVIEW",
+    "at": "2026-12-03T21:11:28.714702+00:00"
+  }
+}

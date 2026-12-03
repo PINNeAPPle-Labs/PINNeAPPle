@@ -197,6 +197,314 @@
      }
     }
    ]
+  },
+  "lpm_nozzle": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "propulsion",
+   "tier": "experimental",
+   "dataset": "lpm_nozzle_heldout",
+   "task": "Converging-diverging nozzle: wall Mach and pressure across the design space",
+   "tags": [
+    "experimental",
+    "LPM",
+    "propulsion"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.021
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.02,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-nozzle",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "0ed8b62f7138cd140460a8a86a44bd736c0af3eed46dd733cb85fcce74f98a3e",
+     "size": 1723089,
+     "bundled": "models/lpm_nozzle/weights.pt"
+    },
+    "config.json": {
+     "sha256": "9c00477ea3b1dcd719aaa1cdf5b581036f6f745567142ba84c8b0e4f80265d85",
+     "size": 282,
+     "bundled": "models/lpm_nozzle/config.json"
+    },
+    "model_card.json": {
+     "sha256": "919f3187806ae3566b392c10a90a61989ecdea5e02cd795156ffa043fb353e81",
+     "size": 8592,
+     "bundled": "models/lpm_nozzle/model_card.json"
+    }
+   },
+   "trust_decision": "REJECT",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_airfoil": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "aerodynamics",
+   "tier": "experimental",
+   "dataset": "lpm_airfoil_heldout",
+   "task": "Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence",
+   "tags": [
+    "experimental",
+    "LPM",
+    "aerodynamics"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.1365
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.13,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-airfoil",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "1c633bad73ba8ccf9aa5967b203dda5c8ac2667a6473d5fe2ec20684cc489fb5",
+     "size": 2129745,
+     "bundled": "models/lpm_airfoil/weights.pt"
+    },
+    "config.json": {
+     "sha256": "e0f8f590d77024ddf566c3b20a4d366cc4df77e9edcb24c7b65a56be15c73a3e",
+     "size": 283,
+     "bundled": "models/lpm_airfoil/config.json"
+    },
+    "model_card.json": {
+     "sha256": "df99a11789d57e0e2caa1b0f2b1e21d73d7725d3f43815f1db945cdbcbc8710f",
+     "size": 7607,
+     "bundled": "models/lpm_airfoil/model_card.json"
+    }
+   },
+   "trust_decision": "REVIEW",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_car": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "aerodynamics",
+   "tier": "experimental",
+   "dataset": "lpm_car_heldout",
+   "task": "Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign",
+   "tags": [
+    "experimental",
+    "LPM",
+    "aerodynamics"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.14700000000000002
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.14,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-car",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "0983fc200f367e501ef415180ead54c2fa1f52fc7e8c95089ae0b72897e456ff",
+     "size": 1407953,
+     "bundled": "models/lpm_car/weights.pt"
+    },
+    "config.json": {
+     "sha256": "a168657ca79b3bc68f07eb43e488e2f8b1afb291ed10a59c7a8285c1c83674be",
+     "size": 279,
+     "bundled": "models/lpm_car/config.json"
+    },
+    "model_card.json": {
+     "sha256": "d12da0b44bb6324718640907c5ab59c2999a20caa8cef9a1b934c34a1c45b76a",
+     "size": 8407,
+     "bundled": "models/lpm_car/model_card.json"
+    }
+   },
+   "trust_decision": "REVIEW",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_cavity_ghia": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "fluid dynamics",
+   "tier": "experimental",
+   "dataset": "lpm_cavity_ghia_heldout",
+   "task": "Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida",
+   "tags": [
+    "experimental",
+    "LPM",
+    "fluids"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.10500000000000001
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.1,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-cavity-ghia",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "a93135da729ce1d41c2a3f64b9ad87bc584df21512357d8cf94104dd4439c29d",
+     "size": 1452817,
+     "bundled": "models/lpm_cavity_ghia/weights.pt"
+    },
+    "config.json": {
+     "sha256": "ad0f29b33a6f1e6af0733395b542c472da5c3eac7380b6688d371bedddb070ff",
+     "size": 287,
+     "bundled": "models/lpm_cavity_ghia/config.json"
+    },
+    "model_card.json": {
+     "sha256": "7074d5b065858ba191200350ef6c9e36f0450a712a31ae6b14694e7feaf47a9a",
+     "size": 8601,
+     "bundled": "models/lpm_cavity_ghia/model_card.json"
+    }
+   },
+   "trust_decision": "REVIEW",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_fin": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "heat transfer",
+   "tier": "experimental",
+   "dataset": "lpm_fin_heldout",
+   "task": "Extruded-fin heat sink: fin temperature over the design space",
+   "tags": [
+    "experimental",
+    "LPM",
+    "thermal"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.052500000000000005
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.05,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-fin",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "02f899a3b465ddfe4dff577dfb63f5a60195a5a74f4e0272b9f19414cfbc31d7",
+     "size": 1641169,
+     "bundled": "models/lpm_fin/weights.pt"
+    },
+    "config.json": {
+     "sha256": "bebb6ce9d60a83baac4add5da916fd76e155398c7526e09b2c62f5134176c77f",
+     "size": 279,
+     "bundled": "models/lpm_fin/config.json"
+    },
+    "model_card.json": {
+     "sha256": "a11e61781cba835729a38f740483233711763c04f85889c8db5cd0edfba96210",
+     "size": 9307,
+     "bundled": "models/lpm_fin/model_card.json"
+    }
+   },
+   "trust_decision": "REJECT",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_reservoir_opm": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "porous media",
+   "tier": "experimental",
+   "dataset": "lpm_reservoir_opm_heldout",
+   "task": "SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o",
+   "tags": [
+    "experimental",
+    "LPM",
+    "reservat\u00f3rios"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.10500000000000001
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.1,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-reservoir-opm",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "dac57e56529eb923ad2cfb415455ad81a6caa490b2860f5006dfe11739d8a281",
+     "size": 1492753,
+     "bundled": "models/lpm_reservoir_opm/weights.pt"
+    },
+    "config.json": {
+     "sha256": "73184f8eaa8b47db068bfb41dab718bde0addbe519137f3e16c8b3d75f3d19cc",
+     "size": 289,
+     "bundled": "models/lpm_reservoir_opm/config.json"
+    },
+    "model_card.json": {
+     "sha256": "935336a89710d357f71674c1d78ce377a2b880c469fed930282256720f34c840",
+     "size": 10025,
+     "bundled": "models/lpm_reservoir_opm/model_card.json"
+    }
+   },
+   "trust_decision": "REJECT",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
+  },
+  "lpm_shift_wing": {
+   "version": "1.0.0",
+   "adapter": "lpm_family",
+   "group": "aerodynamics",
+   "tier": "experimental",
+   "dataset": "lpm_shift_wing_heldout",
+   "task": "CRM da NASA no SHIFT-Wing: Cp de superf\u00edcie em oitenta e dois variantes resolvidos fora daqui",
+   "tags": [
+    "experimental",
+    "LPM",
+    "aerodin\u00e2mica externa subs\u00f4nica"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "acceptance": {
+    "heldout/relative_l2": 0.1575
+   },
+   "card_tolerance": 1e-06,
+   "family_tolerance": 0.15,
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-shift-wing",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "cfc0ae9f2caaeb7fc60283732bd4ca9388ba5e53df8de1dd7b986d2b2689fbd4",
+     "size": 1419857,
+     "bundled": "models/lpm_shift_wing/weights.pt"
+    },
+    "config.json": {
+     "sha256": "5652d1c242f831959891f5c9a7fe13d8969cb05d4f83014579a7e7c65c1370fd",
+     "size": 286,
+     "bundled": "models/lpm_shift_wing/config.json"
+    },
+    "model_card.json": {
+     "sha256": "e1281e0106668014d68e15e68890eb5736d87cf4ab3c6dad3e40b6de0218366a",
+     "size": 9871,
+     "bundled": "models/lpm_shift_wing/model_card.json"
+    }
+   },
+   "trust_decision": "REJECT",
+   "published": false,
+   "tier_reason": "the family's own verdict is not_verified_until_independent_review: no measurement or solver outside this repository has been compared with it yet"
   }
  },
  "datasets": {
@@ -1558,6 +1866,608 @@
     "val.npz": {
      "sha256": "5aff6213fd73543076e096540e4052851212246ff753c3fe8a71f4bd0d76f895",
      "size": 13298238
+    }
+   }
+  },
+  "lpm_nozzle_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-nozzle-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of Converging-diverging nozzle: wall Mach and pressure across the design space",
+   "description": "150 held-out designs of the pp_nozzle design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: quasi-1-D isentropic flow of a calorically perfect gas",
+   "citation": "Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible",
+   "splits": {
+    "heldout": {
+     "n": 150,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "area_ratio_exit": {
+     "unit": "-",
+     "description": "area_ratio_exit",
+     "dtype": "float64"
+    },
+    "chamber_ratio": {
+     "unit": "-",
+     "description": "chamber_ratio",
+     "dtype": "float64"
+    },
+    "throat_radius_m": {
+     "unit": "-",
+     "description": "throat_radius_m",
+     "dtype": "float64"
+    },
+    "half_angle_deg": {
+     "unit": "-",
+     "description": "half_angle_deg",
+     "dtype": "float64"
+    },
+    "gamma": {
+     "unit": "-",
+     "description": "gamma",
+     "dtype": "float64"
+    },
+    "r_gas_j_kg_k": {
+     "unit": "-",
+     "description": "r_gas_j_kg_k",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "51dc89734b34d7cab48f40d96b33fd06e613fc520f0cc6abe8f0ef513fbbf523",
+     "size": 542161,
+     "bundled": "datasets/lpm_nozzle_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_airfoil_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-airfoil-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence",
+   "description": "150 held-out designs of the pp_airfoil design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: Joukowski conformal map with the Kutta condition (exact potential flow)",
+   "citation": "Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem)",
+   "splits": {
+    "heldout": {
+     "n": 150,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "thickness_x_c_m": {
+     "unit": "-",
+     "description": "thickness_x_c_m",
+     "dtype": "float64"
+    },
+    "camber_y_c_m": {
+     "unit": "-",
+     "description": "camber_y_c_m",
+     "dtype": "float64"
+    },
+    "alpha_deg": {
+     "unit": "-",
+     "description": "alpha_deg",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "bc3b698b7e91b6fba04aae3b99941146dedd606fa7966024644310c32953212c",
+     "size": 940320,
+     "bundled": "datasets/lpm_airfoil_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_car_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-car-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign",
+   "description": "10 held-out designs of the pp_car design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: steady 3-D RANS, OpenFOAM simpleFoam with k-omega SST on the Ahmed body half model",
+   "citation": "Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground vehicle wake, SAE 840300 (the body and its slant-angle drag curve); PINNeAPPle campaign ahmed_body_e2e in this repository (54 runs, L1 mesh with five prism layers, 800 iterations, outputs averaged over 400-800)",
+   "splits": {
+    "heldout": {
+     "n": 10,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "slant_deg": {
+     "unit": "-",
+     "description": "slant_deg",
+     "dtype": "float64"
+    },
+    "clearance_mm": {
+     "unit": "-",
+     "description": "clearance_mm",
+     "dtype": "float64"
+    },
+    "speed_ms": {
+     "unit": "-",
+     "description": "speed_ms",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "1748a39ba755de356c073c540e50b5ac4afd92ecf0d4b4455075fe406c09f09c",
+     "size": 765175,
+     "bundled": "datasets/lpm_car_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_cavity_ghia_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-cavity-ghia-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida",
+   "description": "80 held-out designs of the pp_cavity_ghia design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982)",
+   "citation": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 c\u00e9lulas por altura, res\u00edduo 1e-6",
+   "splits": {
+    "heldout": {
+     "n": 80,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "aspect": {
+     "unit": "-",
+     "description": "aspect",
+     "dtype": "float64"
+    },
+    "reynolds": {
+     "unit": "-",
+     "description": "reynolds",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "9e76b191a0ef9d25bdcf949c5acb5690fd58328b2cae9ead8dadff93d3137f23",
+     "size": 172353,
+     "bundled": "datasets/lpm_cavity_ghia_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_fin_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-fin-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of Extruded-fin heat sink: fin temperature over the design space",
+   "description": "150 held-out designs of the pp_fin design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: 1-D fin theory on the fin-array resistance network",
+   "citation": "Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction",
+   "splits": {
+    "heldout": {
+     "n": 150,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "n_fins": {
+     "unit": "-",
+     "description": "n_fins",
+     "dtype": "float64"
+    },
+    "fin_thickness_m": {
+     "unit": "-",
+     "description": "fin_thickness_m",
+     "dtype": "float64"
+    },
+    "fin_pitch_m": {
+     "unit": "-",
+     "description": "fin_pitch_m",
+     "dtype": "float64"
+    },
+    "fin_height_m": {
+     "unit": "-",
+     "description": "fin_height_m",
+     "dtype": "float64"
+    },
+    "base_depth_m": {
+     "unit": "-",
+     "description": "base_depth_m",
+     "dtype": "float64"
+    },
+    "base_thickness_m": {
+     "unit": "-",
+     "description": "base_thickness_m",
+     "dtype": "float64"
+    },
+    "power_w": {
+     "unit": "-",
+     "description": "power_w",
+     "dtype": "float64"
+    },
+    "t_ambient_c": {
+     "unit": "-",
+     "description": "t_ambient_c",
+     "dtype": "float64"
+    },
+    "air_velocity_m_s": {
+     "unit": "-",
+     "description": "air_velocity_m_s",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "fab4b98c1d45aefc7296c5cc97af6eef2e0406f0ec338b73d7fd015d08727dd3",
+     "size": 183131,
+     "bundled": "datasets/lpm_fin_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_reservoir_opm_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-reservoir-opm-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o",
+   "description": "98 held-out designs of the pp_reservoir_opm design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios",
+   "citation": "OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830\u2026), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json",
+   "splits": {
+    "heldout": {
+     "n": 98,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "injection_rate_mscf_d": {
+     "unit": "-",
+     "description": "injection_rate_mscf_d",
+     "dtype": "float64"
+    },
+    "producer_bhp_psia": {
+     "unit": "-",
+     "description": "producer_bhp_psia",
+     "dtype": "float64"
+    },
+    "years": {
+     "unit": "-",
+     "description": "years",
+     "dtype": "float64"
+    },
+    "perm_sigma": {
+     "unit": "-",
+     "description": "perm_sigma",
+     "dtype": "float64"
+    },
+    "perm_correlation": {
+     "unit": "-",
+     "description": "perm_correlation",
+     "dtype": "float64"
+    },
+    "perm_global_scale": {
+     "unit": "-",
+     "description": "perm_global_scale",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "3daec4d813739c84171ac320b6cd1a27a13fe22dc6e55c912f72e53a2bde8d85",
+     "size": 340264,
+     "bundled": "datasets/lpm_reservoir_opm_heldout/data.npz"
+    }
+   }
+  },
+  "lpm_shift_wing_heldout": {
+   "version": "1.0.0",
+   "revision": "v1.0.0",
+   "hf_repo": "PINNeAPPle-Labs/lpm-shift-wing-heldout",
+   "repo_type": "dataset",
+   "title": "Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superf\u00edcie em oitenta e dois variantes resolvidos fora daqui",
+   "description": "14 held-out designs of the pp_shift_wing design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
+   "license": "apache-2.0",
+   "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
+   "tags": [
+    "LPM",
+    "held-out"
+   ],
+   "verification": "generated by the family's own reference: SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5",
+   "citation": "Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 \u2014 https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/",
+   "splits": {
+    "heldout": {
+     "n": 14,
+     "description": "designs of bodies no training design touched"
+    }
+   },
+   "columns": {
+    "alpha_deg": {
+     "unit": "-",
+     "description": "alpha_deg",
+     "dtype": "float64"
+    },
+    "mach": {
+     "unit": "-",
+     "description": "mach",
+     "dtype": "float64"
+    },
+    "reynolds_mac_million": {
+     "unit": "-",
+     "description": "reynolds_mac_million",
+     "dtype": "float64"
+    },
+    "ar": {
+     "unit": "-",
+     "description": "ar",
+     "dtype": "float64"
+    },
+    "sweep_c4_deg": {
+     "unit": "-",
+     "description": "sweep_c4_deg",
+     "dtype": "float64"
+    },
+    "span_over_mac": {
+     "unit": "-",
+     "description": "span_over_mac",
+     "dtype": "float64"
+    },
+    "conditioning": {
+     "unit": "-",
+     "description": "the model's min-maxed conditioning vector of the design",
+     "dtype": "float32[2]"
+    },
+    "local": {
+     "unit": "-",
+     "description": "the design's cached multiscale neighbourhood features",
+     "dtype": "float32[15]"
+    },
+    "points": {
+     "unit": "-",
+     "description": "surface points, divided by the family's length",
+     "dtype": "float32[2]"
+    },
+    "normals": {
+     "unit": "-",
+     "description": "outward unit normals at those points",
+     "dtype": "float32[2]"
+    },
+    "target": {
+     "unit": "-",
+     "description": "reference field, divided by the family's field scales",
+     "dtype": "float32[1]"
+    },
+    "offsets": {
+     "unit": "-",
+     "description": "start row of each design in points/target",
+     "dtype": "int64"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "c8e1fe35024acfcfad7ccde011197b5bb414f4137a2903e36dc00ce0d18471bb",
+     "size": 2785853,
+     "bundled": "datasets/lpm_shift_wing_heldout/data.npz"
     }
    }
   }

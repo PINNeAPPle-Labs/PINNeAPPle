@@ -1,0 +1,21 @@
+{
+ "adapter": "lpm_family",
+ "family": "pp_reservoir_opm",
+ "model": {
+  "dim": 2,
+  "n_fields": 3,
+  "n_params": 6,
+  "radii": [
+   0.1,
+   0.4,
+   1.2
+  ],
+  "n_freq": 6,
+  "width": 128,
+  "code": 32,
+  "n_heads": 4,
+  "backbone": "attention",
+  "attn_heads": 4,
+  "attn_layers": 2
+ }
+}

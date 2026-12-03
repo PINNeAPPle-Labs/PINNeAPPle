@@ -35,19 +35,25 @@ def markdown() -> str:
     man = art.manifest()
     lines = ["# Zoo catalogue", "",
              "Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from the zoo manifest by "
-             "`pp.zoo.catalogue()`. Each item passed the zoo's gate; the candidates that did not, and why, are in "
-             "[the inventory](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/dev/"
+             "`pp.zoo.catalogue()`. Each model is released in one of two tiers: **verified** (it passed the zoo's gate: "
+             "the card metrics reproduce on an independent reference and the trust report is APPROVED) or "
+             "**experimental** (a reproducible base whose own gate is not met or not yet independently reviewed; its "
+             "card prints the measured number and the verdict verbatim). The candidates that did not ship, and why, are "
+             "in [the inventory](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/dev/"
              "model_dataset_inventory.md). How to use them: [Pre-trained models and datasets](model_zoo.md).", "",
              "## Models", "",
-             "| Model | Version | Task | Held-out metrics (reference) | Trust report | Size | Hugging Face |",
-             "|---|---|---|---|---|---|---|"]
+             "| Model | Tier | Version | Task | Held-out metrics (reference) | Trust report | Size | Hugging Face |",
+             "|---|---|---|---|---|---|---|---|"]
     for name, e in man["models"].items():
         card = info(name)
         vm = card.validation_metrics or {}
         metrics = ", ".join(f"{k} {_fmt(vm[k])}" for k in e.get("guard_metrics", []) if k in vm)
         repo = e["hf_repo"]
-        lines.append(f"| `{name}` | {e['version']} | {e['task']} | {metrics} | {card.trust_decision or '-'} | "
-                     f"{_size(e)} | [{repo}]({HF}/{repo}/tree/{e['revision']}) |")
+        tier = e.get("tier") or ("verified" if card.trust_decision == "APPROVED" else "experimental")
+        where = (f"[{repo}]({HF}/{repo}/tree/{e['revision']})" if e.get("published", True)
+                 else "bundled (not published)")
+        lines.append(f"| `{name}` | {tier} | {e['version']} | {e['task']} | {metrics} | {card.trust_decision or '-'} | "
+                     f"{_size(e)} | {where} |")
     lines += ["", "Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in "
               "each model card (`pp.zoo.info(name)`).", "",
               "## Datasets", "",

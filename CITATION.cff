@@ -15,7 +15,7 @@ authors:
     given-names: "Enrico"
     orcid: "https://orcid.org/0000-0002-7882-5913"
     affiliation: "University of Arizona; University of Bologna"
-version: "1.0.0"
+version: "1.0.1"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.23343062"

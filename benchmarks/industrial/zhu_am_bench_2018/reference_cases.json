@@ -1,9 +1,9 @@
 {
-  "status": "reference audit only; no PINNeAPPle predictions",
+  "status": "cross-checked against the official NIST CBM challenge table; 3D predictions not run",
   "paper_doi": "10.1007/s00466-020-01952-9",
   "experimental_benchmark": "AMB2018-02",
   "nist_description": "https://www.nist.gov/ambench/amb2018-02-description",
-  "source_tables": "Zhu et al. Tables 3–4",
+  "source_tables": "Zhu et al. Tables 3\u20134",
   "upstream_demo_sha": "25776531a1817a17091cdefac03931a60d8c5ea9",
   "cases": [
     {
@@ -11,27 +11,32 @@
       "power_w": 150,
       "speed_m_s": 0.4,
       "nist_length_um": 659,
-      "reported_plus_minus_um": 21,
       "paper_pinn_length_um": 594.8,
-      "paper_fem_length_um": 584.4
+      "paper_fem_length_um": 584.4,
+      "nist_n_samples": 129,
+      "nist_std_length_um": 21
     },
     {
       "id": "B",
       "power_w": 195,
       "speed_m_s": 0.8,
       "nist_length_um": 782,
-      "reported_plus_minus_um": 21,
       "paper_pinn_length_um": 740.3,
-      "paper_fem_length_um": 743.6
+      "paper_fem_length_um": 743.6,
+      "nist_n_samples": 59,
+      "nist_std_length_um": 21
     },
     {
       "id": "C",
       "power_w": 195,
       "speed_m_s": 1.2,
       "nist_length_um": 754,
-      "reported_plus_minus_um": 46,
       "paper_pinn_length_um": 732.5,
-      "paper_fem_length_um": 727.2
+      "paper_fem_length_um": 727.2,
+      "nist_n_samples": 52,
+      "nist_std_length_um": 46
     }
-  ]
+  ],
+  "nist_length_table": "https://www.nist.gov/ambench/chal-amb2018-02-mp-length",
+  "machine": "Commercial Build Machine (CBM), not AMMT"
 }

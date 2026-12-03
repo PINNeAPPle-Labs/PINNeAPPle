@@ -7,3 +7,5 @@ Reference audit started for [issue #3150](https://github.com/PINNeAPPle-Labs/PIN
 The [authors' public code](https://github.com/QimingZhu1992/PINN-AM/tree/25776531a1817a17091cdefac03931a60d8c5ea9) documents a 1D demo. The 3D FEM snapshots used as supervision for the NIST case have not been confirmed at that location. Do not equate independently published NIST measurements with the authors' training fields. Prioritize the Case B thermal comparison in Figs. 8–9 and the three-case length comparison in Table 4. Verify the underlying measurement files, beam conventions and thermal threshold against the original protocol before fitting. If original training fields cannot be obtained, label any alternative a methodological replication and disclose its provenance. Keep the paper row unchecked until there are executed PINNeAPPle results and an evidence report.
 
 The analytic 1D arm has an executed [replication and figure](RESULTS_1D.md). The AMB2018-02 3D arm is still open.
+
+The 3D-arm surface-length metric has an executed [conduction-only baseline](RESULTS_CONDUCTION.md), distinct from the missing supervised thermal-fluid reproduction.

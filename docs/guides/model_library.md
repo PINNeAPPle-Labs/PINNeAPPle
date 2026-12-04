@@ -119,6 +119,30 @@ The guard is the model's own grouped relative L2 on the original held-out sample
 more than `tolerance` (2 % by default) is refused unless `force=True`, and the card of the saved copy records before,
 after, the tolerance and whether it was forced.
 
+## Datasets: the runs behind the numbers
+
+`pp.datasets` is the same registry for data, and the simulation evidence on this machine ships through it rather than
+as weights — a solver run is not a model, and pretending otherwise would put a case directory behind `pp.zoo.load`.
+
+```python
+import pinneapple as pp
+
+pp.datasets.list()                                  # 27 names, models' training sets and solver runs alike
+info = pp.datasets.info("sim_openfoam_ahmed_body")   # solver, mesh, convergence, provenance, what it verifies
+split = pp.datasets.load("sim_openfoam_ahmed_body", split="blocks")   # one block per processor
+split["cell_xyz_m"], split["p"], split["U"]
+```
+
+A simulation dataset's split is its block dimension: the meshes of a grid ladder, the processors of a decomposed run,
+the regions of a `chtMultiRegionFoam` case, the cases of a parametric study, the report steps of a reservoir run.
+`offsets` says where each block starts in the flattened arrays, and the split's description names the blocks. The
+tabular training sets (`airfoil_rans_cst_re4e6`, `heatsink_forced_convection`, …) keep the usual
+`train/val/cal/test` split a surrogate is fitted and scored on.
+
+`docs/MODELS_AND_DATASETS.md` is one page per model and per dataset — what it does, the numbers, how it was made, and
+the command that calls it — generated from the manifest and the cards by `scripts/zoo/build_report.py`; the same page
+is committed as [MODELS_AND_DATASETS.pdf](../MODELS_AND_DATASETS.pdf).
+
 ## What is in the library, and what is not
 
 The library ships what passed a quality gate, plus — as experimental — what is reproducible and honestly measured.
@@ -129,7 +153,7 @@ Everything else stays out, with the reason:
 | The other ~40 LPM design spaces of `pinneapple_neural.lpm_pipeline.families()` | No fitted model was audited for them: the campaign fitted and verified seven. Fitting one is `python -m benchmarks.lpm_campaign --families <name> --out <dir>`, then `scripts/zoo/build_lpm.py`. |
 | `airfoil_cst_rans_gnn` | Rejected during the zoo's own build: the graph model did not beat the MLP at equal budget. See `docs/dev/model_dataset_inventory.md`. |
 | ~~The industrial studies of issue #3150~~ | **Now shipped**: `zhu_solidification_1d` (verified — its reference is the root-found similarity solution, bundled), `coldplate_pod_nn` and `windfarm_fno` (experimental — their reference archives are external, so the zoo publishes the studies' numbers and records that it did not recompute them). |
-| The OpenFOAM, CalculiX, SU2 and OPM runs kept on this machine | Simulation evidence, shipped as **datasets** rather than as weights: `sim_su2_naca0012_euler` and `sim_calculix_pipe_param` are in the zoo today (`scripts/zoo/build_simdata.py`), and the larger cases (Ahmed body, the CHT heat exchanger, the channel jet, SPE10 under OPM Flow) are recorded with their paths and sizes in the inventory until their fields are extracted. |
+| The OpenFOAM, CalculiX, SU2 and OPM runs kept on this machine | **Shipped, as datasets rather than as weights**: seven entries, one per solver run — `sim_su2_naca0012_euler`, `sim_calculix_pipe_param`, `sim_openfoam_naca0012_rans_ladder`, `sim_openfoam_ahmed_body`, `sim_openfoam_cht_heat_exchanger`, `sim_openfoam_channel_jet`, `sim_opm_spe10_model1`. `scripts/zoo/build_simdata.py` reads each case's own files (ASCII or binary, whatever the solver wrote) and `pp.datasets.load` reads them back. The full case directories stay where they ran; the manifest records the path. |
 
 ## Adding a model
 

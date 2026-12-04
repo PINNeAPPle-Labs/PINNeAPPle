@@ -220,7 +220,7 @@ class LPMFamilyModel(ZooModel):
         if split not in self.eval_splits and split != "heldout":
             raise KeyError(f"{self.name}: no split {split!r}; stored: {list(self.eval_splits)}")
         with np.load(self._reference_path(), allow_pickle=False) as z:
-            return {k: z[k] for k in z.files}
+            return {k.split("__", 1)[1]: z[k] for k in z.files if k.startswith(f"{split}__")}
 
     def reference(self, split: str = "heldout", *, offline: bool | None = None):
         cases = self.reference_cases(split)

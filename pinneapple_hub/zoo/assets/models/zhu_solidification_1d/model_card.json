@@ -80,7 +80,7 @@
     "library_version": "1.0.1",
     "seed": 42,
     "data_hash": "sha256:9c293f50007eb662e6e029bfeee5b708177602be72511a4babdf39d462f2fa07",
-    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23"
+    "commit": "e7a84b215c8f4a763a3ca7f80d42aa1db6852943"
   },
   "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, \u00a74.1",
   "license": "apache-2.0",

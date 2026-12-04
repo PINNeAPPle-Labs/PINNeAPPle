@@ -207,7 +207,16 @@
       "n_designs": 150,
       "n_points": 13754,
       "n_parameters": 9,
-      "n_neighbourhood_features": 15
+      "n_neighbourhood_features": 15,
+      "dtypes": {
+        "params": "float64[9]",
+        "conditioning": "float32[3]",
+        "points": "float32[2]",
+        "normals": "float32[2]",
+        "target": "float32[1]",
+        "local": "float32[15]",
+        "offsets": "int64"
+      }
     }
   },
   "cost": {
@@ -231,8 +240,8 @@
     "solver": "closed-form",
     "library_version": "1.0.1",
     "seed": 0,
-    "data_hash": "sha256:fab4b98c1d45aefc7296c5cc97af6eef2e0406f0ec338b73d7fd015d08727dd3",
-    "commit": "0f10930d292798535f89cafc2812a50b88fe480d"
+    "data_hash": "sha256:4226d6da14b87e774fe21ca4ffb5088d22d975d2b9aff72e6eab605537d8d376",
+    "commit": "e7a84b215c8f4a763a3ca7f80d42aa1db6852943"
   },
   "citation": "Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction",
   "license": "apache-2.0",
@@ -291,6 +300,6 @@
     "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
     "by": "scripts/zoo/build_lpm.py",
     "decision": "REJECT",
-    "at": "2026-12-03T21:11:56.441093+00:00"
+    "at": "2026-12-04T01:28:16.268088+00:00"
   }
 }

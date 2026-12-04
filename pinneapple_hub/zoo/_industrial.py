@@ -152,7 +152,7 @@ class Solidification1D(ZooModel):
         from . import _artifacts as art
         dataset = (self.card.data_lineage or {}).get("dataset")
         with np.load(art.fetch("datasets", str(dataset), "data.npz"), allow_pickle=False) as z:
-            return {k: z[k] for k in z.files}
+            return {k.split("__", 1)[1]: z[k] for k in z.files if k.startswith(f"{split}__")}
 
     def evaluate_splits(self, splits=("heldout",), *, offline: bool | None = None) -> dict[str, float]:
         out: dict[str, float] = {}

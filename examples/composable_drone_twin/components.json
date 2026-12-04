@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "experimental",
+  "units": "SI",
+  "components": [
+    {
+      "id": "battery",
+      "type": "energy_store",
+      "ports": {
+        "power": "W",
+        "energy": "Wh"
+      }
+    },
+    {
+      "id": "frame",
+      "type": "rigid_body",
+      "ports": {
+        "force": "N",
+        "torque": "N m",
+        "position": "m"
+      }
+    },
+    {
+      "id": "rotor_0",
+      "type": "rotor",
+      "ports": {
+        "omega": "rad/s",
+        "thrust": "N",
+        "torque": "N m",
+        "power": "W"
+      },
+      "connections": [
+        "battery",
+        "frame"
+      ]
+    },
+    {
+      "id": "rotor_1",
+      "type": "rotor",
+      "ports": {
+        "omega": "rad/s",
+        "thrust": "N",
+        "torque": "N m",
+        "power": "W"
+      },
+      "connections": [
+        "battery",
+        "frame"
+      ]
+    },
+    {
+      "id": "rotor_2",
+      "type": "rotor",
+      "ports": {
+        "omega": "rad/s",
+        "thrust": "N",
+        "torque": "N m",
+        "power": "W"
+      },
+      "connections": [
+        "battery",
+        "frame"
+      ]
+    },
+    {
+      "id": "rotor_3",
+      "type": "rotor",
+      "ports": {
+        "omega": "rad/s",
+        "thrust": "N",
+        "torque": "N m",
+        "power": "W"
+      },
+      "connections": [
+        "battery",
+        "frame"
+      ]
+    }
+  ]
+}

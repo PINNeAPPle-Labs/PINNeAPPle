@@ -123,7 +123,7 @@
    "blocking": true,
    "ceiling": 0,
    "id": "solvers",
-   "measured": "2026-11-25: 26 passed, 5 skipped in 186.59s (0:03:06) (205.9 s wall)",
+   "measured": "2026-12-04: 171 passed, 6 skipped in 23.54s (25.6 s wall)",
    "paths": [
     "tests/pinneapple_solvers",
     "tests/test_burgers3d_solver.py",
@@ -133,7 +133,9 @@
     "tests/test_heat1d_solver.py",
     "tests/test_solver_contract.py",
     "tests/test_solver_scope.py",
-    "tests/test_wave2d_solver.py"
+    "tests/test_wave2d_solver.py",
+    "tests/test_crush_closed_form.py",
+    "tests/test_plane_stress_q4.py"
    ]
   },
   {
@@ -160,7 +162,8 @@
    "id": "veriphysics",
    "paths": [
     "tests/pinneapple_veriphysics",
-    "tests/test_veriphysics_validated_domain.py"
+    "tests/test_veriphysics_validated_domain.py",
+    "tests/test_veriphysics_transversal.py"
    ],
    "reason": "not measured green yet: see docs/dev/test_shards.md"
   },
@@ -272,7 +275,8 @@
     "tests/test_flow_table_step.py",
     "tests/test_flow_vehicle.py",
     "tests/test_flow_wrappers_car3d.py",
-    "tests/test_intent_study.py"
+    "tests/test_intent_study.py",
+    "tests/test_design_study_workflow.py"
    ],
    "reason": "not measured green yet: see docs/dev/test_shards.md"
   },
@@ -894,7 +898,13 @@
     "tests/test_zarr_store_roundtrip.py",
     "tests/test_zoo_anchors.py",
     "tests/test_zoo_hub_formats.py",
-    "tests/test_zoo_web.py"
+    "tests/test_zoo_web.py",
+    "tests/test_digital_twin_builder.py",
+    "tests/test_generated_job_gate.py",
+    "tests/test_openfoam_case_family.py",
+    "tests/test_openfoam_field_statistics.py",
+    "tests/test_quickstart_scripts.py",
+    "tests/test_surrogate_fabric.py"
    ],
    "reason": "measured 2026-11-25 in eight pieces: every failure has its box in #625 and the four library defects are fixed (PR #2459); still not blocking because 577 files take hours and the runner ceiling is 600 s"
   },
@@ -925,9 +935,9 @@
    ]
   },
   {
-   "id": "lpm",
    "blocking": false,
    "ceiling": 0,
+   "id": "lpm",
    "paths": [
     "tests/test_app_lpm_campaign.py",
     "tests/test_lpm_3d.py",
@@ -953,11 +963,16 @@
     "tests/test_lpm_case_schema.py",
     "tests/test_lpm_case_solids.py",
     "tests/test_lpm_case_trust.py",
-    "tests/test_zoo_lpm.py"
+    "tests/test_zoo_lpm.py",
+    "tests/test_lpm_card_identity.py",
+    "tests/test_lpm_leaderboard.py",
+    "tests/test_lpm_pipeflow_friction.py"
    ],
    "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary \u2014 measured 2026-11-28; until that ordering is fixed the shard does not gate"
   },
   {
+   "blocking": false,
+   "ceiling": 0,
    "id": "pending-measurement",
    "paths": [
     "tests/test_active_sampling.py",
@@ -1140,10 +1155,11 @@
     "tests/test_veriphysics_workflow_enforcement.py",
     "tests/test_wind.py",
     "tests/test_worldparticle_bridge.py",
-    "tests/test_zoo_release.py"
+    "tests/test_zoo_release.py",
+    "tests/test_airfrans_identity.py",
+    "tests/test_airfrans_proof.py",
+    "tests/test_ugs_surrogate.py"
    ],
-   "blocking": false,
-   "ceiling": 0,
    "reason": "Newly merged tests; not yet measured as a shard. The nightly full suite still runs them."
   }
  ]

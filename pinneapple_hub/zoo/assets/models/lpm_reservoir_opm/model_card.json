@@ -1,0 +1,266 @@
+{
+  "name": "lpm_reservoir_opm",
+  "description": "SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (pressure_mpa, water_saturation, gas_saturation on 400 to 400 points per design). Domain: reservat\u00f3rios / simula\u00e7\u00e3o de fluxo black-oil, OPM Flow.",
+  "task": "SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "injection_rate_mscf_d",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "producer_bhp_psia",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "years",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "perm_sigma",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "perm_correlation",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "perm_global_scale",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_mpa",
+      "unit": "MPa",
+      "description": "the family's reference field on the body's surface points"
+    },
+    {
+      "name": "water_saturation",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    },
+    {
+      "name": "gas_saturation",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "injection_rate_mscf_d": [
+      26.0,
+      7589.0
+    ],
+    "producer_bhp_psia": [
+      59.0,
+      89.5
+    ],
+    "years": [
+      0.0,
+      5.37
+    ],
+    "perm_sigma": [
+      0.046,
+      0.797
+    ],
+    "perm_correlation": [
+      1.07,
+      2.16
+    ],
+    "perm_global_scale": [
+      0.71,
+      1.29
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "gate conservation: failed -- previs\u00e3o 98.6737 contra alvo 165.806",
+    "the reference itself: solver \u2014 SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios, with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate conservation: failed",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 98-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (98 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 2,
+    "n_fields": 3,
+    "n_params": 6,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "\\frac{\\partial}{\\partial t}\\left(\\frac{\\phi S_\\alpha}{B_\\alpha}\\right)=\\nabla\\cdot\\left(\\frac{k\\,k_{r\\alpha}}{\\mu_\\alpha B_\\alpha}\\nabla p\\right)+q_\\alpha,\\quad \\alpha\\in\\left\\{w,g\\right\\}"
+  ],
+  "domain_bounds": {
+    "injection_rate_mscf_d": [
+      26.0,
+      7589.0
+    ],
+    "producer_bhp_psia": [
+      59.0,
+      89.5
+    ],
+    "years": [
+      0.0,
+      5.37
+    ],
+    "perm_sigma": [
+      0.046,
+      0.797
+    ],
+    "perm_correlation": [
+      1.07,
+      2.16
+    ],
+    "perm_global_scale": [
+      0.71,
+      1.29
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 500,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 0.9985829591751099,
+    "loss_last": 0.004160156473517418,
+    "seconds": 811.515,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_reservoir_opm",
+    "dataset": "lpm_reservoir_opm_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "the published split of the dataset: a held-out body was held out before training",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 441,
+      "n_holdout_designs": 98,
+      "among_refined": [],
+      "n_train_geometries": 9,
+      "n_holdout_geometries": 2,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 539,
+      "n_geometries": 11,
+      "conditions_per_geometry": 3
+    },
+    "sample": {
+      "n_designs": 98,
+      "n_points": 39200,
+      "n_parameters": 6,
+      "n_neighbourhood_features": 15
+    }
+  },
+  "cost": {
+    "trainable_parameters": 342636,
+    "train_seconds": 811.515,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.15677598930224,
+    "heldout/relative_l2_p90": 0.255344391916602,
+    "heldout/absolute_error_p90": 6.371462345123291,
+    "heldout/constant_field_baseline_relative_l2": 0.5337928293351419,
+    "heldout/n_designs": 98.0,
+    "campaign/held_out_relative_l2": 0.15677601563014246,
+    "campaign/held_out_relative_l2_p90": 0.25519419220011896,
+    "campaign/constant_field_baseline_relative_l2": 0.5354548876515758,
+    "campaign/n_designs": 98.0
+  },
+  "reference_source": "SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios -- OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830\u2026), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json. Assumptions: black-oil, tr\u00eas fases, sem composi\u00e7\u00e3o e sem histerese de permeabilidade relativa; a malha \u00e9 fixa nos onze cen\u00e1rios (100 x 1 x 20 c\u00e9lulas, a mesma geometria nos onze): o que varia entre desenhos \u00e9 a realiza\u00e7\u00e3o de permeabilidade, que entra no campo inteira e chega ao modelo como tr\u00eas escalares \u2014 dois cen\u00e1rios com os mesmos tr\u00eas t\u00eam campos diferentes, e essa diferen\u00e7a \u00e9 o piso do erro desta fam\u00edlia; as c\u00e9lulas s\u00e3o amostradas (uma em cinco), ent\u00e3o o campo \u00e9 uma leitura da fatia e n\u00e3o a fatia inteira: um erro localizado entre duas c\u00e9lulas amostradas n\u00e3o aparece; o primeiro passo de relat\u00f3rio fica fora: ele \u00e9 o estado inicial do deck, medido id\u00eantico nos onze cen\u00e1rios (0 Pa de diferen\u00e7a), e um erro relativo sobre um campo quase uniforme mede o numerador, n\u00e3o o modelo; o cen\u00e1rio reprovado no port\u00e3o de QA (gas-002) n\u00e3o est\u00e1 no dataset, e os onze que est\u00e3o convergiram sem aviso do solver",
+  "provenance": {
+    "solver": "opm-flow",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:3daec4d813739c84171ac320b6cd1a27a13fe22dc6e55c912f72e53a2bde8d85",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d"
+  },
+  "citation": "OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830\u2026), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "reservat\u00f3rios"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_reservoir_opm v1.0.0",
+    "decisao": "REJECT",
+    "score": 0.3333333333333333,
+    "cobertura": 1.0,
+    "motivos": [
+      "held-out heldout/relative_l2 within the zoo acceptance limit: falhou (cr\u00edtica)",
+      "worst of the 98 stored held-out designs: 0.4040 against the family's tolerance 0.1: falhou",
+      "score 0.33 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios -- OPM Flow (flow 2026.04), Open Porous Media initiative; ",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.15677598930224,
+        "limit": 0.10500000000000001,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 98 stored held-out designs: 0.4040 against the family's tolerance 0.1",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios)",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REJECT",
+    "at": "2026-12-03T21:12:56.457894+00:00"
+  }
+}

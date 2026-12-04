@@ -28,6 +28,10 @@ class OutOfRangeWarning(UserWarning):
 ArrayLike = np.ndarray | Sequence | float
 
 
+def _num6(v: float) -> float:
+    return float(f"{float(v):.6g}")
+
+
 def _flat_metrics(m: Mapping[str, Mapping[str, float]]) -> dict[str, float]:
     return {f"{s}/{k}": float(v) for s, d in m.items() for k, v in d.items()}
 
@@ -41,13 +45,18 @@ class ZooModel:
         self.input_names = [d["name"] for d in card.inputs]
         self.output_names = [d["name"] for d in card.outputs]
         self.module = self._build(config)
-        self.module.load_state_dict(state)
+        self._load_state(state)
         self.module.eval()
         self.finetuned_from: str | None = None
 
     # ------------------------------------------------------------------ hooks for subclasses
     def _build(self, config):  # pragma: no cover - abstract
         raise NotImplementedError
+
+    def _load_state(self, state) -> None:
+        """Copy a checkpoint into the built module. A family whose buffers depend on the data it was fitted on
+        (an LPM's training geometry codes, sized by the number of bodies) overrides this to size them first."""
+        self.module.load_state_dict(state)
 
     def _forward(self, X: np.ndarray) -> dict[str, np.ndarray]:  # pragma: no cover - abstract
         raise NotImplementedError
@@ -143,6 +152,32 @@ class ZooModel:
     def replay_mask(self, train_split) -> np.ndarray:
         """Rows of the dataset's train split mixed into a fine-tuning run (``finetune(replay=True)``)."""
         return np.ones(train_split.n_rows, bool)
+
+    # ------------------------------------------------------------------ the published example
+    def example(self) -> dict[str, Any]:
+        """One case for the model's README: the inputs of the first stored reference case, the model's outputs for
+        exactly those inputs, the stored reference outputs and the trust decision. A family whose reference is a
+        field, or is not bundled, overrides this -- a row of a table is not the only shape a physics model has."""
+        import warnings
+
+        from . import query_checks, validate
+        from .checks import has_query_checks
+
+        X, Y = self.reference(self.eval_splits[0])
+        X = np.atleast_2d(np.asarray(X, float))
+        Y = np.atleast_2d(np.asarray(Y, float))
+        inputs = {k: _num6(v) for k, v in zip(self.input_names, X[0], strict=True)}
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out = self.predict(inputs, warn=False)
+            decision = validate(self).decisao
+        verdict = query_checks(self, inputs)[0]["verdict"]["status"] if has_query_checks(self) else None
+        return {"model": self.name, "version": self.card.version, "inputs": inputs,
+                "in_range": bool(self.in_range(inputs)[0]),
+                "outputs": {k: float(np.asarray(v).ravel()[0]) for k, v in out.items()},
+                "reference": {k: float(y) for k, y in zip(self.reference_outputs, Y[0], strict=True)
+                              if np.isfinite(y)},
+                "query_verdict": verdict, "trust_decision": decision}
 
     # ------------------------------------------------------------------ persistence
     def state_dict(self) -> dict[str, Any]:
@@ -586,6 +621,25 @@ class RoverContact(ZooModel):
 
 
 ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, HeatsinkNatural, RoverContact)}
+#: Adapters that live in their own module (a field model over the design spaces is a page of code on its own) and are
+#: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
+_LAZY_ADAPTERS = {
+    "lpm_family": ("pinneapple_hub.zoo._lpm", "LPMFamilyModel"),
+    "solidification_1d": ("pinneapple_hub.zoo._industrial", "Solidification1D"),
+    "coldplate_pod_nn": ("pinneapple_hub.zoo._industrial", "ColdPlatePODNN"),
+    "windfarm_fno": ("pinneapple_hub.zoo._industrial", "WindFarmFNO"),
+}
+
+
+def adapter_class(name: str) -> type:
+    """The adapter class registered under ``name`` (``config.json``'s ``adapter``)."""
+    if name in ADAPTERS:
+        return ADAPTERS[name]
+    if name in _LAZY_ADAPTERS:
+        module, attr = _LAZY_ADAPTERS[name]
+        import importlib
+        return getattr(importlib.import_module(module), attr)
+    raise KeyError(f"no zoo adapter named {name!r}; available: {sorted([*ADAPTERS, *_LAZY_ADAPTERS])}")
 
 
 def load_dir(directory: str | Path) -> ZooModel:
@@ -595,7 +649,7 @@ def load_dir(directory: str | Path) -> ZooModel:
     config = json.loads((d / "config.json").read_text())
     card = ModelCard.load(str(d / "model_card.json"))
     state = torch.load(d / "weights.pt", map_location="cpu", weights_only=True)
-    cls = ADAPTERS[config["adapter"]]
+    cls = adapter_class(config["adapter"])
     return cls(card.name, card, config, state, {})
 
 
@@ -613,7 +667,7 @@ def load_model(name: str, *, offline: bool | None = None, version: str | None = 
     config = json.loads(art.fetch("models", name, "config.json", offline=offline, version=version).read_text())
     state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
                        weights_only=True)
-    return ADAPTERS[spec["adapter"]](name, card, config, state, spec)
+    return adapter_class(spec["adapter"])(name, card, config, state, spec)
 
 
 def copy_model(m: ZooModel) -> ZooModel:

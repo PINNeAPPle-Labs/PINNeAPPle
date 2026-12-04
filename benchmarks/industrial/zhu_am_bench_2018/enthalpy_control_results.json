@@ -1,0 +1,230 @@
+{
+  "scope": "Conservative 3D thermal-only finite-volume control; not the coupled PINN or a measured temperature field",
+  "fit": {
+    "24": {
+      "effective_absorptivity": 0.4487087247604095,
+      "cases": {
+        "A": {
+          "solidus_length_um": 626.5141836521306,
+          "peak_surface_k": 11664.30456722534,
+          "peak_cell_k": 6229.41991968725,
+          "power_in_half_w": 33.653154357030715,
+          "boundary_outflow_half_w": 33.65314287626926,
+          "storage_rate_half_w": 1.1480756842388672e-05,
+          "energy_closure_residual_w": 4.61557172554616e-12,
+          "steps": 1954,
+          "shape": [
+            117,
+            10,
+            14
+          ],
+          "dt_s": 5.1177072671443195e-06,
+          "signed_error_um": -32.485816347869445,
+          "percent_abs_error": 4.929562420010538,
+          "role": "held-out condition"
+        },
+        "B": {
+          "solidus_length_um": 781.9982450621745,
+          "peak_surface_k": 12598.895418466182,
+          "peak_cell_k": 5640.995701395155,
+          "power_in_half_w": 43.749100664139924,
+          "boundary_outflow_half_w": 43.74910066413843,
+          "storage_rate_half_w": 0.0,
+          "energy_closure_residual_w": 1.4921397450962104e-12,
+          "steps": 2167,
+          "shape": [
+            117,
+            10,
+            14
+          ],
+          "dt_s": 4.614674665436087e-06,
+          "signed_error_um": -0.0017549378254670955,
+          "percent_abs_error": 0.000224416601722135,
+          "role": "calibration"
+        },
+        "C": {
+          "solidus_length_um": 752.7435462546259,
+          "peak_surface_k": 11375.351729952836,
+          "peak_cell_k": 4540.5616008981215,
+          "power_in_half_w": 43.749100664139924,
+          "boundary_outflow_half_w": 43.749100664138815,
+          "storage_rate_half_w": 0.0,
+          "energy_closure_residual_w": 1.1084466677857563e-12,
+          "steps": 2381,
+          "shape": [
+            117,
+            10,
+            14
+          ],
+          "dt_s": 4.199916001679967e-06,
+          "signed_error_um": -1.256453745374074,
+          "percent_abs_error": 0.16663842776844484,
+          "role": "held-out condition"
+        }
+      }
+    },
+    "16": {
+      "effective_absorptivity": 0.4451564682477293,
+      "cases": {
+        "A": {
+          "solidus_length_um": 625.9062030619117,
+          "peak_surface_k": 11489.74716902414,
+          "peak_cell_k": 7585.794587116666,
+          "power_in_half_w": 33.38673511857968,
+          "boundary_outflow_half_w": 33.3867344585392,
+          "storage_rate_half_w": 6.60094031953125e-07,
+          "energy_closure_residual_w": -5.355456824272507e-11,
+          "steps": 4235,
+          "shape": [
+            175,
+            15,
+            20
+          ],
+          "dt_s": 2.361275088547816e-06,
+          "signed_error_um": -33.0937969380883,
+          "percent_abs_error": 5.021820476189424,
+          "role": "held-out condition"
+        },
+        "B": {
+          "solidus_length_um": 781.9982938757482,
+          "peak_surface_k": 12047.498630446664,
+          "peak_cell_k": 7241.091834995354,
+          "power_in_half_w": 43.40275565415357,
+          "boundary_outflow_half_w": 43.402755654150354,
+          "storage_rate_half_w": 0.0,
+          "energy_closure_residual_w": 3.218758592993254e-12,
+          "steps": 4555,
+          "shape": [
+            175,
+            15,
+            20
+          ],
+          "dt_s": 2.195389681668496e-06,
+          "signed_error_um": -0.001706124251768415,
+          "percent_abs_error": 0.00021817445674787914,
+          "role": "calibration"
+        },
+        "C": {
+          "solidus_length_um": 760.2880260801642,
+          "peak_surface_k": 10623.036429561376,
+          "peak_cell_k": 5859.737325526791,
+          "power_in_half_w": 43.40275565415357,
+          "boundary_outflow_half_w": 43.4027556541513,
+          "storage_rate_half_w": 0.0,
+          "energy_closure_residual_w": 2.2737367544323206e-12,
+          "steps": 4876,
+          "shape": [
+            175,
+            15,
+            20
+          ],
+          "dt_s": 2.0508613617719444e-06,
+          "signed_error_um": 6.2880260801641725,
+          "percent_abs_error": 0.833955713549625,
+          "role": "held-out condition"
+        }
+      }
+    }
+  },
+  "phase_constants": {
+    "ambient_k": 295.0,
+    "solidus_k": 1563.15,
+    "liquidus_k": 1623.0,
+    "latent_j_kg": 290000.0
+  },
+  "duration_s": 0.01,
+  "threads": 1,
+  "elapsed_s_including_jit": 46.39910519199998,
+  "evidence": [
+    {
+      "check_id": "B_calibration",
+      "name": "B_calibration",
+      "category": "",
+      "tool": "enthalpy_control.py",
+      "tool_version": "",
+      "inputs_sha256": "02e203dcff15ca43e4a85b230093114d587bd20dff2ba5e55a9316a4e0d727ba",
+      "outputs": {
+        "value": 0.001706124251768415,
+        "limit": 0.2,
+        "unit": "um"
+      },
+      "started_at": "2026-12-03T20:24:50.478Z",
+      "finished_at": "2026-12-03T20:24:50.478Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "db2ad7351c3eaf0d3698fae795f36e578f36888608717ad6cd1dde17d2fc92a0"
+    },
+    {
+      "check_id": "discrete_energy_closure",
+      "name": "discrete_energy_closure",
+      "category": "",
+      "tool": "enthalpy_control.py",
+      "tool_version": "",
+      "inputs_sha256": "02e203dcff15ca43e4a85b230093114d587bd20dff2ba5e55a9316a4e0d727ba",
+      "outputs": {
+        "value": 5.355456824272507e-11,
+        "limit": 0.01,
+        "unit": "W, half-domain"
+      },
+      "started_at": "2026-12-03T20:24:50.479Z",
+      "finished_at": "2026-12-03T20:24:50.479Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "b4026ea7022b49e8daa5a104049058582393e7ae487a73c49e9218246eb9c986"
+    },
+    {
+      "check_id": "steady_final_storage",
+      "name": "steady_final_storage",
+      "category": "",
+      "tool": "enthalpy_control.py",
+      "tool_version": "",
+      "inputs_sha256": "02e203dcff15ca43e4a85b230093114d587bd20dff2ba5e55a9316a4e0d727ba",
+      "outputs": {
+        "value": 1.9771146522972934e-08,
+        "limit": 0.02,
+        "unit": "relative"
+      },
+      "started_at": "2026-12-03T20:24:50.479Z",
+      "finished_at": "2026-12-03T20:24:50.479Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "dbd97806606d0f08b6eb613d29c846c43e2b4f06bafcb1e0788a38a9cfb9d1e3"
+    },
+    {
+      "check_id": "heldout_mesh_change",
+      "name": "heldout_mesh_change",
+      "category": "",
+      "tool": "enthalpy_control.py",
+      "tool_version": "",
+      "inputs_sha256": "02e203dcff15ca43e4a85b230093114d587bd20dff2ba5e55a9316a4e0d727ba",
+      "outputs": {
+        "value": 7.544479825538247,
+        "limit": 25.0,
+        "unit": "um"
+      },
+      "started_at": "2026-12-03T20:24:50.479Z",
+      "finished_at": "2026-12-03T20:24:50.479Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "08b378ee61ad622f9e89b8919fe0dcd22c97dba13f2d7a70cf8a4a0170da8055"
+    },
+    {
+      "check_id": "near_source_temperature_applicability",
+      "name": "near_source_temperature_applicability",
+      "category": "",
+      "tool": "enthalpy_control.py",
+      "tool_version": "",
+      "inputs_sha256": "02e203dcff15ca43e4a85b230093114d587bd20dff2ba5e55a9316a4e0d727ba",
+      "outputs": {
+        "value": 12047.498630446664,
+        "limit": 3500.0,
+        "unit": "K, diagnostic ceiling; not an alloy property"
+      },
+      "started_at": "2026-12-03T20:24:50.479Z",
+      "finished_at": "2026-12-03T20:24:50.479Z",
+      "passed": false,
+      "error": "",
+      "entry_sha256": "ded288b4fc9dee66ce550bab09d5ee58b6aba147a992f5ba909b4f2dd1b3adc4"
+    }
+  ]
+}

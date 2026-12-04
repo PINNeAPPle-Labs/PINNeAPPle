@@ -1,0 +1,217 @@
+{
+  "name": "lpm_airfoil",
+  "description": "Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 120 to 120 points per design). Domain: aerodynamics / UAV, wind and compressor sections.",
+  "task": "Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "thickness_x_c_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "camber_y_c_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "alpha_deg",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "cp",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "thickness_x_c_m": [
+      -0.09,
+      -0.01
+    ],
+    "camber_y_c_m": [
+      0.0,
+      0.06
+    ],
+    "alpha_deg": [
+      -4.0,
+      14.0
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "gate accuracy: failed -- relative L2 against the reference on the held-out points",
+    "the reference itself: analytic \u2014 Joukowski conformal map with the Kutta condition (exact potential flow), with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate accuracy: failed",
+    "the gate conservation: not run",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (900 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 2,
+    "n_fields": 1,
+    "n_params": 1,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "C_p=1-\\left(\\frac{V}{U}\\right)^2,\\quad \\Gamma=-4\\pi aU\\sin(\\alpha+\\beta)"
+  ],
+  "domain_bounds": {
+    "thickness_x_c_m": [
+      -0.09,
+      -0.01
+    ],
+    "camber_y_c_m": [
+      0.0,
+      0.06
+    ],
+    "alpha_deg": [
+      -4.0,
+      14.0
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 600,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 0.039044417440891266,
+    "loss_last": 0.0005343041848391294,
+    "seconds": 2901.573,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_airfoil",
+    "dataset": "lpm_airfoil_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "random by geometry, fixed by the seed: a held-out body is never a training body",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 2700,
+      "n_holdout_designs": 900,
+      "among_refined": [],
+      "n_train_geometries": 675,
+      "n_holdout_geometries": 225,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 3600,
+      "n_geometries": 900,
+      "conditions_per_geometry": 4
+    },
+    "sample": {
+      "n_designs": 150,
+      "n_points": 18000,
+      "n_parameters": 3,
+      "n_neighbourhood_features": 15
+    }
+  },
+  "cost": {
+    "trainable_parameters": 340964,
+    "train_seconds": 2901.573,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.10288374158550168,
+    "heldout/relative_l2_p90": 0.540362153874211,
+    "heldout/absolute_error_p90": 0.39810862019658083,
+    "heldout/constant_field_baseline_relative_l2": 0.9759022960211572,
+    "heldout/n_designs": 150.0,
+    "campaign/held_out_relative_l2": 0.10758843095968437,
+    "campaign/held_out_relative_l2_p90": 0.5990277388128787,
+    "campaign/constant_field_baseline_relative_l2": 0.9769649283521985,
+    "campaign/n_designs": 900.0
+  },
+  "reference_source": "Joukowski conformal map with the Kutta condition (exact potential flow) -- Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem). Assumptions: incompressible, inviscid, irrotational: no boundary layer, no separation, no drag from pressure; two-dimensional and steady; a cusped trailing edge, so the Kutta condition applies and the circulation is fixed by it",
+  "provenance": {
+    "solver": "closed-form",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:bc3b698b7e91b6fba04aae3b99941146dedd606fa7966024644310c32953212c",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d"
+  },
+  "citation": "Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski transformation); Anderson, Fundamentals of Aerodynamics, ch. 4 (Kutta condition and Kutta-Joukowski theorem)",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "aerodynamics"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_airfoil v1.0.0",
+    "decisao": "REVIEW",
+    "score": 0.6666666666666666,
+    "cobertura": 1.0,
+    "motivos": [
+      "worst of the 150 stored held-out designs: 1.3175 against the family's tolerance 0.13: falhou",
+      "score 0.67 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "Joukowski conformal map with the Kutta condition (exact potential flow) -- Milne-Thomson, Theoretical Hydrodynamics, 5th",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.10288374158550168,
+        "limit": 0.1365,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 150 stored held-out designs: 1.3175 against the family's tolerance 0.13",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (Joukowski conformal map with the Kutta condition (exact potential flow))",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REVIEW",
+    "at": "2026-12-03T21:11:25.527587+00:00"
+  }
+}

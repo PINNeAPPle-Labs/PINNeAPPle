@@ -11,6 +11,9 @@ Only items that passed a quality gate are included:
   a compatible licence; their schema, splits and provenance are documented.
 
 The [zoo catalogue](zoo_catalogue.md) lists every model and dataset with its metrics, size and Hugging Face link.
+[The model library](model_library.md) explains the two release tiers, groups the models by problem and shows how to
+fine-tune any of them -- including the design-space (LPM) models, which take a body's geometry and return a field on its
+surface.
 The candidates that did not pass, and why, are listed in
 [docs/dev/model_dataset_inventory.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/dev/model_dataset_inventory.md).
 

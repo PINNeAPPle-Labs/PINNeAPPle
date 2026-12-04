@@ -14,6 +14,12 @@ fragments to `changelog.d/`, which a release folds in here. The entries for
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
+### Fixed
+
+- Fixed PyPI README images and clarified the scope of the 1.0 Beta release.
+
 ## [1.0.0] - 2026-12-03
 
 First 1.0 delivery. The package remains **Beta**; the version number does not

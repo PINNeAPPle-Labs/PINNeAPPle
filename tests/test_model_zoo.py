@@ -18,12 +18,21 @@ from pinneapple_hub import zoo  # noqa: E402
 from pinneapple_hub.zoo import _artifacts as art  # noqa: E402
 
 MODELS = ["airfoil_cst_rans_mlp", "heatsink_forced_mlp", "heatsink_natural_mlp", "rover_contact_grc1_viper"]
+#: the design-space (LPM) releases: bundled, experimental tier, a field on a body's surface instead of a table row
+LPM_MODELS = ["lpm_airfoil", "lpm_car", "lpm_cavity_ghia", "lpm_fin", "lpm_nozzle", "lpm_reservoir_opm",
+              "lpm_shift_wing"]
+#: the industrial studies of issue #3150: their own input conventions, two measured against external archives
+INDUSTRIAL_MODELS = ["coldplate_pod_nn", "windfarm_fno", "zhu_solidification_1d"]
+INDUSTRIAL_DATASETS = ["zhu_solidification_1d_reference"]      # the only industrial reference that is bundled
+SIM_DATASETS = ["sim_calculix_pipe_param", "sim_su2_naca0012_euler"]        # simulation evidence run on this machine
+LPM_DATASETS = [f"{n}_heldout" for n in LPM_MODELS]
 BUNDLED_DATASETS = ["airfoil_rans_cst_re4e6", "heatsink_forced_convection", "heatsink_natural_convection",
                     "rover_contact_grc1_viper", "single_wheel_tests"]
 HUB_ONLY_DATASETS = ["burgers_1d_li2021", "darcy_2d_li2021", "navier_stokes_2d_li2021_nu1e-3",   # downloaded on first
                      "thermal_channel_cfd", "airfoil_rans_cst_re4e6_fields", "cylinder_wake_lbm"]  # use, never bundled
 BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only too, one file per split
-DATASETS = BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS
+DATASETS = (BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
+            + SIM_DATASETS)
 
 
 @pytest.fixture
@@ -37,7 +46,10 @@ def isolated_cache(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ catalogue
 def test_lazy_shortcuts_and_listing():
     assert pp.zoo is zoo and pp.datasets is zoo.datasets
-    assert zoo.list() == MODELS
+    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS)
+    assert zoo.list(tier="verified") == sorted(MODELS + ["zhu_solidification_1d"])
+    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
+    assert "aerodynamics" in zoo.groups() and "heat transfer" in zoo.groups()
     assert pp.datasets.list() == sorted(DATASETS)
     assert zoo.list(task="terramechanics") == ["rover_contact_grc1_viper"]
 
@@ -55,7 +67,10 @@ def test_manifest_is_small_hashed_and_versioned():
                     assert "bundled" not in spec, (name, fn)
                     continue
                 p = art.ASSETS / spec["bundled"]
-                assert p.stat().st_size == spec["size"] < 2_000_000, (name, fn)
+                # the tabular surrogates are a few hundred kB; a design-space model carries the weights of an
+                # ensemble plus the surface points of its held-out sample, which is an order of magnitude more
+                limit = 12_000_000 if name in LPM_MODELS + LPM_DATASETS else 2_000_000
+                assert p.stat().st_size == spec["size"] < limit, (name, fn)
                 assert art.sha256_file(p) == spec["sha256"], (name, fn)
 
 
@@ -471,6 +486,6 @@ def test_catalogue_page_is_up_to_date():
     page = (Path(__file__).resolve().parents[1] / "docs/guides/zoo_catalogue.md").read_text()
     md = pp.zoo.catalogue()
     assert page.strip() == md.strip()
-    for name in MODELS + DATASETS:
+    for name in MODELS + DATASETS + LPM_MODELS + LPM_DATASETS + INDUSTRIAL_MODELS:
         assert f"`{name}`" in md
 

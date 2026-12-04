@@ -1,0 +1,262 @@
+{
+  "name": "lpm_nozzle",
+  "description": "Converging-diverging nozzle: wall Mach and pressure across the design space. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (mach, pressure_over_chamber on 202 to 202 points per design). Domain: propulsion / rocket and gas-turbine nozzles.",
+  "task": "Converging-diverging nozzle: wall Mach and pressure across the design space",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "area_ratio_exit",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "chamber_ratio",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "throat_radius_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "half_angle_deg",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "gamma",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "r_gas_j_kg_k",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "mach",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    },
+    {
+      "name": "pressure_over_chamber",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "area_ratio_exit": [
+      2.0,
+      25.0
+    ],
+    "chamber_ratio": [
+      2.5,
+      12.0
+    ],
+    "throat_radius_m": [
+      0.02,
+      0.08
+    ],
+    "half_angle_deg": [
+      8.0,
+      30.0
+    ],
+    "gamma": [
+      1.15,
+      1.3
+    ],
+    "r_gas_j_kg_k": [
+      250.0,
+      400.0
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "gate accuracy: failed -- relative L2 against the reference on the held-out points",
+    "the reference itself: analytic \u2014 quasi-1-D isentropic flow of a calorically perfect gas, with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate accuracy: failed",
+    "the gate conservation: not run",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (400 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 2,
+    "n_fields": 2,
+    "n_params": 2,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "\\frac{p}{p_0}=\\left(1+\\frac{\\gamma-1}{2}M^2\\right)^{-\\frac{\\gamma}{\\gamma-1}}"
+  ],
+  "domain_bounds": {
+    "area_ratio_exit": [
+      2.0,
+      25.0
+    ],
+    "chamber_ratio": [
+      2.5,
+      12.0
+    ],
+    "throat_radius_m": [
+      0.02,
+      0.08
+    ],
+    "half_angle_deg": [
+      8.0,
+      30.0
+    ],
+    "gamma": [
+      1.15,
+      1.3
+    ],
+    "r_gas_j_kg_k": [
+      250.0,
+      400.0
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 600,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 0.3173181712627411,
+    "loss_last": 0.000268552073976025,
+    "seconds": 1661.392,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_nozzle",
+    "dataset": "lpm_nozzle_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "random by geometry, fixed by the seed: a held-out body is never a training body",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 1200,
+      "n_holdout_designs": 400,
+      "among_refined": [],
+      "n_train_geometries": 300,
+      "n_holdout_geometries": 100,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 1600,
+      "n_geometries": 400,
+      "conditions_per_geometry": 4
+    },
+    "sample": {
+      "n_designs": 150,
+      "n_points": 30300,
+      "n_parameters": 6,
+      "n_neighbourhood_features": 15
+    }
+  },
+  "cost": {
+    "trainable_parameters": 341608,
+    "train_seconds": 1661.392,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.04312645949301628,
+    "heldout/relative_l2_p90": 0.06203617622711732,
+    "heldout/absolute_error_p90": 0.15784272551536555,
+    "heldout/constant_field_baseline_relative_l2": 0.6645460212441746,
+    "heldout/n_designs": 150.0,
+    "campaign/held_out_relative_l2": 0.04153165490475794,
+    "campaign/held_out_relative_l2_p90": 0.06197898012868805,
+    "campaign/constant_field_baseline_relative_l2": 0.6655408922752942,
+    "campaign/n_designs": 400.0
+  },
+  "reference_source": "quasi-1-D isentropic flow of a calorically perfect gas -- Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible. Assumptions: one-dimensional section averages, isentropic: no shocks, friction, heat loss or separation; constant gamma, calorically perfect gas; flow attached and expanded to the exit area ratio; the field is p/p_chamber; the physical pressure is that times the chamber pressure",
+  "provenance": {
+    "solver": "closed-form",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:51dc89734b34d7cab48f40d96b33fd06e613fc520f0cc6abe8f0ef513fbbf523",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d"
+  },
+  "citation": "Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report 1135 (1953), eqs. 43-45 and 80; pinneapple_physics.closed_form.rocket_nozzle and .compressible",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "propulsion"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_nozzle v1.0.0",
+    "decisao": "REJECT",
+    "score": 0.3333333333333333,
+    "cobertura": 1.0,
+    "motivos": [
+      "held-out heldout/relative_l2 within the zoo acceptance limit: falhou (cr\u00edtica)",
+      "worst of the 150 stored held-out designs: 0.1485 against the family's tolerance 0.02: falhou",
+      "score 0.33 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "quasi-1-D isentropic flow of a calorically perfect gas -- Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.04312645949301628,
+        "limit": 0.021,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 150 stored held-out designs: 0.1485 against the family's tolerance 0.02",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (quasi-1-D isentropic flow of a calorically perfect gas)",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REJECT",
+    "at": "2026-12-03T21:12:37.360882+00:00"
+  }
+}

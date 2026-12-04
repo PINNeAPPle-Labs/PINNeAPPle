@@ -51,7 +51,8 @@ from ._models import (
     load_model,
 )
 
-__all__ = ["list", "info", "load", "versions", "predict", "evaluate", "validate", "benchmark", "finetune", "status",
+__all__ = ["list", "groups", "tiers", "info", "load", "versions", "predict", "evaluate", "validate", "benchmark",
+           "finetune", "status",
            "catalogue", "export_onnx", "onnx_parity", "query_checks", "check_spec", "export_web",
            "load_dir", "datasets", "anchors", "ZooModel", "FinetuneResult", "FinetuneRejectedError",
            "OutOfRangeWarning", "SupersededModelWarning",
@@ -101,15 +102,51 @@ def _model(m: ModelRef, offline: bool | None = None) -> ZooModel:
     return m if isinstance(m, ZooModel) else load(m, offline=offline)
 
 
-def list(task: str | None = None) -> builtins.list:  # noqa: A001 - the public name is pp.zoo.list()
-    """Names of the shipped models (optionally only those whose task or tags mention ``task``)."""
+def list(task: str | None = None, *, group: str | None = None, tier: str | None = None) -> builtins.list:  # noqa: A001
+    """Names of the shipped models.
+
+    ``task`` keeps the models whose task or tags mention it; ``group`` ("aerodynamics", "heat transfer", "propulsion",
+    ...) and ``tier`` ("verified", "experimental") filter on the library's own classification --
+    :func:`groups`, :func:`tiers` and :data:`pinneapple_hub.zoo._catalog.TIERS` say what each means."""
     items = art.manifest()["models"]
     names = sorted(items)
     if task:
         t = task.lower()
         names = [n for n in names if t in items[n].get("task", "").lower()
                  or any(t in g.lower() for g in items[n].get("tags", []))]
+    if group:
+        names = [n for n in names if _group_of(n, items[n]).lower() == group.lower()]
+    if tier:
+        names = [n for n in names if _tier_of(n, items[n]).lower() == tier.lower()]
     return names
+
+
+def _group_of(name: str, entry: dict[str, Any]) -> str:
+    from ._catalog import GROUPS
+    return str(entry.get("group") or GROUPS.get(name) or "other")
+
+
+def _tier_of(name: str, entry: dict[str, Any]) -> str:
+    from ._catalog import TIERS
+    return str(entry.get("tier") or TIERS.get(name) or "verified")
+
+
+def groups() -> dict[str, builtins.list]:
+    """``{group: [model names]}`` -- the shipped models by the problem a caller arrives with."""
+    items = art.manifest()["models"]
+    out: dict[str, builtins.list] = {}
+    for name in sorted(items):
+        out.setdefault(_group_of(name, items[name]), []).append(name)
+    return out
+
+
+def tiers() -> dict[str, builtins.list]:
+    """``{tier: [model names]}`` -- what each release passed (``verified`` gate, or ``experimental`` base)."""
+    items = art.manifest()["models"]
+    out: dict[str, builtins.list] = {}
+    for name in sorted(items):
+        out.setdefault(_tier_of(name, items[name]), []).append(name)
+    return out
 
 
 def info(name: str, *, offline: bool | None = None, version: str | None = None) -> ModelCard:
@@ -179,10 +216,16 @@ def evaluate(name: ModelRef, dataset=None, *, split: str | None = None, offline:
         metrics = m.evaluate_splits(splits, offline=offline)
         tol = rtol if rtol is not None else m.spec.get("card_tolerance", 1e-3)
         ok, diff = _compare(metrics, m.card.validation_metrics, tol)
+        bundled = bool(getattr(m, "reference_bundled", True))
         return {"model": m.name, "version": m.card.version, "reference": m.card.reference_source,
                 "metrics": metrics, "card_metrics": {k: v for k, v in m.card.validation_metrics.items()
                                                      if k.split("/")[0] in splits},
-                "matches_card": ok, "max_rel_diff_vs_card": diff, "tolerance": tol}
+                "matches_card": ok, "max_rel_diff_vs_card": diff, "tolerance": tol,
+                "reference_bundled": bundled,
+                # a model measured against an archive that is not shipped cannot be re-scored here, and saying
+                # "False" for matches_card without saying why reads as a failed check
+                **({} if bundled else {"note": "the reference cases are external to this repository: the metrics "
+                                               "above are what the study published, not a recomputation"})}
     if isinstance(dataset, str):
         dataset = datasets.load(dataset, split=split or "test", offline=offline)
     X, Y = _cases(m, dataset)
@@ -204,8 +247,10 @@ def validate(name: ModelRef, inputs=None, *, offline: bool | None = None):
     m = _model(name, offline)
     ev = evaluate(m, offline=offline)
     checks = [checagem_erro_relativo("card metrics reproduced on the stored reference (max relative difference)",
-                                     ev["max_rel_diff_vs_card"], ev["tolerance"], fonte=m.card.reference_source[:120],
-                                     critica=True)]
+                                     ev["max_rel_diff_vs_card"] if ev.get("reference_bundled", True) else None,
+                                     ev["tolerance"], fonte=m.card.reference_source[:120], critica=True,
+                                     motivo_nao_executada="the reference cases are external to this repository "
+                                                          "(see the card's data_lineage)")]
     for key, limit in m.spec.get("acceptance", {}).items():
         checks.append(checagem_erro_relativo(f"held-out {key} within the zoo acceptance limit",
                                              ev["metrics"].get(key), limit, fonte="independent reference",
@@ -260,10 +305,55 @@ def _reject_msg(r: FinetuneResult) -> str:
             "not saved. Pass force=True to save it anyway (the card records the regression).")
 
 
+def _finetune_field(base, new_data, *, epochs: int, lr: float, seed: int, tolerance: float, force: bool,
+                    save_to, freeze_geometry: bool, offline: bool | None, replay: bool = True) -> FinetuneResult:
+    """Fine-tune a design-space (field) model on new designs and guard the original held-out sample.
+
+    The tabular path above assumes one row of outputs per row of inputs, which a field on a body's surface is not: a
+    design carries its own point cloud, and two designs need not carry the same number of points. Here the new data is
+    a set of designs (``params``/``points``/``normals``/``target``/``offsets``, the shape the bundled samples and the
+    campaign's dataset use) or a list of ``pinneapple_neural.lpm.Design``; the guard is the model's own grouped
+    relative L2 on the stored held-out sample, the same number the card publishes."""
+    import copy as _copy
+
+    if replay:
+        warnings.warn(f"{base.name}: replay is not available for a design-space model -- the shipped release carries "
+                      "the held-out sample, never the training designs, and replaying the held-out set would "
+                      "contaminate the guard. The fine-tune sees only the new designs.", stacklevel=3)
+    if isinstance(new_data, (str, Path)):
+        with np.load(new_data, allow_pickle=False) as z:
+            new_data = {k: z[k] for k in z.files}
+    m = _copy.deepcopy(base) if hasattr(base, "finetune_cases") else _copy.copy(base)
+    m.module = _copy.deepcopy(base.module)
+    m.card = ModelCard(**base.card.to_dict())
+    m.config = _copy.deepcopy(base.config)
+    before = {k: v for k, v in m.evaluate_splits(m.eval_splits, offline=offline).items() if k.endswith("relative_l2")}
+    hist = m.finetune_cases(new_data, epochs=epochs, lr=lr, seed=seed, freeze_geometry=freeze_geometry)
+    after = {k: v for k, v in m.evaluate_splits(m.eval_splits, offline=offline).items() if k.endswith("relative_l2")}
+    accepted = all(after[k] <= before[k] * (1 + tolerance) for k in before)
+    m.finetuned_from = base.name
+    m.card.version = f"{base.card.version}+ft.{seed:x}.{epochs}"
+    m.card.name = f"{base.name}-finetuned"
+    m.card.validation_metrics = m.evaluate_splits(m.eval_splits, offline=offline)
+    m.card.data_lineage = {**m.card.data_lineage,
+                           "finetuned_from": f"{base.name} v{base.card.version}",
+                           "finetune": {**hist, "lr": lr, "seed": seed},
+                           "guard": {"before": before, "after": after, "accepted": accepted,
+                                     "tolerance": tolerance, "forced": bool(force and not accepted)}}
+    m.card.trust_report, m.card.trust_override = {}, {}
+    res = FinetuneResult(m, base.name, before, after, accepted, tolerance,
+                         history=[hist.get("loss_first"), hist.get("loss_last")],
+                         new_data_metrics={"new_designs": hist})
+    if save_to is not None:
+        res.save(save_to, force=force)
+    return res
+
+
 def finetune(name: ModelRef, new_data, *, epochs: int = 200, lr: float = 1e-4, batch: int = 256,
              weight_decay: float = 0.0, tolerance: float = 0.02, seed: int = 0, force: bool = False,
              save_to: str | Path | None = None, registry: str | Any | None = None,
-             replay: bool = True, new_test=None, offline: bool | None = None, progress=None) -> FinetuneResult:
+             replay: bool = True, new_test=None, offline: bool | None = None, progress=None,
+             freeze_geometry: bool = True) -> FinetuneResult:
     """Fine-tune a copy of a zoo model on ``new_data`` (``(inputs, outputs)``, a dataset split or a mapping of
     columns; NaN outputs are ignored) and check it on the model's ORIGINAL held-out test set.
 
@@ -274,6 +364,9 @@ def finetune(name: ModelRef, new_data, *, epochs: int = 200, lr: float = 1e-4, b
     cases of the new data, reported in ``new_data_metrics``. ``replay`` (default True) mixes the model's original
     training split into the fine-tuning set, the usual guard against forgetting what the model already knew."""
     base = _model(name, offline)
+    if getattr(base, "field_model", False):
+        return _finetune_field(base, new_data, epochs=epochs, lr=lr, seed=seed, tolerance=tolerance, force=force,
+                               save_to=save_to, freeze_geometry=freeze_geometry, offline=offline, replay=replay)
     guard = base.spec.get("guard_metrics") or [f"test/{k}" for k in base.card.validation_metrics][:1]
     splits = sorted({g.split("/")[0] for g in guard})
     before_all = base.evaluate_splits(splits, offline=offline)

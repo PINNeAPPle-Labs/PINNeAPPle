@@ -1,0 +1,153 @@
+{
+  "scope": "steady conduction only; method-level baseline, not 3D FEM/PINN training replication",
+  "absorptivity_B_only": 0.33657015659917094,
+  "ambient_k": 295.0,
+  "criterion_solidus_k": 1563.15,
+  "sigma_m": 2.5e-05,
+  "material_evaluation_k": 929.075,
+  "density_kg_m3": 8440.0,
+  "conductivity_w_mk": 10.479265668750003,
+  "heat_capacity_j_kgk": 565.1772075,
+  "calibration_and_evaluation_seconds": 0.2265608170000064,
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "rows": [
+    {
+      "case": "A",
+      "role": "holdout",
+      "nist_mean_um": 659,
+      "nist_sample_sd_um": 21,
+      "predicted_um": 630.1268727400926,
+      "signed_error_um": -28.873127259907392,
+      "absolute_percent_error": 4.381354667664247,
+      "error_divided_by_sample_sd": -1.374910821900352,
+      "integration_refinement_delta_um": 1.5347723092418164e-11,
+      "raw_peak_surface_grid_k": 18390.525000681628,
+      "paper_pinn_um": 594.8
+    },
+    {
+      "case": "B",
+      "role": "fit",
+      "nist_mean_um": 782,
+      "nist_sample_sd_um": 21,
+      "predicted_um": 781.9999999999998,
+      "signed_error_um": -2.2737367544323206e-13,
+      "absolute_percent_error": 2.907591757586088e-14,
+      "error_divided_by_sample_sd": -1.0827317878249145e-14,
+      "integration_refinement_delta_um": 1.8189894035458565e-12,
+      "raw_peak_surface_grid_k": 17987.323109897156,
+      "paper_pinn_um": 740.3
+    },
+    {
+      "case": "C",
+      "role": "holdout",
+      "nist_mean_um": 754,
+      "nist_sample_sd_um": 46,
+      "predicted_um": 753.3155417844881,
+      "signed_error_um": -0.6844582155118815,
+      "absolute_percent_error": 0.09077695165940072,
+      "error_divided_by_sample_sd": -0.014879526424171336,
+      "integration_refinement_delta_um": 9.663381206337363e-12,
+      "raw_peak_surface_grid_k": 15090.565836270902,
+      "paper_pinn_um": 732.5
+    }
+  ],
+  "unmeasured_in_this_run": [
+    "melt velocity",
+    "3D FEM snapshot agreement",
+    "cooling rate",
+    "energy budget with latent heat",
+    "width and depth against matched CBM labels"
+  ],
+  "evidence": [
+    {
+      "check_id": "B_calibration",
+      "name": "B_calibration",
+      "category": "",
+      "tool": "conduction_reference.py",
+      "tool_version": "",
+      "inputs_sha256": "143d615e9653ab6fc7d9eee6f995ba406f843502920a7bc14f8e75727ff52685",
+      "outputs": {
+        "value": 2.2737367544323206e-13,
+        "limit": 0.01,
+        "unit": "um"
+      },
+      "started_at": "2026-12-03T20:19:59.942Z",
+      "finished_at": "2026-12-03T20:19:59.942Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "713d535d5054f0d83f3a245404152ca1e91b060b8efb1ebb3b84c66373fae2c4"
+    },
+    {
+      "check_id": "integration_refinement",
+      "name": "integration_refinement",
+      "category": "",
+      "tool": "conduction_reference.py",
+      "tool_version": "",
+      "inputs_sha256": "143d615e9653ab6fc7d9eee6f995ba406f843502920a7bc14f8e75727ff52685",
+      "outputs": {
+        "value": 1.5347723092418164e-11,
+        "limit": 1.0,
+        "unit": "um"
+      },
+      "started_at": "2026-12-03T20:19:59.942Z",
+      "finished_at": "2026-12-03T20:19:59.942Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "26cb16fd81c8431759328759ebfced1e0a37afd679badcbcba9110df4ffd0f72"
+    },
+    {
+      "check_id": "holdout_A_within_two_sample_sd",
+      "name": "holdout_A_within_two_sample_sd",
+      "category": "",
+      "tool": "conduction_reference.py",
+      "tool_version": "",
+      "inputs_sha256": "143d615e9653ab6fc7d9eee6f995ba406f843502920a7bc14f8e75727ff52685",
+      "outputs": {
+        "value": 1.374910821900352,
+        "limit": 2.0,
+        "unit": "sample SD"
+      },
+      "started_at": "2026-12-03T20:19:59.942Z",
+      "finished_at": "2026-12-03T20:19:59.942Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "c62e997870c767e61e1132d2283296370bed1b783be195242c833be2f0cc6692"
+    },
+    {
+      "check_id": "holdout_C_within_two_sample_sd",
+      "name": "holdout_C_within_two_sample_sd",
+      "category": "",
+      "tool": "conduction_reference.py",
+      "tool_version": "",
+      "inputs_sha256": "143d615e9653ab6fc7d9eee6f995ba406f843502920a7bc14f8e75727ff52685",
+      "outputs": {
+        "value": 0.014879526424171336,
+        "limit": 2.0,
+        "unit": "sample SD"
+      },
+      "started_at": "2026-12-03T20:19:59.942Z",
+      "finished_at": "2026-12-03T20:19:59.942Z",
+      "passed": true,
+      "error": "",
+      "entry_sha256": "ab11c647801fbbd61b96af1187b03b445b8fdc33d04d879b0c2588bc9a5a7592"
+    },
+    {
+      "check_id": "peak_inside_solid_phase_property_scope",
+      "name": "peak_inside_solid_phase_property_scope",
+      "category": "",
+      "tool": "conduction_reference.py",
+      "tool_version": "",
+      "inputs_sha256": "143d615e9653ab6fc7d9eee6f995ba406f843502920a7bc14f8e75727ff52685",
+      "outputs": {
+        "value": 18390.525000681628,
+        "limit": 1623.0,
+        "unit": "K"
+      },
+      "started_at": "2026-12-03T20:19:59.942Z",
+      "finished_at": "2026-12-03T20:19:59.942Z",
+      "passed": false,
+      "error": "",
+      "entry_sha256": "53ed457e79aec6201616d13d995a74de967f81ccbec40e11ed9ee7b68eb35aff"
+    }
+  ]
+}

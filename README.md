@@ -4,34 +4,46 @@
 
 ### Physics AI that tells you when to trust it
 
-**Solve, simulate, forecast and design with physics-informed AI — and know, for every prediction, whether it still holds.**
+**Solve, simulate, forecast and design with physics-informed AI. Use physics checks and evidence to assess where a model's predictions are reliable.**
 
 [![Tests](https://github.com/PINNeAPPle-Labs/PINNeAPPle/actions/workflows/tests.yml/badge.svg)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/actions/workflows/tests.yml)
-[![Physics check](https://github.com/PINNeAPPle-Labs/PINNeAPPle/actions/workflows/physics-check.yml/badge.svg)](docs/guides/physics_checks_in_ci.md)
+[![Physics check](https://github.com/PINNeAPPle-Labs/PINNeAPPle/actions/workflows/physics-check.yml/badge.svg)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/physics_checks_in_ci.md)
 [![PyPI](https://img.shields.io/pypi/v/pinneapple.svg)](https://pypi.org/project/pinneapple/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23343062.svg)](https://doi.org/10.5281/zenodo.23343062)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/LICENSE)
 
 <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 </div>
 
 ---
 
+## PINNeAPPle 1.0 (Beta)
+
+The 1.0 series is published on [PyPI](https://pypi.org/project/pinneapple/) as **Beta**. The [API policy](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/api_stability.md) distinguishes a compatibility-managed core from experimental APIs. The version number is not a claim of complete cross-platform or production validation.
+
+What shipped with 1.0.0:
+
+- Install profiles for first studies, CFD, research, and deployment. The [Quickstart](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/GETTING_STARTED.md) has 13 recipes with smoke tests.
+- Reproducible numerical preflight protocols: [1D heat conduction](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-heat1d.md) with a closed-form reference and an independent solver, and a [small CPU Poisson comparison with DeepXDE](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-poisson.md). The published measurements were taken on development code, not the released wheel; they are not evidence of a general speed or accuracy advantage.
+- An [experimental `PhysicalProblem` study workflow](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/agent_physics_study.md) with seven operations discoverable through MCP and machine-readable evidence.
+
+See the [1.0 changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CHANGELOG.md#100---2026-12-03) and the [migration notes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/migration/1.0.md). The gallery and roadmap below include research demos and proposed work, not a list of validated release features.
+
 ## Start here
 
-**[→ START_HERE.md](START_HERE.md)** picks the door for you: an engineer with a problem and no
+**[→ START_HERE.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/START_HERE.md)** picks the door for you: an engineer with a problem and no
 Python, someone learning physics-AI, a researcher who wants pipelines and papers, or a team putting
 this behind a product. Two minutes, then one command.
 
 ```bash
-pip install pinneapple
+python -m pip install 'pinneapple[start]'
 pinneapple doctor start			# what this machine still needs, with the fix per line
 pinneapple recommend "heat sink cooled by a fan"	# which preset, method and model, and why
 pinneapple new my_study			# a project of your own: edit case.yaml, run run.py
 ```
 
 The same four are Python: `pp.doctor(...)`, `pp.recommend(...)`, `pp.card(...)`, `pp.new(...)`.
-Then **[GETTING_STARTED.md](GETTING_STARTED.md)** has thirteen recipes, each with the output it
+Then **[GETTING_STARTED.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/GETTING_STARTED.md)** has thirteen recipes, each with the output it
 actually prints: install, solve and compare a problem, decide whether a field can be trusted,
 describe your own PDE and generate its training data, recover an unknown parameter from
 measurements, benchmark architectures, and put a model live as a digital twin.
@@ -48,9 +60,9 @@ checks each prediction against the physics (equation residuals, conservation, bo
 assumptions) without needing a reference. It works next to DeepXDE and PhysicsNeMo instead of replacing them:
 `pinneapple_physics.deepxde_bridge` trains a problem description with DeepXDE, and for PhysicsNeMo there are adapters
 for models trained there, but no path from a `pp.PhysicalProblem` to the PhysicsNeMo-Sym solver (what is and is not
-integrated, and a CPU benchmark against both: [`examples/vs_physicsnemo`](examples/vs_physicsnemo/README.md),
-[`benchmarks/vs_frameworks/REPORT.md`](benchmarks/vs_frameworks/REPORT.md)). See
-[`paper/paper.md`](paper/paper.md) for how it relates to other libraries.
+integrated, and a CPU benchmark against both: [`examples/vs_physicsnemo`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/vs_physicsnemo/README.md),
+[`benchmarks/vs_frameworks/REPORT.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/benchmarks/vs_frameworks/REPORT.md)). See
+[`paper/paper.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/paper/paper.md) for how it relates to other libraries.
 
 ## The whole Physics-AI workflow, not only PINNs
 
@@ -66,7 +78,7 @@ Physics-informed neural networks are one tool among several. PINNeAPPle covers t
 | Verification | grid convergence, physics audit, applicability domains, evidence records, equal-budget benchmarks (`pp.benchmark`, `pinneapple benchmark run`) |
 
 Which learned method fits which problem is a question of evidence, not of taste: see
-[Choosing a method](docs/guides/choosing_a_method.md) and the equal-budget benchmark behind it.
+[Choosing a method](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/choosing_a_method.md) and the equal-budget benchmark behind it.
 
 ## How the library is laid out
 
@@ -75,15 +87,15 @@ organised into seven planes — Physics IR, Data, Compute, AI, Engineering, Vali
 Evidence — and a feature enters the core only if it strengthens one of them or a connection
 between two. The public namespaces (`pp.data`, `pp.decision`, `pp.solvers`, `pp.cae`, …) are
 being renamed onto that map; the target, the current state and the rules are in
-[Public namespace](docs/architecture/public_namespace.md), and the admission test is in
-[The seven planes](docs/architecture/seven_planes.md).
+[Public namespace](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/architecture/public_namespace.md), and the admission test is in
+[The seven planes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/architecture/seven_planes.md).
 
 ## What makes it different
 
 Most Physics AI libraries stop at the prediction. PINNeAPPle adds a **trust layer**, so a model can say how good it is right now:
 
 - **"This model just left its domain."** Every model's PDE residual on the current case, compared with its level in its own domain, switches the ensemble on the **first** case of a new regime instead of after errors pile up.
-- **"Why did it fail?"** Each model declares its physical assumptions (laminar, incompressible, smooth wall...); the physics audit checks them on every case, routes to a model whose physics fits, and attributes failures to a regime change, extrapolation, a numerical problem or missing physics, even when the residual looks fine. See [docs/core_concepts/physics_audit.md](docs/core_concepts/physics_audit.md).
+- **"Why did it fail?"** Each model declares its physical assumptions (laminar, incompressible, smooth wall...); the physics audit checks them on every case, routes to a model whose physics fits, and attributes failures to a regime change, extrapolation, a numerical problem or missing physics, even when the residual looks fine. See [docs/core_concepts/physics_audit.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/core_concepts/physics_audit.md).
 - **"That was the sensor, not the process."** A physics check of the reading itself keeps sensor noise from switching models or teaching them anything.
 - **"Trust this forecast for 3.8 days."** Skill by lead time and a useful horizon for every forecast, next to the operational models.
 - **"Here is the evidence."** Conservation and boundary-condition checks, uncertainty, provenance and a decision layer that only learns from verified results.
@@ -122,11 +134,11 @@ pinneapple check cases/ models/            # locally: same rules, readable outpu
 
 <div align="center"><img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/physics_check/pr_blocked.gif" width="80%" alt="A pull request blocked because the lid boundary condition of an OpenFOAM cavity changed"/></div>
 
-Rules, configuration and the Action: [docs/guides/physics_checks_in_ci.md](docs/guides/physics_checks_in_ci.md).
+Rules, configuration and the Action: [docs/guides/physics_checks_in_ci.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/physics_checks_in_ci.md).
 
 ## Discovering physical laws from data
 
-The same library that solves equations also finds them. Each discovery is an experiment in the [PINNeAPPle Lab](docs/core_concepts/lab.md), with its data, code, checks and figures in the database:
+The same library that solves equations also finds them. Each discovery is an experiment in the [PINNeAPPle Lab](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/core_concepts/lab.md), with its data, code, checks and figures in the database:
 
 <div align="center">
 
@@ -156,7 +168,7 @@ in the **[experiment catalogue](https://pinneapple-labs.github.io/PINNeAPPle/lab
 | | |
 |---|---|
 | ![Stirred tank: 12 000 DEM particles suspended as the impeller speeds up](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/stirred_tank.gif) | ![Cantilever under load, von Mises in post-processor bands](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/cantilever_loading.gif) |
-| **Solids suspension in a stirred tank** ([MP4](docs/assets/lab/stirred_tank.mp4)): 90 % off the bottom at 288 rpm, inside Zwietering's 237-474 rpm (`particle_suspension`) | **3-D FEA, C3D8I hexahedra**: tip deflection within 0.6 % of Timoshenko, CalculiX on the same mesh within 3e-6 (`solid_fem`) |
+| **Solids suspension in a stirred tank** ([MP4](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/assets/lab/stirred_tank.mp4)): 90 % off the bottom at 288 rpm, inside Zwietering's 237-474 rpm (`particle_suspension`) | **3-D FEA, C3D8I hexahedra**: tip deflection within 0.6 % of Timoshenko, CalculiX on the same mesh within 3e-6 (`solid_fem`) |
 | ![L bracket in CalculiX, von Mises](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/bracket_calculix_render.jpg) | ![Bar in torsion, von Mises](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/torsion_von_mises.png) |
 | **CalculiX from Python** (`pp.fea`): gmsh C3D10 bracket, bending stress vs M c / I, fillet peak converged (`calculix_case`) | **Square bar in torsion**: twist rate and shear within 1 % of Saint-Venant |
 | ![Turbulent flow through a 90 degree bend](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/pipe_bend_streamlines.jpg) | ![Kenics static mixer, concentration on cross-sections](https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/lab/kenics_striations.png) |
@@ -170,10 +182,16 @@ in the **[experiment catalogue](https://pinneapple-labs.github.io/PINNeAPPle/lab
 
 ## Install
 
-```bash
-pip install pinneapple
-pip install "pinneapple[all]"     # every optional backend (solvers, geometry, FEniCS, ONNX, ...)
-```
+Python 3.10 or newer. Install the profile that matches your work:
+
+| Profile | Install command | Use it for |
+|---|---|---|
+| `start` | `python -m pip install 'pinneapple[start]'` | First studies; same dependencies as the base package |
+| `cfd` | `python -m pip install 'pinneapple[cfd]'` | CAD, meshing, and 3D viewing |
+| `research` | `python -m pip install 'pinneapple[research]'` | PINNs, uncertainty, JAX, and figures |
+| `enterprise` | `python -m pip install 'pinneapple[enterprise]'` | Serving, signatures, physics checks, and MCP |
+
+`pinneapple[all]` combines these profiles with additional extras; it does not install every specialist backend or external solver. Install OpenFOAM and CalculiX separately if you need them. Run `pinneapple doctor <profile>` to check your environment. See the [installation guide](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/getting_started/installation.md) for platform notes.
 
 Or start in the browser, on a free Colab GPU (each notebook installs PINNeAPPle in its first cell):
 
@@ -186,9 +204,9 @@ Or start in the browser, on a free Colab GPU (each notebook installs PINNeAPPle 
 | Verify a model: the trust card catching bad predictions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
 | Joule-Thomson cooling of natural gas across a globe valve: throttling, the valve geometry and an OpenFOAM real-gas CFD run through the library (in Portuguese) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/07_valvula_joule_thomson.ipynb) |
 
-Working with a coding agent (Gemini CLI, Antigravity, Claude Code, Codex, Cursor)? [`AGENTS.md`](AGENTS.md) is the
+Working with a coding agent (Gemini CLI, Antigravity, Claude Code, Codex, Cursor)? [`AGENTS.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/AGENTS.md) is the
 guide it should read, and `pip install "pinneapple[mcp]"` adds an MCP server, `pinneapple-mcp`, with tools to solve,
-benchmark and validate ([how to plug it in](docs/guides/mcp_server.md)).
+benchmark and validate ([how to plug it in](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/mcp_server.md)).
 
 ## Five things to try
 
@@ -203,7 +221,7 @@ exact = pp.solve(prob, "analytic")                      # Cole-Hopf closed form
 pinn = pp.solve(prob, "pinn", epochs=4000)            # physics-informed network
 print(pp.compare(prob, ["pinn"], reference="analytic", options={"pinn": {"epochs": 4000}}))
 ```
-`pp.Experiment(...).run()` records the result with the problem's fingerprint. To add a method of your own, see [the module index](docs/org/reference/index.html) (`pinneapple_physics.solving.register_method`).
+`pp.Experiment(...).run()` records the result with the problem's fingerprint. To add a method of your own, see [the module index](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/org/reference/index.html) (`pinneapple_physics.solving.register_method`).
 </details>
 
 <details>
@@ -232,7 +250,7 @@ ens = PhysicsEnsemble(experts, mode="select",
 run = ens.run(cases, [ad.exact(q) for q in cases])
 print(run.switches(), run.summary()["ensemble"])
 ```
-Output: `[(0, 'surrogate A (built for nu=0.01)'), (30, 'surrogate B (built for nu=0.2)')] 0.0`. The switch is at case 30, the first case of the new regime. Without `residual_lookahead` it takes five cases, and the error is 0.0103. See [docs/core_concepts/physics_ensembles.md](docs/core_concepts/physics_ensembles.md).
+Output: `[(0, 'surrogate A (built for nu=0.01)'), (30, 'surrogate B (built for nu=0.2)')] 0.0`. The switch is at case 30, the first case of the new regime. Without `residual_lookahead` it takes five cases, and the error is 0.0103. See [docs/core_concepts/physics_ensembles.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/core_concepts/physics_ensembles.md).
 </details>
 
 <details>
@@ -253,7 +271,7 @@ p = preview({"8 fins": heat_sink(8), "20 fins": heat_sink(20)}, "maximize heat r
             conditions={"U": 2.0, "dT": 40.0, "base_part": "base"}, lang="en")
 print(p.text())                                         # direction, mechanisms, confidence, before any solver
 ```
-Then `p.quantify(...)` runs the accurate physics on the variants worth it and reports where the qualitative reading was right ([examples/qualitative](examples/qualitative)).
+Then `p.quantify(...)` runs the accurate physics on the variants worth it and reports where the qualitative reading was right ([examples/qualitative](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/qualitative)).
 </details>
 
 <details>
@@ -295,7 +313,7 @@ earth2_gif("heat_dome.gif", "t2m", t[:, c], f[:, c], store.lat, store.lon, store
            lead_hours=range(0, 145, 6), horizon={"useful_hours": 91, "no_skill_hours": 96},
            title="Heat dome, June 2021", center=(42, -128))
 ```
-ERA5 comes from the public WeatherBench2 bucket, no account needed. To finish training and score against IFS HRES, Pangu-Weather and NeuralGCM, see [examples/weather_forecasting](examples/weather_forecasting).
+ERA5 comes from the public WeatherBench2 bucket, no account needed. To finish training and score against IFS HRES, Pangu-Weather and NeuralGCM, see [examples/weather_forecasting](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/weather_forecasting).
 </details>
 
 ---
@@ -368,19 +386,19 @@ PINNeAPPle
 
 | Area | Example | What it shows |
 |---|---|---|
-| Weather | [`examples/weather_forecasting`](examples/weather_forecasting) | Global ERA5 model, skill by lead against IFS/Pangu/NeuralGCM, seven extreme events |
-| Ensembles | [`examples/physics_ensemble`](examples/physics_ensemble) | Five model families, regime detection, sensor noise against regime change |
-| Aerodynamics | [`apps/aero_optimizer`](apps/aero_optimizer), [`examples/use_cases/concorde_high_aoa`](examples/use_cases/concorde_high_aoa), [`examples/use_cases/missile_aero`](examples/use_cases/missile_aero) | Design optimisation with OpenFOAM verification, high angle of attack |
-| Thermal | [`apps/heatsink_sizer`](apps/heatsink_sizer), [`apps/pcb_hotspot`](apps/pcb_hotspot), [`examples/use_cases/fin_convection_inverse`](examples/use_cases/fin_convection_inverse) | Sizing, hot spots, inverse convection |
-| Structures | [`examples/use_cases/solid_mechanics`](examples/use_cases/solid_mechanics), [`examples/use_cases/crash_surrogate`](examples/use_cases/crash_surrogate), [`examples/calculix_cantilever`](examples/calculix_cantilever) | FEM surrogates, crash, CalculiX bridge |
-| Digital twins | [`examples/use_cases/heated_channel_twin`](examples/use_cases/heated_channel_twin), [`examples/use_cases/drill_pipe_surrogate`](examples/use_cases/drill_pipe_surrogate) | Live twins, surrogates in the loop |
-| Field robotics | [`examples/use_cases/terramechanics`](examples/use_cases/terramechanics) | Wheel-soil physics |
-| Synthetic data | [`examples/use_cases/physics_data_factory`](examples/use_cases/physics_data_factory) | Simulation → rendered images for training |
-| Design | [`examples/qualitative`](examples/qualitative) | Qualitative preview, then the quantitative check |
+| Weather | [`examples/weather_forecasting`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/weather_forecasting) | Global ERA5 model, skill by lead against IFS/Pangu/NeuralGCM, seven extreme events |
+| Ensembles | [`examples/physics_ensemble`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/physics_ensemble) | Five model families, regime detection, sensor noise against regime change |
+| Aerodynamics | [`apps/aero_optimizer`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/apps/aero_optimizer), [`examples/use_cases/concorde_high_aoa`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/concorde_high_aoa) | Design optimisation with OpenFOAM verification, high angle of attack |
+| Thermal | [`apps/heatsink_sizer`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/apps/heatsink_sizer), [`apps/pcb_hotspot`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/apps/pcb_hotspot), [`examples/use_cases/fin_convection_inverse`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/fin_convection_inverse) | Sizing, hot spots, inverse convection |
+| Structures | [`examples/use_cases/solid_mechanics`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/solid_mechanics), [`examples/use_cases/crash_surrogate`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/crash_surrogate), [`examples/calculix_cantilever`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/calculix_cantilever) | FEM surrogates, crash, CalculiX bridge |
+| Digital twins | [`examples/use_cases/heated_channel_twin`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/heated_channel_twin), [`examples/use_cases/drill_pipe_surrogate`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/drill_pipe_surrogate) | Live twins, surrogates in the loop |
+| Field robotics | [`examples/use_cases/terramechanics`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/terramechanics) | Wheel-soil physics |
+| Synthetic data | [`examples/use_cases/physics_data_factory`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/use_cases/physics_data_factory) | Simulation → rendered images for training |
+| Design | [`examples/qualitative`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/qualitative) | Qualitative preview, then the quantitative check |
 
-The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh quality, simulation preflight and comparator, model lineage, interoperability hub, ...) are FastAPI services with a web front end, built on the library.
+The Engineering Apps in [`apps/`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/apps) (heat-sink sizer, PCB hot spots, mesh quality, simulation preflight and comparator, model lineage, interoperability hub, ...) are FastAPI services with a web front end, built on the library.
 
-**Flow Studio** ([`apps/flow_studio`](apps/flow_studio/README.md)): describe a problem in words, get proposed node graphs (domain, editable equations, classical solvers, PINNs, neural operators, inverse problems, validation with the Lab seal, digital twin, ...), edit and run them on a canvas, or headless with `python -m pinneapple_flow run flow.json`. `pip install -e ".[flow]"` then `python -m pinneapple_flow studio`.
+**Flow Studio** ([`apps/flow_studio`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/apps/flow_studio/README.md)): describe a problem in words, get proposed node graphs (domain, editable equations, classical solvers, PINNs, neural operators, inverse problems, validation with the Lab seal, digital twin, ...), edit and run them on a canvas, or headless with `python -m pinneapple_flow run flow.json`. `pip install -e ".[flow]"` then `python -m pinneapple_flow studio`.
 
 <div align="center">
 
@@ -400,7 +418,7 @@ The Engineering Apps in [`apps/`](apps) (heat-sink sizer, PCB hot spots, mesh qu
 | **v0.7.0** | Foundations you can trust: one front door, the Experiment record with provenance (PINNeAPPle Lab), benchmark protocol, units, plugins, CI tiers | [#420](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/420) |
 | **v0.8.0** | Surrogates with evidence: validation cards, V&V reports, FMU export, measured cost, active learning, multi-fidelity, law discovery, vision | [#421](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/421) |
 | **v0.9.0** | Twins and discovery at scale: digital twins with real sensors and OpenUSD, equation discovery in the Experiment flow, reproducibility, weather horizons | [#422](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/422) |
-| **v1.0.0** | Stable API: a core with guarantees and an experimental rest ([API stability](docs/api_stability.md)), freeze, governance, security and supply chain, agent tool registry | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423), plan [#1135](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1135) |
+| **v1.0.0 (Beta)** | Compatibility policy for the core, experimental APIs outside it, with install profiles, tested Quickstart recipes, reproducible preflight protocols, and an experimental agent study workflow | [#423](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/423), plan [#1135](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1135) |
 
 ## Roadmap
 
@@ -447,7 +465,7 @@ Correct formulations, reliable validation, understanding failure modes, and deci
 
 ## Citation
 
-If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](CITATION.cff) holds the citation metadata
+If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CITATION.cff) holds the citation metadata
 (GitHub shows it under "Cite this repository"):
 
 ```bibtex
@@ -463,10 +481,10 @@ If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](CITATIO
 
 ## Contributing and support
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, tests and pull request
-rules, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report bugs and request features in the
+Contributions are welcome: see [CONTRIBUTING.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CONTRIBUTING.md) for the development setup, tests and pull request
+rules, and [CODE_OF_CONDUCT.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CODE_OF_CONDUCT.md). Report bugs and request features in the
 [issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues); report security problems privately as described
-in [SECURITY.md](SECURITY.md).
+in [SECURITY.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/SECURITY.md).
 
 If this project makes sense to you, **give it a star** ⭐: it helps grow the ecosystem and attract contributors.
 

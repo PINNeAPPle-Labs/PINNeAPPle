@@ -237,6 +237,8 @@ def model_example(zm) -> dict[str, Any]:
 
     from . import query_checks, validate
     from .checks import has_query_checks
+    if hasattr(zm, "example"):
+        return zm.example()                       # each family knows what one of its cases looks like
     X, Y = zm.reference("test")
     inputs = {k: _num(v) for k, v in zip(zm.input_names, X[0], strict=True)}
     with warnings.catch_warnings():
@@ -301,15 +303,20 @@ def model_card(name: str, *, example: Mapping[str, Any], onnx_info: Mapping[str,
     from .validation_reports import card_section
     e = art.entry("models", name)
     card = ModelCard.load(str(art.fetch("models", name, "model_card.json")))
-    ds = art.entry("datasets", e["dataset"])
+    # a model measured against an archive that is not ours has no zoo dataset behind it (`dataset: null`): the README
+    # then names the external reference instead of linking a dataset repo that does not exist
+    ds = art.entry("datasets", e["dataset"]) if e.get("dataset") else None
     tags = list(dict.fromkeys(["pinneapple", "physics", "surrogate-model", "pytorch",
                                *(["safetensors"] if "model.safetensors" in files else []),
                                *(["onnx"] if "model.onnx" in files else []), *map(_tag, e.get("tags", []))]))
     meta = {"license": e.get("license", card.license or "apache-2.0"), "library_name": "pinneapple",
-            "pipeline_tag": "tabular-regression", "inference": False, "tags": tags, "datasets": [ds["hf_repo"]]}
+            "pipeline_tag": "tabular-regression", "inference": False, "tags": tags,
+            **({"datasets": [ds["hf_repo"]]} if ds else {})}
     body = card.to_markdown().split("\n")
+    where = (f"training data [{ds['hf_repo']}]({_hub_url(ds)})" if ds
+             else f"reference: {card.reference_source[:120]}")
     head = body[:3] + ["", f"`{name}` v{e['version']} (revision `{e['revision']}`) · part of the [PINNeAPPle]({GITHUB}) "
-                       f"zoo · training data [{ds['hf_repo']}]({_hub_url(ds)})", "",
+                       f"zoo · {where}", "",
                        f"**Try it without installing anything:** [PINNeAPPle zoo demo]({space_url()}) (pick "
                        f"`{name}`: its predictions along each input with their band and where its physics checks warn "
                        "or fail, and your own inputs evaluated in the browser).", ""]

@@ -1,0 +1,296 @@
+{
+  "name": "lpm_fin",
+  "description": "Extruded-fin heat sink: fin temperature over the design space. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (t_fin_c on 91 to 91 points per design). Domain: thermal / electronics cooling.",
+  "task": "Extruded-fin heat sink: fin temperature over the design space",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "n_fins",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "fin_thickness_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "fin_pitch_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "fin_height_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "base_depth_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "base_thickness_m",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "power_w",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "t_ambient_c",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "air_velocity_m_s",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "t_fin_c",
+      "unit": "degC",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "n_fins": [
+      6.0,
+      18.0
+    ],
+    "fin_thickness_m": [
+      0.001,
+      0.0025
+    ],
+    "fin_pitch_m": [
+      0.005,
+      0.01
+    ],
+    "fin_height_m": [
+      0.01,
+      0.045
+    ],
+    "base_depth_m": [
+      0.03,
+      0.08
+    ],
+    "base_thickness_m": [
+      0.003,
+      0.01
+    ],
+    "power_w": [
+      5.0,
+      80.0
+    ],
+    "t_ambient_c": [
+      15.0,
+      45.0
+    ],
+    "air_velocity_m_s": [
+      0.0,
+      4.0
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "gate accuracy: failed -- relative L2 against the reference on the held-out points",
+    "the reference itself: analytic \u2014 1-D fin theory on the fin-array resistance network, with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate accuracy: failed",
+    "the gate conservation: not run",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 150-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (300 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 2,
+    "n_fields": 1,
+    "n_params": 3,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "q=\\frac{T_{\\mathrm{fin}}-T_\\infty}{R_{\\mathrm{tot}}},\\quad R=\\frac{1}{hA\\eta},\\quad \\eta=\\frac{\\tanh mL}{mL},\\quad m=\\sqrt{\\frac{hP}{kA}}"
+  ],
+  "domain_bounds": {
+    "n_fins": [
+      6.0,
+      18.0
+    ],
+    "fin_thickness_m": [
+      0.001,
+      0.0025
+    ],
+    "fin_pitch_m": [
+      0.005,
+      0.01
+    ],
+    "fin_height_m": [
+      0.01,
+      0.045
+    ],
+    "base_depth_m": [
+      0.03,
+      0.08
+    ],
+    "base_thickness_m": [
+      0.003,
+      0.01
+    ],
+    "power_w": [
+      5.0,
+      80.0
+    ],
+    "t_ambient_c": [
+      15.0,
+      45.0
+    ],
+    "air_velocity_m_s": [
+      0.0,
+      4.0
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 600,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 2.2110483646392822,
+    "loss_last": 0.04083777964115143,
+    "seconds": 971.2,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_fin",
+    "dataset": "lpm_fin_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "random by geometry, fixed by the seed: a held-out body is never a training body",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 900,
+      "n_holdout_designs": 300,
+      "among_refined": [],
+      "n_train_geometries": 300,
+      "n_holdout_geometries": 100,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 1200,
+      "n_geometries": 400,
+      "conditions_per_geometry": 3
+    },
+    "sample": {
+      "n_designs": 150,
+      "n_points": 13754,
+      "n_parameters": 9,
+      "n_neighbourhood_features": 15
+    }
+  },
+  "cost": {
+    "trainable_parameters": 341220,
+    "train_seconds": 971.2,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.22227473745785212,
+    "heldout/relative_l2_p90": 0.2779828714742776,
+    "heldout/absolute_error_p90": 63.78204822540282,
+    "heldout/constant_field_baseline_relative_l2": 0.5590628489080193,
+    "heldout/n_designs": 150.0,
+    "campaign/held_out_relative_l2": 0.20368574555208416,
+    "campaign/held_out_relative_l2_p90": 0.26063551332642326,
+    "campaign/constant_field_baseline_relative_l2": 0.584755510924078,
+    "campaign/n_designs": 300.0
+  },
+  "reference_source": "1-D fin theory on the fin-array resistance network -- Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction. Assumptions: steady state, 1-D conduction along each fin with an adiabatic-tip corrected length; radiation neglected (the module says the part runs cooler than predicted in still air); forced flow assumed ducted: all air passes between the fins; air properties from the module's own correlations, one iteration to convergence",
+  "provenance": {
+    "solver": "closed-form",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:fab4b98c1d45aefc7296c5cc97af6eef2e0406f0ec338b73d7fd015d08727dd3",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d"
+  },
+  "citation": "Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenbaas (1942) and Teertstra et al. (1999) for the convective coefficient; pinneapple_physics.closed_form.plate_fin_heatsink and .fin_array_conduction",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "thermal"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_fin v1.0.0",
+    "decisao": "REJECT",
+    "score": 0.3333333333333333,
+    "cobertura": 1.0,
+    "motivos": [
+      "held-out heldout/relative_l2 within the zoo acceptance limit: falhou (cr\u00edtica)",
+      "worst of the 150 stored held-out designs: 0.7029 against the family's tolerance 0.05: falhou",
+      "score 0.33 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "1-D fin theory on the fin-array resistance network -- Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 ",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.22227473745785212,
+        "limit": 0.052500000000000005,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 150 stored held-out designs: 0.7029 against the family's tolerance 0.05",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (1-D fin theory on the fin-array resistance network)",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REJECT and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REJECT",
+    "at": "2026-12-03T21:11:56.441093+00:00"
+  }
+}

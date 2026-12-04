@@ -1,0 +1,212 @@
+{
+  "name": "lpm_cavity_ghia",
+  "description": "Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (u, v on 128 to 128 points per design). Domain: fluids / CFD laminar incompress\u00edvel, verificado contra Ghia, Ghia & Shin (1982).",
+  "task": "Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "aspect",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    },
+    {
+      "name": "reynolds",
+      "unit": "-",
+      "description": "design parameter of the family (bounds in validity_range)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "u",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    },
+    {
+      "name": "v",
+      "unit": "-",
+      "description": "the family's reference field on the body's surface points"
+    }
+  ],
+  "validity_range": {
+    "aspect": [
+      0.7,
+      1.4
+    ],
+    "reynolds": [
+      100.0,
+      1000.0
+    ],
+    "regime": "inside the family's declared geometry and operating bounds"
+  },
+  "known_limitations": [
+    "gate accuracy: failed -- relative L2 against the reference on the held-out points",
+    "the reference itself: solver \u2014 steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982), with the assumptions it lists",
+    "agreement with a solver or with measured data for any geometry of this family",
+    "whether the ensemble spread is calibrated: it is the spread between bootstrap heads",
+    "behaviour outside the declared geometry and operating bounds of the family",
+    "the gate accuracy: failed",
+    "the gate conservation: not run",
+    "the gate boundary: not run",
+    "the gate residual: not run",
+    "the metrics shipped with this release are recomputed on a 80-design sample of the held-out set; the campaign's full-set number is under campaign/held_out_relative_l2 (80 designs)"
+  ],
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 2,
+    "n_fields": 2,
+    "n_params": 1,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 128,
+    "code": 32,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2
+  },
+  "equations": [
+    "\\nabla\\cdot\\mathbf{u}=0,\\quad \\left(\\mathbf{u}\\cdot\\nabla\\right)\\mathbf{u}=-\\nabla p+\\frac{1}{\\mathrm{Re}}\\nabla^{2}\\mathbf{u},\\quad \\left.\\mathbf{u}\\right|_{y=H}=(U,0),\\quad \\mathrm{Re}=\\frac{UL}{\\nu}"
+  ],
+  "domain_bounds": {
+    "aspect": [
+      0.7,
+      1.4
+    ],
+    "reynolds": [
+      100.0,
+      1000.0
+    ]
+  },
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 350,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 24,
+    "loss_first": 0.4578472673892975,
+    "loss_last": 0.0037519223988056183,
+    "seconds": 145.813,
+    "device": "mps"
+  },
+  "data_lineage": {
+    "family": "pp_cavity_ghia",
+    "dataset": "lpm_cavity_ghia_heldout",
+    "campaign": "/Users/yanbarros/lpm-campaign",
+    "split": {
+      "policy": "random by geometry, fixed by the seed: a held-out body is never a training body",
+      "seed": 0,
+      "holdout_fraction": 0.25,
+      "n_train_designs": 240,
+      "n_holdout_designs": 80,
+      "among_refined": [],
+      "n_train_geometries": 120,
+      "n_holdout_geometries": 40,
+      "locked_fraction": 0.0,
+      "n_locked_designs": 0,
+      "locked_policy": "no locked split: the whole held-out is a validation set, and is read by the refinement round"
+    },
+    "full_dataset": {
+      "schema": "pinneapple.lpm.dataset/1",
+      "seed": 0,
+      "n_designs": 320,
+      "n_geometries": 160,
+      "conditions_per_geometry": 2
+    },
+    "sample": {
+      "n_designs": 80,
+      "n_points": 10240,
+      "n_parameters": 2,
+      "n_neighbourhood_features": 15
+    }
+  },
+  "cost": {
+    "trainable_parameters": 341480,
+    "train_seconds": 145.813,
+    "device": "mps"
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.08728002968450946,
+    "heldout/relative_l2_p90": 0.1024570912675148,
+    "heldout/absolute_error_p90": 0.03509013205766678,
+    "heldout/constant_field_baseline_relative_l2": 0.9788295723133336,
+    "heldout/n_designs": 80.0,
+    "campaign/held_out_relative_l2": 0.08728004812243749,
+    "campaign/held_out_relative_l2_p90": 0.10242922977000332,
+    "campaign/constant_field_baseline_relative_l2": 0.9788636415986047,
+    "campaign/n_designs": 80.0
+  },
+  "reference_source": "steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982) -- Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 c\u00e9lulas por altura, res\u00edduo 1e-6. Assumptions: laminar, incompress\u00edvel, 2-D (a fatia \u00e9 de uma c\u00e9lula com patches empty) e estacion\u00e1rio: a cavidade real de Ghia \u00e9 um tanque 3-D e as tabelas s\u00e3o as do regime que j\u00e1 estabilizou; o perfil \u00e9 comparado em 64 centros de c\u00e9lula, sem as duas paredes: l\u00e1 o valor \u00e9 a condi\u00e7\u00e3o de contorno, e inclu\u00ed-la premiaria o caso por ler o pr\u00f3prio dado de entrada; a verifica\u00e7\u00e3o contra Ghia vale na raz\u00e3o de aspecto 1, que \u00e9 a cavidade do experimento; com outra raz\u00e3o de aspecto o campo \u00e9 do solver e a tabela n\u00e3o se aplica; acima de Re 1000 o solver estacion\u00e1rio n\u00e3o tem solu\u00e7\u00e3o para achar nessas malhas, e o caso \u00e9 recusado em vez de entregar um campo que parece convergido",
+  "provenance": {
+    "solver": "openfoam",
+    "library_version": "1.0.1",
+    "seed": 0,
+    "data_hash": "sha256:9e76b191a0ef9d25bdcf949c5acb5690fd58328b2cae9ead8dadff93d3137f23",
+    "commit": "0f10930d292798535f89cafc2812a50b88fe480d",
+    "mesh": {
+      "note": "the mesh belongs to the reference's own case; the cell count and the mesh hash are recorded by the campaign that produced this dataset, not shipped with the model"
+    }
+  },
+  "citation": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 c\u00e9lulas por altura, res\u00edduo 1e-6",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "LPM",
+    "fluids"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "lpm_cavity_ghia v1.0.0",
+    "decisao": "REVIEW",
+    "score": 0.6666666666666666,
+    "cobertura": 1.0,
+    "motivos": [
+      "worst of the 80 stored held-out designs: 0.2333 against the family's tolerance 0.1: falhou",
+      "score 0.67 abaixo do m\u00ednimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.0,
+        "limit": 1e-06,
+        "source": "steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982) -- Ghia, Ghia & Shin (",
+        "reason": ""
+      },
+      {
+        "name": "held-out heldout/relative_l2 within the zoo acceptance limit",
+        "status": "supports",
+        "critical": true,
+        "weight": 1.0,
+        "value": 0.08728002968450946,
+        "limit": 0.10500000000000001,
+        "source": "independent reference",
+        "reason": ""
+      },
+      {
+        "name": "worst of the 80 stored held-out designs: 0.2333 against the family's tolerance 0.1",
+        "status": "contradicts",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the family's reference (steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982))",
+        "reason": ""
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
+    "by": "scripts/zoo/build_lpm.py",
+    "decision": "REVIEW",
+    "at": "2026-12-03T21:11:33.706946+00:00"
+  }
+}

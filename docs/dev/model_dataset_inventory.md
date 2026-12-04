@@ -158,6 +158,25 @@ download.
 | Bumper-beam DoE (exp. 03) | **Excluded.** It is 11 GB, not in git, and its input deck is CC BY-NC. |
 | Free-surface trough package | **Not shipped.** It is 4 interFoam runs, not a dataset, and the 5 mm and 10 mm meshes settle into different flow states (not mesh-converged). |
 
+## Batch 2026-12-03: the seven LPM design spaces
+
+The LPM campaign (`docs/campaign/modelos-verificados.md`) fitted and audited seven design spaces, and their models
+lived only in `~/lpm-campaign` — outside the repository, loadable by nobody who did not run the campaign. They now ship
+in the `experimental` tier, built by `scripts/zoo/build_lpm.py` from the campaign's own `model.pt` and `card.json`.
+
+| Model | Verdict | Reason |
+|---|---|---|
+| `lpm_airfoil`, `lpm_car`, `lpm_cavity_ghia` | **Shipped, experimental, REVIEW** | Held-out relative L2 meets the family's tolerance (0.108 vs 0.13, 0.130 vs 0.14, 0.087 vs 0.10) and beats the constant-field baseline 7–11×. The trust report is REVIEW, not APPROVED: no solver or measurement outside this repository has been compared with them yet, which is what the LPM card has always said (`not_verified_until_independent_review`). |
+| `lpm_nozzle`, `lpm_reservoir_opm`, `lpm_fin`, `lpm_shift_wing` | **Shipped, experimental, REJECT** | They beat the baseline 4–15× but **miss the tolerance their own family declared** (0.042 vs 0.02, 0.157 vs 0.10, 0.204 vs 0.05, 0.347 vs 0.15). The card publishes the measured number and the failed gate; the override records that they are published as fine-tuning bases, not as verified models. |
+| the other ~40 design spaces in `pinneapple_neural.lpm_pipeline.families()` | **Not shipped** | No auditor fitted them. The campaign fitted seven. |
+| `pp_exchanger` (a fitted run exists in the campaign directory) | **Not shipped** | Its run predates the audit and is not in `docs/campaign/modelos-verificados.md`; refit it and it goes through the same script. |
+| `zhu_solidification_1d` (issue #3150) | **Shipped, verified** | Its reference is the study's own independent similarity solution, computed here and bundled, so the zoo recomputes every metric (RMSE 0.0032 K, all checks pass). |
+| `coldplate_pod_nn`, `windfarm_fno` (issue #3150) | **Shipped, experimental** | Reload-tested checkpoints with the studies' own numbers on the card. Their reference archives are external (a journal dataset and a Zenodo archive), so the zoo publishes the measurement and records that it did not recompute it. |
+| the OpenFOAM, CalculiX, SU2 and OPM runs kept on this machine | **Not models, but datasets** | `sim_su2_naca0012_euler` and `sim_calculix_pipe_param` ship as evidence datasets (`scripts/zoo/build_simdata.py`). Still to extract: the NACA 0012 RANS mesh ladder (`~/cfd-294`), the Ahmed body (`~/ahmed-294`), the CHT heat exchanger (`~/he-mvp-run`), the channel jet (`~/canal-jato-work`) and SPE10 under OPM Flow (`~/simr-data`, 4.4 GB) — the fields are there, the extraction is what is missing. |
+
+Every one of these releases carries a held-out sample (up to 150 designs) so that `pp.zoo.evaluate` recomputes the
+metrics instead of trusting the card, and the campaign's full-set number beside it under `campaign/`.
+
 Everything excluded for client provenance has been left out of this document on purpose.
 
 ## How to add a model or dataset

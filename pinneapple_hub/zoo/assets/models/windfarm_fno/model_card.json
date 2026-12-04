@@ -1,0 +1,276 @@
+{
+  "name": "windfarm_fno",
+  "description": "A compact FNO2d (width 16, 8x8 modes, three blocks) maps turbine occupancy and the supplied upstream speed to a 50x50 steady velocity plane: u/Uin - 1 and v/Uin on the coarse grid. Call predict_layout(turbines, inlet_m_s) with the rotor pixel coordinates of the 400x400 crop.",
+  "task": "Wind farm: steady velocity plane from the turbine layout and the upstream speed",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "turbines",
+      "unit": "pixel",
+      "description": "rotor pixel coordinates (n, 2) on the 400x400 crop"
+    },
+    {
+      "name": "inlet_m_s",
+      "unit": "m/s",
+      "description": "supplied upstream speed"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "u_m_s",
+      "unit": "m/s",
+      "description": "streamwise velocity on the 50x50 grid"
+    },
+    {
+      "name": "v_m_s",
+      "unit": "m/s",
+      "description": "crosswind velocity on the 50x50 grid"
+    }
+  ],
+  "validity_range": {
+    "grid": 50,
+    "turbine_pixels": [
+      0,
+      399
+    ],
+    "regime": "the layouts of the published PI-DeepWFLO archive; steady 2-D"
+  },
+  "known_limitations": [
+    "Not the authors' PI-DeepWFLO architecture and not a CFD replacement: a coarse-resolution field baseline.",
+    "The reference fields are the Zenodo archive 10.5281/zenodo.15809637, not shipped here: the card's metrics are the study's measured values.",
+    "Downstream power is a proxy: the study reports Spearman 0.903 on 16 held-out layouts and only 1 of 3 top layouts matched, which is not an AEP claim."
+  ],
+  "architecture": "FNO2d",
+  "architecture_config": {
+    "in_channels": 2,
+    "out_channels": 2,
+    "width": 16,
+    "modes1": 8,
+    "modes2": 8,
+    "layers": 3,
+    "use_grid": true,
+    "padding": 5
+  },
+  "equations": [],
+  "domain_bounds": {},
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "epochs": 32,
+    "seed": 42,
+    "optimizer": "AdamW lr 0.002, batch 8",
+    "split": "layout-grouped 96/16/16",
+    "script": "benchmarks/industrial/pi_deepwflo/run_fno.py"
+  },
+  "data_lineage": {
+    "family": "pi_deepwflo",
+    "reference_source": "doi:10.5281/zenodo.15809637",
+    "artifact": "benchmarks/industrial/pi_deepwflo/models/pinneapple-fno-seed42.npz",
+    "case_ids": {
+      "train": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        7,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        31,
+        34,
+        36,
+        37,
+        38,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        47,
+        48,
+        50,
+        51,
+        54,
+        56,
+        57,
+        58,
+        60,
+        61,
+        63,
+        64,
+        65,
+        66,
+        67,
+        69,
+        70,
+        71,
+        72,
+        76,
+        77,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        99,
+        100,
+        101,
+        102,
+        103,
+        105,
+        106,
+        108,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        127
+      ],
+      "validation": [
+        1,
+        6,
+        8,
+        49,
+        53,
+        68,
+        74,
+        75,
+        79,
+        96,
+        104,
+        107,
+        109,
+        110,
+        125,
+        126
+      ],
+      "test": [
+        10,
+        30,
+        32,
+        33,
+        35,
+        39,
+        46,
+        52,
+        55,
+        59,
+        62,
+        73,
+        78,
+        84,
+        97,
+        98
+      ]
+    }
+  },
+  "cost": {
+    "train_seconds": 12.42213500899993,
+    "inference_seconds": 0.029114413000115746
+  },
+  "validation_metrics": {
+    "published/u_rmse_m_s": 0.30811527862550786,
+    "published/v_rmse_m_s": 0.20170394394100327,
+    "published/u_r2": 0.9882302682486118,
+    "published/wake_u_rmse_m_s": 0.6825308951329478,
+    "published/wake_cells_fraction": 0.100675
+  },
+  "reference_source": "The public PI-DeepWFLO CFD archive (doi:10.5281/zenodo.15809637), 16 held-out layouts.",
+  "provenance": {
+    "solver": "fno",
+    "library_version": "1.0.1",
+    "seed": 42,
+    "data_hash": "sha256:a1b68b1cc17b4d62dba9bca41ddde8fcdd1c629994d6e5337b0e6d7c9904b53b",
+    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23"
+  },
+  "citation": "PI-DeepWFLO public archive doi:10.5281/zenodo.15809637",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "wind energy",
+    "neural operator",
+    "FNO",
+    "surrogate"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "windfarm_fno v1.0.0",
+    "decisao": "REVIEW",
+    "score": null,
+    "cobertura": 0.0,
+    "motivos": [
+      "card metrics reproduced on the stored reference (max relative difference): n\u00e3o executada \u2014 the reference cases are external to this repository (see the card's data_lineage)",
+      "the reference fields are the Zenodo archive 10.5281/zenodo.15809637, not bundled; the card's metrics are the study's measured values: n\u00e3o executada \u2014 reference archive not bundled",
+      "cobertura 0% abaixo do m\u00ednimo de 60%"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "not_run",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": 0.001,
+        "source": "The public PI-DeepWFLO CFD archive (doi:10.5281/zenodo.15809637), 16 held-out layouts.",
+        "reason": "the reference cases are external to this repository (see the card's data_lineage)"
+      },
+      {
+        "name": "the reference fields are the Zenodo archive 10.5281/zenodo.15809637, not bundled; the card's metrics are the study's measured values",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "benchmarks/industrial/pi_deepwflo/wind_fno_results.json",
+        "reason": "reference archive not bundled"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: REVIEW; measured against a Zenodo archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them",
+    "by": "scripts/zoo/build_industrial.py",
+    "decision": "REVIEW",
+    "at": "2026-12-03T22:01:16.122907+00:00"
+  }
+}

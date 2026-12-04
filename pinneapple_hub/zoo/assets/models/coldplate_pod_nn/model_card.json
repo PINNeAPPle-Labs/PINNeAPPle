@@ -1,0 +1,168 @@
+{
+  "name": "coldplate_pod_nn",
+  "description": "Four spatial POD modes plus a 6 -> 64 -> 64 -> 32 -> 4 MLP (ReLU, dropout 0.1) map two chip heat fluxes, two inlet mass flow rates and two inlet temperatures to the temperature on the cold plate's mid-plane (11 110 nodes). Three seeds are shipped; their spread is the uncertainty.",
+  "task": "Dual-chip cold plate: mid-plane temperature field from six operating conditions",
+  "version": "1.0.0",
+  "inputs": [
+    {
+      "name": "chip1_thermal_heat_flux",
+      "unit": "W/m^2",
+      "description": "chip1.thermal.heat_flux (the study's own field name)"
+    },
+    {
+      "name": "chip2_thermal_heat_flux",
+      "unit": "W/m^2",
+      "description": "chip2.thermal.heat_flux (the study's own field name)"
+    },
+    {
+      "name": "inlet1_momentum_mass_flow_rate",
+      "unit": "kg/s",
+      "description": "inlet1.momentum.mass_flow_rate (the study's own field name)"
+    },
+    {
+      "name": "inlet1_thermal_total_temperature",
+      "unit": "K",
+      "description": "inlet1.thermal.total_temperature (the study's own field name)"
+    },
+    {
+      "name": "inlet2_momentum_mass_flow_rate",
+      "unit": "kg/s",
+      "description": "inlet2.momentum.mass_flow_rate (the study's own field name)"
+    },
+    {
+      "name": "inlet2_thermal_total_temperature",
+      "unit": "K",
+      "description": "inlet2.thermal.total_temperature (the study's own field name)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K",
+      "description": "mid-plane temperature, 11110 nodes"
+    },
+    {
+      "name": "temperature_std_k",
+      "unit": "K",
+      "description": "spread across the three seeds"
+    }
+  ],
+  "validity_range": {
+    "note": "the study's supported conditions: cases 1-100 of the published dataset",
+    "nodes": 11110
+  },
+  "known_limitations": [
+    "The reference fields are the published CFD archive (doi:10.1016/j.aitf.2026.100040), not shipped here: the card's metrics are the study's measured values and the zoo did not recompute them.",
+    "70 of the 400 test cases fall outside the development box; their error is reported separately in the study's results.",
+    "Simulation reference, not experimental validation; 2-D mid-plane, not the volumetric field."
+  ],
+  "architecture": "POD(4) + MLP 6-64-64-32-4",
+  "architecture_config": {
+    "pod_modes": 4,
+    "mlp": [
+      6,
+      64,
+      64,
+      32,
+      4
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "equations": [],
+  "domain_bounds": {},
+  "boundary_conditions": {},
+  "initial_condition": {},
+  "training_config": {
+    "source": "benchmarks/industrial/curl_hu_coldplate/run.py",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "epochs": [
+      388,
+      327,
+      443
+    ]
+  },
+  "data_lineage": {
+    "family": "curl_hu_coldplate",
+    "reference_source": "doi:10.1016/j.aitf.2026.100040",
+    "artifact": "benchmarks/industrial/curl_hu_coldplate/models/pinneapple-coldplate-pod-nn.npz",
+    "inputs_sha256": "620490ff6fddaa7fd05fd56aac6e24a572e67cdb7b6e7f2ada40cdce54cf8be7"
+  },
+  "cost": {
+    "train_seconds": 7.301308156000005,
+    "inference_seconds": 0.00994311149997884
+  },
+  "validation_metrics": {
+    "published/mae_k": 1.4481894712469685,
+    "published/rmse_k": 1.9725927297549333,
+    "published/r2": 0.9981548032413817,
+    "published/peak_mae_k": 3.1957512622385162,
+    "published/inside_box_mae_k": 1.3762107466146685
+  },
+  "reference_source": "The published CFD dataset of Curl & Hu (doi:10.1016/j.aitf.2026.100040), 400 held-out test fields; the study reports MAE 1.448 K, RMSE 1.973 K, R2 0.99815 on them.",
+  "provenance": {
+    "solver": "pod-nn",
+    "library_version": "1.0.1",
+    "seed": 42,
+    "data_hash": "sha256:0f6f81a5b0bad8e58c24120c82ac71f28f5c65d96ec542144c93fa3739bf4e3a",
+    "commit": "1b2f30629270b6644e2853d5478ed526fa75cb23"
+  },
+  "citation": "Curl & Hu (2026) doi:10.1016/j.aitf.2026.100040",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "heat transfer",
+    "electronics cooling",
+    "POD",
+    "surrogate"
+  ],
+  "pinneapple_version": "1.0.1",
+  "trust_report": {
+    "modelo": "coldplate_pod_nn v1.0.0",
+    "decisao": "REVIEW",
+    "score": null,
+    "cobertura": 0.0,
+    "motivos": [
+      "card metrics reproduced on the stored reference (max relative difference): n\u00e3o executada \u2014 the reference cases are external to this repository (see the card's data_lineage)",
+      "the reference cases are external to this repository (doi:10.1016/j.aitf.2026.100040); the card's metrics are the study's measured values and the zoo did not recompute them here: n\u00e3o executada \u2014 reference archive not bundled",
+      "cobertura 0% abaixo do m\u00ednimo de 60%"
+    ],
+    "checagens": [
+      {
+        "name": "card metrics reproduced on the stored reference (max relative difference)",
+        "status": "not_run",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": 0.001,
+        "source": "The published CFD dataset of Curl & Hu (doi:10.1016/j.aitf.2026.100040), 400 held-out test fields; the study reports MAE",
+        "reason": "the reference cases are external to this repository (see the card's data_lineage)"
+      },
+      {
+        "name": "the reference cases are external to this repository (doi:10.1016/j.aitf.2026.100040); the card's metrics are the study's measured values and the zoo did not recompute them here",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "the study's RESULTS.md",
+        "reason": "reference archive not bundled"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "trust_override": {
+    "reason": "experimental tier: REVIEW; measured against a published archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them",
+    "by": "scripts/zoo/build_industrial.py",
+    "decision": "REVIEW",
+    "at": "2026-12-03T22:00:55.596928+00:00"
+  }
+}

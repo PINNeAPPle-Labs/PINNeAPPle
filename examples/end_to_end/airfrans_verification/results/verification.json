@@ -559,7 +559,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.741Z"
+     "created_at": "2026-12-04T01:39:38.407Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -574,7 +574,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.742Z"
+     "created_at": "2026-12-04T01:39:38.407Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -589,7 +589,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.742Z"
+     "created_at": "2026-12-04T01:39:38.407Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -604,7 +604,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.742Z"
+     "created_at": "2026-12-04T01:39:38.408Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -619,7 +619,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.743Z"
+     "created_at": "2026-12-04T01:39:38.408Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -634,7 +634,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.745Z"
+     "created_at": "2026-12-04T01:39:38.410Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -649,7 +649,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.745Z"
+     "created_at": "2026-12-04T01:39:38.410Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -664,7 +664,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.745Z"
+     "created_at": "2026-12-04T01:39:38.411Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -679,7 +679,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.746Z"
+     "created_at": "2026-12-04T01:39:38.411Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -694,7 +694,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.746Z"
+     "created_at": "2026-12-04T01:39:38.412Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -709,7 +709,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.747Z"
+     "created_at": "2026-12-04T01:39:38.412Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -724,7 +724,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.747Z"
+     "created_at": "2026-12-04T01:39:38.413Z"
     }
    ],
    "per_case_detail": {
@@ -733,6 +733,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 1.897237078710145e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9990866073803194,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0020104995148052295,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 409.01228877492093,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 16.259857263915084,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -743,6 +846,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.836273945328764e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9931470827540809,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.04784865717427795,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 195.66467414121635,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 27.91077328679718,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -753,6 +959,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 4.302177729452245e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9766820616642563,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.027409305952657524,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 863.9614942169525,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": true,
+       "value": 6.456888287390737,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "reference_cd"
      ]
@@ -762,6 +1071,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.2457031525514266e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9915099434925388,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.1520524876418865,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 107.2243426193375,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 264.5207773769506,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -773,6 +1185,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.0042608940295284e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9995488744665398,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.08865638357478345,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 22.661121109180304,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 44.700834486412326,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -784,6 +1299,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.922595471799722e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9787122458628305,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.06706587743766147,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 74.28188991453996,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 35.65660332778353,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow (Hess-Smith panels, Kutta)",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1358,7 +1976,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.849Z"
+     "created_at": "2026-12-04T01:39:38.510Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -1373,7 +1991,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.850Z"
+     "created_at": "2026-12-04T01:39:38.510Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -1388,7 +2006,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.850Z"
+     "created_at": "2026-12-04T01:39:38.510Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -1403,7 +2021,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.853Z"
+     "created_at": "2026-12-04T01:39:38.513Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -1418,7 +2036,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.853Z"
+     "created_at": "2026-12-04T01:39:38.513Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -1433,7 +2051,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.854Z"
+     "created_at": "2026-12-04T01:39:38.514Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -1448,7 +2066,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.854Z"
+     "created_at": "2026-12-04T01:39:38.514Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -1463,7 +2081,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.854Z"
+     "created_at": "2026-12-04T01:39:38.515Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -1478,7 +2096,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.855Z"
+     "created_at": "2026-12-04T01:39:38.515Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -1493,7 +2111,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.855Z"
+     "created_at": "2026-12-04T01:39:38.516Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -1508,7 +2126,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.856Z"
+     "created_at": "2026-12-04T01:39:38.517Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -1523,7 +2141,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.856Z"
+     "created_at": "2026-12-04T01:39:38.517Z"
     }
    ],
    "per_case_detail": {
@@ -1532,6 +2150,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 1.897237078710145e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.008321767646897982,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9990866073803194,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0020104995148052295,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 326.54276896700895,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 16.259857263915084,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -1542,6 +2263,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.836273945328764e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.005295824769349127,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9931470827540809,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.04784865717427795,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 141.94257288042232,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 27.91077328679718,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -1552,6 +2376,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 4.302177729452245e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.00876768556424485,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9766820616642563,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": true,
+       "value": 0.027409305952657524,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 792.5428084366292,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": true,
+       "value": 6.456888287390737,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "reference_cd"
      ]
@@ -1561,6 +2488,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.2457031525514266e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.006808743667573954,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9915099434925388,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.1520524876418865,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 28.22998028093857,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 264.5207773769506,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1572,6 +2602,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.0042608940295284e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.00956813356667371,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9995488744665398,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.08865638357478345,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 74.22175815535184,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 44.700834486412326,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1583,6 +2716,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_penetration",
+       "category": "verification",
+       "passed": true,
+       "value": 3.922595471799722e-05,
+       "threshold": 0.01,
+       "message": "the no-penetration condition holds on every panel",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "no_slip_wall",
+       "category": "physics",
+       "passed": null,
+       "value": null,
+       "threshold": null,
+       "message": "an inviscid model has no wall shear to impose: the check does not apply",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.005874792474733619,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9787122458628305,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "kutta_joukowski",
+       "category": "physics",
+       "passed": false,
+       "value": 0.06706587743766147,
+       "threshold": 0.05,
+       "message": "the lift the pressure integrates to matches the lift the circulation implies",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 21.84268105021325,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 35.65660332778353,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Potential flow + integral boundary layer",
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -2138,7 +3374,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.899Z"
+     "created_at": "2026-12-04T01:39:38.562Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -2153,7 +3389,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.899Z"
+     "created_at": "2026-12-04T01:39:38.562Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -2168,7 +3404,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.900Z"
+     "created_at": "2026-12-04T01:39:38.563Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -2183,7 +3419,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.900Z"
+     "created_at": "2026-12-04T01:39:38.563Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -2198,7 +3434,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.901Z"
+     "created_at": "2026-12-04T01:39:38.564Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -2213,7 +3449,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.901Z"
+     "created_at": "2026-12-04T01:39:38.564Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -2228,7 +3464,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.902Z"
+     "created_at": "2026-12-04T01:39:38.565Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -2243,7 +3479,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.902Z"
+     "created_at": "2026-12-04T01:39:38.565Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -2258,7 +3494,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.903Z"
+     "created_at": "2026-12-04T01:39:38.566Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -2273,7 +3509,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.903Z"
+     "created_at": "2026-12-04T01:39:38.566Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -2288,7 +3524,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.903Z"
+     "created_at": "2026-12-04T01:39:38.567Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -2303,7 +3539,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.904Z"
+     "created_at": "2026-12-04T01:39:38.567Z"
     }
    ],
    "per_case_detail": {
@@ -2312,6 +3548,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0010030944302797204,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0988996171357179e-13,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0010030944302797204,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9975854943103141,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 73.37506104256549,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 78.19929472620827,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2322,6 +3661,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014416358538961038,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 2.2777231489801153e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014416358538961038,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9697942316698094,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 72.36253940477988,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 40.24323202958385,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2332,6 +3774,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.015248656454145854,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.5484523385733695e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.015248656454145854,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0030142408514187,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 60.342841265066305,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 13.021927651483633,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2342,6 +3887,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0031382093146053946,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 6.993104012531504e-14,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0031382093146053946,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0028079903982943,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 45.64933169016807,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 245.34895193416912,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2352,6 +4000,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.011463197228171828,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.398603455271541e-13,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.011463197228171828,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9900327195611686,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 46.75108147723084,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 90.16754068071967,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2362,6 +4113,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.012663947927372628,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.628369314388145e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.012663947927372628,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9874748257324092,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 36.11068944985651,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 86.68399292875108,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "Laminar RANS (no turbulence model)",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2981,7 +4835,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.945Z"
+     "created_at": "2026-12-04T01:39:38.616Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -2996,7 +4850,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.946Z"
+     "created_at": "2026-12-04T01:39:38.617Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -3011,7 +4865,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.947Z"
+     "created_at": "2026-12-04T01:39:38.618Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -3026,7 +4880,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.947Z"
+     "created_at": "2026-12-04T01:39:38.618Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -3041,7 +4895,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.948Z"
+     "created_at": "2026-12-04T01:39:38.619Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -3056,7 +4910,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.948Z"
+     "created_at": "2026-12-04T01:39:38.619Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -3071,7 +4925,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.949Z"
+     "created_at": "2026-12-04T01:39:38.620Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -3086,7 +4940,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.949Z"
+     "created_at": "2026-12-04T01:39:38.620Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -3101,7 +4955,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.950Z"
+     "created_at": "2026-12-04T01:39:38.621Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -3116,7 +4970,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.950Z"
+     "created_at": "2026-12-04T01:39:38.621Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -3131,7 +4985,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.951Z"
+     "created_at": "2026-12-04T01:39:38.622Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -3146,7 +5000,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.951Z"
+     "created_at": "2026-12-04T01:39:38.623Z"
     }
    ],
    "per_case_detail": {
@@ -3155,6 +5009,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0013189979354945056,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 7.992044526172748e-14,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0013189979354945056,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9979044344532763,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 69.97441701880186,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 87.44737435851506,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3165,6 +5122,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014398485189210788,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 2.1977558661845364e-13,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014398485189210788,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9716690525008275,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 73.19371815613836,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 38.84947654645683,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3175,6 +5235,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014658353849050948,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.168828922537557e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014658353849050948,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0010601250948272,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 54.073095622961254,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": true,
+       "value": 8.72696226958849,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd"
      ]
@@ -3184,6 +5347,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0034508471299400595,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 7.992044526172748e-14,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0034508471299400595,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0028812770467506,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 38.17038544290843,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 241.14962848002003,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3194,6 +5460,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.01129911930979021,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 3.946051818637386e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.01129911930979021,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9905255148997231,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 46.382706634586484,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 83.58811666001516,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3204,6 +5573,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.012591946027272729,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.4985061802530453e-13,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.012591946027272729,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9918804284033181,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 38.1730517676331,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 79.73750004016532,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-function mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3821,7 +6293,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.994Z"
+     "created_at": "2026-12-04T01:39:38.672Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -3836,7 +6308,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.994Z"
+     "created_at": "2026-12-04T01:39:38.672Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -3851,7 +6323,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.994Z"
+     "created_at": "2026-12-04T01:39:38.675Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -3866,7 +6338,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.996Z"
+     "created_at": "2026-12-04T01:39:38.675Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -3881,7 +6353,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.997Z"
+     "created_at": "2026-12-04T01:39:38.676Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -3896,7 +6368,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.998Z"
+     "created_at": "2026-12-04T01:39:38.677Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -3911,7 +6383,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.998Z"
+     "created_at": "2026-12-04T01:39:38.677Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -3926,7 +6398,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:56.999Z"
+     "created_at": "2026-12-04T01:39:38.678Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -3941,7 +6413,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:56.999Z"
+     "created_at": "2026-12-04T01:39:38.679Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -3956,7 +6428,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:57.000Z"
+     "created_at": "2026-12-04T01:39:38.679Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -3971,7 +6443,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:32:57.000Z"
+     "created_at": "2026-12-04T01:39:38.680Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -3986,13 +6458,13 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:32:57.001Z"
+     "created_at": "2026-12-04T01:39:38.681Z"
     }
    ],
    "per_case_detail": {
     "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254": {
      "status": "validated",
-     "reason": "approved by Yan Barros at 2026-12-04T01:32:57.175Z for the scope recorded in the review: {'case': 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254', 'quantities': ['cl', 'cd'], 'tolerance_pct': 10.0}",
+     "reason": "approved by Yan Barros at 2026-12-04T01:39:38.863Z for the scope recorded in the review: {'case': 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254', 'quantities': ['cl', 'cd'], 'tolerance_pct': 10.0}",
      "reviewed": true,
      "review": {
       "reviewer": "Yan Barros",
@@ -4008,6 +6480,109 @@
        "tolerance_pct": 10.0
       }
      },
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0031182930402897106,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 8.990898303640193e-14,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0031182930402897106,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0026308872172764,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": true,
+       "value": 7.970197786206344,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": true,
+       "value": 2.287132132437803,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": []
     },
     "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438": {
@@ -4015,6 +6590,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014525008045754245,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 6.793211826394696e-13,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.014525008045754245,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.002996356016017,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 90.03963755207076,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 22.178882363370718,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -4025,6 +6703,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.01421153860732113,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.813646455239848e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.01421153860732113,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0027841969835305,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 49.05720337774733,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": true,
+       "value": 5.822661791004932,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": [
       "reference_cd"
      ]
@@ -4034,6 +6815,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0042435205043094846,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.6638600219831545e-14,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.0042435205043094846,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.004377133229743,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 14.514439177347393,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 142.73239475049854,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -4044,6 +6928,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.009013949609417636,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 1.5307824452470697e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.009013949609417636,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 1.0006470316339895,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 22.63943307228003,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 33.404842209317295,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -4054,6 +7041,109 @@
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
      "review": null,
+     "checks": [
+      {
+       "check_id": "ran_every_case",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "1 of 1 cases produced an answer",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "finite_values",
+       "category": "verification",
+       "passed": true,
+       "value": null,
+       "threshold": null,
+       "message": "every coefficient is a finite number",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "solver_converged",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "simpleFoam finished on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "mesh_quality",
+       "category": "verification",
+       "passed": true,
+       "value": 1.0,
+       "threshold": 1.0,
+       "message": "checkMesh passed on every case",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "wall_friction_present",
+       "category": "physics",
+       "passed": true,
+       "value": 0.010515697723793677,
+       "threshold": 0.0,
+       "message": "the wall carries friction, which a slipping wall would not",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "drag_decomposition",
+       "category": "physics",
+       "passed": true,
+       "value": 3.327785963458396e-12,
+       "threshold": 1e-08,
+       "message": "drag is the sum of its pressure and viscous parts",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "friction_non_negative",
+       "category": "physics",
+       "passed": true,
+       "value": 0.010515697723793677,
+       "threshold": 0.0,
+       "message": "the viscous part of drag is not negative",
+       "critical": false,
+       "evidence": ""
+      },
+      {
+       "check_id": "stagnation_pressure",
+       "category": "physics",
+       "passed": true,
+       "value": 0.9970815434475646,
+       "threshold": 0.85,
+       "message": "a stagnation point on the section reaches Cp = 1",
+       "critical": true,
+       "evidence": ""
+      },
+      {
+       "check_id": "reference_cd",
+       "category": "validation",
+       "passed": false,
+       "value": 28.047447416663807,
+       "threshold": 10.0,
+       "message": "worst cd error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      },
+      {
+       "check_id": "reference_cl",
+       "category": "validation",
+       "passed": false,
+       "value": 23.837561334382844,
+       "threshold": 10.0,
+       "message": "worst cl error over the cases against the release",
+       "critical": true,
+       "evidence": "results/simulations"
+      }
+     ],
+     "title": "RANS k-omega SST, wall-refined mesh",
      "failed": [
       "reference_cd",
       "reference_cl"

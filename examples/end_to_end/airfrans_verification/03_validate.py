@@ -100,6 +100,7 @@ def main() -> int:
         judgements[variant]["per_case_detail"] = {
             case_id: {"status": detail["status"], "reason": detail["reason"],
                       "reviewed": detail.get("reviewed", False), "review": detail.get("review"),
+                      "checks": detail["checks"], "title": detail["title"],
                       "failed": [c["check_id"] for c in detail["checks"] if c["passed"] is False]}
             for case_id, detail in per_case_detail.items()}
         judgements[variant]["per_case"] = per_case_status

@@ -49,13 +49,16 @@ def main() -> int:
         drawn = [c for c in usable if per_case[c].get("cp_field")]
         worst = drawn[0] if drawn else usable[0]
         identity = CaseIdentity.from_name(worst)
-        figures.method_figure(identity, per_case[worst], truth[worst], judged, errors[worst],
+        # the picture is of one case, so it carries that case's verdict and not the method's aggregate
+        detail = (verification["judgements"][variant].get("per_case_detail") or {}).get(worst, judged)
+        figures.method_figure(identity, per_case[worst], truth[worst], detail, errors[worst],
                               os.path.join(FIGURES, f"{variant}.png"))
-        rows.append({"variant": variant, "title": judged["title"], "status": judged["status"],
+        rows.append({"variant": variant, "title": judged["title"], "status": detail["status"],
+                     "method_status": judged["status"], "case": worst,
                      "n_cases": len(per_case), "n_usable": len(usable),
-                     "reason": judged["reason"], "errors": errors, "worst_case": worst,
+                     "reason": detail["reason"], "errors": errors, "worst_case": worst,
                      "figure": f"figures/{variant}.png",
-                     "checks": {c["check_id"]: c["passed"] for c in judged["checks"]}})
+                     "checks": {c["check_id"]: c["passed"] for c in detail["checks"]}})
     figures.parity_figure(rows, os.path.join(FIGURES, "parity.png"),
                           tolerance_pct=verification["tolerance_pct"])
     figures.detection_figure(verification["detection"], os.path.join(FIGURES, "detection.png"))
@@ -156,7 +159,10 @@ def main() -> int:
 
     lines += ["## Each method, and what the layer said", ""]
     for row in rows:
-        lines += [f"### {row['title']}", "", f"![{row['variant']}]({row['figure']})", "",
+        lines += [f"### {row['title']}", "",
+                  f"The picture is of `{row['case']}`; the verdict below is that case's. The method as a whole is "
+                  f"**{row['method_status']}** over the six.", "",
+                  f"![{row['variant']}]({row['figure']})", "",
                   f"**{row['status'].upper()}** — {row['reason']}", ""]
         checks = row["checks"]
         ran = [k for k, v in checks.items() if v is not None]

@@ -89,12 +89,14 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ### Potential flow (Hess-Smith panels, Kutta)
 
+The picture is of `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`; the verdict below is that case's. The method as a whole is **failed** over the six.
+
 ![potential](figures/potential.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)
 
 - checks that ran: `ran_every_case`, `finite_values`, `no_penetration`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `kutta_joukowski`, `reference_cd`, `reference_cl`
-- checks that failed: `kutta_joukowski`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
 - checks that did not apply: `no_slip_wall`
 
 6 of 6 cases produced an answer.
@@ -110,12 +112,14 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ### Potential flow + integral boundary layer
 
+The picture is of `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`; the verdict below is that case's. The method as a whole is **failed** over the six.
+
 ![integral](figures/integral.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)
 
 - checks that ran: `ran_every_case`, `finite_values`, `no_penetration`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `kutta_joukowski`, `reference_cd`, `reference_cl`
-- checks that failed: `kutta_joukowski`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
 - checks that did not apply: `no_slip_wall`
 
 6 of 6 cases produced an answer.
@@ -131,9 +135,11 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ### Laminar RANS (no turbulence model)
 
+The picture is of `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`; the verdict below is that case's. The method as a whole is **failed** over the six.
+
 ![laminar](figures/laminar.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)
 
 - checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
 - checks that failed: `reference_cd`, `reference_cl`
@@ -151,12 +157,14 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ### RANS k-omega SST, wall-function mesh
 
+The picture is of `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`; the verdict below is that case's. The method as a whole is **failed** over the six.
+
 ![rans_coarse](figures/rans_coarse.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (A mandatory check failed); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance); VP-015 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)
 
-- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
-- checks that failed: `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
 
 6 of 6 cases produced an answer.
 
@@ -171,12 +179,13 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ### RANS k-omega SST, wall-refined mesh
 
+The picture is of `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`; the verdict below is that case's. The method as a whole is **failed** over the six.
+
 ![rans_wall](figures/rans_wall.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (A mandatory check failed); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)
+**VALIDATED** — approved by Yan Barros at 2026-12-04T01:39:38.863Z for the scope recorded in the review: {'case': 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254', 'quantities': ['cl', 'cd'], 'tolerance_pct': 10.0}
 
-- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
-- checks that failed: `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
 
 6 of 6 cases produced an answer.
 

@@ -1,0 +1,210 @@
+{
+ "support_root": "/tmp/fbs/support/airfrans",
+ "available_cases": 355,
+ "cases": [
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+    "speed_ms": 80.803,
+    "aoa_deg": -4.91,
+    "camber": 0.01694,
+    "camber_position": 0.6653,
+    "thickness": 0.18254,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "2718",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 5213719.631570102,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": -64.39702290514985,
+    "force_y": -1205.2869394052561,
+    "force_pressure_x": -91.8197411471823,
+    "force_pressure_y": -1203.1421457184204,
+    "force_viscous_x": 27.42271824203245,
+    "force_viscous_y": -2.144793686835803,
+    "cd": 0.010090719172708955,
+    "cdp": 0.0029741466175158405,
+    "cdv": 0.0071165725551931135,
+    "cl": -0.3121270393975016,
+    "clp": -0.31218142721905834,
+    "clv": 5.4387821556782036e-05
+   },
+   "truth_sha256": "b3f93ab7b2f9fd684d2a0abad2fe3f3001349e0795e71109f9cc671860a19497",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  },
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438",
+    "speed_ms": 90.036,
+    "aoa_deg": -0.06,
+    "camber": 0.06959,
+    "camber_position": 0.5619,
+    "thickness": 0.10438,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "7610",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 5809468.222071528,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": 51.548314884174346,
+    "force_y": 4051.8122168937252,
+    "force_pressure_x": 18.37914358899617,
+    "force_pressure_y": 4050.302344620342,
+    "force_viscous_x": 33.169171295178174,
+    "force_viscous_y": 1.5098722733831431,
+    "cd": 0.009857813907241894,
+    "cdp": 0.00294611120180976,
+    "cdv": 0.006911702705432134,
+    "cl": 0.8443572303229051,
+    "clp": 0.8440353539351452,
+    "clv": 0.0003218763877599181
+   },
+   "truth_sha256": "b810c763f38dee19f1c72e642fb545c5dc75c830e7418a37e3b2f9146699500a",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  },
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618",
+    "speed_ms": 33.012,
+    "aoa_deg": 6.968,
+    "camber": 0.01841,
+    "camber_position": 0.484,
+    "thickness": 0.05618,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "2506",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 2130060.919488041,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": -67.01312973956409,
+    "force_y": 613.5924188733758,
+    "force_pressure_x": -71.28828283204909,
+    "force_pressure_y": 613.1666464517313,
+    "force_viscous_x": 4.275153092485005,
+    "force_viscous_y": 0.4257724216445581,
+    "cd": 0.012276458840496444,
+    "cdp": 0.005618417765336771,
+    "cdv": 0.006658041075159674,
+    "cl": 0.95670727072973,
+    "clp": 0.9568560997196023,
+    "clv": -0.00014882898987222915
+   },
+   "truth_sha256": "0bc2fecdd72fbf15cc84e252516281ebe157cc1b6b7a7ebcdc2de1b3f66689e4",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  },
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129",
+    "speed_ms": 81.115,
+    "aoa_deg": -3.901,
+    "camber": 0.04771,
+    "camber_position": 0.2338,
+    "thickness": 0.11129,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "5211",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 5233851.068831712,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": 45.70717704760721,
+    "force_y": 176.82489687914438,
+    "force_pressure_x": 19.990481058144965,
+    "force_pressure_y": 177.87310014354202,
+    "force_viscous_x": 25.716695989462245,
+    "force_viscous_y": -1.0482032643976376,
+    "cd": 0.008619277966200182,
+    "cdp": 0.002013642429813738,
+    "cdv": 0.006605635536386444,
+    "cl": 0.04609203074438224,
+    "clp": 0.045911333425491675,
+    "clv": 0.00018069731889056923
+   },
+   "truth_sha256": "b8c2d861930c4af54f9f16480d96e20d300e2396c5937e19e998e36ee453676f",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  },
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903",
+    "speed_ms": 49.984,
+    "aoa_deg": -2.893,
+    "camber": 0.06476,
+    "camber_position": 0.5264,
+    "thickness": 0.10903,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "6511",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 3225159.4874497233,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": 47.690066226071295,
+    "force_y": 654.298434781033,
+    "force_pressure_x": 36.777091115715095,
+    "force_pressure_y": 654.3115163243704,
+    "force_viscous_x": 10.912975110356202,
+    "force_viscous_y": -0.013081543337331629,
+    "cd": 0.009875979780233995,
+    "cdp": 0.002506151599049012,
+    "cdv": 0.007369828181184983,
+    "cl": 0.4434661820802991,
+    "clp": 0.4431026017356457,
+    "clv": 0.000363580344653417
+   },
+   "truth_sha256": "a745949c6b17cb02ffb80c6285da8033fa3faf397cd79d3b2b36ee3eb761d6c8",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  },
+  {
+   "identity": {
+    "case_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343",
+    "speed_ms": 38.268,
+    "aoa_deg": -1.682,
+    "camber": 0.06363,
+    "camber_position": 0.5448999999999999,
+    "thickness": 0.13343,
+    "reflex": null,
+    "family": "NACA 4-digit",
+    "designation": "6513",
+    "chord_m": 1.0,
+    "rho_kg_m3": 1.1839305888344056,
+    "nu_m2_s": 1.5498148291427463e-05,
+    "reynolds": 2469198.2087413175,
+    "temperature_k": 298.15
+   },
+   "truth": {
+    "force_x": 23.446043218814232,
+    "force_y": 467.5639822861179,
+    "force_pressure_x": 16.602222057625273,
+    "force_pressure_y": 467.43794862280083,
+    "force_viscous_x": 6.843821161188961,
+    "force_viscous_y": 0.12603366331703506,
+    "cd": 0.011203053215263355,
+    "cdp": 0.003316108571716275,
+    "cdv": 0.00788694464354708,
+    "cl": 0.5399146830419318,
+    "clp": 0.5395376365106038,
+    "clv": 0.0003770465313279962
+   },
+   "truth_sha256": "2f1b178105528d3aa4c10605bb19638d4b5d6befc9efbb3c8b5ef1b41c9aeb40",
+   "truth_source": "AirfRANS release, FluidsBench scoring support airfrans-native-support-v1"
+  }
+ ]
+}

@@ -34,6 +34,7 @@ from .features import (
                     sample_indices,
                     scaled_targets,
 )
+from .identity import CaseIdentity, air_properties, truth_forces, truth_profiles
 from .model import CoordinateNet, WallAwareNet, flat_plate_slope, physics_loss, wall_layer_profile
 from .panel import (
                     PANEL_CHANNELS,
@@ -80,6 +81,7 @@ __all__ = ["CampaignSpec", "campaign_from_dict", "run_campaign", "STAGES",
            "chord",
            "case_arrays", "case_ids_for", "extract_cases", "manifest_splits", "AirfRANSStackMissing",
            "write_entry", "SUPPORTS",
+           "CaseIdentity", "air_properties", "truth_forces", "truth_profiles",
            "OfficialToolchain", "Step", "cross_check_domain_metrics",
            "WallTruthMissing", "wall_case_truth", "write_wall_store", "load_wall_case", "slope_from_wall_shear",
            "curve_coefficients", "curve_projection", "curve_features", "surface_rank",

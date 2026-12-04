@@ -18,8 +18,8 @@ authors:
 version: "1.0.2"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.23343062"
-    description: "Zenodo archive of version 0.7.0"
+    value: "10.5281/zenodo.23343061"
+    description: "Zenodo archive of every PINNeAPPle release (concept DOI)"
 repository-code: "https://github.com/PINNeAPPle-Labs/PINNeAPPle"
 url: "https://pinneapple-labs.github.io/PINNeAPPle/"
 license: "Apache-2.0"

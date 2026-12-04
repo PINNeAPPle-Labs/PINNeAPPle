@@ -952,7 +952,8 @@
     "tests/test_lpm_case_runner.py",
     "tests/test_lpm_case_schema.py",
     "tests/test_lpm_case_solids.py",
-    "tests/test_lpm_case_trust.py"
+    "tests/test_lpm_case_trust.py",
+    "tests/test_zoo_lpm.py"
    ],
    "reason": "every file runs green on its own, but test_lpm_3d.py followed by test_lpm_figures.py in one process ends with SIGPIPE (exit 141) before the summary \u2014 measured 2026-11-28; until that ordering is fixed the shard does not gate"
   },

@@ -15,16 +15,19 @@ class Flight:
     energy: float = 60.
     arms: np.ndarray = field(default_factory=lambda: np.array([[.23,.23,0],[-.23,.23,0],[-.23,-.23,0],[.23,-.23,0]]))
     spin: np.ndarray = field(default_factory=lambda: np.array([1,-1,1,-1]))
+    rotor_model: object = None
     def step(self, command, dt=.005, wind=(0,0,0)):
         command=np.asarray(command,float); wind=np.asarray(wind,float)
         if command.shape!=(4,) or wind.shape!=(3,) or not np.isfinite(command).all() or not np.isfinite(wind).all() or not 0<dt<=.01:
             raise ValueError("Invalid command, wind or timestep")
         target=np.clip(command,0,1000) if self.energy>0 else np.zeros(4)
         self.omega+=(target-self.omega)*(-np.expm1(-dt/.08))
-        thrust=1.1e-5*self.omega**2
+        loads=np.column_stack((1.1e-5*self.omega**2,1.5e-7*self.omega**2)) if self.rotor_model is None else np.asarray(self.rotor_model(self.omega),float)
+        if loads.shape!=(4,2) or not np.isfinite(loads).all() or (loads<0).any(): raise ValueError('Invalid rotor loads')
+        thrust=loads[:,0]
         torque=np.cross(self.arms,np.column_stack((np.zeros((4,2)),thrust))).sum(axis=0)
-        torque[2]+=np.dot(self.spin,1.5e-7*self.omega**2)
-        power=float(np.sum(1.5e-7*self.omega**3)/.85+5)
+        torque[2]+=np.dot(self.spin,loads[:,1])
+        power=float(np.dot(loads[:,1],self.omega)/.85+5)
         self.energy=max(0,self.energy-power*dt/3600)
         rel=self.vel-wind
         force=self.attitude.apply([0,0,thrust.sum()])-.15*np.linalg.norm(rel)*rel

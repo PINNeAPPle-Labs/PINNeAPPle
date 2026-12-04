@@ -44,6 +44,32 @@ The left column is what the data alone says: the mean relative error of lift and
 
 Each marker is one case; the grey band is the ±tolerance around a perfect answer, on log axes.
 
+## When it works
+
+The same layer, on the answer that holds. This is the half of the demonstration that a study of failures alone cannot make: the checks that ran, the reference that was met, and the decision -- with the scope it covers -- that turns evidence into an authorisation.
+
+### RANS k-omega SST, wall-refined mesh, section 2718
+
+`airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254` -- 18.3 % thick, alpha -4.91 degrees, Re 5.21e+06, and **VALIDATED**.
+
+![the accepted case](figures/rans_wall.png)
+
+| | Cd | Cl |
+|---|---|---|
+| the method | 0.00929 | -0.3050 |
+| the AirfRANS release | 0.01009 | -0.3121 |
+| error | 8.0 % | 2.3 % |
+
+The decision that turned the checks into an authorisation, with the scope it covers:
+
+> **APPROVED** — Yan Barros, responsável técnico (PINNeAPPle)
+>
+> The numerical verification, the physical-consistency checks and both comparisons against the AirfRANS measurement hold on this section, and the two mesh families agree with it. The approval covers the integrated lift and drag coefficients of this section, not the field.
+>
+> *scope*: case `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254`, quantities cl, cd, tolerance 10 %
+
+The dossier of this method is `results/dossiers/rans_wall.html`. Every case the layer rejected is rejected in the table below with the check that failed named.
+
 ## Case by case: where each method holds and where it does not
 
 The same layer, asked about one case at a time. A method that leans on an assumption pays for it on the sections that violate it, and this is where that shows.

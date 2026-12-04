@@ -559,7 +559,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.631Z"
+     "created_at": "2026-12-04T01:32:56.741Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -574,7 +574,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.631Z"
+     "created_at": "2026-12-04T01:32:56.742Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -589,7 +589,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.632Z"
+     "created_at": "2026-12-04T01:32:56.742Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -604,7 +604,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.640Z"
+     "created_at": "2026-12-04T01:32:56.742Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -619,7 +619,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.641Z"
+     "created_at": "2026-12-04T01:32:56.743Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -634,7 +634,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.641Z"
+     "created_at": "2026-12-04T01:32:56.745Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -649,7 +649,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.642Z"
+     "created_at": "2026-12-04T01:32:56.745Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -664,7 +664,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.642Z"
+     "created_at": "2026-12-04T01:32:56.745Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -679,7 +679,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.643Z"
+     "created_at": "2026-12-04T01:32:56.746Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -694,7 +694,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.643Z"
+     "created_at": "2026-12-04T01:32:56.746Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -709,7 +709,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.644Z"
+     "created_at": "2026-12-04T01:32:56.747Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -724,7 +724,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.644Z"
+     "created_at": "2026-12-04T01:32:56.747Z"
     }
    ],
    "per_case_detail": {
@@ -732,6 +732,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -741,6 +742,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -750,6 +752,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd"
      ]
@@ -758,6 +761,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -768,6 +772,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -778,6 +783,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1352,7 +1358,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.809Z"
+     "created_at": "2026-12-04T01:32:56.849Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -1367,7 +1373,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.816Z"
+     "created_at": "2026-12-04T01:32:56.850Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -1382,7 +1388,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.817Z"
+     "created_at": "2026-12-04T01:32:56.850Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -1397,7 +1403,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.817Z"
+     "created_at": "2026-12-04T01:32:56.853Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -1412,7 +1418,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.817Z"
+     "created_at": "2026-12-04T01:32:56.853Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -1427,7 +1433,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.818Z"
+     "created_at": "2026-12-04T01:32:56.854Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -1442,7 +1448,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.818Z"
+     "created_at": "2026-12-04T01:32:56.854Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -1457,7 +1463,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.819Z"
+     "created_at": "2026-12-04T01:32:56.854Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -1472,7 +1478,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.819Z"
+     "created_at": "2026-12-04T01:32:56.855Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -1487,7 +1493,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.820Z"
+     "created_at": "2026-12-04T01:32:56.855Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -1502,7 +1508,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.820Z"
+     "created_at": "2026-12-04T01:32:56.856Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -1517,7 +1523,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.821Z"
+     "created_at": "2026-12-04T01:32:56.856Z"
     }
    ],
    "per_case_detail": {
@@ -1525,6 +1531,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -1534,6 +1541,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -1543,6 +1551,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd"
      ]
@@ -1551,6 +1560,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1561,6 +1571,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -1571,6 +1582,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "kutta_joukowski",
       "reference_cd",
@@ -2126,7 +2138,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.936Z"
+     "created_at": "2026-12-04T01:32:56.899Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -2141,7 +2153,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.937Z"
+     "created_at": "2026-12-04T01:32:56.899Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -2156,7 +2168,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.937Z"
+     "created_at": "2026-12-04T01:32:56.900Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -2171,7 +2183,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.939Z"
+     "created_at": "2026-12-04T01:32:56.900Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -2186,7 +2198,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.940Z"
+     "created_at": "2026-12-04T01:32:56.901Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -2201,7 +2213,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.940Z"
+     "created_at": "2026-12-04T01:32:56.901Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -2216,7 +2228,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.940Z"
+     "created_at": "2026-12-04T01:32:56.902Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -2231,7 +2243,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.941Z"
+     "created_at": "2026-12-04T01:32:56.902Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -2246,7 +2258,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.941Z"
+     "created_at": "2026-12-04T01:32:56.903Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -2261,7 +2273,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.941Z"
+     "created_at": "2026-12-04T01:32:56.903Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -2276,7 +2288,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:11.942Z"
+     "created_at": "2026-12-04T01:32:56.903Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -2291,7 +2303,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:11.942Z"
+     "created_at": "2026-12-04T01:32:56.904Z"
     }
    ],
    "per_case_detail": {
@@ -2299,6 +2311,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2308,6 +2321,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2317,6 +2331,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2326,6 +2341,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2335,6 +2351,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2344,6 +2361,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -2963,7 +2981,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.046Z"
+     "created_at": "2026-12-04T01:32:56.945Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -2978,7 +2996,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.046Z"
+     "created_at": "2026-12-04T01:32:56.946Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -2993,7 +3011,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.047Z"
+     "created_at": "2026-12-04T01:32:56.947Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -3008,7 +3026,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.049Z"
+     "created_at": "2026-12-04T01:32:56.947Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -3023,7 +3041,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.050Z"
+     "created_at": "2026-12-04T01:32:56.948Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -3038,7 +3056,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.050Z"
+     "created_at": "2026-12-04T01:32:56.948Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -3053,7 +3071,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.050Z"
+     "created_at": "2026-12-04T01:32:56.949Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -3068,7 +3086,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.051Z"
+     "created_at": "2026-12-04T01:32:56.949Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -3083,7 +3101,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.051Z"
+     "created_at": "2026-12-04T01:32:56.950Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -3098,7 +3116,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.052Z"
+     "created_at": "2026-12-04T01:32:56.950Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -3113,7 +3131,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.052Z"
+     "created_at": "2026-12-04T01:32:56.951Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -3128,7 +3146,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.053Z"
+     "created_at": "2026-12-04T01:32:56.951Z"
     }
    ],
    "per_case_detail": {
@@ -3136,6 +3154,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3145,6 +3164,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3154,6 +3174,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd"
      ]
@@ -3162,6 +3183,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3171,6 +3193,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3180,6 +3203,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3797,7 +3821,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.153Z"
+     "created_at": "2026-12-04T01:32:56.994Z"
     },
     {
      "evidence_id": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254:cl",
@@ -3812,7 +3836,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.154Z"
+     "created_at": "2026-12-04T01:32:56.994Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cd",
@@ -3827,7 +3851,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.154Z"
+     "created_at": "2026-12-04T01:32:56.994Z"
     },
     {
      "evidence_id": "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438:cl",
@@ -3842,7 +3866,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.157Z"
+     "created_at": "2026-12-04T01:32:56.996Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cd",
@@ -3857,7 +3881,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.157Z"
+     "created_at": "2026-12-04T01:32:56.997Z"
     },
     {
      "evidence_id": "airFoil2D_SST_33.012_6.968_1.841_4.84_5.618:cl",
@@ -3872,7 +3896,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.157Z"
+     "created_at": "2026-12-04T01:32:56.998Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cd",
@@ -3887,7 +3911,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.158Z"
+     "created_at": "2026-12-04T01:32:56.998Z"
     },
     {
      "evidence_id": "airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129:cl",
@@ -3902,7 +3926,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.158Z"
+     "created_at": "2026-12-04T01:32:56.999Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cd",
@@ -3917,7 +3941,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.158Z"
+     "created_at": "2026-12-04T01:32:56.999Z"
     },
     {
      "evidence_id": "airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903:cl",
@@ -3932,7 +3956,7 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.159Z"
+     "created_at": "2026-12-04T01:32:57.000Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cd",
@@ -3947,7 +3971,7 @@
      "covers": [
       "cd"
      ],
-     "created_at": "2026-12-04T01:16:12.159Z"
+     "created_at": "2026-12-04T01:32:57.000Z"
     },
     {
      "evidence_id": "airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343:cl",
@@ -3962,20 +3986,35 @@
      "covers": [
       "cl"
      ],
-     "created_at": "2026-12-04T01:16:12.160Z"
+     "created_at": "2026-12-04T01:32:57.001Z"
     }
    ],
    "per_case_detail": {
     "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254": {
      "status": "validated",
-     "reason": "approved by Yan Barros at 2026-12-04T01:16:12.283Z for the scope recorded in the review: {'case': 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254', 'quantities': ['cl', 'cd'], 'tolerance_pct': 10.0}",
+     "reason": "approved by Yan Barros at 2026-12-04T01:32:57.175Z for the scope recorded in the review: {'case': 'airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254', 'quantities': ['cl', 'cd'], 'tolerance_pct': 10.0}",
      "reviewed": true,
+     "review": {
+      "reviewer": "Yan Barros",
+      "role": "respons\u00e1vel t\u00e9cnico (PINNeAPPle)",
+      "decision": "approved",
+      "justification": "The numerical verification, the physical-consistency checks and both comparisons against the AirfRANS measurement hold on this section, and the two mesh families agree with it. The approval covers the integrated lift and drag coefficients of this section, not the field.",
+      "scope": {
+       "case": "airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254",
+       "quantities": [
+        "cl",
+        "cd"
+       ],
+       "tolerance_pct": 10.0
+      }
+     },
      "failed": []
     },
     "airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438": {
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -3985,6 +4024,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd"
      ]
@@ -3993,6 +4033,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -4002,6 +4043,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"
@@ -4011,6 +4053,7 @@
      "status": "failed",
      "reason": "mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance)",
      "reviewed": false,
+     "review": null,
      "failed": [
       "reference_cd",
       "reference_cl"

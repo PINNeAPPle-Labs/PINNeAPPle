@@ -80,7 +80,7 @@ def main() -> int:
             if status == "review required" and variant == "rans_wall":
                 # the engineer's decision, recorded where the evidence holds: it covers this section's integrated
                 # coefficients and nothing else
-                one = proof.judge(variant, [record], single, review={
+                review = {
                     "reviewer": "Yan Barros", "role": "responsável técnico (PINNeAPPle)", "decision": "approved",
                     "justification": (
                         "The numerical verification, the physical-consistency checks and both comparisons against the "
@@ -88,12 +88,18 @@ def main() -> int:
                         "approval covers the integrated lift and drag coefficients of this section, not the field."),
                     "scope": {"case": record["case_id"], "quantities": ["cl", "cd"],
                               "tolerance_pct": proof.DECLARED_TOLERANCE_PCT},
-                    "evidence_ids": [f"{record['case_id']}:cd", f"{record['case_id']}:cl"]})
+                    "evidence_ids": [f"{record['case_id']}:cd", f"{record['case_id']}:cl"]}
+                one = proof.judge(variant, [record], single, review=review)
                 status = one["status"]
             per_case_status[record["case_id"]] = status
             per_case_detail[record["case_id"]] = one
+            if variant == "rans_wall" and one.get("reviewed"):
+                one["review"] = {"reviewer": "Yan Barros", "role": "responsável técnico (PINNeAPPle)",
+                                 "decision": "approved",
+                                 "justification": review["justification"], "scope": review["scope"]}
         judgements[variant]["per_case_detail"] = {
-            case_id: {"status": detail["status"], "reason": detail["reason"], "reviewed": detail.get("reviewed", False),
+            case_id: {"status": detail["status"], "reason": detail["reason"],
+                      "reviewed": detail.get("reviewed", False), "review": detail.get("review"),
                       "failed": [c["check_id"] for c in detail["checks"] if c["passed"] is False]}
             for case_id, detail in per_case_detail.items()}
         judgements[variant]["per_case"] = per_case_status

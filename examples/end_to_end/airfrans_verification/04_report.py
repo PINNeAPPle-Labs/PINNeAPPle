@@ -45,7 +45,9 @@ def main() -> int:
         usable = [c for c in per_case if per_case[c].get("ok")]
         if not usable:
             continue
-        worst = max(usable, key=lambda c: max(v["error_pct"] or 0.0 for v in errors[c].values()))
+        # the same case for every method, so the five pictures are one case answered five ways
+        drawn = [c for c in usable if per_case[c].get("cp_field")]
+        worst = drawn[0] if drawn else usable[0]
         identity = CaseIdentity.from_name(worst)
         figures.method_figure(identity, per_case[worst], truth[worst], judged, errors[worst],
                               os.path.join(FIGURES, f"{variant}.png"))
@@ -94,6 +96,37 @@ def main() -> int:
     lines += ["", "![the two readings](figures/detection.png)", ""]
     lines += ["", "![parity](figures/parity.png)", "",
               "Each marker is one case; the grey band is the ±tolerance around a perfect answer, on log axes.", ""]
+
+    accepted = [(variant, case_id, detail)
+                for variant, judged in verification["judgements"].items()
+                for case_id, detail in (judged.get("per_case_detail") or {}).items()
+                if detail["status"] in ("validated", "review required")]
+    if accepted:
+        lines += ["## When it works", "",
+                  "The same layer, on the answer that holds. This is the half of the demonstration that a study of "
+                  "failures alone cannot make: the checks that ran, the reference that was met, and the decision -- "
+                  "with the scope it covers -- that turns evidence into an authorisation.", ""]
+        for variant, case_id, detail in accepted:
+            identity = CaseIdentity.from_name(case_id)
+            error = verification["errors"][variant][case_id]
+            lines += [f"### {proof.VARIANTS[variant].title}, section {identity.designation}", "",
+                      f"`{case_id}` -- {identity.thickness * 100:.1f} % thick, alpha {identity.aoa_deg:+.2f} degrees, "
+                      f"Re {identity.reynolds:.2e}, and **{detail['status'].upper()}**.", "",
+                      f"![the accepted case](figures/{variant}.png)", "",
+                      "| | Cd | Cl |", "|---|---|---|",
+                      f"| the method | {error['cd']['measured']:.5f} | {error['cl']['measured']:+.4f} |",
+                      f"| the AirfRANS release | {error['cd']['reference']:.5f} | {error['cl']['reference']:+.4f} |",
+                      f"| error | {error['cd']['error_pct']:.1f} % | {error['cl']['error_pct']:.1f} % |", ""]
+            review = detail.get("review")
+            if review:
+                lines += ["The decision that turned the checks into an authorisation, with the scope it covers:", "",
+                          f"> **{review['decision'].upper()}** — {review['reviewer']}, {review['role']}", ">",
+                          f"> {review['justification']}", ">",
+                          f"> *scope*: case `{review['scope']['case']}`, quantities "
+                          f"{', '.join(review['scope']['quantities'])}, tolerance "
+                          f"{review['scope']['tolerance_pct']:.0f} %", ""]
+            lines += [f"The dossier of this method is `results/dossiers/{variant}.html`. Every case the layer rejected "
+                      "is rejected in the table below with the check that failed named.", ""]
 
     lines += ["## Case by case: where each method holds and where it does not", "",
               "The same layer, asked about one case at a time. A method that leans on an assumption pays for it on "

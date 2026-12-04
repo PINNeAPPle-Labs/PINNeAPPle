@@ -25,6 +25,9 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, ROOT)
 
 RUNS = os.path.join(HERE, "_runs", "cfd")
+CASES = os.path.join(HERE, "results", "cases.json")
+#: the case every method is drawn on, so the five pictures are the same case answered five ways
+FIGURE_CASE = json.load(open(CASES))["cases"][0]["identity"]["case_id"] if os.path.exists(CASES) else ""
 RESULTS = os.path.join(HERE, "results", "simulations")
 
 
@@ -37,6 +40,11 @@ def _one(task: tuple[str, str, str, int, bool]) -> tuple[str, str, dict]:
     started = time.time()
     record = proof.run_variant(variant, identity, folder, grid=proof.lattice(), procs=procs, overwrite=overwrite)
     record["seconds"] = round(time.time() - started, 1)
+    if case_id != FIGURE_CASE:
+        # the field is what the picture is drawn from and nothing else: kept for the illustrated case, dropped
+        # elsewhere so a result record stays a record and not an array dump
+        for key in ("cp_field", "speed_field", "u_field", "v_field", "inside"):
+            record.pop(key, None)
     os.makedirs(os.path.join(RESULTS, variant), exist_ok=True)
     target = os.path.join(RESULTS, variant, f"{case_id}.json")
     with open(target, "w") as handle:

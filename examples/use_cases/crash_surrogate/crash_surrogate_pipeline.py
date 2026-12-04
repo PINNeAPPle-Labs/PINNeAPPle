@@ -13,15 +13,19 @@ physics-informed crash surrogate systems (e.g. Luminary's SHIFT-Crash):
 
 Physical Model — Abramowicz-Jones (1984)
 -----------------------------------------
-  Progressive fold crush of a square thin-walled tube:
+  Progressive fold crush of a square thin-walled tube. The mean force is the library's closed form
+  (`pinneapple_physics.closed_form.crush`), so this example keeps only the pipeline around it:
 
-    P_mean = C_AJ · σ_y · t^(5/3) / b^(1/3)          [mean crush force, N]
+    P_mean = 13.06 · σ_0 · b^(1/3) · t^(5/3)          [mean crush force, N]
 
   where
-    t   — wall thickness [mm]
-    b   — cross-section side length [mm]
-    σ_y — yield strength [MPa]
-    C_AJ ≈ 13.06  (empirical Abramowicz-Jones constant for square tubes)
+    t    — wall thickness [mm]
+    b    — cross-section side length [mm]
+    σ_0  — flow stress [MPa]; the paper uses (σ_y + σ_u)/2, the yield stress alone under-predicts
+    13.06 is the paper's coefficient for square tubes
+
+  (An earlier revision here divided by b^(1/3) instead of multiplying, which is dimensionally not a
+  force and reads about 6.5x high for the sections this pipeline samples.)
 
   Instantaneous force (sinusoidal fold model):
     P(x, d) = P_mean · (1 + β · sin(π · x / H_fold))
@@ -72,6 +76,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from pinneapple_neural.architectures.rom.parametric import latin_hypercube
+from pinneapple_physics.closed_form.crush import abramowicz_jones_crush_curve
 from pinneapple_tools.visualization.style import make_figure, use_cfd_style
 
 # ── PINNeAPPle imports (graceful fallback) ─────────────────────────────────
@@ -119,7 +124,6 @@ class TubeParams:
     v0_kmh:   float = 56.0     # impact velocity [km/h]
 
 
-C_AJ   = 13.06   # Abramowicz-Jones constant, square tube
 BETA   = 0.30    # fold-wave amplitude coefficient
 
 
@@ -127,7 +131,11 @@ def abramowicz_jones_solver(
     params: TubeParams,
     n_points: int = 200,
 ) -> dict[str, np.ndarray]:
-    """Analytical Abramowicz-Jones crush response."""
+    """Abramowicz-Jones crush response, on the library's closed form.
+
+    The mean force and the absorbed energy come from `pinneapple_physics.closed_form.crush`; this function keeps
+    the pipeline's own outputs (the von Mises proxy and the plastic strain estimate) around them.
+    """
     t   = params.t_mm * 1e-3          # m
     b   = params.b_mm * 1e-3          # m
     sig = params.sigma_y * 1e6        # Pa
@@ -135,19 +143,16 @@ def abramowicz_jones_solver(
     E   = params.E_GPa * 1e9          # Pa
     rho = params.rho
 
-    d_max = 0.70 * L                  # effective crush distance [m]
-    H_fold = 2.0 * math.pi * t       # fold half-wavelength [m]
-    A_cross = 4.0 * b * t            # cross-section area [m²]
-    V_tube  = 4.0 * b * t * L        # tube volume [m³]
+    curve = abramowicz_jones_crush_curve(sig, b, t, L, rho=rho, amplitude=BETA, n=n_points)
+    d_max = float(curve.x[-1])        # effective crush distance [m]
+    A_cross = 4.0 * b * t             # cross-section area [m²]
 
-    P_mean = C_AJ * sig * t**(5.0/3.0) / b**(1.0/3.0)
+    x = curve.x
+    P = curve.force
+    P_mean = curve.mean_force
 
-    x = np.linspace(0.0, d_max, n_points)   # crush displacement [m]
-    P = P_mean * (1.0 + BETA * np.sin(math.pi * x / H_fold))
-    P = np.maximum(P, 0.0)
-
-    E_abs = np.cumsum(P) * (d_max / n_points)
-    SEA   = E_abs / (rho * V_tube) / 1e3    # kJ/kg
+    E_abs = curve.energy
+    SEA = curve.sea / 1e3             # kJ/kg
 
     sigma_vm = sig * np.minimum(1.0, P / P_mean) * (1.0 + 0.1 * x / d_max) / 1e6  # MPa
     eps_p    = P / (E * A_cross) + 0.002 * (x / d_max)

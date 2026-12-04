@@ -16,19 +16,22 @@ from pinneapple_neural import build_model
 from pinneapple_neural.predictor import infer_on_grid_2d
 from pinneapple_tools.model_export import export_csv, export_npz
 
-SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE") == "1"
-
 ARCH, HIDDEN, LAYERS = "vanilla_pinn", 64, 3
+# PINNEAPPLE_QUICKSTART_SMOKE=1 shrinks every budget in this folder so the whole set runs in CI
+# (tests/test_quickstart_scripts.py). Without it the script runs the budget the guide quotes.
+SMOKE = os.environ.get("PINNEAPPLE_QUICKSTART_SMOKE", "0") == "1"
+EPOCHS = 60 if SMOKE else 400
+NX, NY = (40, 30) if SMOKE else (120, 80)
 
 # --- 1. Train a model whose architecture you can rebuild exactly --------
-sol = pp.solve("burgers_1d", method="pinn", epochs=2 if SMOKE else 400,
+sol = pp.solve("burgers_1d", method="pinn", epochs=EPOCHS,
                architecture=ARCH, hidden_dim=HIDDEN, n_layers=LAYERS)
 model = sol.model
 print("model:", type(model).__name__, "|", sol.metadata()["info"])
 
 # --- 2. Evaluate on a grid: the shape plots and exports expect ----------
 result = infer_on_grid_2d(model, x_range=(-1.0, 1.0), y_range=(0.0, 1.0),
-                          nx=16 if SMOKE else 120, ny=12 if SMOKE else 80, field_names=["u"])
+                          nx=NX, ny=NY, field_names=["u"])
 print("grid         :", result.grid_shape)
 print("field arrays :", {k: np.asarray(v).shape for k, v in result.fields.items()})
 

@@ -102,9 +102,12 @@ def test_the_gate_table_says_what_ran_and_what_did_not():
     report = trust.held_out_report(model, type("F", (), {"tolerance": 0.05})(), hold, train)
     gates = {g["check"]: g for g in trust.point_gates(report, object())}
     assert gates["accuracy"]["value"] == report["relative_l2"]
+    # "not run", not "not applicable": these three are the card's to record (`lpm_stages.gates` runs them for the
+    # families that declare the hooks), and a table that declared them inapplicable to every family contradicted the
+    # card. Without evidence the honest status is "the card has no result for this", which is not a pass.
     for name in ("conservation", "boundary", "residual"):
-        assert gates[name]["status"] == "not applicable"
-        assert "quadrature" in gates[name]["detail"]
+        assert gates[name]["status"] == "not run"
+        assert "gates" in gates[name]["detail"]
 
 
 # ------------------------------------------------------------------ stage 7: the card and the index

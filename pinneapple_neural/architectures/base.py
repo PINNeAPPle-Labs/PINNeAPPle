@@ -16,12 +16,14 @@ Models that need different inputs (coords+params, graph objects, sequences,
 fields, etc.) should override ``forward_batch``.
 """
 from __future__ import annotations
+
 import functools
 import importlib
 import inspect
 import os
 from dataclasses import dataclass
 from typing import Any
+
 import torch
 import torch.nn as nn
 
@@ -31,6 +33,22 @@ class ModelOutput:
     y: torch.Tensor
     losses: dict[str, torch.Tensor] | None = None
     extras: dict[str, Any] | None = None
+
+
+def as_tensor(out: Any) -> torch.Tensor:
+    """The tensor inside whatever a family's ``forward`` returns.
+
+    Every family declares its own output dataclass (``PINNOutput``, ``OperatorOutput``, ``GraphOutput``,
+    ``ROMOutput``, ``ConvOutput``, ``TSOutput``) and all of them carry the prediction as ``.y`` -- which is the one
+    thing they agree on, and enough for a single inference door that unwraps by attribute rather than by type."""
+    if isinstance(out, torch.Tensor):
+        return out
+    y = getattr(out, "y", None)
+    if isinstance(y, torch.Tensor):
+        return y
+    if isinstance(out, (tuple, list)) and out and isinstance(out[0], torch.Tensor):
+        return out[0]
+    raise TypeError(f"cannot read a prediction out of {type(out).__name__}: expected a tensor or an object with .y")
 
 
 class BaseModel(nn.Module):
@@ -89,6 +107,48 @@ class BaseModel(nn.Module):
         if x is None:
             raise KeyError("forward_batch expects batch to include 'x' or 'x_col'.")
         return self.forward(x)
+
+    # ------------------------------------------------------------------
+    # Single inference door and the declared signature
+    # ------------------------------------------------------------------
+
+    def predict(self, *args: Any, **kwargs: Any) -> torch.Tensor:
+        """The one way to ask a model for numbers: it calls ``forward`` and unwraps the answer to a tensor.
+
+        This exists because there were four doors -- ``predictor.infer`` (numpy), ``model_provider``'s loaded model
+        (numpy), ``PhysicsModel.predict`` (``Prediction(mean, std)``) and ``BaseModel.predict`` (tensor) -- each with
+        its own return type, so picking one was a decision the caller made by accident.
+
+        It deliberately does **not** switch off autograd and does **not** force ``eval()``: a PINN calls ``predict``
+        inside its own loss (the XPINN interface term), and a door that silently severs the graph or moves the model
+        out of training mode turns a training bug into a silent zero gradient. Inference code that wants the speed
+        wraps the call in ``torch.no_grad()``, which is where that decision belongs.
+        """
+        return as_tensor(self.forward(*args, **kwargs))
+
+    @classmethod
+    def spec(cls) -> Any:
+        """The :class:`~pinneapple_neural.architectures.registry.ModelSpec` this class is registered under."""
+        try:
+            from .registry import ModelRegistry
+            return next((sp for sp in ModelRegistry._REGISTRY.values() if sp.cls is cls), None)
+        except Exception:                                     # pragma: no cover - the registry is optional here
+            return None
+
+    def input_signature(self) -> dict[str, Any]:
+        """What this model accepts in a batch and what it returns -- one shape of answer for every family.
+
+        The values come from the ``ModelSpec`` the family registered (``input_kind``, ``expects``, ``predicts``); what
+        this accessor adds is that an **unregistered** model says so instead of silently having no signature, which is
+        how eleven families came to have three and a half conventions between them."""
+        sp = type(self).spec()
+        if sp is None:
+            return {"kind": "undeclared", "expects": [], "predicts": [], "supports_physics_loss": False,
+                    "registered_as": None, "family": getattr(type(self), "family", ""),
+                    "name": getattr(type(self), "name", type(self).__name__)}
+        return {"kind": sp.input_kind, "expects": list(sp.expects or []), "predicts": list(sp.predicts or []),
+                "supports_physics_loss": bool(sp.supports_physics_loss), "registered_as": sp.name,
+                "family": sp.family, "name": sp.name}
 
     # ------------------------------------------------------------------
     # Checkpoint I/O — available to all model families

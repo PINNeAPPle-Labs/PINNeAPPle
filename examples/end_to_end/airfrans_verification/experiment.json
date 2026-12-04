@@ -1,0 +1,60 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "airfrans_verification_proof",
+ "title": "Five answers to the same case: does the verification layer tell them apart?",
+ "description": "Five methods -- potential flow, potential flow plus an integral boundary layer, laminar RANS, RANS on a wall-function mesh and RANS on a wall-refined mesh -- answer six cases of the AirfRANS release, and the PINNeAPPle verification layer decides which of them can be used.",
+ "domain": "fluids",
+ "methods": [
+  "Hess-Smith panels",
+  "Thwaites/Head integral boundary layer",
+  "OpenFOAM simpleFoam k-omega SST",
+  "OpenFOAM simpleFoam laminar",
+  "gmsh hex meshing",
+  "pinneapple_veriphysics.validation_case"
+ ],
+ "modules": [
+  "pinneapple_autolab.domains.airfrans_proof",
+  "pinneapple_autolab.domains.airfrans_figures",
+  "pinneapple_simulation.pipelines.airfrans_benchmark.identity",
+  "pinneapple_simulation.numerical_solvers.airfoil2d",
+  "pinneapple_veriphysics.validation_case",
+  "pinneapple_veriphysics.dossier"
+ ],
+ "params": {
+  "cases": 6,
+  "variants": 5,
+  "tolerance_pct": 10.0
+ },
+ "scripts": [
+  "01_cases.py",
+  "02_simulate.py",
+  "03_validate.py",
+  "04_report.py"
+ ],
+ "metrics": [
+  {
+   "name": "methods_rejected_by_the_layer",
+   "value": 5,
+   "unit": "1",
+   "how": "methods whose verdict from pinneapple_veriphysics.validation_case is not 'validated'"
+  },
+  {
+   "name": "methods_rejected_by_the_data",
+   "value": 5,
+   "unit": "1",
+   "how": "methods whose mean lift or drag error is above the declared 10 %"
+  },
+  {
+   "name": "agreements_between_the_two_readings",
+   "value": 5,
+   "unit": "1",
+   "how": "methods on which the accuracy alone and the layer reach the same accept/reject"
+  },
+  {
+   "name": "cases",
+   "value": 6,
+   "unit": "1",
+   "how": "AirfRANS cases answered by every method"
+  }
+ ]
+}

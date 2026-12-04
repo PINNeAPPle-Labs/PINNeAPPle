@@ -131,44 +131,12 @@ class Geometry2D:
             print(f"  {k:<12}: {v}")
 
 
-@dataclass
-class RectMesh2D:
-    """Structured Q4 mesh on [0,Lx] x [0,Ly] with nx*ny elements."""
-    Lx: float
-    Ly: float
-    nx: int
-    ny: int
-
-    def __post_init__(self):
-        xs = np.linspace(0.0, self.Lx, self.nx + 1)
-        ys = np.linspace(0.0, self.Ly, self.ny + 1)
-        XI, YI = np.meshgrid(xs, ys, indexing="ij")
-        self.nodes = np.column_stack([XI.ravel(), YI.ravel()])  # (n_nodes, 2)
-
-        elems = []
-        for i in range(self.nx):
-            for j in range(self.ny):
-                n0 = i * (self.ny + 1) + j
-                n1 = (i + 1) * (self.ny + 1) + j
-                n2 = (i + 1) * (self.ny + 1) + j + 1
-                n3 = i * (self.ny + 1) + j + 1
-                elems.append([n0, n1, n2, n3])
-        self.elements = np.array(elems, dtype=int)
-
-        tol = 1e-12
-        self.left   = np.where(self.nodes[:, 0] < tol)[0]
-        self.right  = np.where(self.nodes[:, 0] > self.Lx - tol)[0]
-        self.bottom = np.where(self.nodes[:, 1] < tol)[0]
-        self.top    = np.where(self.nodes[:, 1] > self.Ly - tol)[0]
-
-    @property
-    def n_nodes(self): return len(self.nodes)
-    @property
-    def n_elem(self): return len(self.elements)
-    @property
-    def dx(self): return self.Lx / self.nx
-    @property
-    def dy(self): return self.Ly / self.ny
+# The structured Q4 mesh and the plane-stress solver are the library's (#692): the same thirty
+# lines were being rewritten here, and an example is not where a solver belongs.
+from pinneapple_simulation.numerical_solvers.elasticity2d import (  # noqa: E402
+    RectMesh2D,
+    solve_plane_stress,
+)
 
 
 # =============================================================================
@@ -250,42 +218,27 @@ def solve_elasticity(
     traction_mag: float,
     traction_dir: str = "x",
 ) -> dict[str, np.ndarray]:
-    """Q4 plane-stress FEM.  Returns node-level fields."""
+    """Q4 plane-stress FEM on the library solver; returns node-level fields.
+
+    The solve is `pinneapple_simulation.numerical_solvers.elasticity2d.solve_plane_stress` (displacements by
+    elimination, element stresses at the centre). What stays here is the glue this example needs: the stress
+    averaged from the elements to the nodes, and the von Mises equivalent.
+    """
     n = mesh.n_nodes
-    K = _assemble_stiffness(mesh, E, nu)
-    F = np.zeros(2 * n)
-
-    # Traction on right edge (x-direction pull or y-direction shear)
-    load_dof   = 0 if traction_dir == "x" else 1
-    edge_len   = mesh.Ly if traction_dir == "x" else mesh.Lx
-    F_per_node = traction_mag * edge_len / max(len(mesh.right), 1)
-    for nd in mesh.right:
-        F[2*nd + load_dof] += F_per_node
-
-    # Fix left edge (clamped)
-    fix_x = 2 * mesh.left
-    fix_y = 2 * mesh.left + 1
-    fix_dofs = np.concatenate([fix_x, fix_y])
-    K, F = _apply_bcs_penalty(K, F, fix_dofs)
+    tractions = {"right": (traction_mag, 0.0) if traction_dir == "x" else (0.0, traction_mag)}
 
     t0 = time.time()
-    U  = spsolve(K, F) if _SCIPY else np.linalg.solve(K, F)
+    result = solve_plane_stress(mesh, E, nu, fixed="left", tractions=tractions)
     print(f"    FEM solved in {time.time()-t0:.2f}s  "
           f"(n_nodes={n}, n_dof={2*n})")
 
-    ux = U[0::2]
-    uy = U[1::2]
+    ux = result.displacement[:, 0]
+    uy = result.displacement[:, 1]
 
-    # Stress recovery at element centres (ξ=η=0), averaged to nodes
-    D   = _D_plane_stress(E, nu)
-    dx, dy = mesh.dx, mesh.dy
+    # Stress averaged from the element centres (ξ=η=0) to the nodes
     s_xx = np.zeros(n); s_yy = np.zeros(n); s_xy = np.zeros(n)
     cnt  = np.zeros(n)
-    for elem in mesh.elements:
-        dofs = np.array([[2*nd, 2*nd + 1] for nd in elem]).ravel()
-        B    = _q4_B(0.0, 0.0, dx, dy)
-        eps  = B @ U[dofs]
-        sig  = D @ eps
+    for elem, sig in zip(mesh.elements, result.stress, strict=True):
         for nd in elem:
             s_xx[nd] += sig[0]; s_yy[nd] += sig[1]; s_xy[nd] += sig[2]
             cnt[nd]  += 1

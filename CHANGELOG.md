@@ -14,6 +14,15 @@ fragments to `changelog.d/`, which a release folds in here. The entries for
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-03
+
+### Fixed
+
+- The source distribution no longer ships a local virtual environment. `.venv-repro/` was ignored neither by git nor
+  by the sdist target, so the 1.0.0 and 1.0.1 source archives on PyPI carry 115 files from it; the wheels are clean.
+  Git now ignores `.venv*/`, the sdist target excludes `/.venv*`, and `scripts/check_dist.py` fails when a `.venv*`
+  directory, `site-packages` or `pyvenv.cfg` reaches either archive.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

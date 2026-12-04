@@ -1,0 +1,9290 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Modular Physics AI framework for reproducible PINN research">
+      
+      
+      
+        <link rel="canonical" href="https://pinneapple-labs.github.io/PINNeAPPle/campaign/plataforma-lpm/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Plataforma LPM — estruturação das sete entregas — 03/12/2026 - PINNeAPPle</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/home.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#plataforma-lpm-estruturacao-das-sete-entregas-03122026" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="PINNeAPPle" class="md-header__button md-logo" aria-label="PINNeAPPle" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PINNeAPPle
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Plataforma LPM — estruturação das sete entregas — 03/12/2026
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PINNeAPPle-Labs/PINNeAPPle
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="PINNeAPPle" class="md-nav__button md-logo" aria-label="PINNeAPPle" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PINNeAPPle
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PINNeAPPle-Labs/PINNeAPPle
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why PINNeAPPle?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/system_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/execution_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/package_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/public_namespace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public namespace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/seven_planes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The seven planes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/start_here/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/first_pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First PINN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/project_layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting_started/tasks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks you can run
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tasks you can run
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve a PDE with a PINN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/operator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Train a neural operator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validate against a reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/industrial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run an industrial preset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Import and mesh STEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/fem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a finite-element study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/inverse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve an inverse problem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/uncertainty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantify uncertainty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/tasks/guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guarantees and limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/physical_sample/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicalSample
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/problem_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProblemDefinition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/geometry_domain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geometry & Domain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/core_primitives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core primitives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed physics: sweeps, partitioned meshes, decomposed training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The .ppx container: a result that reproduces elsewhere
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One registry for every extensible object type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/analysis_contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The analysis contract: what a calculation takes and how it words its finding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins: what installing one does, and what it does not guarantee
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/physical_data_graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The physical data graph: from a prediction back to the problem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/datasets_and_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets and models: the registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/physics_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicsOptimizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINN / Physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/training_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        
+          
+          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Researcher & Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_33">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Researcher & Benchmarking
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/researcher_benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Researcher &amp; Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/1.0.0-preflight-heat1d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0 preflight: Heat conduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/1.0.0-preflight-poisson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0 preflight: Poisson comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D Studio & External Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animation-centred dashboards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/free_surface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Free-surface flow: runners, channels, launders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/openfoam_campaigns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenFOAM parameter campaigns on several machines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/openfoam_acceleration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Faster implicit pressure solves in OpenFOAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/lbm_wind_tunnel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lattice Boltzmann wind tunnel and FluidX3D bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/newton_rigid_body/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid bodies with NVIDIA Newton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/warp_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA Warp as a compute backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/pict_piso_solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PICT: a differentiable multi-block PISO solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/lunar_rover_terramechanics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lunar rover terramechanics in 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/fitmesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problem to CAD, fit-for-purpose meshes and one report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/modelica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelica models as Physics AI data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/fmi_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting a model as an FMU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/geomechanics_mpm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geomechanics with the material point method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security (pinneapple_security)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/veriphysics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification and evidence (pinneapple_veriphysics)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/adding_to_pinneapple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add something to PINNeAPPle: six extension points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/test_shards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test shards: what blocks a pull request, and why the rest does not
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/adding_a_preset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a preset, end to end
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/METHOD_COSTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured cost per catalog method: time, memory, FLOPs, scaling exponent and the machine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/D1_problem_specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D1 — the three problem specifications, reconciled
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/history_aware_verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History-aware verification: models that depend on what happened before
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/PHYSICS_AI_INTEROP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI interop: schema, datasets, CAE bridge, gates, operators, telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/PHYSICS_AI_STAGE_MAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The physics-AI workflow, stage by stage: open tools and public datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/earth_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Earth-system blocks & data assimilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/adaptive_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive forecasting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/physics_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive ensembles of physics models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/multiscale_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multiscale ensembles: scales, filters and closures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/physics_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics audit: assumptions, routing, failure attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/code_verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code verification by manufactured solutions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/non_hermitian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Non-Hermitian physics: PT dimers and exceptional points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/molecular_visualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Molecular visualisation: proteins on metal surfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/proof_graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proof graphs: mathematics with evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/viewers_and_twin_standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other 3-D viewers and digital-twin standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/qualitative_preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualitative preview of geometry changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/black_hole_weather/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Black-hole weather forecasting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/black_hole_imaging_lensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Black-hole imaging and strong lensing: what the data decide, what the prior decides
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/warp_kernels_blackhole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA Warp kernels for the accretion solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/astroml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    astroML: periodograms, deconvolved densities, fits with errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/astro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Positional astronomy and astrophysics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/trajectory_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interplanetary trajectory design: patched conics, low-thrust legs, evolutionary search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/orbit_determination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbit determination and space traffic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle Lab: experiments and datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/data_readiness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data readiness: may this dataset start a training run?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/reduced_order_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced-order models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core_concepts/exoplanet_transits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exoplanet transits: the model, the star and what vetting buys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation_status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../support_matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supported versions: the matrix, and what was actually run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmark_cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Official benchmark cases: protocol and published table
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../battle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Battle of the models: the scoreboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog: this repository, by scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_85" >
+        
+          
+          <label class="md-nav__link" for="__nav_85" id="__nav_85_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_85_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_85">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/solve_a_problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve a problem: describe, solve twice, compare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/headless_rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering without a display: xvfb, OSMesa, EGL and a container
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/choosing_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing a method: PINN, operator, graph network or solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/house_theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One house theme for every 2-D figure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/reproducing_a_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing a recorded run: reproduced, divergent or refused
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/fokasnets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missing boundary data: the Global Relation inside PINN training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dimensional_check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking the dimensions of an equation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rendering_fields/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A field on any domain: the picture and the VTU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/postprocessing_gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing gallery: six reference pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/bayesian_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bayesian optimization: fewer reference simulations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/parameter_recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A recovered parameter and the interval it was measured to deserve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model_cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model cards generated from an experiment record
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/integral_equations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integral equations of the second kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/related_work_reproduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related work, and what has been reproduced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/RELEASES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutting a release: the preflight and the three milestones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent_physics_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent-guided physical study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/calculix_axisymmetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A body of revolution: the axisymmetric element
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/running_a_benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/fluidsbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submitting to FluidsBench: the contract, the package and what is checked
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/airfrans_fluidsbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An AirfRANS submission end to end: train, predict, submit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/fluidsbench_datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FluidsBench beyond AirfRANS: what each dataset costs, and what this machine can carry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/ci_without_actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running the gate without GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/crash_and_surface_benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crash and surface-pressure benchmarks, recreated
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/vortex_domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viscous vortex domains: 2-D Navier-Stokes without a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/astropy_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FITS, units and sky coordinates: astronomy data as a PhysicalSample
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/surrogates_arena_gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogates from simulation results: study, regime arena, gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/geometry_conditioned_surrogate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A surrogate conditioned on the geometry, and the error on a body it never saw
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/geometry_surrogate_families/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which geometry surrogate, and what it costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mujoco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MuJoCo 4.0: trajectories, checks and the robot backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/wind_power/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A wind farm from public SCADA: power curves and analytical wakes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/recreate_a_wear_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recreate a 3D wear twin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../granular_dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Granular DEM: volume-based contact, breakage, mills and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pinneapple_llm_quality_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality pipeline for LLM-generated artifacts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-trained models and datasets (pp.zoo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The model library: tiers, groups and fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MODELS_AND_DATASETS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and datasets: one card per item
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/zoo_catalogue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zoo catalogue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/embedded_inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A model that flies: the residual in the graph, and the hertz it costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/example_catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example catalog: what runs in CI, and why the rest does not
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/front_door/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The front door: six functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/geometry_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geometry library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/geometry_morphing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Morphing a surface mesh: a design space on an existing body
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/design_studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies: optimisers and verified candidates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/design_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies as documents: templates, a sentence, one node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quality_diversity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality-diversity: a map of designs, and where a model fails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/colab_notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colab notebooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mcp_server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle from coding agents (MCP server)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cinematic_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematic flow films: a real wake, lit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent_workbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Workbench: coding and engineering agents on a local model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/physics_checks_in_ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics checks in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/engineering_gui_agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering GUI agent: run FreeCAD, OpenFOAM, ParaView with evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pp_validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pp.validate: one call, one validation report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/fmi_compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FMI import compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/spectral_fidelity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spectral fidelity: what relative L2 does not see
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/digital_twin_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin Library: five systems, each with its own conservation laws
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/digital_twin_end_to_end/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The twin end to end, on real sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/stirred_reactor_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stirred exothermic reactor: a twin benchmark case, measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metamorphic_tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metamorphic tests: checking a surrogate without ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dataset_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset physics audit: does the data solve its PDE?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/residual_error_bound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From residual to error bound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rollout_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rollout validation: trust horizon of an autoregressive surrogate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pinn_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINN validation: what the training loss does not say
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/training_callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics checks during training (Lightning, PhysicsNeMo, Hugging Face)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/validation_gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation gallery: one example per model family and physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/validation_methods_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation methods reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/check_power/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check power: how often each check catches a defect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/validation_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red team / blue team for the validation checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/evidence_ledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence ledger: a test passed only if it ran
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/trusted_latent_surrogate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A latent surrogate that says when not to trust it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/signed_trust_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A trust report that can be re-verified later: signed with its model and inputs, residual recomputed on load
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/trust_as_one_object/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The trust of a prediction as one object: every field a number with its source, or an explicit not measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pretrained_experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bring your own foundation model: wrap it, check it, know where it stops
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/planetary_defence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planetary defence: what a kinetic impactor buys, and how far ahead the miss can be guaranteed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rom_and_meshless_studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced-order models and meshless methods, measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/physics_residual_attack_detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detect false data injection with physics residuals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/multirotor_flight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A drone that says what is wrong with it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/observatory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The PINNeAPPle Observatory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground: physics surrogates in the browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/workflow_runner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation Workflow Runner: campaigns as traceable, resumable workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/campaign_planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation Campaign Planner: which simulations need to run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/openfoam_numerical_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical limits of the OpenFOAM connector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/external_solver_contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External solvers: one interface, six backends, and what is out of scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scale_aware_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choose a model by the scale of the question
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/identifiability_calibration_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identifiability, calibration and inverse problems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/symbolic_distillation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From an inverse model to an equation: symbolic distillation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_toolkit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamics toolkit: the shared foundation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_first_passage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First-passage and hitting times
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_dimensional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dimensional analysis, Buckingham pi and curve collapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_fisher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fisher information and experimental design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_early_warning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critical slowing down and early-warning indicators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dynamics_koopman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Koopman operator and spectral analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/interlocking_bricks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-modifying brick builds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/design_from_intent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design from intent: a goal in words to a verified design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/intent_to_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text to simulation: a sentence to a verified, replayable study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pipeline_advisor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pipeline advisor: a problem in words, the study pipeline out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/chain_of_whys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chain of whys: why each element of a design exists, computed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/autonomous_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomous Physics Lab: an AI that manages evidence for engineering decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/ahmed_body_end_to_end/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    End-to-end CFD surrogate study: the Ahmed body (geometry to digital twin and back to wind-tunnel data)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rover_learns_the_planet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rover that learns the planet: drive, stall, learn the soil, replan, verify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/industrial_presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial presets: engineering cases set up, solved and validated
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/science/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Science by area: experiments in 0-D to 3-D + time, and the atlas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/futures_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Futures Lab: the physics of possible worlds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/autonomous_physics_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomous Physics Lab: missions planned and run through controlled tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/validation_loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The validation loop: use case, evidence, maturity and the person who signs it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/flow_schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flow Studio and the flow schema (pinneapple-flow/1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_86" >
+        
+          
+          <label class="md-nav__link" for="__nav_86" id="__nav_86_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_86_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_86">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/physics_condensation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive Physics Condensation: chip-package thermal without simulating every element
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_87" >
+        
+          
+          <label class="md-nav__link" for="__nav_87" id="__nav_87_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_87_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_87">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Apps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/inverse_studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Model Studio (day 21)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/identifiability_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter Identifiability Lab (day 25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/calibration_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Calibration Lab (day 18)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/physicsnemo_trust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicsNeMo trains, PINNeAPPle says when to trust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/electromagnetics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electromagnetics and electrodynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/antenna_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Antenna design: end-fire Vivaldi with an external FEM solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/compact_range/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compact range quiet zone: feed gain x reflector size
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/design_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design reports without an LLM: Datasheet and the self-planning study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/unit_cell_benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Periodic unit cell: FNO vs Bayesian optimisation at equal budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/flight_dynamics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flight dynamics, turbulence and take-off
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/launch_ascent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ascent to orbit: a launcher to a 500 km near-circular orbit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pontryagin_bellman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pontryagin and Bellman networks: optimal control, and when to stop trusting it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/topology_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topology optimisation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/enso_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predicting El Niño (ENSO): physical, PINN, data-driven and hybrid models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/evidence_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Evidence Report (day 30)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/validation_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Validation Lab (day 24)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/near_random_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forecasting near-random series without overfitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/football_physics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Football: where physics helps on public tracking data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/derivative_trees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derivative trees across physics (pp.potential)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/uncertainty_and_sensitivity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uncertainty and sensitivity studies on any model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sensitivity_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Sensitivity Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/uncertainty_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Uncertainty Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/meshless_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshless Method Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/rom_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced Order Model Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/surrogate_studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogate Studio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/benchmark_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI Benchmark Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/model_gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI Model Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/twin_runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin Runtime (day 20)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/anomaly_detector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Anomaly Detector (day 28)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apps/control_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics-Based Control Lab (day 29)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/engineering_design_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Design Optimizer (day 17)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/physics_design_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Design Optimizer (day 23)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/warp_drive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Alcubierre warp bubble: curvature, energy conditions and the bill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/maritime_operability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An operability window with a measured confidence: a buoy's sea, a vessel's answer and the hours left
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mars_terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraforming Mars: a globe warming over centuries, and the horizon of what a model can say
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pipeline_leak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A leak in a crude-oil pipeline: when it is heard, where it is, and whether it was ever there
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/hemodynamics_4dflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pressure and wall shear stress from 4D-flow MRI: what the phantom gives back
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/omniverse_livelink_and_cosmos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Omniverse live link and the Cosmos plausibility benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/physicsnemo_trust_member/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting a PhysicsNeMo model into PINNeAPPle without retraining it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../product/core-shared-pieces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The shared pieces: what makes the use cases one product
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable core API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/experimental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experimental API index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/1.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparing to migrate to 1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Legacy module explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_physics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_neural/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_neural
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_adaptation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_adaptation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_pdb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_pdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_problemdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_problemdesign
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_quantum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_quantum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_worldmodel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_worldmodel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_solvers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_solvers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_train/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_train
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_llm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_llm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_blender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_blender
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pinneapple_perception/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_perception
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../campanha-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Campaign log 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../archive/overview_en/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../archive/overview_en/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../archive/overview_pt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão geral (Português, era 0.6)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-o-diagnostico-em-cinco-linhas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. O diagnóstico em cinco linhas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-as-sete-entregas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. As sete entregas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-veriphysics-transversal-o-em-todas-as-etapas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. VeriPhysics transversal (o "em todas as etapas")
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-donos-de-arquivo-e-ondas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Dependências, donos de arquivo e ondas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-o-calendario-e-a-decisao-que-ele-forca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. O calendário, e a decisão que ele força
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-o-que-nao-cabe-ate-1612-declarado-agora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. O que não cabe até 16/12, declarado agora
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-portao-e-definicao-de-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Portão e definição de "concluído"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-armadilhas-medidas-para-nao-gastar-o-dia-nelas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Armadilhas medidas (para não gastar o dia nelas)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-como-isto-se-liga-aos-doze-criterios-de-prontidao-lpmmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Como isto se liga aos doze critérios de prontidao-lpm.md
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-as-decisoes-d1d8-do-dia-0312" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. As decisões D1–D8 do dia 03/12
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-estado-em-03122026-as-sete-entregas-executadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Estado em 03/12/2026 — as sete entregas executadas
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle/edit/main/docs/campaign/plataforma-lpm.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle/raw/main/docs/campaign/plataforma-lpm.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="plataforma-lpm-estruturacao-das-sete-entregas-03122026">Plataforma LPM — estruturação das sete entregas — 03/12/2026<a class="headerlink" href="#plataforma-lpm-estruturacao-das-sete-entregas-03122026" title="Permanent link">&para;</a></h1>
+<p>Corte: <strong>03/12/2026</strong> (America/Sao_Paulo). Prazo da campanha: <strong>16/12/2026</strong>, sem atividade entre
+<strong>04 e 10/12</strong>. O que este documento é: a estruturação das sete entregas de infraestrutura de dados e de
+modelos da campanha LPM — contrato de campo, governança, splits, protocolo de modelo, harness de treino,
+comparação e registro — com o que já existe medido no código, a lacuna exata, o entregável e o critério
+de conclusão de cada uma. O que ele <strong>não</strong> é: um plano de execução computacional em larga escala (isso é
+2027, por decisão da campanha) nem um substituto de <code>prontidao-lpm.md</code> (auditoria dos doze critérios) ou
+<code>lpm-fila.md</code> (a fila em ordem de custo de esperar).</p>
+<p><strong>De onde vêm os números.</strong> Levantamento por leitura de código no checkout de <code>origin/main</code> <code>c47802c80</code>
+(<code>~/Documents/GitHub/lpm-main</code>). Executado de fato: 94 testes em CPU (27 de <code>tests/pinneapple_train/</code> e
+contratos do trainer, 67 de contratos de modelo, operadores, ROM e registry) — todos verdes; e a sonda de
+ambiente (torch 2.15.0, MPS disponível, CUDA ausente, 10 núcleos, 16 GB). <strong>Não executado</strong>: nenhum
+benchmark, nenhuma suíte LPM completa, nenhuma medição de tempo. Os números do repositório (70 famílias,
+89 cartões, 557 testes) são lidos de <code>prontidao-lpm.md</code> e <code>evidencia-lpm.md</code>, não remedidos aqui.</p>
+<hr />
+<h2 id="1-o-diagnostico-em-cinco-linhas">1. O diagnóstico em cinco linhas<a class="headerlink" href="#1-o-diagnostico-em-cinco-linhas" title="Permanent link">&para;</a></h2>
+<p>O que a campanha pede <strong>não é código novo</strong>, é <strong>um contrato por camada</strong>. A substância já está no
+repositório: o contêiner de campo existe com digest e gate dimensional, os onze modelos existem, o
+<code>Trainer</code> tem retomada testada de verdade, o benchmark mede sete das nove dimensões, o cartão registra o
+ambiente. O que falta é a cola — e a cola hoje são três ou quatro implementações paralelas que ninguém
+declarou equivalentes:</p>
+<table>
+<thead>
+<tr>
+<th>camada</th>
+<th>quantas implementações concorrentes hoje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contêiner de dado</td>
+<td><strong>3</strong> — <code>PhysicsDataBundle</code> (<code>pinneapple_data/schema/bundle.py:80</code>), <code>PhysicalSample</code> (<code>physical_sample.py:12</code>), <code>SnapshotSet</code> (<code>snapshots.py:45</code>)</td>
+</tr>
+<tr>
+<td>I/O de campo</td>
+<td><strong>4 famílias</strong> sem Protocol/ABC comum — zarr em 3 variantes, pickle-<code>.pt</code>, hdf5 (dois, um deles morto), parquet tabular</td>
+</tr>
+<tr>
+<td>protocolo de modelo</td>
+<td><strong>3 parciais</strong> — <code>BaseModel</code> (17 das 103 classes), <code>select_adapter</code> (despacho por metadata), <code>PhysicsModel</code> (5 das 11 famílias)</td>
+</tr>
+<tr>
+<td>laço de treino</td>
+<td><strong>2</strong> — <code>Trainer</code> (<code>trainer/trainer.py:78</code>) e <code>lpm.fit</code> (<code>lpm.py:631</code>), que é o que produz os números do produto e <strong>não usa o <code>Trainer</code></strong></td>
+</tr>
+<tr>
+<td>tabela de portões físicos</td>
+<td><strong>2 contraditórias</strong> — <code>lpm_stages/gates.py:102</code> (roda para 12/7/9 famílias) e <code>trust.py:176</code> (devolve "not applicable" sempre)</td>
+</tr>
+<tr>
+<td>cartão de modelo</td>
+<td><strong>2</strong> — <code>family_card/1</code> (<code>fit.py:37</code>, o de produção, sem commit nem digest do dataset) e <code>card/2</code> (<code>card.py:55</code>, o completo, <strong>chamado só por teste</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>A consequência prática de cada linha está na seção 2. A consequência de conjunto: qualquer entrega que
+"padronize" sem escolher <strong>qual das implementações é a canônica</strong> cria uma quarta.</p>
+<p><strong>O prazo.</strong> Entre hoje e 16/12 há <strong>5 dias úteis</strong> (03, 11, 14, 15, 16) e dois de fim de semana (12–13).
+O núcleo das sete entregas soma <strong>~16 pessoa-dias</strong>; o caminho crítico (E4 → E5 → E7) soma <strong>6,5 dias</strong>.
+Ou seja: <strong>o cronograma não fecha em 5 dias úteis</strong>. Fecha em 7 (usando 12 e 13), ou fecha em 5 com dois
+cortes nomeados na seção 6. Essa é a decisão da seção 5, e ela é de gente, não de máquina.</p>
+<hr />
+<h2 id="2-as-sete-entregas">2. As sete entregas<a class="headerlink" href="#2-as-sete-entregas" title="Permanent link">&para;</a></h2>
+<p>Cada entrega traz quatro linhas: <strong>o que já existe</strong> (com o símbolo), <strong>a lacuna medida</strong>, <strong>o entregável</strong>
+e <strong>o critério de conclusão</strong> — um comando e um artefato, nunca "código escrito".</p>
+<h3 id="e1-contrato-de-campo-e-armazenamento-item-1">E1 — Contrato de campo e armazenamento (item 1)<a class="headerlink" href="#e1-contrato-de-campo-e-armazenamento-item-1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td><code>PhysicsDataBundle</code> com <code>content_digest</code> (<code>schema/bundle.py:190,382</code>) e <code>verify()</code> que recusa na leitura (<code>:197,246-262</code>); <code>Mesh</code> com <code>kind</code> grid/unstructured (<code>schema/models.py:67,194</code>) e <code>Polyhedral</code> para o OpenFOAM (<code>:169</code>); VTK ida e volta (<code>cae/vtk_series.py:198,309</code>); zarr (<code>zarr_store.py:181,350</code>); parquet tabular (<code>cae/dataset.py:392</code>, <code>cae/io.py:200</code>); HDF5 real com attrs de unidade (<code>cae/dataset.py:359</code>); eixos e unidades validados (<code>AxisSpec</code>, <code>models.py:122</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong>nenhum Protocol/ABC de I/O de campo</strong> — cada formato tem a sua função solta; (b) o HDF5 de <code>cae/dataset.py:359</code> <strong>escreve e nada lê de volta</strong>; (c) <code>save_hdf5</code> existe <strong>duas vezes</strong> — <code>serialization.py:212</code> é morto (<code>torch.save</code> descartado, <code># placeholder</code>) e <code>:249</code> é o real; (d) zarr <strong>rejeita</strong> <code>xr.Dataset</code> (<code>zarr_store.py:217</code>) e <strong>não grava eixos nem unidades</strong> (<code>coords</code> vazio, <code>:276</code>); (e) <code>kind="point-cloud"</code> (<code>models.py:67</code>) <strong>nunca é atribuído</strong> em lugar nenhum do repo; (f) <code>Graph</code> (<code>graph.py:33</code>) não tem <code>from_dict</code> e não entra em bundle algum; (g) tensorialidade não é modelada — <code>Field.components</code> é lista de nomes, sem rank nem simetria</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td><code>pinneapple_data/fieldstore.py</code>: <code>Protocol FieldStore {write(bundle), read(ref) -&gt; Bundle, verify(ref)}</code> e cinco backends (<code>bundle</code>, <code>hdf5</code>, <code>zarr</code>, <code>vtk</code>, <code>parquet</code>), cada um declarando o que <strong>não</strong> preserva; leitor do HDF5 de campo; <code>kind="point-cloud"</code> atribuído e validado; <code>Field.rank</code>/<code>symmetry</code> no schema; suíte de conformidade parametrizada por backend</td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td><code>pytest tests/pinneapple_data/test_fieldstore_conformance.py</code> passa: o <strong>mesmo</strong> bundle atravessa os cinco backends, volta com digest verificado e unidades intactas; o HDF5 escrito pela cadeia CAE é lido de volta; um bundle de point cloud valida shape; um backend que não preserva eixos <strong>declara a perda</strong> em vez de perdê-la em silêncio</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e2-governanca-do-dado-item-2">E2 — Governança do dado (item 2)<a class="headerlink" href="#e2-governanca-do-dado-item-2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td>SHA-256 do manifesto e dos arrays, com <code>verify()</code> recusando corrupção (<code>schema/bundle.py:70,190,382,246</code>); <code>Provenance</code> com <code>solver</code>, <code>solver_version</code>, <code>config</code>, <code>inputs</code> com sha256 e <code>license</code> obrigatória (<code>schema/models.py:423,437</code>, <code>bundle.py:373</code>); parsers estruturados de caso (<code>simulation_metadata/openfoam.py:298</code>, <code>calculix.py:34</code>); unidades com dimensão e conversão (<code>physical_units.py:44,222,288</code>) e gate dimensional (<code>schema/gates.py:202</code>); quasi-duplicatas <strong>em memória</strong> (<code>audit.py:240</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <code>Provenance.config</code> <strong>nunca é preenchido</strong> e <code>solver_version</code> aparece <strong>uma vez</strong> no repo (<code>cae/structural.py:506</code>) — os parsers existem e não estão ligados; (b) <strong>dois <code>Provenance</code></strong> paralelos (<code>schema/models.py:423</code> × <code>contracts/models.py:342</code>) com campos diferentes; (c) digest <strong>só no bundle</strong> — zarr e os stores UPD não têm checksum, corrupção aparece como exceção de formato; (d) <strong>duplicata entre datasets não é detectada</strong>: <code>content_digest</code> existe e nunca é consultado contra um índice; (e) não há versão semântica de dataset (<code>schema_version</code> é do schema, não do dado); (f) licença é string livre, não identificador SPDX</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td>ligar os parsers de caso a <code>Provenance.config</code>/<code>solver_version</code> no caminho que gera o dado; <code>pinneapple_data/dataindex.py</code> content-addressed (digest → datasets, duplicata exata e quase, corrupção); <code>dataset_version</code> no manifesto com regra de bump; validador SPDX na licença; unificação dos dois <code>Provenance</code> por alias, sem quebrar <code>contracts/</code></td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td><code>pytest tests/test_provenance_wiring.py</code> passa (um caso OpenFOAM gera bundle com <code>provenance.config</code> não vazio e <code>solver_version</code> preenchido); <code>python -m pinneapple_data.dataindex --root &lt;dir&gt;</code> lista duplicata injetada e recusa dataset corrompido; um bundle com <code>dataset_version</code> incompatível falha com mensagem que diz o que fazer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e3-splits-e-provas-de-generalizacao-item-3">E3 — Splits e provas de generalização (item 3)<a class="headerlink" href="#e3-splits-e-provas-de-generalizacao-item-3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td>mecanismo genérico de split por grupo e por tempo, determinístico por seed (<code>splits.py:70-100</code>); teste automatizado de <strong>leakage</strong> por cópia e por grupo (<code>audit.py:253</code>, <code>audit.py:457</code>); auditoria de cobertura de regime com <code>missing_regions</code> (<code>regimes.py:193,164</code>, 12 testes); normalizadores com <code>fit</code>/<code>state_dict</code> (<code>transforms.py:42</code>, <code>preprocess.py:26,93</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong>split não é serializável</strong> — <code>split_indices</code> devolve arrays e não há artefato; (b) o contrato <code>Splits</code> (<code>contracts/models.py:366</code>, com ids explícitos + seed + <code>id_column</code>) está no <code>DatasetSpec</code> e <strong>nenhum código o aplica ou lê</strong> — código morto, e a validação só confere que as frações somam ≤ 1, <strong>não detecta sobreposição</strong>; (c) <strong>ninguém deriva <code>group_ids</code></strong> de geometria, caso ou condição de operação — o chamador monta à mão; (d) <strong>split por regime físico não existe</strong> (<code>regimes.py</code> audita, não particiona); (e) não há split interpolação × extrapolação em nível de dado; (f) <code>DataModule.preprocess</code> é <strong>campo morto</strong> (<code>datamodule.py:106</code>: aceito e nunca aplicado) e <code>Checkpoint.normalizers</code> <strong>nunca é preenchido</strong> — a normalização não viaja com o modelo</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td><code>split.json</code> versionado (índices + digest do dataset + seed + método + razão), escrito e relido; <code>derive_groups(kind="geometry"|"operation"|"case")</code>; <code>split_by_regime()</code> usando <code>RegimeSpec</code>; <code>apply_splits(Splits)</code> que <strong>recusa sobreposição</strong>; normalização persistida no checkpoint; testes de leakage por regime e de reprodutibilidade do split</td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td><code>pytest tests/test_split_contract.py</code> passa: mesmo seed + mesmo digest → <strong>índices idênticos byte a byte</strong>; sobreposição train/test recusada com mensagem; split por regime produz treino e teste com regimes disjuntos; <code>pytest -k leakage_regime</code> acusa vazamento plantado; um checkpoint retomado reproduz a normalização ajustada só no treino</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e4-protocolo-de-modelo-item-4">E4 — Protocolo de modelo (item 4)<a class="headerlink" href="#e4-protocolo-de-modelo-item-4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe (o inventário do "reutilizar")</strong></td>
+<td><strong>PINN</strong> 9 modelos (<code>pinns/registry.py:18</code>: <code>vanilla_pinn</code>, <code>inverse_pinn</code>, <code>pielm</code>, <code>pinn_lstm</code>, <code>pinnsformer</code>, <code>pinnsformer_paper</code>, <code>vpinn</code>, <code>xpinn</code>, <code>xtfc</code>) · <strong>DeepONet</strong> 3 (<code>deeponet.py:26</code>, <code>ms_deeponet.py:15</code>, <code>chebyshev.py:340</code>) · <strong>FNO</strong> <code>fno.py:100,238,444</code> + AFNO · <strong>GNN</strong> 7 (<code>graphnn/registry.py:17</code>, message passing escrito à mão, sem torch_geometric) · <strong>GNO</strong> <code>gno.py:8</code> · <strong>MeshGraphNet</strong> <code>graphnn/mesh_graph_net.py:114</code> (+ <code>mgn_dynamics</code>, <code>physics_mgn</code>) · <strong>Transformers</strong> 6 (<code>transformers/registry.py:15</code>) · <strong>POD-ROM</strong> <code>rom/pod.py:10</code> (+8 ROMs) · <strong>híbridos</strong> 6 arranjos, <strong>1</strong> integrado (<code>physics_model.py:600</code>); registro único e instanciação por nome (<code>architectures/registry.py:25</code>, <code>instantiate.py:140</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong>nenhum protocolo cobre as 11</strong> — 17 das 103 classes herdam <code>BaseModel</code>, <code>PhysicsModel</code> cobre 5 famílias (<code>physics_model.py:67</code>); (b) <code>input_signature</code> <strong>não existe</strong>: o equivalente é <code>ModelSpec</code> (<code>registry.py:11</code>) declarado à mão por família; (c) cada família tem o seu <code>Output</code> dataclass incompatível (<code>PINNOutput</code>, <code>OperatorOutput</code>, <code>GraphOutput</code>, <code>ROMOutput</code>…); (d) <strong>GINO não existe</strong> — não é dependência opcional nem vendorizado, é <code>implemented=False</code> em <code>pinneapple_analysis/surrogate/geometry.py:187</code> e um <code>NotImplementedError</code> no adaptador SciREX; (e) <strong>U-Net não está em <code>architectures/</code></strong> — as duas existentes (<code>SphereUNet</code>, <code>DuarteUNet</code>) são acopladas a domínio, e <code>uno</code> é operador em nuvem de pontos, não U-Net de grade; (f) <strong>quatro portas de inferência</strong> com formatos diferentes (numpy, numpy, <code>Prediction(mean,std)</code>, tensor)</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td><code>BaseModel</code> como raiz de <code>PINNBase</code>, <code>NeuralOperatorBase</code>, <code>GraphModelBase</code>, <code>ROMBase</code>, <code>ConvModelBase</code>, <code>TimeSeriesModelBase</code> — o que dá <code>forward_batch</code>, <code>predict</code> e <code>save_checkpoint</code> às 11 famílias de uma vez; <code>input_signature</code> <strong>derivada</strong> do adapter, não declarada; <code>U-Net</code> registrada em <code>architectures/convolutions/</code>; GINO com <strong>decisão escrita</strong> (recusa declarada hoje, ver seção 6)</td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td><code>pytest tests/pinneapple_neural/test_model_protocol.py</code> passa parametrizado nas <strong>11</strong> famílias: <code>build → forward_batch → predict → save_checkpoint → load_checkpoint → predict</code> devolve o mesmo tensor (allclose); <code>build_geometry_surrogate("gino")</code> continua recusando <strong>e</strong> o catálogo diz a razão; uma única <code>predict</code> é a porta de inferência nos quatro caminhos de hoje</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e5-harness-de-treino-item-5">E5 — Harness de treino (item 5)<a class="headerlink" href="#e5-harness-de-treino-item-5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td><code>Trainer</code> canônico (<code>trainer/trainer.py:78</code>) com <code>TrainConfig</code> (<code>:39</code>); <strong>retomada forte e testada</strong> (pesos, otimizador, scheduler, scaler, RNG, <code>start_epoch</code>, e a curva comparada epoch a epoch com <code>atol=1e-10</code>: <code>:314-333</code>, <code>checkpoint.py:28,51</code>, <code>tests/pinneapple_train/test_trainer_resume.py</code>); early stopping configurável (<code>callbacks.py:11</code>); DDP fiado (<code>:184-219</code>: <code>init_process_group</code>, <code>DistributedSampler</code>, <code>all_reduce</code>, <code>no_sync</code>, <code>barrier</code>); launchers torchrun/SLURM (<code>hpc.py:483,526</code>); <code>best_device</code> cuda→mps→cpu (<code>parallel.py:34</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong>gradient accumulation ausente do <code>TrainConfig</code></strong> — existe em dois componentes soltos (<code>parallel.py:241</code>, <code>distributed.py:85</code>) que, usados, fazem perder checkpoint/early-stopping/RNG; (b) <strong>AMP só em CUDA</strong> (<code>enabled=... and device.type=="cuda"</code>, <code>trainer.py:282</code>) e na <strong>API depreciada</strong> <code>torch.cuda.amp</code> (<code>:282,362</code>, o pytest emite <code>FutureWarning</code>); (c) o <code>Trainer</code> <strong>nunca escolhe MPS</strong> — <code>best_device</code> existe e não é chamado; (d) <code>save_best</code> grava só <code>meta</code>, sem RNG/scheduler/scaler → retomar de <code>.best.pt</code> <strong>reinicia LR e RNG em silêncio</strong>; (e) <code>Checkpoint.normalizers</code> nunca preenchido; (f) <strong>DDP sem teste</strong> — o único grupo que os testes abrem é <code>gloo</code> com <code>world_size=1</code>; (g) <code>lpm.fit</code> (<code>lpm.py:631</code>) tem laço, otimizador, scheduler, checkpoint e retomada próprios: <strong>as melhorias do <code>Trainer</code> não chegam ao pipeline</strong></td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td><code>accumulate_grad_batches</code> no <code>TrainConfig</code> e no laço; <code>torch.amp</code> + bf16 em CPU + MPS selecionável; paridade <code>save_best</code>/<code>save_last</code>; normalizadores no checkpoint; teste DDP de 2 ranks em <code>gloo</code>; <code>lpm.fit</code> <strong>delegando</strong> ao <code>Trainer</code></td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td><code>pytest -k "grad_accum or amp or ddp or resume_best or lpm_fit_delegates"</code> passa: acumular 4 × batch <em>b</em> ≡ um passo com 4<em>b</em> (allclose nos pesos); bf16 em CPU e MPS medidos e registrados; <code>torchrun --nproc_per_node 2</code> converge e os pesos batem com 1 rank; retomar de <code>.best.pt</code> reproduz LR e RNG; o pipeline LPM chama o <code>Trainer</code> (verificado por spy) e o cartão continua saindo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e6-comparacao-entre-modelos-item-6">E6 — Comparação entre modelos (item 6)<a class="headerlink" href="#e6-comparacao-entre-modelos-item-6" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td>harness comparativo com baselines (<code>benchmarks/lpm_compare.py:228,299</code>); protocolo de leaderboard e <strong>medição de memória e latência por geometria</strong> (<code>pinneapple_arena/fieldbench/metrics.py:194,262</code>); speedup e break-even (<code>lpm_breakeven.py:107,124,196</code>); portões de consistência física como métrica (<code>lpm_stages/gates.py:49</code> conservação, <code>:61</code> contorno, <code>:87</code> resíduo); gap treino−teste e OOD (<code>fit.py:700</code>, <code>trust.py:31</code>); corpus externo SHIFT (<code>shift.py</code>)</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong><code>lpm_compare.py:469</code> compara um único LPM por execução</strong> — não há comando que coloque N modelos na mesma tabela; (b) <strong>memória de pico e latência de batch não são medidas em nenhum caminho LPM</strong> (o medidor existe no fieldbench e não é usado); (c) <strong>sem POD e sem k-NN</strong> como baseline (só campo constante e vizinho-por-forma) — um modelo que bate a média e não bate POD passa despercebido; (d) os <code>benchmarks/verified_*.py</code> (Poiseuille, Hagen–Poiseuille, viga 1-D, calor 1-D) <strong>não têm teste nem wiring</strong>; (e) <strong>nenhum teste pontua um modelo treinado contra solução analítica</strong> — Ghia verifica a família, não o surrogate</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td><code>benchmarks/lpm_leaderboard.py</code>: N modelos (encoders, profundidades, arquiteturas, baselines) × 7 métricas numa tabela (erro relativo, gap de generalização, memória de pico, tempo de treino, latência por batch, speedup vs solver, resíduo físico); POD e k-NN como linhas; um teste que treina pequeno e pontua contra solução analítica</td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td>um comando emite <code>leaderboard.json</code> + <code>.md</code> com <strong>≥6 linhas</strong> e as <strong>7 colunas</strong> preenchidas, cada número com a semente e o dataset; <code>pytest tests/test_lpm_leaderboard.py</code> passa; o teste analítico <strong>falha</strong> se o erro do surrogate piorar (prova de que ele mede)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e7-registro-e-rastreabilidade-item-7">E7 — Registro e rastreabilidade (item 7)<a class="headerlink" href="#e7-registro-e-rastreabilidade-item-7" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>existe</strong></td>
+<td>cartão v2 com <code>dataset.id</code> (SHA-256 do manifesto), <code>commit</code> via <code>git rev-parse</code> e <code>environment</code> completo (<code>lpm_stages/card.py:31,37,55</code>); produção já grava <code>environment</code> (python, torch, plataforma, device, solver, argv — <code>fit.py:756</code>); <code>load_model</code> reconstrói o modelo do <code>config</code> do checkpoint (<code>fit.py:154</code>); registro genérico com <code>ModelStore</code> (bloqueio por <code>TrustReport</code>, export ONNX, <code>:59,208</code>) e <code>ExperimentStore</code> em SQLite</td>
+</tr>
+<tr>
+<td><strong>falta</strong></td>
+<td>(a) <strong><code>build_card</code> só é chamado por teste</strong> — produção escreve <code>family_card/1</code> <strong>sem <code>dataset.id</code> e sem <code>commit</code></strong>, e a rastreabilidade cai no pareamento por diretório (<code>catalog.py:93</code>); sintoma medido: coluna "semente" vazia em quase todas as 89 linhas de <code>evidencia-lpm.md</code>; (b) <strong>sem exportação autossuficiente</strong> — <code>ModelStore.export_onnx</code> não cobre <code>LargePhysicsModel</code>, que devolve <code>mean/std/ood</code>, não <code>forward</code> tensorial; (c) <strong>o LPM ignora <code>ModelStore</code>/<code>ExperimentStore</code></strong> e escreve direto em <code>model/</code>; (d) a versão de dependências é parcial (sem numpy/scipy, sem lockfile)</td>
+</tr>
+<tr>
+<td><strong>entregável</strong></td>
+<td>produção passa a gravar o <strong>cartão v2</strong>; <code>scripts/lpm_card_migrate.py</code> reescrevendo os 89 cartões antigos <strong>sem perder número</strong>; <code>registration</code> no <code>ModelStore</code>; export <code>safetensors + config</code> para inferência fora do repo (ONNX declarado fora de escopo, com a razão: o FNO emite <code>TracerWarning</code> por desenho, <code>fno.py:217</code>)</td>
+</tr>
+<tr>
+<td><strong>concluído quando</strong></td>
+<td>um cartão novo traz <code>dataset.id</code>, <code>commit</code>, <code>seed</code> e <code>environment</code>; a migração roda sobre <code>docs/campaign/evidencia-lpm.json</code> e a tabela regenerada <strong>preenche a coluna semente</strong> sem mudar nenhum erro; <code>pytest tests/test_lpm_card_v2.py</code> e <code>tests/test_lpm_campaign_snapshot.py</code> verdes; <code>python -m pinneapple_neural.lpm_card trace &lt;cartão&gt;</code> devolve dataset + commit + seed</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-veriphysics-transversal-o-em-todas-as-etapas">3. VeriPhysics transversal (o "em todas as etapas")<a class="headerlink" href="#3-veriphysics-transversal-o-em-todas-as-etapas" title="Permanent link">&para;</a></h2>
+<p>O VeriPhysics <strong>existe e é substancial</strong>: 51 módulos, portões de conservação/contorno/resíduo com semântica
+real (<code>pinneapple_veriphysics/surrogate_gates.py:322</code>), laboratório de validação em três grupos
+(<code>validation_lab.py:46</code>), ledger selado por SHA-256 (<code>ledger.py</code>), atestação por HMAC (<code>attestation.py</code>).
+O que ele <strong>não</strong> é: transversal. Hoje o pipeline LPM o consome em <strong>um</strong> estágio — os portões rodam no fim
+do treino (<code>fit.py:558</code> → <code>gates.py:102</code>) e a âncora vira <code>ReferenceComparison</code> (<code>anchors.py:142</code>).
+<code>ledger</code>, <code>dossier</code>, <code>validation_case</code>, <code>attestation</code>, <code>evidence_package</code> <strong>não aparecem no pipeline</strong>.</p>
+<p>E há um defeito que anula o resto: <strong>duas tabelas de portões contraditórias</strong>. <code>trust.py:176</code> só roda
+conservação/contorno/resíduo se a família declarar <code>identity_checks</code> — e <strong>nenhuma das ~70 famílias
+define <code>identity_checks</code></strong>. Resultado: no caminho externo esses três portões são sempre "not applicable",
+enquanto no caminho do treino eles rodam para as 12/7/9 famílias que declaram os ganchos. Duas respostas
+para a mesma pergunta.</p>
+<p>A entrega transversal é <strong>uma fachada e cinco pontos de chamada</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pinneapple_veriphysics</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Report</span>   <span class="c1"># stage ∈ {dado, geometria, treino, avaliação, publicação}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>estágio</th>
+<th>artefato verificado</th>
+<th>o que o portão decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dado</td>
+<td><code>PhysicsDataBundle</code> (E1/E2)</td>
+<td>digest, unidades por eixo, coerência de shape, procedência completa</td>
+</tr>
+<tr>
+<td>geometria</td>
+<td>malha / nuvem de pontos</td>
+<td>validade geométrica (hoje em <code>validity.py:213</code>, portão do LPM e não do VeriPhysics)</td>
+</tr>
+<tr>
+<td>treino</td>
+<td>checkpoint + split</td>
+<td>normalização ajustada só no treino, split reproduzível, semente registrada</td>
+</tr>
+<tr>
+<td>avaliação</td>
+<td>cartão</td>
+<td>conservação, contorno, resíduo, âncora externa — <strong>uma</strong> tabela, vinda de <code>gates.py</code></td>
+</tr>
+<tr>
+<td>publicação</td>
+<td>pacote de evidência</td>
+<td>ledger selado, atestação, licença compatível com o acervo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Concluído quando</strong> <code>pytest tests/test_veriphysics_transversal.py</code> passa: cada um dos cinco estágios
+produz um <code>Report</code> com veredicto e o pipeline <strong>falha fechado</strong> quando o report reprova; o cartão carrega
+o digest do ledger; e um caso com ganchos dá <strong>o mesmo veredicto</strong> pelas duas tabelas de hoje — porque
+passa a existir uma só.</p>
+<hr />
+<h2 id="4-dependencias-donos-de-arquivo-e-ondas">4. Dependências, donos de arquivo e ondas<a class="headerlink" href="#4-dependencias-donos-de-arquivo-e-ondas" title="Permanent link">&para;</a></h2>
+<p>As sete entregas <strong>não são independentes</strong>. A ordem que evita retrabalho:</p>
+<div class="highlight"><pre><span></span><code>E1 (FieldStore) ──► E2 (governança) ──► E3 (splits) ──┐
+                                                      ├──► E6 (comparação)
+E4 (protocolo) ───► E5 (harness) ─────► E7 (registro)─┘
+        └────────────── V (VeriPhysics) atravessa os cinco estágios de todas ──┘
+</code></pre></div>
+<p><strong>Donos de arquivo</strong> — para quatro frentes rodarem em paralelo sem conflito de merge:</p>
+<table>
+<thead>
+<tr>
+<th>frente</th>
+<th>arquivos</th>
+<th>entregas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A — dados</td>
+<td><code>pinneapple_data/**</code></td>
+<td>E1, E2, E3</td>
+</tr>
+<tr>
+<td>B — modelos</td>
+<td><code>pinneapple_neural/architectures/**</code>, <code>pinneapple_neural/trainer/**</code>, <code>lpm.py</code></td>
+<td>E4, E5</td>
+</tr>
+<tr>
+<td>C — avaliação</td>
+<td><code>benchmarks/**</code></td>
+<td>E6</td>
+</tr>
+<tr>
+<td>D — registro</td>
+<td><code>pinneapple_neural/lpm_stages/{card,fit,catalog}.py</code>, <code>pinneapple_registry/**</code></td>
+<td>E7</td>
+</tr>
+<tr>
+<td>V — transversal</td>
+<td><code>pinneapple_veriphysics/**</code>, <code>lpm_stages/{gates,trust}.py</code></td>
+<td>V</td>
+</tr>
+</tbody>
+</table>
+<p>Dois conflitos declarados, e como resolvê-los: <strong>E5 e E7 disputam <code>lpm_stages/fit.py</code></strong> (o <code>lpm.fit</code>
+delega ao <code>Trainer</code>; o <code>fit.py</code> passa a gravar o cartão v2) — E7 entra <strong>depois</strong> de E5, na mesma frente.
+E <strong>V disputa <code>lpm_stages/gates.py</code> com E6</strong> (a métrica de consistência física é lida pelo leaderboard) —
+V entrega a tabela única primeiro, E6 consome.</p>
+<hr />
+<h2 id="5-o-calendario-e-a-decisao-que-ele-forca">5. O calendário, e a decisão que ele força<a class="headerlink" href="#5-o-calendario-e-a-decisao-que-ele-forca" title="Permanent link">&para;</a></h2>
+<p>Dias disponíveis: <strong>03/12</strong> (hoje) e <strong>11 a 16/12</strong>. Nada entre 04 e 10/12, por decisão da campanha.</p>
+<table>
+<thead>
+<tr>
+<th>dia</th>
+<th>o que roda</th>
+<th>por quê neste dia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>qui 03/12</strong></td>
+<td>decisões D1–D8 (abaixo) + os testes de conformidade escritos e <strong>vermelhos</strong> de E1, E4, E7</td>
+<td>é o dia que compra os outros: sem o contrato escolhido, cada frente inventa o seu</td>
+</tr>
+<tr>
+<td><strong>sex 11/12</strong></td>
+<td>Onda 1: <strong>E1</strong> e <strong>E4</strong> em paralelo; V desenha <code>verify()</code></td>
+<td>as duas raízes; tudo depende delas</td>
+</tr>
+<tr>
+<td><strong>sáb 12/12</strong></td>
+<td>Onda 2: <strong>E2</strong>, <strong>E5</strong>, <strong>V</strong></td>
+<td>E2 depois de E1; E5 depois de E4</td>
+</tr>
+<tr>
+<td><strong>dom 13/12</strong></td>
+<td>Onda 2/3: <strong>E3</strong> e <strong>E6</strong> começam</td>
+<td>E3 depois de E2; E6 depois de E4 e de V</td>
+</tr>
+<tr>
+<td><strong>seg 14/12</strong></td>
+<td>Onda 3: <strong>E7</strong> + migração dos 89 cartões; V plugado nos cinco estágios</td>
+<td>E7 depois de E5</td>
+</tr>
+<tr>
+<td><strong>ter 15/12</strong></td>
+<td>integração ponta a ponta num caso pequeno; suíte LPM inteira; docs</td>
+<td>o dia em que se descobre o que as frentes quebraram uma na outra</td>
+</tr>
+<tr>
+<td><strong>qua 16/12</strong></td>
+<td>gate final, evidência no repositório, fechamento, lista do que ficou</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A decisão.</strong> O caminho crítico (E4 → E5 → E7) soma <strong>6,5 dias</strong>; há <strong>5 dias úteis</strong>. Então:</p>
+<ul>
+<li><strong>opção A (recomendada)</strong> — usar 12 e 13 como dias de trabalho (as frentes rodam em segundo plano). É o
+  único arranjo em que as sete entregas fecham dentro do prazo, e ele já é o modo de trabalho da campanha;</li>
+<li><strong>opção B</strong> — manter 5 dias e <strong>cortar duas coisas</strong>: a migração dos 89 cartões (E7 fica só com cartão
+  novo, e os antigos ficam sem semente — a coluna continua vazia) e os baselines POD/k-NN de E6 (o
+  leaderboard sai com campo constante e vizinho-por-forma). Salva ~2 dias e custa a rastreabilidade
+  histórica, que é justamente o critério 10;</li>
+<li><strong>opção C</strong> — mover E2 e E3 para 2027. <strong>Não recomendo</strong>: splits são o que separa interpolação de
+  extrapolação, e sem isso a comparação de E6 mede a coisa errada.</li>
+</ul>
+<hr />
+<h2 id="6-o-que-nao-cabe-ate-1612-declarado-agora">6. O que não cabe até 16/12, declarado agora<a class="headerlink" href="#6-o-que-nao-cabe-ate-1612-declarado-agora" title="Permanent link">&para;</a></h2>
+<p>Nomear isto é parte da entrega — a campanha já aprendeu que o que não é declarado vira dívida silenciosa.</p>
+<table>
+<thead>
+<tr>
+<th>fica para 2027</th>
+<th>por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GINO implementado</strong></td>
+<td>exige <code>torch-scatter</code>/<code>torch-geometric</code> (que o repo evitou de propósito, escrevendo message passing à mão) ou um regridding próprio. É <strong>decisão de dependência</strong>, não tarefa. Fica a recusa declarada, com a razão no catálogo — que já existe (<code>geometry.py:187</code>)</td>
+</tr>
+<tr>
+<td><strong>migrar as 70 famílias para o contrato novo</strong></td>
+<td>em 2026, <strong>três famílias-piloto</strong> provam o contrato (uma de grade, uma de nuvem de pontos, uma de malha irregular). Migrar 70 sem prova é o que gera a quarta implementação</td>
+</tr>
+<tr>
+<td><strong>DDP multi-nó e em GPU</strong></td>
+<td>nesta máquina não há CUDA (torch 2.15, MPS, 10 núcleos): o que se prova é <code>gloo</code> de 2 ranks em CPU. Dizer "DDP funciona" a partir disso seria mentira</td>
+</tr>
+<tr>
+<td><strong>export ONNX do LPM</strong></td>
+<td>o FNO recusa trace por desenho (<code>fno.py:217</code>). Fica <code>safetensors + config</code>, que cobre inferência e não promete o que não entrega</td>
+</tr>
+<tr>
+<td><strong>baselines para as 70 famílias</strong></td>
+<td>POD e k-NN entram no piloto de E6; rodar nas 70 é execução em larga escala</td>
+</tr>
+<tr>
+<td><strong>consistência física nas 51 famílias sem gancho</strong></td>
+<td>~1 h por família, e antes disso é <strong>decisão de quais famílias importam</strong> — está em <code>retomada-2027.md</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-portao-e-definicao-de-concluido">7. Portão e definição de "concluído"<a class="headerlink" href="#7-portao-e-definicao-de-concluido" title="Permanent link">&para;</a></h2>
+<p>O CI do GitHub não é o portão (billing desligado). O portão é local e são quatro comandos:</p>
+<div class="highlight"><pre><span></span><code>pytest<span class="w"> </span>tests/test_lpm_*.py<span class="w"> </span>tests/pinneapple_data/<span class="w"> </span>tests/pinneapple_neural/<span class="w"> </span>-q<span class="w">   </span><span class="c1"># a suíte que conta</span>
+make<span class="w"> </span>lint<span class="w">                                                                        </span><span class="c1"># ruff E/F/I/B/UP nos arquivos do diff (o mesmo do hook)</span>
+make<span class="w"> </span>gates<span class="w">                                                                       </span><span class="c1"># changelog + referência + licenças + supply chain</span>
+make<span class="w"> </span>e2e<span class="w">                                                                         </span><span class="c1"># dez fluxos ponta a ponta, ~5 s</span>
+</code></pre></div>
+<p>Uma entrega <strong>só está concluída</strong> quando, além do teste do próprio critério:</p>
+<ol>
+<li>tem fragmento em <code>changelog.d/</code> (sem ele, <code>make gates</code> fica vermelho);</li>
+<li>tem a referência de módulo regenerada (<code>scripts/reference/build.py</code>) — e, se for símbolo público novo,
+   <code>experiment.json</code> e <code>inventory.json</code> conforme o portão de exemplos;</li>
+<li>diz no doc da campanha <strong>o que ficou de fora e por quê</strong> (seção 6), em vez de deixar implícito;</li>
+<li>o número que ela produz está no repositório, não em <code>~/lpm-archive</code>.</li>
+</ol>
+<hr />
+<h2 id="8-armadilhas-medidas-para-nao-gastar-o-dia-nelas">8. Armadilhas medidas (para não gastar o dia nelas)<a class="headerlink" href="#8-armadilhas-medidas-para-nao-gastar-o-dia-nelas" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>validators.py</code> está quebrado</strong> contra o <code>PhysicalSample</code> atual: <code>:89</code>, <code>:107</code> e <code>:127</code> acessam
+  <code>sample.fields</code>/<code>sample.coords</code>, que não existem no dataclass (<code>physical_sample.py:38-43</code>). Qualquer
+  <code>UPDDataset.validate(...)</code> levanta <code>AttributeError</code>. Conserto barato — mas não chame antes de consertar.</li>
+<li><strong>Dois <code>save_hdf5</code></strong>, um morto com <code># placeholder</code> (<code>serialization.py:212</code>). Se a frente A escolher o
+  arquivo errado, "some" a escrita.</li>
+<li><strong>zarr recusa o estado canônico</strong> (<code>zarr_store.py:217</code>): decidir o formato antes de escrever o backend.</li>
+<li><strong><code>DataModule.preprocess</code> é campo morto</strong> (<code>datamodule.py:106</code>): ligá-lo <strong>muda o resultado do treino</strong>;
+  a mudança precisa de um cartão antes/depois, não de um commit silencioso.</li>
+<li><strong>Migrar 89 cartões</strong> mexe em números já publicados: use o precedente do <code>lpm_tolerance_rebuild</code>, que
+  reescreve preservando o número medido.</li>
+<li><strong><code>instantiate</code> descarta kwargs em silêncio</strong> (<code>instantiate.py:117</code>, <code>strict=False</code>): <code>build("fno",
+  hidden_dim=64)</code> "funciona" com a largura default. Um benchmark que compare larguras precisa de
+  <code>strict=True</code>, senão compara duas vezes o mesmo modelo.</li>
+<li><strong>33 falhas do repositório já existiam</strong> antes desta campanha (<code>retomada-2027.md</code>). O portão é a suíte
+  LPM mais os testes novos — não a suíte inteira.</li>
+<li><strong><code>.venv</code> do repositório está vazio de propósito</strong> e o pacote não está instalado: processos filhos
+  iniciados fora do diretório do repo não importam <code>pinneapple</code> (<code>test_hub_flow_*</code>, <code>test_onboarding</code>).
+  Use <code>/opt/homebrew/bin/python3.11</code> e rode da raiz.</li>
+</ul>
+<hr />
+<h2 id="9-como-isto-se-liga-aos-doze-criterios-de-prontidao-lpmmd">9. Como isto se liga aos doze critérios de <code>prontidao-lpm.md</code><a class="headerlink" href="#9-como-isto-se-liga-aos-doze-criterios-de-prontidao-lpmmd" title="Permanent link">&para;</a></h2>
+<p>As sete entregas não são um segundo checklist: são <strong>o como</strong> de vários dos doze critérios.</p>
+<table>
+<thead>
+<tr>
+<th>entrega</th>
+<th>critérios que ela satisfaz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>1 (implementação real), 3 (integração), 8 (documentação)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>5 (evidência), 9 (dependências/versões), 10 (reprodutibilidade)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>4 (benchmark), 6 (limitações), 10 (reprodutibilidade)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>1, 3, 8</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>2 (testes), 3, 10</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>4, 6</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>5, 9, 10</td>
+</tr>
+<tr>
+<td>V</td>
+<td>11 (VeriPhysics) — e, por atravessar os cinco estágios, 5 e 6 também</td>
+</tr>
+</tbody>
+</table>
+<p>O critério <strong>7 (código revisado)</strong> e o <strong>12 (configuração 2027)</strong> não são cobertos por nenhuma das sete: o
+primeiro porque é processo (PR e revisão), o segundo porque já está em <code>protocolo-2027.md</code>. Nenhuma entrega
+deste documento deve ser declarada concluída sem os dois.</p>
+<hr />
+<h2 id="10-as-decisoes-d1d8-do-dia-0312">10. As decisões D1–D8 do dia 03/12<a class="headerlink" href="#10-as-decisoes-d1d8-do-dia-0312" title="Permanent link">&para;</a></h2>
+<p>Cada uma custa minutos e destrava uma frente. Escritas aqui para que a escolha fique registrada, não
+implícita no código.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>decisão</th>
+<th>alternativa rejeitada, e por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><code>PhysicsDataBundle</code> é <strong>o</strong> contêiner canônico; <code>PhysicalSample</code> e <code>SnapshotSet</code> viram adaptadores</td>
+<td>manter três é manter três validações e nenhuma</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>FieldStore</code> é Protocol com backend declarando o que <strong>não</strong> preserva</td>
+<td>um <code>save()</code> polimórfico esconde perda de unidade/eixo</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>split é <strong>artefato versionado</strong> (<code>split.json</code>), não retorno de função</td>
+<td>sem artefato não se reproduz um treino a partir do dataset</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><code>BaseModel</code> é a raiz; <code>PhysicsModel</code> passa a despachar por adapter</td>
+<td>um quarto protocolo parcial</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>o <code>Trainer</code> é o <strong>único</strong> laço; <code>lpm.fit</code> delega</td>
+<td>dois laços = duas retomadas = dois bugs</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>produção grava <strong>cartão v2</strong>; os 89 antigos são migrados por script</td>
+<td>conviver com dois schemas é como a coluna semente ficou vazia</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>uma fachada <code>veriphysics.verify(stage, artifact)</code> e <strong>uma</strong> tabela de portões</td>
+<td>duas tabelas dão dois veredictos para o mesmo caso — já dão</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>registro é <code>ModelStore</code>/<code>ExperimentStore</code>, não pasta <code>model/</code></td>
+<td>pasta não tem busca, comparação nem bloqueio por trust</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-estado-em-03122026-as-sete-entregas-executadas">11. Estado em 03/12/2026 — as sete entregas executadas<a class="headerlink" href="#11-estado-em-03122026-as-sete-entregas-executadas" title="Permanent link">&para;</a></h2>
+<p>Todas as sete foram implementadas e testadas nesta máquina, cada uma num commit próprio, com a suíte do pacote que ela
+toca verde, <code>make lint</code> limpo, fragmento em <code>changelog.d/</code> e a referência de módulos regenerada.</p>
+<table>
+<thead>
+<tr>
+<th>entrega</th>
+<th>o que entrou</th>
+<th>teste</th>
+<th>commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td><code>pinneapple_data/fieldstore.py</code> — <code>FieldStore</code> e cinco backends</td>
+<td><code>tests/pinneapple_data/test_fieldstore_conformance.py</code> (39)</td>
+<td><code>fcb155b7b</code></td>
+</tr>
+<tr>
+<td>E2</td>
+<td><code>case_provenance.py</code>, <code>dataindex.py</code>, <code>provenance.from_manifest</code></td>
+<td><code>tests/pinneapple_data/test_dataindex_provenance.py</code> (19)</td>
+<td><code>894dd919c</code></td>
+</tr>
+<tr>
+<td>E3</td>
+<td><code>split_artifact.py</code> — split versionado, regimes, normalizador</td>
+<td><code>tests/pinneapple_data/test_split_artifact.py</code> (24)</td>
+<td><code>f4f5aa255</code></td>
+</tr>
+<tr>
+<td>E4</td>
+<td><code>BaseModel</code> como raiz das seis famílias, <code>predict</code>, <code>UNet2d</code></td>
+<td><code>tests/pinneapple_neural/test_model_protocol.py</code> (33)</td>
+<td><code>9608b36a3</code></td>
+</tr>
+<tr>
+<td>E5</td>
+<td>acumulação, AMP por dispositivo, normalizador e <code>save_best</code> no checkpoint</td>
+<td><code>tests/pinneapple_train/test_trainer_harness.py</code> + <code>test_trainer_ddp.py</code> (10 + 2 com <code>PINNEAPPLE_DDP_SMOKE=1</code>)</td>
+<td><code>65e837bd3</code></td>
+</tr>
+<tr>
+<td>E6</td>
+<td><code>benchmarks/lpm_leaderboard.py</code> — sete métricas e baselines</td>
+<td><code>tests/test_lpm_leaderboard.py</code> (8)</td>
+<td><code>451bc62a0</code></td>
+</tr>
+<tr>
+<td>E7</td>
+<td><code>commit</code>/<code>dataset.id</code> no cartão de produção, <code>trace</code>, migração</td>
+<td><code>tests/test_lpm_card_identity.py</code> (9)</td>
+<td><code>60496ae1c</code></td>
+</tr>
+<tr>
+<td>V</td>
+<td><code>pinneapple_veriphysics/verify.py</code> e a tabela única de portões</td>
+<td><code>tests/test_veriphysics_transversal.py</code> (12)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Três correções ao que este documento prometia</strong>, porque o critério era melhor que o código possível:</p>
+<ol>
+<li><strong>E1 — "o mesmo bundle atravessa os cinco backends" não é o critério certo, e não acontece.</strong> VTK é contêiner de
+   malha e recusa <code>kind="none"</code> (uma tabela não tem o que desenhar); parquet guarda os arrays numa tabela longa, que é
+   fiel mas não é "uma coluna por campo". O critério que ficou, e que o teste cobra: <strong>cada backend atravessa exatamente
+   os tipos de malha que declara, recusa os outros nomeando o motivo, e a declaração de interoperabilidade é conferida
+   com a biblioteca de fora</strong> (<code>h5py</code>, <code>zarr</code>, <code>meshio</code>, <code>pyarrow</code>).</li>
+<li><strong>E5 — <code>lpm.fit</code> continua com o laço próprio, e isso é decisão, não esquecimento.</strong> Os 89 cartões da campanha leem o
+   <code>fit.pt</code> que ele escreve e retomam por ele; trocar o laço agora invalidaria a retomada de uma campanha em voo e o
+   horário de um cartão. O <code>Trainer</code> ganhou tudo (acumulação, AMP, normalizador, <code>save_best</code> retomável, DDP com teste);
+   fazer o pipeline LPM consumi-lo é a primeira tarefa da plataforma em 2027, com a campanha parada.</li>
+<li><strong>E6 — os <code>benchmarks/verified_*.py</code> continuam sem wiring.</strong> O caso analítico do leaderboard é a solução exata do
+   canal, com a linha <code>analytic</code> provando a medição em <code>1e-12</code>; ligar os seis scripts de verificação existentes ao
+   harness é trabalho de 2027, quando as 70 famílias entrarem na tabela.</li>
+</ol>
+<p><strong>O que continua em 2027, e agora com o nome ao lado:</strong> GINO (decisão de dependência), migrar as 70 famílias para o
+contrato novo (2026 provou em três tipos de malha, um por fixture), DDP multi-nó e em GPU, <code>lpm.fit</code> sobre o <code>Trainer</code>,
+os <code>verified_*.py</code> no leaderboard e os ganchos físicos das 51 famílias sem métrica.</p>
+<p><strong>Total: 156 testes novos</strong> (154 passam; os 2 pulados são o smoke de DDP, que só roda com <code>PINNEAPPLE_DDP_SMOKE=1</code>).</p>
+<p><strong>O lint que estava escondido atrás do <code>make lint</code>.</strong> O <code>make lint</code> seleciona só <code>E9</code>; o hook de pré-push roda o <code>ruff</code>
+que o <code>pyproject</code> declara — <code>E</code>, <code>F</code>, <code>I</code>, <code>B</code>, <code>UP</code> — sobre <strong>cada arquivo tocado, inteiro</strong>. Na primeira tentativa de
+push apareceram 125 avisos, e 89 deles já estavam no <code>main</code> nesses mesmos arquivos: tocar um arquivo herdado cobra a
+dívida dele. Tudo corrigido em <code>befdb39c4</code>, e não era só estilo — <code>verify.py</code> usava <code>field</code> como variável de laço,
+sombreando o <code>field</code> de <code>dataclasses</code>; <code>_grid_geometry</code> atribuía <code>mesh</code> e nunca usava; o <code>from __future__</code> estava acima
+do docstring em oito arquivos de arquitetura, o que transforma o docstring em expressão e faz todo import seguinte virar
+<code>E402</code> (a PEP 236 pede o contrário). <strong>A decisão foi tomada no mesmo dia:</strong> o <code>make lint</code> passou a ser o do hook — os
+dois chamam <code>scripts/local_gate.sh</code>, <code>make lint</code> com <code>--lint-only</code> —, então um <code>make lint</code> verde é exatamente o que o
+push vai exigir. O backlog da árvore inteira continua visível em <code>make lint-backlog</code> (~9.700 achados, medidos com
+<code>ruff 0.17.4</code>), porque ninguém queima isso num commit; o que o portão cobra é o arquivo que a branch toca.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.highlight", "search.suggest", "content.action.edit", "content.action.view", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,10049 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Modular Physics AI framework for reproducible PINN research">
+      
+      
+      
+        <link rel="canonical" href="https://pinneapple-labs.github.io/PINNeAPPle/api/core/pinneapple_physics/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>pinneapple_physics — stable members - PINNeAPPle</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/home.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pinneapple_physics-stable-members" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="PINNeAPPle" class="md-header__button md-logo" aria-label="PINNeAPPle" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PINNeAPPle
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              pinneapple_physics — stable members
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PINNeAPPle-Labs/PINNeAPPle
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="PINNeAPPle" class="md-nav__button md-logo" aria-label="PINNeAPPle" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PINNeAPPle
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PINNeAPPle-Labs/PINNeAPPle
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why PINNeAPPle?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../architecture/system_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../architecture/execution_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../architecture/package_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../architecture/public_namespace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public namespace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../architecture/seven_planes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The seven planes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/start_here/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/first_pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First PINN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/project_layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../getting_started/tasks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks you can run
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tasks you can run
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve a PDE with a PINN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/operator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Train a neural operator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validate against a reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/industrial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run an industrial preset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Import and mesh STEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/fem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a finite-element study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/inverse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve an inverse problem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/uncertainty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantify uncertainty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/tasks/guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guarantees and limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/physical_sample/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicalSample
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/problem_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProblemDefinition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/geometry_domain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geometry & Domain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/core_primitives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core primitives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed physics: sweeps, partitioned meshes, decomposed training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The .ppx container: a result that reproduces elsewhere
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One registry for every extensible object type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/analysis_contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The analysis contract: what a calculation takes and how it words its finding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins: what installing one does, and what it does not guarantee
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/physical_data_graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The physical data graph: from a prediction back to the problem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/datasets_and_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets and models: the registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/physics_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicsOptimizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/pinn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINN / Physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/training_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_33" >
+        
+          
+          <label class="md-nav__link" for="__nav_33" id="__nav_33_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Researcher & Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_33_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_33">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Researcher & Benchmarking
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/researcher_benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Researcher &amp; Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../benchmarks/1.0.0-preflight-heat1d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0 preflight: Heat conduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../benchmarks/1.0.0-preflight-poisson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0 preflight: Poisson comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D Studio & External Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animation-centred dashboards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/free_surface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Free-surface flow: runners, channels, launders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/openfoam_campaigns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenFOAM parameter campaigns on several machines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/openfoam_acceleration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Faster implicit pressure solves in OpenFOAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/lbm_wind_tunnel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lattice Boltzmann wind tunnel and FluidX3D bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/newton_rigid_body/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid bodies with NVIDIA Newton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/warp_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA Warp as a compute backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/pict_piso_solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PICT: a differentiable multi-block PISO solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/lunar_rover_terramechanics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lunar rover terramechanics in 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/fitmesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problem to CAD, fit-for-purpose meshes and one report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/modelica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelica models as Physics AI data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/fmi_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting a model as an FMU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/geomechanics_mpm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geomechanics with the material point method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security (pinneapple_security)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/veriphysics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification and evidence (pinneapple_veriphysics)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/adding_to_pinneapple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add something to PINNeAPPle: six extension points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/test_shards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test shards: what blocks a pull request, and why the rest does not
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/adding_a_preset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a preset, end to end
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/METHOD_COSTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured cost per catalog method: time, memory, FLOPs, scaling exponent and the machine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/D1_problem_specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D1 — the three problem specifications, reconciled
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/history_aware_verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History-aware verification: models that depend on what happened before
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/PHYSICS_AI_INTEROP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI interop: schema, datasets, CAE bridge, gates, operators, telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/PHYSICS_AI_STAGE_MAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The physics-AI workflow, stage by stage: open tools and public datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/earth_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Earth-system blocks & data assimilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/adaptive_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive forecasting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/physics_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive ensembles of physics models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/multiscale_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multiscale ensembles: scales, filters and closures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/physics_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics audit: assumptions, routing, failure attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/code_verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code verification by manufactured solutions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/non_hermitian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Non-Hermitian physics: PT dimers and exceptional points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/molecular_visualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Molecular visualisation: proteins on metal surfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/proof_graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proof graphs: mathematics with evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/viewers_and_twin_standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other 3-D viewers and digital-twin standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/qualitative_preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualitative preview of geometry changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/black_hole_weather/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Black-hole weather forecasting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/black_hole_imaging_lensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Black-hole imaging and strong lensing: what the data decide, what the prior decides
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/warp_kernels_blackhole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA Warp kernels for the accretion solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/astroml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    astroML: periodograms, deconvolved densities, fits with errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/astro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Positional astronomy and astrophysics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/trajectory_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interplanetary trajectory design: patched conics, low-thrust legs, evolutionary search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/orbit_determination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbit determination and space traffic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle Lab: experiments and datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/data_readiness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data readiness: may this dataset start a training run?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/reduced_order_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced-order models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core_concepts/exoplanet_transits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exoplanet transits: the model, the star and what vetting buys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../validation_status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../support_matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supported versions: the matrix, and what was actually run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../benchmark_cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Official benchmark cases: protocol and published table
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../battle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Battle of the models: the scoreboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog: this repository, by scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_85" >
+        
+          
+          <label class="md-nav__link" for="__nav_85" id="__nav_85_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_85_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_85">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/solve_a_problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solve a problem: describe, solve twice, compare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/headless_rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering without a display: xvfb, OSMesa, EGL and a container
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/choosing_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing a method: PINN, operator, graph network or solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/house_theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One house theme for every 2-D figure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/reproducing_a_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing a recorded run: reproduced, divergent or refused
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/fokasnets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missing boundary data: the Global Relation inside PINN training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dimensional_check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking the dimensions of an equation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/rendering_fields/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A field on any domain: the picture and the VTU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/postprocessing_gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing gallery: six reference pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/bayesian_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bayesian optimization: fewer reference simulations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/parameter_recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A recovered parameter and the interval it was measured to deserve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/model_cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model cards generated from an experiment record
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/integral_equations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integral equations of the second kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/related_work_reproduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related work, and what has been reproduced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dev/RELEASES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutting a release: the preflight and the three milestones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/agent_physics_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent-guided physical study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/calculix_axisymmetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A body of revolution: the axisymmetric element
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/running_a_benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/fluidsbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submitting to FluidsBench: the contract, the package and what is checked
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/airfrans_fluidsbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An AirfRANS submission end to end: train, predict, submit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/fluidsbench_datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FluidsBench beyond AirfRANS: what each dataset costs, and what this machine can carry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/ci_without_actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running the gate without GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/crash_and_surface_benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crash and surface-pressure benchmarks, recreated
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/vortex_domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viscous vortex domains: 2-D Navier-Stokes without a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/astropy_fits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FITS, units and sky coordinates: astronomy data as a PhysicalSample
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/surrogates_arena_gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogates from simulation results: study, regime arena, gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/geometry_conditioned_surrogate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A surrogate conditioned on the geometry, and the error on a body it never saw
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/geometry_surrogate_families/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which geometry surrogate, and what it costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/mujoco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MuJoCo 4.0: trajectories, checks and the robot backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/wind_power/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A wind farm from public SCADA: power curves and analytical wakes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/recreate_a_wear_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recreate a 3D wear twin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../granular_dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Granular DEM: volume-based contact, breakage, mills and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pinneapple_llm_quality_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality pipeline for LLM-generated artifacts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-trained models and datasets (pp.zoo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/model_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The model library: tiers, groups and fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../MODELS_AND_DATASETS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and datasets: one card per item
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/zoo_catalogue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zoo catalogue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/embedded_inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A model that flies: the residual in the graph, and the hertz it costs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/example_catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example catalog: what runs in CI, and why the rest does not
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/front_door/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The front door: six functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/geometry_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geometry library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/geometry_morphing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Morphing a surface mesh: a design space on an existing body
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/design_studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies: optimisers and verified candidates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/design_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies as documents: templates, a sentence, one node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/quality_diversity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality-diversity: a map of designs, and where a model fails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/colab_notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colab notebooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/mcp_server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle from coding agents (MCP server)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/cinematic_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cinematic flow films: a real wake, lit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/agent_workbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Workbench: coding and engineering agents on a local model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/physics_checks_in_ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics checks in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/engineering_gui_agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering GUI agent: run FreeCAD, OpenFOAM, ParaView with evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pp_validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pp.validate: one call, one validation report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/fmi_compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FMI import compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/spectral_fidelity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spectral fidelity: what relative L2 does not see
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/digital_twin_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin Library: five systems, each with its own conservation laws
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/digital_twin_end_to_end/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The twin end to end, on real sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/stirred_reactor_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stirred exothermic reactor: a twin benchmark case, measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/metamorphic_tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metamorphic tests: checking a surrogate without ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dataset_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset physics audit: does the data solve its PDE?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/residual_error_bound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From residual to error bound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/rollout_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rollout validation: trust horizon of an autoregressive surrogate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pinn_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINN validation: what the training loss does not say
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/training_callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics checks during training (Lightning, PhysicsNeMo, Hugging Face)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/validation_gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation gallery: one example per model family and physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/validation_methods_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation methods reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/check_power/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check power: how often each check catches a defect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/validation_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red team / blue team for the validation checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/evidence_ledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence ledger: a test passed only if it ran
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/trusted_latent_surrogate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A latent surrogate that says when not to trust it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/signed_trust_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A trust report that can be re-verified later: signed with its model and inputs, residual recomputed on load
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/trust_as_one_object/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The trust of a prediction as one object: every field a number with its source, or an explicit not measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pretrained_experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bring your own foundation model: wrap it, check it, know where it stops
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/planetary_defence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planetary defence: what a kinetic impactor buys, and how far ahead the miss can be guaranteed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/rom_and_meshless_studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced-order models and meshless methods, measured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/physics_residual_attack_detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detect false data injection with physics residuals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/multirotor_flight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A drone that says what is wrong with it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/observatory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The PINNeAPPle Observatory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground: physics surrogates in the browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/workflow_runner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation Workflow Runner: campaigns as traceable, resumable workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/campaign_planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation Campaign Planner: which simulations need to run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/openfoam_numerical_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical limits of the OpenFOAM connector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/external_solver_contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External solvers: one interface, six backends, and what is out of scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/scale_aware_ensembles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choose a model by the scale of the question
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/identifiability_calibration_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identifiability, calibration and inverse problems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/symbolic_distillation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From an inverse model to an equation: symbolic distillation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_toolkit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamics toolkit: the shared foundation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_first_passage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First-passage and hitting times
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_dimensional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dimensional analysis, Buckingham pi and curve collapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_fisher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fisher information and experimental design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_early_warning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Critical slowing down and early-warning indicators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/dynamics_koopman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Koopman operator and spectral analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/interlocking_bricks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-modifying brick builds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/design_from_intent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design from intent: a goal in words to a verified design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/intent_to_study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text to simulation: a sentence to a verified, replayable study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pipeline_advisor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pipeline advisor: a problem in words, the study pipeline out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/chain_of_whys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chain of whys: why each element of a design exists, computed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/autonomous_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomous Physics Lab: an AI that manages evidence for engineering decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/ahmed_body_end_to_end/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    End-to-end CFD surrogate study: the Ahmed body (geometry to digital twin and back to wind-tunnel data)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/rover_learns_the_planet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rover that learns the planet: drive, stall, learn the soil, replan, verify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/industrial_presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial presets: engineering cases set up, solved and validated
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/science/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Science by area: experiments in 0-D to 3-D + time, and the atlas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/futures_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Futures Lab: the physics of possible worlds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/autonomous_physics_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomous Physics Lab: missions planned and run through controlled tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/validation_loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The validation loop: use case, evidence, maturity and the person who signs it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/flow_schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flow Studio and the flow schema (pinneapple-flow/1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_86" >
+        
+          
+          <label class="md-nav__link" for="__nav_86" id="__nav_86_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_86_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_86">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/physics_condensation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive Physics Condensation: chip-package thermal without simulating every element
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_87" >
+        
+          
+          <label class="md-nav__link" for="__nav_87" id="__nav_87_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_87_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_87">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Apps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/inverse_studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Model Studio (day 21)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/identifiability_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter Identifiability Lab (day 25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/calibration_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Calibration Lab (day 18)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/physicsnemo_trust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhysicsNeMo trains, PINNeAPPle says when to trust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/electromagnetics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electromagnetics and electrodynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/antenna_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Antenna design: end-fire Vivaldi with an external FEM solver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/compact_range/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compact range quiet zone: feed gain x reflector size
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/design_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design reports without an LLM: Datasheet and the self-planning study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/unit_cell_benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Periodic unit cell: FNO vs Bayesian optimisation at equal budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/flight_dynamics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flight dynamics, turbulence and take-off
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/launch_ascent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ascent to orbit: a launcher to a 500 km near-circular orbit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pontryagin_bellman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pontryagin and Bellman networks: optimal control, and when to stop trusting it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/topology_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topology optimisation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/enso_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predicting El Niño (ENSO): physical, PINN, data-driven and hybrid models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/evidence_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Evidence Report (day 30)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/validation_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Validation Lab (day 24)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/near_random_forecasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forecasting near-random series without overfitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/football_physics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Football: where physics helps on public tracking data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/derivative_trees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derivative trees across physics (pp.potential)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/uncertainty_and_sensitivity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uncertainty and sensitivity studies on any model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/sensitivity_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Sensitivity Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/uncertainty_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Uncertainty Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/meshless_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshless Method Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/rom_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reduced Order Model Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/surrogate_studio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogate Studio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/benchmark_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI Benchmark Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/model_gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics AI Model Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PINNeAPPle Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/twin_runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin Runtime (day 20)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/anomaly_detector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Anomaly Detector (day 28)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../apps/control_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics-Based Control Lab (day 29)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/engineering_design_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering Design Optimizer (day 17)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/physics_design_optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physics Design Optimizer (day 23)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/warp_drive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Alcubierre warp bubble: curvature, energy conditions and the bill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/maritime_operability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An operability window with a measured confidence: a buoy's sea, a vessel's answer and the hours left
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/mars_terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraforming Mars: a globe warming over centuries, and the horizon of what a model can say
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/pipeline_leak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A leak in a crude-oil pipeline: when it is heard, where it is, and whether it was ever there
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/hemodynamics_4dflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pressure and wall shear stress from 4D-flow MRI: what the phantom gives back
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/omniverse_livelink_and_cosmos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Omniverse live link and the Cosmos plausibility benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/physicsnemo_trust_member/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting a PhysicsNeMo model into PINNeAPPle without retraining it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../product/core-shared-pieces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The shared pieces: what makes the use cases one product
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable core API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experimental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experimental API index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/1.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparing to migrate to 1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Legacy module explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_physics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_neural/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_neural
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_adaptation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_adaptation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_pdb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_pdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_problemdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_problemdesign
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_quantum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_quantum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_worldmodel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_worldmodel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_solvers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_solvers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_train/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_train
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_llm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_llm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_blender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_blender
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pinneapple_perception/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pinneapple_perception
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../campaign/campanha-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Campaign log 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../archive/overview_en/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../archive/overview_en/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../archive/overview_pt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão geral (Português, era 0.6)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formanalyses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.analyses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formburgers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.burgers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formcantilever_fatigue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.cantilever_fatigue
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formcompressible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.compressible
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formeddy_coil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.eddy_coil
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formelectromagnetics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.electromagnetics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formfin_array_conduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.fin_array_conduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formheat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.heat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formheat_exchanger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.heat_exchanger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formhelmholtz_resonator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.helmholtz_resonator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formideal_reactors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.ideal_reactors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formintegral_equations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.integral_equations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formmembrane_diffusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.membrane_diffusion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formparticle_drag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.particle_drag
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formpcb_thermal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.pcb_thermal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formpipe_flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.pipe_flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formpipe_insulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.pipe_insulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formplate_fin_heatsink" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.plate_fin_heatsink
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formpump_npsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.pump_npsh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formrocket_nozzle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.rocket_nozzle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicsclosed_formthin_airfoil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.closed_form.thin_airfoil
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentbuilder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.builder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentcapabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.capabilities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentcondition_sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.condition_sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentconditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.conditions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsacademics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.academics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsastroml_bridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.astroml_bridge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsastrophysics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.astrophysics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsastropy_bridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.astropy_bridge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetscfd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.cfd
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetselectromagnetics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.electromagnetics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsengineering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.engineering
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsindustry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.industry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsintegral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.integral
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsmultidisciplinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.multidisciplinary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsregistry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.registry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetssolid_mechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.solid_mechanics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsstructural" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.structural
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetstag_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.tag_geometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsterramechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.terramechanics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentpresetsturbomachinery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.presets.turbomachinery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentreconcile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.reconcile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentscales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.scales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentspec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.spec
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentturbulence_presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.turbulence_presets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspde_environmentturbulence_selector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pde_environment.turbulence_selector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompiler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilerautograd_ops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.autograd_ops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilercompile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.compile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilerdataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilerem_kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.em_kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilerintegral_kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.integral_kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solvercompilerloss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.compiler.loss
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverdomino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.domino
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverfactory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.factory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverfactoryautodiff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.factory.autodiff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverfactorypinn_factory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.factory.pinn_factory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverfactorysignals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.factory.signals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverfactorysympy_backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.factory.sympy_backend
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.io
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solveriomappings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.io.mappings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverioupd_dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.io.upd_dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverschemasschema_adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.schemas.schema_adapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicspinn_solverstochastic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.pinn_solver.stochastic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pinneapple_physicssolving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pinneapple_physics.solving
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="pinneapple_physics-stable-members">pinneapple_physics — stable members<a class="headerlink" href="#pinneapple_physics-stable-members" title="Permanent link">&para;</a></h1>
+<p><a href="../">Core index</a></p>
+<h2 id="pinneapple_physicsclosed_form">pinneapple_physics.closed_form<a class="headerlink" href="#pinneapple_physicsclosed_form" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>annotations</code>: <code>from __future__ import annotations</code></li>
+<li><code>burgers</code>: <code>from . import burgers</code></li>
+<li><code>cantilever_fatigue</code>: <code>from . import cantilever_fatigue</code></li>
+<li><code>compressible</code>: <code>from . import compressible</code></li>
+<li><code>fin_array_conduction</code>: <code>from . import fin_array_conduction</code></li>
+<li><code>heat</code>: <code>from . import heat</code></li>
+<li><code>helmholtz_resonator</code>: <code>from . import helmholtz_resonator</code></li>
+<li><code>ideal_reactors</code>: <code>from . import ideal_reactors</code></li>
+<li><code>membrane_diffusion</code>: <code>from . import membrane_diffusion</code></li>
+<li><code>particle_drag</code>: <code>from . import particle_drag</code></li>
+<li><code>pcb_thermal</code>: <code>from . import pcb_thermal</code></li>
+<li><code>pipe_flow</code>: <code>from . import pipe_flow</code></li>
+<li><code>plate_fin_heatsink</code>: <code>from . import plate_fin_heatsink</code></li>
+<li><code>rocket_nozzle</code>: <code>from . import rocket_nozzle</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formanalyses">pinneapple_physics.closed_form.analyses<a class="headerlink" href="#pinneapple_physicsclosed_formanalyses" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>acoustics_helmholtz_frequency</code>: <code>def(port_radius_m, port_length_m, cabinet_volume_l, end_correction_factor=1.7)</code></li>
+<li><code>pipe_friction_factor</code>: <code>def(Re, rel_rough=0.0)</code></li>
+<li><code>pipe_pressure_drop</code>: <code>def(f, L, D, rho, U)</code></li>
+<li><code>thermal_fin_array_base_temperature</code>: <code>def(k_material_w_mk, h_conv_w_m2k, n_fins, fin_thickness_m, fin_length_m, transverse_extent_m, spacing_extent_m, base_thickness_m, power_w, t_ambient_c)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formburgers">pinneapple_physics.closed_form.burgers<a class="headerlink" href="#pinneapple_physicsclosed_formburgers" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>burgers_sine_exact</code>: <code>def(x, t, nu, n_nodes=120)</code></li>
+<li><code>burgers_sine_inviscid_exact</code>: <code>def(x, t)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formcantilever_fatigue">pinneapple_physics.closed_form.cantilever_fatigue<a class="headerlink" href="#pinneapple_physicsclosed_formcantilever_fatigue" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>basquin_allowable_stress_pa</code>: <code>def(target_life_cycles, fatigue_strength_coeff_pa, fatigue_strength_exponent)</code></li>
+<li><code>basquin_fatigue_life_cycles</code>: <code>def(stress_amplitude_pa, fatigue_strength_coeff_pa, fatigue_strength_exponent)</code></li>
+<li><code>cantilever_bending_stress_at_position_pa</code>: <code>def(width_m, thickness_m, load_n, length_m, x_from_root_m)</code></li>
+<li><code>cantilever_root_bending_stress_pa</code>: <code>def(width_m, thickness_m, load_n, length_m)</code></li>
+<li><code>stress_from_moment_pa</code>: <code>def(width_m, thickness_m, moment_n_m)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formcompressible">pinneapple_physics.closed_form.compressible<a class="headerlink" href="#pinneapple_physicsclosed_formcompressible" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>cp_max_newtonian</code>: <code>def(M, gamma=1.4)</code></li>
+<li><code>isentropic_ratios</code>: <code>def(M, gamma=1.4)</code></li>
+<li><code>normal_shock</code>: <code>def(M, gamma=1.4)</code></li>
+<li><code>pitot_pressure_ratio</code>: <code>def(M, gamma=1.4)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formeddy_coil">pinneapple_physics.closed_form.eddy_coil<a class="headerlink" href="#pinneapple_physicsclosed_formeddy_coil" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>coil_impedance</code>: <code>def(f, *, r1, r2, l1, l2, turns, sigma, thickness=math.inf)</code></li>
+<li><code>skin_depth</code>: <code>def(f, sigma, mu_r=1.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formelectromagnetics">pinneapple_physics.closed_form.electromagnetics<a class="headerlink" href="#pinneapple_physicsclosed_formelectromagnetics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>cylinder_tm_total</code>: <code>def(x, y, k0, radius, eps_r)</code></li>
+<li><code>skin_effect_slab</code>: <code>def(x, delta, A0=1.0)</code></li>
+<li><code>tm_cavity_mode</code>: <code>def(x, y, t, m, n, Lx, Ly, eps=1.0, mu=1.0)</code></li>
+<li><code>two_dielectric_capacitor</code>: <code>def(y, V, d, d1, eps1, eps2)</code></li>
+<li><code>wire_az</code>: <code>def(x, y, a, J, nu=1.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formfin_array_conduction">pinneapple_physics.closed_form.fin_array_conduction<a class="headerlink" href="#pinneapple_physicsclosed_formfin_array_conduction" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>fin_array_base_temperature_c</code>: <code>def(params, t_ambient_c, power_w)</code></li>
+<li><code>fin_array_profile_params</code>: <code>def(k_material_w_mk, h_conv_w_m2k, n_fins, fin_thickness_m, fin_length_m, transverse_extent_m, spacing_extent_m, base_thickness_m, power_w)</code></li>
+<li><code>fin_array_temperature_at_position_c</code>: <code>def(params, t_ambient_c, x_from_root_m, corrected_length_m=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formheat">pinneapple_physics.closed_form.heat<a class="headerlink" href="#pinneapple_physicsclosed_formheat" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>pin_fin_heat</code>: <code>def(h, k, D, L, T_base, T_inf)</code></li>
+<li><code>pin_fin_theta</code>: <code>def(xi, h, k, D, L)</code></li>
+<li><code>slab_transient</code>: <code>def(x, t, L, alpha, T_left, T_right, T0, n_terms=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formheat_exchanger">pinneapple_physics.closed_form.heat_exchanger<a class="headerlink" href="#pinneapple_physicsclosed_formheat_exchanger" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>effectiveness</code>: <code>def(ntu, cr, arrangement='counterflow', n_shell=1)</code></li>
+<li><code>gnielinski</code>: <code>def(re, pr)</code></li>
+<li><code>hausen_mean_nusselt</code>: <code>def(re, pr, d_over_l)</code></li>
+<li><code>kern_shell</code>: <code>def(m_dot, mu, k, cp, *, shell_id, baffle_spacing, tube_od, pitch, layout='triangular')</code></li>
+<li><code>lmtd_correction_1_2</code>: <code>def(t_hot_in, t_hot_out, t_cold_in, t_cold_out)</code></li>
+<li><code>mean_nusselt_from_temperatures</code>: <code>def(re, pr, d_over_l, t_wall, t_in, t_out)</code></li>
+<li><code>ntu_from_effectiveness</code>: <code>def(eps, cr, arrangement='counterflow')</code></li>
+<li><code>one_two_exchanger_ode</code>: <code>def(ntu, cr, n=4001, profiles=False)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formhelmholtz_resonator">pinneapple_physics.closed_form.helmholtz_resonator<a class="headerlink" href="#pinneapple_physicsclosed_formhelmholtz_resonator" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>helmholtz_resonant_frequency_hz</code>: <code>def(port_radius_m, port_length_m, cabinet_volume_l, end_correction_factor=1.7)</code></li>
+<li><code>port_volume_m3</code>: <code>def(port_radius_m, port_length_m)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formideal_reactors">pinneapple_physics.closed_form.ideal_reactors<a class="headerlink" href="#pinneapple_physicsclosed_formideal_reactors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>PFRResult(TypedDict)</code></li>
+<li><code>cstr_conversion_ktau</code>: <code>def(k, tau)</code></li>
+<li><code>pfr_conversion</code>: <code>def(D, L, k, Q)</code></li>
+<li><code>pfr_conversion_ktau</code>: <code>def(k, tau)</code></li>
+<li><code>tube_volume</code>: <code>def(D, L)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formintegral_equations">pinneapple_physics.closed_form.integral_equations<a class="headerlink" href="#pinneapple_physicsclosed_formintegral_equations" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>fredholm_separable_exp</code>: <code>def(x, lam=0.5)</code></li>
+<li><code>fredholm_separable_exp_source</code>: <code>def(x, lam=0.5)</code></li>
+<li><code>fredholm_unit_exp</code>: <code>def(x, lam=0.5)</code></li>
+<li><code>fredholm_unit_exp_source</code>: <code>def(x, lam=0.5)</code></li>
+<li><code>log_kernel_linear</code>: <code>def(x, a=1.0, b=0.5)</code></li>
+<li><code>log_kernel_linear_source</code>: <code>def(x, lam=0.5, a=1.0, b=0.5)</code></li>
+<li><code>log_kernel_moment0</code>: <code>def(x)</code></li>
+<li><code>log_kernel_moment1</code>: <code>def(x)</code></li>
+<li><code>volterra_unit_exp</code>: <code>def(x)</code></li>
+<li><code>volterra_unit_exp_source</code>: <code>def(x)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formmembrane_diffusion">pinneapple_physics.closed_form.membrane_diffusion<a class="headerlink" href="#pinneapple_physicsclosed_formmembrane_diffusion" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>concentration_at_membrane_depth</code>: <code>def(reservoir_conc_kg_m3, partition_coeff, membrane_thickness_m, z_from_reservoir_m)</code></li>
+<li><code>depletion_time_days</code>: <code>def(diffusion_coeff_m2_s, partition_coeff, membrane_thickness_m, reservoir_thickness_m)</code></li>
+<li><code>post_depletion_decay_rate_constant_per_day</code>: <code>def(diffusion_coeff_m2_s, partition_coeff, membrane_thickness_m, reservoir_thickness_m)</code></li>
+<li><code>simulate_release_timeseries</code>: <code>def(diffusion_coeff_m2_s, partition_coeff, reservoir_conc_kg_m3, area_m2, membrane_thickness_m, reservoir_thickness_m, duration_days=None, n_points=100)</code></li>
+<li><code>steady_state_release_rate_mg_day</code>: <code>def(diffusion_coeff_m2_s, partition_coeff, reservoir_conc_kg_m3, area_m2, membrane_thickness_m)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formparticle_drag">pinneapple_physics.closed_form.particle_drag<a class="headerlink" href="#pinneapple_physicsclosed_formparticle_drag" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>clift_sphere_cd</code>: <code>def(re)</code></li>
+<li><code>schiller_naumann_cd</code>: <code>def(re)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formpcb_thermal">pinneapple_physics.closed_form.pcb_thermal<a class="headerlink" href="#pinneapple_physicsclosed_formpcb_thermal" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>Environment()</code></li>
+<li>Class <code>Layer()</code><ul>
+<li><code>k_xy</code>: <code>()</code></li>
+<li><code>k_z</code>: <code>()</code></li>
+</ul>
+</li>
+<li><code>convection_coefficients</code>: <code>def(width_m, depth_m, t_surface_c, env)</code></li>
+<li><code>effective_conductivity</code>: <code>def(layers)</code></li>
+<li><code>stackup</code>: <code>def(n_copper=4, thickness_mm=1.6, outer_oz=1.0, inner_oz=1.0, outer_coverage=0.3, inner_coverage=0.9)</code></li>
+<li><code>via_copper_fraction</code>: <code>def(n_vias, drill_mm, plating_um, area_m2)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formpipe_flow">pinneapple_physics.closed_form.pipe_flow<a class="headerlink" href="#pinneapple_physicsclosed_formpipe_flow" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>blasius</code>: <code>def(Re)</code></li>
+<li><code>colebrook</code>: <code>def(Re, rel_rough=0.0, tol=1e-14, max_iter=100)</code></li>
+<li><code>curved_pipe_ratio</code>: <code>def(De)</code></li>
+<li><code>darcy_pressure_drop</code>: <code>def(f, L, D, rho, U)</code></li>
+<li><code>dean_number</code>: <code>def(Re, D, Rc)</code></li>
+<li><code>first_cell_height</code>: <code>def(y_plus, Re, D, U, nu, f=None, rel_rough=0.0)</code></li>
+<li><code>friction_factor</code>: <code>def(Re, rel_rough=0.0)</code></li>
+<li><code>haaland</code>: <code>def(Re, rel_rough=0.0)</code></li>
+<li><code>laminar</code>: <code>def(Re)</code></li>
+<li><code>parallel_plates_pressure_drop</code>: <code>def(mu, L, h, U)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formpipe_insulation">pinneapple_physics.closed_form.pipe_insulation<a class="headerlink" href="#pinneapple_physicsclosed_formpipe_insulation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>air</code>: <code>def(t_c)</code></li>
+<li><code>crf</code>: <code>def(rate, years)</code></li>
+<li><code>economic_thickness</code>: <code>def(d_pipe, t_in, t_amb, thicknesses, *, k0, k1, eps, wind, hours, energy_price, efficiency, cost_per_m3, cost_per_m2, rate, years, t_surface_max=float('inf'))</code></li>
+<li><code>heat_loss</code>: <code>def(d_pipe, thickness, t_in, t_amb, *, k0, k1=0.0, eps=0.9, wind=0.0)</code></li>
+<li><code>radial_fd</code>: <code>def(d_pipe, thickness, t_in, t_surface, *, k0, k1=0.0, n=400)</code></li>
+<li><code>surface_coefficient</code>: <code>def(ts, ta, d, eps, wind=0.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formplate_fin_heatsink">pinneapple_physics.closed_form.plate_fin_heatsink<a class="headerlink" href="#pinneapple_physicsclosed_formplate_fin_heatsink" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>HeatSinkGeometry()</code><ul>
+<li><code>fin_gap</code>: <code>()</code></li>
+<li><code>mass_kg</code>: <code>()</code></li>
+</ul>
+</li>
+<li>Class <code>OperatingPoint()</code></li>
+<li><code>air_properties</code>: <code>def(t_c, p_pa=101325.0)</code></li>
+<li><code>evaluate</code>: <code>def(g, op, max_iter=60, h_scale=1.0, t_root_guess_c=None, emissivity=0.0, sky_fraction=0.0, t_surround_c=None)</code></li>
+<li><code>forced_convection</code>: <code>def(g, v_approach, air)</code></li>
+<li><code>geometry_errors</code>: <code>def(g, op)</code></li>
+<li><code>natural_convection</code>: <code>def(g, dt_k, air)</code></li>
+<li><code>radiative_coefficient</code>: <code>def(emissivity, sky_fraction, t_surface_c, t_surround_c)</code></li>
+<li><code>spreading_resistance</code>: <code>def(k, tb, source_area, plate_area, r_conv)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formpump_npsh">pinneapple_physics.closed_form.pump_npsh<a class="headerlink" href="#pinneapple_physicsclosed_formpump_npsh" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>atmosphere</code>: <code>def(z_m)</code></li>
+<li><code>duty_point</code>: <code>def(head_coef, h_static, system_loss, q_max)</code></li>
+<li><code>fit_quadratic</code>: <code>def(q, y)</code></li>
+<li><code>iapws97_psat</code>: <code>def(t_c)</code></li>
+<li><code>npsh_available</code>: <code>def(p_surface, t_c, z_suction, h_loss)</code></li>
+<li><code>pipe_loss</code>: <code>def(q, d, length, k_minor, rough, rho, mu)</code></li>
+<li><code>water_density</code>: <code>def(t_c)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formrocket_nozzle">pinneapple_physics.closed_form.rocket_nozzle<a class="headerlink" href="#pinneapple_physicsclosed_formrocket_nozzle" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>area_ratio</code>: <code>def(M, gamma)</code></li>
+<li><code>characteristic_velocity</code>: <code>def(gamma, R_gas, T0)</code></li>
+<li><code>choked_mass_flow</code>: <code>def(p0, throat_area, gamma, R_gas, T0)</code></li>
+<li><code>mach_from_area_ratio</code>: <code>def(ratio, gamma, *, supersonic=True, tol=1e-12, max_iter=300)</code></li>
+<li><code>nozzle_performance</code>: <code>def(*, gamma, R_gas, T_chamber, p_chamber, area_ratio_exit, p_atm=101325.0)</code></li>
+<li><code>pressure_ratio</code>: <code>def(M, gamma)</code></li>
+<li><code>specific_impulse</code>: <code>def(cf, c_star, g0=G0)</code></li>
+<li><code>temperature_ratio</code>: <code>def(M, gamma)</code></li>
+<li><code>thrust_coefficient</code>: <code>def(p_exit, p0, p_atm, ratio, gamma)</code></li>
+</ul>
+<h2 id="pinneapple_physicsclosed_formthin_airfoil">pinneapple_physics.closed_form.thin_airfoil<a class="headerlink" href="#pinneapple_physicsclosed_formthin_airfoil" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>hoerner_profile_cd</code>: <code>def(t_c, reynolds)</code></li>
+<li><code>naca4_camber_slope</code>: <code>def(x, m, p)</code></li>
+<li><code>thin_airfoil_cl</code>: <code>def(m, p, alpha_deg, n_quad=4001)</code></li>
+<li><code>turbulent_flat_plate_cf</code>: <code>def(reynolds)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environment">pinneapple_physics.pde_environment<a class="headerlink" href="#pinneapple_physicspde_environment" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ConditionSpec</code>: <code>from .conditions import ConditionSpec</code></li>
+<li><code>DataConstraint</code>: <code>from .conditions import DataConstraint</code></li>
+<li><code>DirichletBC</code>: <code>from .conditions import DirichletBC</code></li>
+<li><code>DynamicSmagorinskyResiduals</code>: <code>from .turbulence_presets import DynamicSmagorinskyResiduals</code></li>
+<li><code>InitialCondition</code>: <code>from .conditions import InitialCondition</code></li>
+<li><code>KOmegaSSTResiduals</code>: <code>from .turbulence_presets import KOmegaSSTResiduals</code></li>
+<li><code>NeumannBC</code>: <code>from .conditions import NeumannBC</code></li>
+<li><code>PDEFamily</code>: <code>from .capabilities import PDEFamily</code></li>
+<li><code>PDETermSpec</code>: <code>from .spec import PDETermSpec</code></li>
+<li><code>ProblemBuilder</code>: <code>from .builder import ProblemBuilder</code></li>
+<li><code>ProblemSpec</code>: <code>from .spec import ProblemSpec</code></li>
+<li><code>RobinBC</code>: <code>from .conditions import RobinBC</code></li>
+<li><code>SST_CONSTS</code>: <code>from .turbulence_presets import SST_CONSTS</code></li>
+<li><code>ScaleSpec</code>: <code>from .scales import ScaleSpec</code></li>
+<li><code>SmagorinskyResiduals</code>: <code>from .turbulence_presets import SmagorinskyResiduals</code></li>
+<li><code>SpalartAllmarasResiduals</code>: <code>from .turbulence_presets import SpalartAllmarasResiduals</code></li>
+<li><code>WALEResiduals</code>: <code>from .turbulence_presets import WALEResiduals</code></li>
+<li><code>apply_stencil</code>: <code>from .turbulence_presets import apply_stencil</code></li>
+<li><code>burgers_1d_default</code>: <code>from .presets.academics import burgers_1d_default</code></li>
+<li><code>channel_flow_3d</code>: <code>from .presets.cfd import channel_flow_3d</code></li>
+<li><code>darcy_pressure_only_3d_default</code>: <code>from .presets.industry import darcy_pressure_only_3d_default</code></li>
+<li><code>filter_stencil</code>: <code>from .turbulence_presets import filter_stencil</code></li>
+<li><code>get_pde_family</code>: <code>from .capabilities import get_pde_family</code></li>
+<li><code>get_preset</code>: <code>from .presets.registry import get_preset</code></li>
+<li><code>get_rans_preset</code>: <code>from .turbulence_presets import get_rans_preset</code></li>
+<li><code>helmholtz_acoustics_3d_default</code>: <code>from .presets.industry import helmholtz_acoustics_3d_default</code></li>
+<li><code>identify_pde</code>: <code>from .capabilities import identify_pde</code></li>
+<li><code>laplace_2d_default</code>: <code>from .presets.academics import laplace_2d_default</code></li>
+<li><code>lid_driven_cavity_3d</code>: <code>from .presets.cfd import lid_driven_cavity_3d</code></li>
+<li><code>linear_elasticity_3d_default</code>: <code>from .presets.industry import linear_elasticity_3d_default</code></li>
+<li><code>list_pde_families</code>: <code>from .capabilities import list_pde_families</code></li>
+<li><code>list_presets</code>: <code>from .presets.registry import list_presets</code></li>
+<li><code>ns_incompressible_2d_default</code>: <code>from .presets.cfd import ns_incompressible_2d_default</code></li>
+<li><code>ns_incompressible_3d_default</code>: <code>from .presets.cfd import ns_incompressible_3d_default</code></li>
+<li><code>pipe_flow_3d</code>: <code>from .presets.cfd import pipe_flow_3d</code></li>
+<li><code>poisson_2d_default</code>: <code>from .presets.academics import poisson_2d_default</code></li>
+<li><code>reaction_diffusion_2d_default</code>: <code>from .presets.industry import reaction_diffusion_2d_default</code></li>
+<li><code>register_preset</code>: <code>from .presets.registry import register_preset</code></li>
+<li><code>steady_heat_conduction_3d_default</code>: <code>from .presets.industry import steady_heat_conduction_3d_default</code></li>
+<li><code>suggest_problem_spec</code>: <code>from .capabilities import suggest_problem_spec</code></li>
+<li><code>transient_heat_3d_default</code>: <code>from .presets.industry import transient_heat_3d_default</code></li>
+<li><code>van_driest</code>: <code>from .turbulence_presets import van_driest</code></li>
+<li><code>wave_ultrasound_3d_default</code>: <code>from .presets.industry import wave_ultrasound_3d_default</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentbuilder">pinneapple_physics.pde_environment.builder<a class="headerlink" href="#pinneapple_physicspde_environmentbuilder" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>ProblemBuilder()</code><ul>
+<li><code>__init__</code>: <code>(name)</code></li>
+<li><code>add_condition</code>: <code>(cond)</code></li>
+<li><code>bc</code>: <code>(kind='dirichlet', *, field, value=0.0, on='boundary', weight=10.0, name=None)</code></li>
+<li><code>boundary_condition</code>: <code>(name, condition)</code></li>
+<li><code>build</code>: <code>()</code></li>
+<li><code>coords</code>: <code>(*names)</code></li>
+<li><code>data</code>: <code>(*, field, fn=None, value=0.0, on=None, weight=1.0, name=None)</code></li>
+<li><code>domain</code>: <code>(**bounds)</code></li>
+<li><code>domain_bounds</code>: <code>(bounds)</code></li>
+<li><code>field_range</code>: <code>(**ranges)</code></li>
+<li><code>fields</code>: <code>(*names)</code></li>
+<li><code>ic</code>: <code>(*, field, fn=None, value=0.0, weight=10.0, name=None, at_t=0.0)</code></li>
+<li><code>param</code>: <code>(name, value)</code></li>
+<li><code>pde</code>: <code>(kind, *, fields=None, coords=None, **params)</code></li>
+<li><code>pde_meta</code>: <code>(**meta)</code></li>
+<li><code>reference</code>: <code>(*refs)</code></li>
+<li><code>register</code>: <code>(preset_id=None)</code></li>
+<li><code>sample</code>: <code>(**counts)</code></li>
+<li><code>solve</code>: <code>(model='VanillaPINN', *, epochs=5000, lr=0.001, device='auto', seed=42, n_col=None, n_bc=None, n_ic=None, verbose=True, **train_kwargs)</code></li>
+<li><code>solver</code>: <code>(name='fdm', method='', **params)</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentcapabilities">pinneapple_physics.pde_environment.capabilities<a class="headerlink" href="#pinneapple_physicspde_environmentcapabilities" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>PDEFamily()</code></li>
+<li><code>get_pde_family</code>: <code>def(kind_or_alias)</code></li>
+<li><code>identify_pde</code>: <code>def(description, llm=None)</code></li>
+<li><code>list_pde_families</code>: <code>def()</code></li>
+<li><code>suggest_problem_spec</code>: <code>def(description, llm=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentcondition_sampling">pinneapple_physics.pde_environment.condition_sampling<a class="headerlink" href="#pinneapple_physicspde_environmentcondition_sampling" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>box_face_normals</code>: <code>def(points, domain_bounds, coords, time_coord='t')</code></li>
+<li><code>sample_condition_points</code>: <code>def(select, domain_bounds, coords, n, rng)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentconditions">pinneapple_physics.pde_environment.conditions<a class="headerlink" href="#pinneapple_physicspde_environmentconditions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>ConditionSpec()</code><ul>
+<li><code>mask</code>: <code>(X, ctx)</code></li>
+<li><code>values</code>: <code>(X, ctx)</code></li>
+</ul>
+</li>
+<li><code>DataConstraint</code>: <code>def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0)</code></li>
+<li><code>DirichletBC</code>: <code>def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0)</code></li>
+<li><code>InitialCondition</code>: <code>def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0)</code></li>
+<li><code>InterfaceBC</code>: <code>def(name, fields, selector_type='all', selector=None, value_fn=None, weight=1.0, k_a=1.0, k_b=1.0)</code></li>
+<li><code>NeumannBC</code>: <code>def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0, order=1, deriv_coord=None, traction_map=None, normal_stress_field=None, thermal_bc=None)</code></li>
+<li><code>RobinBC</code>: <code>def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresets">pinneapple_physics.pde_environment.presets<a class="headerlink" href="#pinneapple_physicspde_environmentpresets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>TerramechanicsResiduals</code>: <code>from .terramechanics import TerramechanicsResiduals</code></li>
+<li><code>annotations</code>: <code>from __future__ import annotations</code></li>
+<li><code>bekker_wong_surrogate_2d</code>: <code>from .terramechanics import bekker_wong_surrogate_2d</code></li>
+<li><code>get_preset</code>: <code>from .registry import get_preset</code></li>
+<li><code>list_presets</code>: <code>from .registry import list_presets</code></li>
+<li><code>register_preset</code>: <code>from .registry import register_preset</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsacademics">pinneapple_physics.pde_environment.presets.academics<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsacademics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>burgers_1d_default</code>: <code>def(nu=0.01)</code></li>
+<li><code>laplace_2d_default</code>: <code>def()</code></li>
+<li><code>poisson_2d_default</code>: <code>def()</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsastroml_bridge">pinneapple_physics.pde_environment.presets.astroml_bridge<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsastroml_bridge" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>LineFit()</code><ul>
+<li><code>intercept_err</code>: <code>()</code></li>
+<li><code>slope_err</code>: <code>()</code></li>
+</ul>
+</li>
+<li>Class <code>Periodogram()</code><ul>
+<li><code>best_frequency</code>: <code>()</code></li>
+<li><code>best_period</code>: <code>()</code></li>
+<li><code>omega</code>: <code>()</code></li>
+<li><code>peak_false_alarm</code>: <code>()</code></li>
+<li><code>peak_index</code>: <code>()</code></li>
+<li><code>peak_power</code>: <code>()</code></li>
+<li><code>to_upd</code>: <code>()</code></li>
+</ul>
+</li>
+<li>Class <code>XDResult()</code><ul>
+<li><code>sample</code>: <code>(n, random_state=None)</code></li>
+</ul>
+</li>
+<li><code>astroml_available</code>: <code>def()</code></li>
+<li><code>bayesian_block_edges</code>: <code>def(t, x=None, sigma=None, *, fitness='events', p0=0.05, gamma=None)</code></li>
+<li><code>best_period</code>: <code>def(t, y, dy, *, period_range=None, n_terms=1, oversample=10.0, refine=True)</code></li>
+<li><code>bootstrap_peak_distribution</code>: <code>def(t, y, dy, freq, n_bootstraps=100, random_state=0, generalized=True)</code></li>
+<li><code>check_block_step</code>: <code>def(seed=0, t_step=6.3, p0=0.001)</code></li>
+<li><code>check_line_fits</code>: <code>def(seed=0)</code></li>
+<li><code>check_period_recovery</code>: <code>def(seed=0, period=0.613, n=150, noise=0.15)</code></li>
+<li><code>check_xd_means</code>: <code>def(seed=0, n=600)</code></li>
+<li><code>fit_line_tls</code>: <code>def(x, y, dx, dy, initial=None)</code></li>
+<li><code>fit_line_with_errors</code>: <code>def(x, y, dy)</code></li>
+<li><code>frequency_grid</code>: <code>def(t, period_range=None, f_min=None, f_max=None, oversample=10.0, n_max=200000)</code></li>
+<li><code>knuth_histogram</code>: <code>def(data)</code></li>
+<li><code>light_curve_sample</code>: <code>def(t, y, dy, *, band='', time_unit='d', value_unit='mag', **provenance)</code></li>
+<li><code>load_dataset</code>: <code>def(name, *, data_home=None, download_if_missing=False, **kwargs)</code></li>
+<li><code>lomb_scargle_periodogram</code>: <code>def(t, y, dy, freq=None, *, period_range=None, oversample=10.0, generalized=True, significance=(0.01, 0.001), time_unit='d')</code></li>
+<li><code>multiterm_periodogram</code>: <code>def(t, y, dy, freq=None, *, n_terms=3, period_range=None, oversample=10.0, time_unit='d')</code></li>
+<li><code>validate</code>: <code>def(cases=None, log=print, **kw)</code></li>
+<li><code>xd_fit</code>: <code>def(X, Xerr, n_components, *, max_iter=200, tol=1e-05, random_state=0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsastrophysics">pinneapple_physics.pde_environment.presets.astrophysics<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsastrophysics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>cr3bp_collinear_lagrange_point</code>: <code>def(mu, x0, tol=1e-14, max_iter=100)</code></li>
+<li><code>cr3bp_lagrange_points</code>: <code>def(mu)</code></li>
+<li><code>cr3bp_omega_gradient</code>: <code>def(x, y, mu)</code></li>
+<li><code>cr3bp_planar_synodic</code>: <code>def(mu=0.012150585609624, dx0=0.0001, dy0=0.0, n_periods=4.0)</code></li>
+<li><code>cw_exact_velocity</code>: <code>def(t, n, x0, y0, z0, vx0, vy0, vz0)</code></li>
+<li><code>kepler_exact_state</code>: <code>def(t, mu, a, e)</code></li>
+<li><code>kepler_two_body_orbit</code>: <code>def(mu=398600.4418, a=8000.0, e=0.15)</code></li>
+<li><code>lane_emden_exact_theta</code>: <code>def(xi, n)</code></li>
+<li><code>lane_emden_polytrope</code>: <code>def(n=1.0, xi_min=0.001, xi_max=3.0)</code></li>
+<li><code>nfw_dark_matter_potential</code>: <code>def(G=1.0, rho_s=1.0, rs=1.0, r_max=10.0)</code></li>
+<li><code>nfw_potential_exact</code>: <code>def(r, G, rho_s, rs)</code></li>
+<li><code>nfw_source_fn</code>: <code>def(G, rho_s, rs)</code></li>
+<li><code>satellite_j2_perturbation</code>: <code>def(mu=398600.4418, J2=0.00108262668, Re=6378.137, a=7000.0, e=0.001, inclination_deg=98.7)</code></li>
+<li><code>schwarzschild_deflection_angle_weak_field</code>: <code>def(GM, c, b)</code></li>
+<li><code>schwarzschild_light_bending_u_exact</code>: <code>def(phi, m, b)</code></li>
+<li><code>schwarzschild_light_bending_weak_field</code>: <code>def(GM=1.32712440018e+20, c=299792458.0, b=695700000.0)</code></li>
+<li><code>shakura_sunyaev_accretion_disk</code>: <code>def(M_bh_solar=10.0, Mdot_edd_frac=0.1, eta=0.1, r_out_factor=10000.0)</code></li>
+<li><code>shakura_sunyaev_flux_exact</code>: <code>def(r, GM, Mdot, R_in)</code></li>
+<li><code>shakura_sunyaev_teff_exact</code>: <code>def(r, GM, Mdot, R_in, sigma_SB=5.670374419e-08)</code></li>
+<li><code>sod_exact_solution</code>: <code>def(x, t, gamma=1.4, rho_l=1.0, u_l=0.0, p_l=1.0, rho_r=0.125, u_r=0.0, p_r=0.1, x0=0.5)</code></li>
+<li><code>sod_shock_tube_astro</code>: <code>def(gamma=1.4, x0=0.5, t_end=0.2)</code></li>
+<li><code>space_debris_cw_relative_motion</code>: <code>def(n=0.0011, x0=1.0, y0=0.0, z0=0.2, vx0=0.0, vy0=-0.0015, vz0=0.0008)</code></li>
+<li><code>spacecraft_attitude_euler_rotation</code>: <code>def(I1=100.0, I3=150.0, w1_0=0.05, w3_0=0.5)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsastropy_bridge">pinneapple_physics.pde_environment.presets.astropy_bridge<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsastropy_bridge" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>astro_constant_si</code>: <code>def(name)</code></li>
+<li><code>constant_provenance</code>: <code>def(name)</code></li>
+<li><code>to_si</code>: <code>def(quantity, target_unit=None)</code></li>
+<li><code>transform_coordinates</code>: <code>def(x, y, z, obstime, frame_in='gcrs', frame_out='itrs', vx=None, vy=None, vz=None, unit='km')</code></li>
+<li><code>with_units</code>: <code>def(value, unit_str=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetscfd">pinneapple_physics.pde_environment.presets.cfd<a class="headerlink" href="#pinneapple_physicspde_environmentpresetscfd" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>channel_flow_3d</code>: <code>def(Re=100.0, length=2.0, height=1.0, width=1.0, Umax=1.0)</code></li>
+<li><code>lid_driven_cavity_3d</code>: <code>def(Re=100.0, size=1.0, lid_velocity=1.0)</code></li>
+<li><code>ns_incompressible_2d_default</code>: <code>def(Re=100.0, Umax=1.0)</code></li>
+<li><code>ns_incompressible_3d_default</code>: <code>def(Re=100.0, Umax=1.0)</code></li>
+<li><code>pipe_flow_3d</code>: <code>def(Re=100.0, radius=0.5, length=2.0, Umax=1.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetselectromagnetics">pinneapple_physics.pde_environment.presets.electromagnetics<a class="headerlink" href="#pinneapple_physicspde_environmentpresetselectromagnetics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>em_cylinder_scattering</code>: <code>def(k0=2.0 * math.pi, radius=0.25, eps_cyl=4.0, eps_cyl_i=0.0, half_width=1.0)</code></li>
+<li><code>em_skin_effect</code>: <code>def(delta=0.2, omega=1.0, nu=1.0, length=1.0)</code></li>
+<li><code>em_tm_cavity</code>: <code>def(m=1, n=1, periods=0.5)</code></li>
+<li><code>em_tm_cavity_integral</code>: <code>def(m=1, n=1, periods=0.5, h=0.02)</code></li>
+<li><code>em_two_dielectric_capacitor</code>: <code>def(V=1.0, eps1=1.0, eps2=4.0, d1=0.5, h=0.02)</code></li>
+<li><code>em_two_dielectric_capacitor_differential</code>: <code>def(V=1.0, eps1=1.0, eps2=4.0, d1=0.5)</code></li>
+<li><code>em_wire_az</code>: <code>def(a=0.25, J=1.0, nu=1.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsengineering">pinneapple_physics.pde_environment.presets.engineering<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsengineering" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>aircraft_wing_aerodynamics</code>: <code>def(Re=5000000.0, Ma=0.3, alpha_deg=5.0, chord=1.0, rho_inf=1.225, U_inf=102.0, nu_air=1.5e-05, naca_thickness=0.12)</code></li>
+<li><code>aircraft_wing_structural</code>: <code>def(E=70000000000.0, nu=0.33, lift_load=50000.0, span=5.0, thickness=0.1)</code></li>
+<li><code>car_brake_thermal</code>: <code>def(k_disc=55.0, rho_disc=7100.0, cp_disc=500.0, q_friction=2000000.0, T_ambient=293.0, h_conv=80.0, disc_radius=0.16, disc_thickness=0.025, t_braking=5.0)</code></li>
+<li><code>car_external_aero</code>: <code>def(U_inf=33.3, rho=1.225, nu_air=1.5e-05, car_length=4.5, car_height=1.4)</code></li>
+<li><code>car_suspension_fatigue</code>: <code>def(E=210000000000.0, nu=0.3, F_vertical=8000.0, F_lateral=3000.0, arm_length=0.35, arm_width=0.04)</code></li>
+<li><code>cpu_heatsink_thermal</code>: <code>def(k_aluminium=205.0, k_copper=400.0, q_cpu=200.0, T_ambient=293.0, h_fin=50.0, die_area=0.0001, heatsink_length=0.08, heatsink_height=0.05, heatsink_width=0.08)</code></li>
+<li><code>datacenter_airflow_2d</code>: <code>def(U_cold_aisle=2.5, T_cold_air=291.0, T_hot_max=318.0, Q_rack=20000.0, rack_height=2.0, rack_depth=1.0, aisle_width=1.2, n_racks=10, rho_air=1.2, nu_air=1.5e-05, cp_air=1006.0)</code></li>
+<li><code>datacenter_cfd_3d</code>: <code>def(room_length=20.0, room_width=10.0, room_height=3.0, n_racks=20, Q_per_rack=15000.0, T_supply=291.0, U_supply=1.5, rho_air=1.2, nu_air=1.5e-05, cp_air=1006.0)</code></li>
+<li><code>datacenter_server_thermal</code>: <code>def(Q_cpu=250.0, Q_gpu=400.0, Q_ram=20.0, T_inlet_air=295.0, U_fan=3.0, h_forced=120.0, k_board=0.3, server_length=0.6, server_width=0.45)</code></li>
+<li><code>fan_cooler_cfd</code>: <code>def(rpm=2000.0, blade_radius=0.05, hub_radius=0.01, rho=1.225, nu_air=1.5e-05, n_blades=7)</code></li>
+<li><code>furnace_combustion_zone</code>: <code>def(T_flame=2200.0, T_wall=1600.0, rho_flue=0.24, nu_flue=0.0002, U_inlet=5.0, furnace_length=6.0, furnace_height=2.0, Q_combustion=5000000.0)</code></li>
+<li><code>industrial_furnace_thermal</code>: <code>def(T_hot_gas=1600.0, T_ambient=300.0, k_refractory=1.5, k_insulation=0.1, h_hot_gas=50.0, h_ambient=10.0, eps_wall=0.9, sigma_SB=5.67e-08, wall_thickness=0.3, furnace_height=2.0, furnace_width=3.0)</code></li>
+<li><code>pcb_thermal</code>: <code>def(k_pcb=0.3, k_z_pcb=0.25, q_components=None, T_ambient=308.0, h_natural=10.0, board_length=0.2, board_width=0.15, board_thickness=0.0016)</code></li>
+<li><code>refractory_lining</code>: <code>def(layers=None, T_hot=1700.0, T_cold=350.0, total_thickness=0.5)</code></li>
+<li><code>rocket_nozzle_cfd</code>: <code>def(gamma=1.4, R_gas=287.0, T_inlet=3500.0, p_inlet=10000000.0, throat_radius=0.1, exit_radius=0.2, nozzle_length=0.5)</code></li>
+<li><code>rocket_structural</code>: <code>def(E=200000000000.0, nu=0.3, p_internal=10000000.0, T_inner=800.0, T_outer=293.0, alpha_T=1.2e-05, inner_radius=0.2, outer_radius=0.22)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsindustry">pinneapple_physics.pde_environment.presets.industry<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsindustry" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>darcy_pressure_only_3d_default</code>: <code>def()</code></li>
+<li><code>helmholtz_acoustics_3d_default</code>: <code>def()</code></li>
+<li><code>linear_elasticity_3d_default</code>: <code>def()</code></li>
+<li><code>reaction_diffusion_2d_default</code>: <code>def(D=0.01, lam=0.5)</code></li>
+<li><code>reaction_diffusion_2d_exact</code>: <code>def(X, D=0.01, lam=0.5)</code></li>
+<li><code>steady_heat_conduction_3d_default</code>: <code>def()</code></li>
+<li><code>transient_heat_3d_default</code>: <code>def()</code></li>
+<li><code>wave_ultrasound_3d_default</code>: <code>def()</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsintegral">pinneapple_physics.pde_environment.presets.integral<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsintegral" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>integral_fredholm_separable_exp</code>: <code>def(lam=0.5, n_col=81)</code></li>
+<li><code>integral_fredholm_unit_exp</code>: <code>def(lam=0.5, n_col=81)</code></li>
+<li><code>integral_log_kernel_linear</code>: <code>def(lam=0.5, a=1.0, b=0.5, n_col=81)</code></li>
+<li><code>integral_volterra_unit_exp</code>: <code>def(n_col=81)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsmultidisciplinary">pinneapple_physics.pde_environment.presets.multidisciplinary<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsmultidisciplinary" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>black_scholes_1d</code>: <code>def(sigma=0.2, r=0.05, K=100.0, T=1.0)</code></li>
+<li><code>climate_atmosphere_2d</code>: <code>def(g=9.81, f=0.0001, H0=1000.0, U_ref=10.0, lon_min=0.0, lon_max=360.0, lat_min=-90.0, lat_max=90.0)</code></li>
+<li><code>climate_ocean_gyre</code>: <code>def(beta=2e-11, tau0=0.1, r=1e-07, rho0=1025.0, H=500.0, L=1000000.0, W=500000.0)</code></li>
+<li><code>crystal_phonon</code>: <code>def(k=150.0, tau=1e-12, vg=3000.0, T_hot=320.0, T_cold=280.0, L_domain=1e-06)</code></li>
+<li><code>drug_diffusion_tissue</code>: <code>def(D=1e-10, lam=5e-05, C0=1.0, Lx=0.01, Ly=0.005, t_end=3600.0)</code></li>
+<li><code>heston_pde_2d</code>: <code>def(kappa=2.0, theta=0.04, sigma_v=0.3, rho=-0.7, r=0.05, K=100.0, T=1.0, S_max=300.0, v_max=1.0)</code></li>
+<li><code>material_fracture_2d</code>: <code>def(E=210000000000.0, nu=0.3, Gc=2700.0, l0=0.005, Lx=1.0, Ly=1.0)</code></li>
+<li><code>opinion_dynamics_2d</code>: <code>def(D=0.01, alpha=1.0, Lx=1.0, Ly=1.0, t_end=10.0)</code></li>
+<li><code>pk_two_compartment</code>: <code>def(k12=0.5, k21=0.3, kel=0.2, V1=10.0, dose=500.0, t_end=24.0)</code></li>
+<li><code>sir_epidemic</code>: <code>def(beta=0.3, gamma=0.1, N=1000000.0, I0=100.0, t_end=200.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsregistry">pinneapple_physics.pde_environment.presets.registry<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsregistry" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get_preset</code>: <code>def(name, **kwargs)</code></li>
+<li><code>list_presets</code>: <code>def()</code></li>
+<li><code>register_preset</code>: <code>def(name)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetssolid_mechanics">pinneapple_physics.pde_environment.presets.solid_mechanics<a class="headerlink" href="#pinneapple_physicspde_environmentpresetssolid_mechanics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>axisymmetric_linear_elasticity_2d_default</code>: <code>def(r_min=10.0, r_max=50.0, z_min=0.0, z_max=100.0, E=210000000000.0, nu=0.3, p_inner=0.0, p_outer=0.0, traction_z_top=0.0, fix_z_bottom=True, fix_r_inner=False)</code></li>
+<li><code>lame_analytical</code>: <code>def(r, a, b, p_a, p_b, E, nu)</code></li>
+<li><code>thick_walled_cylinder_lame_default</code>: <code>def(a=20.0, b=60.0, L=100.0, p_a=100000000.0, p_b=0.0, E=210000000000.0, nu=0.3)</code></li>
+<li><code>threaded_coupling_tc50_box_default</code>: <code>def(clearance=0.1, thread_height=0.8, offset=1.0, E=210000000000.0, nu=0.3, traction_top=100000000.0)</code></li>
+<li><code>threaded_coupling_tc50_pin_default</code>: <code>def(thread_height=0.8, E=210000000000.0, nu=0.3, traction_top=100000000.0)</code></li>
+<li><code>threaded_coupling_tc50_rotating_default</code>: <code>def(body='BOX', E=210000000000.0, nu=0.3, p_inner=20000000.0, F_axial=500000.0, T_torque=40000.0, rpm=90.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsstructural">pinneapple_physics.pde_environment.presets.structural<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsstructural" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>linear_elasticity_3d</code>: <code>def(E=210000000000.0, nu=0.3)</code></li>
+<li><code>plane_strain_2d_default</code>: <code>def(E=210000000000.0, nu=0.3)</code></li>
+<li><code>plane_stress_2d_default</code>: <code>def(E=210000000000.0, nu=0.3, load_x=0.0, load_y=-1000.0)</code></li>
+<li><code>rotary_coupling_torsion_default</code>: <code>def(E=210000000000.0, nu=0.3, r_inner=0.05, r_outer=0.08, torque=10000.0, axial_force=500000.0, length=1.0)</code></li>
+<li><code>thermoelasticity_2d_default</code>: <code>def(E=70000000000.0, nu=0.33, alpha_T=2.3e-05, dT=100.0)</code></li>
+<li><code>von_mises_2d_default</code>: <code>def(E=210000000000.0, nu=0.3)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetstag_geometry">pinneapple_physics.pde_environment.presets.tag_geometry<a class="headerlink" href="#pinneapple_physicspde_environmentpresetstag_geometry" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>build_tag_batch</code>: <code>def(name, spec, *, n_col=20000, n_bc_per_face=3000, seed=7, user_ctx=None)</code></li>
+<li><code>default_geometry</code>: <code>def(spec, *, n_bc_per_face=1000, seed=7)</code></li>
+<li><code>default_geometry_report</code>: <code>def(spec)</code></li>
+<li><code>has_default_geometry</code>: <code>def(spec)</code></li>
+<li><code>per_tag_losses</code>: <code>def(spec, model, batch, *, w_pde=1.0, w_bc=10.0)</code></li>
+<li><code>preset_name</code>: <code>def(spec)</code></li>
+<li><code>solve_pde_kwargs_from_batch</code>: <code>def(batch)</code></li>
+<li><code>tag_solve_kwargs</code>: <code>def(name, spec, *, n_bc_per_face=1000, seed=7)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsterramechanics">pinneapple_physics.pde_environment.presets.terramechanics<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsterramechanics" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>TerramechanicsResiduals()</code><ul>
+<li><code>__init__</code>: <code>(c_Pa=1400.0, phi_deg=30.0, R_m=0.125, b_m=0.06, n_phys=256, R_factor=0.06, slip_range=(0.0, 0.75), sink_range=(0.002, 0.058))</code></li>
+</ul>
+</li>
+<li><code>bekker_wong_surrogate_2d</code>: <code>def(c_Pa=1400.0, phi_deg=30.0, R_m=0.125, b_m=0.06)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentpresetsturbomachinery">pinneapple_physics.pde_environment.presets.turbomachinery<a class="headerlink" href="#pinneapple_physicspde_environmentpresetsturbomachinery" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>axial_compressor_cascade_2d</code>: <code>def(inlet_mach=0.5, flow_angle_in_deg=50.0, flow_angle_out_deg=20.0, chord=0.1, pitch_to_chord=0.8, gamma=1.4, R_gas=287.0, p_inlet=101325.0, T_inlet=288.15)</code></li>
+<li><code>axial_compressor_meanline</code>: <code>def(num_stages=5, pressure_ratio=3.0, mass_flow_rate=4.37, rpm=10000.0, inlet_total_pressure=101325.0, inlet_total_temperature=288.15, isentropic_efficiency=0.878, hub_to_tip_ratio=0.5, axial_velocity=136.0, gamma=1.4, R_gas=287.0)</code></li>
+<li><code>axial_compressor_stage_3d</code>: <code>def(rpm=10000.0, pressure_ratio_stage=1.4, mass_flow_rate=4.37, hub_radius=0.1, tip_radius=0.2, axial_length=0.15, inlet_total_pressure=101325.0, inlet_total_temperature=288.15, isentropic_efficiency=0.88, gamma=1.4, R_gas=287.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentreconcile">pinneapple_physics.pde_environment.reconcile<a class="headerlink" href="#pinneapple_physicspde_environmentreconcile" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>ConditionBridge()</code></li>
+<li><code>design_to_pde</code>: <code>def(design, *, pde_kind, coords=None, fields=None, domain_bounds=None)</code></li>
+<li><code>pde_condition_to_upd</code>: <code>def(cond, *, carried=None, n=None)</code></li>
+<li><code>pde_to_design</code>: <code>def(spec)</code></li>
+<li><code>upd_condition_to_pde</code>: <code>def(cond, *, fields, value=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentscales">pinneapple_physics.pde_environment.scales<a class="headerlink" href="#pinneapple_physicspde_environmentscales" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>ScaleSpec()</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentspec">pinneapple_physics.pde_environment.spec<a class="headerlink" href="#pinneapple_physicspde_environmentspec" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>PDETermSpec()</code></li>
+<li>Class <code>ProblemSpec()</code><ul>
+<li><code>to_system</code>: <code>()</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentturbulence_presets">pinneapple_physics.pde_environment.turbulence_presets<a class="headerlink" href="#pinneapple_physicspde_environmentturbulence_presets" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>DynamicSmagorinskyResiduals(_LESResiduals3D)</code><ul>
+<li><code>__init__</code>: <code>(nu=1e-05, delta=1.0, test_ratio=2.0, neighbors=8, kernel='gaussian', bandwidth=None, averaging='batch', clip=True, cs_max=None, deviatoric=True, stencil=None, spatial_indices=(0, 1, 2), t_index=3)</code></li>
+<li><code>sgs_viscosity</code>: <code>(g, S, U, delta, x)</code></li>
+</ul>
+</li>
+<li>Class <code>KOmegaSSTResiduals()</code><ul>
+<li><code>__init__</code>: <code>(nu=1e-05, rho=1.0, consts=None)</code></li>
+<li><code>channel_residuals</code>: <code>(y, U, k, omega, u_tau=1.0, delta=1.0, F2=1.0)</code></li>
+<li><code>eddy_viscosity</code>: <code>(k, omega, S_mag, F2=1.0)</code></li>
+</ul>
+</li>
+<li>Class <code>SmagorinskyResiduals(_LESResiduals3D)</code><ul>
+<li><code>__init__</code>: <code>(nu=1e-05, cs=0.17, delta=1.0, damping=None, spatial_indices=(0, 1, 2), t_index=3)</code></li>
+<li><code>sgs_viscosity</code>: <code>(g, S, U, delta, x)</code></li>
+</ul>
+</li>
+<li>Class <code>SpalartAllmarasResiduals()</code><ul>
+<li><code>__init__</code>: <code>(nu=1e-05)</code></li>
+</ul>
+</li>
+<li>Class <code>WALEResiduals(_LESResiduals3D)</code><ul>
+<li><code>__init__</code>: <code>(nu=1e-05, cw=0.325, delta=1.0, spatial_indices=(0, 1, 2), t_index=3)</code></li>
+<li><code>sgs_viscosity</code>: <code>(g, S, U, delta, x)</code></li>
+</ul>
+</li>
+<li><code>apply_stencil</code>: <code>def(F, idx, w)</code></li>
+<li><code>filter_stencil</code>: <code>def(x, neighbors=8, kernel='gaussian', bandwidth=None, spatial_indices=(0, 1, 2))</code></li>
+<li><code>get_rans_preset</code>: <code>def(model_name='k-omega-sst', **kwargs)</code></li>
+<li><code>van_driest</code>: <code>def(y_plus, a_plus=25.0)</code></li>
+</ul>
+<h2 id="pinneapple_physicspde_environmentturbulence_selector">pinneapple_physics.pde_environment.turbulence_selector<a class="headerlink" href="#pinneapple_physicspde_environmentturbulence_selector" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>TurbulenceModel(str, Enum)</code></li>
+<li><code>get_turbulence_closure</code>: <code>def(model, dim=3, solver_family='pinn', **kwargs)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solver">pinneapple_physics.pinn_solver<a class="headerlink" href="#pinneapple_physicspinn_solver" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>AdaptiveWeights</code>: <code>from .compiler import AdaptiveWeights</code></li>
+<li><code>CorrelatedLatentField</code>: <code>from .stochastic import CorrelatedLatentField</code></li>
+<li><code>DoMINO</code>: <code>from .domino import DoMINO</code></li>
+<li><code>DomainDecompositionPINN</code>: <code>from .domino import DomainDecompositionPINN</code></li>
+<li><code>LatentConditionedModel</code>: <code>from .stochastic import LatentConditionedModel</code></li>
+<li><code>LossWeights</code>: <code>from .compiler import LossWeights</code></li>
+<li><code>OPENFOAM_SYMM_TENSOR_PAIRS</code>: <code>from .stochastic import OPENFOAM_SYMM_TENSOR_PAIRS</code></li>
+<li><code>Subdomain</code>: <code>from .domino import Subdomain</code></li>
+<li><code>SubdomainPINN</code>: <code>from .domino import SubdomainPINN</code></li>
+<li><code>compile_problem</code>: <code>from .compiler import compile_problem</code></li>
+<li><code>ensemble_forward</code>: <code>from .stochastic import ensemble_forward</code></li>
+<li><code>mean_covariance_loss</code>: <code>from .stochastic import mean_covariance_loss</code></li>
+<li><code>sample_latent</code>: <code>from .stochastic import sample_latent</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompiler">pinneapple_physics.pinn_solver.compiler<a class="headerlink" href="#pinneapple_physicspinn_solvercompiler" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>AdaptiveWeights</code>: <code>from .loss import AdaptiveWeights</code></li>
+<li><code>LossWeights</code>: <code>from .loss import LossWeights</code></li>
+<li><code>SingleBatchDataset</code>: <code>from .dataset import SingleBatchDataset</code></li>
+<li><code>compile_problem</code>: <code>from .compile import compile_problem</code></li>
+<li><code>dict_collate</code>: <code>from .dataset import dict_collate</code></li>
+<li><code>pointwise_residual</code>: <code>from .compile import pointwise_residual</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilerautograd_ops">pinneapple_physics.pinn_solver.compiler.autograd_ops<a class="headerlink" href="#pinneapple_physicspinn_solvercompilerautograd_ops" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>derivative_cache</code>: <code>def()</code></li>
+<li><code>divergence</code>: <code>def(V, x, coord_indices=None)</code></li>
+<li><code>ensure_tensor</code>: <code>def(y)</code></li>
+<li><code>grad</code>: <code>def(y, x)</code></li>
+<li><code>jacobian</code>: <code>def(Y, x)</code></li>
+<li><code>laplacian</code>: <code>def(y, x, coord_indices=None)</code></li>
+<li><code>mse</code>: <code>def(a, b)</code></li>
+<li><code>norm_dot_grad</code>: <code>def(y, x, normals)</code></li>
+<li><code>time_derivative</code>: <code>def(y, x, t_index)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilercompile">pinneapple_physics.pinn_solver.compiler.compile<a class="headerlink" href="#pinneapple_physicspinn_solvercompilercompile" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>compile_problem</code>: <code>def(spec, *, weights=None, cache_derivatives=False)</code></li>
+<li><code>pointwise_residual</code>: <code>def(spec, *, ctx=None)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilerdataset">pinneapple_physics.pinn_solver.compiler.dataset<a class="headerlink" href="#pinneapple_physicspinn_solvercompilerdataset" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>SingleBatchDataset(Dataset)</code><ul>
+<li><code>__init__</code>: <code>(batch)</code></li>
+</ul>
+</li>
+<li><code>dict_collate</code>: <code>def(batch)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilerem_kinds">pinneapple_physics.pinn_solver.compiler.em_kinds<a class="headerlink" href="#pinneapple_physicspinn_solvercompilerem_kinds" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>em_residuals</code>: <code>def(kind, *, fields, xcol, coords, params, ctx, model, field_names, split_fields)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilerintegral_kinds">pinneapple_physics.pinn_solver.compiler.integral_kinds<a class="headerlink" href="#pinneapple_physicspinn_solvercompilerintegral_kinds" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>constant_kernel</code>: <code>def(X, S, ctx)</code></li>
+<li><code>helmholtz2_diag</code>: <code>def(width, ctx)</code></li>
+<li><code>helmholtz2_kernel</code>: <code>def(X, S, ctx)</code></li>
+<li><code>integral_residuals</code>: <code>def(kind, *, fields, xcol, coords, params, ctx, model, field_names, split_fields)</code></li>
+<li><code>log_diag</code>: <code>def(width, ctx)</code></li>
+<li><code>log_kernel</code>: <code>def(X, S, ctx)</code></li>
+<li><code>nystrom_matrix</code>: <code>def(x, kernel_fn, ctx=None, *, diag_fn=None, volterra=False)</code></li>
+<li><code>product_kernel</code>: <code>def(X, S, ctx)</code></li>
+<li><code>trapezoid_weights</code>: <code>def(x)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solvercompilerloss">pinneapple_physics.pinn_solver.compiler.loss<a class="headerlink" href="#pinneapple_physicspinn_solvercompilerloss" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>AdaptiveWeights()</code><ul>
+<li><code>current</code>: <code>()</code></li>
+<li><code>state_dict</code>: <code>()</code></li>
+<li><code>update</code>: <code>(raw_values)</code></li>
+</ul>
+</li>
+<li>Class <code>LossWeights()</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverdomino">pinneapple_physics.pinn_solver.domino<a class="headerlink" href="#pinneapple_physicspinn_solverdomino" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>DoMINO(DomainDecompositionPINN)</code><ul>
+<li><code>__init__</code>: <code>(*args, **kwargs)</code></li>
+</ul>
+</li>
+<li>Class <code>DomainDecompositionPINN(nn.Module)</code><ul>
+<li><code>__init__</code>: <code>(subdomains, model_factory, interface_weight=10.0)</code></li>
+<li><code>forward</code>: <code>(x)</code></li>
+<li><code>interface_loss</code>: <code>(x_interface)</code></li>
+<li><code>partition</code>: <code>(bounds, n_splits, overlap=0.1)</code></li>
+<li><code>train_domino</code>: <code>(residual_fn, bc_fn, x_col, x_bc, n_epochs=5000, lr=0.001, print_every=500, optimizer_kwargs=None)</code></li>
+<li><code>train_step</code>: <code>(x_col, residual_fn, x_bc, bc_fn, optimizer)</code></li>
+</ul>
+</li>
+<li>Class <code>Subdomain()</code><ul>
+<li><code>__init__</code>: <code>(bounds, overlap=0.1)</code></li>
+<li><code>contains</code>: <code>(x)</code></li>
+<li><code>contains_strict</code>: <code>(x)</code></li>
+<li><code>is_interface</code>: <code>(x, tol=0.001)</code></li>
+</ul>
+</li>
+<li>Class <code>SubdomainPINN(nn.Module)</code><ul>
+<li><code>__init__</code>: <code>(subdomain, model)</code></li>
+<li><code>forward</code>: <code>(x)</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverfactory">pinneapple_physics.pinn_solver.factory<a class="headerlink" href="#pinneapple_physicspinn_solverfactory" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>CompiledEquation</code>: <code>from .sympy_backend import CompiledEquation</code></li>
+<li><code>DerivativeComputer</code>: <code>from .autodiff import DerivativeComputer</code></li>
+<li><code>NeuralNetwork</code>: <code>from .pinn_factory import NeuralNetwork</code></li>
+<li><code>PINN</code>: <code>from .pinn_factory import PINN</code></li>
+<li><code>PINNFactory</code>: <code>from .pinn_factory import PINNFactory</code></li>
+<li><code>PINNProblemSpec</code>: <code>from .pinn_factory import PINNProblemSpec</code></li>
+<li><code>SympyTorchCompiler</code>: <code>from .sympy_backend import SympyTorchCompiler</code></li>
+<li><code>TabulatedSignal</code>: <code>from .signals import TabulatedSignal</code></li>
+<li><code>VanillaPINN</code>: <code>from pinneapple_neural.architectures.pinns.vanilla import VanillaPINN</code></li>
+<li><code>ensure_requires_grad</code>: <code>from .autodiff import ensure_requires_grad</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverfactoryautodiff">pinneapple_physics.pinn_solver.factory.autodiff<a class="headerlink" href="#pinneapple_physicspinn_solverfactoryautodiff" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>DerivativeComputer()</code><ul>
+<li><code>__init__</code>: <code>(independent_vars, dependent_vars, device, coord_scales=None)</code></li>
+<li><code>compute</code>: <code>(model, inputs, required_derivatives, dep_symbols)</code></li>
+<li><code>sympy_derivative_to_key</code>: <code>(d)</code></li>
+</ul>
+</li>
+<li>Class <code>DerivativeKey()</code></li>
+<li><code>ensure_requires_grad</code>: <code>def(inputs)</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverfactorypinn_factory">pinneapple_physics.pinn_solver.factory.pinn_factory<a class="headerlink" href="#pinneapple_physicspinn_solverfactorypinn_factory" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>NeuralNetwork(VanillaPINN)</code><ul>
+<li><code>__init__</code>: <code>(num_inputs, num_outputs, num_layers, num_neurons, activation=nn.Tanh())</code></li>
+<li><code>forward</code>: <code>(*inputs)</code></li>
+</ul>
+</li>
+<li>Class <code>PINN(VanillaPINN)</code><ul>
+<li><code>__init__</code>: <code>(neural_network, inverse_params_names=None, initial_guesses=None, dtype=torch.float32)</code></li>
+<li><code>forward</code>: <code>(*inputs)</code></li>
+</ul>
+</li>
+<li>Class <code>PINNFactory()</code><ul>
+<li><code>__init__</code>: <code>(spec)</code></li>
+<li><code>generate_loss_function</code>: <code>()</code></li>
+</ul>
+</li>
+<li>Class <code>PINNProblemSpec()</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverfactorysignals">pinneapple_physics.pinn_solver.factory.signals<a class="headerlink" href="#pinneapple_physicspinn_solverfactorysignals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>TabulatedSignal()</code><ul>
+<li><code>__init__</code>: <code>(x, values, *, input_index=0, extrapolate='clamp')</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverfactorysympy_backend">pinneapple_physics.pinn_solver.factory.sympy_backend<a class="headerlink" href="#pinneapple_physicspinn_solverfactorysympy_backend" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>CompiledEquation()</code></li>
+<li>Class <code>SympyBackend()</code><ul>
+<li><code>__init__</code>: <code>(*, extra_namespace=None)</code></li>
+<li><code>make_compiler</code>: <code>(*, independent_vars, dependent_vars, inverse_params=None)</code></li>
+</ul>
+</li>
+<li>Class <code>SympyTorchCompiler()</code><ul>
+<li><code>__init__</code>: <code>(independent_vars, dependent_vars, inverse_params=None, extra_namespace=None)</code></li>
+<li><code>compile</code>: <code>(eq_str, *, constants=None, strict=True)</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverio">pinneapple_physics.pinn_solver.io<a class="headerlink" href="#pinneapple_physicspinn_solverio" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>Batch</code>: <code>from .upd_dataset import Batch</code></li>
+<li><code>ConditionSpec</code>: <code>from .upd_dataset import ConditionSpec</code></li>
+<li><code>CoordMapping</code>: <code>from .mappings import CoordMapping</code></li>
+<li><code>PINNMapping</code>: <code>from .mappings import PINNMapping</code></li>
+<li><code>SamplingSpec</code>: <code>from .upd_dataset import SamplingSpec</code></li>
+<li><code>UPDDataset</code>: <code>from .upd_dataset import UPDDataset</code></li>
+<li><code>UPDItem</code>: <code>from .upd_dataset import UPDItem</code></li>
+<li><code>VarMapping</code>: <code>from .mappings import VarMapping</code></li>
+<li><code>build_default_mapping_atmosphere</code>: <code>from .mappings import build_default_mapping_atmosphere</code></li>
+<li><code>seconds_since</code>: <code>from .mappings import seconds_since</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solveriomappings">pinneapple_physics.pinn_solver.io.mappings<a class="headerlink" href="#pinneapple_physicspinn_solveriomappings" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>CoordMapping()</code><ul>
+<li><code>derivative_scale</code>: <code>(name)</code></li>
+<li><code>derivative_scales</code>: <code>()</code></li>
+<li><code>make_coord_arrays</code>: <code>(ds, time0=None)</code></li>
+</ul>
+</li>
+<li>Class <code>PINNMapping()</code><ul>
+<li><code>dependent_vars</code>: <code>()</code></li>
+<li><code>derivative_scales</code>: <code>()</code></li>
+<li><code>independent_vars</code>: <code>()</code></li>
+<li><code>infer_time0</code>: <code>(ds)</code></li>
+</ul>
+</li>
+<li>Class <code>VarMapping()</code><ul>
+<li><code>pick_dataset_vars</code>: <code>(ds)</code></li>
+</ul>
+</li>
+<li><code>build_default_mapping_atmosphere</code>: <code>def(dep_vars, ind_vars=None, use_lev=False, time_transform='seconds_since_start', angle_transform='deg2rad')</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverioupd_dataset">pinneapple_physics.pinn_solver.io.upd_dataset<a class="headerlink" href="#pinneapple_physicspinn_solverioupd_dataset" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>UPDDataset()</code><ul>
+<li><code>__init__</code>: <code>(item, mapping, device='cpu', dtype=torch.float32)</code></li>
+<li><code>get_problem_dims</code>: <code>()</code></li>
+<li><code>sample</code>: <code>(spec)</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverschemasschema_adapter">pinneapple_physics.pinn_solver.schemas.schema_adapter<a class="headerlink" href="#pinneapple_physicspinn_solverschemasschema_adapter" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>SchemaAdapter()</code><ul>
+<li><code>__init__</code>: <code>(mapping, options=None)</code></li>
+<li><code>to_pinn_problem</code>: <code>(schema, *, base_sampling=None, verbose=False)</code></li>
+</ul>
+</li>
+<li>Class <code>SchemaAdapterOptions()</code></li>
+</ul>
+<h2 id="pinneapple_physicspinn_solverstochastic">pinneapple_physics.pinn_solver.stochastic<a class="headerlink" href="#pinneapple_physicspinn_solverstochastic" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>CorrelatedLatentField()</code><ul>
+<li><code>__init__</code>: <code>(bounds, coord_order, spatial_axes, periodic_axes, latent_dim, grid_res=(64, 24, 32), length_scale=0.75)</code></li>
+<li><code>lookup</code>: <code>(field, x)</code></li>
+<li><code>sample_field</code>: <code>(n_fields, device, dtype=torch.float32)</code></li>
+<li><code>sample_xi</code>: <code>(x, n_samples=1)</code></li>
+</ul>
+</li>
+<li>Class <code>LatentConditionedModel(nn.Module)</code><ul>
+<li><code>__init__</code>: <code>(base, latent_dim)</code></li>
+<li><code>forward</code>: <code>(x, xi=None)</code></li>
+</ul>
+</li>
+<li><code>ensemble_forward</code>: <code>def(model, x, latent_dim, n_samples, latent_sampler=None)</code></li>
+<li><code>mean_covariance_loss</code>: <code>def(model, x, latent_dim, n_samples, mean_target, cov_target=None, cov_index_pairs=None, field_slice=slice(None), latent_sampler=None, ens=None)</code></li>
+<li><code>sample_latent</code>: <code>def(n, latent_dim, device=None, dtype=torch.float32)</code></li>
+</ul>
+<h2 id="pinneapple_physicssolving">pinneapple_physics.solving<a class="headerlink" href="#pinneapple_physicssolving" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Class <code>Comparison()</code><ul>
+<li><code>best</code>: <code>(metric='relative_l2')</code></li>
+<li><code>to_dict</code>: <code>()</code></li>
+<li><code>to_experiment</code>: <code>(path, *, title=None, register=False, lab=None)</code></li>
+</ul>
+</li>
+<li>Class <code>MethodNotAvailable(RuntimeError)</code></li>
+<li>Class <code>Solution()</code><ul>
+<li><code>grid_points</code>: <code>()</code></li>
+<li><code>metadata</code>: <code>()</code></li>
+<li><code>predict</code>: <code>(x)</code></li>
+<li><code>to_experiment</code>: <code>(path, *, title=None, register=False, lab=None)</code></li>
+</ul>
+</li>
+<li><code>analytic_for</code>: <code>def(problem)</code></li>
+<li><code>as_problem</code>: <code>def(problem, **preset_kwargs)</code></li>
+<li><code>compare</code>: <code>def(problem, methods, *, reference='reference', options=None, points=None, n_points=4096, seed=0, metric_names=('relative_l2', 'rmse', 'max_abs'), preset_kwargs=None)</code></li>
+<li><code>list_analytic</code>: <code>def()</code></li>
+<li><code>list_kinds</code>: <code>def()</code></li>
+<li><code>list_methods</code>: <code>def(kind=None)</code></li>
+<li><code>register_analytic</code>: <code>def(name, matcher)</code></li>
+<li><code>register_method</code>: <code>def(name, kind='custom')</code></li>
+<li><code>solve</code>: <code>def(problem, method='pinn', *, preset_kwargs=None, **options)</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.highlight", "search.suggest", "content.action.edit", "content.action.view", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

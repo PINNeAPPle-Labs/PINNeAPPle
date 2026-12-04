@@ -1,0 +1,152 @@
+{
+ "schema": "pinneapple.lpm.encoder_compare/2",
+ "out": "/Users/yanbarros/lpm-encoders-3sementes",
+ "families": {
+  "pp_fin": {
+   "family": "pp_fin",
+   "epochs": 120,
+   "seed": 0,
+   "replicates": 3,
+   "encoders": {
+    "deepsets": {
+     "held_out_relative_l2": 0.20213075298264632,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6543328806543046,
+     "encoder_parameters": 14816,
+     "total_parameters": 201252,
+     "inference_ms_per_design": 29.710750002413988,
+     "seconds": 520.3,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate",
+     "replicates": 3,
+     "replicates_seeds": [
+      0,
+      1,
+      2
+     ],
+     "replicates_held_out": [
+      0.20213075298264632,
+      0.20075104700430338,
+      0.20718637262211992
+     ],
+     "replicates_mean": 0.20335605753635655,
+     "replicates_sd": 0.003388123726908258
+    },
+    "profile": {
+     "held_out_relative_l2": 0.20990748900758335,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6410337566962463,
+     "encoder_parameters": 4448,
+     "total_parameters": 190884,
+     "inference_ms_per_design": 35.05649159778841,
+     "seconds": 426.3,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate",
+     "replicates": 3,
+     "replicates_seeds": [
+      0,
+      1,
+      2
+     ],
+     "replicates_held_out": [
+      0.20990748900758335,
+      0.21513343812179586,
+      0.20600765097805004
+     ],
+     "replicates_mean": 0.21034952603580978,
+     "replicates_sd": 0.004578924032890426
+    },
+    "spectral": {
+     "held_out_relative_l2": 0.20271224229905627,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6533384662271691,
+     "encoder_parameters": 4320,
+     "total_parameters": 190756,
+     "inference_ms_per_design": 36.32904179976322,
+     "seconds": 543.4,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate",
+     "replicates": 3,
+     "replicates_seeds": [
+      0,
+      1,
+      2
+     ],
+     "replicates_held_out": [
+      0.20271224229905627,
+      0.20345646439370443,
+      0.2046188269725724
+     ],
+     "replicates_mean": 0.20359584455511104,
+     "replicates_sd": 0.0009609039501255782
+    },
+    "graph": {
+     "held_out_relative_l2": 0.19780077143908031,
+     "constant_field_baseline_relative_l2": 0.584755510924078,
+     "extra_over_constant_field": 0.6617376531834654,
+     "encoder_parameters": 18208,
+     "total_parameters": 204644,
+     "inference_ms_per_design": 62.995283404598005,
+     "seconds": 3430.3,
+     "device": "cpu",
+     "epochs": 120,
+     "within_tolerance": false,
+     "tolerance": 0.05,
+     "tolerance_basis": "aggregate",
+     "replicates": 3,
+     "replicates_seeds": [
+      0,
+      1,
+      2
+     ],
+     "replicates_held_out": [
+      0.19780077143908031,
+      0.19660455364741622,
+      0.2044203339254285
+     ],
+     "replicates_mean": 0.19960855300397498,
+     "replicates_sd": 0.004209829091343405
+    }
+   },
+   "criterion": {
+    "reference": "deepsets",
+    "rule": "uma diferença entre duas representações só é diferença quando passa do desvio entre sementes (o maior dos dois, um sigma)",
+    "pairs": [
+     {
+      "against": "profile",
+      "difference": -0.007776736024937031,
+      "difference_relative": -0.03847378941691615,
+      "threshold": 0.004578924032890426,
+      "separable": true
+     },
+     {
+      "against": "spectral",
+      "difference": -0.0005814893164099444,
+      "difference_relative": -0.002876797854010208,
+      "threshold": 0.003388123726908258,
+      "separable": false
+     },
+     {
+      "against": "graph",
+      "difference": 0.004329981543566008,
+      "difference_relative": 0.02142168610996939,
+      "threshold": 0.004209829091343405,
+      "separable": true
+     }
+    ],
+    "separable": 2,
+    "compared": 3,
+    "reading": "2 de 3 pares se separam do desvio entre sementes: profile, graph diferem de deepsets além do ruído"
+   }
+  }
+ }
+}

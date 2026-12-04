@@ -51,10 +51,10 @@ plt.rcParams.update({
 })
 
 
-def _save(fig, name: str) -> Path:
+def _save(fig, name: str, **savefig_kwargs) -> Path:
     FIGDIR.mkdir(parents=True, exist_ok=True)
     path = FIGDIR / f"{name}.png"
-    fig.savefig(path, pil_kwargs={"optimize": True})
+    fig.savefig(path, pil_kwargs={"optimize": True}, **savefig_kwargs)
     plt.close(fig)
     return path
 
@@ -507,21 +507,42 @@ def _foam_3d(name: str, field: str, label: str, cmap: str, extra: str = "") -> s
     split = next(iter(info.splits))
     d = pp.datasets.load(name, split=split)
     pts, values = np.asarray(d["cell_xyz_m"], float), np.asarray(d[field], float)
-    fig = plt.figure(figsize=(7.4, 5.4))
+    span = np.maximum(np.ptp(pts, axis=0), 1e-9)
+    # The longest axis goes on screen-x. A duct, a heat-exchanger core or a pipe is far longer than it is wide, and
+    # drawn upright it spends the width of the page on the two axes that carry a couple of centimetres -- while its
+    # tick labels, four to an axis, print on top of one another.
+    long_axis = int(np.argmax(span))
+    order = [long_axis] + [i for i in range(3) if i != long_axis]
+    axis_names = ("x", "y", "z")
+    drawn, rank = pts[:, order], np.argsort(values)
+    thin = span.min() / span.max() < .2
+    fig = plt.figure(figsize=(7.4, 3.4) if thin else (7.4, 5.4))
     ax = _panel3d(fig, 111, f"{name} · {label}")
-    order = np.argsort(values)
-    sc = ax.scatter(pts[order, 0], pts[order, 1], pts[order, 2], c=values[order], s=1.4, cmap=cmap, linewidths=0,
+    sc = ax.scatter(drawn[rank, 0], drawn[rank, 1], drawn[rank, 2], c=values[rank], s=1.4, cmap=cmap, linewidths=0,
                     depthshade=False)
-    ax.set_xlabel("x (m)", fontsize=8)
-    ax.set_ylabel("y (m)", fontsize=8)
-    ax.set_zlabel("z (m)", fontsize=8)
-    span = np.ptp(pts, axis=0)
-    ax.set_box_aspect(tuple(np.maximum(span / max(span.max(), 1e-9), .05) * 3))
+    ax.set_box_aspect(tuple(np.clip(span[order] / span.max(), .18, 1.0) * 3), zoom=1.12 if thin else 1.0)
+    for axis, column in ((ax.xaxis, drawn[:, 0]), (ax.yaxis, drawn[:, 1]), (ax.zaxis, drawn[:, 2])):
+        # four labels to an axis, except across a cross-section that spans centimetres: there three already touch
+        axis.set_ticks(np.linspace(column.min(), column.max(), 4 if not thin or axis is ax.xaxis else 3))
+        axis.label.set_fontsize(8)
+    ax.set_xlabel(f"{axis_names[order[0]]} (m)", fontsize=8)
+    if thin:                                    # the cross-section is a few centimetres: only the long axis is ticked
+        ax.set_yticks([])
+        ax.set_zticks([])
+        ax.set_ylabel("")
+        ax.set_zlabel("")
+        ax.set_title(f"{name} · {label}\n{axis_names[order[1]]} and {axis_names[order[2]]} span "
+                     f"{span.min() * 100:.1f} cm; their ranges are in the dataset card", fontsize=9)
+    else:
+        ax.set_ylabel(f"{axis_names[order[1]]} (m)", fontsize=8)
+        ax.set_zlabel(f"{axis_names[order[2]]} (m)", fontsize=8)
     cb = fig.colorbar(sc, ax=ax, fraction=.03, pad=.02)
     cb.set_label(label)
     cb.ax.tick_params(colors=MUTED, labelsize=7)
     cb.outline.set_edgecolor(GRID)
-    _save(fig, name)
+    # a thin case draws inside a small part of its axes box, and the tight bounding box crops to what was drawn: at the
+    # default density it would come out at a third of the pixels the figure asks for
+    _save(fig, name, dpi=240 if thin else None)
     return (f"{d.n_rows} cells of the run drawn in 3-D and coloured by {label}. {extra}").strip()
 
 
@@ -658,9 +679,6 @@ FIGURES = {
     "sim_openfoam_cht_heat_exchanger": lambda: _foam_3d(
         "sim_openfoam_cht_heat_exchanger", "T", "temperature (K)", FIELD,
         "The three regions (hot, cold and the solid wall between them) are the three blocks of the split."),
-    "sim_openfoam_channel_jet": lambda: _foam_3d(
-        "sim_openfoam_channel_jet", "alpha_liquid", "liquid volume fraction", "cool",
-        "The jet is the sheet of cells at α = 1 entering the channel; this is the last time the run wrote."),
     "sim_opm_spe10_model1": _spe10,
     "airfoil_rans_cst_re4e6": _airfoil_data,
     "rover_contact_grc1_viper": _rover_data,

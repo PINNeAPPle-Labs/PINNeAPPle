@@ -1,0 +1,3 @@
+# CFD staged campaign
+The supplied case is a stationary laminar smoke-test, NOT high-fidelity rotor CFD. Supply a watertight assembled STL in metres, centered within the domain; do not use the local component STLs directly. OpenFOAM v2312 required.
+Next gates: measured blade geometry, rotating zones with MRF for steady screening, transient sliding mesh/AMI for rotor interaction, SST turbulence, near-wall resolution, three mesh levels and timestep convergence, thrust/torque and wake comparisons against independent reference. No validated field exists until these gates run. Export VTK for Studio. Do not train on the smoke-test as if it were rotor CFD.

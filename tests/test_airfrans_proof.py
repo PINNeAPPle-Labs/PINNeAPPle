@@ -66,7 +66,8 @@ def test_the_judge_decides_from_the_checks_and_the_reference():
     judged = proof.judge("rans_wall", [record], truth)
     # the layer never authorises on its own: the best it says without a recorded expert decision is "review required"
     assert judged["status"] == "review required"
-    assert {c["check_id"] for c in judged["checks"]} >= {"solver_converged", "no_slip_wall", "drag_decomposition"}
+    assert {c["check_id"] for c in judged["checks"]} >= {"solver_converged", "wall_friction_present",
+                                                        "drag_decomposition"}
 
     wrong = _record(CASE, cd=0.0078, cl=-0.28)
     judged = proof.judge("rans_coarse", [wrong], truth)
@@ -76,10 +77,11 @@ def test_the_judge_decides_from_the_checks_and_the_reference():
 
 def test_a_check_that_did_not_run_is_never_a_pass():
     record = _record(CASE, cd=0.0112, cl=-0.31)
-    record.pop("wall_speed_ratio")
+    record.pop("cd_viscous")                       # nothing measured the friction: the check cannot pass
+    record["cd_pressure"] = 0.0112
     judged = proof.judge("rans_coarse", [record], {CASE: {"cd": 0.0112, "cl": -0.31}})
-    no_slip = next(c for c in judged["checks"] if c["check_id"] == "no_slip_wall")
-    assert no_slip["passed"] is None
+    friction = next(c for c in judged["checks"] if c["check_id"] == "wall_friction_present")
+    assert friction["passed"] is None
 
 
 def test_the_detection_table_reads_the_data_and_the_layer_separately():

@@ -110,7 +110,10 @@ def main():
     # including the 20 cases used to monitor the NN. The final 400 never enter fitting.
     pod = POD(r=4).fit(torch.from_numpy(y))
     basis, mean = pod.basis_.numpy(), pod.mean_.numpy()
-    lift = lambda coeff: coeff @ basis.T + mean
+
+    def lift(coeff):
+        return coeff @ basis.T + mean
+
     z = (y - mean) @ basis
     sx, sz = x.std(0), z.std(0)
     xx, qq = (x - x.mean(0))/sx, (q - x.mean(0))/sx

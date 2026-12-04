@@ -2,7 +2,6 @@
 import unittest
 
 import numpy as np
-
 from check_power_proxy import proxy, sample, stats
 from run_fno import block_average
 

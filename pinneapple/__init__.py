@@ -717,8 +717,7 @@ def info():
 # Lazy submodule access (pinneapple.train, pinneapple.models, etc.)
 # ---------------------------------------------------------------------------
 
-import importlib as _importlib
-import sys as _sys
+import importlib as _importlib  # noqa: E402
 
 _SUBMODULES = {
     # core
@@ -969,7 +968,7 @@ __all__ = [
     "__version__",
     # Problem
     "get_preset", "list_presets", "register_preset",
-    "PhysicalProblem", "Parameter", "Quantity",
+    "PhysicalProblem", "Parameter", "Quantity", "Fidelity", "Objective",
     # Front door: solve, compare, run reproducible experiments, score with one metrics convention
     "solve", "compare", "Solution", "Comparison", "MethodNotAvailable", "register_method", "list_methods",
     "Experiment", "ExperimentResult", "metrics", "StateEstimator", "experiments",

@@ -9,15 +9,17 @@ import time
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-
-from check_power_proxy import SCHEMES, proxy, stats as rank_stats
+from check_power_proxy import SCHEMES, proxy
+from check_power_proxy import stats as rank_stats
 from model_artifact import ARCHITECTURE, load_weights, make_model, save_weights
-from pinneapple_veriphysics.ledger import EvidenceLedger, sha256_json
 from run_fno import ARCHIVE, EPOCHS, load, score, split
+
+from pinneapple_veriphysics.ledger import EvidenceLedger, sha256_json
 
 SEEDS=(42,43,44)
 WEIGHT=.5
@@ -78,7 +80,7 @@ def main():
     yy=y[ei].numpy()
     root=Path(__file__).parent
     previous=json.loads((root/"wind_fno_results.json").read_text())
-    if previous["case_ids"]!={k:ids[v].tolist() for k,v in zip(("train","validation","test"),(ti,vi,ei))}:
+    if previous["case_ids"]!={k:ids[v].tolist() for k,v in zip(("train","validation","test"),(ti,vi,ei),strict=True)}:
         raise ValueError("layout split differs from the published experiment")
     old_manifest=json.loads((root/"model_manifest.json").read_text())
     old_path=root/"models"/old_manifest["file"]
@@ -86,7 +88,7 @@ def main():
         raise ValueError("baseline checkpoint hash mismatch")
     raw_u=[np.load(a.dataset/f"{int(ids[j]):03d}_u.npy",allow_pickle=False) for j in ei]
     upstream,width=SCHEMES[0]
-    native_power=[proxy(field,pixels[j],1,upstream,width,inlet[j])[0] for field,j in zip(raw_u,ei)]
+    native_power=[proxy(field,pixels[j],1,upstream,width,inlet[j])[0] for field,j in zip(raw_u,ei,strict=True)]
     result=[]
     cards=[]
     first={}
@@ -96,7 +98,8 @@ def main():
             model,valid,dscale=train(x,y,torch.from_numpy(ti),torch.from_numpy(vi),seed,w)
             elapsed=time.perf_counter()-start
             pred=predict(model,x[ei])
-            if not np.isfinite(pred).all(): raise ValueError("nonfinite prediction")
+            if not np.isfinite(pred).all():
+                raise ValueError("nonfinite prediction")
             if seed==42 and name=="supervised":
                 np.testing.assert_allclose(pred,predict(load_weights(old_path),x[ei]),rtol=1e-5,atol=1e-6)
                 entry=old_path
@@ -109,7 +112,7 @@ def main():
             if entry!=old_path:
                 np.testing.assert_array_equal(pred,restored)
             yhat=(pred[:,0]+1)*inlet[ei,None,None]
-            ph=[proxy(u,pixels[j],8,upstream,width,inlet[j])[0] for u,j in zip(yhat,ei)]
+            ph=[proxy(u,pixels[j],8,upstream,width,inlet[j])[0] for u,j in zip(yhat,ei,strict=True)]
             s=score(pred,yy,inlet[ei])
             rank=rank_stats(native_power,ph)
             row={"seed":seed,"arm":name,"loss_weight":w,"fit_s":elapsed,"val_normalized_mse":valid,
@@ -117,7 +120,8 @@ def main():
                  "rotor_strip_proxy_top3_overlap":rank["top_3_overlap"]}
             cards.append({"file":"models/"+entry.name,"sha256":hashlib.sha256(entry.read_bytes()).hexdigest(),
                           "seed":seed,"arm":name,"loss_weight":w,"reload_max_abs_normalized_difference":diff})
-            if seed==42: first[name]=pred
+            if seed==42:
+                first[name]=pred
             result.append(row)
             print(seed,name, {k:round(row[k],5) for k in ("wake_u_rmse_m_s","planar_centered_difference_mae_m_s_undivided","rotor_strip_proxy_spearman")},flush=True)
     target=("wake_u_rmse_m_s","u_rmse_m_s","v_rmse_m_s","planar_centered_difference_mae_m_s_undivided","rotor_strip_proxy_spearman","rotor_strip_proxy_top3_overlap")
@@ -154,7 +158,8 @@ def render(out,rows,first,true,ids,inlet):
             two=[r[m] for r in rows if r["seed"]==seed]
             a.plot([0,1],two,"o-",label=str(seed))
         a.set(xticks=[0,1],xticklabels=["Supervised","Planar-aware"],title=title)
-        a.grid(alpha=.2);a.legend(title="Seed",fontsize=8)
+        a.grid(alpha=.2)
+        a.legend(title="Seed",fontsize=8)
     i=int(np.argmin(ids))
     e0=np.abs((first["supervised"][i,0]-true[i,0])*inlet[i])
     e1=np.abs((first["planar"][i,0]-true[i,0])*inlet[i])

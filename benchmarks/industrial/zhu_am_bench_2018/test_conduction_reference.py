@@ -3,9 +3,8 @@ import math
 import unittest
 
 import numpy as np
-from scipy.integrate import quad
-
 from conduction_reference import ALPHA, AMBIENT, CP, RHO, SIGMA_M, GaussianConduction
+from scipy.integrate import quad
 
 
 class TestConductionReference(unittest.TestCase):

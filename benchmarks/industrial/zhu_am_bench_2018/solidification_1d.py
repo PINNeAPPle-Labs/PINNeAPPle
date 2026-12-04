@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,7 +28,7 @@ LATENT = 398000.
 COLD, HOT, MELT = 298.15, 973.15, 933.15
 DT, SCALE = HOT - COLD, .01
 UM = (MELT - COLD)/DT
-B = tuple(SCALE*math.sqrt(r*c/k)/2 for r,c,k in zip(RHO,CP,K))
+B = tuple(SCALE*math.sqrt(r*c/k)/2 for r,c,k in zip(RHO,CP,K, strict=True))
 JUMP = RHO[1]*LATENT*SCALE**2/(2*DT)
 PAPER_COEFF = 7.095e-3
 LIMIT = 8.
@@ -36,7 +37,7 @@ SOURCE = "10.1007/s00466-020-01952-9 §4.1, Table 1 and Eqs. 27–30"
 
 def reference():
     """Independent sharp-interface similarity solution by scalar root finding."""
-    g, s, l = B
+    g, s, liquid = B
     lead = K[0]*g/(K[1]*s)
 
     def contact(front):
@@ -45,7 +46,7 @@ def reference():
     def flux(front):
         u = contact(front)
         gs = K[1]*lead*u*(2*s/math.sqrt(math.pi))*math.exp(-(s*front)**2)
-        gl = K[2]*(1-UM)*(2*l/math.sqrt(math.pi))*math.exp(-(l*front)**2)/erfc(l*front)
+        gl = K[2]*(1-UM)*(2*liquid/math.sqrt(math.pi))*math.exp(-(liquid*front)**2)/erfc(liquid*front)
         return gs-gl-JUMP*front
 
     front = brentq(flux, .001, 3., xtol=1e-13)
@@ -55,7 +56,7 @@ def reference():
         eta = np.asarray(eta)
         return np.where(eta < 0, u*(1+erf(g*eta)),
                         np.where(eta <= front,u*(1+lead*erf(s*eta)),
-                                 1-(1-UM)*erfc(l*eta)/erfc(l*front)))
+                                 1-(1-UM)*erfc(liquid*eta)/erfc(liquid*front)))
     return front, eval_field, flux(front)
 
 
@@ -190,7 +191,7 @@ def main():
             entry.outputs={"atol":limit,"per_seed":values}
             entry.passed=max(values)<=limit
     report={"scope":"1D sharp-interface similarity PINN; no training labels; not 3D AMB2018-02",
-            "doi":"10.1007/s00466-020-01952-9","cpu":next((l.split(":",1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("model name")),None) if Path("/proc/cpuinfo").exists() else platform.processor(),
+            "doi":"10.1007/s00466-020-01952-9","cpu":next((line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),None) if Path("/proc/cpuinfo").exists() else platform.processor(),
             "torch":str(torch.__version__),"numpy":np.__version__,"threads":1,"data_labels":0,
             "reference_front_coefficient":ref*SCALE,"paper_front_coefficient":PAPER_COEFF,
             "reference_flux_residual":flux,"printed_paper_field_rmse_to_root_k":float(np.sqrt(np.mean((yp-yt)**2))),
@@ -207,7 +208,8 @@ def main():
         axes[1].plot(ts,r["front_coefficient_m_sqrt_s"]*np.sqrt(ts)*1000,"--",label=f"PINNeAPPle, seed {r['seed']}",lw=1.2)
     axes[1].set(xlabel="Time (s)",ylabel="Solid–liquid front (mm)")
     for ax in axes:
-        ax.legend(fontsize=8); ax.grid(alpha=.18)
+        ax.legend(fontsize=8)
+        ax.grid(alpha=.18)
     fig.savefig(a.out/"zhu-solidification-1d.png",dpi=155)
     print(json.dumps(report,indent=2))
 

@@ -6,9 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from run import DEV_IDS, POD, SEEDS, TEST_IDS, load, metrics, neural
 from torch import nn
-
-from run import DEV_IDS, TEST_IDS, POD, SEEDS, load, metrics, neural
 
 
 def architecture():

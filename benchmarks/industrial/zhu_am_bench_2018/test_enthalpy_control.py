@@ -2,8 +2,7 @@
 import unittest
 
 import numpy as np
-
-from enthalpy_control import HL, HS, LATENT, TL, TS, T0, Grid, temp_from_h
+from enthalpy_control import HL, HS, LATENT, T0, TL, TS, Grid, temp_from_h
 
 
 class TestEnthalpyControl(unittest.TestCase):

@@ -9,16 +9,17 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.ndimage import gaussian_filter,map_coordinates
-from scipy.stats import spearmanr,kendalltau
 import torch
-
-from model_artifact import load_weights,predict_physical
+from model_artifact import load_weights, predict_physical
 from run_fno import block_average
-from pinneapple_veriphysics.ledger import EvidenceLedger,sha256_json
+from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.stats import kendalltau, spearmanr
+
+from pinneapple_veriphysics.ledger import EvidenceLedger, sha256_json
 
 # Measured in native pixels; these are sampling conventions, not rotor specifications.
 SCHEMES=((16,8),(8,8),(24,8),(16,4),(16,12))
@@ -26,7 +27,8 @@ SCHEMES=((16,8),(8,8),(24,8),(16,4),(16,12))
 
 def sample(u,pixels,step,upstream,half_width):
     """Crosswind line mean evaluated strictly upwind of each rotor center."""
-    if u.shape!=(400//step,400//step): raise ValueError("field grid does not cover this domain")
+    if u.shape!=(400//step,400//step):
+        raise ValueError("field grid does not cover this domain")
     center=(step-1)/2
     xx=np.repeat(pixels[:,0,None]-upstream, nine := 9, axis=1)
     yy=pixels[:,1,None]+np.linspace(-half_width,half_width,nine)[None,:]
@@ -34,7 +36,8 @@ def sample(u,pixels,step,upstream,half_width):
     if (coords<0).any() or (coords>u.shape[0]-1).any():
         raise ValueError("rotor-strip probe outside modeled domain")
     out=map_coordinates(u,coords,order=1,mode="nearest").mean(1)
-    if not np.isfinite(out).all(): raise ValueError("nonfinite rotor-strip velocity")
+    if not np.isfinite(out).all():
+        raise ValueError("nonfinite rotor-strip velocity")
     return out
 
 
@@ -47,9 +50,11 @@ def proxy(u,pixels,step,upstream,half_width,inflow):
 def stats(ref,val):
     ref,val=map(lambda q:np.array(q,dtype=float),(ref,val))
     abs_pp=100*np.abs(ref-val)
-    dr=[];dv=[]
+    dr=[]
+    dv=[]
     for i,j in itertools.combinations(range(len(ref)),2):
-        dr.append(np.sign(ref[i]-ref[j]));dv.append(np.sign(val[i]-val[j]))
+        dr.append(np.sign(ref[i]-ref[j]))
+        dv.append(np.sign(val[i]-val[j]))
     a,b=np.array(dr),np.array(dv)
     mask=(a!=0)
     return {"spearman":float(spearmanr(ref,val).statistic),"kendall_tau":float(kendalltau(ref,val).statistic),
@@ -99,7 +104,8 @@ def main():
                                  "min_native_sample_m_s":low,"min_fno_sample_m_s":min_u})
     assessments={}
     for s,r0 in rows.items():
-        cols=lambda name:[r[name] for r in r0]
+        def cols(name,r0=r0):
+            return [r[name] for r in r0]
         assessments[s]={"FNO_vs_coarse_CFD":stats(cols("coarse_cfd"),cols("fno")),
                         "FNO_vs_native_CFD":stats(cols("native_cfd"),cols("fno")),
                         "coarsening_effect":stats(cols("native_cfd"),cols("coarse_cfd")),
@@ -133,12 +139,14 @@ def main():
 
 def render(out,rs,summary,sel):
     fig,ax=plt.subplots(1,2,figsize=(11.3,4.7),layout="constrained")
-    c=np.array([r["native_cfd"] for r in rs]);f=np.array([r["fno"] for r in rs]);co=np.array([r["coarse_cfd"] for r in rs])
+    c=np.array([r["native_cfd"] for r in rs])
+    f=np.array([r["fno"] for r in rs])
+    co=np.array([r["coarse_cfd"] for r in rs])
     lim=(min(c.min(),f.min(),co.min())-.02,max(c.max(),f.max(),co.max())+.02)
     ax[0].plot(lim,lim,"--",color="0.55",label="Equal proxy")
     ax[0].scatter(c,co,marker="x",color="#ca6c32",label="Same CFD, 50×50")
     ax[0].scatter(c,f,color="#157aae",label="PINNeAPPle FNO")
-    for row,x,y in zip(rs,c,f):
+    for row,x,y in zip(rs,c,f,strict=True):
         ax[0].annotate(str(row["id"]),(x,y),xytext=(3,3),textcoords="offset points",fontsize=7)
     ax[0].set(xlim=lim,ylim=lim,xlabel="Native CFD normalized cubic proxy",ylabel="Proxy from coarse CFD / FNO",
               title="16 held-out layouts · primary strip")

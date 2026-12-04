@@ -2,7 +2,6 @@
 import unittest
 
 import numpy as np
-
 from run_fno import block_average, score, split
 
 

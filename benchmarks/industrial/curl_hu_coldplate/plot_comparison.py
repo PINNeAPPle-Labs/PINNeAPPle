@@ -5,12 +5,12 @@ import argparse
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-
-from run import DEV_IDS, TEST_IDS, POD, load, neural
+from run import DEV_IDS, POD, TEST_IDS, load, neural
 
 PAPER_CASE = 1601
 

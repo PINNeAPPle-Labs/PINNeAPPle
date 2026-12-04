@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-
 from solidification_1d import LIMIT, SCALE, SimilarityPINN, train
 
 SEEDS=(42,43,44)

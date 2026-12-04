@@ -3,8 +3,17 @@ import unittest
 
 import numpy as np
 import torch
-
-from solidification_1d import COLD, DT, HOT, LIMIT, MELT, PAPER_COEFF, SCALE, SimilarityPINN, reference
+from solidification_1d import (
+    COLD,
+    DT,
+    HOT,
+    LIMIT,
+    MELT,
+    PAPER_COEFF,
+    SCALE,
+    SimilarityPINN,
+    reference,
+)
 
 
 class TestSolidificationReference(unittest.TestCase):

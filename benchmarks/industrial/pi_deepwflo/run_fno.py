@@ -9,13 +9,14 @@ import time
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.ndimage import gaussian_filter
 import torch
-
 from model_artifact import ARCHITECTURE, load_weights, make_model, save_weights
+from scipy.ndimage import gaussian_filter
+
 from pinneapple_veriphysics.ledger import EvidenceLedger, sha256_json
 
 GRID=50
@@ -36,11 +37,11 @@ def load(root):
         raise ValueError(f"expected all 128 published cropped cases, found {len(ids)}")
     for i in ids:
         path=[root/f"{i:03d}_{s}.npy" for s in ("u","v","pixels","layout")]
-        u,v,p,l=(np.load(k,allow_pickle=False) for k in path)
+        u,v,p,layout=(np.load(k,allow_pickle=False) for k in path)
         digests[i]=[hashlib.sha256(k.read_bytes()).hexdigest() for k in path]
-        if u.shape!=(400,400) or v.shape!=(400,400) or p.shape!=l.shape or p.shape[1]!=2:
+        if u.shape!=(400,400) or v.shape!=(400,400) or p.shape!=layout.shape or p.shape[1]!=2:
             raise ValueError(f"invalid shapes in {i}")
-        if not (np.isfinite(u).all() and np.isfinite(v).all() and np.isfinite(l).all() and np.issubdtype(p.dtype,np.integer) and (p>=0).all() and (p<400).all()):
+        if not (np.isfinite(u).all() and np.isfinite(v).all() and np.isfinite(layout).all() and np.issubdtype(p.dtype,np.integer) and (p>=0).all() and (p<400).all()):
             raise ValueError(f"invalid samples in {i}")
         # Inlet boundary only (never the wake region): the '15.0' name is not the CFD inlet.
         inlet=float(u[:,0].mean())
@@ -63,7 +64,9 @@ def split(groups):
     # Group repeated layouts before splitting. Stable SHA ranking, independent of field values.
     ranked=sorted(set(groups),key=lambda s:hashlib.sha256(f"seed-42:{s}".encode()).hexdigest())
     n=len(ranked)
-    train=set(ranked[:n*3//4]); val=set(ranked[n*3//4:n*7//8]); test=set(ranked[n*7//8:])
+    train=set(ranked[:n*3//4])
+    val=set(ranked[n*3//4:n*7//8])
+    test=set(ranked[n*7//8:])
     return [np.where(np.isin(groups,list(s)))[0] for s in (train,val,test)]
 
 
@@ -101,7 +104,8 @@ def train(x,y,parts):
         if val<best:
             best=val
             state={k:w.detach().clone() for k,w in model.state_dict().items()}
-        if (epoch+1)%8==0: print(f"epoch {epoch+1}: validation normalized loss={val:.5f}",flush=True)
+        if (epoch+1)%8==0:
+            print(f"epoch {epoch+1}: validation normalized loss={val:.5f}",flush=True)
     model.load_state_dict(state)
     return model.eval()
 
@@ -112,7 +116,8 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
-    torch.manual_seed(SEED); torch.set_num_threads(2)
+    torch.manual_seed(SEED)
+    torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
     x,y,inlet,pixels,ids,groups,digests=load(a.dataset)
     parts=split(groups)
@@ -121,7 +126,8 @@ def main():
     mod=train(x,y,parts)
     fit_s=time.perf_counter()-t0
     t0=time.perf_counter()
-    with torch.no_grad(): pred=mod(x[ei]).y.numpy()
+    with torch.no_grad():
+        pred=mod(x[ei]).y.numpy()
     infer_s=time.perf_counter()-t0
     model_path=a.out/"pinneapple-fno-seed42.npz"
     save_weights(mod,model_path)
@@ -153,9 +159,9 @@ def main():
     report={"scope":"Independent FNO baseline, single seed, coarsened CFD planes and grouped split; not PI-DeepWFLO reproduction",
             "archive":ARCHIVE,"device":platform.platform(),"torch":str(torch.__version__),"threads":2,
             "grid":GRID,"epochs":EPOCHS,"fit_s":fit_s,"inference_s_test_batch":infer_s,"seed":SEED,
-            "case_ids":{name:ids[k].tolist() for name,k in zip(("train","validation","test"),parts)},
+            "case_ids":{name:ids[k].tolist() for name,k in zip(("train","validation","test"),parts,strict=True)},
             "input_inflow_min_max_m_s":[float(inlet.min()),float(inlet.max())],
-            "plotted_case":case,"scores":sc,"model_artifact":artifact,"evidence":[l.to_dict() for l in ledger.entries],
+            "plotted_case":case,"scores":sc,"model_artifact":artifact,"evidence":[entry.to_dict() for entry in ledger.entries],
             "not_evaluated":["annual energy production","exact authors split","momentum residual","3D continuity","CFD runtime comparison"]}
     (a.out/"wind_fno_results.json").write_text(json.dumps(report,indent=2)+"\n")
     fig,axes=plt.subplots(1,3,figsize=(12,4.0),layout="constrained")

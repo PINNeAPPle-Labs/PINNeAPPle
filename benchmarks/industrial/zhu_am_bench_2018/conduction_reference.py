@@ -8,6 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np

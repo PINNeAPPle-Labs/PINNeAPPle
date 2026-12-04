@@ -111,11 +111,15 @@ def main() -> int:
                   for status in (judged.get("per_case") or {}).values()
                   if status in ("review required", "validated"))
     total = sum(len(judged.get("per_case") or {}) for judged in verification["judgements"].values())
-    lines += ["", f"**{passing} of {total} method-case answers hold** (the layer's requirements are met; the "
-                  "authorisation is still the engineer's), and the rest are rejected with the check that failed "
-                  "named. The passes are concentrated where the method's assumption is true: the sections with "
-                  "little or no camber, where a wall-resolved RANS does not have to model a strong adverse "
-                  "pressure gradient.", ""]
+    signed = sum(1 for judged in verification["judgements"].values()
+                 for status in (judged.get("per_case") or {}).values() if status == "validated")
+    lines += ["", f"**{passing} of {total} method-case answers hold** — {signed} of them carry the engineer's "
+                  "signature and are `validated`, the rest are `review required` because the checks alone do not "
+                  "authorise use — and the remaining answers are rejected with the check that failed named. The "
+                  "pass is concentrated where the method's assumption is true: a section with almost no camber, "
+                  "where a wall-resolved RANS does not have to model a strong adverse pressure gradient. The "
+                  "review recorded there covers the integrated lift and drag of that section and nothing else; the "
+                  "dossier states the scope.", ""]
 
     lines += ["## Each method, and what the layer said", ""]
     for row in rows:

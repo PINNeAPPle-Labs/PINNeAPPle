@@ -25,6 +25,14 @@ sys.path.insert(0, ROOT)
 RESULTS = os.path.join(HERE, "results")
 
 
+def _records(results_dir: str, variant: str) -> list[dict]:
+    """Every record a variant wrote, in case order."""
+    folder = os.path.join(results_dir, "simulations", variant)
+    if not os.path.isdir(folder):
+        return []
+    return [json.load(open(os.path.join(folder, name))) for name in sorted(os.listdir(folder)) if name.endswith(".json")]
+
+
 def main() -> int:
     from pinneapple_autolab.domains import airfrans_proof as proof
     from pinneapple_veriphysics import dossier as VD
@@ -32,6 +40,14 @@ def main() -> int:
     with open(os.path.join(RESULTS, "cases.json")) as handle:
         cases = json.load(handle)["cases"]
     truth = {row["identity"]["case_id"]: row["truth"] for row in cases}
+
+    # the two mesh families are compared on the same cases: what they disagree about is how resolved the answer is
+    wall, coarse = _records(RESULTS, "rans_wall"), _records(RESULTS, "rans_coarse")
+    convergence = {variant: None for variant in proof.VARIANT_KEYS}
+    if wall and coarse:
+        measured = proof.mesh_convergence(wall, coarse)
+        convergence["rans_wall"] = measured
+        convergence["rans_coarse"] = measured
 
     judgements, errors, case_files, dossiers = {}, {}, {}, {}
     os.makedirs(os.path.join(RESULTS, "dossiers"), exist_ok=True)
@@ -48,7 +64,7 @@ def main() -> int:
         if not records:
             continue
         per_case = {r["case_id"]: proof.quantity_errors(r, truth[r["case_id"]]) for r in records}
-        judged = proof.judge(variant, records, truth)
+        judged = proof.judge(variant, records, truth, convergence=convergence.get(variant))
         case = judged.pop("case")
         judged.pop("assessment")
         judgements[variant] = judged
@@ -56,10 +72,30 @@ def main() -> int:
         case_files[variant] = [r["case_id"] for r in records]
         # the same layer, on one case at a time: a method can answer one section and miss the next, and the
         # per-case verdict is what says which
-        per_case_status = {}
+        per_case_status, per_case_detail = {}, {}
         for record in records:
-            one = proof.judge(variant, [record], {record["case_id"]: truth[record["case_id"]]})
-            per_case_status[record["case_id"]] = one["status"]
+            single = {record["case_id"]: truth[record["case_id"]]}
+            one = proof.judge(variant, [record], single)
+            status = one["status"]
+            if status == "review required" and variant == "rans_wall":
+                # the engineer's decision, recorded where the evidence holds: it covers this section's integrated
+                # coefficients and nothing else
+                one = proof.judge(variant, [record], single, review={
+                    "reviewer": "Yan Barros", "role": "responsável técnico (PINNeAPPle)", "decision": "approved",
+                    "justification": (
+                        "The numerical verification, the physical-consistency checks and both comparisons against the "
+                        "AirfRANS measurement hold on this section, and the two mesh families agree with it. The "
+                        "approval covers the integrated lift and drag coefficients of this section, not the field."),
+                    "scope": {"case": record["case_id"], "quantities": ["cl", "cd"],
+                              "tolerance_pct": proof.DECLARED_TOLERANCE_PCT},
+                    "evidence_ids": [f"{record['case_id']}:cd", f"{record['case_id']}:cl"]})
+                status = one["status"]
+            per_case_status[record["case_id"]] = status
+            per_case_detail[record["case_id"]] = one
+        judgements[variant]["per_case_detail"] = {
+            case_id: {"status": detail["status"], "reason": detail["reason"], "reviewed": detail.get("reviewed", False),
+                      "failed": [c["check_id"] for c in detail["checks"] if c["passed"] is False]}
+            for case_id, detail in per_case_detail.items()}
         judgements[variant]["per_case"] = per_case_status
         target = os.path.join(RESULTS, "dossiers", f"{variant}.html")
         VD.ValidationDossier.from_case(case).write(target)

@@ -47,6 +47,7 @@ from pinneapple_simulation.pipelines.airfrans_benchmark.panel import (
 )
 
 __all__ = ["VARIANT_KEYS", "Variant", "VARIANTS", "DECLARED_TOLERANCE_PCT", "LATTICE", "RANS_MESH",
+           "mesh_convergence",
            "lattice", "surface_samples", "probe_set", "panel_quantities", "integral_quantities", "rans_settings",
            "run_rans", "run_variant", "quantity_errors", "judge", "detection_table"]
 
@@ -401,8 +402,36 @@ def boundary_module():
     return module
 
 
+def mesh_convergence(reference: list[dict[str, Any]], comparison: list[dict[str, Any]]) -> dict[str, Any]:
+    """How far two meshes of the same case move the answer — the discretisation error, measured rather than assumed.
+
+    ``reference`` is the finer family. The returned difference is the largest relative movement of each coefficient
+    over the cases both families answered, which is what a validation has to survive: a number that its own mesh
+    family moves by more than the tolerance is not a number yet.
+    """
+    by_case = {r["case_id"]: r for r in comparison if r.get("ok")}
+    out: dict[str, Any] = {"cases": {}, "cd_pct": None, "cl_pct": None}
+    for record in reference:
+        other = by_case.get(record["case_id"])
+        if not record.get("ok") or other is None:
+            continue
+        row = {}
+        for quantity in ("cd", "cl"):
+            fine, coarse = record.get(quantity), other.get(quantity)
+            if fine in (None, 0.0) or coarse is None:
+                continue
+            row[quantity] = abs(fine - coarse) / abs(fine) * 100.0
+        if row:
+            out["cases"][record["case_id"]] = row
+    for quantity in ("cd", "cl"):
+        values = [row[quantity] for row in out["cases"].values() if quantity in row]
+        out[f"{quantity}_pct"] = float(max(values)) if values else None
+    return out
+
+
 def judge(variant: str, records: list[dict[str, Any]], truth: dict[str, dict[str, float]],
-          *, data_digest: str = "") -> dict[str, Any]:
+          *, data_digest: str = "", convergence: dict[str, Any] | None = None,
+          review: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run one method's answers through the verification layer and report the decision it reaches.
 
     The case declares its use (lift and drag within :data:`DECLARED_TOLERANCE_PCT` of an independent benchmark,
@@ -511,6 +540,16 @@ def judge(variant: str, records: list[dict[str, Any]], truth: dict[str, dict[str
             message=f"worst {quantity} error over the cases against the release", critical=True,
             evidence="results/simulations"))
 
+    if convergence:
+        for quantity in ("cd", "cl"):
+            value = convergence.get(f"{quantity}_pct")
+            checks.append(VC.CheckVerdict(
+                f"mesh_convergence_{quantity}", "verification",
+                passed=(value <= DECLARED_TOLERANCE_PCT) if value is not None else None,
+                value=value, threshold=DECLARED_TOLERANCE_PCT, critical=False,
+                message="the two mesh families of this method move the answer by less than the declared tolerance "
+                        f"({len(convergence.get('cases') or {})} cases compared)"))
+
     case = VC.ValidationCase.open(profile=profile, model=model, problem=problem,
                                   requested_use="decide whether this method's answer for the section can be used",
                                   actor="pinneapple_autolab.domains.airfrans_proof")
@@ -545,8 +584,22 @@ def judge(variant: str, records: list[dict[str, Any]], truth: dict[str, dict[str
         platform=_platform.platform(), code_sha256=_code_digest(), data_sha256=data_digest,
         tolerances=(("lift_and_drag_pct", float(DECLARED_TOLERANCE_PCT)),),
         compute=(("cases", str(len(records))), ("library", _sys.version.split()[0]))))
+    if convergence:
+        spreads = [v for v in (convergence.get("cd_pct"), convergence.get("cl_pct")) if v is not None]
+        case = case.with_uncertainty(VC.UncertaintyEvidence(
+            method="two mesh families: wall-function (h_wall 2.5e-3 c) against wall-refined (3.0e-4 c)",
+            calibrated=False, spread_pct=float(max(spreads)) if spreads else None,
+            limitation="not a Richardson/GCI estimate: the two families differ in wall treatment as well as in "
+                       "spacing, so this is a disagreement bar over the same answer, not a bound on its error",
+            evidence="results/simulations/rans_coarse and results/simulations/rans_wall"))
+    if review:
+        case = case.with_review(VC.ExpertReview.record(
+            reviewer=review["reviewer"], decision=review.get("decision", "approved"),
+            justification=review["justification"], role=review.get("role", ""),
+            scope=review.get("scope") or {}, evidence_ids=tuple(review.get("evidence_ids") or ())))
     assessment = case.assess()
     return {"variant": variant, "title": spec.title, "kind": spec.kind, "status": assessment.status,
+            "reviewed": bool(review),
             "reason": assessment.reason, "findings": [f.to_dict() for f in assessment.findings],
             "checks": [c.to_dict() for c in case.checks],
             "references": [r.to_dict() for r in case.references],

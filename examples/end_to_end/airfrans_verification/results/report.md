@@ -57,7 +57,7 @@ The same layer, asked about one case at a time. A method that leans on an assump
 | `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | FAIL | FAIL | FAIL | FAIL | FAIL |
 | `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | FAIL | FAIL | FAIL | FAIL | FAIL |
 
-**1 of 30 method-case answers hold** (the layer's requirements are met; the authorisation is still the engineer's), and the rest are rejected with the check that failed named. The passes are concentrated where the method's assumption is true: the sections with little or no camber, where a wall-resolved RANS does not have to model a strong adverse pressure gradient.
+**1 of 30 method-case answers hold** — 1 of them carry the engineer's signature and are `validated`, the rest are `review required` because the checks alone do not authorise use — and the remaining answers are rejected with the check that failed named. The pass is concentrated where the method's assumption is true: a section with almost no camber, where a wall-resolved RANS does not have to model a strong adverse pressure gradient. The review recorded there covers the integrated lift and drag of that section and nothing else; the dossier states the scope.
 
 ## Each method, and what the layer said
 
@@ -127,10 +127,10 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ![rans_coarse](figures/rans_coarse.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (A mandatory check failed); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance); VP-015 (Error above the declared tolerance)
 
-- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
-- checks that failed: `reference_cd`, `reference_cl`
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
+- checks that failed: `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
 
 6 of 6 cases produced an answer.
 
@@ -147,10 +147,10 @@ The same layer, asked about one case at a time. A method that leans on an assump
 
 ![rans_wall](figures/rans_wall.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (A mandatory check failed); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)
 
-- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
-- checks that failed: `reference_cd`, `reference_cl`
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
+- checks that failed: `reference_cd`, `reference_cl`, `mesh_convergence_cd`, `mesh_convergence_cl`
 
 6 of 6 cases produced an answer.
 

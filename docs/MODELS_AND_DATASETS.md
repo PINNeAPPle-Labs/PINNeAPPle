@@ -3115,9 +3115,6 @@ PINNeAPPle Ahmed body work (examples/end_to_end/ahmed_body)
 
 `pp.datasets.load("sim_openfoam_channel_jet")` · `pp.datasets.info("sim_openfoam_channel_jet")`
 
-
-![32000 cells of the run drawn in 3-D and coloured by liquid volume fraction. The jet is the sheet of cells at α = 1 entering the channel; this is the last time the run wrote.](figures/zoo/sim_openfoam_channel_jet.png)
-
 **Load it**
 
 ```python

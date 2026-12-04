@@ -1,3 +1,5 @@
+![ChordIQ](assets/brand/chordiq-logo-light.png)
+
 # Models and datasets
 
 Every pre-trained model and every dataset the PINNeAPPle library ships, with what each one does, the numbers it
@@ -119,6 +121,9 @@ one prediction and one fine-tune.
 ### airfoil_cst_rans_mlp
 
 `pp.zoo.load("airfoil_cst_rans_mlp")` · `pp.zoo.info("airfoil_cst_rans_mlp")` · `pp.zoo.evaluate("airfoil_cst_rans_mlp")`
+
+
+![Model against reference on the 60 cases of the test split (Cl MAE 0.002848; Cd MAE 9.116e-05; Cm MAE 0.0004539). The ensemble spread is what the fine-tune guard reads.](figures/zoo/airfoil_cst_rans_mlp.png)
 
 **Call it**
 
@@ -375,6 +380,9 @@ Curl & Hu (2026) doi:10.1016/j.aitf.2026.100040
 
 `pp.zoo.load("heatsink_forced_mlp")` · `pp.zoo.info("heatsink_forced_mlp")` · `pp.zoo.evaluate("heatsink_forced_mlp")`
 
+
+![Model against reference on the 900 cases of the test split (r_base_k_w MAE 0.008047; pressure_drop_pa MAE 0.6893).](figures/zoo/heatsink_forced_mlp.png)
+
 **Call it**
 
 ```python
@@ -510,6 +518,9 @@ PINNeAPPle contributors (2026). HeatSink Sizer forced-convection surrogate. PINN
 
 `pp.zoo.load("heatsink_natural_mlp")` · `pp.zoo.info("heatsink_natural_mlp")` · `pp.zoo.evaluate("heatsink_natural_mlp")`
 
+
+![Model against reference on the 750 cases of the test split (r_base_k_w MAE 0.04199).](figures/zoo/heatsink_natural_mlp.png)
+
 **Call it**
 
 ```python
@@ -638,6 +649,9 @@ PINNeAPPle contributors (2026). HeatSink Sizer natural-convection surrogate (mon
 
 `pp.zoo.load("lpm_airfoil")` · `pp.zoo.info("lpm_airfoil")` · `pp.zoo.evaluate("lpm_airfoil")`
 
+
+![Design 0 of the held-out sample the release ships: the family's reference field (left) and the model's answer (right) on the same surface points, relative L2 0.048 on this design and 0.103 grouped over all 150 designs. Both axes are the family's length units; the short axis is stretched.](figures/zoo/lpm_airfoil.png)
+
 **Call it**
 
 ```python
@@ -763,6 +777,9 @@ Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski t
 
 `pp.zoo.load("lpm_car")` · `pp.zoo.info("lpm_car")` · `pp.zoo.evaluate("lpm_car")`
 
+
+![The Ahmed body of design 0 of the held-out sample, rendered with the library's photoreal path (`pp.viz` over Blender Cycles) and coloured by cp: the family's reference (left) and the model (right). Relative L2 0.118 on this design, 0.130 grouped over all 10.](figures/zoo/lpm_car.png)
+
 **Call it**
 
 ```python
@@ -884,6 +901,9 @@ Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground v
 
 `pp.zoo.load("lpm_cavity_ghia")` · `pp.zoo.info("lpm_cavity_ghia")` · `pp.zoo.evaluate("lpm_cavity_ghia")`
 
+
+![Design 0 of the held-out sample the release ships: the family's reference field (left) and the model's answer (right) on the same surface points, relative L2 0.105 on this design and 0.087 grouped over all 80 designs.](figures/zoo/lpm_cavity_ghia.png)
+
 **Call it**
 
 ```python
@@ -1003,6 +1023,9 @@ Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis
 ### lpm_fin
 
 `pp.zoo.load("lpm_fin")` · `pp.zoo.info("lpm_fin")` · `pp.zoo.evaluate("lpm_fin")`
+
+
+![Design 0 of the held-out sample the release ships: the family's reference field (left) and the model's answer (right) on the same surface points, relative L2 0.126 on this design and 0.222 grouped over all 150 designs.](figures/zoo/lpm_fin.png)
 
 **Call it**
 
@@ -1148,6 +1171,9 @@ Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenba
 
 `pp.zoo.load("lpm_nozzle")` · `pp.zoo.info("lpm_nozzle")` · `pp.zoo.evaluate("lpm_nozzle")`
 
+
+![Design 0 of the held-out sample the release ships: the family's reference field (left) and the model's answer (right) on the same surface points, relative L2 0.056 on this design and 0.043 grouped over all 150 designs. Both axes are the family's length units; the short axis is stretched.](figures/zoo/lpm_nozzle.png)
+
 **Call it**
 
 ```python
@@ -1284,6 +1310,9 @@ Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report
 
 `pp.zoo.load("lpm_reservoir_opm")` · `pp.zoo.info("lpm_reservoir_opm")` · `pp.zoo.evaluate("lpm_reservoir_opm")`
 
+
+![Design 0 of the held-out sample the release ships: the family's reference field (left) and the model's answer (right) on the same surface points, relative L2 0.050 on this design and 0.157 grouped over all 98 designs. Both axes are the family's length units; the short axis is stretched.](figures/zoo/lpm_reservoir_opm.png)
+
 **Call it**
 
 ```python
@@ -1415,6 +1444,9 @@ OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1
 
 `pp.zoo.load("lpm_shift_wing")` · `pp.zoo.info("lpm_shift_wing")` · `pp.zoo.evaluate("lpm_shift_wing")`
 
+
+![The NASA CRM of design 0 of the held-out sample, drawn as the 2 048 surface points the corpus gives (a reconstructed skin from that many points would be an invented shape), coloured by cp: the family's reference (left) and the model (right). Relative L2 0.287 on this design, 0.347 grouped over all 14.](figures/zoo/lpm_shift_wing.png)
+
 **Call it**
 
 ```python
@@ -1544,6 +1576,9 @@ Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset f
 
 `pp.zoo.load("rover_contact_grc1_viper")` · `pp.zoo.info("rover_contact_grc1_viper")` · `pp.zoo.evaluate("rover_contact_grc1_viper")`
 
+
+![Drawbar pull and sinkage against slip, from the Wong–Reece model the wheel surrogate was fitted on; the held-out states in pink.](figures/zoo/rover_contact_grc1_viper.png)
+
 **Call it**
 
 ```python
@@ -1648,6 +1683,9 @@ PINNeAPPle contributors (2026). Wheel-soil contact PINN surrogate (Wong-Reece, G
 ### windfarm_fno
 
 `pp.zoo.load("windfarm_fno")` · `pp.zoo.info("windfarm_fno")` · `pp.zoo.evaluate("windfarm_fno")`
+
+
+![The model's own steady velocity plane (50 × 50) for two turbines in a row at an 8 m/s inlet, with the turbine positions marked. It is the model's output, not a reference field: the archive the study scored it against is external and is not shipped.](figures/zoo/windfarm_fno.png)
 
 **Call it**
 
@@ -1754,6 +1792,9 @@ PI-DeepWFLO public archive doi:10.5281/zenodo.15809637
 
 `pp.zoo.load("zhu_solidification_1d")` · `pp.zoo.info("zhu_solidification_1d")` · `pp.zoo.evaluate("zhu_solidification_1d")`
 
+
+![The modelled temperature against the study's own root-found similarity solution, and the residual (RMSE 0.0032 K).](figures/zoo/zhu_solidification_1d.png)
+
 **Call it**
 
 ```python
@@ -1858,6 +1899,9 @@ Each section is the dataset's own card over the command that loads it.
 ### airfoil_rans_cst_re4e6
 
 `pp.datasets.load("airfoil_rans_cst_re4e6")` · `pp.datasets.info("airfoil_rans_cst_re4e6")`
+
+
+![The campaign's own OpenFOAM runs: lift and drag against the angle of attack, the 340 training runs in grey behind the 60 runs on the 15 held-out shapes in pink.](figures/zoo/airfoil_rans_cst_re4e6.png)
 
 **Load it**
 
@@ -2883,6 +2927,9 @@ Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anan
 
 `pp.datasets.load("rover_contact_grc1_viper")` · `pp.datasets.info("rover_contact_grc1_viper")`
 
+
+![Drawbar pull and sinkage against slip, from the Wong–Reece model the wheel surrogate was fitted on; the held-out states in pink.](figures/zoo/rover_contact_grc1_viper.png)
+
 **Load it**
 
 ```python
@@ -2951,6 +2998,9 @@ PINNeAPPle contributors (2026). Wong-Reece contact dataset.
 
 `pp.datasets.load("sim_calculix_pipe_param")` · `pp.datasets.info("sim_calculix_pipe_param")`
 
+
+![The six cases at once: nodal von Mises stress on each case's own mesh (the cases do not share one — changing the diameter or the wall thickness re-meshes the part), colour scale clipped at the 99.5th percentile (380 Pa) so the body of the field is visible.](figures/zoo/sim_calculix_pipe_param.png)
+
 **Load it**
 
 ```python
@@ -3009,6 +3059,9 @@ PINNeAPPle conjugate-thermal twin work (docs/reports/conjugate-thermal)
 
 `pp.datasets.load("sim_openfoam_ahmed_body")` · `pp.datasets.info("sim_openfoam_ahmed_body")`
 
+
+![The run's own wall patch, merged over the four processors (4063 points, 3829 faces) and rendered with the library's photoreal path (`pp.viz` over Blender Cycles), coloured by the velocity magnitude of the cells that own each face at the last written time.](figures/zoo/sim_openfoam_ahmed_body.png)
+
 **Load it**
 
 ```python
@@ -3061,6 +3114,9 @@ PINNeAPPle Ahmed body work (examples/end_to_end/ahmed_body)
 ### sim_openfoam_channel_jet
 
 `pp.datasets.load("sim_openfoam_channel_jet")` · `pp.datasets.info("sim_openfoam_channel_jet")`
+
+
+![32000 cells of the run drawn in 3-D and coloured by liquid volume fraction. The jet is the sheet of cells at α = 1 entering the channel; this is the last time the run wrote.](figures/zoo/sim_openfoam_channel_jet.png)
 
 **Load it**
 
@@ -3116,6 +3172,9 @@ PINNeAPPle steelmaking channel/jet work (aciaria)
 
 `pp.datasets.load("sim_openfoam_cht_heat_exchanger")` · `pp.datasets.info("sim_openfoam_cht_heat_exchanger")`
 
+
+![24000 cells of the run drawn in 3-D and coloured by temperature (K). The three regions (hot, cold and the solid wall between them) are the three blocks of the split.](figures/zoo/sim_openfoam_cht_heat_exchanger.png)
+
 **Load it**
 
 ```python
@@ -3168,6 +3227,9 @@ PINNeAPPle heat exchanger twin (Heat Exchanger Twin MVP)
 ### sim_openfoam_naca0012_rans_ladder
 
 `pp.datasets.load("sim_openfoam_naca0012_rans_ladder")` · `pp.datasets.info("sim_openfoam_naca0012_rans_ladder")`
+
+
+![The four cases of the grid study side by side, coloured by kinematic pressure. 4 blocks, one per case: rans-coarse_naca0012_a+0 (t=3000); rans-coarse_naca0012_a+4 (t=400); rans-fine_naca0012_a+0 (t=3000); rans-medium_naca0012_a+0 (t=3000).](figures/zoo/sim_openfoam_naca0012_rans_ladder.png)
 
 **Load it**
 
@@ -3223,6 +3285,9 @@ pinnapple airfoil campaign (examples/handoff_cases/airfoil_ld)
 ### sim_opm_spe10_model1
 
 `pp.datasets.load("sim_opm_spe10_model1")` · `pp.datasets.info("sim_opm_spe10_model1")`
+
+
+![The run's own summary vectors over 720 report steps: field oil production rate and well bottom-hole pressure, parsed from the `.RSM` OPM Flow wrote.](figures/zoo/sim_opm_spe10_model1.png)
 
 **Load it**
 
@@ -3282,6 +3347,9 @@ SPE10 comparative solution project, Model 1
 ### sim_su2_naca0012_euler
 
 `pp.datasets.load("sim_su2_naca0012_euler")` · `pp.datasets.info("sim_su2_naca0012_euler")`
+
+
+![Density along the airfoil surface and the solver's own convergence: RMS residual of ρ (falling over 3000 inner iterations) against CL, ending at CL = 0.2723, CD = 0.00143.](figures/zoo/sim_su2_naca0012_euler.png)
 
 **Load it**
 

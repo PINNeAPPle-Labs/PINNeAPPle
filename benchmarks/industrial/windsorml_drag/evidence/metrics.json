@@ -1,0 +1,457 @@
+{
+  "source_revision": "ba7e66955650b2ff0482517f256d84c1eda815e7",
+  "artifact_sha256": "f0499027476cbf0f0996ad46d2d1b1d694ea2ef931c30bc982aeca93495b0597",
+  "exact_reload_parity": true,
+  "regimes": {
+    "full": {
+      "n": [
+        276,
+        33,
+        35
+      ],
+      "methods": {
+        "mean": {
+          "rmse_cd": 0.0341863488761303,
+          "mae_cd": 0.02540734128330879,
+          "bias_cd": 0.009539827801936348,
+          "relative_l2": 0.1123067213539021,
+          "spearman": null,
+          "max_abs_error_cd": 0.07889556516792032,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.3121660879362692,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.1123067213539021,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.026450109867583046
+        },
+        "ridge": {
+          "rmse_cd": 0.02732732366358975,
+          "mae_cd": 0.021740282588348814,
+          "bias_cd": 0.010284949494058032,
+          "relative_l2": 0.08977390756629017,
+          "spearman": 0.6347338935574229,
+          "max_abs_error_cd": 0.06561007845482977,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.2730908983661683,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.08977390756629017,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.024274960769664095
+        },
+        "rbf": {
+          "rmse_cd": 0.027230183440863732,
+          "mae_cd": 0.020840700019599513,
+          "bias_cd": 0.00985344159402751,
+          "relative_l2": 0.08945478896238554,
+          "spearman": 0.6288515406162466,
+          "max_abs_error_cd": 0.07010049124883952,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.258231686754068,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.08945478896238554,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.021445415812611498
+        }
+      }
+    },
+    "geometry": {
+      "n": [
+        239,
+        34,
+        71
+      ],
+      "methods": {
+        "mean": {
+          "rmse_cd": 0.04509846069803894,
+          "mae_cd": 0.03243160637586709,
+          "bias_cd": -0.014006962942029607,
+          "relative_l2": 0.13858784985101252,
+          "spearman": null,
+          "max_abs_error_cd": 0.1517579544084814,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.30857133067518433,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.13858784985101252,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.02593090436580112
+        },
+        "ridge": {
+          "rmse_cd": 0.037190617175209925,
+          "mae_cd": 0.02643070496636794,
+          "bias_cd": -0.008455873573956548,
+          "relative_l2": 0.1142869975863412,
+          "spearman": 0.5829309188464117,
+          "max_abs_error_cd": 0.12492087011128777,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.26969017318458915,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.1142869975863412,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.01969005054763328
+        },
+        "rbf": {
+          "rmse_cd": 0.03599347082898884,
+          "mae_cd": 0.025502388095464918,
+          "bias_cd": -0.00777515587377755,
+          "relative_l2": 0.11060815942841289,
+          "spearman": 0.5958752515090542,
+          "max_abs_error_cd": 0.11838930912066276,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.27382870452037944,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.11060815942841289,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.021269778538980842
+        }
+      }
+    },
+    "high_drag": {
+      "n": [
+        239,
+        35,
+        70
+      ],
+      "methods": {
+        "mean": {
+          "rmse_cd": 0.07234172845474174,
+          "mae_cd": 0.06129679475539496,
+          "bias_cd": -0.06129679475539496,
+          "relative_l2": 0.19965452826028168,
+          "spearman": null,
+          "max_abs_error_cd": 0.20562636211267982,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.29899514052592213,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.19965452826028168,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.02424246598446832
+        },
+        "ridge": {
+          "rmse_cd": 0.06576216155975034,
+          "mae_cd": 0.05044455478090211,
+          "bias_cd": -0.05012991305562849,
+          "relative_l2": 0.1814957096553556,
+          "spearman": -0.20321931589537223,
+          "max_abs_error_cd": 0.19840337149774584,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.2652719054422839,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.1814957096553556,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.020170434185768048
+        },
+        "rbf": {
+          "rmse_cd": 0.06437425336788435,
+          "mae_cd": 0.05072830554248945,
+          "bias_cd": -0.05072830554248945,
+          "relative_l2": 0.1776652488516862,
+          "spearman": -0.0349750677980929,
+          "max_abs_error_cd": 0.18656589496528475,
+          "gates": [
+            {
+              "check_id": "nonnegative_drag",
+              "passed": true,
+              "value": 0.24413241241816366,
+              "tolerance": 0.0,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "finite_predictions",
+              "passed": true,
+              "value": null,
+              "tolerance": null,
+              "detail": "",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "passed"
+            },
+            {
+              "check_id": "benchmark_accuracy",
+              "passed": false,
+              "value": 0.1776652488516862,
+              "tolerance": 0.05,
+              "detail": "Local 5% relative L2 target, not an author threshold.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "failed"
+            },
+            {
+              "check_id": "flow_conservation",
+              "passed": null,
+              "value": null,
+              "tolerance": null,
+              "detail": "Scalar output; no field available.",
+              "tool": "pinneapple_veriphysics.surrogate_gates",
+              "status": "not run"
+            }
+          ],
+          "validation_rmse_cd": 0.018772136998384842
+        }
+      }
+    }
+  }
+}

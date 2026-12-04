@@ -54,6 +54,13 @@ def main() -> int:
         judgements[variant] = judged
         errors[variant] = per_case
         case_files[variant] = [r["case_id"] for r in records]
+        # the same layer, on one case at a time: a method can answer one section and miss the next, and the
+        # per-case verdict is what says which
+        per_case_status = {}
+        for record in records:
+            one = proof.judge(variant, [record], {record["case_id"]: truth[record["case_id"]]})
+            per_case_status[record["case_id"]] = one["status"]
+        judgements[variant]["per_case"] = per_case_status
         target = os.path.join(RESULTS, "dossiers", f"{variant}.html")
         VD.ValidationDossier.from_case(case).write(target)
         dossiers[variant] = target

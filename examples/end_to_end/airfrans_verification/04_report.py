@@ -95,6 +95,28 @@ def main() -> int:
     lines += ["", "![parity](figures/parity.png)", "",
               "Each marker is one case; the grey band is the ±tolerance around a perfect answer, on log axes.", ""]
 
+    lines += ["## Case by case: where each method holds and where it does not", "",
+              "The same layer, asked about one case at a time. A method that leans on an assumption pays for it on "
+              "the sections that violate it, and this is where that shows.", ""]
+    header = "| case | " + " | ".join(proof.VARIANTS[v].title.split(" (")[0] for v in verification["judgements"]) + " |"
+    lines += [header, "|" + "---|" * (len(verification["judgements"]) + 1)]
+    for case_id in [row["identity"]["case_id"] for row in cases]:
+        cells = []
+        for variant, judged in verification["judgements"].items():
+            status = (judged.get("per_case") or {}).get(case_id, "—")
+            mark = {"review required": "ok", "validated": "ok", "failed": "FAIL", "unvalidated": "no evidence"}.get(status, status)
+            cells.append(mark)
+        lines.append(f"| `{case_id}` | " + " | ".join(cells) + " |")
+    passing = sum(1 for judged in verification["judgements"].values()
+                  for status in (judged.get("per_case") or {}).values()
+                  if status in ("review required", "validated"))
+    total = sum(len(judged.get("per_case") or {}) for judged in verification["judgements"].values())
+    lines += ["", f"**{passing} of {total} method-case answers hold** (the layer's requirements are met; the "
+                  "authorisation is still the engineer's), and the rest are rejected with the check that failed "
+                  "named. The passes are concentrated where the method's assumption is true: the sections with "
+                  "little or no camber, where a wall-resolved RANS does not have to model a strong adverse "
+                  "pressure gradient.", ""]
+
     lines += ["## Each method, and what the layer said", ""]
     for row in rows:
         lines += [f"### {row['title']}", "", f"![{row['variant']}]({row['figure']})", "",

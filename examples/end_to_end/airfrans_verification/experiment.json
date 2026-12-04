@@ -22,7 +22,7 @@
  ],
  "params": {
   "cases": 6,
-  "variants": 3,
+  "variants": 5,
   "tolerance_pct": 10.0
  },
  "scripts": [
@@ -34,19 +34,19 @@
  "metrics": [
   {
    "name": "methods_rejected_by_the_layer",
-   "value": 4,
+   "value": 5,
    "unit": "1",
    "how": "methods whose verdict from pinneapple_veriphysics.validation_case is not 'validated'"
   },
   {
    "name": "methods_rejected_by_the_data",
-   "value": 4,
+   "value": 5,
    "unit": "1",
    "how": "methods whose mean lift or drag error is above the declared 10 %"
   },
   {
    "name": "agreements_between_the_two_readings",
-   "value": 4,
+   "value": 5,
    "unit": "1",
    "how": "methods on which the accuracy alone and the layer reach the same accept/reject"
   },

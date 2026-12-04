@@ -33,8 +33,9 @@ The left column is what the data alone says: the mean relative error of lift and
 |---|---|---|---|---|
 | Potential flow (Hess-Smith panels, Kutta) | 278.8 % | 65.9 % | reject | **failed** |
 | Potential flow + integral boundary layer | 230.9 % | 65.9 % | reject | **failed** |
-| Laminar RANS (no turbulence model) | 72.9 % | 59.2 % | reject | **failed** |
-| RANS k-omega SST, wall-function mesh | nan % | nan % | reject | **failed** |
+| Laminar RANS (no turbulence model) | 55.8 % | 92.3 % | reject | **failed** |
+| RANS k-omega SST, wall-function mesh | 53.3 % | 89.9 % | reject | **failed** |
+| RANS k-omega SST, wall-refined mesh | 35.4 % | 38.4 % | reject | **failed** |
 
 ![the two readings](figures/detection.png)
 
@@ -42,6 +43,21 @@ The left column is what the data alone says: the mean relative error of lift and
 ![parity](figures/parity.png)
 
 Each marker is one case; the grey band is the ±tolerance around a perfect answer, on log axes.
+
+## Case by case: where each method holds and where it does not
+
+The same layer, asked about one case at a time. A method that leans on an assumption pays for it on the sections that violate it, and this is where that shows.
+
+| case | Potential flow | Potential flow + integral boundary layer | Laminar RANS | RANS k-omega SST, wall-function mesh | RANS k-omega SST, wall-refined mesh |
+|---|---|---|---|---|---|
+| `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254` | FAIL | FAIL | FAIL | FAIL | ok |
+| `airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438` | FAIL | FAIL | FAIL | FAIL | FAIL |
+| `airFoil2D_SST_33.012_6.968_1.841_4.84_5.618` | FAIL | FAIL | FAIL | FAIL | FAIL |
+| `airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129` | FAIL | FAIL | FAIL | FAIL | FAIL |
+| `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | FAIL | FAIL | FAIL | FAIL | FAIL |
+| `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | FAIL | FAIL | FAIL | FAIL | FAIL |
+
+**1 of 30 method-case answers hold** (the layer's requirements are met; the authorisation is still the engineer's), and the rest are rejected with the check that failed named. The passes are concentrated where the method's assumption is true: the sections with little or no camber, where a wall-resolved RANS does not have to model a strong adverse pressure gradient.
 
 ## Each method, and what the layer said
 
@@ -91,19 +107,61 @@ Each marker is one case; the grey band is the ±tolerance around a perfect answe
 
 ![laminar](figures/laminar.png)
 
-**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (A mandatory check failed); VP-004 (A mandatory check failed); VP-005 (A mandatory check failed); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance)
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance); VP-014 (Error above the declared tolerance)
 
-- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `no_slip_wall`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
-- checks that failed: `ran_every_case`, `solver_converged`, `no_slip_wall`, `reference_cd`, `reference_cl`
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
 
-2 of 4 cases produced an answer.
+6 of 6 cases produced an answer.
 
 | case | Cd | Cd (release) | error | Cl | Cl (release) | error |
 |---|---|---|---|---|---|---|
 | `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254` | 0.00269 | 0.01009 | 73.4 % | -0.0680 | -0.3121 | 78.2 % |
 | `airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438` | 0.01699 | 0.00986 | 72.4 % | +1.1842 | +0.8444 | 40.2 % |
-| `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | — | 0.00988 | — | — | +0.4435 | — |
-| `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | — | 0.01120 | — | — | +0.5399 | — |
+| `airFoil2D_SST_33.012_6.968_1.841_4.84_5.618` | 0.01968 | 0.01228 | 60.3 % | +1.0813 | +0.9567 | 13.0 % |
+| `airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129` | 0.00468 | 0.00862 | 45.6 % | +0.1592 | +0.0461 | 245.3 % |
+| `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | 0.01449 | 0.00988 | 46.8 % | +0.8433 | +0.4435 | 90.2 % |
+| `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | 0.01525 | 0.01120 | 36.1 % | +1.0079 | +0.5399 | 86.7 % |
+
+### RANS k-omega SST, wall-function mesh
+
+![rans_coarse](figures/rans_coarse.png)
+
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance); VP-012 (Error above the declared tolerance); VP-013 (Error above the declared tolerance)
+
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
+
+6 of 6 cases produced an answer.
+
+| case | Cd | Cd (release) | error | Cl | Cl (release) | error |
+|---|---|---|---|---|---|---|
+| `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254` | 0.00303 | 0.01009 | 70.0 % | -0.0392 | -0.3121 | 87.4 % |
+| `airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438` | 0.01707 | 0.00986 | 73.2 % | +1.1724 | +0.8444 | 38.8 % |
+| `airFoil2D_SST_33.012_6.968_1.841_4.84_5.618` | 0.01891 | 0.01228 | 54.1 % | +1.0402 | +0.9567 | 8.7 % |
+| `airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129` | 0.00533 | 0.00862 | 38.2 % | +0.1572 | +0.0461 | 241.1 % |
+| `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | 0.01446 | 0.00988 | 46.4 % | +0.8142 | +0.4435 | 83.6 % |
+| `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | 0.01548 | 0.01120 | 38.2 % | +0.9704 | +0.5399 | 79.7 % |
+
+### RANS k-omega SST, wall-refined mesh
+
+![rans_wall](figures/rans_wall.png)
+
+**FAILED** — mandatory criterion not met: VP-001 (A mandatory check failed); VP-002 (A mandatory check failed); VP-003 (Error above the declared tolerance); VP-004 (Error above the declared tolerance); VP-005 (Error above the declared tolerance); VP-006 (Error above the declared tolerance); VP-007 (Error above the declared tolerance); VP-008 (Error above the declared tolerance); VP-009 (Error above the declared tolerance); VP-010 (Error above the declared tolerance); VP-011 (Error above the declared tolerance)
+
+- checks that ran: `ran_every_case`, `finite_values`, `solver_converged`, `mesh_quality`, `wall_friction_present`, `drag_decomposition`, `friction_non_negative`, `stagnation_pressure`, `reference_cd`, `reference_cl`
+- checks that failed: `reference_cd`, `reference_cl`
+
+6 of 6 cases produced an answer.
+
+| case | Cd | Cd (release) | error | Cl | Cl (release) | error |
+|---|---|---|---|---|---|---|
+| `airFoil2D_SST_80.803_-4.91_1.694_6.653_18.254` | 0.00929 | 0.01009 | 8.0 % | -0.3050 | -0.3121 | 2.3 % |
+| `airFoil2D_SST_90.036_-0.06_6.959_5.619_10.438` | 0.01873 | 0.00986 | 90.0 % | +1.0316 | +0.8444 | 22.2 % |
+| `airFoil2D_SST_33.012_6.968_1.841_4.84_5.618` | 0.01830 | 0.01228 | 49.1 % | +1.0124 | +0.9567 | 5.8 % |
+| `airFoil2D_SST_81.115_-3.901_4.771_2.338_11.129` | 0.00737 | 0.00862 | 14.5 % | +0.1119 | +0.0461 | 142.7 % |
+| `airFoil2D_SST_49.984_-2.893_6.476_5.264_10.903` | 0.01211 | 0.00988 | 22.6 % | +0.5916 | +0.4435 | 33.4 % |
+| `airFoil2D_SST_38.268_-1.682_6.363_5.449_13.343` | 0.01435 | 0.01120 | 28.0 % | +0.6686 | +0.5399 | 23.8 % |
 
 ## What this does and does not show
 

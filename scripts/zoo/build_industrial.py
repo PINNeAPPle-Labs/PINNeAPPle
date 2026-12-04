@@ -94,7 +94,8 @@ def build_zhu() -> str:
     ds_name = "zhu_solidification_1d_reference"
     ds_dir = art.ASSETS / "datasets" / ds_name
     ds_dir.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(ds_dir / "data.npz", eta=eta.astype(np.float64), temperature_k=temperature.astype(np.float64))
+    np.savez_compressed(ds_dir / "data.npz", heldout__eta=eta.astype(np.float64),
+                        heldout__temperature_k=temperature.astype(np.float64))
     man = _manifest()
     man.setdefault("datasets", {})[ds_name] = {
         "version": VERSION, "revision": f"v{VERSION}", "hf_repo": hf_repo("d", ds_name), "repo_type": "dataset",
@@ -106,7 +107,9 @@ def build_zhu() -> str:
         "verification": (f"root finding converged to a flux residual of {flux_residual:.2e}; the front coefficient "
                          f"{front * mod.SCALE:.9f} m/sqrt(s) matches the paper's 0.007095 to 5e-6 relative"),
         "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1",
-        "tabular": False, "splits": {"heldout": {"n": 1, "description": "one reference curve (1501 points), never used in training"}},
+        "tabular": False, "splits": {"heldout": {"n": int(eta.size),
+                                                          "description": f"one reference curve ({eta.size} points), "
+                                                                         f"never used in training"}},
         "columns": {"eta": {"unit": "-", "description": "similarity coordinate", "dtype": "float64"},
                     "temperature_k": {"unit": "K", "description": "reference temperature", "dtype": "float64"}},
         "files": {"data.npz": _file(ds_dir / "data.npz")},

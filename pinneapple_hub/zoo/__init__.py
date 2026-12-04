@@ -325,7 +325,9 @@ def _finetune_field(base, new_data, *, epochs: int, lr: float, seed: int, tolera
                       "contaminate the guard. The fine-tune sees only the new designs.", stacklevel=3)
     if isinstance(new_data, (str, Path)):
         with np.load(new_data, allow_pickle=False) as z:
-            new_data = {k: z[k] for k in z.files}
+            # the shipped sample's layout carries its split in every key (``heldout__params``, ...): strip it, so a
+            # file copied from pp.datasets.load is a fine-tuning input as it stands
+            new_data = {k.split("__", 1)[1] if "__" in k else k: z[k] for k in z.files}
     m = _copy.deepcopy(base) if hasattr(base, "finetune_cases") else _copy.copy(base)
     m.module = _copy.deepcopy(base.module)
     m.card = ModelCard(**base.card.to_dict())

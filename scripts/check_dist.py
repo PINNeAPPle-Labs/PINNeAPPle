@@ -69,13 +69,32 @@ def _one(dist: str, pattern: str) -> str:
         sys.exit(f"found {len(found)} files matching {pattern} in {dist}; use a fresh dist directory")
     return found[0]
 
+def environment_entries(names: list[str]) -> list[str]:
+    """Archive paths that belong to a virtual environment.
+
+    The 1.0.0 and 1.0.1 sdists shipped a local ``.venv-repro``: git ignored only ``.venv``, so the untracked
+    environment reached the archive.
+    """
+    stray = []
+    for name in names:
+        parts = name.split("/")
+        if any(p.startswith(".venv") for p in parts) or "site-packages" in parts or "pyvenv.cfg" in parts:
+            stray.append(name)
+    return stray
+
+
 def check_contents(dist: str, packages: list[str]) -> list[str]:
     sdist, wheel = _one(dist, "*.tar.gz"), _one(dist, "*.whl")
     with tarfile.open(sdist) as t:
-        s_names = {"/".join(n.split("/")[1:]) for n in t.getnames()}       # drop the "pinneapple-X/" prefix
+        names = t.getnames()
+        s_names = {"/".join(n.split("/")[1:]) for n in names}       # drop the "pinneapple-X/" prefix
     with zipfile.ZipFile(wheel) as z:
         w_names = set(z.namelist())
     problems = []
+    for archive, entries in ((os.path.basename(sdist), names), (os.path.basename(wheel), sorted(w_names))):
+        stray = environment_entries(entries)
+        if stray:
+            problems.append(f"{archive} ships {len(stray)} path(s) of a virtual environment, e.g. {stray[0]}")
     for pkg in packages:
         init = f"{pkg}/__init__.py"
         if init not in s_names:

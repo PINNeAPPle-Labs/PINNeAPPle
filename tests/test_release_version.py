@@ -1,6 +1,8 @@
 """The release check: current version is consistent, and a mismatch is caught."""
 import re
 import sys
+import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -51,3 +53,25 @@ def test_multiple_artifacts_are_rejected(tmp_path):
         (tmp_path / f"pinneapple-{version}.tar.gz").touch()
     with pytest.raises(SystemExit, match="use a fresh dist directory"):
         dist._one(str(tmp_path), "*.tar.gz")
+
+
+def test_a_virtual_environment_in_the_sdist_is_reported(tmp_path):
+    """The 1.0.0 and 1.0.1 sdists shipped .venv-repro; the check has to see it."""
+    cfg = tmp_path / "pyvenv.cfg"
+    cfg.write_text("home = /usr/bin\n", encoding="utf-8")
+    with tarfile.open(tmp_path / "pinneapple-1.0.2.tar.gz", "w:gz") as t:
+        t.add(cfg, arcname="pinneapple-1.0.2/.venv-repro/pyvenv.cfg")
+    with zipfile.ZipFile(tmp_path / "pinneapple-1.0.2-py3-none-any.whl", "w") as z:
+        z.writestr("pinneapple/__init__.py", "")
+    problems = dist.check_contents(str(tmp_path), ["pinneapple"])
+    assert any(".venv-repro" in p for p in problems), problems
+
+
+def test_a_clean_archive_pair_is_accepted(tmp_path):
+    cfg = tmp_path / "init.py"
+    cfg.write_text("", encoding="utf-8")
+    with tarfile.open(tmp_path / "pinneapple-1.0.2.tar.gz", "w:gz") as t:
+        t.add(cfg, arcname="pinneapple-1.0.2/pinneapple/__init__.py")
+    with zipfile.ZipFile(tmp_path / "pinneapple-1.0.2-py3-none-any.whl", "w") as z:
+        z.writestr("pinneapple/__init__.py", "")
+    assert [p for p in dist.check_contents(str(tmp_path), ["pinneapple"]) if "virtual environment" in p] == []

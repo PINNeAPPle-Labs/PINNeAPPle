@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pinneapple"
-version = "1.0.1"
+version = "1.0.2"
 description = "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -666,6 +666,8 @@ exclude = [
   "/pinneapple_app",
   "/.github",
   "/.gitignore",
+  # a local virtual environment is not part of the source distribution (1.0.0 and 1.0.1 shipped it)
+  "/.venv*",
   "package_map.json",
   "presentation.html",
   "learning_presentation.html",

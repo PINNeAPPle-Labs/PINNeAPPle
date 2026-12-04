@@ -19,7 +19,6 @@ import html
 import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,6 +173,25 @@ def _load_block(name: str) -> list[str]:
     return lines
 
 
+CAPTIONS = ROOT / "docs" / "figures" / "zoo" / "captions.json"
+
+
+def _figure(name: str) -> list[str]:
+    """The figure of one item, with the caption ``scripts/zoo/figures.py`` wrote for it, or nothing.
+
+    A missing picture is not an error -- a machine without Blender still builds the page -- but the caption is only
+    printed next to a picture that exists, so the page never claims a figure it does not carry."""
+    import json
+
+    png = ROOT / "docs" / "figures" / "zoo" / f"{name}.png"
+    if not png.exists():
+        return []
+    caption = ""
+    if CAPTIONS.exists():
+        caption = json.loads(CAPTIONS.read_text()).get(name, "")
+    return ["", f"![{caption or name}](figures/zoo/{name}.png)", ""]
+
+
 def _steps() -> list[str]:
     return [
         "## How to use this, step by step",
@@ -230,6 +248,8 @@ def report() -> str:
 
     art.manifest()
     lines = [
+        "![ChordIQ](assets/brand/chordiq-logo-light.png)",
+        "",
         "# Models and datasets",
         "",
         "Every pre-trained model and every dataset the PINNeAPPle library ships, with what each one does, the numbers it",
@@ -274,7 +294,7 @@ def report() -> str:
         card = pp.zoo.info(name)
         lines += [f'<a id="{name.replace("_", "-")}"></a>', "", f"### {name}", "",
                   f'`pp.zoo.load("{name}")` · `pp.zoo.info("{name}")` · `pp.zoo.evaluate("{name}")`', "",
-                  "**Call it**", "", "```python", *_call(name, e, card), "```", "",
+                  *_figure(name), "**Call it**", "", "```python", *_call(name, e, card), "```", "",
                   "**Fine-tune it**", "", "```python", *_finetune(name, e, card), "```", "",
                   card.to_markdown(), ""]
 
@@ -284,12 +304,13 @@ def report() -> str:
         info = pp.datasets.info(name)
         lines += [f'<a id="{name.replace("_", "-")}"></a>', "", f"### {name}", "",
                   f'`pp.datasets.load("{name}")` · `pp.datasets.info("{name}")`', "",
-                  "**Load it**", "", "```python", *_load_block(name), "```", "",
+                  *_figure(name), "**Load it**", "", "```python", *_load_block(name), "```", "",
                   info.to_markdown(), ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
 # ------------------------------------------------------------------------------------------------ markdown -> HTML
+_IMAGE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
 _INLINE = ((re.compile(r"`([^`]+)`"), r"<code>\1</code>"),
            (re.compile(r"\*\*([^*]+)\*\*"), r"<strong>\1</strong>"),
            (re.compile(r"\[([^\]]+)\]\(([^)]+)\)"), r'<a href="\2">\1</a>'))
@@ -322,6 +343,12 @@ def to_html(md: str, title: str = "Models and datasets") -> str:
             body.append("<pre><code>" + "\n".join(code) + "</code></pre>")
         elif ln.startswith("<a id="):
             body.append(ln)
+        elif m := _IMAGE.match(ln.strip()):
+            alt, src = m.group(1), m.group(2)
+            klass = "brand" if src.endswith(".png") and "brand/" in src else "figure"
+            body.append(f'<figure class="{klass}"><img src="{src}" alt="{html.escape(alt)}">'
+                        + (f"<figcaption>{_inline(alt)}</figcaption>" if alt and klass == "figure" else "")
+                        + "</figure>")
         elif m := re.match(r"^(#{1,4})\s+(.*)$", ln):
             n = len(m.group(1))
             body.append(f"<h{n}>{_inline(m.group(2))}</h{n}>")
@@ -356,22 +383,40 @@ def to_html(md: str, title: str = "Models and datasets") -> str:
             body.append(f"<p>{_inline(' '.join(paragraph))}</p>")
         i += 1
     css = """
-    body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #262626; margin: 0 auto;
-           max-width: 46em; padding: 2em 1.5em; }
-    h1 { font-size: 21pt; border-bottom: 3px solid #0081be; padding-bottom: .2em; }
-    h2 { font-size: 15pt; margin-top: 1.8em; border-bottom: 1px solid #d8d8d8; padding-bottom: .15em; }
-    h3 { font-size: 12pt; margin-top: 1.6em; color: #0081be; }
-    h4 { font-size: 11pt; margin-top: 1.2em; }
-    code { font: 9pt/1.4 "SF Mono", Menlo, monospace; background: #f4f4f4; padding: 0 .2em; border-radius: 2px; }
-    pre { background: #f7f7f7; border-left: 3px solid #a23a00; padding: .6em .8em; page-break-inside: avoid; }
-    pre code { background: none; padding: 0; font-size: 8pt; white-space: pre-wrap; overflow-wrap: anywhere; }
-    table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: 8.5pt; table-layout: fixed; }
-    thead { display: table-header-group; }          /* a long table repeats its header instead of leaving a gap */
+    :root { --paper: #0d0d0d; --card: #141414; --line: #2b2b2b; --ink: #f2f2f2; --muted: #9a9a9a;
+            --pink: #e07291; --pastel: #ffc2d1; }
+    html { background: var(--paper); }
+    body { font: 10pt/1.6 "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--paper);
+           margin: 0 auto; max-width: 52em; padding: 1.2em 1.6em 3em; }
+    h1 { font-size: 24pt; line-height: 1.1; letter-spacing: -.01em; margin: .6em 0 .3em;
+         border-bottom: 3px solid var(--pink); padding-bottom: .18em; }
+    h2 { font-size: 15pt; margin-top: 2em; padding-bottom: .15em; border-bottom: 1px solid var(--line); }
+    h3 { font-size: 12pt; margin-top: 1.8em; color: var(--pink); }
+    h4 { font-size: 10.5pt; margin-top: 1.2em; color: var(--pastel); }
+    p { margin: .5em 0; }
+    code { font: 8.6pt/1.45 "SF Mono", Menlo, monospace; background: #1c1c1c; color: var(--pastel);
+           padding: 0 .25em; border-radius: 3px; }
+    pre { background: var(--card); border-left: 3px solid var(--pink); border-radius: 4px; padding: .6em .8em;
+          page-break-inside: avoid; }
+    pre code { background: none; padding: 0; color: #e8e8e8; font-size: 8pt; white-space: pre-wrap;
+               overflow-wrap: anywhere; }
+    figure { margin: 1em 0 1.2em; page-break-inside: avoid; }
+    figure.brand { margin: 0 0 1.4em; }
+    figure.brand img { width: 9.5em; }
+    figure.figure img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+    figcaption { font-size: 8.5pt; color: var(--muted); margin-top: .45em; line-height: 1.45; }
+    table { border-collapse: collapse; width: 100%; margin: .9em 0; font-size: 8.5pt; table-layout: fixed; }
+    thead { display: table-header-group; }
     tr { page-break-inside: avoid; }
-    td code { font-size: 7.8pt; }
-    th, td { border: 1px solid #d8d8d8; padding: .25em .45em; text-align: left; vertical-align: top;
+    th, td { border: 1px solid var(--line); padding: .28em .45em; text-align: left; vertical-align: top;
              overflow-wrap: break-word; }
-    th { background: #f2f2f2; }
+    th { background: #191919; color: var(--pastel); font-size: 7.5pt; text-transform: uppercase;
+         letter-spacing: .06em; }
+    td code { font-size: 7.6pt; background: #191919; }
+    a { color: var(--pink); text-decoration: none; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+    ul { margin: .5em 0 .5em 1.1em; }
+    li { margin: .18em 0; }
     /* the three tables this page has: the model list, the dataset list, and a card's Name/Unit/Description */
     table.cols6 th:nth-child(1), table.cols6 td:nth-child(1) { width: 18%; }
     table.cols6 th:nth-child(2), table.cols6 td:nth-child(2) { width: 9%; }
@@ -385,10 +430,9 @@ def to_html(md: str, title: str = "Models and datasets") -> str:
     table.cols4 th:nth-child(4), table.cols4 td:nth-child(4) { width: 18%; }
     table.cols3 th:nth-child(1), table.cols3 td:nth-child(1) { width: 24%; }
     table.cols3 th:nth-child(2), table.cols3 td:nth-child(2) { width: 8%; }
-    a { color: #0081be; text-decoration: none; }
-    hr { border: 0; border-top: 1px solid #e0e0e0; margin: 2em 0; }
-    @page { margin: 16mm 14mm; }
+    @page { margin: 15mm 14mm; background: #0d0d0d; }
     """
+
     return ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{html.escape(title)}</title><style>{css}</style></head><body>"
             + "\n".join(body) + "</body></html>")
@@ -398,11 +442,15 @@ def to_pdf(md: str, target: Path = PDF) -> Path:
     """Render the report to PDF with the browser already on the machine (no converter to install)."""
     if not CHROME.exists():
         raise SystemExit(f"{CHROME} is not installed: cannot render the PDF (the Markdown page is written anyway)")
-    with tempfile.TemporaryDirectory() as tmp:
-        page = Path(tmp) / "report.html"
-        page.write_text(to_html(md))
+    # the page is written inside docs/ so its relative ``figures/...`` and ``assets/...`` resolve in the browser
+    page = TARGET.parent / ".report.html"
+    page.write_text(to_html(md))
+    try:
         subprocess.run([str(CHROME), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                        f"--print-to-pdf={target}", page.as_uri()], check=True, capture_output=True)
+                        "--virtual-time-budget=15000", f"--print-to-pdf={target}", page.as_uri()],
+                       check=True, capture_output=True)
+    finally:
+        page.unlink(missing_ok=True)
     return target
 
 

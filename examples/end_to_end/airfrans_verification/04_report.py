@@ -102,7 +102,7 @@ def main() -> int:
     lines += [header, "|" + "---|" * (len(verification["judgements"]) + 1)]
     for case_id in [row["identity"]["case_id"] for row in cases]:
         cells = []
-        for variant, judged in verification["judgements"].items():
+        for judged in verification["judgements"].values():
             status = (judged.get("per_case") or {}).get(case_id, "—")
             mark = {"review required": "ok", "validated": "ok", "failed": "FAIL", "unvalidated": "no evidence"}.get(status, status)
             cells.append(mark)

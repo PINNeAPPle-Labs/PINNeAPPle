@@ -1,16 +1,60 @@
 # Models and datasets
 
 Every pre-trained model and every dataset the PINNeAPPle library ships, with what each one does, the numbers it
-was measured at, and how it was generated or trained. This page is generated from the zoo by
-`scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot drift from
-what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
+was measured at, how it was generated or trained, and the command that calls it. This page is generated from
+the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
+drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
-(guides/zoo_catalogue.md).
+(guides/zoo_catalogue.md). A PDF of this page is [MODELS_AND_DATASETS.pdf](MODELS_AND_DATASETS.pdf).
 
 **Two tiers.** *verified* means the card metrics reproduce on an independent reference and the trust report is
 APPROVED. *experimental* means a reproducible base -- weights, card, held-out sample, fine-tuning hook -- whose
 own gate is not met or not yet reviewed outside this repository; its card prints the measured number and the
 verdict verbatim.
+
+## How to use this, step by step
+
+```python
+import pinneapple as pp
+
+# 1. What is there? A group is the problem you arrive with, a tier is how far the model has been checked.
+pp.zoo.groups()                       # {'aerodynamics': [...], 'heat transfer': [...], ...}
+pp.zoo.tiers()                        # {'verified': [...], 'experimental': [...]}
+pp.zoo.list(group="heat transfer")    # the models for a heat sink
+
+# 2. Read the card before you use the number: what it predicts, on what range, measured how.
+card = pp.zoo.info("heatsink_forced_mlp")
+print(card.to_markdown())
+
+# 3. Load it (files checked against the manifest's SHA-256) and predict.
+model = pp.zoo.load("heatsink_forced_mlp")
+out = model.predict({"fin_height_mm": 25.0, "fin_thickness_mm": 1.2, "pitch_mm": 3.0, "length_mm": 60.0,
+                     "width_mm": 60.0, "velocity_m_s": 3.0})
+
+# 4. Ask whether the point is one the model was fitted for: the declared box and the distance to the training
+#    bodies are two different answers, and both are given.
+model.in_range({...})                 # inside the card's validity_range?
+model.predict_design(**design)        # adds the OOD score and the reasons, for a design-space model
+
+# 5. Measure it again on your own cases, or run the repository's own gate over it.
+pp.zoo.evaluate(model)                # the card's metrics, recomputed on the held-out sample
+pp.zoo.validate(model).resumo()       # the trust report: APPROVED / REVIEW / REJECT, check by check
+
+# 6. Fine-tune it on your data; the guard refuses a fine-tune that makes the held-out error worse.
+res = pp.zoo.finetune("heatsink_forced_mlp", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())
+
+# 7. Keep it: a directory with weights, config and card, reloadable anywhere.
+res.save("my_heatsink")
+model = pp.zoo.load_dir("my_heatsink")
+
+# 8. Datasets load the same way, split by split.
+test = pp.datasets.load("airfoil_rans_cst_re4e6", split="test")
+X, Y = test.xy(["T0", "T1", "T2", "M0", "M1", "M2", "alpha_deg"], ["Cl", "Cd", "Cm"])
+```
+
+Every command below is generated from the item it belongs to, and each model's call was executed while this
+page was built.
 
 ## Models at a glance
 
@@ -52,23 +96,61 @@ verdict verbatim.
 | [`lpm_shift_wing_heldout`](#lpm-shift-wing-heldout) | Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 14 |
 | [`navier_stokes_2d_li2021_nu1e-3`](#navier-stokes-2d-li2021-nu1e-3) | 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
 | [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel | pinneapple_simulation.terramechanics.WongReeceModel (scripts | train 3600, test 2000 |
-| [`sim_calculix_pipe_param`](#sim-calculix-pipe-param) | Plate with a hole: a parametric CalculiX study (six cases) | calculix | cases 6 |
-| [`sim_su2_naca0012_euler`](#sim-su2-naca0012-euler) | NACA 0012 in Euler flow: SU2 surface distribution and convergence | su2 | surface 7, history 18 |
+| [`sim_calculix_pipe_param`](#sim-calculix-pipe-param) | Plate with a hole: a parametric CalculiX study (six cases) | calculix | nodes 1512, cases 6 |
+| [`sim_openfoam_ahmed_body`](#sim-openfoam-ahmed-body) | Ahmed body at 25 m/s: a decomposed OpenFOAM run, merged | openfoam | blocks 32000 |
+| [`sim_openfoam_channel_jet`](#sim-openfoam-channel-jet) | Channel jet: an interFoam run of liquid into a channel | openfoam | blocks 32000 |
+| [`sim_openfoam_cht_heat_exchanger`](#sim-openfoam-cht-heat-exchanger) | Heat exchanger: a converged conjugate heat transfer run (three regions) | openfoam | regions 24000 |
+| [`sim_openfoam_naca0012_rans_ladder`](#sim-openfoam-naca0012-rans-ladder) | NACA 0012 RANS: the three-mesh ladder of the airfoil surrogate's solver verification | openfoam | cases 18378 |
+| [`sim_opm_spe10_model1`](#sim-opm-spe10-model1) | SPE10 Model 1 under OPM Flow: the run's summary report | opm-flow | summary 720 |
+| [`sim_su2_naca0012_euler`](#sim-su2-naca0012-euler) | NACA 0012 in Euler flow: SU2 surface distribution and convergence | su2 | surface 200, history 3000, meta 1 |
 | [`single_wheel_tests`](#single-wheel-tests) | Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip) | RoverDevKit, data/validation/single_wheel_experiments.csv, c | all 27 |
 | [`thermal_channel_cfd`](#thermal-channel-cfd) | Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots) | python scripts/zoo/thermal_channel_data.py generate --out DI | train 48, val 8, test_same_family 12, test_unseen_sinusoid 8, test_unseen_edge_steps 6 |
-| [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py | heldout 1 |
+| [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py | heldout 1501 |
 
 ---
 
-## The cards
+## The models
 
-Each section below is the item's own card, rendered from what ships with it.
+Each section is the model's own card, rendered from what ships with it, over the two calls it exists for:
+one prediction and one fine-tune.
 
 <a id="airfoil-cst-rans-mlp"></a>
 
 ### airfoil_cst_rans_mlp
 
 `pp.zoo.load("airfoil_cst_rans_mlp")` · `pp.zoo.info("airfoil_cst_rans_mlp")` · `pp.zoo.evaluate("airfoil_cst_rans_mlp")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("airfoil_cst_rans_mlp")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "T0": 0.235519,
+    "T1": 0.215361,
+    "T2": 0.195097,
+    "M0": 0.058294,
+    "M1": 0.016703,
+    "M2": 0.09483,
+    "alpha_deg": 0.810289,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("airfoil_cst_rans_mlp").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("airfoil_cst_rans_mlp", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_airfoil_cst_rans_mlp")     # reload with pp.zoo.load_dir("my_airfoil_cst_rans_mlp")
+
+# X_new is (n, 7): T0, T1, T2, M0, M1, M2, alpha_deg
+# y_new is (n, 3): Cl, Cd, Cm
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
 
 # airfoil_cst_rans_mlp
 
@@ -178,6 +260,37 @@ PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam
 
 `pp.zoo.load("coldplate_pod_nn")` · `pp.zoo.info("coldplate_pod_nn")` · `pp.zoo.evaluate("coldplate_pod_nn")`
 
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("coldplate_pod_nn")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "chip1_thermal_heat_flux": 896268.0,
+    "chip2_thermal_heat_flux": 903883.0,
+    "inlet1_momentum_mass_flow_rate": 0.00743285,
+    "inlet1_thermal_total_temperature": 320.7,
+    "inlet2_momentum_mass_flow_rate": 0.00748798,
+    "inlet2_thermal_total_temperature": 320.245,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("coldplate_pod_nn").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("coldplate_pod_nn", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_coldplate_pod_nn")     # reload with pp.zoo.load_dir("my_coldplate_pod_nn")
+
+# X_new is (n, 6): chip1_thermal_heat_flux, chip2_thermal_heat_flux, inlet1_momentum_mass_flow_rate, inlet1_thermal_total_temperature, inlet2_momentum_mass_flow_rate, inlet2_thermal_total_temperature
+# y_new is (n, 2): temperature_k, temperature_std_k
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
+
 # coldplate_pod_nn
 
 Four spatial POD modes plus a 6 -> 64 -> 64 -> 32 -> 4 MLP (ReLU, dropout 0.1) map two chip heat fluxes, two inlet mass flow rates and two inlet temperatures to the temperature on the cold plate's mid-plane (11 110 nodes). Three seeds are shipped; their spread is the uncertainty.
@@ -261,6 +374,43 @@ Curl & Hu (2026) doi:10.1016/j.aitf.2026.100040
 ### heatsink_forced_mlp
 
 `pp.zoo.load("heatsink_forced_mlp")` · `pp.zoo.info("heatsink_forced_mlp")` · `pp.zoo.evaluate("heatsink_forced_mlp")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("heatsink_forced_mlp")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "base_width_mm": 44.7278,
+    "base_depth_mm": 138.196,
+    "base_thickness_mm": 3.54108,
+    "n_fins": 15,
+    "fin_thickness_mm": 0.81635,
+    "fin_height_mm": 15.0093,
+    "k_w_mk": 183.817,
+    "source_width_mm": 13.5681,
+    "source_depth_mm": 21.6939,
+    "t_ambient_c": 27.7717,
+    "air_velocity_m_s": 4.20166,
+    "power_w": 297.703,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("heatsink_forced_mlp").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("heatsink_forced_mlp", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_heatsink_forced_mlp")     # reload with pp.zoo.load_dir("my_heatsink_forced_mlp")
+
+# X_new is (n, 12): base_width_mm, base_depth_mm, base_thickness_mm, n_fins, fin_thickness_mm, fin_height_mm, k_w_mk, source_width_mm, source_depth_mm, t_ambient_c, air_velocity_m_s, power_w
+# y_new is (n, 3): r_base_k_w, pressure_drop_pa, r_base_upper95_k_w
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
 
 # heatsink_forced_mlp
 
@@ -360,6 +510,42 @@ PINNeAPPle contributors (2026). HeatSink Sizer forced-convection surrogate. PINN
 
 `pp.zoo.load("heatsink_natural_mlp")` · `pp.zoo.info("heatsink_natural_mlp")` · `pp.zoo.evaluate("heatsink_natural_mlp")`
 
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("heatsink_natural_mlp")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "base_width_mm": 85.6305,
+    "base_depth_mm": 87.183,
+    "base_thickness_mm": 4.99737,
+    "n_fins": 15,
+    "fin_thickness_mm": 1.38136,
+    "fin_height_mm": 12.9024,
+    "k_w_mk": 281.774,
+    "source_width_mm": 28.218,
+    "source_depth_mm": 40.7197,
+    "t_ambient_c": 11.241,
+    "power_w": 39.4607,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("heatsink_natural_mlp").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("heatsink_natural_mlp", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_heatsink_natural_mlp")     # reload with pp.zoo.load_dir("my_heatsink_natural_mlp")
+
+# X_new is (n, 11): base_width_mm, base_depth_mm, base_thickness_mm, n_fins, fin_thickness_mm, fin_height_mm, k_w_mk, source_width_mm, source_depth_mm, t_ambient_c, power_w
+# y_new is (n, 2): r_base_k_w, r_base_upper95_k_w
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
+
 # heatsink_natural_mlp
 
 PINNeAPPle ModelRegistry 'bench_mlp' (4 x 128, SiLU) on log-scaled geometry, material and operating variables, trained on 5000 solves of the HeatSink Sizer physics engine in natural convection (Bar-Cohen & Rohsenow composite correlation, 3-D finite-volume base conduction) with monotonicity constraints: a hinge penalty keeps d log R / d log k and d log R / d log(source width) negative on the training designs and on random in-range designs (pinneapple_design.thermal.heatsink.monotone). Returns the resistance and a split-conformal 95 % upper bound.
@@ -452,6 +638,35 @@ PINNeAPPle contributors (2026). HeatSink Sizer natural-convection surrogate (mon
 
 `pp.zoo.load("lpm_airfoil")` · `pp.zoo.info("lpm_airfoil")` · `pp.zoo.evaluate("lpm_airfoil")`
 
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_airfoil")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "thickness_x_c_m": -0.0214077,
+    "camber_y_c_m": 0.00201513,
+    "alpha_deg": 11.5372,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("lpm_airfoil").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_airfoil", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_airfoil")     # reload with pp.zoo.load_dir("my_lpm_airfoil")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_airfoil_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
+
 # lpm_airfoil
 
 Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 120 to 120 points per design). Domain: aerodynamics / UAV, wind and compressor sections.
@@ -533,7 +748,7 @@ Published despite REVIEW: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 2700, 'n_holdout_designs': 900, 'among_refined': [], 'n_train_geometries': 675, 'n_holdout_geometries': 225, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 3600, 'n_geometries': 900, 'conditions_per_geometry': 4}
-- sample: {'n_designs': 150, 'n_points': 18000, 'n_parameters': 3, 'n_neighbourhood_features': 15}
+- sample: {'n_designs': 150, 'n_points': 18000, 'n_parameters': 3, 'n_neighbourhood_features': 15, 'dtypes': {'params': 'float64[3]', 'conditioning': 'float32[1]', 'points': 'float32[2]', 'normals': 'float32[2]', 'target': 'float32[1]', 'local': 'float32[15]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -547,6 +762,31 @@ Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski t
 ### lpm_car
 
 `pp.zoo.load("lpm_car")` · `pp.zoo.info("lpm_car")` · `pp.zoo.evaluate("lpm_car")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_car")           # weights checked against the manifest's SHA-256
+out = model.predict({"slant_deg": 66.7585, "clearance_mm": 29.5625, "speed_ms": 17.7571})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("lpm_car").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_car", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_car")     # reload with pp.zoo.load_dir("my_lpm_car")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_car_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_car
 
@@ -629,7 +869,7 @@ Published despite REVIEW: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 34, 'n_holdout_designs': 10, 'among_refined': [], 'n_train_geometries': 34, 'n_holdout_geometries': 10, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 44, 'n_geometries': 44, 'conditions_per_geometry': 3}
-- sample: {'n_designs': 10, 'n_points': 17510, 'n_parameters': 5, 'n_neighbourhood_features': 21}
+- sample: {'n_designs': 10, 'n_points': 17510, 'n_parameters': 5, 'n_neighbourhood_features': 21, 'dtypes': {'params': 'float64[5]', 'conditioning': 'float32[3]', 'points': 'float32[3]', 'normals': 'float32[3]', 'target': 'float32[1]', 'local': 'float32[21]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -643,6 +883,31 @@ Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground v
 ### lpm_cavity_ghia
 
 `pp.zoo.load("lpm_cavity_ghia")` · `pp.zoo.info("lpm_cavity_ghia")` · `pp.zoo.evaluate("lpm_cavity_ghia")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_cavity_ghia")           # weights checked against the manifest's SHA-256
+out = model.predict({"aspect": 0.822959, "reynolds": 876.861})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("lpm_cavity_ghia").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_cavity_ghia", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_cavity_ghia")     # reload with pp.zoo.load_dir("my_lpm_cavity_ghia")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_cavity_ghia_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_cavity_ghia
 
@@ -724,7 +989,7 @@ Published despite REVIEW: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 240, 'n_holdout_designs': 80, 'among_refined': [], 'n_train_geometries': 120, 'n_holdout_geometries': 40, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 320, 'n_geometries': 160, 'conditions_per_geometry': 2}
-- sample: {'n_designs': 80, 'n_points': 10240, 'n_parameters': 2, 'n_neighbourhood_features': 15}
+- sample: {'n_designs': 80, 'n_points': 10240, 'n_parameters': 2, 'n_neighbourhood_features': 15, 'dtypes': {'params': 'float64[2]', 'conditioning': 'float32[1]', 'points': 'float32[2]', 'normals': 'float32[2]', 'target': 'float32[2]', 'local': 'float32[15]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -738,6 +1003,41 @@ Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis
 ### lpm_fin
 
 `pp.zoo.load("lpm_fin")` · `pp.zoo.info("lpm_fin")` · `pp.zoo.evaluate("lpm_fin")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_fin")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "n_fins": 14,
+    "fin_thickness_m": 0.00140468,
+    "fin_pitch_m": 0.00520487,
+    "fin_height_m": 0.0105785,
+    "base_depth_m": 0.0706635,
+    "base_thickness_m": 0.00938929,
+    "power_w": 59.7122,
+    "t_ambient_c": 31.3087,
+    "air_velocity_m_s": 3.79223,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("lpm_fin").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_fin", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_fin")     # reload with pp.zoo.load_dir("my_lpm_fin")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_fin_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_fin
 
@@ -833,7 +1133,7 @@ Published despite REJECT: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 900, 'n_holdout_designs': 300, 'among_refined': [], 'n_train_geometries': 300, 'n_holdout_geometries': 100, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 1200, 'n_geometries': 400, 'conditions_per_geometry': 3}
-- sample: {'n_designs': 150, 'n_points': 13754, 'n_parameters': 9, 'n_neighbourhood_features': 15}
+- sample: {'n_designs': 150, 'n_points': 13754, 'n_parameters': 9, 'n_neighbourhood_features': 15, 'dtypes': {'params': 'float64[9]', 'conditioning': 'float32[3]', 'points': 'float32[2]', 'normals': 'float32[2]', 'target': 'float32[1]', 'local': 'float32[15]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -847,6 +1147,38 @@ Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenba
 ### lpm_nozzle
 
 `pp.zoo.load("lpm_nozzle")` · `pp.zoo.info("lpm_nozzle")` · `pp.zoo.evaluate("lpm_nozzle")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_nozzle")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "area_ratio_exit": 16.6501,
+    "chamber_ratio": 5.06297,
+    "throat_radius_m": 0.0224584,
+    "half_angle_deg": 8.36361,
+    "gamma": 1.27199,
+    "r_gas_j_kg_k": 386.913,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("lpm_nozzle").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_nozzle", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_nozzle")     # reload with pp.zoo.load_dir("my_lpm_nozzle")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_nozzle_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_nozzle
 
@@ -937,7 +1269,7 @@ Published despite REJECT: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'random by geometry, fixed by the seed: a held-out body is never a training body', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 1200, 'n_holdout_designs': 400, 'among_refined': [], 'n_train_geometries': 300, 'n_holdout_geometries': 100, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 1600, 'n_geometries': 400, 'conditions_per_geometry': 4}
-- sample: {'n_designs': 150, 'n_points': 30300, 'n_parameters': 6, 'n_neighbourhood_features': 15}
+- sample: {'n_designs': 150, 'n_points': 30300, 'n_parameters': 6, 'n_neighbourhood_features': 15, 'dtypes': {'params': 'float64[6]', 'conditioning': 'float32[2]', 'points': 'float32[2]', 'normals': 'float32[2]', 'target': 'float32[2]', 'local': 'float32[15]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -951,6 +1283,33 @@ Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report
 ### lpm_reservoir_opm
 
 `pp.zoo.load("lpm_reservoir_opm")` · `pp.zoo.info("lpm_reservoir_opm")` · `pp.zoo.evaluate("lpm_reservoir_opm")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_reservoir_opm")
+pp.zoo.info("lpm_reservoir_opm").to_markdown()          # what it predicts, its range, its metrics
+
+# No prediction call is printed here:
+# this design cannot be rebuilt from its parameters alone (pp_reservoir_opm: the design is outside
+# the reference's range (cenário -1 fora do dataset (ele guarda 11))); the reference field's own
+# mean is quoted instead, and pp.zoo.evaluate still recomputes the metrics on the stored sample
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_reservoir_opm", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_reservoir_opm")     # reload with pp.zoo.load_dir("my_lpm_reservoir_opm")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_reservoir_opm_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_reservoir_opm
 
@@ -1041,7 +1400,7 @@ Published despite REJECT: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 441, 'n_holdout_designs': 98, 'among_refined': [], 'n_train_geometries': 9, 'n_holdout_geometries': 2, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 539, 'n_geometries': 11, 'conditions_per_geometry': 3}
-- sample: {'n_designs': 98, 'n_points': 39200, 'n_parameters': 6, 'n_neighbourhood_features': 15}
+- sample: {'n_designs': 98, 'n_points': 39200, 'n_parameters': 6, 'n_neighbourhood_features': 15, 'dtypes': {'params': 'float64[6]', 'conditioning': 'float32[6]', 'points': 'float32[2]', 'normals': 'float32[2]', 'target': 'float32[3]', 'local': 'float32[15]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -1055,6 +1414,33 @@ OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1
 ### lpm_shift_wing
 
 `pp.zoo.load("lpm_shift_wing")` · `pp.zoo.info("lpm_shift_wing")` · `pp.zoo.evaluate("lpm_shift_wing")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("lpm_shift_wing")
+pp.zoo.info("lpm_shift_wing").to_markdown()          # what it predicts, its range, its metrics
+
+# No prediction call is printed here:
+# this design cannot be rebuilt from its parameters alone (pp_shift_wing: the design is outside
+# the reference's range (caso -1 fora do dataset (ele guarda 81))); the reference field's own mean
+# is quoted instead, and pp.zoo.evaluate still recomputes the metrics on the stored sample
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("lpm_shift_wing", "my_designs.npz", epochs=200, lr=2e-4, freeze_geometry=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_lpm_shift_wing")     # reload with pp.zoo.load_dir("my_lpm_shift_wing")
+
+# my_designs.npz has the layout the shipped held-out sample uses:
+#   pp.datasets.load("lpm_shift_wing_heldout", split="heldout")
+# freeze_geometry=True trains the readout on bodies the model already knows; False lets the geometry
+# encoder move too, which is what a genuinely new body needs.
+```
 
 # lpm_shift_wing
 
@@ -1143,7 +1529,7 @@ Published despite REJECT: experimental tier: shipped as a reproducible base (wei
 - campaign: /Users/yanbarros/lpm-campaign
 - split: {'policy': 'the published split of the dataset: a held-out body was held out before training', 'seed': 0, 'holdout_fraction': 0.25, 'n_train_designs': 67, 'n_holdout_designs': 14, 'among_refined': [], 'n_train_geometries': 67, 'n_holdout_geometries': 14, 'locked_fraction': 0.0, 'n_locked_designs': 0, 'locked_policy': 'no locked split: the whole held-out is a validation set, and is read by the refinement round'}
 - full_dataset: {'schema': 'pinneapple.lpm.dataset/1', 'seed': 0, 'n_designs': 81, 'n_geometries': 81, 'conditions_per_geometry': 1}
-- sample: {'n_designs': 14, 'n_points': 28672, 'n_parameters': 6, 'n_neighbourhood_features': 21}
+- sample: {'n_designs': 14, 'n_points': 28672, 'n_parameters': 6, 'n_neighbourhood_features': 21, 'dtypes': {'params': 'float64[6]', 'conditioning': 'float32[6]', 'points': 'float32[3]', 'normals': 'float32[3]', 'target': 'float32[1]', 'local': 'float32[21]', 'offsets': 'int64'}}
 
 License: apache-2.0
 
@@ -1157,6 +1543,30 @@ Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset f
 ### rover_contact_grc1_viper
 
 `pp.zoo.load("rover_contact_grc1_viper")` · `pp.zoo.info("rover_contact_grc1_viper")` · `pp.zoo.evaluate("rover_contact_grc1_viper")`
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("rover_contact_grc1_viper")           # weights checked against the manifest's SHA-256
+out = model.predict({"slip": -0.00237311, "sinkage_m": 0.0121651})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("rover_contact_grc1_viper").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("rover_contact_grc1_viper", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_rover_contact_grc1_viper")     # reload with pp.zoo.load_dir("my_rover_contact_grc1_viper")
+
+# X_new is (n, 2): slip, sinkage_m
+# y_new is (n, 3): Fx_N, Fz_N, My_Nm
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
 
 # rover_contact_grc1_viper
 
@@ -1239,6 +1649,30 @@ PINNeAPPle contributors (2026). Wheel-soil contact PINN surrogate (Wong-Reece, G
 
 `pp.zoo.load("windfarm_fno")` · `pp.zoo.info("windfarm_fno")` · `pp.zoo.evaluate("windfarm_fno")`
 
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("windfarm_fno")           # weights checked against the manifest's SHA-256
+out = model.predict_layout(turbines=[[100.0, 200.0], [300.0, 200.0]], inlet_m_s=8)
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("windfarm_fno").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("windfarm_fno", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_windfarm_fno")     # reload with pp.zoo.load_dir("my_windfarm_fno")
+
+# X_new is (n, 2): turbines, inlet_m_s
+# y_new is (n, 2): u_m_s, v_m_s
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
+
 # windfarm_fno
 
 A compact FNO2d (width 16, 8x8 modes, three blocks) maps turbine occupancy and the supplied upstream speed to a 50x50 steady velocity plane: u/Uin - 1 and v/Uin on the coarse grid. Call predict_layout(turbines, inlet_m_s) with the rotor pixel coordinates of the 400x400 crop.
@@ -1320,6 +1754,30 @@ PI-DeepWFLO public archive doi:10.5281/zenodo.15809637
 
 `pp.zoo.load("zhu_solidification_1d")` · `pp.zoo.info("zhu_solidification_1d")` · `pp.zoo.evaluate("zhu_solidification_1d")`
 
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("zhu_solidification_1d")           # weights checked against the manifest's SHA-256
+out = model.predict({"eta": -8})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("zhu_solidification_1d").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+res = pp.zoo.finetune("zhu_solidification_1d", (X_new, y_new), epochs=200, lr=1e-4, replay=True)
+print(res.summary())          # the held-out error before and after; a regression is refused
+res.save("my_zhu_solidification_1d")     # reload with pp.zoo.load_dir("my_zhu_solidification_1d")
+
+# X_new is (n, 1): eta
+# y_new is (n, 2): temperature_k, temperature_std_k
+# replay=True mixes the model's original training split back in so the fine-tune cannot forget it.
+```
+
 # zhu_solidification_1d
 
 A data-free similarity PINN of one-dimensional solidification: three ModifiedMLP networks (width 18, three layers, six Fourier features) with an endpoint-constrained construction impose the two bath temperatures and two scalars represent the contact temperature and the moving front. Three seeds are shipped; the spread across them is returned as an uncertainty.
@@ -1389,11 +1847,30 @@ License: apache-2.0
 Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1
 ```
 
+---
+
+## The datasets
+
+Each section is the dataset's own card over the command that loads it.
+
 <a id="airfoil-rans-cst-re4e6"></a>
 
 ### airfoil_rans_cst_re4e6
 
 `pp.datasets.load("airfoil_rans_cst_re4e6")` · `pp.datasets.info("airfoil_rans_cst_re4e6")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("airfoil_rans_cst_re4e6")            # {split: DatasetSplit}
+train = every["train"]                    # 340 rows, 15 columns
+train["Cd"].shape, train["Cl"].shape
+
+# splits: train (340), test (60), naca_reference (36), xfoil_naca2412 (9), grid_study (3)
+pp.datasets.info("airfoil_rans_cst_re4e6").to_markdown()      # schema, provenance, verification
+```
 
 # Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST)
 
@@ -1464,6 +1941,19 @@ PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam
 
 `pp.datasets.load("airfoil_rans_cst_re4e6_fields")` · `pp.datasets.info("airfoil_rans_cst_re4e6_fields")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("airfoil_rans_cst_re4e6_fields")            # {split: DatasetSplit}
+train = every["train"]                    # 340 rows, 19 columns
+train["Cd"].shape, train["Cl"].shape
+
+# splits: train (340), test (60), naca_reference (36)
+pp.datasets.info("airfoil_rans_cst_re4e6_fields").to_markdown()      # schema, provenance, verification
+```
+
 # Airfoil RANS flow fields, CST shapes, Re 4e6 (436 OpenFOAM runs, 20064-cell O-grid)
 
 The cell fields of the 436-run airfoil campaign (dataset airfoil_rans_cst_re4e6): steady 2-D RANS, OpenFOAM v1912 simpleFoam, k-omega SST, y+ < 1, the shared 228 x 88 O-grid (20064 cells, far field 200 chords), 100 Latin-hypercube CST airfoils x 4 angles and NACA 0012/2412/4412/4415 x 9 angles. Per run: the 6 CST weights, the angle of attack, the final-iteration Cl, Cd, Cm, the run status (converged / steady-ish / unsteady), the cell centres x, y (the grid moves with the shape) and the kinematic pressure p, velocity Ux, Uy and eddy viscosity nut at every cell (free stream U = 1, chord 1). Cell order: wall-normal level j outer, around-the-airfoil index i inner (j * 228 + i).
@@ -1522,6 +2012,19 @@ PINNeAPPle contributors (2026). Airfoil RANS campaign (OpenFOAM v1912 simpleFoam
 ### blackhole_riaf_density_256
 
 `pp.datasets.load("blackhole_riaf_density_256")` · `pp.datasets.info("blackhole_riaf_density_256")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("blackhole_riaf_density_256")            # {split: DatasetSplit}
+convergence = every["convergence"]                    # 12 rows, 25 columns
+convergence["ell_over_kepler_r10"].shape, convergence["ell_over_kepler_r30"].shape
+
+# splits: convergence (12), grid_r (192), grid_theta (96), ood_alpha0.3 (401), test (401), train (1604), val (401)
+pp.datasets.info("blackhole_riaf_density_256").to_markdown()      # schema, provenance, verification
+```
 
 # Accretion onto a Schwarzschild black hole: 2.5-D viscous hydro density frames (256 x 128)
 
@@ -1592,6 +2095,19 @@ Duarte R., Nemmen R., Navarro J. P. (2022) MNRAS 512, 5848 (set-up and forecaste
 
 `pp.datasets.load("burgers_1d_li2021")` · `pp.datasets.info("burgers_1d_li2021")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("burgers_1d_li2021")            # {split: DatasetSplit}
+train = every["train"]                    # 1000 rows, 3 columns
+train["index"].shape, train["u"].shape
+
+# splits: train (1000), test (200)
+pp.datasets.info("burgers_1d_li2021").to_markdown()      # schema, provenance, verification
+```
+
 # 1-D viscous Burgers, Li et al. (2021) operator-learning benchmark (1200 trajectories, 1024 points)
 
 u_t + (u^2/2)_x = nu u_xx on the periodic interval [0, 1), nu = 0.1, t in [0, 1]. Initial conditions u0 ~ N(0, 625 (-Laplacian + 25 I)^-2), the input distribution stated in Li et al. (2021), section 5.1 (their released generator used alpha 2.5, tau 7, sigma 49 instead; this dataset follows the paper's text). The standard task maps u0 to u(., 1); the 11 snapshots t = 0, 0.1, ..., 1 are stored for time-dependent models. Grid x_j = j / 1024, j = 0..1023; u[:, 0] equals u0.
@@ -1633,6 +2149,19 @@ Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anan
 ### cylinder_wake_lbm
 
 `pp.datasets.load("cylinder_wake_lbm")` · `pp.datasets.info("cylinder_wake_lbm")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("cylinder_wake_lbm")            # {split: DatasetSplit}
+train = every["train"]                    # 480 rows, 6 columns
+train["Re"].shape, train["regime"].shape
+
+# splits: train (480), test (240)
+pp.datasets.info("cylinder_wake_lbm").to_markdown()      # schema, provenance, verification
+```
 
 # Confined cylinder wake, lattice-Boltzmann, Re 20-100 (9 runs, 720 vorticity snapshots, 240 x 100)
 
@@ -1679,6 +2208,19 @@ Cylinder wake dataset generated with PINNeAPPle (pinneapple_simulation.numerical
 
 `pp.datasets.load("darcy_2d_li2021")` · `pp.datasets.info("darcy_2d_li2021")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("darcy_2d_li2021")            # {split: DatasetSplit}
+train = every["train"]                    # 1000 rows, 3 columns
+train["a"].shape, train["index"].shape
+
+# splits: train (1000), test (200)
+pp.datasets.info("darcy_2d_li2021").to_markdown()      # schema, provenance, verification
+```
+
 # 2-D Darcy flow, Li et al. (2021) operator-learning benchmark (1200 coefficient / pressure pairs, 128 x 128)
 
 -div(a grad u) = 1 on the unit square, u = 0 on the boundary. Coefficients a = 12 where g >= 0 and 3 where g < 0, g ~ N(0, (-Laplacian + 9 I)^-2) (Li et al. 2021, section 5.2). g is drawn as a periodic Gaussian random field on the 128 x 128 cell grid (Li et al. use a cosine expansion on 421 nodes), so a is piecewise constant on the cells of the stored grid. The task maps a to u. Cell centres ((i + 1/2) / 128, (j + 1/2) / 128); u is the cell average of the solution.
@@ -1720,6 +2262,19 @@ Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anan
 ### heatsink_forced_convection
 
 `pp.datasets.load("heatsink_forced_convection")` · `pp.datasets.info("heatsink_forced_convection")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("heatsink_forced_convection")            # {split: DatasetSplit}
+test = every["test"]                    # 900 rows, 17 columns
+test["air_velocity_m_s"].shape, test["base_depth_mm"].shape
+
+# splits: test (900), cal (600), val (600), train (3900)
+pp.datasets.info("heatsink_forced_convection").to_markdown()      # schema, provenance, verification
+```
 
 # Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves)
 
@@ -1796,6 +2351,19 @@ PINNeAPPle contributors (2026). HeatSink Sizer physics dataset.
 
 `pp.datasets.load("heatsink_natural_convection")` · `pp.datasets.info("heatsink_natural_convection")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("heatsink_natural_convection")            # {split: DatasetSplit}
+test = every["test"]                    # 750 rows, 16 columns
+test["base_depth_mm"].shape, test["base_thickness_mm"].shape
+
+# splits: test (750), cal (500), val (500), train (3250)
+pp.datasets.info("heatsink_natural_convection").to_markdown()      # schema, provenance, verification
+```
+
 # Plate-fin heat sinks in natural convection (5000 physics-engine solves)
 
 Latin-hypercube designs (log-uniform) solved by the HeatSink Sizer physics engine (Bar-Cohen & Rohsenow composite correlation, 3-D finite-volume base conduction).
@@ -1869,6 +2437,19 @@ PINNeAPPle contributors (2026). HeatSink Sizer physics dataset.
 
 `pp.datasets.load("lpm_airfoil_heldout")` · `pp.datasets.info("lpm_airfoil_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_airfoil_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 150 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_airfoil_heldout", split="heldout")
+pp.datasets.info("lpm_airfoil_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence
 
 150 held-out designs of the pp_airfoil design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -1885,15 +2466,13 @@ PINNeAPPle contributors (2026). HeatSink Sizer physics dataset.
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `thickness_x_c_m` | - | float64 | thickness_x_c_m |
-| `camber_y_c_m` | - | float64 | camber_y_c_m |
-| `alpha_deg` | - | float64 | alpha_deg |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `params` | - | float64[3] | the design's parameters, in this order: thickness_x_c_m, camber_y_c_m, alpha_deg |
+| `conditioning` | - | float32[1] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
 | `points` | - | float32[2] | surface points, divided by the family's length |
 | `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `target` | - | float32[1] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -1914,6 +2493,19 @@ Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski t
 
 `pp.datasets.load("lpm_car_heldout")` · `pp.datasets.info("lpm_car_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_car_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 10 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_car_heldout", split="heldout")
+pp.datasets.info("lpm_car_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign
 
 10 held-out designs of the pp_car design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -1930,15 +2522,13 @@ Milne-Thomson, Theoretical Hydrodynamics, 5th ed. (1968), ch. 6 (the Joukowski t
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `slant_deg` | - | float64 | slant_deg |
-| `clearance_mm` | - | float64 | clearance_mm |
-| `speed_ms` | - | float64 | speed_ms |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
-| `points` | - | float32[2] | surface points, divided by the family's length |
-| `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `params` | - | float64[5] | the design's parameters, in this order: slant_deg, clearance_mm, speed_ms, slant_deg, clearance_mm |
+| `conditioning` | - | float32[3] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
+| `points` | - | float32[3] | surface points, divided by the family's length |
+| `normals` | - | float32[3] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[21] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -1959,6 +2549,19 @@ Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground v
 
 `pp.datasets.load("lpm_cavity_ghia_heldout")` · `pp.datasets.info("lpm_cavity_ghia_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_cavity_ghia_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 80 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_cavity_ghia_heldout", split="heldout")
+pp.datasets.info("lpm_cavity_ghia_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida
 
 80 held-out designs of the pp_cavity_ghia design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -1975,14 +2578,13 @@ Ahmed, Ramm & Faltin (1984), Some salient features of the time-averaged ground v
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `aspect` | - | float64 | aspect |
-| `reynolds` | - | float64 | reynolds |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `params` | - | float64[2] | the design's parameters, in this order: aspect, reynolds |
+| `conditioning` | - | float32[1] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
 | `points` | - | float32[2] | surface points, divided by the family's length |
 | `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `target` | - | float32[2] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -2003,6 +2605,19 @@ Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis
 
 `pp.datasets.load("lpm_fin_heldout")` · `pp.datasets.info("lpm_fin_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_fin_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 150 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_fin_heldout", split="heldout")
+pp.datasets.info("lpm_fin_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of Extruded-fin heat sink: fin temperature over the design space
 
 150 held-out designs of the pp_fin design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -2019,21 +2634,13 @@ Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `n_fins` | - | float64 | n_fins |
-| `fin_thickness_m` | - | float64 | fin_thickness_m |
-| `fin_pitch_m` | - | float64 | fin_pitch_m |
-| `fin_height_m` | - | float64 | fin_height_m |
-| `base_depth_m` | - | float64 | base_depth_m |
-| `base_thickness_m` | - | float64 | base_thickness_m |
-| `power_w` | - | float64 | power_w |
-| `t_ambient_c` | - | float64 | t_ambient_c |
-| `air_velocity_m_s` | - | float64 | air_velocity_m_s |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `params` | - | float64[9] | the design's parameters, in this order: n_fins, fin_thickness_m, fin_pitch_m, fin_height_m, base_depth_m, base_thickness_m, power_w, t_ambient_c, air_velocity_m_s |
+| `conditioning` | - | float32[3] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
 | `points` | - | float32[2] | surface points, divided by the family's length |
 | `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `target` | - | float32[1] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -2054,6 +2661,19 @@ Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenba
 
 `pp.datasets.load("lpm_nozzle_heldout")` · `pp.datasets.info("lpm_nozzle_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_nozzle_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 150 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_nozzle_heldout", split="heldout")
+pp.datasets.info("lpm_nozzle_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of Converging-diverging nozzle: wall Mach and pressure across the design space
 
 150 held-out designs of the pp_nozzle design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -2070,18 +2690,13 @@ Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (fins); Elenba
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `area_ratio_exit` | - | float64 | area_ratio_exit |
-| `chamber_ratio` | - | float64 | chamber_ratio |
-| `throat_radius_m` | - | float64 | throat_radius_m |
-| `half_angle_deg` | - | float64 | half_angle_deg |
-| `gamma` | - | float64 | gamma |
-| `r_gas_j_kg_k` | - | float64 | r_gas_j_kg_k |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `params` | - | float64[6] | the design's parameters, in this order: area_ratio_exit, chamber_ratio, throat_radius_m, half_angle_deg, gamma, r_gas_j_kg_k |
+| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
 | `points` | - | float32[2] | surface points, divided by the family's length |
 | `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `target` | - | float32[2] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -2102,6 +2717,19 @@ Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report
 
 `pp.datasets.load("lpm_reservoir_opm_heldout")` · `pp.datasets.info("lpm_reservoir_opm_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_reservoir_opm_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 98 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_reservoir_opm_heldout", split="heldout")
+pp.datasets.info("lpm_reservoir_opm_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção
 
 98 held-out designs of the pp_reservoir_opm design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -2118,18 +2746,13 @@ Sutton & Biblarz, Rocket Propulsion Elements, 9th ed. (2017), ch. 3; NACA Report
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `injection_rate_mscf_d` | - | float64 | injection_rate_mscf_d |
-| `producer_bhp_psia` | - | float64 | producer_bhp_psia |
-| `years` | - | float64 | years |
-| `perm_sigma` | - | float64 | perm_sigma |
-| `perm_correlation` | - | float64 | perm_correlation |
-| `perm_global_scale` | - | float64 | perm_global_scale |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `params` | - | float64[6] | the design's parameters, in this order: injection_rate_mscf_d, producer_bhp_psia, years, perm_sigma, perm_correlation, perm_global_scale |
+| `conditioning` | - | float32[6] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
 | `points` | - | float32[2] | surface points, divided by the family's length |
 | `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `target` | - | float32[3] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -2150,6 +2773,19 @@ OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1
 
 `pp.datasets.load("lpm_shift_wing_heldout")` · `pp.datasets.info("lpm_shift_wing_heldout")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("lpm_shift_wing_heldout")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 14 rows, 7 columns
+heldout["params"].shape, heldout["conditioning"].shape
+
+# or straight to the one split: pp.datasets.load("lpm_shift_wing_heldout", split="heldout")
+pp.datasets.info("lpm_shift_wing_heldout").to_markdown()      # schema, provenance, verification
+```
+
 # Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui
 
 14 held-out designs of the pp_shift_wing design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.
@@ -2166,18 +2802,13 @@ OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `alpha_deg` | - | float64 | alpha_deg |
-| `mach` | - | float64 | mach |
-| `reynolds_mac_million` | - | float64 | reynolds_mac_million |
-| `ar` | - | float64 | ar |
-| `sweep_c4_deg` | - | float64 | sweep_c4_deg |
-| `span_over_mac` | - | float64 | span_over_mac |
-| `conditioning` | - | float32[2] | the model's min-maxed conditioning vector of the design |
-| `local` | - | float32[15] | the design's cached multiscale neighbourhood features |
-| `points` | - | float32[2] | surface points, divided by the family's length |
-| `normals` | - | float32[2] | outward unit normals at those points |
-| `target` | - | float32[1] | reference field, divided by the family's field scales |
-| `offsets` | - | int64 | start row of each design in points/target |
+| `params` | - | float64[6] | the design's parameters, in this order: alpha_deg, mach, reynolds_mac_million, ar, sweep_c4_deg, span_over_mac |
+| `conditioning` | - | float32[6] | the model's min-maxed conditioning vector of the design -- NOT the physical row above |
+| `points` | - | float32[3] | surface points, divided by the family's length |
+| `normals` | - | float32[3] | outward unit normals at those points |
+| `target` | - | float32[1] | reference field (one column per field), divided by the family's field scales |
+| `local` | - | float32[21] | the design's cached multiscale neighbourhood features |
+| `offsets` | - | int64 | start row of each design in points/target/local |
 
 ## Provenance
 
@@ -2197,6 +2828,19 @@ Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset f
 ### navier_stokes_2d_li2021_nu1e-3
 
 `pp.datasets.load("navier_stokes_2d_li2021_nu1e-3")` · `pp.datasets.info("navier_stokes_2d_li2021_nu1e-3")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("navier_stokes_2d_li2021_nu1e-3")            # {split: DatasetSplit}
+train = every["train"]                    # 1000 rows, 2 columns
+train["index"].shape, train["w"].shape
+
+# splits: train (1000), test (200)
+pp.datasets.info("navier_stokes_2d_li2021_nu1e-3").to_markdown()      # schema, provenance, verification
+```
 
 # 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50)
 
@@ -2238,6 +2882,19 @@ Li Z., Kovachki N., Azizzadenesheli K., Liu B., Bhattacharya K., Stuart A., Anan
 ### rover_contact_grc1_viper
 
 `pp.datasets.load("rover_contact_grc1_viper")` · `pp.datasets.info("rover_contact_grc1_viper")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("rover_contact_grc1_viper")            # {split: DatasetSplit}
+train = every["train"]                    # 3600 rows, 5 columns
+train["Fx_N"].shape, train["Fz_N"].shape
+
+# splits: train (3600), test (2000)
+pp.datasets.info("rover_contact_grc1_viper").to_markdown()      # schema, provenance, verification
+```
 
 # Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel
 
@@ -2294,6 +2951,19 @@ PINNeAPPle contributors (2026). Wong-Reece contact dataset.
 
 `pp.datasets.load("sim_calculix_pipe_param")` · `pp.datasets.info("sim_calculix_pipe_param")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_calculix_pipe_param")            # {split: DatasetSplit}
+nodes = every["nodes"]                    # 1512 rows, 8 columns
+nodes["coords_m"].shape, nodes["node_ids"].shape
+
+# splits: nodes (1512), cases (6)
+pp.datasets.info("sim_calculix_pipe_param").to_markdown()      # schema, provenance, verification
+```
+
 # Plate with a hole: a parametric CalculiX study (six cases)
 
 Six static CalculiX runs of one plate-with-a-hole study, varying the outer diameter (60/130/200 mm) and the wall thickness (6/11/16 mm): nodal displacement (3 components) and von Mises stress at 1512 nodes over all cases. The cases do not share a mesh; `offsets` splits the flattened arrays back into designs.
@@ -2304,19 +2974,21 @@ Six static CalculiX runs of one plate-with-a-hole study, varying the outer diame
 
 | Split | Rows | Content |
 |---|---|---|
-| `cases` | 6 | one static case per block of the flattened arrays |
+| `nodes` | 1512 | every node of every case, flattened |
+| `cases` | 6 | one row per case: which dimension it varied |
 
 ## Columns
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `node_coords_m` | m | float64[3] | node coordinates, case by case |
+| `coords_m` | m | float64[3] | node coordinates, case by case |
 | `node_ids` | - | int64 | the solver's node id |
 | `offsets` | - | int64 | start row of each case |
-| `case_param` | mm | float64 | the varied dimension of each case |
 | `displacement_m` | m | float64[3] | nodal displacement |
 | `von_mises_pa` | Pa | float64 | von Mises stress |
-| `case_label` | - | str | which dimension each case varied |
+| `param` | mm | float64 | the varied dimension of each case |
+| `label` | - | str | which dimension each case varied |
+| `n_nodes` | - | int64 | nodes in that case's mesh |
 
 ## Provenance
 
@@ -2331,11 +3003,298 @@ the fields are read from the solver's .frd with pinneapple_simulation.external_s
 PINNeAPPle conjugate-thermal twin work (docs/reports/conjugate-thermal)
 
 
+<a id="sim-openfoam-ahmed-body"></a>
+
+### sim_openfoam_ahmed_body
+
+`pp.datasets.load("sim_openfoam_ahmed_body")` · `pp.datasets.info("sim_openfoam_ahmed_body")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_openfoam_ahmed_body")            # {split: DatasetSplit}
+blocks = every["blocks"]                    # 32000 rows, 4 columns
+blocks["cell_xyz_m"].shape, blocks["p"].shape
+
+# or straight to the one split: pp.datasets.load("sim_openfoam_ahmed_body", split="blocks")
+pp.datasets.info("sim_openfoam_ahmed_body").to_markdown()      # schema, provenance, verification
+```
+
+# Ahmed body at 25 m/s: a decomposed OpenFOAM run, merged
+
+snappyHexMesh and simpleFoam on the Ahmed body at 25 m/s, decomposed over four processors: the cell centres and the p and U of each processor's subdomain, concatenated with offsets. Each block is one processor, not one case.
+
+`sim_openfoam_ahmed_body` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-openfoam-ahmed-body` @ v1.0.0 · 1 file(s), 1.6 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `blocks` | 32000 | 4 blocks, one per block: processor0 (t=150); processor1 (t=150); processor2 (t=150); processor3 (t=150) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `cell_xyz_m` | m | float64[3] | cell centres |
+| `p` | m^2/s^2 | float64 | kinematic pressure |
+| `U` | m/s | float64[3] | velocity |
+| `offsets` | - | int64 | start row of each block |
+
+## Provenance
+
+OpenFOAM run kept at /Users/yanbarros/ahmed-294/runs_L0/cases/val_25.0 (processor0..processor3)
+
+## Verification
+
+parsed from the solver's binary fields and meshes with the library's own reader; the blocks are the processors of one run, so a reader must not treat them as independent cases
+
+## Citation
+
+PINNeAPPle Ahmed body work (examples/end_to_end/ahmed_body)
+
+
+<a id="sim-openfoam-channel-jet"></a>
+
+### sim_openfoam_channel_jet
+
+`pp.datasets.load("sim_openfoam_channel_jet")` · `pp.datasets.info("sim_openfoam_channel_jet")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_openfoam_channel_jet")            # {split: DatasetSplit}
+blocks = every["blocks"]                    # 32000 rows, 5 columns
+blocks["cell_xyz_m"].shape, blocks["alpha_liquid"].shape
+
+# or straight to the one split: pp.datasets.load("sim_openfoam_channel_jet", split="blocks")
+pp.datasets.info("sim_openfoam_channel_jet").to_markdown()      # schema, provenance, verification
+```
+
+# Channel jet: an interFoam run of liquid into a channel
+
+interFoam (VOF) on a channel fed by an impinging liquid jet, decomposed over four processors: the cell centres and the liquid volume fraction, the velocity and p_rgh of each processor's subdomain at the last written time, concatenated with offsets. A transient run, not a converged steady state.
+
+`sim_openfoam_channel_jet` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-openfoam-channel-jet` @ v1.0.0 · 1 file(s), 1.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `blocks` | 32000 | 4 blocks, one per block: processor0 (t=0.2); processor1 (t=0.2); processor2 (t=0.2); processor3 (t=0.2) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `cell_xyz_m` | m | float64[3] | cell centres |
+| `alpha_liquid` | - | float64 | liquid volume fraction (1 = liquid, 0 = gas) |
+| `U` | m/s | float64[3] | velocity |
+| `p_rgh` | m^2/s^2 | float64 | kinematic pressure minus the hydrostatic head |
+| `offsets` | - | int64 | start row of each block |
+
+## Provenance
+
+OpenFOAM run kept at /Users/yanbarros/canal-jato-work/bal (processor0..processor3)
+
+## Verification
+
+parsed from the solver's ASCII fields and meshes; the case's own log.checkMesh reports 182 483 cells and 'Mesh OK', and every processor's owner and neighbour agree on the cell count
+
+## Citation
+
+PINNeAPPle steelmaking channel/jet work (aciaria)
+
+
+<a id="sim-openfoam-cht-heat-exchanger"></a>
+
+### sim_openfoam_cht_heat_exchanger
+
+`pp.datasets.load("sim_openfoam_cht_heat_exchanger")` · `pp.datasets.info("sim_openfoam_cht_heat_exchanger")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_openfoam_cht_heat_exchanger")            # {split: DatasetSplit}
+regions = every["regions"]                    # 24000 rows, 4 columns
+regions["cell_xyz_m"].shape, regions["T"].shape
+
+# or straight to the one split: pp.datasets.load("sim_openfoam_cht_heat_exchanger", split="regions")
+pp.datasets.info("sim_openfoam_cht_heat_exchanger").to_markdown()      # schema, provenance, verification
+```
+
+# Heat exchanger: a converged conjugate heat transfer run (three regions)
+
+chtMultiRegionFoam on a heat exchanger at its steady state (t = 3000): the cell centres and the temperature of the hot, cold and wall regions, concatenated with offsets. The wall region is the solid between them, so the set is what a conjugate-thermal twin is scored on.
+
+`sim_openfoam_cht_heat_exchanger` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-openfoam-cht-heat-exchanger` @ v1.0.0 · 1 file(s), 0.1 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `regions` | 24000 | 3 blocks, one per region: cold (t=3000); hot (t=3000); wall (t=3000) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `cell_xyz_m` | m | float64[3] | cell centres |
+| `T` | K | float64 | temperature |
+| `region` | - | str | which region the cell belongs to |
+| `offsets` | - | int64 | start row of each region |
+
+## Provenance
+
+OpenFOAM run kept at /Users/yanbarros/he-mvp-run/case7
+
+## Verification
+
+parsed from the solver's ASCII region meshes and fields; the log ends with 'End' after 6490 s of execution and the continuity error is below 1e-10
+
+## Citation
+
+PINNeAPPle heat exchanger twin (Heat Exchanger Twin MVP)
+
+
+<a id="sim-openfoam-naca0012-rans-ladder"></a>
+
+### sim_openfoam_naca0012_rans_ladder
+
+`pp.datasets.load("sim_openfoam_naca0012_rans_ladder")` · `pp.datasets.info("sim_openfoam_naca0012_rans_ladder")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_openfoam_naca0012_rans_ladder")            # {split: DatasetSplit}
+cases = every["cases"]                    # 18378 rows, 6 columns
+cases["cell_xyz_m"].shape, cases["p"].shape
+
+# or straight to the one split: pp.datasets.load("sim_openfoam_naca0012_rans_ladder", split="cases")
+pp.datasets.info("sim_openfoam_naca0012_rans_ladder").to_markdown()      # schema, provenance, verification
+```
+
+# NACA 0012 RANS: the three-mesh ladder of the airfoil surrogate's solver verification
+
+simpleFoam k-omega SST on the NACA 0012 at Re 4e6 (alpha = 0 on coarse/medium/fine and alpha = 4 deg on coarse): cell centres and the converged p, U, k and omega. The three meshes are the grid study the airfoil surrogate's solver verification rests on; the fields are sampled to at most 10 000 cells per mesh, deterministically.
+
+`sim_openfoam_naca0012_rans_ladder` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-openfoam-naca0012-rans-ladder` @ v1.0.0 · 1 file(s), 1.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `cases` | 18378 | 4 blocks, one per case: rans-coarse_naca0012_a+0 (t=3000); rans-coarse_naca0012_a+4 (t=400); rans-fine_naca0012_a+0 (t=3000); rans-medium_naca0012_a+0 (t=3000) |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `cell_xyz_m` | m | float64[3] | cell centres |
+| `p` | m^2/s^2 | float64 | kinematic pressure |
+| `U` | m/s | float64[3] | velocity |
+| `k` | m^2/s^2 | float64 | turbulent kinetic energy |
+| `omega` | 1/s | float64 | specific dissipation rate |
+| `offsets` | - | int64 | start row of each case |
+
+## Provenance
+
+OpenFOAM runs kept at /Users/yanbarros/cfd-294/ladder (one directory per mesh)
+
+## Verification
+
+parsed from the solver's ASCII fields and mesh; every case ended with the solver's own 'End' after 3000 iterations (the coarse alpha = 4 case after 400), and the residual and continuity lines are in each case's log.simpleFoam
+
+## Citation
+
+pinnapple airfoil campaign (examples/handoff_cases/airfoil_ld)
+
+
+<a id="sim-opm-spe10-model1"></a>
+
+### sim_opm_spe10_model1
+
+`pp.datasets.load("sim_opm_spe10_model1")` · `pp.datasets.info("sim_opm_spe10_model1")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_opm_spe10_model1")            # {split: DatasetSplit}
+summary = every["summary"]                    # 720 rows, 10 columns
+summary["time"].shape, summary["years"].shape
+
+# or straight to the one split: pp.datasets.load("sim_opm_spe10_model1", split="summary")
+pp.datasets.info("sim_opm_spe10_model1").to_markdown()      # schema, provenance, verification
+```
+
+# SPE10 Model 1 under OPM Flow: the run's summary report
+
+The summary vectors OPM Flow wrote for SPE10 Model 1 (production forecast, 720 report steps): TIME, YEARS, FGIR, FGIT, FGPR, FGPT, FOPR, FOPT, FPR, WBHP. Parsed from the run's .RSM report; the full case (4.4 GB of EGRID/INIT/UNRST/UNSMRY) stays on the machine that ran it.
+
+`sim_opm_spe10_model1` v1.0.0 · licence apache-2.0 · Hub `PINNeAPPle-Labs/sim-opm-spe10-model1` @ v1.0.0 · 1 file(s), 0.0 MB, bundled with the package
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `summary` | 720 | one row per report step |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `time` | - | float64 | summary vector TIME |
+| `years` | - | float64 | summary vector YEARS |
+| `fgir` | - | float64 | summary vector FGIR |
+| `fgit` | - | float64 | summary vector FGIT |
+| `fgpr` | - | float64 | summary vector FGPR |
+| `fgpt` | - | float64 | summary vector FGPT |
+| `fopr` | - | float64 | summary vector FOPR |
+| `fopt` | - | float64 | summary vector FOPT |
+| `fpr` | - | float64 | summary vector FPR |
+| `wbhp` | - | float64 | summary vector WBHP |
+
+## Provenance
+
+OPM Flow run kept at /Users/yanbarros/simr-data/runs/spe10_cp
+
+## Verification
+
+the .RSM is the solver's own report: 720 rows x 10 vectors, parsed by column with the header's own names
+
+## Citation
+
+SPE10 comparative solution project, Model 1
+
+
 <a id="sim-su2-naca0012-euler"></a>
 
 ### sim_su2_naca0012_euler
 
 `pp.datasets.load("sim_su2_naca0012_euler")` · `pp.datasets.info("sim_su2_naca0012_euler")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("sim_su2_naca0012_euler")            # {split: DatasetSplit}
+surface = every["surface"]                    # 200 rows, 14 columns
+surface["x"].shape, surface["y"].shape
+
+# splits: surface (200), history (3000), meta (1)
+pp.datasets.info("sim_su2_naca0012_euler").to_markdown()      # schema, provenance, verification
+```
 
 # NACA 0012 in Euler flow: SU2 surface distribution and convergence
 
@@ -2347,23 +3306,28 @@ SU2 Euler solution of the NACA 0012 at M = 0.5, alpha = 2 deg: the surface distr
 
 | Split | Rows | Content |
 |---|---|---|
-| `surface` | 7 | surface points of the airfoil |
-| `history` | 18 | inner iterations of the solver |
+| `surface` | 200 | surface points of the airfoil |
+| `history` | 3000 | inner iterations of the solver |
+| `meta` | 1 | what the run solved and the coefficients it ended at |
 
 ## Columns
 
 | Column | Unit | Type | Description |
 |---|---|---|---|
-| `surface_x` | m | float64 | surface x |
-| `surface_y` | m | float64 | surface y |
-| `surface_density` | kg/m^3 | float64 | density at the surface point |
-| `surface_momentum_x` | kg/(m^2 s) | float64 | x momentum |
-| `surface_momentum_y` | kg/(m^2 s) | float64 | y momentum |
-| `surface_energy` | J/m^3 | float64 | total energy per volume |
-| `history_inner_iter` | - | float64 | inner iteration |
-| `history_rms_rho` | - | float64 | RMS residual of density |
-| `history_cl` | - | float64 | lift coefficient per iteration |
-| `history_cd` | - | float64 | drag coefficient per iteration |
+| `x` | m | float64 | surface x |
+| `y` | m | float64 | surface y |
+| `density` | kg/m^3 | float64 | density at the surface point |
+| `momentum_x` | kg/(m^2 s) | float64 | x momentum |
+| `momentum_y` | kg/(m^2 s) | float64 | y momentum |
+| `energy` | J/m^3 | float64 | total energy per volume |
+| `inner_iter` | - | float64 | inner iteration |
+| `rms_rho` | - | float64 | RMS residual of density |
+| `cl` | - | float64 | lift coefficient per iteration |
+| `cd` | - | float64 | drag coefficient per iteration |
+| `mach` | - | float64 | free-stream Mach number |
+| `aoa_deg` | deg | float64 | angle of attack |
+| `cl_final` | - | float64 | lift coefficient at the last iteration |
+| `cd_final` | - | float64 | drag coefficient at the last iteration |
 
 ## Provenance
 
@@ -2371,7 +3335,7 @@ SU2 run kept at /Users/yanbarros/su2/caso (case file naca0012_euler.cfg, mesh me
 
 ## Verification
 
-the run reached 18 inner iterations; CL and CD are the last history row, read from history.csv, not retyped
+the run reached 3000 inner iterations; CL and CD are the last history row, read from history.csv, not retyped
 
 ## Citation
 
@@ -2383,6 +3347,19 @@ SU2 tutorial case (NACA 0012 inviscid), SU2 v8 series
 ### single_wheel_tests
 
 `pp.datasets.load("single_wheel_tests")` · `pp.datasets.info("single_wheel_tests")`
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("single_wheel_tests")            # {split: DatasetSplit}
+all = every["all"]                    # 27 rows, 12 columns
+all["dataset"].shape, all["drawbar_pull_N"].shape
+
+# or straight to the one split: pp.datasets.load("single_wheel_tests", split="all")
+pp.datasets.info("single_wheel_tests").to_markdown()      # schema, provenance, verification
+```
 
 # Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip)
 
@@ -2444,6 +3421,19 @@ Ding L. et al. (2011) J. Terramechanics 48(1):27-45; Wang & Han (2016) J. Korean
 
 `pp.datasets.load("thermal_channel_cfd")` · `pp.datasets.info("thermal_channel_cfd")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("thermal_channel_cfd")            # {split: DatasetSplit}
+train = every["train"]                    # 48 rows, 13 columns
+train["Q"].shape, train["Q_fine"].shape
+
+# splits: train (48), val (8), test_same_family (12), test_unseen_sinusoid (8), test_unseen_edge_steps (6)
+pp.datasets.info("thermal_channel_cfd").to_markdown()      # schema, provenance, verification
+```
+
 # Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots)
 
 Non-dimensional channel [0, 10] x [0, 1], Re 100, Pr 0.71: parabolic inlet with time-varying mean velocity U(t) in [0.6, 1.4] and inlet temperature 0, no-slip walls, adiabatic except a heater on the bottom wall at x in [2, 4] with flux -dT/dy = Q(t) in [0, 2], zero-gradient outlet. After a 15-unit warm-up each trajectory records u, v, p, T on the 128 x 32 cell centres every 0.4 time units over 40 units (101 snapshots), with the actuators and the quantities of interest (bulk outlet temperature, maximum temperature, pressure drop, heat in / out, stored energy). Training actuation is random holds, steps and ramps; two test splits use families never seen in training (chirped sinusoids, steps between the range edges), for digital-twin and forecasting models. Cell centres and all solver settings are in meta.json; fields[:, k] is the state at t = 0.4 k.
@@ -2499,6 +3489,19 @@ PINNeAPPle-Benchmark experiment 05 (actuated heated channel). Data generated wit
 
 `pp.datasets.load("zhu_solidification_1d_reference")` · `pp.datasets.info("zhu_solidification_1d_reference")`
 
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("zhu_solidification_1d_reference")            # {split: DatasetSplit}
+heldout = every["heldout"]                    # 1501 rows, 2 columns
+heldout["eta"].shape, heldout["temperature_k"].shape
+
+# or straight to the one split: pp.datasets.load("zhu_solidification_1d_reference", split="heldout")
+pp.datasets.info("zhu_solidification_1d_reference").to_markdown()      # schema, provenance, verification
+```
+
 # 1-D solidification: the sharp-interface similarity solution
 
 The independent reference of the Zhu/NIST study's 1-D case: the similarity field of the three regions (solid, solidifying, liquid) from scalar root finding on the flux balance, on eta = x/(0.01 sqrt(t)) in [-8, 8].
@@ -2509,7 +3512,7 @@ The independent reference of the Zhu/NIST study's 1-D case: the similarity field
 
 | Split | Rows | Content |
 |---|---|---|
-| `heldout` | 1 | one reference curve (1501 points), never used in training |
+| `heldout` | 1501 | one reference curve (1501 points), never used in training |
 
 ## Columns
 

@@ -34,3 +34,19 @@ def test_timeout_propagates(monkeypatch):
 def test_invalid_timeout():
     with pytest.raises(ValueError, match="finite and positive"):
         M.mesh_from_surface(tetrahedron(), gmsh_timeout=0)
+
+def test_tetgen_timeout_propagates(monkeypatch):
+    import importlib.util
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object() if name == "tetgen" else None)
+    def timeout(*args, **kwargs):
+        assert kwargs["timeout"] == 0.25
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+    monkeypatch.setattr(M.subprocess, "run", timeout)
+    with pytest.raises(TimeoutError, match="Tetgen exceeded"):
+        M.mesh_from_surface(tetrahedron(), tetgen_timeout=0.25)
+
+
+@pytest.mark.parametrize("value", [0, -1, float("nan"), float("inf")])
+def test_invalid_tetgen_timeout(value):
+    with pytest.raises(ValueError, match="tetgen_timeout"):
+        M.mesh_from_surface(tetrahedron(), tetgen_timeout=value)

@@ -23,7 +23,7 @@ class BenchmarkResult:
                       r["validation_rmse_mean"] if r["validation_rmse_mean"] is not None else math.inf))
 
 
-def benchmark_prepared(datasets, *, adapter_factories, seeds=(0, 1, 2), budget_seconds=60.):
+def benchmark_prepared(datasets, *, adapter_factories, seeds=(0, 1, 2), budget_seconds=60., verification_cases=None, required_gates=("accuracy", "boundary", "residual"), verification_options=None):
     if not datasets or set(datasets) != set(adapter_factories):
         raise ValueError("Provide one dataset and adapter factory per architecture")
     seeds = tuple(seeds)
@@ -63,6 +63,17 @@ def benchmark_prepared(datasets, *, adapter_factories, seeds=(0, 1, 2), budget_s
                     raise ValueError("Invalid validation RMSE")
                 test = adapter.evaluate(model, test=dataset.partitions["test"], normalizer=dataset.normalizer)
                 row.update(status="ok", validation_rmse=score, test_metrics=test)
+                if verification_cases is not None:
+                    from .case_verification import verify_cases
+                    try:
+                        cases = tuple(verification_cases(name, adapter, model, dataset.partitions["test"], dataset.normalizer))
+                        expected = {r["case_id"] for r in dataset.partitions["test"]}
+                        if {c["case_id"] for c in cases} != expected:
+                            raise ValueError("Verification must cover exactly the held-out cases")
+                        report = verify_cases(cases, required=required_gates, options=verification_options)
+                        row.update(verification_status=report.status, verification_reports=report.reports)
+                    except Exception as exc:
+                        row["verification_error"] = f"{type(exc).__name__}: {exc}"
             except Exception as exc:
                 row.update(status="failed", error=f"{type(exc).__name__}: {exc}")
             row["elapsed_seconds"] = time.monotonic()-start

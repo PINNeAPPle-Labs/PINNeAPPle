@@ -19,6 +19,17 @@ def read_fields(path, *, fields, association="point"):
             raise ImportError("HDF5 reading requires h5py") from exc
         with h5py.File(path, "r") as source:
             result = {name: np.asarray(source[key]) for name, key in fields.items()}
+    elif suffix == ".parquet":
+        try:
+            import pyarrow.parquet as pq
+        except ImportError as exc:
+            raise ImportError("Parquet reading requires pyarrow") from exc
+        table = pq.read_table(path, columns=list(dict.fromkeys(fields.values())))
+        result = {name: np.asarray(table[key].to_pylist()) for name, key in fields.items()}
+    elif suffix == ".npy":
+        if len(fields) != 1 or next(iter(fields.values())) != "@array":
+            raise ValueError("NPY requires one field mapped to @array")
+        result = {next(iter(fields)): np.load(path, allow_pickle=False)}
     elif suffix == ".csv":
         source = np.genfromtxt(path, delimiter=",", names=True, encoding="utf-8", ndmin=1)
         result = {name: np.asarray(source[key]) for name, key in fields.items()}

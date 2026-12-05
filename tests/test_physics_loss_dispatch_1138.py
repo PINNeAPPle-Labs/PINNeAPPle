@@ -44,3 +44,30 @@ def test_explicit_signature():
     assert hook(torch.nn.Identity(), pred, {})["physics"].item() == 1
     with pytest.raises(ValueError):
         PhysicsLossHook(lambda x, batch: x, signature="invalid")
+
+
+def test_module_and_wrapped_prediction():
+    from types import SimpleNamespace
+    class Loss(torch.nn.Module):
+        def forward(self, pred, batch):
+            return pred.square().mean()
+    model = torch.nn.Linear(1, 1)
+    pred = model(torch.ones(2, 1))
+    result = PhysicsLossHook(Loss())(model, SimpleNamespace(pred=pred), {})
+    result["physics"].backward()
+    assert model.weight.grad is not None
+
+
+def test_partial_prediction_callable():
+    from functools import partial
+    def fn(pred, batch, *, weight):
+        return weight * pred.mean()
+    hook = PhysicsLossHook(partial(fn, weight=2))
+    assert hook(torch.nn.Identity(), torch.ones(2), {})["physics"].item() == 2
+
+
+def test_ambiguous_signature_warning():
+    with pytest.warns(DeprecationWarning, match="Ambiguous"):
+        hook = PhysicsLossHook(lambda x, batch: x.weight.mean())
+    model = torch.nn.Linear(1, 1)
+    assert torch.equal(hook(model, None, {})["physics"], model.weight.mean())

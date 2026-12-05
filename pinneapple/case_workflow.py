@@ -38,8 +38,10 @@ class CaseWorkflow:
 
     def fit(self, data, *, architecture, seed=0, budget_seconds=60.):
         prepared = self.prepare(data, architecture)
-        return fit_prepared(prepared, adapter=self.adapter(architecture, prepared),
-                            seed=seed, budget_seconds=budget_seconds)
+        from .surrogate_model import SurrogateModel
+        adapter = self.adapter(architecture, prepared)
+        result = fit_prepared(prepared, adapter=adapter, seed=seed, budget_seconds=budget_seconds)
+        return SurrogateModel(architecture, result.model, adapter, prepared, result.metrics, seed)
 
     def benchmark(self, data, *, architectures, seeds=(0,1,2), budget_seconds=60.,
                   verification_cases=None, required_gates=("accuracy","boundary","residual"),

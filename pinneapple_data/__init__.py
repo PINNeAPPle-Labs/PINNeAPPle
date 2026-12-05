@@ -137,3 +137,12 @@ __all__ = [
     "PhysicsDataBundle",
     "run_gates",
 ]
+
+
+def load(manifest, *, fields):
+    """Load a case manifest without changing the existing dataset registry API."""
+    from pinneapple.case_dataset import load as load_cases
+    return load_cases(manifest, fields=fields)
+
+
+__all__.append("load")

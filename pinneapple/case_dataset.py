@@ -46,8 +46,17 @@ class PreparedDataset:
     architecture: str
 
 
-def load(manifest, *, fields):
-    """Load explicit case associations; simulation arrays are read on preprocess."""
+def load(manifest=None, *, fields, geometry=None, simulations=None, geometry_key=None, simulation_key=None):
+    """Load a manifest or strictly paired file globs, without reading field arrays."""
     if not fields:
         raise ValueError("Provide a logical-to-source field mapping")
-    return CaseDataset(load_manifest(manifest), dict(fields))
+    if manifest is not None:
+        if any(v is not None for v in (geometry, simulations, geometry_key, simulation_key)):
+            raise ValueError("Choose manifest or glob pairing")
+        cases = load_manifest(manifest)
+    else:
+        if geometry is None or simulations is None:
+            raise ValueError("Provide both geometry and simulations")
+        from .case_discovery import discover
+        cases = discover(geometry, simulations, geometry_key=geometry_key, simulation_key=simulation_key)
+    return CaseDataset(cases, dict(fields))

@@ -13,6 +13,8 @@ class SurrogateModel:
     seed: int
     verification_status: str = field(default="NOT_EVALUATED", init=False)
 
+    verification_report: object = field(default=None, init=False)
+
     def info(self):
         return {"architecture": self.architecture, "seed": self.seed,
                 "metrics": dict(self.metrics), "verification_status": self.verification_status}
@@ -30,11 +32,13 @@ class SurrogateModel:
 
     def verify(self, *, builder, required=("accuracy", "boundary", "residual"), options=None):
         self.verification_status = "NOT_EVALUATED"
+        self.verification_report = None
         records = self.dataset.partitions["test"]
         cases = tuple(builder(self.architecture, self.adapter, self.model, records, self.dataset.normalizer))
         if {c["case_id"] for c in cases} != {r["case_id"] for r in records}:
             raise ValueError("Verification must cover all held-out cases")
         report = verify_cases(cases, required=required, options=options)
+        self.verification_report = {"status": report.status, "required_gates": list(required), "reports": report.reports}
         self.verification_status = report.status
         return report
 

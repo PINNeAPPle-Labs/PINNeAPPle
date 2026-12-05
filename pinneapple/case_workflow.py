@@ -9,7 +9,8 @@ from .case_benchmark import benchmark_prepared
 @dataclass(frozen=True)
 class CaseWorkflow:
     targets: tuple
-    inputs: dict
+    inputs: dict | None = None
+    graph_features: object = None
     coordinates: str | None = None
     edges: str | None = None
     physics: object = None
@@ -30,7 +31,15 @@ class CaseWorkflow:
 
     def adapter(self, architecture, prepared):
         if architecture in ("gnn", "unet"):
-            return SpatialAdapter(architecture, inputs=self.inputs, device=self.device)
+            inputs = self.inputs
+            if architecture == "gnn" and self.graph_features is not None:
+                if inputs is not None:
+                    raise ValueError("Choose explicit inputs or graph_features, not both")
+                inputs = {row["case_id"]: self.graph_features(row["coordinates"], row["edges"])
+                          for rows in prepared.partitions.values() for row in rows}
+            if inputs is None:
+                raise ValueError("Explicit inputs or compatible graph features required")
+            return SpatialAdapter(architecture, inputs=inputs, device=self.device)
         return NativeScalarAdapter(architecture, case_inputs=self.inputs,
                                    normalizer=prepared.normalizer,
                                    grid_shape=self.grid_shape, coords=self.shared_coords,

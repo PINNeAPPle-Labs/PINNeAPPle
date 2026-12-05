@@ -93,3 +93,18 @@ class LoadedSpatialModel:
         if result.shape[-1] != self.normalizer.mean.size or not np.isfinite(result).all():
             raise ValueError("Invalid output")
         return self.normalizer.inverse(result)
+
+
+    def predict_mesh(self, path, *, feature_builder):
+        from .geometry_inputs import predict_mesh
+        return predict_mesh(self, path, feature_builder=feature_builder)
+
+    def predict_cad(self, path, *, mesh_size, feature_builder, dimension=3):
+        from tempfile import TemporaryDirectory
+        from .geometry_inputs import mesh_step
+        if self.architecture != "gnn":
+            raise ValueError("CAD inference currently requires GNN")
+        with TemporaryDirectory() as directory:
+            mesh = mesh_step(path, Path(directory) / "geometry.msh",
+                             mesh_size=mesh_size, dimension=dimension)
+            return self.predict_mesh(mesh, feature_builder=feature_builder)

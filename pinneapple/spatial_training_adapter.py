@@ -92,3 +92,16 @@ class SpatialAdapter:
         return {"rmse": float(np.sqrt(squared/count)),
                 "relative_l2": float(np.sqrt(squared/reference)) if reference else None,
                 "test_cases": len(test)}
+
+    def predict_case(self, model, row, normalizer):
+        import torch
+        model.eval()
+        with torch.no_grad():
+            x, y = self._sample(row)
+            p = model(x).y
+            if p.shape != y.shape or not torch.isfinite(p).all():
+                raise ValueError("Invalid prediction")
+            p, y = p[0].cpu().numpy(), y[0].cpu().numpy()
+            if self.method == "unet":
+                p, y = np.moveaxis(p, 0, -1), np.moveaxis(y, 0, -1)
+            return normalizer.inverse(p), normalizer.inverse(y)

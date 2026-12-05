@@ -155,3 +155,12 @@ class LoadedSpatialModel:
                 "uncertainty_status": "NOT_EVALUATED",
                 "prediction_verification_status": "NOT_EVALUATED",
                 "approved_for_prediction": False}
+
+
+    def prediction_interval(self, prediction, *, calibration_path):
+        from .calibration_artifact import load_calibration
+        calibration, channel, unit = load_calibration(self, calibration_path)
+        fields = np.asarray(prediction["fields"])
+        if fields.ndim < 2 or fields.shape[-1] != self.normalizer.mean.size:
+            raise ValueError("Expected channel-last physical fields")
+        return dict(calibration.interval(fields[..., channel]), channel=channel, unit=unit)

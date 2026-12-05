@@ -61,5 +61,17 @@ def demo(problem="heat_transfer", *, models="all", budget=20, seed=42,
             shared_coords=coords if points else None,grid_shape=(n,n),split_seed=seed,device=device)
     # Adapter predictions have architecture-specific shapes; use the independent
     # analytical field in that exact shape via the experiment reference contract.
+    from .prediction_checks import verify_prediction
+    def checks(row, pred, ref):
+        u = pred.reshape(n,n)
+        v = ref.reshape(n,n)
+        h = 1/(n-1)
+        def lap(a):
+            return (a[2:,1:-1]+a[:-2,1:-1]+a[1:-1,2:]+a[1:-1,:-2]-4*a[1:-1,1:-1])/h**2
+        def boundary(a):
+            return np.concatenate((a[0],a[-1],a[:,0],a[:,-1]))
+        return verify_prediction({"fields":u.reshape(-1,1),"coordinates":coords},checks={
+            "boundary_K": (lambda _: boundary(u-v),2.0),
+            "laplace_K_per_m2": (lambda _: lap(u),100.0)})
     return run(cases,workflows=workflows,models=names,budget=budget,seed=seed,
-               reference=lambda row: truth[row["case_id"]], reference_grid=True)
+               reference=lambda row: truth[row["case_id"]], reference_grid=True, physical_checks=checks)

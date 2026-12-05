@@ -44,6 +44,23 @@ class ExperimentResult:
         fig.tight_layout()
         return fig
 
+    def export_video(self, destination, **kwargs):
+        from .surrogate_video import export_video
+        return export_video(self, destination, **kwargs)
+
+    def save_models(self, destination):
+        path = Path(destination)
+        path.mkdir(parents=True, exist_ok=True)
+        statuses = {}
+        for name, model in self.models.items():
+            try:
+                model.save(path / name)
+                statuses[name] = {"status": "SAVED"}
+            except Exception as exc:
+                statuses[name] = {"status": "FAILED", "error": str(exc)}
+        (path / "persistence.json").write_text(json.dumps(statuses, indent=2))
+        return statuses
+
     def save(self, destination):
         path = Path(destination)
         path.mkdir(parents=True, exist_ok=True)
@@ -55,7 +72,7 @@ class ExperimentResult:
 
 
 def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
-        budget=120, seed=0, reference=None, verification_builder=None, reference_grid=False):
+        budget=120, seed=0, reference=None, verification_builder=None, reference_grid=False, physical_checks=None):
     """Train candidates on identical held-out case IDs, with explicit representations.
 
     reference(row) returns the independent physical reference in prediction shape.
@@ -82,6 +99,7 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
             expected = partitions
             errors = []
             example = None
+            checks = []
             for row in model.dataset.partitions["test"]:
                 pred = np.asarray(model.predict(row), dtype=float)
                 if reference is None:
@@ -93,6 +111,8 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
                     ref = ref.reshape(pred.shape)
                 if pred.shape != ref.shape or not np.isfinite(pred).all() or not np.isfinite(ref).all():
                     raise ValueError("Invalid prediction/reference contract")
+                if physical_checks is not None:
+                    checks.append(physical_checks(row, pred, ref))
                 errors.append(np.mean((pred-ref)**2))
             rmse = float(np.sqrt(np.mean(errors)))
             if not np.isfinite(rmse):
@@ -104,7 +124,11 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
                 result.fields[name] = example
             result.records.append(dict(architecture=name, status="COMPLETED",
                 rmse=rmse, seconds=time.monotonic()-start,
-                verification=model.verification_status))
+                verification=model.verification_status,
+                physical_checks=checks,
+                physical_status=("REJECTED" if any(c["status"]=="REJECTED" for c in checks)
+                    else "CHECKS_PASSED" if checks and all(c["status"]=="CHECKS_PASSED" for c in checks)
+                    else "NOT_EVALUATED")))
         except Exception as exc:
             result.records.append(dict(architecture=name, status="FAILED",
                 error=f"{type(exc).__name__}: {exc}", seconds=time.monotonic()-start))

@@ -261,6 +261,9 @@ def classify_study(text: str, *, has_data: bool = False, has_objective: bool = F
     objective_match = re.search(objectives, t)
     variable_match = re.search(variables, t)
     speed_match = re.search(speed, t)
+    # Speed alone does not establish a reusable surrogate requirement.
+    if speed_match and re.fullmatch(r"fast|rápid\w*|rapid\w*", speed_match.group()):
+        speed_match = re.search(r"\b(?:muitos cenários|muitos cenarios|milhares de casos|many scenarios|thousands of cases|modelo reduzido|reduced[- ]order|real[- ]time|em tempo real)\b", t)
     matches = {m.kind: m for m in out}
     # The shared "tempo real" cue alone is not evidence of live assimilation.
     twin = matches.get("twin")

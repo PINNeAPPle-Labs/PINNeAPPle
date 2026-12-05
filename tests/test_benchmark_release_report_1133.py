@@ -37,3 +37,21 @@ def test_invalid_value(tmp_path):
 def test_empty():
     with pytest.raises(ValueError):
         report.generate("test", [])
+
+@pytest.mark.parametrize("changes", [
+    {"status": "failure", "value": 0.2, "error": "timeout"},
+    {"reference": 0.0},
+    {"tolerance": 0.1},
+    {"reference": True, "tolerance": 0.1},
+    {"reference": 0.0, "tolerance": False},
+])
+def test_invalid_evidence_contract(tmp_path, changes):
+    with pytest.raises(ValueError):
+        report.generate("test", [record(tmp_path, **changes)])
+
+
+def test_non_object_evidence(tmp_path):
+    path = tmp_path / "invalid.json"
+    path.write_text("[]")
+    with pytest.raises(ValueError, match="JSON object"):
+        report.generate("test", [path])

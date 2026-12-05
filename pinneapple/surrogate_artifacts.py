@@ -119,3 +119,8 @@ class LoadedSpatialModel:
             mesh = mesh_step(path, Path(directory) / "geometry.msh",
                              mesh_size=mesh_size, dimension=dimension)
             return self.predict_mesh(mesh, feature_builder=feature_builder)
+
+
+    def view(self, prediction, **options):
+        from .field_visualization import view_prediction
+        return view_prediction(prediction, **options)

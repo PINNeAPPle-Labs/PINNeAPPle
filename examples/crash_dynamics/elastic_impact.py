@@ -7,6 +7,8 @@ import json
 import numpy as np
 
 def reference(x, t, length=0.016, young=210e9, rho=7850., speed=1.):
+    if not np.isfinite([length, young, rho, speed, t]).all() or min(length, young, rho, speed)<=0:
+        raise ValueError("invalid physical parameters")
     c = np.sqrt(young / rho)
     if not (0 <= t < length / c):
         raise ValueError("Reference valid only before first free-end reflection")

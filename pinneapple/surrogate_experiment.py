@@ -37,7 +37,7 @@ class ExperimentResult:
 
 
 def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
-        budget=120, seed=0, reference=None, verification_builder=None):
+        budget=120, seed=0, reference=None, verification_builder=None, reference_grid=False):
     """Train candidates on identical held-out case IDs, with explicit representations.
 
     reference(row) returns the independent physical reference in prediction shape.
@@ -68,6 +68,8 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
                 if reference is None:
                     raise ValueError("Explicit physical reference callback required")
                 ref = np.asarray(reference(row), dtype=float)
+                if reference_grid and pred.size == ref.size:
+                    ref = ref.reshape(pred.shape)
                 if pred.shape != ref.shape or not np.isfinite(pred).all() or not np.isfinite(ref).all():
                     raise ValueError("Invalid prediction/reference contract")
                 errors.append(np.mean((pred-ref)**2))

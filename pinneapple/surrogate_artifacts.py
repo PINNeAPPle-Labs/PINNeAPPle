@@ -145,3 +145,13 @@ class LoadedSpatialModel:
         if envelope is None:
             return {"status": "NOT_EVALUATED", "physics_verified": False}
         return screen_geometry(coordinates, edges, envelope, tolerance=tolerance)
+
+
+    def trust_report(self, prediction=None):
+        applicability = (prediction or {}).get("applicability", {"status": "NOT_EVALUATED"})
+        return {"architecture": self.architecture,
+                "historical_verification": self.metadata.get("historical_verification"),
+                "applicability": applicability,
+                "uncertainty_status": "NOT_EVALUATED",
+                "prediction_verification_status": "NOT_EVALUATED",
+                "approved_for_prediction": False}

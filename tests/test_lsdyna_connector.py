@@ -60,3 +60,41 @@ def test_invalid_units(tmp_path):
     with pytest.raises(ValueError):
         export_dataset("missing", tmp_path / "dataset", units={"length": "", "time": "s", "mass": "kg"})
     assert not (tmp_path / "dataset").exists()
+
+
+def test_lsdyna_registry(tmp_path):
+    from pinneapple_simulation.external_solvers import get_solver, LSDynaBackend
+    assert isinstance(get_solver("lsdyna", workdir=tmp_path), LSDynaBackend)
+
+
+def test_lsdyna_prepare_staged_deck(tmp_path):
+    from pinneapple_simulation.external_solvers import get_solver, SolverCase
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    solver = get_solver("lsdyna", workdir=tmp_path)
+    assert solver.prepare(SolverCase.case_directory(deck, ncpu=2)) == tmp_path
+
+
+def test_lsdyna_reject_stale_run(tmp_path):
+    from pinneapple_simulation.external_solvers import get_solver, SolverCase, CaseUnsupported
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    (tmp_path / "d3plot01").touch()
+    solver = get_solver("lsdyna", workdir=tmp_path)
+    with pytest.raises(CaseUnsupported):
+        solver.prepare(SolverCase.case_directory(deck))
+
+
+@pytest.mark.parametrize("log,code,expected", [
+    ("Normal termination", 0, "converged"),
+    ("negative volume", 1, "diverged"),
+    ("", 0, "failed"),
+    ("Normal termination", 1, "failed"),
+])
+def test_lsdyna_contract_status(tmp_path, log, code, expected):
+    from pinneapple_simulation.external_solvers import get_solver, RunHandle
+    solver = get_solver("lsdyna", workdir=tmp_path)
+    solver.log_path.write_text(log)
+    (tmp_path / "d3plot").write_bytes(b"fixture")
+    handle = RunHandle.new("lsdyna", tmp_path, log_path=solver.log_path)
+    assert solver._classify(handle, code).state.value == expected

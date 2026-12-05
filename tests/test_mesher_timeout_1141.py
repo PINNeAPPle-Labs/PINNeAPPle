@@ -75,3 +75,16 @@ def test_real_subprocess_timeout(monkeypatch):
     monkeypatch.setattr(M.subprocess, "run", run_sleeping_worker)
     with pytest.raises(TimeoutError, match="Gmsh exceeded"):
         M.mesh_from_surface(tetrahedron(), gmsh_timeout=0.2)
+
+def test_sphere_volume_gmsh():
+    pytest.importorskip("gmsh")
+    pytest.importorskip("skimage")
+    mesh = M.mesh_from_sdf_3d(
+        lambda xyz: np.linalg.norm(xyz, axis=1) - 1.0,
+        (-1.2, -1.2, -1.2), (1.2, 1.2, 1.2),
+        resolution=32, mesh_size=0.2, clean=False,
+    )
+    assert mesh is not None and mesh.meta["backend"] == "gmsh"
+    assert mesh.n_tets > 0
+    assert np.all(mesh.tet_volumes() > 0)
+    assert mesh.tet_volumes().sum() == pytest.approx(4*np.pi/3, rel=0.05)

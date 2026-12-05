@@ -30,6 +30,9 @@ def save_spatial(handle, destination):
     features = getattr(handle.adapter, "graph_features", None)
     if isinstance(features, GraphFeatures):
         meta["graph_features"] = asdict(features)
+    if handle.architecture == "gnn":
+        from .geometry_applicability import fit_envelope
+        meta["geometry_envelope"] = fit_envelope(handle.dataset.partitions["train"])
     (root / "manifest.json").write_text(json.dumps(meta, indent=2, allow_nan=False), encoding="utf-8")
     return root
 
@@ -124,3 +127,11 @@ class LoadedSpatialModel:
     def view(self, prediction, **options):
         from .field_visualization import view_prediction
         return view_prediction(prediction, **options)
+
+
+    def applicability(self, coordinates, edges, *, tolerance=0.05):
+        from .geometry_applicability import screen_geometry
+        envelope = self.metadata.get("geometry_envelope")
+        if envelope is None:
+            return {"status": "NOT_EVALUATED", "physics_verified": False}
+        return screen_geometry(coordinates, edges, envelope, tolerance=tolerance)

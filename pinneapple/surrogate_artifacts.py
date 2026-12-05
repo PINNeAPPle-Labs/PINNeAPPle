@@ -52,3 +52,44 @@ def load_spatial(destination, *, device="cpu"):
     model = Model(**meta["config"])
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True), strict=True)
     return model.to(device).eval(), Normalizer(mean, scale), meta
+
+
+class LoadedSpatialModel:
+    """Inference-only handle for explicitly prepared, target-free inputs."""
+    def __init__(self, network, normalizer, metadata, device):
+        self.network = network
+        self.normalizer = normalizer
+        self.metadata = metadata
+        self.device = device
+        self.architecture = metadata["architecture"]
+
+    def info(self):
+        return {"architecture": self.architecture, "verification_status": "NOT_EVALUATED",
+                "historical_training": self.metadata["training"]}
+
+    def predict(self, inputs, *, coordinates=None, edges=None):
+        import torch
+        x = torch.as_tensor(inputs, dtype=torch.float32, device=self.device)
+        if not torch.isfinite(x).all():
+            raise ValueError("Nonfinite inputs")
+        config = self.metadata["config"]
+        if self.architecture == "unet":
+            if x.ndim != 3 or x.shape[0] != config["in_channels"] or min(x.shape[1:]) < 8:
+                raise ValueError("Expected channel-first 2D input")
+            batch = x[None]
+        else:
+            from pinneapple_neural.architectures.graphnn.base import GraphBatch
+            pos = torch.as_tensor(coordinates, dtype=torch.float32, device=self.device)
+            edge = np.asarray(edges)
+            if x.ndim != 2 or x.shape[1] != config["node_in_dim"] or pos.shape != (len(x), config["pos_dim"]) or not torch.isfinite(pos).all():
+                raise ValueError("Invalid node features or coordinates")
+            if edge.ndim != 2 or edge.shape[0] != 2 or edge.dtype.kind not in "iu" or np.any(edge < 0) or np.any(edge >= len(x)):
+                raise ValueError("Invalid edge indices")
+            batch = GraphBatch(x=x[None], pos=pos[None], edge_index=torch.as_tensor(edge, dtype=torch.long, device=self.device))
+        with torch.inference_mode():
+            result = self.network(batch).y[0].cpu().numpy()
+        if self.architecture == "unet":
+            result = np.moveaxis(result, 0, -1)
+        if result.shape[-1] != self.normalizer.mean.size or not np.isfinite(result).all():
+            raise ValueError("Invalid output")
+        return self.normalizer.inverse(result)

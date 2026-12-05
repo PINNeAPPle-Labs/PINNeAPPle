@@ -1,0 +1,86 @@
+"""One-call orchestration over the existing case workflow."""
+from dataclasses import dataclass, field
+from pathlib import Path
+import json
+import time
+import numpy as np
+
+
+@dataclass
+class ExperimentResult:
+    models: dict = field(default_factory=dict)
+    records: list = field(default_factory=list)
+
+    def report(self):
+        return list(self.records)
+
+    def show(self):
+        import matplotlib.pyplot as plt
+        successful = [r for r in self.records if r["status"] == "COMPLETED"]
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+        names = [r["architecture"] for r in successful]
+        axes[0].bar(names, [r["rmse"] for r in successful])
+        axes[0].set_ylabel("RMSE (physical units)")
+        axes[1].bar(names, [r["seconds"] for r in successful])
+        axes[1].set_ylabel("Wall time (s)")
+        for ax in axes:
+            ax.tick_params(axis="x", rotation=30)
+        fig.tight_layout()
+        return fig
+
+    def save(self, destination):
+        path = Path(destination)
+        path.mkdir(parents=True, exist_ok=True)
+        self.show().savefig(path / "benchmark.png", dpi=180)
+        (path / "report.json").write_text(json.dumps(self.records, indent=2, allow_nan=False))
+        return path
+
+
+def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
+        budget=120, seed=0, reference=None, verification_builder=None):
+    """Train candidates on identical held-out case IDs, with explicit representations.
+
+    reference(row) returns the independent physical reference in prediction shape.
+    Without verification_builder no physical approval is claimed.
+    """
+    from .surrogate import fit
+    if isinstance(models, str) or not models or len(set(models)) != len(models):
+        raise ValueError("Provide distinct architecture names")
+    if not np.isfinite(budget) or budget <= 0:
+        raise ValueError("Positive finite budget required")
+    result = ExperimentResult()
+    expected = None
+    for name in models:
+        start = time.monotonic()
+        try:
+            dataset = data[name] if isinstance(data, dict) else data
+            workflow = workflows[name]
+            model = fit(dataset, architecture=name, workflow=workflow,
+                        seed=seed, budget_seconds=budget)
+            partitions = {k: {r["case_id"] for r in rows}
+                          for k, rows in model.dataset.partitions.items()}
+            if expected is not None and partitions != expected:
+                raise ValueError("Candidate partitions differ")
+            expected = partitions
+            errors = []
+            for row in model.dataset.partitions["test"]:
+                pred = np.asarray(model.predict(row), dtype=float)
+                if reference is None:
+                    raise ValueError("Explicit physical reference callback required")
+                ref = np.asarray(reference(row), dtype=float)
+                if pred.shape != ref.shape or not np.isfinite(pred).all() or not np.isfinite(ref).all():
+                    raise ValueError("Invalid prediction/reference contract")
+                errors.append(np.mean((pred-ref)**2))
+            rmse = float(np.sqrt(np.mean(errors)))
+            if not np.isfinite(rmse):
+                raise ValueError("Nonfinite RMSE")
+            if verification_builder is not None:
+                model.verify(builder=verification_builder)
+            result.models[name] = model
+            result.records.append(dict(architecture=name, status="COMPLETED",
+                rmse=rmse, seconds=time.monotonic()-start,
+                verification=model.verification_status))
+        except Exception as exc:
+            result.records.append(dict(architecture=name, status="FAILED",
+                error=f"{type(exc).__name__}: {exc}", seconds=time.monotonic()-start))
+    return result

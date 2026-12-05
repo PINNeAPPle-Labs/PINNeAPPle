@@ -14,6 +14,10 @@ def generate(version, paths):
     for path in paths:
         raw = path.read_bytes()
         record = json.loads(raw)
+        if not isinstance(record, dict):
+            raise ValueError(f"{path}: expected JSON object")
+        if ('reference' in record) != ('tolerance' in record):
+            raise ValueError(f"{path}: reference and tolerance must be paired")
         missing = set(REQUIRED) - record.keys()
         if missing:
             raise ValueError(f"{path}: missing {sorted(missing)}")
@@ -24,6 +28,8 @@ def generate(version, paths):
             isinstance(record["value"], bool) or not math.isfinite(record["value"])
         ):
             raise ValueError(f"{path}: invalid measurement")
+        if record["status"] == "failure" and record["value"] is not None:
+            raise ValueError(f"{path}: failed measurement must be null")
         if record["status"] == "failure" and not record.get("error"):
             raise ValueError(f"{path}: missing failure reason")
         rows.append((record, hashlib.sha256(raw).hexdigest()))
@@ -46,7 +52,7 @@ def generate(version, paths):
             lines.append(f"- Failure: {r['error']}")
         if "reference" in r:
             target, tol = r["reference"], r["tolerance"]
-            if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (target, tol)) or tol < 0:
+            if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in (target, tol)) or tol < 0:
                 raise ValueError("Invalid reference/tolerance")
             passed = r["status"] == "success" and abs(r["value"] - target) <= tol
             lines.append(f"- Reference: {target}; absolute tolerance: {tol}; pass: {passed}")

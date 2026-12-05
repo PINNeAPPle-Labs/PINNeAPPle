@@ -67,3 +67,13 @@ class NativeScalarAdapter:
         return {"rmse": float(np.sqrt(np.mean(error**2))),
                 "relative_l2": float(np.linalg.norm(error)/denominator) if denominator else None,
                 "test_cases": len(X)}
+
+    def predict_case(self, model, row, normalizer):
+        if normalizer is not self.normalizer:
+            raise ValueError("Normalizer mismatch")
+        X, Y = self._arrays([row])
+        p = np.asarray(model.predict(X))
+        if p.shape != Y.shape or not np.isfinite(p).all():
+            raise ValueError("Invalid prediction")
+        shape = np.asarray(row["fields"]).shape
+        return p[0].reshape(shape), Y[0].reshape(shape)

@@ -11,6 +11,18 @@ class CaseDataset:
     cases: tuple
     fields: dict
 
+    def __iter__(self):
+        from .simulation_fields import read_case
+        for case in self.cases:
+            yield read_case(case, fields=self.fields)
+
+    def __len__(self):
+        return len(self.cases)
+
+    def audit(self, *, hashes=False):
+        from .ingestion_audit import audit
+        return audit(self, hashes=hashes)
+
     def preprocess(self, *, architecture, targets, coordinates=None, edges=None,
                    physics=None, fractions=(0.7, 0.15, 0.15), seed=0):
         if not targets or isinstance(targets, str):

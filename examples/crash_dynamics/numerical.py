@@ -3,6 +3,7 @@ import numpy as np
 
 def solve(n=400, fraction=.75, L=.016, E=210e9, rho=7850., speed=1.):
     if n<10 or not 0<fraction<1: raise ValueError("invalid grid or time")
+    if not np.isfinite([L,E,rho,speed]).all() or min(L,E,rho,speed)<=0: raise ValueError("invalid physical parameters")
     c=np.sqrt(E/rho); dx=L/n; T=fraction*L/c
     steps=int(np.ceil(T*c/(.5*dx))); dt=T/steps
     v=np.full(n+1,-speed); v[0]=0.; s=np.zeros(n); u=np.zeros(n+1)

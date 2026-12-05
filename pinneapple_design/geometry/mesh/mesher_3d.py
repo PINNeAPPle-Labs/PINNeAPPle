@@ -34,6 +34,11 @@ Usage
 from __future__ import annotations
 
 import logging
+import math
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any
 from collections.abc import Callable
@@ -228,6 +233,7 @@ def mesh_from_surface(
     optimize: bool = True,
     algorithm_3d: int = 4,          # gmsh: 4=Frontal, 1=Delaunay
     feature_angle: float = 40.0,    # degrees: edges sharper than this stay sharp (box corners)
+    gmsh_timeout: float = 120.0,
 ) -> Mesh3D | None:
     """
     Generate a tetrahedral volume mesh from a closed 3D surface mesh.
@@ -247,6 +253,8 @@ def mesh_from_surface(
                         mesh is made with 1 = Delaunay, recorded in ``meta``)
     feature_angle     : angle in degrees above which an edge of the surface is kept sharp
 
+    gmsh_timeout      : positive wall-clock limit in seconds; raises TimeoutError on expiry
+
     Returns
     -------
     Mesh3D or None
@@ -260,8 +268,9 @@ def mesh_from_surface(
         bl_thickness = mesh_size * 0.3
 
     # ── Try gmsh ──────────────────────────────────────────────────────────────
-    result = _mesh_gmsh_3d(
+    result = _mesh_gmsh_bounded(
         surface,
+        timeout=gmsh_timeout,
         mesh_size=mesh_size,
         mesh_size_boundary=mesh_size_boundary,
         boundary_layer=boundary_layer,
@@ -290,6 +299,64 @@ def mesh_from_surface(
         surface_faces=surface.faces.astype(np.int32),
         meta={"backend": "surface_only"},
     )
+
+
+def _mesh_gmsh_bounded(surface: MeshData, *, timeout: float, **kwargs: Any) -> Mesh3D | None:
+    """Run native Gmsh in a separate interpreter, including from worker threads."""
+    import json
+    import importlib.util
+
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("gmsh_timeout must be finite and positive")
+    if importlib.util.find_spec("gmsh") is None:
+        return None
+    with tempfile.TemporaryDirectory(prefix="pinneapple-gmsh-") as directory:
+        root = Path(directory)
+        np.savez(root / "input.npz", vertices=surface.vertices, faces=surface.faces)
+        (root / "options.json").write_text(json.dumps(kwargs), encoding="utf-8")
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "pinneapple_design.geometry.mesh._gmsh_worker", directory],
+                check=True, timeout=timeout, capture_output=True,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError(f"Gmsh exceeded {timeout:g} seconds") from exc
+        except subprocess.CalledProcessError as exc:
+            logger.warning("Gmsh worker failed: %s", exc.stderr.decode(errors="replace")[-2000:])
+            return None
+        if not (root / "output.npz").exists():
+            return None
+        with np.load(root / "output.npz", allow_pickle=False) as data:
+            return Mesh3D(vertices=data["vertices"], tets=data["tets"],
+                          surface_faces=data["surface_faces"],
+                          meta=json.loads((root / "meta.json").read_text(encoding="utf-8")))
+
+
+def _add_tetrahedron_geometry(gmsh: Any, v: np.ndarray, f: np.ndarray, size: float) -> bool:
+    """Use exact planar CAD faces for a nondegenerate closed four-face simplex."""
+    if v.shape != (4, 3) or f.shape != (4, 3):
+        return False
+    expected = {tuple(j for j in range(4) if j != i) for i in range(4)}
+    if {tuple(sorted(row)) for row in f.tolist()} != expected:
+        return False
+    if not np.isfinite(v).all() or np.linalg.matrix_rank(v[1:] - v[0]) != 3:
+        return False
+    geo = gmsh.model.geo
+    points = [geo.addPoint(*map(float, p), size) for p in v]
+    edges = {}
+    for i in range(4):
+        for j in range(i + 1, 4):
+            edges[i, j] = geo.addLine(points[i], points[j])
+    for row in f:
+        a, b, c = map(int, row)
+        opposite = next(i for i in range(4) if i not in (a, b, c))
+        if np.dot(np.cross(v[b] - v[a], v[c] - v[a]), v[opposite] - v[a]) > 0:
+            b, c = c, b
+        loop = [edges[min(i, j), max(i, j)] * (1 if i < j else -1)
+                for i, j in ((a, b), (b, c), (c, a))]
+        geo.addPlaneSurface([geo.addCurveLoop(loop)])
+    geo.synchronize()
+    return True
 
 
 def _mesh_gmsh_3d(
@@ -324,14 +391,15 @@ def _mesh_gmsh_3d(
         # Import surface mesh
         v = surface.vertices.astype(np.float64)
         f = surface.faces.astype(np.int32)
-        node_tags = np.arange(1, len(v) + 1, dtype=int)
-        surf = gmsh.model.addDiscreteEntity(2)          # the surface must exist before nodes are added to it
-        gmsh.model.mesh.addNodes(2, surf, node_tags, v.ravel().tolist(), [])
-        elem_tags = np.arange(1, len(f) + 1, dtype=int)
-        elem_nodes = (f + 1).ravel().tolist()
-        gmsh.model.mesh.addElementsByType(surf, 2, elem_tags.tolist(), elem_nodes)
-        gmsh.model.mesh.classifySurfaces(np.radians(feature_angle), True, True, np.pi)
-        gmsh.model.mesh.createGeometry()
+        if not _add_tetrahedron_geometry(gmsh, v, f, mesh_size_boundary):
+            node_tags = np.arange(1, len(v) + 1, dtype=int)
+            surf = gmsh.model.addDiscreteEntity(2)          # the surface must exist before nodes are added to it
+            gmsh.model.mesh.addNodes(2, surf, node_tags, v.ravel().tolist(), [])
+            elem_tags = np.arange(1, len(f) + 1, dtype=int)
+            elem_nodes = (f + 1).ravel().tolist()
+            gmsh.model.mesh.addElementsByType(surf, 2, elem_tags.tolist(), elem_nodes)
+            gmsh.model.mesh.classifySurfaces(np.radians(feature_angle), True, True, np.pi)
+            gmsh.model.mesh.createGeometry()
 
         surfs = gmsh.model.getEntities(2)
         if not surfs:
@@ -373,17 +441,20 @@ def _mesh_gmsh_3d(
         node_tags_out, coords_out, _ = gmsh.model.mesh.getNodes()
         coords_out = np.array(coords_out, dtype=np.float32).reshape(-1, 3)
 
+        # Gmsh node tags need not be contiguous or ordered.
+        tag_to_index = {int(tag): i for i, tag in enumerate(node_tags_out)}
+
         # Extract tets
         tet_tags, tet_nodes = gmsh.model.mesh.getElementsByType(4)
         tets = None
         if len(tet_nodes) > 0:
-            tets = np.array(tet_nodes, dtype=np.int32).reshape(-1, 4) - 1
+            tets = np.array([tag_to_index[int(tag)] for tag in tet_nodes], dtype=np.int32).reshape(-1, 4)
 
         # Extract surface triangles
         tri_tags, tri_nodes = gmsh.model.mesh.getElementsByType(2)
         surf_faces = np.array([], dtype=np.int32).reshape(0, 3)
         if len(tri_nodes) > 0:
-            surf_faces = np.array(tri_nodes, dtype=np.int32).reshape(-1, 3) - 1
+            surf_faces = np.array([tag_to_index[int(tag)] for tag in tri_nodes], dtype=np.int32).reshape(-1, 3)
 
         gmsh.finalize()
 

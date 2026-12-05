@@ -81,3 +81,8 @@ def uncertainty(models, inputs, **kwargs):
     """Estimate uncalibrated ensemble disagreement in physical output units."""
     from .surrogate_uncertainty import ensemble_predict
     return ensemble_predict(models, inputs, **kwargs)
+
+
+def calibrate(records, *, training_geometry_ids, alpha=0.1):
+    from .case_conformal import calibrate as calibrate_fields
+    return calibrate_fields(records, training_geometry_ids=training_geometry_ids, alpha=alpha)

@@ -1105,9 +1105,11 @@ def _is_number(s: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------- registry
+from .lsdyna import LSDynaBackend
+
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
-                                                     SU2Backend, MBDynBackend)
+                                                     SU2Backend, MBDynBackend, LSDynaBackend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

@@ -25,6 +25,11 @@ def save_spatial(handle, destination):
             "config": config, "mean": normalizer.mean.tolist(),
             "scale": normalizer.scale.tolist(), "training": handle.info(),
             "weights_sha256": hashlib.sha256(weights.read_bytes()).hexdigest()}
+    from dataclasses import asdict
+    from .geometry_features import GraphFeatures
+    features = getattr(handle.adapter, "graph_features", None)
+    if isinstance(features, GraphFeatures):
+        meta["graph_features"] = asdict(features)
     (root / "manifest.json").write_text(json.dumps(meta, indent=2, allow_nan=False), encoding="utf-8")
     return root
 
@@ -95,11 +100,17 @@ class LoadedSpatialModel:
         return self.normalizer.inverse(result)
 
 
-    def predict_mesh(self, path, *, feature_builder):
+    def predict_mesh(self, path, *, feature_builder=None):
         from .geometry_inputs import predict_mesh
+        if feature_builder is None:
+            from .geometry_features import GraphFeatures
+            spec = self.metadata.get("graph_features")
+            if spec is None:
+                raise ValueError("Artifact has no declared graph feature specification")
+            feature_builder = GraphFeatures(**spec)
         return predict_mesh(self, path, feature_builder=feature_builder)
 
-    def predict_cad(self, path, *, mesh_size, feature_builder, dimension=3):
+    def predict_cad(self, path, *, mesh_size, feature_builder=None, dimension=3):
         from tempfile import TemporaryDirectory
         from .geometry_inputs import mesh_step
         if self.architecture != "gnn":

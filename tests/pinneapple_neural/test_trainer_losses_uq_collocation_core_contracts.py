@@ -45,14 +45,14 @@ def test_supervised_and_combined_losses_by_hand():
     assert out["total"].item() == pytest.approx(2.0 * 5.0 + 4.0 * 0.25)
     assert out["physics_pde"].item() == pytest.approx(0.2) and out["supervised"].item() == pytest.approx(5.0)
 
-    def phys_pred(pred, batch):                     # the (pred, batch) form: tried second, after a TypeError
+    def phys_pred(pred, batch):                     # the (pred, batch) form: resolved before invocation
         return torch.abs(pred).mean()
-    hook = PhysicsLossHook(phys_pred)
+    hook = PhysicsLossHook(phys_pred, signature="pred_batch")
     assert hook(None, yh, {})["physics"].item() == pytest.approx(2.0)
 
 
 def test_build_loss_enables_physics_only_when_everything_agrees():
-    fn = lambda m, b: (torch.tensor(1.0), {})  # noqa: E731
+    fn = lambda model, batch: (torch.tensor(1.0), {})  # noqa: E731
     on = build_loss(problem_spec={"pde": "u_xx"}, model_capabilities={"supports_physics_loss": True},
                     weights={"data": 3.0, "pde": 0.5}, supervised_kind="mae", physics_loss_fn=fn)
     assert on.physics is not None and (on.w_supervised, on.w_physics) == (3.0, 0.5) and on.supervised.kind == "mae"

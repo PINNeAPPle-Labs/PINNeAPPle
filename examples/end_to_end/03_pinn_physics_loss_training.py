@@ -67,7 +67,7 @@ model = M()
 # ----------------------------
 combined = CombinedLoss(
     supervised=SupervisedLoss("mse"),
-    physics=PhysicsLossHook(physics_loss_fn),
+    physics=PhysicsLossHook(physics_loss_fn, signature="model_batch"),
     w_supervised=1.0,
     w_physics=1.0,
 )

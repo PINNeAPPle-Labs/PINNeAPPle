@@ -164,3 +164,8 @@ class LoadedSpatialModel:
         if fields.ndim < 2 or fields.shape[-1] != self.normalizer.mean.size:
             raise ValueError("Expected channel-last physical fields")
         return dict(calibration.interval(fields[..., channel]), channel=channel, unit=unit)
+
+
+    def verify_prediction(self, prediction, *, checks):
+        from .prediction_checks import verify_prediction
+        return verify_prediction(prediction, checks=checks)

@@ -254,6 +254,38 @@ def classify_study(text: str, *, has_data: bool = False, has_objective: bool = F
             score += 1.0
         if score > 0:
             out.append(StudyMatch(k.id, score, words))
+    # Contextual cues resolve generic simulation requests, not explicit specialist studies.
+    objectives = r"\b(?:reduz\w*|diminu\w*|minimiz\w*|aument\w*|maximiz\w*|melhor\w*|otimiz\w*|reduc\w*|lower\w*|decreas\w*|increas\w*|rais\w*|improv\w*|optimiz\w*|optimis\w*)\b"
+    variables = r"\b(?:variando|variar|em função de|em funcao de|escolh\w*|dimension\w*|varying|vary|as a function of|choos\w*|size|sizing)\b"
+    speed = r"\b(?:rápid\w*|rapid\w*|em tempo real|muitos cenários|muitos cenarios|milhares de casos|modelo reduzido|fast|many scenarios|thousands of cases|reduced[- ]order|real[- ]time)\b"
+    objective_match = re.search(objectives, t)
+    variable_match = re.search(variables, t)
+    speed_match = re.search(speed, t)
+    matches = {m.kind: m for m in out}
+    # The shared "tempo real" cue alone is not evidence of live assimilation.
+    twin = matches.get("twin")
+    if twin and twin.words == ["tempo real"] and speed_match and not has_data:
+        del matches["twin"]
+    generic_score = matches.get("simulation", StudyMatch("simulation", 0.0)).score
+    for kind, cues in (
+        ("design_optimization", [objective_match, variable_match] if objective_match and variable_match else []),
+        ("surrogate", [speed_match] if speed_match else []),
+    ):
+        if not cues:
+            continue
+        old = matches.get(kind, StudyMatch(kind, 0.0))
+        words = list(dict.fromkeys(old.words + [m.group() for m in cues]))
+        score = max(old.score, generic_score + 0.25)
+        matches[kind] = StudyMatch(kind, score, words)
+    out = list(matches.values())
+    # Explicit specialist evidence takes precedence over contextual-only inference.
+    specialists = [m for m in out if m.kind not in ("simulation", "surrogate", "design_optimization")]
+    if specialists:
+        for kind in ("design_optimization", "surrogate"):
+            candidate = matches.get(kind)
+            if candidate and not any(_hit(t, w) for w in STUDY_KINDS[kind].words) and not (kind == "design_optimization" and has_objective):
+                out.remove(candidate)
+                out.append(StudyMatch(kind, min(candidate.score, max(m.score for m in specialists)), candidate.words))
     out.sort(key=lambda m: (-m.score, _PRIORITY.index(m.kind)))
     return out or [StudyMatch("simulation", 0.0, [])]
 

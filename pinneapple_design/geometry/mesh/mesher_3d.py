@@ -234,6 +234,7 @@ def mesh_from_surface(
     algorithm_3d: int = 4,          # gmsh: 4=Frontal, 1=Delaunay
     feature_angle: float = 40.0,    # degrees: edges sharper than this stay sharp (box corners)
     gmsh_timeout: float = 120.0,
+    tetgen_timeout: float = 120.0,
 ) -> Mesh3D | None:
     """
     Generate a tetrahedral volume mesh from a closed 3D surface mesh.
@@ -255,10 +256,14 @@ def mesh_from_surface(
 
     gmsh_timeout      : positive wall-clock limit in seconds; raises TimeoutError on expiry
 
+    tetgen_timeout    : positive wall-clock limit for the fallback backend
+
     Returns
     -------
     Mesh3D or None
     """
+    if not math.isfinite(tetgen_timeout) or tetgen_timeout <= 0:
+        raise ValueError("tetgen_timeout must be finite and positive")
     bbox_diag = float(np.linalg.norm(surface.vertices.max(0) - surface.vertices.min(0)))
     if mesh_size <= 0.0:
         mesh_size = bbox_diag / 20.0
@@ -284,7 +289,7 @@ def mesh_from_surface(
         return result
 
     # ── Try tetgen/pyvista ────────────────────────────────────────────────────
-    result = _mesh_tetgen(surface, mesh_size=mesh_size)
+    result = _mesh_gmsh_bounded(surface, timeout=tetgen_timeout, backend="tetgen", mesh_size=mesh_size)
     if result is not None:
         return result
 
@@ -301,28 +306,28 @@ def mesh_from_surface(
     )
 
 
-def _mesh_gmsh_bounded(surface: MeshData, *, timeout: float, **kwargs: Any) -> Mesh3D | None:
+def _mesh_gmsh_bounded(surface: MeshData, *, timeout: float, backend: str = "gmsh", **kwargs: Any) -> Mesh3D | None:
     """Run native Gmsh in a separate interpreter, including from worker threads."""
     import json
     import importlib.util
 
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("gmsh_timeout must be finite and positive")
-    if importlib.util.find_spec("gmsh") is None:
+    if importlib.util.find_spec(backend) is None:
         return None
     with tempfile.TemporaryDirectory(prefix="pinneapple-gmsh-") as directory:
         root = Path(directory)
         np.savez(root / "input.npz", vertices=surface.vertices, faces=surface.faces)
-        (root / "options.json").write_text(json.dumps(kwargs), encoding="utf-8")
+        (root / "options.json").write_text(json.dumps(dict(kwargs, backend=backend)), encoding="utf-8")
         try:
             subprocess.run(
                 [sys.executable, "-m", "pinneapple_design.geometry.mesh._gmsh_worker", directory],
                 check=True, timeout=timeout, capture_output=True,
             )
         except subprocess.TimeoutExpired as exc:
-            raise TimeoutError(f"Gmsh exceeded {timeout:g} seconds") from exc
+            raise TimeoutError(f"{backend.capitalize()} exceeded {timeout:g} seconds") from exc
         except subprocess.CalledProcessError as exc:
-            logger.warning("Gmsh worker failed: %s", exc.stderr.decode(errors="replace")[-2000:])
+            logger.warning("%s worker failed: %s", backend, (exc.stderr or b"").decode(errors="replace")[-2000:])
             return None
         if not (root / "output.npz").exists():
             return None

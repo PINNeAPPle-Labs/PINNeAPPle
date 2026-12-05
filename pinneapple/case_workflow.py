@@ -39,7 +39,9 @@ class CaseWorkflow:
                           for rows in prepared.partitions.values() for row in rows}
             if inputs is None:
                 raise ValueError("Explicit inputs or compatible graph features required")
-            return SpatialAdapter(architecture, inputs=inputs, device=self.device)
+            adapter = SpatialAdapter(architecture, inputs=inputs, device=self.device)
+            adapter.graph_features = self.graph_features if architecture == 'gnn' else None
+            return adapter
         return NativeScalarAdapter(architecture, case_inputs=self.inputs,
                                    normalizer=prepared.normalizer,
                                    grid_shape=self.grid_shape, coords=self.shared_coords,

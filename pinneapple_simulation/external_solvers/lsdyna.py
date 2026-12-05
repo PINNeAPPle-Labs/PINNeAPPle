@@ -150,3 +150,41 @@ class LSDynaBackend(ExternalSolver):
         return SolverResults(backend=self.name, provenance={
             "d3plot": str(self.workdir / "d3plot"),
             "validation": "UNVERIFIED", "native_export_required": True})
+
+
+def d3plot_to_upd(path, *, units):
+    """Import native transient mesh data without casting IDs or remeshing."""
+    from lasso.dyna import D3plot, ArrayType
+    from pinneapple_data.physical_sample import PhysicalSample
+    if not isinstance(units, dict) or not all(
+        isinstance(units.get(k), str) and units[k].strip()
+        for k in ("length", "time", "mass")
+    ):
+        raise ValueError("Declare consistent length, time and mass units")
+    source = Path(path).resolve(strict=True)
+    raw = D3plot(str(source)).arrays
+    t = np.asarray(raw[ArrayType.global_timesteps])
+    x = np.asarray(raw[ArrayType.node_coordinates])
+    u = np.asarray(raw[ArrayType.node_displacement])
+    deformed = check_trajectory(t, x, u)
+    topology = {}
+    for kind in ("shell", "solid", "beam", "tshell"):
+        key = getattr(ArrayType, f"element_{kind}_node_indexes", None)
+        if key is not None and key in raw:
+            conn = np.asarray(raw[key])
+            if conn.size:
+                if (conn.ndim != 2 or conn.dtype.kind not in "iu"
+                        or conn.min() < 0 or conn.max() >= len(x)):
+                    raise ValueError(f"Invalid {kind} connectivity")
+                topology[kind] = conn
+    if not topology:
+        raise ValueError("No supported native element connectivity")
+    native = {str(k): np.asarray(v) for k, v in raw.items()}
+    return PhysicalSample(
+        state={"displacement": u, "deformed_coordinates": deformed},
+        geometry={"reference_coordinates": x, "connectivity": topology},
+        domain={"type": "mesh", "time": t, "state_axes": ("time", "node", "component")},
+        schema={"units": dict(units), "topology_encoding": "native_zero_based"},
+        provenance={"source": "LS-DYNA", "path": str(source), "validation": "UNVERIFIED"},
+        extras={"native_arrays": native},
+    )

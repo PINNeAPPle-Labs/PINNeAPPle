@@ -82,3 +82,71 @@ def export_dataset(path, destination, *, units):
                     for k, v in arrays.items()}}
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return dest
+
+
+from .contract import (ExternalSolver, Requirement, EXECUTABLE, LICENCE, VERSION,
+                       OPAQUE, CaseUnsupported, SolverError, RunHandle,
+                       SolverResults, classify_run)
+
+
+class LSDynaBackend(ExternalSolver):
+    """Experimental SMP backend for trusted, already staged keyword decks."""
+    name = kind = "lsdyna"
+    converged_markers = (r"(?i)normal termination",)
+    divergence_markers = (r"(?i)negative volume", r"(?i)failed to converge")
+
+    def __init__(self, workdir=None, *, executable="ls-dyna", log_name="solver.log"):
+        super().__init__(workdir, log_name=log_name)
+        self.executable = executable
+
+    def _requirements(self):
+        exe = shutil.which(str(self.executable))
+        return (Requirement(EXECUTABLE, "LS-DYNA", bool(exe), exe or "not found",
+                            "Install a licensed SMP executable and specify executable"),
+                Requirement(LICENCE, "LS-DYNA licence", True, "checked by solver", verified=False),
+                Requirement(VERSION, "LS-DYNA version", True, "not probed", verified=False))
+
+    def prepare(self, case):
+        self._require_case_supported(case, physics=(OPAQUE,))
+        if not case.source:
+            raise CaseUnsupported("A staged keyword deck is required")
+        deck = Path(case.source).resolve()
+        if not deck.is_file() or deck.suffix.lower() not in (".k", ".key"):
+            raise CaseUnsupported("Expected a .k or .key file")
+        if deck.parent != self.workdir.resolve():
+            raise CaseUnsupported("Stage the deck and its includes in workdir before prepare")
+        if any(self.workdir.glob("d3plot*")):
+            raise CaseUnsupported("Use a fresh run directory")
+        ncpu = case.parameters.get("ncpu", 1)
+        if isinstance(ncpu, bool) or not isinstance(ncpu, Integral) or ncpu < 1:
+            raise CaseUnsupported("ncpu must be a positive integer")
+        self.deck = deck
+        self.case = case
+        return self.workdir
+
+    def _start(self, timeout):
+        if timeout is not None:
+            raise SolverError("Use wait(timeout=...) and cancel() for asynchronous LS-DYNA")
+        if self.handle is not None or any(self.workdir.glob("d3plot*")):
+            raise SolverError("Use a fresh backend and run directory")
+        exe = self.check_environment().raise_if_missing().executable
+        argv = [str(Path(exe).resolve()), f"i={self.deck.name}",
+                f"ncpu={self.case.parameters.get('ncpu', 1)}"]
+        process = self._spawn(argv)
+        return RunHandle.new(self.name, self.workdir, argv=argv,
+                             log_path=self.log_path, process=process)
+
+    def _classify(self, handle, returncode):
+        output = self.workdir / "d3plot"
+        return classify_run(backend=self.name, log=handle.read_log(),
+                            returncode=returncode, converged=self.converged_markers,
+                            divergence=self.divergence_markers,
+                            artefacts={"d3plot": output.is_file() and output.stat().st_size > 0},
+                            elapsed_s=handle.elapsed_s)
+
+    def _results(self):
+        # Keep native topology and time axes in the separate lossless export.
+        # The generic grid UPD contract cannot represent them faithfully yet.
+        return SolverResults(backend=self.name, provenance={
+            "d3plot": str(self.workdir / "d3plot"),
+            "validation": "UNVERIFIED", "native_export_required": True})

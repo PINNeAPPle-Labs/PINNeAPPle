@@ -66,3 +66,9 @@ def benchmark(config, *, architectures, workflow=None, seeds=(0, 1, 2), budget_s
         "family": "auto", "candidates": candidates,
     }
     return pipeline(config).run()
+
+
+def load(destination, *, device="cpu"):
+    """Restore spatial network, normalizer and artifact metadata."""
+    from .surrogate_artifacts import load_spatial
+    return load_spatial(destination, device=device)

@@ -744,6 +744,7 @@ _SUBMODULES = {
     "export":    "pinneapple_tools.model_export",
     # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
     "pipeline":  "pinneapple.pipeline",
+    "surrogate": "pinneapple.surrogate",
     # quantum
     "quantum":   "pinneapple_quantum",
     # new features (v0.5)

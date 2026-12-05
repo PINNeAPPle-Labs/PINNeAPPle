@@ -41,3 +41,23 @@ def test_failed_trial():
     result = benchmark_prepared({"a": dataset()}, adapter_factories={"a": lambda d: None}, seeds=[0])
     assert result.trials[0]["status"] == "failed"
     assert result.leaderboard()[0]["completed"] == 0
+
+
+def test_verification_incomplete_coverage():
+    result = benchmark_prepared({"a": dataset()},
+        adapter_factories={"a": lambda d: Adapter(1)}, seeds=[0],
+        verification_cases=lambda *args: [])
+    row = result.trials[0]
+    assert row["status"] == "ok"
+    assert row["verification_status"] == "NOT_EVALUATED"
+    assert "held-out" in row["verification_error"]
+
+
+def test_verification_callback_failure():
+    def fail(*args):
+        raise RuntimeError("missing prediction")
+    result = benchmark_prepared({"a": dataset()},
+        adapter_factories={"a": lambda d: Adapter(1)}, seeds=[0],
+        verification_cases=fail)
+    assert result.trials[0]["verification_status"] == "NOT_EVALUATED"
+    assert "missing prediction" in result.trials[0]["verification_error"]

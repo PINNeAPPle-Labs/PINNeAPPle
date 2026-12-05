@@ -17,6 +17,8 @@ from pinneapple_flow.studies import classify_study
     ("Criar um modelo reduzido", "surrogate"),
     ("Simular em tempo real", "surrogate"),
     ("Calculate the drag of a car", "simulation"),
+    ("Calculate the drag fast", "simulation"),
+    ("Simular rapidamente o escoamento", "simulation"),
     ("Calcular o arrasto de um carro", "simulation"),
     ("Identify unknown parameters from measurements using a fast simulator", "inverse"),
     ("Digital twin with live data and fast simulation", "twin"),

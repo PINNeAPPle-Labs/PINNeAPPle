@@ -23,6 +23,18 @@ class BenchmarkResult:
                       r["validation_rmse_mean"] if r["validation_rmse_mean"] is not None else math.inf))
 
 
+    def best(self, *, verified_only=True):
+        """Rank by validation only; require every seed to pass when verified_only."""
+        for row in self.leaderboard():
+            trials = [t for t in self.trials if t["architecture"] == row["architecture"]]
+            if not trials or any(t["status"] != "ok" for t in trials):
+                continue
+            if verified_only and any(t.get("verification_status") != "APPROVED" for t in trials):
+                continue
+            return row
+        raise ValueError("No eligible benchmark candidate")
+
+
 def benchmark_prepared(datasets, *, adapter_factories, seeds=(0, 1, 2), budget_seconds=60., verification_cases=None, required_gates=("accuracy", "boundary", "residual"), verification_options=None):
     if not datasets or set(datasets) != set(adapter_factories):
         raise ValueError("Provide one dataset and adapter factory per architecture")

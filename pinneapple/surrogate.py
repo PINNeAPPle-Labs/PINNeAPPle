@@ -75,3 +75,9 @@ def load(destination, *, device="cpu", raw=False):
     if raw:
         return network, normalizer, metadata
     return LoadedSpatialModel(network, normalizer, metadata, device)
+
+
+def uncertainty(models, inputs, **kwargs):
+    """Estimate uncalibrated ensemble disagreement in physical output units."""
+    from .surrogate_uncertainty import ensemble_predict
+    return ensemble_predict(models, inputs, **kwargs)

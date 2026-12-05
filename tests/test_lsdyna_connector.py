@@ -16,3 +16,47 @@ def test_missing_executable(tmp_path):
     deck.write_text("*KEYWORD\n*END\n")
     with pytest.raises(FileNotFoundError):
         run_case(deck, str(tmp_path / "missing"))
+
+
+@pytest.mark.parametrize("ncpu", [0, -1, True, 1.5])
+def test_invalid_cpu(tmp_path, ncpu):
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    with pytest.raises(ValueError):
+        run_case(deck, "missing", ncpu=ncpu)
+
+
+@pytest.mark.parametrize("timeout", [0, -1, True, float("nan"), float("inf")])
+def test_invalid_timeout(tmp_path, timeout):
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    with pytest.raises(ValueError):
+        run_case(deck, "missing", timeout=timeout)
+
+
+def test_stale_split_output(tmp_path, monkeypatch):
+    import shutil
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    (tmp_path / "d3plot01").write_bytes(b"old")
+    monkeypatch.setattr(shutil, "which", lambda _: "/fake/solver")
+    with pytest.raises(FileExistsError):
+        run_case(deck, "solver")
+
+
+def test_empty_solver_output(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    deck = tmp_path / "case.k"
+    deck.write_text("*KEYWORD\n*END\n")
+    monkeypatch.setattr(shutil, "which", lambda _: "/fake/solver")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: (tmp_path / "d3plot").touch())
+    with pytest.raises(RuntimeError):
+        run_case(deck, "solver")
+
+
+def test_invalid_units(tmp_path):
+    from pinneapple_simulation.external_solvers.lsdyna import export_dataset
+    with pytest.raises(ValueError):
+        export_dataset("missing", tmp_path / "dataset", units={"length": "", "time": "s", "mass": "kg"})
+    assert not (tmp_path / "dataset").exists()

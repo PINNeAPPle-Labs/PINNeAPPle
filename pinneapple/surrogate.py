@@ -86,3 +86,9 @@ def uncertainty(models, inputs, **kwargs):
 def calibrate(records, *, training_geometry_ids, alpha=0.1):
     from .case_conformal import calibrate as calibrate_fields
     return calibrate_fields(records, training_geometry_ids=training_geometry_ids, alpha=alpha)
+
+
+def demo(problem="heat_transfer", **kwargs):
+    """Run a reproducible analytical surrogate demonstration."""
+    from .surrogate_demo import demo as run_demo
+    return run_demo(problem, **kwargs)

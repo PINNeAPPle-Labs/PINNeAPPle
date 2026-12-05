@@ -509,7 +509,12 @@ def _mesh_tetgen(surface: MeshData, *, mesh_size: float) -> Mesh3D | None:
                                 t[:, [0, 2, 3]], t[:, [1, 2, 3]]])
         _, first, counts = np.unique(np.sort(faces, axis=1), axis=0,
                                      return_index=True, return_counts=True)
-        boundary = faces[first[counts == 1]]
+        indices = first[counts == 1]
+        boundary = faces[indices].copy()
+        opposite = np.concatenate([t[:, 3], t[:, 2], t[:, 1], t[:, 0]])[indices]
+        a, b, c = (v[boundary[:, i]].astype(np.float64) for i in range(3))
+        inward = np.einsum("ij,ij->i", np.cross(b-a, c-a), v[opposite]-a) > 0
+        boundary[inward] = boundary[inward][:, [0, 2, 1]]
         return Mesh3D(
             vertices=v,
             tets=t,

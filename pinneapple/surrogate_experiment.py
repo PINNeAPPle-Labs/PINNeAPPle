@@ -10,6 +10,7 @@ import numpy as np
 class ExperimentResult:
     models: dict = field(default_factory=dict)
     records: list = field(default_factory=list)
+    fields: dict = field(default_factory=dict)
 
     def report(self):
         return list(self.records)
@@ -28,10 +29,27 @@ class ExperimentResult:
         fig.tight_layout()
         return fig
 
+    def show_fields(self, architecture):
+        import matplotlib.pyplot as plt
+        ref, pred = self.fields[architecture]
+        fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+        lo, hi = min(ref.min(), pred.min()), max(ref.max(), pred.max())
+        for ax, values, title in zip(axes, (ref, pred, abs(pred-ref)),
+                                     ("Reference", "Prediction", "Absolute error")):
+            limits = {} if title == "Absolute error" else dict(vmin=lo, vmax=hi)
+            im = ax.imshow(values.T, origin="lower", **limits)
+            ax.set_title(title)
+            fig.colorbar(im, ax=ax)
+        fig.suptitle(architecture.upper())
+        fig.tight_layout()
+        return fig
+
     def save(self, destination):
         path = Path(destination)
         path.mkdir(parents=True, exist_ok=True)
         self.show().savefig(path / "benchmark.png", dpi=180)
+        for name in self.fields:
+            self.show_fields(name).savefig(path / f"{name}_fields.png", dpi=180)
         (path / "report.json").write_text(json.dumps(self.records, indent=2, allow_nan=False))
         return path
 
@@ -63,12 +81,15 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
                 raise ValueError("Candidate partitions differ")
             expected = partitions
             errors = []
+            example = None
             for row in model.dataset.partitions["test"]:
                 pred = np.asarray(model.predict(row), dtype=float)
                 if reference is None:
                     raise ValueError("Explicit physical reference callback required")
                 ref = np.asarray(reference(row), dtype=float)
                 if reference_grid and pred.size == ref.size:
+                    if example is None and ref.ndim == 2:
+                        example = (ref.copy(), pred.reshape(ref.shape).copy())
                     ref = ref.reshape(pred.shape)
                 if pred.shape != ref.shape or not np.isfinite(pred).all() or not np.isfinite(ref).all():
                     raise ValueError("Invalid prediction/reference contract")
@@ -79,6 +100,8 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
             if verification_builder is not None:
                 model.verify(builder=verification_builder)
             result.models[name] = model
+            if example is not None:
+                result.fields[name] = example
             result.records.append(dict(architecture=name, status="COMPLETED",
                 rmse=rmse, seconds=time.monotonic()-start,
                 verification=model.verification_status))

@@ -1,6 +1,8 @@
 """Experimental LS-DYNA interoperability; no solver binaries distributed."""
 from pathlib import Path
 import subprocess
+import math
+from numbers import Integral, Real
 import shutil
 import hashlib
 import json
@@ -10,19 +12,22 @@ import numpy as np
 def run_case(deck, executable, *, ncpu=1, timeout=3600):
     """Run a trusted, staged deck in its own directory with a licensed SMP solver."""
     deck = Path(deck).resolve(strict=True)
-    if deck.suffix.lower() not in (".k", ".key") or ncpu < 1 or timeout <= 0:
+    if (not deck.is_file() or deck.suffix.lower() not in (".k", ".key")
+            or isinstance(ncpu, bool) or not isinstance(ncpu, Integral) or ncpu < 1
+            or isinstance(timeout, bool) or not isinstance(timeout, Real)
+            or not math.isfinite(timeout) or timeout <= 0):
         raise ValueError("Invalid deck or execution configuration")
     exe = shutil.which(str(executable))
     if exe is None:
         raise FileNotFoundError(executable)
-    if (deck.parent / "d3plot").exists():
+    if any(deck.parent.glob("d3plot*")):
         raise FileExistsError("Use a fresh case directory")
     with (deck.parent / "pinneapple-lsdyna.log").open("x") as log:
         subprocess.run([str(Path(exe).resolve()), f"i={deck.name}", f"ncpu={ncpu}"],
                        cwd=deck.parent, stdout=log, stderr=subprocess.STDOUT,
                        timeout=timeout, check=True)
     output = deck.parent / "d3plot"
-    if not output.is_file():
+    if not output.is_file() or output.stat().st_size == 0:
         raise RuntimeError("Solver produced no d3plot")
     return output
 
@@ -54,14 +59,14 @@ def check_trajectory(time, coordinates, displacement):
 
 def export_dataset(path, destination, *, units):
     """Lossless numeric array export with explicit user-declared units."""
-    if not units or not all(k in units for k in ("length", "time", "mass")):
+    if not isinstance(units, dict) or not all(isinstance(units.get(k), str) and units[k].strip() for k in ("length", "time", "mass")):
         raise ValueError("Declare consistent length, time and mass units")
     source = Path(path).resolve(strict=True)
     dest = Path(destination)
-    dest.mkdir(parents=True, exist_ok=False)
     arrays = read_d3plot(source)
     if not arrays or any(a.dtype.kind not in "biufc" for a in arrays.values()):
         raise ValueError("Unsupported nonnumeric or empty result")
+    dest.mkdir(parents=True, exist_ok=False)
     np.savez_compressed(dest / "fields.npz", **arrays)
     files = sorted(p for p in source.parent.glob(source.name + "*") if p.is_file())
     hashes = {}

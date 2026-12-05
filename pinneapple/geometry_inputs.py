@@ -49,5 +49,6 @@ def predict_mesh(model, path, *, feature_builder):
         raise ValueError("Mesh inference currently requires GNN")
     points, edges = read_mesh(path)
     features = feature_builder(points, edges)
-    return {"coordinates": points, "edges": edges,
+    applicability = model.applicability(points, edges)
+    return {"coordinates": points, "edges": edges, "applicability": applicability,
             "fields": model.predict(features, coordinates=points, edges=edges)}

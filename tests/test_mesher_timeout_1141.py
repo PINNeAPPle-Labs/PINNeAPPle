@@ -50,3 +50,28 @@ def test_tetgen_timeout_propagates(monkeypatch):
 def test_invalid_tetgen_timeout(value):
     with pytest.raises(ValueError, match="tetgen_timeout"):
         M.mesh_from_surface(tetrahedron(), tetgen_timeout=value)
+
+def test_tetgen_boundary_orientation():
+    pytest.importorskip("pyvista")
+    pytest.importorskip("tetgen")
+    mesh = M._mesh_gmsh_bounded(tetrahedron(), timeout=30, backend="tetgen", mesh_size=0.2)
+    assert mesh is not None
+    assert mesh.n_tets > 0
+    assert mesh.tet_volumes().sum() == pytest.approx(1 / 6, rel=1e-5)
+    faces = mesh.surface_faces
+    assert faces.min() >= 0 and faces.max() < len(mesh.vertices)
+    a, b, c = (mesh.vertices[faces[:, i]] for i in range(3))
+    center = np.array([0.25, 0.25, 0.25])
+    assert np.all(np.einsum("ij,ij->i", np.cross(b-a, c-a), a-center) > 0)
+
+
+def test_real_subprocess_timeout(monkeypatch):
+    import importlib.util
+    import sys
+    original_run = subprocess.run
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object())
+    def run_sleeping_worker(args, **kwargs):
+        return original_run([sys.executable, "-c", "import time; time.sleep(30)"], **kwargs)
+    monkeypatch.setattr(M.subprocess, "run", run_sleeping_worker)
+    with pytest.raises(TimeoutError, match="Gmsh exceeded"):
+        M.mesh_from_surface(tetrahedron(), gmsh_timeout=0.2)

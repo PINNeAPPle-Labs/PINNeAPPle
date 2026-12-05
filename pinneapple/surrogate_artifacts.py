@@ -33,6 +33,11 @@ def save_spatial(handle, destination):
     if handle.architecture == "gnn":
         from .geometry_applicability import fit_envelope
         meta["geometry_envelope"] = fit_envelope(handle.dataset.partitions["train"])
+    report = getattr(handle, "verification_report", None)
+    if report is not None:
+        evidence = json.dumps(report, sort_keys=True, indent=2, allow_nan=False).encode("utf-8")
+        (root / "verification.json").write_bytes(evidence)
+        meta["verification_sha256"] = hashlib.sha256(evidence).hexdigest()
     (root / "manifest.json").write_text(json.dumps(meta, indent=2, allow_nan=False), encoding="utf-8")
     return root
 
@@ -45,6 +50,11 @@ def load_spatial(destination, *, device="cpu"):
     meta = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if meta["format_version"] != 1:
         raise ValueError("Unsupported artifact version")
+    if "verification_sha256" in meta:
+        evidence = (root / "verification.json").read_bytes()
+        if hashlib.sha256(evidence).hexdigest() != meta["verification_sha256"]:
+            raise ValueError("Verification evidence checksum mismatch")
+        meta["historical_verification"] = json.loads(evidence)
     weights = root / "weights.pt"
     if hashlib.sha256(weights.read_bytes()).hexdigest() != meta["weights_sha256"]:
         raise ValueError("Weight checksum mismatch")

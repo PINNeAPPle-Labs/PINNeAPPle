@@ -37,3 +37,7 @@ class SurrogateModel:
         report = verify_cases(cases, required=required, options=options)
         self.verification_status = report.status
         return report
+
+    def save(self, destination):
+        from .surrogate_artifacts import save_spatial
+        return save_spatial(self, destination)

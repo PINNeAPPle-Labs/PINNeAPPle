@@ -92,3 +92,9 @@ def demo(problem="heat_transfer", **kwargs):
     """Run a reproducible analytical surrogate demonstration."""
     from .surrogate_demo import demo as run_demo
     return run_demo(problem, **kwargs)
+
+
+def experiment(data, **kwargs):
+    """Compare architectures on explicitly configured user case datasets."""
+    from .surrogate_experiment import run
+    return run(data, **kwargs)

@@ -501,11 +501,19 @@ def _mesh_tetgen(surface: MeshData, *, mesh_size: float) -> Mesh3D | None:
         grid = tet.grid
         v = np.array(grid.points, dtype=np.float32)
         cells = grid.cells_dict.get(10, np.array([]).reshape(0, 4))  # VTK_TETRA=10
-        t = np.array(cells, dtype=np.int32) if len(cells) > 0 else None
+        if not len(cells):
+            return None
+        t = np.array(cells, dtype=np.int32)
+        # Derive boundary connectivity from the actual output grid, not input indices.
+        faces = np.concatenate([t[:, [0, 1, 2]], t[:, [0, 1, 3]],
+                                t[:, [0, 2, 3]], t[:, [1, 2, 3]]])
+        _, first, counts = np.unique(np.sort(faces, axis=1), axis=0,
+                                     return_index=True, return_counts=True)
+        boundary = faces[first[counts == 1]]
         return Mesh3D(
             vertices=v,
             tets=t,
-            surface_faces=surface.faces.astype(np.int32),
+            surface_faces=boundary,
             meta={"backend": "tetgen"},
         )
     except Exception as exc:

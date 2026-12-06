@@ -121,7 +121,16 @@
       "n_designs": 80,
       "n_points": 10240,
       "n_parameters": 2,
-      "n_neighbourhood_features": 15
+      "n_neighbourhood_features": 15,
+      "dtypes": {
+        "params": "float64[2]",
+        "conditioning": "float32[1]",
+        "points": "float32[2]",
+        "normals": "float32[2]",
+        "target": "float32[2]",
+        "local": "float32[15]",
+        "offsets": "int64"
+      }
     }
   },
   "cost": {
@@ -145,8 +154,8 @@
     "solver": "openfoam",
     "library_version": "1.0.1",
     "seed": 0,
-    "data_hash": "sha256:9e76b191a0ef9d25bdcf949c5acb5690fd58328b2cae9ead8dadff93d3137f23",
-    "commit": "0f10930d292798535f89cafc2812a50b88fe480d",
+    "data_hash": "sha256:50cc88f71ed8ff1808c8d9923dd49ef9faf1f3ad8a825116933b3d1145028b2b",
+    "commit": "e7a84b215c8f4a763a3ca7f80d42aa1db6852943",
     "mesh": {
       "note": "the mesh belongs to the reference's own case; the cell count and the mesh hash are recorded by the campaign that produced this dataset, not shipped with the model"
     }
@@ -207,6 +216,6 @@
     "reason": "experimental tier: shipped as a reproducible base (weights, card, held-out sample, fine-tune hook) with the family's own verdict REVIEW and the measured held-out error on the card; not a verified model and not to be used as one without independent review",
     "by": "scripts/zoo/build_lpm.py",
     "decision": "REVIEW",
-    "at": "2026-12-03T21:11:33.706946+00:00"
+    "at": "2026-12-04T01:28:07.056381+00:00"
   }
 }

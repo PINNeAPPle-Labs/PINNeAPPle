@@ -13,3 +13,22 @@ def library(*, catalog=True):
     register_operators(registry)
     register_laws(registry)
     return registry
+
+from .equation_editor import substitute, remove_term, simplify, differentiate
+
+def restore_library(path):
+    """Restore only handlers from identical trusted builtin definitions."""
+    restored=load_registry(path)
+    trusted=library(catalog=False)
+    for e in trusted.search():
+        try:
+            actual=restored.load(e.id,e.version)
+        except KeyError:
+            continue
+        if actual.ref()!=e.ref():
+            continue
+        for op in trusted.capabilities(e.ref()):
+            def handler(_ref=e.ref(), _op=op, **kwargs):
+                return trusted.execute(_ref,_op,**kwargs)
+            restored.bind(actual.ref(),op,handler)
+    return restored

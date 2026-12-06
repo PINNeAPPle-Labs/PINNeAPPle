@@ -8,10 +8,13 @@ from .differential_equations import compile_differential
 from .foundation_verification import verify_equation
 from .entity_storage import save_registry, load_registry
 
+from .engineering_equations import register_engineering, catalog_variants
+
 def library(*, catalog=True):
     registry=build_library(catalog=catalog)
     register_operators(registry)
     register_laws(registry)
+    register_engineering(registry)
     return registry
 
 from .equation_editor import substitute, remove_term, simplify, differentiate

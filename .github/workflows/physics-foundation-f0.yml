@@ -1,0 +1,38 @@
+name: Physics foundation F0 audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/*physics_foundation.py'
+      - 'pinneapple_physics/library.py'
+      - 'tests/pinneapple_physics/test_physics_library.py'
+      - '.github/workflows/physics-foundation-f0.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Static census
+        run: python scripts/audit_physics_foundation.py --output /tmp/physics-source-inventory.json
+      - name: Install
+        run: python -m pip install -e . pytest
+      - name: Reconcile registries
+        run: python scripts/reconcile_physics_foundation.py --output /tmp/physics-registry-inventory.json
+      - name: Regression tests
+        run: python -m pytest tests/pinneapple_physics/test_physics_library.py -q --junitxml=/tmp/physics-f0-tests.xml
+      - name: Collect evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: physics-f0-evidence
+          path: |
+            /tmp/physics-source-inventory.json
+            /tmp/physics-registry-inventory.json
+            /tmp/physics-f0-tests.xml
+          if-no-files-found: error

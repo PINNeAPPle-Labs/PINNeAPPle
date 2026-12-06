@@ -10,11 +10,14 @@ from .entity_storage import save_registry, load_registry
 
 from .engineering_equations import register_engineering, catalog_variants
 
+from .coupled_foundation import register_coupled, compile_model
+
 def library(*, catalog=True):
     registry=build_library(catalog=catalog)
     register_operators(registry)
     register_laws(registry)
     register_engineering(registry)
+    register_coupled(registry)
     return registry
 
 from .equation_editor import substitute, remove_term, simplify, differentiate

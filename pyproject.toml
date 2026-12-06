@@ -272,14 +272,10 @@ noether = [
 ]
 
 # PINN factory (symbolics)
-pinn = [
-  "sympy>=1.12",
-]
+pinn = [] # compatibility alias: SymPy is in the base
 
 # Uncertainty Quantification
-uq = [
-  "scipy>=1.10",
-]
+uq = [] # compatibility alias: SciPy is in the base
 
 # REST API server
 serve = [
@@ -458,10 +454,7 @@ all = [
 ]
 
 # Visualisation (CFD-style plots, animations)
-viz = [
-  "matplotlib>=3.8",
-  "scipy>=1.10",
-]
+viz = [] # compatibility alias: both dependencies are in the base
 
 # Interactive 3-D (optional, not required for basic viz)
 viz_interactive = [

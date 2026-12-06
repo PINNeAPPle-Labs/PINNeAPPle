@@ -227,7 +227,7 @@ def train_generic_inspection_pinn(
     train_loader = DataLoader(train_ds, batch_size=min(batch_size, len(train_ds)), shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=min(batch_size, len(val_ds)), shuffle=False)
 
-    physics_hook = PhysicsLossHook(physics_loss_fn) if physics_loss_fn is not None else None
+    physics_hook = PhysicsLossHook(physics_loss_fn, signature="model_batch") if physics_loss_fn is not None else None
     combined = CombinedLoss(
         supervised=SupervisedLoss("mse"),
         physics=physics_hook,

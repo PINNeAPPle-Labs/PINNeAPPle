@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import inspect
+import warnings
 from typing import Any
 
 import torch
@@ -43,21 +45,45 @@ class SupervisedLoss:
 @dataclass
 class PhysicsLossHook:
     physics_loss_fn: Any
+    signature: str | None = None
+    _resolved_signature: str = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if self.signature is not None:
+            if self.signature not in ("model_batch", "pred_batch"):
+                raise ValueError("signature must be model_batch or pred_batch")
+            self._resolved_signature = self.signature
+            return
+        target = self.physics_loss_fn
+        if isinstance(target, nn.Module):
+            target = target.forward
+        try:
+            params = list(inspect.signature(target).parameters.values())
+        except (TypeError, ValueError):
+            params = []
+        first = next((p.name.lower() for p in params if p.kind in (
+            inspect.Parameter.POSITIONAL_ONLY,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+        )), "")
+        if first in ("pred", "prediction", "predictions", "y_hat", "y_pred", "output", "outputs"):
+            self._resolved_signature = "pred_batch"
+        else:
+            self._resolved_signature = "model_batch"
+            if first not in ("model", "net", "network", "module"):
+                warnings.warn(
+                    "Ambiguous physics loss signature; assuming model_batch. "
+                    "Set signature explicitly.",
+                    DeprecationWarning, stacklevel=2,
+                )
 
     def __call__(self, model: nn.Module, y_hat: Any, batch: dict[str, Any]) -> dict[str, torch.Tensor]:
-        # keep y_hat as-is; some physics hooks may want ModelOutput
-        fn = self.physics_loss_fn
-        out: dict[str, torch.Tensor] = {}
-        try:
-            loss, comps = fn(model, batch)
-            out["physics"] = loss
-            for k, v in (comps or {}).items():
-                if isinstance(v, (float, int)):
-                    out[f"physics_{k}"] = torch.tensor(float(v), device=loss.device)
-        except TypeError:
-            pred = _unwrap_pred(y_hat)
-            loss = fn(pred, batch)
-            out["physics"] = loss
+        arg = model if self._resolved_signature == "model_batch" else _unwrap_pred(y_hat)
+        result = self.physics_loss_fn(arg, batch)
+        loss, comps = result if isinstance(result, tuple) else (result, {})
+        out = {"physics": loss}
+        for k, v in (comps or {}).items():
+            if isinstance(v, (float, int)):
+                out[f"physics_{k}"] = torch.tensor(float(v), device=loss.device)
         return out
 
 
@@ -97,6 +123,7 @@ def build_loss(
     weights: dict[str, float] | None = None,
     supervised_kind: str = "mse",
     physics_loss_fn: Any | None = None,
+    physics_loss_signature: str | None = None,
 ) -> CombinedLoss:
     """Helper to build a CombinedLoss for Arena.
 
@@ -142,6 +169,6 @@ def build_loss(
 
     physics_hook = None
     if supports_phy and has_physics and physics_loss_fn is not None:
-        physics_hook = PhysicsLossHook(physics_loss_fn=physics_loss_fn)
+        physics_hook = PhysicsLossHook(physics_loss_fn=physics_loss_fn, signature=physics_loss_signature)
 
     return CombinedLoss(supervised=sup, physics=physics_hook, w_supervised=w_sup, w_physics=w_phy)

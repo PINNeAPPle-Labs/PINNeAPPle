@@ -126,7 +126,7 @@ def main() -> None:
 
     combined = CombinedLoss(
         supervised=SupervisedLoss("mse"),
-        physics=PhysicsLossHook(ode_residual_loss),
+        physics=PhysicsLossHook(ode_residual_loss, signature="model_batch"),
         w_supervised=1.0,
         w_physics=0.25,  # trade-off knob
     )

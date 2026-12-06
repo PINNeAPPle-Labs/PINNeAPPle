@@ -219,6 +219,7 @@ except Exception:
 # ``get_solver("calculix")`` works with no other import; nothing here imports an external tool.
 from .backends import (
     BACKEND_CLASSES,
+    LSDynaBackend,
     BACKENDS,
     AnsysFluentBackend,
     CalculiXBackend,
@@ -273,7 +274,7 @@ __all__ = [
     "ExternalSolver", "SolverError", "SolverUnavailable", "CaseUnsupported", "RunUnusable", "classify_run",
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
-    "MBDynBackend", "SU2Backend",
+    "MBDynBackend", "SU2Backend", "LSDynaBackend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

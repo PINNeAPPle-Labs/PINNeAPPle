@@ -9,3 +9,10 @@ def test_analytical_evidence():
     assert sn_life(100,[(100,1e6),(200,1e4)])==pytest.approx(1e6)
     with pytest.raises(ValueError):
         sn_life(300,[(100,1e6),(200,1e4)])
+
+
+def test_convergence():
+    from pinneapple_simulation.external_solvers.calculix.industrial import convergence_study, structural_evidence
+    assert convergence_study([.4,.2,.1],lambda h:1+h*h)["status"]=="FAIL"
+    assert convergence_study([.2,.1,.05],lambda h:1+h*h)["status"]=="PASS"
+    assert structural_evidence()["reference"]=="NOT_RUN"

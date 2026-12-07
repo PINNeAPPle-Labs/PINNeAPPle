@@ -34,9 +34,9 @@ def solve(problem, *, inputs, full_wave_runner=None):
     formulation,reason=problem.formulation()
     kwargs=dict(inputs)
     if formulation=="FDTD":
-        if full_wave_runner is None:
+        if full_wave_runner is None and not kwargs:
             return {"status":"not_run","formulation":formulation,"reason":"FDTD setup required"}
-        result=full_wave_runner(**kwargs)
+        result=(full_wave_runner or run_fdtd)(**kwargs)
     elif formulation=="potential":
         result=solve_electrostatic(**kwargs)
     elif formulation=="A":

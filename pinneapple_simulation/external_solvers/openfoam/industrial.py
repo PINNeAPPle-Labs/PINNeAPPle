@@ -145,3 +145,47 @@ def cylinder_reference_check(cd, *, reference, relative_tolerance=.05):
     if not math.isfinite(reference) or reference<=0:
         raise ValueError("positive documented drag reference required")
     return evidence(cd=cd,cd_reference=reference,cd_rtol=relative_tolerance)["drag"]
+
+
+def write_turbulence(case, config):
+    """OpenFOAM classic turbulenceProperties syntax; fields remain case-specific."""
+    config.solver()
+    models={"SST":("RAS","kOmegaSST"),"DES":("LES","kOmegaSSTDES"),
+            "DDES":("LES","kOmegaSSTDDES"),"LES":("LES","WALE")}
+    if config.turbulence=="laminar":
+        body="simulationType laminar;\n"
+    else:
+        family,model=models[config.turbulence]
+        body=f"simulationType {family};\n{family}\n{{\n {family}Model {model};\n turbulence on;\n printCoeffs on;\n"
+        if family=="LES":
+            body+=" delta cubeRootVol;\n"
+        body+="}\n"
+    path=Path(case)/"constant"/"turbulenceProperties"
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text("FoamFile { version 2.0; format ascii; class dictionary; object turbulenceProperties; }\n"+body)
+    return path
+
+
+def read_postprocessing_table(path):
+    """Read scalar/vector OpenFOAM function-object rows without assuming column order."""
+    import re
+    rows=[]
+    for line in Path(path).read_text().splitlines():
+        line=line.strip()
+        if not line or line.startswith("#"):
+            continue
+        values=[float(x) for x in re.sub(r"[()]"," ",line).split()]
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("nonfinite postprocessing value")
+        rows.append(values)
+    if not rows or len({len(row) for row in rows})!=1:
+        raise ValueError("missing or inconsistent postprocessing rows")
+    return rows
+
+
+def check_records(checks, *, evidence_path):
+    from pinneapple_data.contracts.models import CheckRecord
+    if not Path(evidence_path).is_file():
+        raise ValueError("evidence file required")
+    return [CheckRecord(name=name,status=status,evidence=str(evidence_path))
+            for name,status in checks.items()]

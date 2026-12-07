@@ -81,3 +81,34 @@ class DigitalThread:
                 raise ValueError("invalid or duplicate node identity")
             graph.add(node)
         return graph
+
+
+    def record_run(self, stage: Stage, name: str, artifact: str | Path, *,
+                   parents, provenance, metadata=None) -> str:
+        """Producer hook for simulation and training artifacts."""
+        from .provenance import require
+        if stage not in ("simulation", "training"):
+            raise ValueError("run stage must be simulation or training")
+        require(provenance)
+        parents = tuple(parents)
+        if not parents:
+            raise ValueError("run requires input lineage")
+        return self.record_file(stage, name, artifact, parents=parents,
+                                metadata={**(metadata or {}), "provenance": dict(provenance)})
+
+    def record_verification(self, name, evidence_path, *, model_id, decision):
+        if self.get(model_id).stage != "checkpoint":
+            raise ValueError("verification must reference a checkpoint")
+        if decision not in ("APPROVED", "REVIEW", "REJECT", "UNCHECKED"):
+            raise ValueError("unknown trust decision")
+        return self.record_file("verification", name, evidence_path, parents=(model_id,),
+                                metadata={"decision": decision})
+
+    def record_deployment(self, name, artifact, *, model_id, verification_id):
+        evidence = self.get(verification_id)
+        if evidence.stage != "verification" or model_id not in evidence.parents:
+            raise ValueError("verification does not refer to this model")
+        if evidence.metadata.get("decision") != "APPROVED":
+            raise ValueError("deployment requires recorded approval")
+        return self.record_file("deployment", name, artifact,
+                                parents=(model_id, verification_id))

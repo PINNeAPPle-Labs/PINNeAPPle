@@ -1,6 +1,7 @@
 """Physical metadata independent of solver and learning architecture."""
 from typing import Literal
 from pydantic import BaseModel, Field, model_validator
+from .physical_units import parse_unit, convert
 
 
 class PhysicalVariable(BaseModel):
@@ -13,6 +14,22 @@ class PhysicalVariable(BaseModel):
     components: int = Field(default=1, ge=1)
     frame: str = ""
     location: Literal["node", "cell", "face", "global", "point"] = "global"
+
+    @model_validator(mode="after")
+    def check_dimensions(self):
+        u = parse_unit(self.unit)
+        l, m, t, k, a, n = u.dim
+        if self.dimensions != (m, l, t, a, k, n, 0):
+            raise ValueError("unit and declared dimensions disagree")
+        return self
+
+    def convert_to(self, values, other: "PhysicalVariable", *, difference: bool = False):
+        if (self.quantity, self.dimensions, self.components, self.frame, self.location) != (
+                other.quantity, other.dimensions, other.components, other.frame, other.location):
+            raise ValueError("incompatible physical semantics")
+        if parse_unit(self.unit).gauge != parse_unit(other.unit).gauge:
+            raise ValueError("gauge conversion requires reference pressure")
+        return convert(values, self.unit, other.unit, difference=difference)
 
     def compatible(self, other: "PhysicalVariable") -> bool:
         """Exact compatibility; unit/frame conversion requires a separate explicit adapter."""
@@ -62,3 +79,21 @@ class PhysicalOntology(BaseModel):
         if self.time_domain and self.time_domain[0] > self.time_domain[1]:
             raise ValueError("invalid time domain")
         return self
+
+
+def bundle_semantics(bundle, declarations: dict[str, PhysicalVariable]):
+    """Validate explicit semantic declarations against the existing bundle manifest.
+
+    Missing declarations are errors, not inferred physical quantities.
+    """
+    system = bundle.manifest.physical_system()
+    fields = {f.name: f for f in system.fields}
+    if set(declarations) != set(fields):
+        raise ValueError("semantic declarations must cover exactly the system fields")
+    for name, variable in declarations.items():
+        field = fields[name]
+        if variable.name != name or variable.unit != field.unit:
+            raise ValueError(f"{name}: semantic declaration disagrees with field")
+        if variable.components != max(1, len(field.components)):
+            raise ValueError(f"{name}: component count mismatch")
+    return system, declarations

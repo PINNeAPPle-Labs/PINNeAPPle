@@ -255,6 +255,18 @@ class ModelGateway(ModelStore):
                     "title": d.get("title", ""), "remote_ood_policy": d.get("ood_policy")}
         raise ValueError(kind)
 
+    def publish_surrogate_zip(self, raw: bytes, name: str, *, trusted_checkpoint: bool = False, **kwargs) -> str:
+        """Extract a bounded archive; only explicitly trusted checkpoints may be loaded."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from .archive_security import extract_surrogate
+
+        validate_name(name)
+        with TemporaryDirectory() as tmp:
+            model = extract_surrogate(raw, Path(tmp) / "model")
+            return self.publish(name, model, kind="pinneapple.surrogate",
+                                trusted_checkpoint=trusted_checkpoint, **kwargs)
+
     def publish_ref(self, ref: Any, *, name: str | None = None, ood_policy: str = "warn",
                     stage: str = "production", override_reason: str | None = None,
                     allow_hosts: Sequence[str] | None = None) -> str:

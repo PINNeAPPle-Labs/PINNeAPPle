@@ -16,3 +16,13 @@ def test_convergence():
     assert convergence_study([.4,.2,.1],lambda h:1+h*h)["status"]=="FAIL"
     assert convergence_study([.2,.1,.05],lambda h:1+h*h)["status"]=="PASS"
     assert structural_evidence()["reference"]=="NOT_RUN"
+
+
+def test_veriphysics_gate():
+    from pinneapple_simulation.external_solvers.calculix.industrial import grade_evidence
+    required=["equilibrium","reference","convergence"]
+    assert grade_evidence({},policy="pinneapple-default")["decision"]=="REVIEW"
+    checks=dict.fromkeys(required,"PASS")
+    assert grade_evidence(checks,policy="pinneapple-default")["decision"]=="APPROVED"
+    checks[required[0]]="FAIL"
+    assert grade_evidence(checks,policy="pinneapple-default")["decision"]=="REJECT"

@@ -329,3 +329,41 @@ def collect_metrics(case, *, solver, drag_table, drag_column, inlet_table, outle
     return {"residual":max(residuals.values()) if residuals else None,
             "mass_imbalance":imbalance,"cd":metric(drag_table,drag_column),
             "yplus":metric(yplus_table,yplus_column)}
+
+
+def stage_compressible_case(template, case, source, *, config, length_scale):
+    """Stage a user-supplied thermophysical case without guessing gas properties."""
+    if config.fluid!="compressible":
+        raise ValueError("compressible configuration required")
+    solver=config.solver()
+    template,case=Path(template).resolve(),Path(case).resolve()
+    if case.exists() or template in case.parents:
+        raise ValueError("fresh case outside template required")
+    required=("0/U","0/p","0/T","constant/thermophysicalProperties",
+              "system/controlDict","system/fvSchemes","system/fvSolution","system/blockMeshDict")
+    if config.snappy:
+        required+=("system/snappyHexMeshDict",)
+    for name in required:
+        if not (template/name).is_file():
+            raise ValueError("missing thermophysical case file: "+name)
+    import re
+    if not re.search(r"\bapplication\s+"+re.escape(solver)+r"\s*;",(template/"system/controlDict").read_text()):
+        raise ValueError("template solver does not match requested regime")
+    if any(p.is_symlink() for p in template.rglob("*")):
+        raise ValueError("symlinks not supported")
+    shutil.copytree(template,case)
+    prepare_surface(source,case,length_scale=length_scale)
+    return case
+
+
+def run_and_grade(case, config, *, metric_paths, cd_reference=None, policy=None):
+    """Run and grade; missing execution or evidence never earns approval."""
+    result=run_case(case,config)
+    if result["status"]!="completed":
+        result["grade"]=grade_evidence({},policy=policy)
+        return result
+    metrics=collect_metrics(case,solver=config.solver(),**metric_paths)
+    checks=evidence(residual=metrics["residual"],mass_imbalance=metrics["mass_imbalance"],
+                    cd=metrics["cd"],cd_reference=cd_reference)
+    result.update(metrics=metrics,grade=grade_evidence(checks,policy=policy))
+    return result

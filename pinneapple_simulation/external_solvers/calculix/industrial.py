@@ -142,3 +142,11 @@ def run_linear_fem(model, step):
             raise ValueError("empty load selection")
         fem.load_nodes(nodes,force)
     return {"status":"completed","solver":"SolidFEM","validation":"UNCHECKED","result":fem.solve()}
+
+
+def check_records(checks, *, evidence_path):
+    from pinneapple_data.contracts.models import CheckRecord
+    if not Path(evidence_path).is_file():
+        raise ValueError("evidence file required")
+    return [CheckRecord(name=name,status=status,evidence=str(evidence_path))
+            for name,status in checks.items()]

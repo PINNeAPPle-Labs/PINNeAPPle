@@ -104,3 +104,49 @@ def verify_design(candidate, *, independent_solver, reference_value, tolerance=.
     measured=independent_solver(candidate)
     return {"candidate":candidate,"measured":measured,
             "verification":compare(measured,reference_value,tolerance=tolerance)}
+
+
+def run_fdtd(*, grid, steps, materials, sources, boundaries, npml=10, monitors=()):
+    from .fdtd import FDTD
+    if type(steps)!=int or steps<=0 or type(npml)!=int or npml<=0:
+        raise ValueError("positive step and PML counts required")
+    sim=FDTD(grid,boundaries=boundaries,npml=npml)
+    for mask,medium in materials:
+        sim.set_material(mask,medium)
+    for source in sources:
+        sim.add_source(**source)
+    for monitor in monitors:
+        sim.add_dft(**monitor)
+    sim.run(steps)
+    return sim
+
+
+def scattering_parameters(incident, outgoing):
+    """Complex power-normalized port amplitudes, columns are independent excitations."""
+    import numpy as np
+    a,b=np.asarray(incident,complex),np.asarray(outgoing,complex)
+    if a.ndim!=2 or a.shape[0]!=a.shape[1] or b.shape!=a.shape:
+        raise ValueError("square port excitation and response matrices required")
+    if not np.isfinite(a).all() or not np.isfinite(b).all() or np.linalg.cond(a)>1e10:
+        raise ValueError("invalid or ill-conditioned port excitation")
+    return np.linalg.solve(a.T,b.T).T
+
+
+def energy_coenergy_check(energy, coenergy, *, linear_material, tolerance=.05):
+    if not linear_material:
+        return {"status":"NOT_RUN","reason":"nonlinear energy and coenergy need not be equal"}
+    return compare(energy,coenergy,tolerance=tolerance)
+
+
+def grade_em(checks, *, required, policy="pinneapple-default"):
+    from dataclasses import replace
+    from pinneapple_veriphysics.policy import load_policy, decide
+    if not required:
+        raise ValueError("required checks must be declared")
+    p=load_policy(policy)
+    required=set(required)|set(p.required)
+    p=replace(p,required=tuple(sorted(required)),critical=tuple(sorted(set(p.critical)|required)))
+    statuses={"PASS":"pass","FAIL":"fail","NOT_RUN":"inconclusive","INCONCLUSIVE":"inconclusive"}
+    rows=[{"code":k,"status":statuses[checks.get(k,"NOT_RUN")]} for k in sorted(required|set(checks))]
+    decision,reasons=decide(rows,p)
+    return {"decision":decision,"reasons":reasons,"checks":rows}

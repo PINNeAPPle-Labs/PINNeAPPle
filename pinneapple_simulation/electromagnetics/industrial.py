@@ -1,0 +1,79 @@
+"""Explicit formulation routing; SI inputs and independent evidence."""
+from dataclasses import dataclass
+import math
+from . import solve_electrostatic, solve_magnetostatic, solve_time_harmonic, statics, waves, MU0
+
+
+@dataclass(frozen=True)
+class EMProblem:
+    regime: str
+    material_source: str
+    frequency: float = 0.
+    nonlinear_bh: bool = False
+    radiation: bool = False
+
+    def formulation(self):
+        if not self.material_source.strip() or not math.isfinite(self.frequency) or self.frequency<0:
+            raise ValueError("material source and valid frequency required")
+        if self.regime in ("electrostatic","magnetostatic") and (self.frequency or self.radiation):
+            raise ValueError("static formulation incompatible with dynamic excitation")
+        if self.regime=="electrostatic":
+            return "potential","static electric field"
+        if self.regime=="magnetostatic":
+            return "A","nonlinear B-H" if self.nonlinear_bh else "static magnetic field"
+        if self.frequency<=0:
+            raise ValueError("dynamic formulation requires positive frequency")
+        if self.regime=="eddy" and not self.radiation and not self.nonlinear_bh:
+            return "A-phi","time-harmonic conducting medium; quasistatic assumption"
+        if self.regime=="full_wave" and not self.nonlinear_bh:
+            return "FDTD","wave propagation and radiation"
+        raise ValueError("unsupported formulation; explicit model required")
+
+
+def solve(problem, *, inputs, full_wave_runner=None):
+    formulation,reason=problem.formulation()
+    kwargs=dict(inputs)
+    if formulation=="FDTD":
+        if full_wave_runner is None:
+            return {"status":"not_run","formulation":formulation,"reason":"FDTD setup required"}
+        result=full_wave_runner(**kwargs)
+    elif formulation=="potential":
+        result=solve_electrostatic(**kwargs)
+    elif formulation=="A":
+        if problem.nonlinear_bh and not kwargs.get("nonlinear"):
+            raise ValueError("nonlinear material law required")
+        result=solve_magnetostatic(**kwargs)
+    else:
+        kwargs["omega"]=2*math.pi*problem.frequency
+        result=solve_time_harmonic(**kwargs)
+    return {"status":"returned","formulation":formulation,"reason":reason,
+            "material_source":problem.material_source,"result":result,"validation":"UNCHECKED"}
+
+
+def reference(kind, **p):
+    if kind=="coax":
+        return statics.coax_capacitance(**p)
+    if kind=="skin_depth":
+        return waves.skin_depth(**p)
+    if kind=="dipole":
+        return waves.hertzian_dipole_radiation_resistance(**p)
+    if kind=="long_solenoid":
+        n,area,length,mu_r=(p[k] for k in ("turns","area","length","mu_r"))
+        if min(n,area,length,mu_r)<=0:
+            raise ValueError("positive solenoid parameters required")
+        return MU0*mu_r*n*n*area/length
+    raise ValueError("unknown reference")
+
+
+def compare(measured, expected, *, tolerance=.05):
+    if measured is None or expected is None:
+        return {"status":"NOT_RUN"}
+    if not all(math.isfinite(v) for v in (measured,expected,tolerance)) or expected==0 or tolerance<0:
+        raise ValueError("invalid comparison")
+    error=abs(measured-expected)/abs(expected)
+    return {"status":"PASS" if error<=tolerance else "FAIL","error":error,"reference":expected}
+
+
+def verify_fields(grid,fields,**kwargs):
+    from pinneapple_physics.maxwell_checks import maxwell_checks
+    return [c.to_dict() for c in maxwell_checks(grid,fields,**kwargs)]

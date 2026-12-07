@@ -70,3 +70,14 @@ def test_valid_archive(tmp_path):
         archive.writestr("bundle/model.pkl", b"opaque")
     result = extract_surrogate(buf.getvalue(), tmp_path / "out")
     assert (result / "model.pkl").read_bytes() == b"opaque"
+
+
+def test_dangerous_pickle_refused_even_when_trusted(tmp_path, monkeypatch):
+    from pinneapple_analysis.surrogate import SurrogateModel
+    model = tmp_path / "incoming"
+    model.mkdir()
+    (model / "model.pkl").write_bytes(b"cbuiltins\neval\n.")
+    monkeypatch.setattr(SurrogateModel, "load", lambda *a: pytest.fail("unsafe load"))
+    gateway = ModelGateway(str(tmp_path / "registry"))
+    with pytest.raises(PermissionError, match="static security"):
+        gateway.publish("test", model, trusted_checkpoint=True)

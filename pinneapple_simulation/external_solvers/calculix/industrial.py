@@ -150,3 +150,17 @@ def check_records(checks, *, evidence_path):
         raise ValueError("evidence file required")
     return [CheckRecord(name=name,status=status,evidence=str(evidence_path))
             for name,status in checks.items()]
+
+
+def grade_evidence(checks, *, policy=None):
+    from pinneapple_veriphysics.policy import load_policy, decide
+    from dataclasses import replace
+    required=["equilibrium","reference","convergence"]
+    policy=load_policy(policy)
+    policy=replace(policy,required=tuple(sorted(set(policy.required)|set(required))),
+                   critical=tuple(sorted(set(policy.critical)|set(required))))
+    statuses={"PASS":"pass","FAIL":"fail","NOT_RUN":"inconclusive","INCONCLUSIVE":"inconclusive"}
+    records=[{"code":name,"status":statuses[checks.get(name,"NOT_RUN")]}
+             for name in sorted(set(policy.required)|set(checks))]
+    decision,reasons=decide(records,policy)
+    return {"decision":decision,"reasons":reasons,"checks":records,"policy":policy.to_dict()}

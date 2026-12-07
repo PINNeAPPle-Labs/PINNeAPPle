@@ -91,3 +91,57 @@ def export_case(case, target):
             if p.is_file():
                 z.write(p,p.relative_to(case))
     return target
+
+
+def prepare_surface(source, case, *, length_scale):
+    """Convert STEP or STL to a checked triangulated surface in SI units."""
+    import trimesh
+    source=Path(source).resolve(strict=True)
+    if not math.isfinite(length_scale) or length_scale<=0:
+        raise ValueError("positive length scale required")
+    if source.suffix.lower() in (".step",".stp"):
+        import gmsh
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            out=Path(temp)/"surface.stl"
+            gmsh.initialize()
+            try:
+                gmsh.model.occ.importShapes(str(source))
+                gmsh.model.occ.synchronize()
+                gmsh.model.mesh.generate(2)
+                gmsh.write(str(out))
+                mesh=trimesh.load_mesh(out)
+            finally:
+                gmsh.finalize()
+    elif source.suffix.lower()==".stl":
+        mesh=trimesh.load_mesh(source)
+    else:
+        raise ValueError("STEP or STL required")
+    mesh.apply_scale(length_scale)
+    if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=0:
+        raise ValueError("closed consistently oriented positive-volume surface required")
+    target=Path(case)/"constant"/"triSurface"/"body.stl"
+    target.parent.mkdir(parents=True,exist_ok=True)
+    mesh.export(target)
+    return target
+
+
+def parse_solver_log(path):
+    import re
+    residuals={}
+    continuity=[]
+    for line in Path(path).read_text(errors="replace").splitlines():
+        m=re.search(r"Solving for (\w+), Initial residual = ([^,]+), Final residual = ([^,]+)",line)
+        if m:
+            residuals[m[1]]=float(m[2])
+        m=re.search(r"continuity errors.*?global = ([^,]+)",line)
+        if m:
+            continuity.append(float(m[1]))
+    return {"initial_residuals":residuals,"continuity_global":continuity[-1] if continuity else None}
+
+
+def cylinder_reference_check(cd, *, reference, relative_tolerance=.05):
+    """Reference must be supplied for the matching Re=40 domain and blockage."""
+    if not math.isfinite(reference) or reference<=0:
+        raise ValueError("positive documented drag reference required")
+    return evidence(cd=cd,cd_reference=reference,cd_rtol=relative_tolerance)["drag"]

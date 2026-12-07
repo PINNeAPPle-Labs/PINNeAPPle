@@ -237,7 +237,7 @@ class ModelGateway(ModelStore):
             from .gateway_client import GatewayClient
             spec = dict(spec or {})
             base, rname, rversion = _split_uri(str(model))
-            d = GatewayClient(base, timeout=float(spec.get("timeout", 30))).describe(rname, rversion)
+            d = GatewayClient(base, timeout=float(spec.get("timeout", 30)), allow_redirects=False).describe(rname, rversion)
             bounds = spec.get("validity_bounds") or d.get("validity_bounds") or {}
             missing = [n for n in d["inputs"] if n not in bounds]
             if missing:
@@ -329,7 +329,7 @@ class ModelGateway(ModelStore):
             from .gateway_client import GatewayClient
             rm = meta["remote"]
             key = os.environ.get(rm["api_key_env"]) if rm.get("api_key_env") else None
-            client = GatewayClient(rm["base"], api_key=key)
+            client = GatewayClient(rm["base"], api_key=key, allow_redirects=False)
 
             def run(X, client=client, rm=rm, ins=meta["inputs"]):
                 rows = [dict(zip(ins, map(float, r), strict=True)) for r in X]

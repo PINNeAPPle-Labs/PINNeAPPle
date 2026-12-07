@@ -35,3 +35,18 @@ def test_veriphysics_gate():
     assert grade_evidence(checks,policy="pinneapple-default")["decision"]=="APPROVED"
     checks[required[0]]="FAIL"
     assert grade_evidence(checks,policy="pinneapple-default")["decision"]=="REJECT"
+
+
+def test_collect_metrics(tmp_path):
+    for name,value in (("in", -2),("out",2),("drag",1.5)):
+        (tmp_path/name).write_text(f"1 {value}\n")
+    metrics=cfd.collect_metrics(tmp_path,solver="simpleFoam",drag_table="drag",drag_column=1,
+        inlet_table="in",outlet_table="out",flux_column=1)
+    assert metrics["mass_imbalance"]==0
+    assert metrics["cd"]==1.5
+    assert metrics["residual"] is None
+
+def test_run_and_grade_missing(tmp_path,monkeypatch):
+    monkeypatch.setattr(cfd,"run_case",lambda *a,**k:{"status":"not_run"})
+    result=cfd.run_and_grade(tmp_path,cfd.CFDConfig(),metric_paths={},policy="pinneapple-default")
+    assert result["grade"]["decision"]=="REVIEW"

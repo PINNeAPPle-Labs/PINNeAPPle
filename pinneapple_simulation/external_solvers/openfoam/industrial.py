@@ -231,3 +231,50 @@ def grade_evidence(checks, *, policy=None):
              for name in sorted(set(policy.required)|set(checks))]
     decision,reasons=decide(records,policy)
     return {"decision":decision,"reasons":reasons,"checks":records,"policy":policy.to_dict()}
+
+
+def build_laminar_case(case, source, *, bounds, cells, location, velocity, viscosity,
+                       length_scale, area, diameter, density=1., end_time=1000):
+    """Classic simpleFoam external flow around a closed STL/STEP body."""
+    case=Path(case)
+    if case.exists() and any(case.iterdir()):
+        raise ValueError("fresh case directory required")
+    if not all(math.isfinite(v) and v>0 for v in (velocity,viscosity,area,diameter,density,end_time)):
+        raise ValueError("positive physical parameters required")
+    (x,y,z),(X,Y,Z)=bounds
+    if not all(math.isfinite(a) and math.isfinite(b) and a<b for a,b in zip(bounds[0],bounds[1])):
+        raise ValueError("invalid domain")
+    if len(cells)!=3 or any(type(n)!=int or n<1 for n in cells):
+        raise ValueError("positive integer mesh counts required")
+    if len(location)!=3 or not all(a<v<b for a,v,b in zip(bounds[0],location,bounds[1])):
+        raise ValueError("locationInMesh must be inside domain")
+    def put(name,body,cls="dictionary"):
+        p=case/name
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text(f"FoamFile {{ version 2.0; format ascii; class {cls}; object {p.name}; }}\n"+body)
+    def vec(v):
+        return "("+" ".join(str(n) for n in v)+")"
+    prepare_surface(source,case,length_scale=length_scale)
+    vertices=[(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)]
+    put("system/blockMeshDict","convertToMeters 1;\nvertices ("+" ".join(map(vec,vertices))+");\nblocks (hex (0 1 2 3 4 5 6 7) "+vec(cells)+" simpleGrading (1 1 1));\nedges ();\nboundary (inlet {type patch; faces ((0 4 7 3));} outlet {type patch; faces ((1 2 6 5));} farfield {type patch; faces ((0 1 5 4)(3 7 6 2)(0 3 2 1)(4 5 6 7));});\nmergePatchPairs ();")
+    put("system/snappyHexMeshDict","""castellatedMesh true; snap true; addLayers false;
+geometry { body.stl { type triSurfaceMesh; name body; } }
+castellatedMeshControls { maxLocalCells 1000000; maxGlobalCells 2000000; minRefinementCells 0; nCellsBetweenLevels 3; features (); refinementSurfaces { body { level (2 3); patchInfo { type wall; } } } resolveFeatureAngle 30; refinementRegions {} locationInMesh """+vec(location)+"""; allowFreeStandingZoneFaces true; }
+snapControls { nSmoothPatch 3; tolerance 2; nSolveIter 30; nRelaxIter 5; }
+addLayersControls {}
+meshQualityControls { maxNonOrtho 65; maxBoundarySkewness 20; maxInternalSkewness 4; maxConcave 80; minVol 1e-13; minTetQuality 1e-15; minArea -1; minTwist 0.02; minDeterminant 0.001; minFaceWeight 0.02; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75; }
+mergeTolerance 1e-6;""")
+    put("0/U",f"dimensions [0 1 -1 0 0 0 0]; internalField uniform ({velocity} 0 0); boundaryField {{ inlet {{type fixedValue; value uniform ({velocity} 0 0);}} outlet {{type zeroGradient;}} farfield {{type slip;}} body {{type noSlip;}} }}","volVectorField")
+    put("0/p","dimensions [0 2 -2 0 0 0 0]; internalField uniform 0; boundaryField { inlet {type zeroGradient;} outlet {type fixedValue; value uniform 0;} farfield {type zeroGradient;} body {type zeroGradient;} }","volScalarField")
+    put("constant/transportProperties",f"transportModel Newtonian; nu [0 2 -1 0 0 0 0] {viscosity};")
+    write_turbulence(case,CFDConfig())
+    put("system/fvSchemes","ddtSchemes {default steadyState;} gradSchemes {default Gauss linear;} divSchemes {default none; div(phi,U) Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear;} laplacianSchemes {default Gauss linear corrected;} interpolationSchemes {default linear;} snGradSchemes {default corrected;}")
+    put("system/fvSolution","solvers {p {solver GAMG; tolerance 1e-8; relTol 0.01; smoother GaussSeidel;} U {solver smoothSolver; smoother symGaussSeidel; tolerance 1e-8; relTol 0.1;}} SIMPLE {nNonOrthogonalCorrectors 1; residualControl {p 1e-6; U 1e-6;}} relaxationFactors {fields {p 0.3;} equations {U 0.7;}}")
+    put("system/controlDict",f"""application simpleFoam; startFrom startTime; startTime 0; stopAt endTime; endTime {end_time}; deltaT 1; writeControl timeStep; writeInterval 100; runTimeModifiable true;
+functions {{
+drag {{type forceCoeffs; libs ("libforces.so"); patches (body); rho rhoInf; rhoInf {density}; CofR (0 0 0); liftDir (0 1 0); dragDir (1 0 0); pitchAxis (0 0 1); magUInf {velocity}; lRef {diameter}; Aref {area}; writeControl timeStep; writeInterval 1;}}
+wallYPlus {{type yPlus; libs ("libfieldFunctionObjects.so"); writeControl writeTime;}}
+inletFlux {{type surfaceFieldValue; libs ("libfieldFunctionObjects.so"); regionType patch; name inlet; operation sum; fields (phi); writeControl timeStep; writeInterval 1;}}
+outletFlux {{type surfaceFieldValue; libs ("libfieldFunctionObjects.so"); regionType patch; name outlet; operation sum; fields (phi); writeControl timeStep; writeInterval 1;}}
+}}""")
+    return case

@@ -55,6 +55,15 @@ export function PlannerDialog({ planners, onOpen, onClose }: { planners: string[
               )}
             </div>
             {res.warnings.map((w, i) => <div key={i} className="text-[12px] text-amber-800 bg-amber-50 rounded px-2 py-1">{w}</div>)}
+            {res.industrial_workflows?.map((w) => (
+              <div key={w.id} className="border rounded p-3 text-sm">
+                <b>{w.title}</b> · {w.validation}
+                <p>{w.description}</p>
+                {w.example && <button className="btn" onClick={async () => {
+                  try { onOpen(await api.example(w.example!)); } catch (e) { setErr(String(e)); }
+                }}>Open existing workflow</button>}
+              </div>
+            ))}
             {res.proposals.map((p, i) => (
               <div key={i} className="border rounded-lg p-3 hover:border-brand-500" data-testid="proposal">
                 <div className="flex justify-between items-start gap-3">

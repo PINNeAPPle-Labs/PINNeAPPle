@@ -63,6 +63,10 @@ def create_router(svc: FlowService) -> APIRouter:
         p = getattr(request.state, "principal", "") or ""
         return p if p.startswith(("user:", "key:")) else "local"      # one profile for the local, unauthenticated user
 
+    @router.get("/api/industrial-workflows")
+    def industrial_workflows(q: str = ""):
+        return svc.industrial_workflows(q)
+
     @router.get("/api/palette")
     def palette(request: Request):
         return svc.palette(who(request))

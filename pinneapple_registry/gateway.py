@@ -203,7 +203,15 @@ class ModelGateway(ModelStore):
     def _materialise(self, kind: str, model: Any, vdir: str, spec) -> dict[str, Any]:
         if kind == "pinneapple.surrogate":
             from pinneapple_analysis.surrogate import SurrogateModel
-            sm = model if isinstance(model, SurrogateModel) else SurrogateModel.load(model)
+            if isinstance(model, SurrogateModel):
+                sm = model
+            else:
+                from pathlib import Path
+                from pinneapple_security import scan_checkpoint
+                report = scan_checkpoint(str(Path(model) / "model.pkl"))
+                if not report.safe:
+                    raise PermissionError("checkpoint failed static security inspection")
+                sm = SurrogateModel.load(model)
             sm.save(os.path.join(vdir, "model"))
             card = sm.card
             trust = card.get("trust") or {}

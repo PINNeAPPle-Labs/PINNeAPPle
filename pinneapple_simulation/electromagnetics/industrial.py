@@ -77,3 +77,30 @@ def compare(measured, expected, *, tolerance=.05):
 def verify_fields(grid,fields,**kwargs):
     from pinneapple_physics.maxwell_checks import maxwell_checks
     return [c.to_dict() for c in maxwell_checks(grid,fields,**kwargs)]
+
+
+def postprocess(kind, **kwargs):
+    from . import capacitance
+    from .postprocess import torque_maxwell_stress, torque_coenergy, flux_linkage
+    operations={"capacitance":capacitance,"torque":torque_maxwell_stress,
+                "coenergy_torque":torque_coenergy,"flux_linkage":flux_linkage,
+                "dipole_pattern":waves.dipole_pattern}
+    if kind not in operations:
+        raise ValueError("unsupported postprocessing operation")
+    return operations[kind](**kwargs)
+
+
+def mesh_convergence(sizes, evaluate, *, tolerance=.02):
+    sizes=list(sizes)
+    if len(sizes)<3 or any(not math.isfinite(h) or h<=0 for h in sizes) or any(a<=b for a,b in zip(sizes,sizes[1:])):
+        raise ValueError("three decreasing positive mesh sizes required")
+    values=[float(evaluate(h)) for h in sizes]
+    result=compare(values[-2],values[-1],tolerance=tolerance) if values[-1] else {"status":"INCONCLUSIVE"}
+    return {**result,"sizes":sizes,"values":values}
+
+
+def verify_design(candidate, *, independent_solver, reference_value, tolerance=.05):
+    """Candidate may originate from a surrogate; verification must use an independent solver."""
+    measured=independent_solver(candidate)
+    return {"candidate":candidate,"measured":measured,
+            "verification":compare(measured,reference_value,tolerance=tolerance)}

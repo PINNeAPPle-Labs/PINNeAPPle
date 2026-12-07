@@ -189,3 +189,31 @@ def check_records(checks, *, evidence_path):
         raise ValueError("evidence file required")
     return [CheckRecord(name=name,status=status,evidence=str(evidence_path))
             for name,status in checks.items()]
+
+
+def postprocessing_metric(path, column):
+    rows=read_postprocessing_table(path)
+    if not isinstance(column,int) or not 0<=column<len(rows[-1]):
+        raise ValueError("explicit valid column index required")
+    return rows[-1][column]
+
+
+def cylinder_benchmark(case, *, diameter, velocity, viscosity, reference_cd,
+                       drag_table, drag_column, timeout=3600):
+    """Execute a prepared Re=40 case; never fabricate missing drag output."""
+    if not all(math.isfinite(v) and v>0 for v in (diameter,velocity,viscosity,reference_cd)):
+        raise ValueError("positive physical inputs required")
+    reynolds=velocity*diameter/viscosity
+    if not math.isclose(reynolds,40,rel_tol=1e-6):
+        raise ValueError("benchmark requires Re=40")
+    result=run_case(case,CFDConfig(snappy=True,timeout=timeout))
+    result["reynolds"]=reynolds
+    if result["status"]!="completed":
+        return result
+    table=Path(case)/drag_table
+    if not table.is_file():
+        result["drag_check"]="NOT_RUN"
+        return result
+    result["cd"]=postprocessing_metric(table,drag_column)
+    result["drag_check"]=cylinder_reference_check(result["cd"],reference=reference_cd)
+    return result

@@ -150,3 +150,35 @@ def grade_em(checks, *, required, policy="pinneapple-default"):
     rows=[{"code":k,"status":statuses[checks.get(k,"NOT_RUN")]} for k in sorted(required|set(checks))]
     decision,reasons=decide(rows,p)
     return {"decision":decision,"reasons":reasons,"checks":rows}
+
+
+def magnetic_inductance(flux_linkage, current):
+    if not math.isfinite(current) or current==0 or not math.isfinite(flux_linkage):
+        raise ValueError("finite nonzero current and finite linkage required")
+    return flux_linkage/current
+
+
+def maxwell_force(B, normals, areas, *, permeability=MU0):
+    """Integrate magnetostatic stress on a closed surface in a homogeneous medium."""
+    import numpy as np
+    B,n,A=map(lambda x:np.asarray(x,float),(B,normals,areas))
+    if B.ndim!=2 or B.shape[1]!=3 or n.shape!=B.shape or A.shape!=(len(B),):
+        raise ValueError("expected surface vectors and quadrature areas")
+    if not all(np.isfinite(x).all() for x in (B,n,A)) or np.any(A<=0) or not np.allclose(np.linalg.norm(n,axis=1),1) or not math.isfinite(permeability) or permeability<=0:
+        raise ValueError("invalid surface quadrature")
+    return np.sum(A[:,None]*(B*np.sum(B*n,axis=1)[:,None]-.5*np.sum(B*B,axis=1)[:,None]*n),axis=0)/permeability
+
+
+def run_and_verify(problem, *, inputs, measurements, references, required, policy="pinneapple-default"):
+    """Measurements are trusted local extractors; references are independently supplied."""
+    result=solve(problem,inputs=inputs)
+    checks={}
+    metrics={}
+    if result["status"]=="returned":
+        for name,extract in measurements.items():
+            value=extract(result["result"])
+            metrics[name]=value
+            checks[name]=compare(value,references.get(name))["status"]
+    result.update(metrics=metrics,grade=grade_em(checks,required=required,policy=policy))
+    result["validation"]=result["grade"]["decision"]
+    return result

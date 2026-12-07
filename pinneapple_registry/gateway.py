@@ -496,6 +496,30 @@ class ModelGateway(ModelStore):
                               "validity_bounds": meta.get("validity_bounds"), "metrics": meta.get("metrics"),
                               "sha256": meta.get("model_sha256"), "trust": meta.get("trust")}}
 
+    def model_ref(self, name: str, version: str | None = None, *, base_url: str = ""):
+        """Return the shared typed contract without inventing held-out metrics."""
+        from math import isfinite
+        from urllib.parse import quote
+        from pinneapple_data.contracts import ModelRef, Variable, Provenance
+
+        v = self.resolve(name, version)
+        meta = self.metadata(name, v)
+        bounds = meta.get("validity_bounds") or {}
+        inputs = [Variable(name=n, low=bounds[n][0], high=bounds[n][1])
+                  if n in bounds else Variable(name=n) for n in meta["inputs"]]
+        metrics = {k: float(x) for k, x in (meta.get("metrics") or {}).items()
+                   if k.startswith("test_") and isinstance(x, (int, float))
+                   and not isinstance(x, bool) and isfinite(x)}
+        trust = meta.get("trust")
+        uri = (base_url.rstrip("/") + "/v1/models/" + quote(name, safe="")
+               + "/versions/" + quote(v, safe="")) if base_url else os.path.join(self._version_dir(name, v))
+        return ModelRef(name=name, version=v, uri=uri, inputs=inputs,
+                        outputs=[Variable(name=n) for n in meta["outputs"]],
+                        sha256=meta.get("model_sha256"), metrics=metrics, metrics_split="test",
+                        trust_decision=trust if trust in ("APPROVED", "REVIEW", "REJECT") else "UNCHECKED",
+                        provenance=Provenance(source=meta.get("source") or "", app="model_gateway",
+                                              created=meta.get("created_at") or _now()))
+
     def export(self, name: str, version: str | None, fmt: str, path: str) -> str:
         """TorchScript / ONNX of a surrogate built on PyTorch; the published ONNX file of an ``onnx`` model."""
         v = self.resolve(name, version)

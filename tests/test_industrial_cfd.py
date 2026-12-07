@@ -18,3 +18,10 @@ def test_evidence():
 def test_regime():
     with pytest.raises(ValueError):
         cfd.CFDConfig(turbulence="LES").solver()
+
+
+def test_postprocessing(tmp_path):
+    p=tmp_path/"forces.dat"
+    p.write_text("# Time force\n0 (1 2 3)\n1 (4 5 6)\n")
+    assert cfd.postprocessing_metric(p,2)==5
+    assert "kOmegaSST" in cfd.write_turbulence(tmp_path,cfd.CFDConfig(turbulence="SST")).read_text()

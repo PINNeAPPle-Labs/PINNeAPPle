@@ -42,7 +42,7 @@ import numpy as np
 
 from .model_store import ModelStore, _check_publishable
 
-__all__ = ["ModelGateway", "OOD_POLICIES", "KINDS", "ood_verdict"]
+__all__ = ["ModelGateway", "OOD_POLICIES", "KINDS", "ood_verdict", "validate_name", "validate_remote_uri"]
 
 OOD_POLICIES = ("warn", "refuse")
 KINDS = ("pinneapple.surrogate", "pinneapple.zoo", "onnx", "remote")
@@ -57,6 +57,26 @@ def ood_verdict(flag: dict[str, Any], policy: str = "warn") -> str:
     if not flag.get("ood"):
         return "in range"
     return "refuse" if policy == "refuse" else "warn"
+
+
+def validate_name(name: str) -> str:
+    """Validate a public model identifier before filesystem access."""
+    if not isinstance(name, str) or not name or not all(
+        c.isalnum() or c in "-_." for c in name
+    ) or name.startswith(("_", ".")):
+        raise ValueError("invalid model name")
+    return name
+
+
+def validate_remote_uri(uri: str, allow_hosts: Sequence[str]) -> None:
+    """Require explicit host authorization before outbound requests."""
+    from urllib.parse import urlsplit
+    parsed = urlsplit(uri)
+    allowed = {host.lower().rstrip(".") for host in allow_hosts}
+    if (parsed.scheme not in ("http", "https") or not parsed.hostname
+            or parsed.username is not None or parsed.password is not None
+            or parsed.hostname.lower().rstrip(".") not in allowed):
+        raise PermissionError("remote model host is not authorized")
 
 
 def _now() -> str:
@@ -119,11 +139,12 @@ def _zoo_assess(zm, names: Sequence[str], bounds: Mapping[str, Sequence[float]])
 
 
 class ModelGateway(ModelStore):
-    def __init__(self, root: str, *, cache_size: int = 8, applicability=None):
+    def __init__(self, root: str, *, cache_size: int = 8, applicability=None, allow_hosts: Sequence[str] = ()):
         super().__init__(root)
         self._cache: OrderedDict[tuple[str, str], _Predictor] = OrderedDict()
         self._cache_size = int(cache_size)
         self._applicability = applicability
+        self._allow_hosts = tuple(allow_hosts)
         self._lock = threading.Lock()
         self.log_path = os.path.join(root, "_runs.jsonl")
 
@@ -141,19 +162,20 @@ class ModelGateway(ModelStore):
 
     def publish(self, name: str, model: Any = None, *, kind: str = "pinneapple.surrogate", ood_policy: str = "warn",
                 stage: str = "production", description: str = "", source: str = "", override_reason: str | None = None,
-                spec: Mapping[str, Any] | None = None) -> str:
+                spec: Mapping[str, Any] | None = None, allow_hosts: Sequence[str] | None = None) -> str:
         """Publish a new version of ``name`` and make it ``latest``; returns the version.
 
         ``model``: a ``SurrogateModel`` or the directory it was saved to (kind ``pinneapple.surrogate``); a zoo model
         name (``pinneapple.zoo``); the path of an ``.onnx`` file (``onnx``, with ``spec`` = ``{"inputs": [...],
         "outputs": [...], "validity_bounds": {input: [lo, hi]}}``). A version whose trust decision is REJECT is not
         published to staging or production without ``override_reason``."""
-        if not name or not all(c.isalnum() or c in "-_." for c in name) or name.startswith(("_", ".")):
-            raise ValueError("model names use letters, digits, '-', '_' and '.', and do not start with '_' or '.'")
+        validate_name(name)
         if kind not in KINDS:
             raise ValueError(f"kind must be one of {KINDS}")
         if ood_policy not in OOD_POLICIES:
             raise ValueError(f"ood_policy must be one of {OOD_POLICIES}")
+        if kind == "remote":
+            validate_remote_uri(str(model), self._allow_hosts if allow_hosts is None else allow_hosts)
         version = self._new_version(name)
         vdir = self._version_dir(name, version)
         os.makedirs(vdir)
@@ -229,7 +251,8 @@ class ModelGateway(ModelStore):
         raise ValueError(kind)
 
     def publish_ref(self, ref: Any, *, name: str | None = None, ood_policy: str = "warn",
-                    stage: str = "production", override_reason: str | None = None) -> str:
+                    stage: str = "production", override_reason: str | None = None,
+                    allow_hosts: Sequence[str] | None = None) -> str:
         """Publish from a ``ModelRef`` (object or dict): ``zoo:<name>`` -> a zoo model, an http(s) gateway URI ->
         a remote model whose validity bounds are the ref's input ranges. File URIs are refused here (a pickled
         surrogate must come from a directory you produced: use ``publish``)."""
@@ -246,7 +269,7 @@ class ModelGateway(ModelStore):
             bounds = {v["name"]: [v["low"], v["high"]] for v in r.get("inputs", [])
                       if v.get("low") is not None and v.get("high") is not None}
             v = self.publish(name, uri, kind="remote", ood_policy=ood_policy, stage="development", source=src,
-                             spec={"validity_bounds": bounds or None})
+                             spec={"validity_bounds": bounds or None}, allow_hosts=allow_hosts)
             meta = self.metadata(name, v)
             if trust in ("APPROVED", "REVIEW", "REJECT"):
                 meta["trust"] = trust

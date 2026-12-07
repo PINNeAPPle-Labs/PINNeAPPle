@@ -121,3 +121,24 @@ def structural_evidence(*, equilibrium_error=None, measured=None, reference=None
     relative=None if measured is None or reference is None or reference==0 else abs(measured-reference)/abs(reference)
     return {"equilibrium":check(equilibrium_error,equilibrium_limit),
             "reference":check(relative,reference_rtol)}
+
+
+def run_linear_fem(model, step):
+    """Explicit alternative; never silently substitute tetrahedra or nonlinear physics."""
+    from pinneapple_simulation.numerical_solvers.solid_fem import HexMesh, SolidFEM
+    if not isinstance(step,Static) or model.element not in ("C3D8","C3D8I"):
+        raise ValueError("fallback supports linear static eight-node hexahedra only")
+    if step.nlgeom or step.increments or model.material.plastic or step.pressure or step.gravity or step.prescribed:
+        raise ValueError("unsupported fallback loads or material")
+    fem=SolidFEM(HexMesh(model.nodes,model.elements),E=model.material.E,
+                 nu=model.material.nu,incompatible=model.element=="C3D8I")
+    for nodes,dofs in (step.fix or []):
+        dofs=(dofs,) if isinstance(dofs,int) else tuple(dofs)
+        if not len(nodes) or any(d not in (1,2,3) for d in dofs):
+            raise ValueError("invalid support")
+        fem.fix(nodes,tuple(d-1 for d in dofs))
+    for nodes,force in (step.loads or []):
+        if not len(nodes):
+            raise ValueError("empty load selection")
+        fem.load_nodes(nodes,force)
+    return {"status":"completed","solver":"SolidFEM","validation":"UNCHECKED","result":fem.solve()}

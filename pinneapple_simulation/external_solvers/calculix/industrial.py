@@ -90,3 +90,34 @@ def sn_life(amplitude,curve):
     if not points[0][0]<=amplitude<=points[-1][0]:
         raise ValueError("outside measured S-N range")
     return float(np.exp(np.interp(np.log(amplitude),np.log([s for s,n in points]),np.log([n for s,n in points]))))
+
+
+def run_fenics(problem_spec, **kwargs):
+    from pinneapple_simulation.numerical_solvers.fenics_bridge import FEnicsBridge
+    import importlib.util
+    if not any(importlib.util.find_spec(m) for m in ("dolfinx","dolfin")):
+        return {"status":"not_run","validation":"UNCHECKED"}
+    return {"status":"returned","validation":"UNCHECKED",
+            "result":FEnicsBridge().forward(problem_spec,**kwargs)}
+
+
+def convergence_study(mesh_sizes, build_and_measure, *, tolerance=.02):
+    """Run the same physical problem on successively finer meshes."""
+    sizes=list(mesh_sizes)
+    if len(sizes)<3 or any(not math.isfinite(h) or h<=0 for h in sizes) or any(a<=b for a,b in zip(sizes,sizes[1:])):
+        raise ValueError("three or more decreasing positive mesh sizes required")
+    values=[float(build_and_measure(h)) for h in sizes]
+    if not all(math.isfinite(v) for v in values) or values[-1]==0:
+        return {"status":"INCONCLUSIVE","values":values}
+    change=abs(values[-1]-values[-2])/abs(values[-1])
+    return {"status":"PASS" if change<=tolerance else "FAIL",
+            "values":values,"relative_change":change,"mesh_sizes":sizes}
+
+
+def structural_evidence(*, equilibrium_error=None, measured=None, reference=None,
+                        equilibrium_limit=1e-4, reference_rtol=.05):
+    def check(v,limit):
+        return "NOT_RUN" if v is None else ("PASS" if math.isfinite(v) and 0<=v<=limit else "FAIL")
+    relative=None if measured is None or reference is None or reference==0 else abs(measured-reference)/abs(reference)
+    return {"equilibrium":check(equilibrium_error,equilibrium_limit),
+            "reference":check(relative,reference_rtol)}

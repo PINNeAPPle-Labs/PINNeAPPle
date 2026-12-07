@@ -217,3 +217,17 @@ def cylinder_benchmark(case, *, diameter, velocity, viscosity, reference_cd,
     result["cd"]=postprocessing_metric(table,drag_column)
     result["drag_check"]=cylinder_reference_check(result["cd"],reference=reference_cd)
     return result
+
+
+def grade_evidence(checks, *, policy=None):
+    from pinneapple_veriphysics.policy import load_policy, decide
+    from dataclasses import replace
+    required=["residual","mass","drag"]
+    policy=load_policy(policy)
+    policy=replace(policy,required=tuple(sorted(set(policy.required)|set(required))),
+                   critical=tuple(sorted(set(policy.critical)|set(required))))
+    statuses={"PASS":"pass","FAIL":"fail","NOT_RUN":"inconclusive","INCONCLUSIVE":"inconclusive"}
+    records=[{"code":name,"status":statuses[checks.get(name,"NOT_RUN")]}
+             for name in sorted(set(policy.required)|set(checks))]
+    decision,reasons=decide(records,policy)
+    return {"decision":decision,"reasons":reasons,"checks":records,"policy":policy.to_dict()}

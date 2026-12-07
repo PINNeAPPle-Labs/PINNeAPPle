@@ -36,3 +36,37 @@ def test_ref_publish_rejected_before_network(tmp_path):
     with pytest.raises(PermissionError):
         gateway.publish_ref({"name": "test", "uri": "https://evil.example/v1/models/a"})
     assert not (tmp_path / "test").exists()
+
+
+def test_zip_slip(tmp_path):
+    from io import BytesIO
+    from zipfile import ZipFile
+    from pinneapple_registry.archive_security import extract_surrogate
+    buf = BytesIO()
+    with ZipFile(buf, "w") as archive:
+        archive.writestr("../card.json", "{}")
+        archive.writestr("model.pkl", b"bad")
+    with pytest.raises(ValueError):
+        extract_surrogate(buf.getvalue(), tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_untrusted_pickle_not_loaded(tmp_path, monkeypatch):
+    from pinneapple_analysis.surrogate import SurrogateModel
+    def forbidden(*args, **kwargs):
+        pytest.fail("untrusted checkpoint reached deserializer")
+    monkeypatch.setattr(SurrogateModel, "load", forbidden)
+    with pytest.raises(PermissionError):
+        ModelGateway(str(tmp_path)).publish("test", tmp_path / "untrusted")
+
+
+def test_valid_archive(tmp_path):
+    from io import BytesIO
+    from zipfile import ZipFile
+    from pinneapple_registry.archive_security import extract_surrogate
+    buf = BytesIO()
+    with ZipFile(buf, "w") as archive:
+        archive.writestr("bundle/card.json", "{}")
+        archive.writestr("bundle/model.pkl", b"opaque")
+    result = extract_surrogate(buf.getvalue(), tmp_path / "out")
+    assert (result / "model.pkl").read_bytes() == b"opaque"

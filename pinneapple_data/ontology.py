@@ -97,3 +97,35 @@ def bundle_semantics(bundle, declarations: dict[str, PhysicalVariable]):
         if variable.components != max(1, len(field.components)):
             raise ValueError(f"{name}: component count mismatch")
     return system, declarations
+
+
+def operator_dimensions(operator: str, *dimensions: tuple[int, ...]) -> tuple[int, ...]:
+    """Dimension algebra for explicitly declared operators; no expression execution."""
+    if not dimensions or any(len(d) != 7 for d in dimensions):
+        raise ValueError("expected seven SI dimensions per operand")
+    a = dimensions[0]
+    if operator in ("add", "subtract", "equal"):
+        if len(dimensions) < 2 or any(d != a for d in dimensions):
+            raise ValueError("dimensionally inconsistent operands")
+        return a
+    if operator == "multiply":
+        return tuple(sum(x) for x in zip(*dimensions))
+    if operator == "divide" and len(dimensions) == 2:
+        return tuple(x-y for x,y in zip(*dimensions))
+    if operator in ("gradient", "divergence", "laplacian", "dt") and len(dimensions) == 1:
+        index = 2 if operator == "dt" else 1
+        return tuple(x - (2 if operator == "laplacian" else 1) if i == index else x
+                     for i,x in enumerate(a))
+    raise ValueError("unsupported operator or arity")
+
+
+def semantic_evidence(bundle, declarations):
+    """Contract-compatible evidence; metadata checks do not certify physical predictions."""
+    from pinneapple_data.contracts import CheckRecord
+    try:
+        bundle_semantics(bundle, declarations)
+    except (ValueError, TypeError, KeyError) as exc:
+        return CheckRecord(name="physical_semantics", status="FAIL", value=str(exc))
+    return CheckRecord(name="physical_semantics", status="PASS",
+                       value="explicit field metadata matches bundle",
+                       detail="Metadata only; PDE residual and conservation not evaluated.")

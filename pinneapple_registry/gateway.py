@@ -162,7 +162,8 @@ class ModelGateway(ModelStore):
 
     def publish(self, name: str, model: Any = None, *, kind: str = "pinneapple.surrogate", ood_policy: str = "warn",
                 stage: str = "production", description: str = "", source: str = "", override_reason: str | None = None,
-                spec: Mapping[str, Any] | None = None, allow_hosts: Sequence[str] | None = None) -> str:
+                spec: Mapping[str, Any] | None = None, allow_hosts: Sequence[str] | None = None,
+                trusted_checkpoint: bool = False) -> str:
         """Publish a new version of ``name`` and make it ``latest``; returns the version.
 
         ``model``: a ``SurrogateModel`` or the directory it was saved to (kind ``pinneapple.surrogate``); a zoo model
@@ -176,6 +177,10 @@ class ModelGateway(ModelStore):
             raise ValueError(f"ood_policy must be one of {OOD_POLICIES}")
         if kind == "remote":
             validate_remote_uri(str(model), self._allow_hosts if allow_hosts is None else allow_hosts)
+        if kind == "pinneapple.surrogate":
+            from pinneapple_analysis.surrogate import SurrogateModel
+            if not isinstance(model, SurrogateModel) and not trusted_checkpoint:
+                raise PermissionError("serialized surrogate requires explicitly trusted provenance")
         version = self._new_version(name)
         vdir = self._version_dir(name, version)
         os.makedirs(vdir)

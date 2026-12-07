@@ -107,3 +107,61 @@ class SnapshotStore:
             raise ValueError("no parent snapshot")
         self.set_ref(name, current["parent"])
         return current["parent"]
+
+
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Any
+import math
+
+
+class PipelineStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operation: str = Field(min_length=1)
+    version: str = Field(min_length=1)
+    parameters: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReproductionRecipe(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code_commit: str = Field(min_length=1)
+    library_version: str = Field(min_length=1)
+    seed: int
+    steps: list[PipelineStep] = Field(min_length=1)
+    expected_metrics: dict[str, float] = Field(default_factory=dict)
+    environment: dict[str, str] = Field(default_factory=dict)
+
+
+def capture_recipe(store, files, recipe: ReproductionRecipe, *, parent=None):
+    return store.create(files, metadata={"recipe": recipe.model_dump(mode="json")}, parent=parent)
+
+
+def compare_metrics(expected, actual, *, atol=1e-8, rtol=1e-5):
+    if not all(math.isfinite(x) and x >= 0 for x in (atol, rtol)):
+        raise ValueError("invalid metric tolerances")
+    checks = {}
+    for name, reference in expected.items():
+        value = actual.get(name)
+        checks[name] = bool(value is not None and math.isfinite(value)
+                            and math.isfinite(reference)
+                            and abs(value-reference) <= atol + rtol*abs(reference))
+    return {"passed": bool(checks) and all(checks.values()), "checks": checks}
+
+
+def reproduce(store, key, destination, *, operations, code_commit, library_version,
+              atol=1e-8, rtol=1e-5):
+    """Replay through caller-supplied versioned operations, never execute manifest code."""
+    recipe = ReproductionRecipe.model_validate(store.read(key)["metadata"]["recipe"])
+    if (recipe.code_commit, recipe.library_version) != (code_commit, library_version):
+        raise ValueError("execution version differs from recorded recipe")
+    for step in recipe.steps:
+        if (step.operation, step.version) not in operations:
+            raise ValueError("unregistered pipeline operation")
+    workspace = store.restore(key, destination)
+    metrics = {}
+    for step in recipe.steps:
+        result = operations[(step.operation, step.version)](
+            workspace, seed=recipe.seed, **step.parameters)
+        if result is not None:
+            metrics.update(result)
+    return {"metrics": metrics, "comparison": compare_metrics(
+        recipe.expected_metrics, metrics, atol=atol, rtol=rtol)}

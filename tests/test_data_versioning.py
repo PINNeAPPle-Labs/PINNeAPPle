@@ -34,3 +34,30 @@ def test_traversal(tmp_path):
     store = SnapshotStore(tmp_path / "store")
     with pytest.raises(ValueError):
         store.create({"../escape": tmp_path / "data"}, metadata={})
+
+
+def test_recipe_replay(tmp_path):
+    from pinneapple_data.versioning import (PipelineStep, ReproductionRecipe,
+                                           capture_recipe, reproduce)
+    store = SnapshotStore(tmp_path / "store")
+    source = tmp_path / "data"
+    source.write_text("2")
+    recipe = ReproductionRecipe(code_commit="abc", library_version="1", seed=42,
+        steps=[PipelineStep(operation="read", version="1")], expected_metrics={"value": 2.0})
+    key = capture_recipe(store, {"data": source}, recipe)
+    def read(workspace, *, seed):
+        assert seed == 42
+        return {"value": float((workspace / "data").read_text())}
+    result = reproduce(store, key, tmp_path / "replay", operations={("read", "1"): read},
+                       code_commit="abc", library_version="1")
+    assert result["comparison"]["passed"]
+    with pytest.raises(ValueError, match="version"):
+        reproduce(store, key, tmp_path / "wrong", operations={}, code_commit="def", library_version="1")
+
+
+def test_metric_comparison():
+    from pinneapple_data.versioning import compare_metrics
+    assert compare_metrics({"loss": 1.0}, {"loss": 1.001}, atol=.002)["passed"]
+    assert not compare_metrics({"loss": 1.0}, {})["passed"]
+    assert not compare_metrics({"loss": 1.0}, {"loss": float("nan")})["passed"]
+    assert not compare_metrics({}, {})["passed"]

@@ -278,3 +278,54 @@ inletFlux {{type surfaceFieldValue; libs ("libfieldFunctionObjects.so"); regionT
 outletFlux {{type surfaceFieldValue; libs ("libfieldFunctionObjects.so"); regionType patch; name outlet; operation sum; fields (phi); writeControl timeStep; writeInterval 1;}}
 }}""")
     return case
+
+
+def configure_incompressible(case, config, *, velocity, intensity=.05, mixing_length=.01, dt=.001):
+    """Extend the generated external-flow case using classic OpenFOAM syntax."""
+    case=Path(case)
+    if config.fluid!="incompressible":
+        raise ValueError("compressible cases require a thermophysical template")
+    if not all(math.isfinite(v) and v>0 for v in (velocity,intensity,mixing_length,dt)):
+        raise ValueError("positive flow parameters required")
+    solver=config.solver()
+    write_turbulence(case,config)
+    def edit(name,old,new):
+        p=case/name
+        content=p.read_text()
+        if old not in content:
+            raise ValueError("expected generated template: "+name)
+        p.write_text(content.replace(old,new))
+    if config.time=="transient":
+        edit("system/controlDict","application simpleFoam;",f"application {solver};")
+        edit("system/controlDict","deltaT 1;",f"deltaT {dt};")
+        edit("system/fvSchemes","default steadyState;","default Euler;")
+        edit("system/fvSolution","SIMPLE {","PIMPLE { nOuterCorrectors 2; nCorrectors 2;")
+    if config.turbulence=="laminar":
+        return case
+    k=1.5*(velocity*intensity)**2
+    omega=math.sqrt(k)/(.09**.25*mixing_length)
+    def field(name,dimensions,value,wall):
+        (case/"0"/name).write_text(f"""FoamFile {{version 2.0; format ascii; class volScalarField; object {name};}}
+dimensions {dimensions}; internalField uniform {value};
+boundaryField {{inlet {{type fixedValue; value uniform {value};}} outlet {{type zeroGradient;}} farfield {{type zeroGradient;}} body {{type {wall}; value uniform {value};}}}}""")
+    field("nut","[0 2 -1 0 0 0 0]",0,"nutkWallFunction" if config.turbulence!="LES" else "nutUSpaldingWallFunction")
+    if config.turbulence!="LES":
+        field("k","[0 2 -2 0 0 0 0]",k,"kqRWallFunction")
+        field("omega","[0 0 -1 0 0 0 0]",omega,"omegaWallFunction")
+        edit("system/fvSchemes","div(phi,U) Gauss upwind;","div(phi,U) Gauss upwind; div(phi,k) Gauss upwind; div(phi,omega) Gauss upwind;")
+        edit("system/fvSolution","solvers {","solvers { \"(k|omega)\" {solver smoothSolver; smoother symGaussSeidel; tolerance 1e-8; relTol 0.1;}")
+    return case
+
+
+def collect_metrics(case, *, solver, drag_table, drag_column, inlet_table, outlet_table, flux_column, yplus_table=None, yplus_column=None):
+    """Collect explicit columns from the actual function-object outputs."""
+    case=Path(case)
+    def metric(table,column):
+        return postprocessing_metric(case/table,column) if table and (case/table).is_file() else None
+    log=case/("log."+solver)
+    residuals=parse_solver_log(log)["initial_residuals"] if log.is_file() else {}
+    inlet,outlet=metric(inlet_table,flux_column),metric(outlet_table,flux_column)
+    imbalance=None if inlet is None or outlet is None or abs(inlet)==0 else abs(inlet+outlet)/abs(inlet)
+    return {"residual":max(residuals.values()) if residuals else None,
+            "mass_imbalance":imbalance,"cd":metric(drag_table,drag_column),
+            "yplus":metric(yplus_table,yplus_column)}

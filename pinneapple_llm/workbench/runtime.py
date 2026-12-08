@@ -196,6 +196,9 @@ class Session:
         from pinneapple_llm.agents.domain_checks import DOMAIN_REQUIREMENTS
         spec = agent.extra.get("spec")
         from pinneapple_llm.agents.numeric import measured_numbers, unsupported_numbers
+        from pinneapple_llm.agents.artifacts import ArtifactRegistry
+        from pinneapple_llm.agents.numeric import TRUSTED
+        artifacts = ArtifactRegistry()
         measured = set()
         recorded = {}
         decisions = []
@@ -227,13 +230,26 @@ class Session:
             for call in reply.tool_calls:
                 self._emit({"type": "tool_call", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "args": call.arguments})
-                ok, result = self._run_tool(call.name, call.arguments, names, depth)
+                if call.name == 'engineering_diagnostic' and call.name in names:
+                    try:
+                        result = json.dumps(artifacts.diagnostic(**call.arguments['arguments']))
+                        ok = True
+                    except (ValueError, TypeError, KeyError, IndexError) as exc:
+                        ok, result = False, f'ERROR: {exc}'
+                else:
+                    ok, result = self._run_tool(call.name, call.arguments, names, depth)
                 if spec is not None and ok:
                     decisions.extend(native_decisions(call.name, result))
                     measured.update(measured_numbers(call.name, result))
                     for code, status in collect_checks(call.name, result).items():
                         previous = recorded.get(code)
                         recorded[code] = "fail" if "fail" in (previous, status) else status if previous in (None, status) else "unknown"
+                if ok and call.name in TRUSTED:
+                    try:
+                        digest = artifacts.record(call.name, result)
+                        result = json.dumps({"artifact_sha256": digest, "result": json.loads(result)})
+                    except (ValueError, TypeError):
+                        pass
                 self._emit({"type": "tool_result", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "ok": ok, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": result})

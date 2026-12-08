@@ -3,6 +3,7 @@ import json
 
 # No arbitrary import, shell, or filesystem arguments.
 OPERATIONS = {
+    "engineering_diagnostic": ("session_diagnostic", {"digest", "code", "fields"}),
     "engineering_inverse": ("inverse", {"preset", "method", "seed"}),
     "engineering_discovery": ("discovery", {"X", "y", "names", "population", "generations", "seed"}),
     "engineering_optimize": ("optimize", {"spec", "method", "budget", "seed"}),

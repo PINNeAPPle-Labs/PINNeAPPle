@@ -217,6 +217,7 @@ class Session:
         measured = set()
         recorded = {}
         decisions = []
+        owned_jobs = set()
         for _ in range(self.settings.max_steps):
             if self._cancel.is_set():
                 raise Cancelled()
@@ -271,12 +272,24 @@ class Session:
                         ok = True
                     except (ValueError, TypeError, KeyError, IndexError) as exc:
                         ok, result = False, f'ERROR: {exc}'
+                elif call.name == 'engineering_job' and call.arguments.get('arguments', {}).get('job_id') not in owned_jobs:
+                    ok, result = False, 'DENIED: job not created by this agent run'
                 else:
                     ok, result = self._run_tool(call.name, call.arguments, names, depth)
+                if ok and call.name in {'engineering_solve', 'engineering_benchmark'}:
+                    try:
+                        job_id = json.loads(result).get('job_id')
+                        if isinstance(job_id, str):
+                            owned_jobs.add(job_id)
+                    except (ValueError, TypeError, AttributeError):
+                        pass
                 if spec is not None and ok:
                     decisions.extend(native_decisions(call.name, result))
                     measured.update(measured_numbers(call.name, result))
                     for code, status in collect_checks(call.name, result).items():
+                        # Inline fields and references are caller supplied, not independent evidence.
+                        if call.name == 'engineering_verify' and status == 'pass':
+                            status = 'unknown'
                         previous = recorded.get(code)
                         recorded[code] = "fail" if "fail" in (previous, status) else status if previous in (None, status) else "unknown"
                 if ok and call.name in TRUSTED:

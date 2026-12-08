@@ -10,6 +10,28 @@ NATIVE_CHECKS = {
     "reason_check": frozenset({"reason.passed"}),
 }
 
+FIELD_CODES = frozenset({"field.finite", "field.residual", "field.boundary", "field.conservation", "field.reference", "field.ood"})
+NATIVE_CHECKS["engineering_verify"] = FIELD_CODES
+
+def field_checks(data):
+    grouped = {}
+    for item in data.get("checks", []):
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name", "")
+        if not isinstance(name, str):
+            continue
+        code = next((code for prefix, code in (
+            ("finite values", "field.finite"), ("PDE residual", "field.residual"),
+            ("boundary condition", "field.boundary"), ("conservation (", "field.conservation"),
+            ("reference (", "field.reference"), ("applicability:", "field.ood")
+        ) if name.startswith(prefix)), None)
+        if code:
+            value = item.get("passed")
+            grouped.setdefault(code, []).append("pass" if value is True else "fail" if value is False else "unknown")
+    return {code: "fail" if "fail" in statuses else "pass" if all(s == "pass" for s in statuses) else "unknown"
+            for code, statuses in grouped.items()}
+
 def collect_checks(tool, result):
     try:
         data = json.loads(result)
@@ -17,6 +39,8 @@ def collect_checks(tool, result):
         return {}
     if not isinstance(data, dict):
         return {}
+    if tool == "engineering_verify":
+        return field_checks(data)
     if tool == "reason_check":
         value = data.get("passed")
         return {"reason.passed": "pass" if value is True else "fail" if value is False else "unknown"}

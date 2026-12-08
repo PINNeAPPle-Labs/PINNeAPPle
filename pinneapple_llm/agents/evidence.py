@@ -12,6 +12,8 @@ NATIVE_CHECKS = {
 
 FIELD_CODES = frozenset({"field.finite", "field.residual", "field.boundary", "field.conservation", "field.reference", "field.ood"})
 NATIVE_CHECKS["engineering_verify"] = FIELD_CODES
+NATIVE_CHECKS["engineering_solve"] = FIELD_CODES
+NATIVE_CHECKS["engineering_job"] = FIELD_CODES
 
 def field_checks(data):
     grouped = {}
@@ -41,6 +43,16 @@ def collect_checks(tool, result):
         return {}
     if tool == "engineering_verify":
         return field_checks(data)
+    if tool in {"engineering_solve", "engineering_job"}:
+        if data.get("status") != "done" or not isinstance(data.get("result"), dict):
+            return {}
+        cards = data["result"].get("trust_cards", {})
+        if not isinstance(cards, dict) or not cards:
+            return {}
+        groups = [field_checks(card) for card in cards.values() if isinstance(card, dict)]
+        if len(groups) != len(cards):
+            return {}
+        return {code: "fail" if any(g.get(code) == "fail" for g in groups) else "pass" if all(g.get(code) == "pass" for g in groups) else "unknown" for code in FIELD_CODES}
     if tool == "reason_check":
         value = data.get("passed")
         return {"reason.passed": "pass" if value is True else "fail" if value is False else "unknown"}

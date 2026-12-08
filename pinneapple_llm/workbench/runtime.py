@@ -192,12 +192,19 @@ class Session:
         specs = self._specs(agent, depth)
         names = {s["function"]["name"] for s in specs}
         run_id = uuid.uuid4().hex[:12]
+        from pinneapple_llm.agents.evidence import collect_checks, verification_status
+        spec = agent.extra.get("spec")
+        recorded = {}
         for _ in range(self.settings.max_steps):
             if self._cancel.is_set():
                 raise Cancelled()
             self._compact(messages, agent)
             reply = self._chat(messages, specs, agent, depth, run_id)
             if not reply.tool_calls:
+                if spec is not None:
+                    verdict = verification_status(spec.checks_required, recorded)
+                    if verdict["status"] != "CHECKS PASSED":
+                        reply.content = verdict["status"] + ": " + json.dumps(verdict, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
                 messages.append({"role": "assistant", "content": reply.content})
                 self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": reply.content})
                 return reply.content
@@ -210,6 +217,10 @@ class Session:
                 self._emit({"type": "tool_call", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "args": call.arguments})
                 ok, result = self._run_tool(call.name, call.arguments, names, depth)
+                if spec is not None and ok:
+                    for code, status in collect_checks(call.name, result).items():
+                        previous = recorded.get(code)
+                        recorded[code] = "fail" if "fail" in (previous, status) else status if previous in (None, status) else "unknown"
                 self._emit({"type": "tool_result", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "ok": ok, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": result})

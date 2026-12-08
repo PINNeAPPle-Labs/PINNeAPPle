@@ -26,7 +26,7 @@ class ArtifactRegistry:
 
     def verify_lineage(self, digest):
         artifact = self._items[digest]
-        actual = hashlib.sha256((artifact.producer + "\\\\0" + artifact.payload).encode()).hexdigest()
+        actual = hashlib.sha256((artifact.producer + "\\0" + artifact.payload).encode()).hexdigest()
         return actual == digest == artifact.digest
 
     def diagnostic(self, digest, code, fields, tolerances=None):

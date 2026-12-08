@@ -15,7 +15,7 @@ OPERATIONS = {
     "engineering_presets": ("list_presets", {"contains"}),
     "engineering_solve": ("solve", {"problem", "method", "options", "reference", "grid_points_per_axis", "max_seconds", "wait_seconds"}),
     "engineering_benchmark": ("benchmark", {"problem", "methods", "budget", "seeds", "reference", "grid_points_per_axis", "max_seconds", "wait_seconds"}),
-    "engineering_verify": ("trust_card", {"grid", "values", "pde", "alpha", "value_range", "train_bounds", "tolerances", "name"}),
+    "engineering_verify": ("trust_card", {"grid", "values", "pde", "source", "dirichlet", "reference", "alpha", "value_range", "train_bounds", "tolerances", "name"}),
     "engineering_job": ("job_status", {"job_id", "wait_seconds"}),
 }
 

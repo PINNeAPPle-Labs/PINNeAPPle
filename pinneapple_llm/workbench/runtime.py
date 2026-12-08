@@ -154,6 +154,7 @@ class Session:
     def send(self, text: str) -> str:
         """Run one user turn with the lead; returns its final reply."""
         self._cancel.clear()
+        self._engineering_verdicts = []
         self.turn_id = uuid.uuid4().hex[:12]
         if not self.history:
             self.history.append({"role": "system", "content": self._system(self.agents["lead"], depth=0)})
@@ -217,8 +218,14 @@ class Session:
                     if verdict["status"] == "CHECKS PASSED" and unsupported_numbers(reply.content, measured):
                         verdict["status"] = "NOT VERIFIED"
                         verdict["reason"] = "Unsupported numerical claims"
+                    self._engineering_verdicts.append({"agent": agent.name, **verdict})
                     if verdict["status"] != "CHECKS PASSED":
                         reply.content = verdict["status"] + ": " + json.dumps(verdict, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
+                if depth == 0:
+                    blocked = [v for v in self._engineering_verdicts if v["status"] != "CHECKS PASSED"]
+                    if blocked:
+                        status = "REJECT" if any(v["status"] == "REJECT" for v in blocked) else "REVIEW" if any(v["status"] == "REVIEW" for v in blocked) else "NOT VERIFIED"
+                        reply.content = status + ": " + json.dumps(blocked, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
                 messages.append({"role": "assistant", "content": reply.content})
                 self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": reply.content})
                 return reply.content
@@ -253,6 +260,8 @@ class Session:
                 self._emit({"type": "tool_result", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "ok": ok, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": result})
+        if spec is not None:
+            self._engineering_verdicts.append({"agent": agent.name, "status": "NOT VERIFIED", "reason": "step limit"})
         note = f"(stopped after {self.settings.max_steps} steps without a final answer)"
         self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": note})
         return note

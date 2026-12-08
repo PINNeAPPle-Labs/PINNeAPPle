@@ -88,6 +88,24 @@ def diagnostic(code, data, tolerances=None):
         if y.shape != lo.shape or y.shape != hi.shape or y.size < 30 or np.any(lo > hi):
             raise ValueError("valid predictive intervals required")
         value, limit = abs(float(np.mean((y>=lo)&(y<=hi)))-0.95), 0.05
+    elif code == "formulation.well_posed":
+        # Local uniqueness diagnostic for a finite-dimensional linear system.
+        a = array(d["operator"])
+        if a.ndim != 2 or a.shape[0] != a.shape[1]:
+            raise ValueError("square discrete operator required")
+        singular = np.linalg.svd(a, compute_uv=False)
+        value, limit = float(singular[0]/max(singular[-1],1e-300)), 1e10
+    elif code == "surrogate.inference_cost":
+        times = array(d["inference_seconds"])
+        baseline = array(d["baseline_seconds"])
+        if min(times.size, baseline.size) < 5 or np.any(times <= 0) or np.any(baseline <= 0):
+            raise ValueError("at least five positive timings per method required")
+        value, limit = float(np.median(times)/np.median(baseline)), 1.0
+    elif code == "data.units":
+        actual, expected = array(d["dimensions"]), array(d["expected_dimensions"])
+        if actual.shape != expected.shape or actual.shape[-1] != 7:
+            raise ValueError("matching SI dimension vectors required")
+        value, limit = float(np.max(np.abs(actual-expected))), 0.0
     else:
         return {"code": code, "status": "unknown", "detail": "Requires a native evidence producer"}
     limit = float(tolerances.get(code, limit))

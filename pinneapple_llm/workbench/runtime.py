@@ -97,11 +97,12 @@ class Session:
                  settings: SessionSettings | None = None, on_event: Callable[[dict], None] | None = None,
                  agents: dict[str, Agent] | None = None, common: str | None = None,
                  history: list[dict] | None = None, on_model_call: Callable[[dict], None] | None = None,
-                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None, engineering_permissions=('read', 'run'), external_backend_opt_in=False):
+                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None, engineering_permissions=('read', 'run'), external_backend_opt_in=False, on_audit=None):
         from pinneapple_veriphysics.policy import load_policy, GradePolicy
         self.grade_policy = GradePolicy.from_dict(load_policy(grade_policy).to_dict())
         self.engineering_permissions = frozenset(engineering_permissions)
         self.external_backend_opt_in = bool(external_backend_opt_in)
+        self.on_audit = on_audit or (lambda event: None)
         self.backend, self.settings = backend, settings or SessionSettings()
         self.on_event = on_event or (lambda e: None)
         loaded, loaded_common = load_agents(workspace)
@@ -152,6 +153,8 @@ class Session:
         return bool(self._wait("approval_request", {"tool": tool, "args": args}))
 
     def _emit(self, event: dict) -> None:
+        from pinneapple_llm.agents.privacy import audit_event
+        self.on_audit(audit_event(event))
         self.on_event(event)
 
     # -- the loop ------------------------------------------------------------------------------------------------

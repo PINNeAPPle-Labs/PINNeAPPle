@@ -192,9 +192,10 @@ class Session:
         specs = self._specs(agent, depth)
         names = {s["function"]["name"] for s in specs}
         run_id = uuid.uuid4().hex[:12]
-        from pinneapple_llm.agents.evidence import collect_checks, verification_status
+        from pinneapple_llm.agents.evidence import collect_checks, verification_status, native_decisions
         spec = agent.extra.get("spec")
         recorded = {}
+        decisions = []
         for _ in range(self.settings.max_steps):
             if self._cancel.is_set():
                 raise Cancelled()
@@ -203,6 +204,10 @@ class Session:
             if not reply.tool_calls:
                 if spec is not None:
                     verdict = verification_status(spec.checks_required, recorded)
+                    if "REJECT" in decisions:
+                        verdict["status"] = "REJECT"
+                    elif "REVIEW" in decisions and verdict["status"] != "REJECT":
+                        verdict["status"] = "REVIEW"
                     if verdict["status"] != "CHECKS PASSED":
                         reply.content = verdict["status"] + ": " + json.dumps(verdict, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
                 messages.append({"role": "assistant", "content": reply.content})
@@ -218,6 +223,7 @@ class Session:
                             "tool": call.name, "args": call.arguments})
                 ok, result = self._run_tool(call.name, call.arguments, names, depth)
                 if spec is not None and ok:
+                    decisions.extend(native_decisions(call.name, result))
                     for code, status in collect_checks(call.name, result).items():
                         previous = recorded.get(code)
                         recorded[code] = "fail" if "fail" in (previous, status) else status if previous in (None, status) else "unknown"

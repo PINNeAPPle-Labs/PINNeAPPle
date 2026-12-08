@@ -38,3 +38,38 @@ def verification_status(required, recorded):
     missing = sorted(code for code in required if recorded.get(code) not in ("pass", "fail"))
     return {"status": "REJECT" if failed else "NOT VERIFIED" if missing else "CHECKS PASSED",
             "failed": failed, "missing": missing}
+
+
+def native_decisions(tool, result):
+    """Read decisions only from known native result envelopes."""
+    if tool not in {"engineering_verify", "engineering_solve", "engineering_benchmark", "engineering_job"}:
+        return []
+    try:
+        data = json.loads(result)
+    except (ValueError, TypeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    if tool != "engineering_verify":
+        if data.get("status") != "done":
+            return []
+        data = data.get("result")
+    if not isinstance(data, dict):
+        return []
+    decisions = []
+    def visit(node):
+        if isinstance(node, dict):
+            if node.get("decision") in ("APPROVED", "REVIEW", "REJECT"):
+                decisions.append(node["decision"])
+            for key in ("trust_cards", "trust_card", "rows", "runs"):
+                child = node.get(key)
+                if key == "trust_cards" and isinstance(child, dict):
+                    for card in child.values():
+                        visit(card)
+                else:
+                    visit(child)
+        elif isinstance(node, list):
+            for item in node:
+                visit(item)
+    visit(data)
+    return decisions

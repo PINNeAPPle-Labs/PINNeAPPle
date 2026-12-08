@@ -97,7 +97,9 @@ class Session:
                  settings: SessionSettings | None = None, on_event: Callable[[dict], None] | None = None,
                  agents: dict[str, Agent] | None = None, common: str | None = None,
                  history: list[dict] | None = None, on_model_call: Callable[[dict], None] | None = None,
-                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True):
+                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None):
+        from pinneapple_veriphysics.policy import load_policy, GradePolicy
+        self.grade_policy = GradePolicy.from_dict(load_policy(grade_policy).to_dict())
         self.backend, self.settings = backend, settings or SessionSettings()
         self.on_event = on_event or (lambda e: None)
         loaded, loaded_common = load_agents(workspace)
@@ -210,7 +212,16 @@ class Session:
             reply = self._chat(messages, specs, agent, depth, run_id)
             if not reply.tool_calls:
                 if spec is not None:
-                    verdict = verification_status(DOMAIN_REQUIREMENTS.get(spec.domain, spec.checks_required), recorded)
+                    from pinneapple_veriphysics.policy import decide
+                    required = set(DOMAIN_REQUIREMENTS.get(spec.domain, ())) | set(spec.checks_required) | set(self.grade_policy.required)
+                    verdict = verification_status(required, recorded)
+                    policy_status, reasons = decide([{"code": code, "status": recorded.get(code, "unknown") if recorded.get(code) in ("pass", "fail") else "inconclusive"} for code in sorted(required)], self.grade_policy)
+                    verdict["policy"] = self.grade_policy.name
+                    verdict["policy_reasons"] = reasons
+                    if policy_status == "REJECT":
+                        verdict["status"] = "REJECT"
+                    elif policy_status == "REVIEW" and verdict["status"] == "CHECKS PASSED":
+                        verdict["status"] = "REVIEW"
                     if "REJECT" in decisions:
                         verdict["status"] = "REJECT"
                     elif "REVIEW" in decisions and verdict["status"] != "REJECT":
@@ -239,7 +250,10 @@ class Session:
                             "tool": call.name, "args": call.arguments})
                 if call.name == 'engineering_diagnostic' and call.name in names:
                     try:
-                        result = json.dumps(artifacts.diagnostic(**call.arguments['arguments']))
+                        args = call.arguments['arguments']
+                        if set(args) != {'digest', 'code', 'fields'}:
+                            raise ValueError('invalid diagnostic arguments')
+                        result = json.dumps(artifacts.diagnostic(**args, tolerances=self.grade_policy.extra.get('engineering_tolerances', {})))
                         ok = True
                     except (ValueError, TypeError, KeyError, IndexError) as exc:
                         ok, result = False, f'ERROR: {exc}'

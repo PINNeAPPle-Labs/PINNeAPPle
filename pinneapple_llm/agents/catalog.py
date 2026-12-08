@@ -140,13 +140,37 @@ TOOL_CONTRACTS = {
     "reason_check": ToolContract(frozenset({"run"}), frozenset({"reason.passed"})),
 }
 
+from .adapters import OPERATIONS
+
+for name in OPERATIONS:
+    TOOL_CONTRACTS[name] = ToolContract(frozenset({"read"} if name in {"engineering_methods", "engineering_presets", "engineering_job"} else {"run"}), frozenset())
+
+_DOMAIN_TOOLS = {
+    "formulation": ("engineering_presets", "engineering_methods"),
+    "cfd": ("engineering_solve", "engineering_job", "engineering_verify"),
+    "structural": ("engineering_solve", "engineering_job", "engineering_verify"),
+    "thermal": ("engineering_solve", "engineering_job", "engineering_verify"),
+    "em": ("engineering_solve", "engineering_job", "engineering_verify"),
+    "surrogates": ("engineering_benchmark", "engineering_job", "engineering_verify"),
+    "pinn": ("engineering_solve", "engineering_benchmark", "engineering_job", "engineering_verify"),
+    "verification": ("engineering_verify",),
+    "inverse": ("engineering_methods",),
+    "discovery": ("engineering_methods",),
+    "optimization": ("engineering_methods", "engineering_verify"),
+    "rom": ("engineering_methods", "engineering_benchmark", "engineering_job"),
+    "multiphysics": ("engineering_methods", "engineering_verify"),
+    "twin": ("engineering_verify",),
+    "data": (),
+    "report": (),
+}
+
 def builtin_agents():
     result = {}
     for name, domain, desc, pt, checks, reference in _ROWS:
         spec = AgentSpec(
             name=name, title=name.replace("-", " ").title(), description=desc,
             domain=domain, when_to_use={"pt": pt, "en": desc},
-            tools=tuple(TOOL_CONTRACTS), permissions=frozenset({"read", "run"}),
+            tools=("read_file", "reason_library", "reason_check") + _DOMAIN_TOOLS[domain], permissions=frozenset({"read", "run"}),
             checks_required=("reason.passed",), references=(reference,),
             prompt=desc + " " + checks + " Use only recorded evidence. If a required domain check is unavailable, report NOT VERIFIED; never invent results.",
             evals="tests/test_engineering_agent_catalog.py",

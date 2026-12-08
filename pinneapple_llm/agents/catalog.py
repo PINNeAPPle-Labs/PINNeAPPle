@@ -165,6 +165,16 @@ _DOMAIN_TOOLS = {
     "report": ("engineering_report",),
 }
 
+_FIELD_REQUIREMENTS = {
+    "cfd": ("field.finite", "field.residual", "field.boundary", "field.conservation", "field.reference"),
+    "structural": ("field.finite", "field.residual", "field.boundary", "field.reference"),
+    "thermal": ("field.finite", "field.residual", "field.boundary", "field.conservation", "field.reference"),
+    "em": ("field.finite", "field.residual", "field.boundary", "field.reference"),
+    "surrogates": ("field.finite", "field.reference", "field.ood"),
+    "pinn": ("field.finite", "field.residual", "field.boundary", "field.reference"),
+    "verification": ("field.finite", "field.residual", "field.reference"),
+}
+
 def builtin_agents():
     result = {}
     for name, domain, desc, pt, checks, reference in _ROWS:
@@ -172,7 +182,7 @@ def builtin_agents():
             name=name, title=name.replace("-", " ").title(), description=desc,
             domain=domain, when_to_use={"pt": pt, "en": desc},
             tools=("read_file", "reason_library", "reason_check") + _DOMAIN_TOOLS[domain], permissions=frozenset({"read", "run"}),
-            checks_required=tuple(sorted(NATIVE_CHECKS["engineering_couple"])) if domain == "multiphysics" else tuple(sorted(NATIVE_CHECKS["engineering_rom"])) if domain == "rom" else ("reason.passed",), references=(reference,),
+            checks_required=tuple(sorted(NATIVE_CHECKS["engineering_couple"])) if domain == "multiphysics" else tuple(sorted(NATIVE_CHECKS["engineering_rom"])) if domain == "rom" else _FIELD_REQUIREMENTS.get(domain, ("reason.passed",)), references=(reference,),
             prompt=desc + " " + checks + " Use only recorded evidence. If a required domain check is unavailable, report NOT VERIFIED; never invent results.",
             evals="tests/test_engineering_agent_catalog.py",
             inputs={"type": "object", "properties": {"task": {"type": "string"}}, "required": ["task"]},

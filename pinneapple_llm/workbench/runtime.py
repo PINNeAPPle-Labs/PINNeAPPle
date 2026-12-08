@@ -193,6 +193,7 @@ class Session:
         names = {s["function"]["name"] for s in specs}
         run_id = uuid.uuid4().hex[:12]
         from pinneapple_llm.agents.evidence import collect_checks, verification_status, native_decisions
+        from pinneapple_llm.agents.domain_checks import DOMAIN_REQUIREMENTS
         spec = agent.extra.get("spec")
         from pinneapple_llm.agents.numeric import measured_numbers, unsupported_numbers
         measured = set()
@@ -205,7 +206,7 @@ class Session:
             reply = self._chat(messages, specs, agent, depth, run_id)
             if not reply.tool_calls:
                 if spec is not None:
-                    verdict = verification_status(spec.checks_required, recorded)
+                    verdict = verification_status(DOMAIN_REQUIREMENTS.get(spec.domain, spec.checks_required), recorded)
                     if "REJECT" in decisions:
                         verdict["status"] = "REJECT"
                     elif "REVIEW" in decisions and verdict["status"] != "REJECT":

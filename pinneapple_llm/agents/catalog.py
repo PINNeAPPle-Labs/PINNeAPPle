@@ -159,9 +159,9 @@ _DOMAIN_TOOLS = {
     "optimization": ("engineering_methods", "engineering_verify"),
     "rom": ("engineering_methods", "engineering_benchmark", "engineering_job"),
     "multiphysics": ("engineering_methods", "engineering_verify"),
-    "twin": ("engineering_verify",),
-    "data": (),
-    "report": (),
+    "twin": ("engineering_twin", "engineering_verify"),
+    "data": ("engineering_dataset",),
+    "report": ("engineering_report",),
 }
 
 def builtin_agents():

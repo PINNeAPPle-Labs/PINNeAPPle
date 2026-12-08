@@ -142,6 +142,7 @@ TOOL_CONTRACTS = {
 
 from .adapters import OPERATIONS
 from .evidence import NATIVE_CHECKS
+from .domain_checks import DOMAIN_REQUIREMENTS, capability_gaps
 
 for name in OPERATIONS:
     TOOL_CONTRACTS[name] = ToolContract(frozenset({"read"} if name in {"engineering_methods", "engineering_presets", "engineering_job"} else {"run"}), NATIVE_CHECKS.get(name, frozenset()))
@@ -194,6 +195,9 @@ def builtin_agents():
     return result
 
 def agent_card(spec):
+    gaps = capability_gaps(spec, TOOL_CONTRACTS)
     return "\n".join((f"# {spec.title}", spec.description, f"Domain: {spec.domain}",
                       f"Tools: {', '.join(spec.tools)}", f"Required checks: {', '.join(spec.checks_required)}",
+                      f"Domain requirements: {', '.join(DOMAIN_REQUIREMENTS.get(spec.domain, ())) }",
+                      f"Unavailable evidence producers: {', '.join(gaps) or 'none'}",
                       f"References: {', '.join(spec.references)}", spec.prompt))

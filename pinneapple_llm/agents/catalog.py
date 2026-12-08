@@ -141,9 +141,10 @@ TOOL_CONTRACTS = {
 }
 
 from .adapters import OPERATIONS
+from .evidence import NATIVE_CHECKS
 
 for name in OPERATIONS:
-    TOOL_CONTRACTS[name] = ToolContract(frozenset({"read"} if name in {"engineering_methods", "engineering_presets", "engineering_job"} else {"run"}), frozenset())
+    TOOL_CONTRACTS[name] = ToolContract(frozenset({"read"} if name in {"engineering_methods", "engineering_presets", "engineering_job"} else {"run"}), NATIVE_CHECKS.get(name, frozenset()))
 
 _DOMAIN_TOOLS = {
     "formulation": ("engineering_presets", "engineering_methods"),
@@ -171,7 +172,7 @@ def builtin_agents():
             name=name, title=name.replace("-", " ").title(), description=desc,
             domain=domain, when_to_use={"pt": pt, "en": desc},
             tools=("read_file", "reason_library", "reason_check") + _DOMAIN_TOOLS[domain], permissions=frozenset({"read", "run"}),
-            checks_required=("reason.passed",), references=(reference,),
+            checks_required=tuple(sorted(NATIVE_CHECKS["engineering_couple"])) if domain == "multiphysics" else tuple(sorted(NATIVE_CHECKS["engineering_rom"])) if domain == "rom" else ("reason.passed",), references=(reference,),
             prompt=desc + " " + checks + " Use only recorded evidence. If a required domain check is unavailable, report NOT VERIFIED; never invent results.",
             evals="tests/test_engineering_agent_catalog.py",
             inputs={"type": "object", "properties": {"task": {"type": "string"}}, "required": ["task"]},

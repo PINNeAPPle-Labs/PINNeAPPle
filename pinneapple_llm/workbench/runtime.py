@@ -97,9 +97,11 @@ class Session:
                  settings: SessionSettings | None = None, on_event: Callable[[dict], None] | None = None,
                  agents: dict[str, Agent] | None = None, common: str | None = None,
                  history: list[dict] | None = None, on_model_call: Callable[[dict], None] | None = None,
-                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None):
+                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None, engineering_permissions=('read', 'run'), external_backend_opt_in=False):
         from pinneapple_veriphysics.policy import load_policy, GradePolicy
         self.grade_policy = GradePolicy.from_dict(load_policy(grade_policy).to_dict())
+        self.engineering_permissions = frozenset(engineering_permissions)
+        self.external_backend_opt_in = bool(external_backend_opt_in)
         self.backend, self.settings = backend, settings or SessionSettings()
         self.on_event = on_event or (lambda e: None)
         loaded, loaded_common = load_agents(workspace)
@@ -198,6 +200,10 @@ class Session:
         from pinneapple_llm.agents.evidence import collect_checks, verification_status, native_decisions
         from pinneapple_llm.agents.domain_checks import DOMAIN_REQUIREMENTS
         spec = agent.extra.get("spec")
+        from pinneapple_llm.agents.access import permitted, backend_allowed
+        if spec is not None and not backend_allowed(self.backend, self.external_backend_opt_in):
+            self._engineering_verdicts.append({"agent": agent.name, "status": "NOT VERIFIED", "reason": "external backend not opted in"})
+            return "NOT VERIFIED: external backend not opted in."
         from pinneapple_llm.agents.numeric import measured_numbers, unsupported_numbers
         from pinneapple_llm.agents.artifacts import ArtifactRegistry
         from pinneapple_llm.agents.numeric import TRUSTED
@@ -248,7 +254,9 @@ class Session:
             for call in reply.tool_calls:
                 self._emit({"type": "tool_call", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "args": call.arguments})
-                if call.name == 'engineering_diagnostic' and call.name in names:
+                if spec is not None and not permitted(call.name, spec.permissions, self.engineering_permissions):
+                    ok, result = False, 'DENIED: engineering permission tier'
+                elif call.name == 'engineering_diagnostic' and call.name in names:
                     try:
                         args = call.arguments['arguments']
                         if set(args) != {'digest', 'code', 'fields'}:

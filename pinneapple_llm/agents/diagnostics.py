@@ -17,7 +17,8 @@ def relative(a, b):
         raise ValueError("shape mismatch")
     return float(np.linalg.norm(a-b) / max(np.linalg.norm(b), 1e-12))
 
-def diagnostic(code, data):
+def diagnostic(code, data, tolerances=None):
+    tolerances = tolerances or {}
     """Compute a diagnostic; never accept a caller-provided pass flag."""
     d = data
     if code in {"pinn.initial_condition", "discovery.rollout", "optimization.refined_reference", "structural.equilibrium", "em.maxwell_residual", "coupling.interface_balance", "twin.innovation"}:
@@ -57,6 +58,39 @@ def diagnostic(code, data):
         if not train or not test:
             raise ValueError("nonempty splits required")
         value, limit = len(train & test), 0
+    elif code == "formulation.units":
+        a, b = array(d["lhs_dimensions"]), array(d["rhs_dimensions"])
+        if a.shape != b.shape or a.shape[-1] != 7:
+            raise ValueError("seven SI base dimension exponents required")
+        value, limit = float(np.max(np.abs(a-b))), 0.0
+    elif code == "optimization.kkt":
+        g, lam, jac, grad = map(array, (d["constraints"], d["multipliers"], d["jacobian"], d["gradient"]))
+        if g.ndim != 1 or lam.shape != g.shape or jac.shape != (len(g), grad.size):
+            raise ValueError("incompatible KKT arrays")
+        value = float(max(np.linalg.norm(grad + jac.T @ lam, ord=np.inf), np.max(np.abs(lam*g)), max(0,g.max()), max(0,-lam.min())))
+        limit = 1e-6
+    elif code == "inverse.intervals":
+        samples = array(d["bootstrap_estimates"])
+        if samples.ndim != 2 or len(samples) < 100:
+            raise ValueError("at least 100 bootstrap estimates required")
+        lo, hi = np.quantile(samples, [0.025, 0.975], axis=0)
+        scale = array(d["parameter_scale"])
+        if scale.shape != lo.shape or np.any(scale <= 0):
+            raise ValueError("positive parameter scales required")
+        value, limit = float(np.max((hi-lo)/scale)), 0.2
+    elif code == "twin.drift":
+        baseline, current = array(d["baseline"]), array(d["current"])
+        if baseline.ndim != 2 or current.ndim != 2 or baseline.shape[1] != current.shape[1] or min(len(baseline),len(current)) < 30:
+            raise ValueError("two windows of at least 30 observations required")
+        value, limit = float(np.max(np.abs(current.mean(axis=0)-baseline.mean(axis=0))/np.maximum(baseline.std(axis=0),1e-12))), 0.5
+    elif code == "twin.calibration":
+        y, lo, hi = map(array,(d["observed"],d["lower"],d["upper"]))
+        if y.shape != lo.shape or y.shape != hi.shape or y.size < 30 or np.any(lo > hi):
+            raise ValueError("valid predictive intervals required")
+        value, limit = abs(float(np.mean((y>=lo)&(y<=hi)))-0.95), 0.05
     else:
         return {"code": code, "status": "unknown", "detail": "Requires a native evidence producer"}
+    limit = float(tolerances.get(code, limit))
+    if not np.isfinite(limit) or limit < 0:
+        raise ValueError("invalid tolerance")
     return {"code": code, "status": "pass" if value <= limit else "fail", "value": value, "limit": limit}

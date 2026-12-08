@@ -159,6 +159,9 @@ class Session:
         """Run one user turn with the lead; returns its final reply."""
         self._cancel.clear()
         self._engineering_verdicts = []
+        from pinneapple_llm.agents.access import backend_allowed
+        if any(a.extra.get("spec") is not None for a in self.agents.values()) and not backend_allowed(self.backend, self.external_backend_opt_in):
+            return "NOT VERIFIED: external backend not opted in for this workspace."
         self.turn_id = uuid.uuid4().hex[:12]
         if not self.history:
             self.history.append({"role": "system", "content": self._system(self.agents["lead"], depth=0)})
@@ -303,11 +306,9 @@ class Session:
             self.usage[k] += int(reply.usage.get(k) or 0)
         self.on_model_call({
             "turn_id": self.turn_id, "run_id": run_id, "agent": agent.name, "model": self.backend.model,
-            "messages": snapshot, "tools": specs, "seconds": round(dt, 3),
+            "messages": [], "tools": [], "seconds": round(dt, 3),
             "prompt_tokens": reply.usage.get("prompt_tokens"), "completion_tokens": reply.usage.get("completion_tokens"),
-            "reply": {"role": "assistant", "content": reply.content, "tool_calls": [
-                {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": json.dumps(c.arguments)}}
-                for c in reply.tool_calls]}})
+            "reply": {"role": "assistant", "content": "[redacted]", "tool_calls": []}})
         return reply
 
     def _run_tool(self, name: str, args: dict, allowed: set, depth: int) -> tuple[bool, str]:

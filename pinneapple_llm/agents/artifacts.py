@@ -24,9 +24,18 @@ class ArtifactRegistry:
         artifact = self._items[digest]
         return json.loads(artifact.payload)
 
+    def verify_lineage(self, digest):
+        artifact = self._items[digest]
+        actual = hashlib.sha256((artifact.producer + "\\\\0" + artifact.payload).encode()).hexdigest()
+        return actual == digest == artifact.digest
+
     def diagnostic(self, digest, code, fields, tolerances=None):
         from .diagnostics import diagnostic
         artifact = self._items[digest]
+        if not self.verify_lineage(digest):
+            raise ValueError('artifact integrity mismatch')
+        if code in {'data.provenance', 'report.evidence_lineage'}:
+            return {'code': code, 'status': 'unknown', 'artifact_sha256': digest, 'integrity_verified': True, 'detail': 'Recorded content integrity only; original source and report claims not independently verified.'}
         payload = self.resolve(digest)
         if artifact.producer in {"engineering_solve", "engineering_job", "engineering_benchmark"}:
             if payload.get("status") != "done":

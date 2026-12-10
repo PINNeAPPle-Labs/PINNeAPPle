@@ -9364,11 +9364,12 @@
   "pinneapple_tools.sandbox": "no form-callable function: 1 with evaluates text, runs processes or touches files",
   "pinneapple_tools.surrogate_policy": "no public functions: its API is classes (Any, SurrogatePolicy, SurrogatePolicyResult) that Python code builds and composes",
   "pinneapple_analysis.validation.metamorphic": "its public functions build Python callables for other code (reflect_field, rotate_field), not results",
-  "pinneapple_physics.mechanical": "no form-callable function: 2 with argument takes an object (Any)",
+  "pinneapple_physics.mechanical": "no form-callable function: 2 with argument takes an object (Any); 2 with argument takes an object (MassSpringDamper)",
   "pinneapple_physics.mechanical.mass_spring_damper": "no public functions: its API is classes (MassSpringDamper) that Python code builds and composes",
   "pinneapple_physics.mechanical.multi_dof": "no public functions: its API is classes (ChainSystem, Damage) that Python code builds and composes",
   "pinneapple_physics.mechanical.response": "no public functions: its API is classes (Response) that Python code builds and composes",
   "pinneapple_physics.mechanical.time_integration": "no form-callable function: 2 with argument takes an object (Any)",
-  "pinneapple_veriphysics.structural_dynamics": "no form-callable function: 8 with argument takes an object (Any)"
+  "pinneapple_veriphysics.structural_dynamics": "no form-callable function: 8 with argument takes an object (Any)",
+  "pinneapple_physics.mechanical.pinn": "no form-callable function: 2 with argument takes an object (MassSpringDamper)"
  }
 }

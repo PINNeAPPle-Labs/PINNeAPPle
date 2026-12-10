@@ -159,13 +159,52 @@ Two answers, and the second is the interesting one:
 best misfit, `unambiguous` is true only when there is none, and the notes say what the search covered and what it did
 not.
 
+## The learned response
+
+A network is not the right tool for a linear oscillator -- the closed form costs microseconds -- but the verification
+layer should be able to say what a learned response is worth in the same terms as the numerical ones. Both routes are
+library calls and neither is a training loop written here:
+
+```python
+from pinneapple_physics.mechanical import forward_pinn, inverse_pinn
+
+t = np.linspace(0.0, 6.0, 300)
+measured = system.free_response(t).displacement
+fit = inverse_pinn(system, t, measured, epochs=800)     # the trainer's InversePINN
+print(fit.identified, fit.errors_against(system))      # {'stiffness': 10.17, 'damping': 0.51} -> 1.7 % and 2.0 %
+print(verify(fit.response, system=system, reference=system.free_response(fit.response.t)).render())
+
+learned = forward_pinn(system, 6.0, epochs=600)        # pp.solve on the ODE as a reaction_kinetics_network problem
+print(verify(learned.response, system=system, reference=system.free_response(learned.response.t)).status)
+```
+
+`forward_pinn` builds the component as the library's symbolic `ODESystem` and solves it with `pp.solve(problem,
+"pinn")`; velocity is the second state the network predicts and acceleration is its derivative, taken by autograd --
+not recomputed from the equation, which would make the residual check vacuous. `inverse_pinn` hands the physics to
+`pinneapple_neural.trainer.inverse_pinn.InversePINN`, which optimises the weights and the unknown parameters together
+against the readings.
+
+What the two return is a response, so the report above is the same one the numerical methods get. Measured on this
+machine:
+
+| budget | what happens |
+|---|---|
+| inverse PINN, 800 epochs, 300 readings | `K = 10.17` (1.7 %), `C = 0.51` (2.0 %) against 10 and 0.5 |
+| forward PINN, 600 epochs | relative residual 5.1 % of the force scale, and the report **fails** the reference, frequency and phase checks |
+| closed form / RK4 | residual 8.9e-17, every check passes |
+
+The third line is not a defect of the module: an under-trained network is not the closed form, and the report says so
+rather than reporting a pass. The default architecture is `modified_mlp` because it was measured: on the same problem a
+plain tanh MLP reaches `K = 8.63` and `C = 1.14` at 2000 epochs and a SIREN does not converge, while `modified_mlp`
+reaches `K = 10.21` and `C = 0.46`. And the inverse PINN quotes a point estimate with no interval -- a network has no
+Cramer-Rao bound -- so when both are available, the interval from
+`identify_mass_spring_damper` is the number to quote and this one is the cross-check.
+
 ## What is not here yet
 
-The component and the verification are the base; these are the pieces of the same programme that this release does not
-include, so nobody reads a gap as a guarantee:
+The component, the verification and the two inverse problems are the base; these are the pieces of the same programme
+that this release does not include, so nobody reads a gap as a guarantee:
 
-* a **forward or inverse PINN** on this problem going through `pp.solve` / the trainer rather than a hand-written loop
-  -- the verification report already accepts any response that carries the three channels, so the check side is ready;
 * operator-learning surfaces (DeepONet, FNO) and graph networks for connected mechanical components;
 * remaining useful life, continuous runtime monitoring and the digital-twin loop on top of the identified parameters;
 * the hierarchical VeriPhysics layer (evidence graph, incremental revalidation, validity domain) that would let a

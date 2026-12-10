@@ -15,6 +15,9 @@ What this example shows
 6. **Damage localisation in a chain**: a 20 % stiffness loss in one element, identified from the measured modes. The
    natural frequencies alone leave the mirror element in the answer; adding the mode shapes at three sensors localises
    it.
+7. **A learned response, held to the same checks**: the inverse PINN identifies stiffness and damping from the same
+   kind of record, and the forward PINN produces a response the same report rejects at this budget -- which is the
+   report working, not a defect.
 
 Tier 2 -- Engineer. Runs in under a minute on a CPU; no GPU, no solver, no external dependency beyond numpy and
 matplotlib.
@@ -36,7 +39,7 @@ from pinneapple_analysis.inverse_problems import (  # noqa: E402
     modal_signature,
     synthetic_observations,
 )
-from pinneapple_physics.mechanical import ChainSystem, MassSpringDamper  # noqa: E402
+from pinneapple_physics.mechanical import ChainSystem, MassSpringDamper, forward_pinn, inverse_pinn  # noqa: E402
 from pinneapple_tools.visualization.style import use_theme  # noqa: E402
 from pinneapple_veriphysics.structural_dynamics import verify  # noqa: E402
 
@@ -216,15 +219,71 @@ def damage_localisation() -> dict:
             "frequency_shift_first_mode": float(damaged.frequency_shift(base)[0])}
 
 
+def learned_response() -> dict:
+    print("\n=== 4. a learned response, held to the same checks ===")
+    system = MassSpringDamper(mass=1.0, damping=0.5, stiffness=10.0, initial_displacement=1.0)
+    t = np.linspace(0.0, 6.0, 300)
+    measured = system.free_response(t).displacement
+
+    inverse = inverse_pinn(system, t, measured, epochs=800)
+    print(f"  {inverse}")
+    print(f"  error against the truth: { {k: f'{v:.1%}' for k, v in inverse.errors_against(system).items()} }")
+    print(verify(inverse.response, system=system, reference=system.free_response(inverse.response.t))
+          .render().replace("\n", "\n  "))
+
+    forward = forward_pinn(system, 6.0, epochs=600, n_collocation=512, hidden_dim=48, n_layers=3)
+    print(f"\n  {forward}")
+    print(f"  relative residual of the learned response: {system.relative_residual(forward.response):.3%}")
+    print(verify(forward.response, system=system, reference=system.free_response(forward.response.t))
+          .render().replace("\n", "\n  "))
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
+    axes[0].plot(t, measured, ".", ms=3, alpha=0.5, label="measured")
+    axes[0].plot(inverse.response.t, inverse.response.displacement, lw=1.6, label="inverse PINN")
+    axes[0].set(xlabel="time [s]", ylabel="displacement [m]", title="the record and the learned field")
+    axes[0].legend(frameon=False, fontsize=8)
+
+    path = inverse.history["param_path"]
+    if path:
+        for name, colour in (("stiffness", "tab:blue"), ("damping", "tab:orange")):
+            if name in path:
+                values = np.asarray(path[name], dtype=float)
+                axes[1].plot(values, color=colour, lw=1.4, label=f"{name} (truth {getattr(system, name):g})")
+                axes[1].axhline(getattr(system, name), color=colour, ls="--", lw=0.9)
+        axes[1].set(xlabel="epoch", ylabel="value", title="what the optimiser walked to")
+        axes[1].legend(frameon=False, fontsize=8)
+
+    labels = ["rk4", "newmark", "forward PINN", "inverse PINN"]
+    responses = [system.response(t, method="rk4"), system.response(t, method="newmark"),
+                 forward.response, inverse.response]
+    residuals = [system.relative_residual(r) for r in responses]
+    axes[2].bar(labels, np.maximum(residuals, 1e-18), color=["tab:green", "tab:green", "tab:red", "tab:red"])
+    axes[2].set_yscale("log")
+    axes[2].set(ylabel="relative residual of the equation of motion", title="the same check on every method")
+    axes[2].tick_params(axis="x", rotation=15)
+    fig.tight_layout()
+    fig.savefig("04_learned_response.png", dpi=150)
+    plt.close(fig)
+
+    return {"inverse_pinn_stiffness": inverse.identified["stiffness"],
+            "inverse_pinn_damping": inverse.identified["damping"],
+            "inverse_pinn_stiffness_error": inverse.errors_against(system)["stiffness"],
+            "inverse_pinn_damping_error": inverse.errors_against(system)["damping"],
+            "forward_pinn_relative_residual": system.relative_residual(forward.response),
+            "exact_response_relative_residual": system.relative_residual(system.response(t, method="rk4"))}
+
+
 def main() -> None:
     OUT.update(forward_and_verify())
     OUT.update(inverse_parameters())
     OUT.update(damage_localisation())
+    OUT.update(learned_response())
     print("\n=== summary ===")
     for key, value in OUT.items():
         shown = f"{value:.4g}" if isinstance(value, float) else value
         print(f"  {key}: {shown}")
-    print("\nfigures: 01_forward_references.png, 02_inverse_parameters.png, 03_damage_localisation.png")
+    print("\nfigures: 01_forward_references.png, 02_inverse_parameters.png, 03_damage_localisation.png, "
+          "04_learned_response.png")
 
 
 if __name__ == "__main__":

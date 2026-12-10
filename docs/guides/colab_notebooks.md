@@ -1,6 +1,6 @@
 # Colab notebooks
 
-Five self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
+Self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
 type > T4 GPU), or on a CPU (slower). The first cell installs PINNeAPPle from PyPI (`pinneapple>=0.7.0`) and picks the
 GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how big each run is.
 
@@ -11,6 +11,7 @@ GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how
 | [03 Equal-budget benchmark](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/03_equal_budget_benchmark.ipynb) | three PINN architectures and FEM with the same epochs, points and seeds; error against budget; trust card of the winners; `pp.benchmark` when installed | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/03_equal_budget_benchmark.ipynb) |
 | [04 Lunar rover terramechanics + dashboard](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/04_lunar_rover_dashboard.ipynb) | NASA VIPER on lunar regolith (Wong-Reece wheels, multibody, deformable terrain), the testbed validation, a PINN of the wheel-soil contact and the animated dashboard as a GIF | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/04_lunar_rover_dashboard.ipynb) |
 | [05 Verify a model](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) | the trust card catching an under-trained PINN, a harmonic field with the wrong boundary, and extrapolation, without a reference solution | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
+| [08 Surrogate a partir de uma pasta de simulações (PT)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/08_surrogate_bomba.ipynb) | a folder of simulations described by a `dataset.json` becomes a surrogate trained by several architectures under one wall-clock budget, measured on the cases it never saw and checked by the VeriPhysics gates; the architecture table with its PhysicsNeMo rows, the spread that catches a model stalled on the mean, and the cell that points the same command at your own data (Drive or upload); in Portuguese, CPU only, installs the library from a clone of the repository | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/08_surrogate_bomba.ipynb) |
 
 Files the notebooks read (the airfoil model and CFD results, the trust-card module on releases older than the one
 that ships `pp.trust_card`) come from a local checkout when there is one, otherwise from the repository on GitHub.

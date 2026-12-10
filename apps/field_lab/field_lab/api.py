@@ -118,7 +118,7 @@ def _run(request: RunRequest) -> None:
 def _without_arrays(trials: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The trials minus the per-case vectors the page does not draw."""
     keep = ("architecture", "source", "family", "seed", "status", "error", "rel_l2", "r2", "mae", "rmse", "ci95",
-            "params_m", "train_seconds", "epochs_run", "budget_hit", "latency_ms")
+            "params_m", "train_seconds", "epochs_run", "budget_hit", "latency_ms", "pred_spread", "stalled")
     return [{k: t.get(k) for k in keep if k in t} for t in trials]
 
 

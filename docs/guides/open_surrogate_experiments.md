@@ -142,8 +142,14 @@ What the run guarantees, and why each one is there:
   spread is larger than the gap to the runner-up the report says so instead of announcing a winner, and with a single
   seed it says the number is not a ranking.
 - **no test-set selection.** Best weights are chosen on validation; the test split is only ever scored.
+- **a number is not a model.** Every row also carries the **spread**: how much the prediction moves next to how much
+  the reference moves, the median over cases and channels of `std(predicted) / std(reference)`. Below `0.05` the model
+  is predicting a constant — the mean — and the row is flagged `stalled` in `metrics.json`, marked `⚠` in the
+  leaderboard and called out under **Warnings** in the report. This is why it is there: a stalled row on an easy field
+  reports a *small* relative L2, which is the most misleading number a table like this can carry.
 - **a record.** `config.json` (settings, the dataset's manifest with its fingerprint, and what each row is),
-  `metrics.json` (every trial, seed by seed, including the per-geometry errors), `leaderboard.md`, `report.md`.
+  `metrics.json` (every trial, seed by seed, including the per-geometry errors and the spread), `leaderboard.md`,
+  `report.md`.
 - **a failed row is data.** An architecture that cannot be built is `unavailable` with the reason; one that blows up
   mid-training is `failed` with the exception. Either way it is filed and it does not take the table down.
 

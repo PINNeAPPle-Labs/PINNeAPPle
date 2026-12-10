@@ -363,7 +363,10 @@ function poll() {
 function render(result) {
   const rows = result.rows || [];
   tabulate($('board').querySelector('tbody'), rows, (r) => [
-    r.architecture, r.source || '—',
+    r.stalled
+      ? { html: `${r.architecture} <span class="badge mid" title="the prediction barely moves: it is the mean">flat</span>` }
+      : r.architecture,
+    r.source || '—',
     { cls: 'num', html: r.rel_l2_mean === null ? '—' : (r.rel_l2_mean * 100).toFixed(2) + ' %' },
     { cls: 'num muted', html: r.rel_l2_std ? '± ' + (r.rel_l2_std * 100).toFixed(2) + ' %' : '—' },
     { cls: 'num', html: fmt(r.r2_mean) },

@@ -243,6 +243,9 @@ def main(argv: list[str] | None = None) -> int:
     orcamento = argumentos.orcamento or (20.0 if argumentos.rapido else 120.0)
     print(f"\n[3/6] O TREINO — {len(pedidas)} arquiteturas × {len(sementes)} semente(s), "
           f"até {epocas} épocas e {orcamento:g} s por modelo")
+    if argumentos.rapido:
+        print("      (modo rápido: 12 épocas e 20 s por modelo — o que vier abaixo vale para ESSE orçamento; o número "
+              "de um modelo treinado de verdade sai sem --rapido)")
     resultado = run_experiment(spec, architectures=pedidas,
                                settings=ExperimentSettings(epochs=epocas, seeds=sementes,
                                                            budget_seconds=orcamento, n_boot=400,
@@ -255,6 +258,12 @@ def main(argv: list[str] | None = None) -> int:
     if melhor is None:
         print("      nenhuma arquitetura completou o treino")
         return 1
+    if melhor.get("stalled"):
+        # o número do leaderboard não basta: uma predição que quase não se move é a média da base de treino, e o erro
+        # relativo dela mede a facilidade de adivinhar o campo, não o que o modelo aprendeu
+        print(f"      ATENÇÃO: a predição de {melhor['architecture']} quase não varia "
+              f"(espalhamento {melhor['pred_spread']:.3g} do campo de referência): o modelo aprendeu a média. "
+              "O erro abaixo não descreve um modelo utilizável — mais épocas, outra escala ou outro alvo.")
 
     # -- [4/6] -----------------------------------------------------------------------------------
     print(f"\n[4/6] A GEOMETRIA QUE O MODELO NUNCA VIU — erro por caso de teste ({melhor['architecture']})")

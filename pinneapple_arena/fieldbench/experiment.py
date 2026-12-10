@@ -71,6 +71,33 @@ class ExperimentSettings:
         return out
 
 
+STALL_SPREAD = 0.05
+
+
+def _prediction_spread(predictions: Sequence[Any], truths: Sequence[Any]) -> float:
+    """How much the prediction moves, next to how much the truth moves: the median over cases and channels of
+    ``std(predicted) / std(reference)``.
+
+    ``1`` is a prediction that varies as much as the field; a value near ``0`` is a model that predicts a constant —
+    the mean — whatever its error is. This is a diagnosis, not a score: a wrong prediction that varies as much as the
+    truth also scores near ``1``, and a field that is nearly flat per case is a bad place to measure it. It exists
+    because a model that stalls on the mean reports a *small* relative L2 on easy cases and a large one on hard cases,
+    and neither number says, on its own, that the model learned nothing."""
+    ratios: list[float] = []
+    for predicted, truth in zip(predictions, truths, strict=True):
+        p = np.asarray(predicted, dtype=np.float64)
+        t = np.asarray(truth, dtype=np.float64)
+        if p.ndim == 1:
+            p, t = p[:, None], t[:, None]
+        if p.shape != t.shape:
+            continue
+        with np.errstate(invalid="ignore", divide="ignore"):
+            usable = t.std(axis=0) > 0
+            ratios += list(p.std(axis=0)[usable] / t.std(axis=0)[usable])
+    finite = [r for r in ratios if math.isfinite(r)]
+    return float(np.median(finite)) if finite else float("nan")
+
+
 def _dataset_of(source: Any) -> tuple[Any, dict[str, Any]]:
     """Accept a ``FieldDataset`` or an ``OpenDatasetSpec`` (which is read) and return the dataset and its record."""
     from .dataset import OpenDatasetSpec
@@ -100,6 +127,8 @@ def aggregate(trials: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         ok = [r for r in runs if r.get("status") == "ok"]
         rel = [float(r["rel_l2"]) for r in ok]
         r2 = [float(r["r2"]) for r in ok]
+        spreads = [float(r["pred_spread"]) for r in ok if r.get("pred_spread") is not None
+                   and math.isfinite(float(r["pred_spread"]))]
         rows.append({
             "architecture": name,
             "source": ok[0].get("source", "") if ok else runs[0].get("source", ""),
@@ -109,6 +138,8 @@ def aggregate(trials: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             "rel_l2_mean": float(np.mean(rel)) if rel else None,
             "rel_l2_std": float(np.std(rel)) if len(rel) > 1 else 0.0 if rel else None,
             "r2_mean": float(np.mean(r2)) if r2 else None,
+            "pred_spread": float(np.min(spreads)) if spreads else None,
+            "stalled": any(r.get("stalled") for r in ok),
             "params_m": ok[0].get("params_m") if ok else None,
             "train_seconds": float(np.mean([r.get("train_seconds") or 0.0 for r in ok])) if ok else None,
             "budget_hit": any(r.get("budget_hit") for r in ok),
@@ -130,14 +161,27 @@ def _table(rows: Sequence[dict[str, Any]], *, digits: int = 4) -> str:
             return f"{v:.{digits}g}{suffix}"
         return f"{v}{suffix}"
 
-    lines = ["| rank | architecture | source | family | Rel L2 (mean ± std over seeds) | R² | params (M) "
-             "| train (s) | seeds |",
-             "|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| rank | architecture | source | family | Rel L2 (mean ± std over seeds) | R² | spread "
+             "| params (M) | train (s) | seeds |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for i, row in enumerate(rows, 1):
         rel = "—" if row["rel_l2_mean"] is None else f"{row['rel_l2_mean']:.{digits}g} ± {row['rel_l2_std']:.2g}"
         seeds = f"{row['seeds_completed']}/{row['seeds_attempted']}"
+        spread = fmt(row.get("pred_spread"), "") if row.get("pred_spread") is not None else "—"
+        if row.get("stalled"):
+            spread = f"{spread} ⚠"
         lines.append(f"| {i} | {row['architecture']} | {row['source']} | {row['family']} | {rel} "
-                     f"| {fmt(row['r2_mean'])} | {fmt(row['params_m'])} | {fmt(row['train_seconds'])} | {seeds} |")
+                     f"| {fmt(row['r2_mean'])} | {spread} | {fmt(row['params_m'])} | {fmt(row['train_seconds'])} "
+                     f"| {seeds} |")
+    stalled = [r for r in rows if r.get("stalled")]
+    if stalled:
+        lines += ["", f"⚠ **Spread**: the predicted field moves this fraction as much as the reference (median over "
+                      "cases and channels). Below "
+                      f"{STALL_SPREAD:g} the model is predicting a constant — the mean — whatever the Rel L2 says:", ""]
+        for row in stalled:
+            lines.append(f"- **{row['architecture']}**: spread {row['pred_spread']:.3g} against a Rel L2 of "
+                         f"{row['rel_l2_mean']:.3g}. That number is a statement about the data, not a model that can "
+                         "be used: longer training, a different scale, or a target this architecture can represent.")
     failed = [r for r in rows if r["failed"]]
     if failed:
         lines += ["", "Rows with a failed seed (not ranked):", ""]
@@ -178,6 +222,7 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
     started = time.time()
     trials: list[dict[str, Any]] = []
     predictions: dict[str, list[np.ndarray]] = {}
+    truths = [dataset[i].target() for i in dataset.splits["test"]]
     for spec in specs:
         name = str(spec["name"])
         for seed in settings.seeds:
@@ -190,11 +235,13 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                                        budget_seconds=settings.budget_seconds)
                 score = result["scores"][0]
                 hist = result["histories"][name]
+                spread = _prediction_spread(result["predictions"][name], truths)
                 trial.update(status="ok", rel_l2=score.rel_l2, r2=score.r2, mae=score.mae, rmse=score.rmse,
                              ci95=score.extra.get("ci95"), per_geometry=score.scores.tolist(),
                              params_m=hist.get("params_m"), train_seconds=hist.get("train_seconds"),
                              epochs_run=hist.get("epochs_run"), budget_hit=hist.get("budget_hit"),
-                             latency_ms=hist.get("latency_ms"))
+                             latency_ms=hist.get("latency_ms"), pred_spread=spread,
+                             stalled=bool(math.isfinite(spread) and spread < STALL_SPREAD))
                 if save_predictions:
                     predictions.setdefault(name, []).extend(result["predictions"][name])
             except Exception as exc:                    # a row that cannot run must not take the table down
@@ -260,21 +307,35 @@ def _report_text(name: str, manifest: dict[str, Any], settings: ExperimentSettin
             lines.append(f"  - {spec['paper']}")
     headline = rows[0] if rows else None
     if headline and headline["rel_l2_mean"] is not None:
-        claim = ""
+        notes: list[str] = []
+        if headline.get("stalled"):
+            notes.append(f"Read it with the ⚠ spread of {headline['pred_spread']:.2g}: the prediction barely moves, so "
+                         "the model is reproducing the mean of the data and not the field.")
         if headline["seeds_completed"] < 2:
-            claim = (" One seed only: that is a number, not a ranking — repeat with `--seeds 0,1,2` before "
-                     "choosing an architecture on it.")
+            notes.append("One seed only: that is a number, not a ranking — repeat with `--seeds 0,1,2` before "
+                         "choosing an architecture on it.")
         elif len(rows) > 1 and rows[1]["rel_l2_mean"] is not None:
             gap = rows[1]["rel_l2_mean"] - headline["rel_l2_mean"]
             if gap < headline["rel_l2_std"]:
-                claim = (" The spread across seeds is larger than the gap to the runner-up, so this ranking does not "
-                         "survive a different initialisation yet — more seeds, or a longer budget, before it is a "
-                         "claim.")
+                notes.append("The spread across seeds is larger than the gap to the runner-up, so this ranking does "
+                             "not survive a different initialisation yet — more seeds, or a longer budget, before it "
+                             "is a claim.")
             else:
-                claim = " The gap to the runner-up is larger than the seed spread."
+                notes.append("The gap to the runner-up is larger than the seed spread.")
         lines += ["", "## Reading it", "",
                   f"`{headline['architecture']}` leads on the held-out geometries with a mean relative L2 of "
-                  f"{headline['rel_l2_mean']:.4g} (spread {headline['rel_l2_std']:.2g} across seeds)." + claim]
+                  f"{headline['rel_l2_mean']:.4g} (spread {headline['rel_l2_std']:.2g} across seeds). "
+                  + " ".join(notes)]
+    stalled = [r for r in rows if r.get("stalled")]
+    if stalled:
+        lines += ["", "## Warnings", "",
+                  f"A prediction whose spread is under {STALL_SPREAD:g} of the reference's is a constant: the model "
+                  "learned the mean of the training data and nothing else. Its relative L2 is then a statement about "
+                  "how easy the field is to guess, not a capability — a small one is the most misleading case of all.",
+                  ""]
+        for row in stalled:
+            lines.append(f"- **{row['architecture']}**: spread {row['pred_spread']:.3g}, Rel L2 "
+                         f"{row['rel_l2_mean']:.3g}")
     return "\n".join(lines) + "\n"
 
 

@@ -1,9 +1,9 @@
 """Noether (Emmi AI) architecture bridge for PINNeAPPle.
 
-**RESEARCH ONLY.** The Noether framework's license prohibits production use and the
-AB-UPT weights are CC BY-NC 4.0. Instantiating anything here emits a
-``ResearchOnlyWarning`` and is refused with ``PINNEAPPLE_COMMERCIAL_MODE=1``
-(see ``pinneapple_neural._licencas``).
+**RESEARCH ONLY.** The Noether framework is distributed under the Emmi AI Non-Production License (ENPL), which
+forbids supplying it, its derivatives or its model outputs in the course of a commercial activity, and the AB-UPT
+weights are CC BY-NC 4.0. Instantiating anything here emits a ``ResearchOnlyWarning`` and is refused with
+``PINNEAPPLE_COMMERCIAL_MODE=1`` (see ``pinneapple_neural._licencas``, ``NOETHER_LICENCE`` for the licences as read).
 
 Wraps the transformer-based neural surrogate architectures from
 ``emmiai-noether`` (UPT, AB-UPT, Transolver, Transformer, and their
@@ -14,6 +14,9 @@ trained with the standard ``Trainer`` or the dedicated
 
 Install the optional dependency first:
     pip install emmiai-noether
+
+The bridge is written and checked against :data:`PINNED_NOETHER_VERSION`; a version that is not read here is a
+version whose import paths and config class names were guessed.
 
 Model overview
 --------------
@@ -28,14 +31,33 @@ NoetherAeroTransolver  — Transolver for CFD aerodynamics
 """
 from __future__ import annotations
 
-from ..._licencas import require_research_use
-
+import importlib
 from dataclasses import dataclass, field
 from typing import Any
 
 import torch
 
+from ..._licencas import require_research_use
 from .base import NeuralOperatorBase, OperatorOutput
+
+#: The version this bridge was read and checked against (#1436). ``tests/test_noether_pin.py`` holds it to the floor
+#: recorded in ``docs/dev/dependency_floors.json``, so bumping the optional extra without re-reading the package fails
+#: the suite instead of leaving the import paths and config names guessed.
+PINNED_NOETHER_VERSION = "2026.4.0"
+
+#: Model key -> the config class its constructor takes, as the pinned wheel has them. The aerodynamics configs live
+#: beside their models in ``noether.modeling.models``; ``AeroUPT`` and ``AeroABUPT`` reuse the core configs.
+_CONFIG_CLASSES = {
+    "upt": "UPTConfig",
+    "abupt": "AnchorBranchedUPTConfig",
+    "anchored_branched_upt": "AnchorBranchedUPTConfig",
+    "transformer": "TransformerConfig",
+    "transolver": "TransolverConfig",
+    "aero_upt": "UPTConfig",
+    "aero_abupt": "AnchorBranchedUPTConfig",
+    "aero_transformer": "AeroTransformerConfig",
+    "aero_transolver": "AeroTransolverConfig",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -70,20 +92,20 @@ def _import_noether():
             "emmiai-noether is required for Noether model wrappers.\n"
             "Install with:  pip install emmiai-noether\n"
             "or from source: https://github.com/Emmi-AI/noether"
-        )
+        ) from None
 
 
 def _get_noether_cls(name: str):
     _import_noether()
     from noether.modeling.models import (
         UPT,
-        AnchoredBranchedUPT,
-        Transformer,
-        Transolver,
-        AeroUPT,
         AeroABUPT,
         AeroTransformer,
         AeroTransolver,
+        AeroUPT,
+        AnchoredBranchedUPT,
+        Transformer,
+        Transolver,
     )
     _MAP = {
         "upt": UPT,
@@ -103,25 +125,25 @@ def _get_noether_cls(name: str):
 
 
 def _get_noether_cfg_cls(name: str):
-    """Return the corresponding Noether config schema class, if it exists."""
+    """The config class the pinned Noether model takes, or ``None`` when the key has none.
+
+    Looked up in the two modules the pinned wheel exports them from: ``noether.core.schemas.models`` for the core
+    models, and ``noether.modeling.models`` for the aerodynamics ones. The mapping is the one the 2026.4.0 wheel
+    actually has (``AnchorBranchedUPTConfig``, not ``ABUPTConfig``; ``AeroTransformerConfig``, not
+    ``AeroTransformConfig``), read from the shipped files rather than from the source repository's names.
+    """
     _import_noether()
-    try:
-        from noether.core.schemas import models as _model_schemas
-        cfg_name = {
-            "upt": "UPTConfig",
-            "abupt": "ABUPTConfig",
-            "anchored_branched_upt": "ABUPTConfig",
-            "transformer": "TransformerConfig",
-            "transolver": "TransolverConfig",
-            "aero_upt": "AeroUPTConfig",
-            "aero_abupt": "AeroABUPTConfig",
-            "aero_transformer": "AeroTransformConfig",
-            "aero_transolver": "AeroTransolverConfig",
-        }.get(name.lower().strip())
-        if cfg_name and hasattr(_model_schemas, cfg_name):
-            return getattr(_model_schemas, cfg_name)
-    except Exception:
-        pass
+    cfg_name = _CONFIG_CLASSES.get(name.lower().strip())
+    if not cfg_name:
+        return None
+    for module in ("noether.core.schemas.models", "noether.modeling.models"):
+        try:
+            mod = importlib.import_module(module)
+        except Exception:
+            continue
+        cls = getattr(mod, cfg_name, None)
+        if cls is not None:
+            return cls
     return None
 
 

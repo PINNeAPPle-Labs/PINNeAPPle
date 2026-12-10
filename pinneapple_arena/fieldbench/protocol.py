@@ -236,14 +236,17 @@ def subsample_nodes(dataset: FieldDataset, max_nodes: int, seed: int = 0) -> Fie
 
 def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size: int = 2, lr: float = 1e-3,
                   device: str | None = None, patience: int = 10, seed: int = 0, standardize: bool = True,
-                  verbose: bool = False, n_boot: int = 2000) -> dict:
+                  budget_seconds: float | None = None, verbose: bool = False, n_boot: int = 2000) -> dict:
     """Train and score every model spec on the dataset's splits; returns scores, predictions and the leaderboard.
 
     A spec is ``{"name", "family", "build": callable -> nn.Module, "uses_parts": bool, "uses_extra": bool,
     "notes": str}``; a row that does not read the extra channels is built without them and the trainer leaves them
     out of the batch, so a geometry-only row can be scored on a dataset that carries the design vector. Nothing about
     the architecture lives here: the caller builds the model (from the registry, or its own class), so a benchmark row
-    is never a stand-in for another architecture."""
+    is never a stand-in for another architecture.
+
+    ``budget_seconds`` is the wall-clock budget each row is trained under (see ``trainer.train_field_model``), which
+    is what makes the table an equal-cost comparison rather than an equal-epoch one."""
     from .trainer import predict_field_model, train_field_model
 
     ids_test = dataset.splits["test"]
@@ -256,6 +259,7 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
         hist = train_field_model(model, dataset, train_ids=dataset.splits["train"], val_ids=dataset.splits["val"],
                                  epochs=epochs, batch_size=batch_size, lr=lr, device=device, patience=patience,
                                  seed=seed, standardize=standardize, verbose=verbose,
+                                 budget_seconds=budget_seconds,
                                  uses_parts=spec.get("uses_parts", True),
                                  uses_extra=spec.get("uses_extra", True))
         preds = predict_field_model(model, dataset, ids_test, device=hist["device"],
@@ -264,7 +268,8 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
         predictions[spec["name"]] = preds
         histories[spec["name"]] = hist
         cost = {"params_m": hist["params_m"], "latency_ms": hist["latency_ms"],
-                "throughput_per_s": hist["throughput_per_s"]}
+                "throughput_per_s": hist["throughput_per_s"], "train_seconds": hist.get("train_seconds"),
+                "epochs_run": hist.get("epochs_run")}
         strata = [dataset[i].category or "—" for i in ids_test]
         scores.append(score_model(str(spec["name"]), str(spec.get("family", "")), preds, truths, cost=cost,
                                   notes=str(spec.get("notes", "")), n_boot=n_boot,

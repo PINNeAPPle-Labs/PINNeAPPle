@@ -1,8 +1,9 @@
 # Colab notebooks
 
-Seven self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
-type > T4 GPU), or on a CPU (slower). The first cell installs PINNeAPPle from PyPI (`pinneapple>=0.7.0`) and picks the
-GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how big each run is.
+Eight self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
+type > T4 GPU), or on a CPU (slower). The first cell installs PINNeAPPle — from PyPI (`pinneapple>=0.7.0`), or from a
+clone of the repository for the notebooks whose modules are newer than the release (07 and 08) — and picks the GPU
+when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how big each run is.
 
 | Notebook | What it shows | Open |
 |---|---|---|
@@ -13,6 +14,7 @@ GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how
 | [05 Verify a model](05_verify_a_model.ipynb) | the trust card catching an under-trained PINN, a harmonic field with the wrong boundary, and extrapolation, without a reference solution | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
 | [06 Thirteen recipes](06_quickstart_ten_recipes.ipynb) | the notebook version of [`GETTING_STARTED.md`](../../GETTING_STARTED.md): install, solve and compare, the trust card, your own problem and data, an inverse problem, grid prediction and export, an architecture benchmark, uncertainty and validation, an industrial case, a digital twin, visualisation (1-D/2-D/3-D/4-D), a sentence to a live twin, and geometry variants to a verified inverse model — each cell executed, outputs kept | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/06_quickstart_ten_recipes.ipynb) |
 | [07 Joule-Thomson numa válvula globo (PT)](07_valvula_joule_thomson.ipynb) | natural gas through a globe valve: the outlet temperature by GERG-2008, Peng-Robinson, SRK and the ideal gas, the isenthalpic path and μ_JT, the valve flow (IEC 60534-2-1), a CFD outlet temperature checked and graded by VeriPhysics, sensitivity, what to change in a CFD that shows no cooling, and the valve geometry generated and run in OpenFOAM through the library (ideal gas against Peng-Robinson); in Portuguese, CPU only; it installs the library from a shallow clone of the repository (its modules are newer than the PyPI release) and OpenFOAM with apt | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/07_valvula_joule_thomson.ipynb) |
+| [08 From a folder of simulations to a verified surrogate](08_surrogate_from_simulations.ipynb) | training a surrogate on simulation data that already exists: the `dataset.json` contract and the three formats it reads (one CSV per configuration, VTK from ParaView/OpenFOAM, npz from your own script), the architecture table with its PhysicsNeMo rows, one wall-clock budget for every row, the leaderboard with the spread that catches a model stalled on the mean, and the VeriPhysics gates on the saved prediction; it also rewrites the cases as CSV and trains on that folder, to show the format is the only thing that changes; CPU only, installs the library from a clone of the repository | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/08_surrogate_from_simulations.ipynb) |
 
 Files the notebooks read (the airfoil model and CFD results, the trust-card module on releases older than the one
 that ships `pp.trust_card`) come from a local checkout when there is one, otherwise from the repository on GitHub.

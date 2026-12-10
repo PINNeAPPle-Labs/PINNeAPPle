@@ -32,6 +32,8 @@ sentence for sentence by `tests/test_plugins.py`: the page and the command canno
   needs, the Python modules that must import, the executables that must be on PATH, and the configuration keys it
   requires
 - the contract version it was written against, refused by name with both versions before `initialize()` runs
+- the name it declares against the entry-point name it is installed under: they have to agree, or the plugin is
+  refused with both names in the message, because a plugin is addressed by the name it is installed under
 - where the plugin came from — distribution name, version and entry-point value — recorded, and written into the
   provenance of every run it takes part in
 - the registry entries it adds when `initialize()` runs, against the `registers` it declares: a plugin that declares
@@ -73,6 +75,21 @@ successful, which is worse than one that refuses to load. ...
 A plugin written against contract `1.0` stays compatible and loads; what it registers is recorded and shown by
 `doctor`, and not verified, because it declared nothing to check it against. Bump `contract_version` when you adopt
 `registers` (or when the API you build against changes: that is what the version is for).
+
+## Finding a component by what it can do
+
+`pp.plugins.find(capability="solver", domain="cfd", steady_state=True, formats=("stl", "step"))` asks by capability
+instead of by name, which is the coupling the plugin system exists to remove: a workflow that hard-codes `"openfoam"`
+is wrong for the case another installed solver suits better. Every axis of the query is looked for in the values the
+plugin declared for that capability and, for a named axis, in the capability of the same name; a boolean axis such as
+`steady_state=True` matches when the key is declared at all.
+
+The resolution order is stated, not incidental: `find()` answers about plugins only — the built-ins are what
+`pinneapple_core.registry` already holds and are not part of this lookup, so a caller that wants "a built-in first,
+then a plugin" asks the registry first and calls `find()` after it — and the matches come back in plugin-name order
+whatever order the plugins happened to be loaded in. `find_one()` refuses to pick between two candidates with the same
+rank — the error names both, with the capability that made them tie — and a capability nobody declares returns an
+empty list plus the registered capabilities, never a guess.
 
 ## Not provided, by design
 

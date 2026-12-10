@@ -75,7 +75,8 @@ def test_a_weapon_request_is_refused_outright():
 def test_text_to_science_says_what_the_literature_stage_would_need():
     out = I.compile_study(WALL, mode=I.MODE_SCIENCE)
     assert not isinstance(out, I.StudyContract)
-    assert out.kind == "needs" and "literature" in (out.reason + out.needs)
+    assert out.kind == "needs" and "source" in (out.reason + out.needs)
+    assert "compile_reproduction" in out.needs, "the refusal names the stage that does the work now"
 
 
 def test_the_contract_is_addressable_and_round_trips_through_json(tmp_path):

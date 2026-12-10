@@ -14,7 +14,7 @@ WORKDIR /app/pinneapple
 RUN python3 -m pip install --no-cache-dir --break-system-packages -e . || true
 
 ENV FOAM_BASHRC=/usr/lib/openfoam/openfoam2412/etc/bashrc \
-    HULLSTUDIO_DATA=/data \
+    HULLSTUDIO_DATA_DIR=/data \
     PYTHONUNBUFFERED=1
 EXPOSE 8155
 CMD ["python3", "-m", "uvicorn", "hull_studio.api:app", "--host", "0.0.0.0", "--port", "8155"]

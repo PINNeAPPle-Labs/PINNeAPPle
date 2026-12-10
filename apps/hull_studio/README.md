@@ -11,8 +11,6 @@ and the friction on the hull, the wave pattern, the resistance history, the 3-D 
 What it does not do is replace CFD. It runs it, and it says what the result is worth -- a run whose resistance has not
 settled is marked as such wherever its number appears.
 
-![the three panes](../../docs/hull_studio/hull_studio.png)
-
 ## The two routes
 
 | route | solver | what it resolves | time per case |

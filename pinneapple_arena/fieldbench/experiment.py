@@ -194,12 +194,13 @@ def _table(rows: Sequence[dict[str, Any]], *, digits: int = 4) -> str:
 
 def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                    settings: ExperimentSettings | None = None, out_dir: str | os.PathLike[str] | None = None,
-                   save_predictions: bool = False) -> dict[str, Any]:
+                   save_predictions: bool = False, keep_models: bool = False) -> dict[str, Any]:
     """Train every requested architecture on the same data under the same budget, for every seed, and file it.
 
-    Returns ``{"rows", "trials", "table", "dataset", "settings", "paths"}`` — the aggregate, the raw trials, the
-    markdown table, the dataset's manifest, the settings and where the artifacts were written (empty when
-    ``out_dir`` is None)."""
+    Returns ``{"rows", "trials", "table", "dataset", "settings", "paths", "models"}`` — the aggregate, the raw trials,
+    the markdown table, the dataset's manifest, the settings, where the artifacts were written (empty when ``out_dir``
+    is None) and, with ``keep_models``, the trained module of every trial under ``"{architecture}__{seed}"`` (empty
+    otherwise: a model is not JSON, so the filed artifacts never carry one)."""
     from .library import resolve
     from .protocol import run_benchmark
 
@@ -222,6 +223,7 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
     started = time.time()
     trials: list[dict[str, Any]] = []
     predictions: dict[str, list[np.ndarray]] = {}
+    models: dict[str, Any] = {}
     truths = [dataset[i].target() for i in dataset.splits["test"]]
     for spec in specs:
         name = str(spec["name"])
@@ -232,7 +234,7 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                 result = run_benchmark([spec], dataset, epochs=settings.epochs, batch_size=settings.batch_size,
                                        lr=settings.lr, device=settings.device, patience=settings.patience,
                                        seed=int(seed), standardize=settings.standardize, n_boot=settings.n_boot,
-                                       budget_seconds=settings.budget_seconds)
+                                       budget_seconds=settings.budget_seconds, keep_models=keep_models)
                 score = result["scores"][0]
                 hist = result["histories"][name]
                 spread = _prediction_spread(result["predictions"][name], truths)
@@ -241,9 +243,13 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                              params_m=hist.get("params_m"), train_seconds=hist.get("train_seconds"),
                              epochs_run=hist.get("epochs_run"), budget_hit=hist.get("budget_hit"),
                              latency_ms=hist.get("latency_ms"), pred_spread=spread,
-                             stalled=bool(math.isfinite(spread) and spread < STALL_SPREAD))
+                             stalled=bool(math.isfinite(spread) and spread < STALL_SPREAD),
+                             uses_parts=bool(spec.get("uses_parts", True)),
+                             uses_extra=bool(spec.get("uses_extra", True)))
                 if save_predictions:
                     predictions.setdefault(name, []).extend(result["predictions"][name])
+                if keep_models and name in result["models"]:
+                    models[f"{name}__{seed}"] = result["models"][name]
             except Exception as exc:                    # a row that cannot run must not take the table down
                 trial.update(status="unavailable" if not _built(spec) else "failed",
                              error=f"{type(exc).__name__}: {exc}")
@@ -269,7 +275,7 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                                    for i, v in enumerate(arrays)})
             paths["predictions"] = str(out / "predictions.npz")
     return {"rows": rows, "trials": trials, "table": table, "dataset": manifest, "settings": settings.as_dict(),
-            "paths": paths, "seconds": time.time() - started}
+            "paths": paths, "models": models, "seconds": time.time() - started}
 
 
 def _built(spec: dict[str, Any]) -> bool:

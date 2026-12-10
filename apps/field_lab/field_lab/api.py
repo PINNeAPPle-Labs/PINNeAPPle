@@ -83,6 +83,7 @@ def _summary(path: Path) -> dict[str, Any]:
 def _run(request: RunRequest) -> None:
     from pinneapple_arena.fieldbench import ExperimentSettings, OpenDatasetSpec, run_experiment
     from pinneapple_arena.fieldbench.protocol import subsample_nodes
+    from pinneapple_arena.fieldbench.verify import verify_saved_run
 
     run = _state["run"]
     try:
@@ -103,7 +104,8 @@ def _run(request: RunRequest) -> None:
         result = run_experiment(spec, architectures=request.architectures, settings=settings,
                                 out_dir=OUT / f"run-{time.strftime('%Y%m%d-%H%M%S')}", save_predictions=True)
         run.update(stage="verifying", progress=0.92)
-        verification = _verification(spec, reference, result, tolerance=request.tolerance)
+        verification = verify_saved_run(spec, reference, result, tolerance=request.tolerance,
+                                        gates=("accuracy",))
         run.update(status="done", stage="finished", progress=1.0,
                    result={"rows": result["rows"], "trials": _without_arrays(result["trials"]),
                            "table": result["table"], "paths": result["paths"], "seconds": result["seconds"],
@@ -120,55 +122,6 @@ def _without_arrays(trials: list[dict[str, Any]]) -> list[dict[str, Any]]:
     keep = ("architecture", "source", "family", "seed", "status", "error", "rel_l2", "r2", "mae", "rmse", "ci95",
             "params_m", "train_seconds", "epochs_run", "budget_hit", "latency_ms", "pred_spread", "stalled")
     return [{k: t.get(k) for k in keep if k in t} for t in trials]
-
-
-def _verification(spec: Any, reference_dataset: Any, result: dict, *, tolerance: float) -> dict:
-    """The accuracy gate of VeriPhysics on the best row's saved prediction, one gate per output field.
-
-    A gate that cannot be asked is reported as ``passed: None`` — never as passed; that is the package's rule."""
-    import numpy as np
-
-    from pinneapple_data.schema.bundle import PhysicsDataBundle
-    from pinneapple_data.schema.models import Field
-    from pinneapple_veriphysics.surrogate_gates import run_surrogate_gates
-
-    names = [str(name) for name in spec.fields]
-    best = next((row for row in result["rows"] if row.get("rel_l2_mean") is not None), None)
-    if best is None:
-        return {"verdict": "NOT ASSESSED", "reason": "no architecture finished training", "gates": []}
-    stored = result["paths"].get("predictions")
-    if not stored:
-        return {"verdict": "NOT ASSESSED", "reason": "the experiment saved no predictions",
-                "model": best["architecture"], "gates": []}
-    cases = [str(c) for c in reference_dataset.splits["test"]]
-    saved = np.load(stored)
-    missing = [i for i in range(len(cases)) if f"{best['architecture']}__{i}" not in saved]
-    if missing:
-        return {"verdict": "NOT ASSESSED", "model": best["architecture"],
-                "reason": f"predictions missing for test cases {missing}", "gates": []}
-    predicted = np.concatenate([np.asarray(saved[f"{best['architecture']}__{i}"]).reshape(-1, len(names))
-                                for i in range(len(cases))], axis=0)
-    reference = np.concatenate([np.asarray(reference_dataset[c].target()).reshape(-1, len(names))
-                               for c in cases], axis=0)
-    if predicted.shape != reference.shape:
-        return {"verdict": "NOT ASSESSED", "model": best["architecture"],
-                "reason": f"the prediction has shape {predicted.shape}, the reference {reference.shape} — the gate "
-                          "does not compare two different point sets", "gates": []}
-    gates, failed, unasked = [], False, False
-    for k, name in enumerate(names):
-        unit = spec.units.get(name, "1")
-        column = predicted[:, k].astype(np.float64)
-        field = Field.from_array(name, column, unit=unit)
-        bundle = PhysicsDataBundle.from_arrays({field.data.key: column}, fields=[field], source="trained model")
-        report = run_surrogate_gates(bundle, reference=reference[:, k].astype(np.float64), field=name,
-                                     model=str(best["architecture"]), tolerance=tolerance, gates=("accuracy",))
-        for gate in report.results:
-            failed |= gate.passed is False
-            unasked |= gate.passed is None
-            gates.append({"field": name, "unit": unit, "gate": gate.check_id, "passed": gate.passed,
-                          "value": gate.value, "tolerance": gate.tolerance, "detail": gate.detail})
-    return {"verdict": "FAILED" if failed else "NOT ASSESSED" if unasked else "APPROVED",
-            "model": best["architecture"], "tolerance": tolerance, "cases": cases, "gates": gates}
 
 
 app = FastAPI(title="Field Surrogate Lab", version=VERSION,

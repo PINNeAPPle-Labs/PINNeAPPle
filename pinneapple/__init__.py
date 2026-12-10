@@ -737,6 +737,8 @@ _SUBMODULES = {
     "fokasnets": "pinneapple_physics.fokasnets",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
+    # the surrogate factory: pp.surrogates.SurrogateFactory(...).data(...).architectures(...).run()
+    "surrogates": "pinneapple_arena.factory",
     # advanced
     "uq":        "pinneapple_analysis.uncertainty",
     "transfer":  "pinneapple_adaptation.transfer_learning",

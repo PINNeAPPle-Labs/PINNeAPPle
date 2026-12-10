@@ -1,0 +1,37 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/open_surrogate_lab",
+ "title": "Bring your own simulations: one JSON, an architecture table, a filed experiment",
+ "description": "A corpus from outside the project described by a dataset.json (units, fields, design parameters, split), trained with three architectures by name \u2014 including the PhysicsNeMo GeoTransolver, used through its own class \u2014 and filed as config, metrics, leaderboard and report. The corpus is generated so the example runs anywhere.",
+ "domain": "physics AI",
+ "methods": [],
+ "modules": [
+  "pinneapple_arena.fieldbench"
+ ],
+ "params": {},
+ "scripts": [
+  "01_bring_your_own_dataset.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "guide": "docs/guides/open_surrogate_experiments.md",
+  "script": "examples/open_surrogate_lab/01_bring_your_own_dataset.py"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "ec79d8db0"
+ },
+ "cinema": {},
+ "quality": {}
+}

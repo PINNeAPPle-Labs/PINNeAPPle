@@ -265,6 +265,26 @@ class HullForm:
             F = F[:, ::-1]
         return V, F
 
+    def surface_double_body(self, n_stations: int = 81, n_sections: int = 24,
+                            tip: float = 0.002) -> tuple[np.ndarray, np.ndarray]:
+        """The closed solid a *double-body* (rigid lid) resistance case needs: the hull and its mirror image about the
+        waterline, with no deck between them.
+
+        This is the same physical model as a symmetry plane at z = 0 and it needs no symmetry patch, no freeboard and
+        no special snappy type: the flow simply sees the mirrored hull, and the waterline plane is a plane of symmetry
+        by construction. What it gives up is the free surface -- the waves of the real case are replaced by their
+        image, so the wave resistance is not in the answer (see
+        :mod:`pinneapple_simulation.naval.ship_double_body`)."""
+        V, F = self.surface(n_stations, n_sections, tip=tip)
+        # The deck cap is the set of triangles whose three corners all sit on the waterline: a wall in the single-body
+        # case, an interior sheet here. It goes -- from both halves, or its rim would be an edge shared by three
+        # triangles.
+        keep = ~np.all(V[F][:, :, 2] >= -1e-12, axis=1)
+        F = F[keep]
+        mir = V.copy()                                     # the mirror image, welded to the waterline ring in _weld
+        mir[:, 2] = -mir[:, 2]
+        return _weld(np.concatenate([V, mir], axis=0), np.concatenate([F, F[:, ::-1] + len(V)], axis=0))
+
     def check(self) -> list[str]:
         """Geometric consistency, in words: watertight, outward, and the mesh hydrostatics against the closed forms
         (volume, waterplane area, midship area) within the discretisation error of the display mesh."""

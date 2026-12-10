@@ -80,6 +80,15 @@ class ShipResistance:
     half_width: float = 1.5
     below: float = 1.0
     above: float = 0.5
+    damping: float = 0.0        # strength d (1/s) of the wave-absorption zone at the outlet; 0 = no zone. A closed
+    #                             tank keeps the wave it made: the longitudinal seiche (period 2L_box/sqrt(g h)) does not
+    #                             decay inside a run of tens of seconds, so the pressure integral keeps swinging and Rt
+    #                             never settles. The zone is a Darcy sink in the momentum equation, weighted by the
+    #                             liquid fraction, so it damps the water and not the air. It is OFF by default because
+    #                             d has to be tuned on the mesh in use (start near 2/t_wave and raise until the
+    #                             resistance history flattens); a zone too strong reflects the wave back.
+    damping_length: float = 0.15   # zone length, as a fraction of L, ending at the outlet face
+    damping_quadratic: float = 0.0  # Forchheimer part f (1/m): |U| U, for a zone that absorbs the steep front too
     keep_cases: bool = True
     name = "OpenFOAM interFoam (VOF free surface, k-omega SST), captive hull"
     fidelity = "reference"
@@ -101,6 +110,9 @@ class ShipResistance:
             issues.append(f"Froude {fr:.3f} is outside 0.05-0.45: below it the wave resistance is at the level of the "
                           f"numerical noise of this mesh, above it the flow is transom-dry and partly turbulent "
                           f"breaking, which this incompressible VOF setup does not model")
+        if self.damping > 0 and not 0.02 <= self.damping_length <= 0.5:
+            issues.append(f"damping_length {self.damping_length:g} is outside 0.02-0.5 L: a shorter zone cannot absorb "
+                          f"a wave of length ~2 pi U^2/g and a longer one eats into the domain the hull needs")
         if self.end_time * self.speed < 1.5 * self.hull.L:
             issues.append(f"end_time {self.end_time:g} s carries the hull {self.end_time * self.speed / self.hull.L:.2f} L "
                           f"only: the flow needs at least 1.5 L to develop")
@@ -137,8 +149,10 @@ class ShipResistance:
         m = MESHES[self.mesh]
         L, T = self.hull.L, self.hull.T
         hull_box = ([-0.5 * L - 0.1 * L, -0.10 * L, -T - 0.10 * L], [0.5 * L + 0.2 * L, 0.10 * L, 0.06 * L])
-        # a band around the waterline over the whole wave zone, where the interface has to be resolved
-        wave_band = ([-0.5 * L - 1.2 * L, -0.9 * L, -0.10 * L], [0.5 * L + 3.0 * L, 0.9 * L, 0.05 * L])
+        # two bands around the waterline: the interface and the waves the hull raises are resolved at the far level
+        # over the length the waves actually occupy, and one level coarser beyond it, where they only have to travel
+        wave_band = ([-0.5 * L - 1.0 * L, -0.6 * L, -0.10 * L], [0.5 * L + 1.5 * L, 0.6 * L, 0.05 * L])
+        wave_far = ([-0.5 * L - 1.2 * L, -0.9 * L, -0.10 * L], [0.5 * L + 3.0 * L, 0.9 * L, 0.05 * L])
         return FreeSurfaceFlow(
             regions=regions, roles={**roles, "inlet_air": "inlet_air"}, box=self._box(),
             box_bounds=self.bounds(),
@@ -148,9 +162,66 @@ class ShipResistance:
             end_time=self.end_time, delta_t=1e-4, max_co=self.max_co, max_alpha_co=self.max_alpha_co,
             max_delta_t=0.02,
             sample_every=self.sample_every, cell_size=m["cell"], surface_level={"hull": m["surface_level"]},
-            refine_boxes=[tuple(hull_box) + (m["far_level"],), tuple(wave_band) + (m["far_level"] - 1,)],
+            refine_boxes=[tuple(hull_box) + (m["far_level"],), tuple(wave_band) + (m["far_level"],),
+                          tuple(wave_far) + (m["far_level"] - 1,)],
             layers={"hull": m["layers"]},
-            location_in_mesh=self._inside_point(), turbulence="kOmegaSST", decomposition="scotch")
+            location_in_mesh=self._inside_point(), turbulence="kOmegaSST", decomposition="scotch",
+            fv_options=self.fv_options())
+
+    def damping_zone(self) -> tuple[list[float], list[float]] | None:
+        """The box of the absorption zone, or None when it is off: the last ``damping_length`` L of the tank, full
+        width, from below the keel to above the highest wave the inlet ramp can make."""
+        if self.damping <= 0:
+            return None
+        lo, hi = self.bounds()
+        L = self.hull.L
+        x0 = hi[0] - self.damping_length * L
+        # the whole depth and a hand's width of air: the air costs nothing (the sink is weighted by the liquid
+        # fraction) and a crest taller than the zone would pass over it undamped
+        top = min(hi[2], 0.1 * L)
+        return [round(x0, 6), lo[1], lo[2]], [round(hi[0], 6), hi[1], round(top, 6)]
+
+    def fv_options(self) -> str | None:
+        """``constant/fvOptions`` with the absorption zone as an explicit porosity source, or None.
+
+        The selection is geometric (a box), so no ``topoSet`` run and no cellZone come before the solver; the
+        resistance is isotropic, and interFoam multiplies it by the liquid fraction, so the air over the waves is left
+        alone."""
+        zone = self.damping_zone()
+        if zone is None:
+            return None
+        (x0, y0, z0), (x1, y1, z1) = zone
+        d = float(self.damping)
+        f = float(self.damping_quadratic)
+        return f"""absorption
+{{
+    type            explicitPorositySource;
+    selectionMode   geometric;
+    selection
+    {{
+        zone
+        {{
+            action  use;
+            source  box;
+            min     ({x0} {y0} {z0});
+            max     ({x1} {y1} {z1});
+        }}
+    }}
+    explicitPorositySourceCoeffs
+    {{
+        type            DarcyForchheimer;
+        UNames          (U);
+        d               ({d:g} {d:g} {d:g});
+        f               ({f:g} {f:g} {f:g});
+        coordinateSystem
+        {{
+            origin  (0 0 0);
+            e1      (1 0 0);
+            e2      (0 0 1);
+        }}
+    }}
+}}
+"""
 
     def _inside_point(self) -> tuple[float, float, float]:
         """A point in the fluid, away from the hull and from any cell face: high on the inlet side."""
@@ -287,8 +358,8 @@ class FreeSurfaceFields:
         return None
 
     def wall(self, speed: float, nu: float = hf.NU_WATER) -> dict[str, np.ndarray]:
-        """Per hull face: centre, outward area vector, static pressure (Pa), wall shear stress (Pa), Cp and Cf on
-        ``0.5 rho U^2``, and y+ from the log law the wall function imposes."""
+        """Per hull face: centre, outward area vector, static pressure (Pa), the dynamic part (Pa), wall shear stress
+        (Pa), Cp and Cf on ``0.5 rho U^2``, and y+ from the log law the wall function imposes."""
         p = self.hull_patch()
         if p is None:
             raise RuntimeError("the case has no hull patch")
@@ -302,7 +373,8 @@ class FreeSurfaceFields:
         # p_rgh -> static: p_rgh = p - rho * (g . (x - hRef)), so p = p_rgh + rho * (g . x) with g = (0, 0, -9.81) and
         # hRef = 0 at the waterline. Below the surface this adds the hydrostatic head, which is what the hull carries.
         zf = self.fg["centres"][idx][:, 2]
-        p_static = self.p_rgh[own] + rho * (-9.81) * zf
+        p_static = self.p_rgh[own] + rho * (-9.81) * zf          # total: what the hull carries
+        p_dyn = self.p_rgh[own]                                  # p_rgh is the hydrostatic head taken out
         up = self.U[own]
         ut = up - (up * nhat).sum(1, keepdims=True) * nhat
         d = np.abs(((self.cg["centres"][own] - self.fg["centres"][idx]) * nhat).sum(1)) + 1e-12
@@ -316,17 +388,24 @@ class FreeSurfaceFields:
         # the deck is the waterline plane, not a wetted surface: it carries no water, and its no-slip faces would add
         # a friction the ship does not have
         wetted = zf < -1e-9
+        # Cp is quoted against the hydrostatic head, as a towing tank does: the head integrates to exactly zero along
+        # the hull (Archimedes), so keeping it in the coefficient only buries the dynamic pressure under rho g z
         return {"xyz": self.fg["centres"][idx], "area_vec": sf, "area": A, "normal": nhat, "p": p_static,
-                "cp": p_static / q, "tau": tau_w, "cf": tau_w / q, "ut": ut, "Umag": Ut, "yplus": d * utau / nu,
-                "wetted": wetted}
+                "p_dyn": p_dyn, "cp": p_dyn / q, "cp_static": p_static / q, "tau": tau_w, "cf": tau_w / q,
+                "ut": ut, "Umag": Ut, "yplus": d * utau / nu, "wetted": wetted}
 
     def resistance(self, speed: float, wetted_area: float | None = None) -> dict[str, float]:
         """Pressure and viscous resistance in x, the total and its coefficient, on the wetted surface below the
         waterline (``wetted_area`` when given: the closed-form area of the form, which does not carry the
-        discretisation error of the surface mesh)."""
+        discretisation error of the surface mesh).
+
+        The pressure integral uses the dynamic part only. The hydrostatic head integrates to exactly zero along x
+        (its resultant is the buoyancy, vertical), so including it would add a large number that has to cancel to
+        nothing -- and on a hull discretised with flat facets it does not cancel exactly, which is how a resistance
+        comes out the wrong sign."""
         w = self.wall(speed)
         m = w["wetted"]
-        area, normal, p, tau = w["area"][m], w["normal"][m], w["p"][m], w["tau"][m]
+        area, normal, p, tau = w["area"][m], w["normal"][m], w["p_dyn"][m], w["tau"][m]
         ut, Umag = w["ut"][m], w["Umag"][m]
         # the fluid pushes the hull along -n (n is the body's outward normal) and drags it along the wall-tangential flow
         R_p = float(-(p * area * normal[:, 0]).sum())

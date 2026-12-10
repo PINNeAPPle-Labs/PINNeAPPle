@@ -1,0 +1,47 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/end_to_end/hull_resistance",
+ "title": "Ship hull resistance: CFD campaign, double-body screening route and the surrogate that has to earn its 1.5%",
+ "description": "The FastPhysics claim, reproduced on the parametric hull family: an interFoam VOF reference case (pressure, friction, wave pattern and wave resistance, hours per case), a double-body steady-RANS screening case (minutes per case, the generator of a training set), a maximin design of experiments over the family, and the VeriPhysics parecer that decides what the evidence supports. 01 runs the campaign; 02 reads a finished case back and renders the dashboard (figures, the studio scene, the parecer and the next steps) without starting a solver.",
+ "domain": "naval architecture: ship resistance and hull flow",
+ "methods": [
+  "interFoam VOF free surface with k-omega SST",
+  "simpleFoam steady RANS on the double body (hull mirrored at the waterline)",
+  "ITTC-57 friction line and the ITTC-78 (1 + k) breakdown",
+  "maximin design of experiments",
+  "VeriPhysics validation parecer"
+ ],
+ "modules": [
+  "pinneapple_simulation.naval",
+  "pinneapple_autolab.domains.ship",
+  "pinneapple_autolab.domains.ship_report",
+  "pinneapple_autolab.domains.ship_verdict",
+  "pinneapple_veriphysics"
+ ],
+ "params": {"HULL_RUNS": "where the cases are written", "HULL_DOE": "12", "HULL_PROCS": "8", "HULL_RUN": "a finished interFoam case", "HULL_OUT": "where the dashboard goes", "HULL_FR": "0.27"},
+ "scripts": ["01_cfd_campaign.py", "02_studio_pipeline.py"],
+ "metrics": ["Rt", "Ct", "Cf", "Cf_ittc57", "R_pressure", "R_viscous", "wave_amplitude", "form_factor"],
+ "checks": ["checkMesh", "y+ in the wall-function band", "Cf against ITTC-57", "spread of Rt over the last third of the run"],
+ "files": {
+  "figures": ["hull_cp.png", "hull_cf.png", "wave.png", "history.png", "components.png"],
+  "videos": [],
+  "viewers": ["scene/scene.html"],
+  "data": ["dashboard.html", "veriphysics.html", "pipeline.json"]
+ },
+ "links": {
+  "script": "examples/end_to_end/hull_resistance/02_studio_pipeline.py",
+  "guide": "docs/guides/hull_resistance_surrogate.md"
+ },
+ "references": [
+  "ITTC Recommended Procedures 7.5-02-03-01.4 (resistance test)",
+  "ITTC-57 friction line",
+  "Damen Shipyards FastPhysics (the claim being reproduced)"
+ ],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "declared",
+  "git": ""
+ }
+}

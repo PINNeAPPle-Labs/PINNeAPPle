@@ -28,6 +28,8 @@ import numpy as np
 
 from pinneapple_design.design_optimizer.study import Variable
 from pinneapple_simulation.naval.hull_form import NU_WATER, RHO_WATER, HullForm
+from pinneapple_simulation.naval.ship_double_body import MESHES as DOUBLE_BODY_MESHES
+from pinneapple_simulation.naval.ship_double_body import ShipDoubleBody
 from pinneapple_simulation.naval.ship_resistance import (
     MESHES,
     ShipResistance,
@@ -37,8 +39,9 @@ from pinneapple_simulation.naval.ship_resistance import (
 
 from ..simulator import SimOutcome, Simulator
 
-__all__ = ["VARIABLES", "BASELINE", "CONDITIONS", "OUTPUTS", "UNITS", "BOUNDS", "WIGLEY", "HOLDOUT_CB", "ShipHull",
-           "design", "hull_points", "pressure_resistance_from_cp", "wave_grid", "qa_checks", "MESHES", "MODEL_LENGTH"]
+__all__ = ["VARIABLES", "BASELINE", "CONDITIONS", "OUTPUTS", "DOUBLE_BODY_OUTPUTS", "UNITS", "BOUNDS", "WIGLEY",
+           "HOLDOUT_CB", "ShipHull", "ShipHullDoubleBody", "design", "hull_points", "pressure_resistance_from_cp",
+           "wave_grid", "qa_checks", "MESHES", "DOUBLE_BODY_MESHES", "MODEL_LENGTH", "on_template"]
 
 MODEL_LENGTH = 3.0                    # m: the towing-tank model length every case is run at
 FULLNESS = 2.0                        # U-shaped sections (Wigley's V-shaped sections are n = 1)
@@ -57,9 +60,12 @@ CONDITIONS = {"length_m": MODEL_LENGTH, "rho_kg_m3": RHO_WATER, "nu_m2_s": NU_WA
               "sections": f"one section family, fullness {FULLNESS:g}", "propeller": "none"}
 
 OUTPUTS = ("Ct", "Cf", "Cpressure", "Rt", "R_pressure", "R_viscous", "wave_amplitude", "Cf_ittc57")
+#: What the double-body route can answer: the same coefficients without the free surface, so without ``wave_amplitude``
+#: and with the form factor the ITTC-78 breakdown needs.
+DOUBLE_BODY_OUTPUTS = ("Ct", "Cf", "Cpressure", "Rt", "R_pressure", "R_viscous", "Cf_ittc57", "form_factor")
 UNITS = {"L_B": "-", "B_T": "-", "cb": "-", "Fr": "-", "Ct": "-", "Cf": "-", "Cpressure": "-", "Rt": "N",
          "R_pressure": "N", "R_viscous": "N", "wave_amplitude": "m", "Cf_ittc57": "-", "cp": "-", "cf": "-",
-         "wave": "m"}
+         "wave": "m", "form_factor": "-"}
 BOUNDS = {v.name: (v.lower, v.upper) for v in VARIABLES}
 HOLDOUT_CB = 0.62                     # Cb above this is held out: fuller hulls than anything the DOE trained on
 
@@ -224,8 +230,101 @@ class ShipHull(Simulator):
         return SimOutcome(out, True, "", float(meta.get("seconds") or 0.0), fields, meta)
 
 
+def on_template(hull: HullForm, surface: Mapping[str, np.ndarray], key: str) -> np.ndarray:
+    """Sample a per-face wall field (``cp`` or ``cf`` from a solved case) onto the fixed hull template.
+
+    Inverse-distance over the six nearest faces, on ``|y|``: the template carries both sides of the hull, the
+    double-body solution only the faces it meshed, and mirror symmetry is the assumption the route is built on. Points
+    with no face within a cell are NaN, which the dataset records rather than inventing a value."""
+    from scipy.spatial import cKDTree
+
+    V, _, _ = hull_template(hull)
+    xy = np.c_[V[:, 0], np.abs(V[:, 1]), V[:, 2]]
+    F = np.c_[surface["xyz"][:, 0], np.abs(surface["xyz"][:, 1]), surface["xyz"][:, 2]]
+    val = np.asarray(surface[key], float)
+    ok = np.isfinite(val)
+    tree = cKDTree(F[ok])
+    d, i = tree.query(xy, k=6)
+    w = 1.0 / (d + 1e-6) ** 2
+    return (val[ok][i] * w).sum(1) / w.sum(1)
+
+
+class ShipHullDoubleBody(Simulator):
+    """The same hull family, resolved by the double-body (rigid lid) route: steady RANS, minutes per case, no free
+    surface.
+
+    This is the route a surrogate campaign can afford to fill -- the reference VOF case costs hours per design and is
+    the thing the surrogate is *checked* against, not the thing it is trained on. What it cannot give is the wave
+    pattern or the wave resistance; ``Ct`` here is the viscous resistance of the double body, which is the
+    ``(1 + k) Cf`` of the ITTC-78 breakdown and not the total resistance of a ship at Froude 0.3."""
+    name = "OpenFOAM simpleFoam (steady RANS, k-omega SST), double body: the hull and its mirror about the waterline"
+    fidelity = "screening"
+    outputs = DOUBLE_BODY_OUTPUTS
+    field_names = ("cp", "cf")
+
+    def __init__(self, mesh: str = "L1", procs: int = 8, iterations: int = 1500, keep_cases: bool = True,
+                 conditions: Mapping[str, Any] | None = None):
+        if mesh not in DOUBLE_BODY_MESHES:
+            raise ValueError(f"unknown mesh {mesh!r}; use one of {sorted(DOUBLE_BODY_MESHES)}")
+        self.mesh, self.procs, self.iterations, self.keep_cases = mesh, procs, iterations, keep_cases
+        self.conditions = dict(CONDITIONS if conditions is None else conditions)
+        self.n_points = len(hull_points())
+
+    def field_points(self, params: Mapping[str, float]) -> np.ndarray:
+        V = hull_points(params)
+        if len(V) != self.n_points:
+            raise RuntimeError("the hull template changed its point count")
+        return V
+
+    def check(self, params: Mapping[str, float]) -> list[str]:
+        issues: list[str] = []
+        for v in VARIABLES:
+            if v.name not in params:
+                issues.append(f"missing {v.name}")
+            elif not v.lower - 1e-9 <= float(params[v.name]) <= v.upper + 1e-9:
+                issues.append(f"{v.name} = {params[v.name]:g} outside [{v.lower:g}, {v.upper:g}]")
+        if issues:
+            return issues
+        try:
+            hull, speed = design(params)
+        except Exception as e:  # noqa: BLE001 - the geometry's own refusal is the outcome
+            return [f"geometry: {type(e).__name__}: {e}"]
+        issues += [f"hull: {m}" for m in hull.check()]
+        issues += [m for m in self._sim(hull, speed).check() if not m.startswith("Froude")]
+        fr = hull.froude(speed)
+        if fr > 0.36:
+            issues.append(f"Froude {fr:.3f}: the double body drops the wave resistance, which is the dominant part "
+                          f"above ~0.35 -- quote the VOF route there")
+        return issues
+
+    def _sim(self, hull: HullForm, speed: float) -> ShipDoubleBody:
+        return ShipDoubleBody(hull, speed=speed, mesh=self.mesh, procs=self.procs, iterations=self.iterations)
+
+    def run(self, params: Mapping[str, float], workdir: str) -> SimOutcome:
+        hull, speed = design(params)
+        out = self._sim(hull, speed).run(workdir, self.procs)
+        r = out["resistance"]
+        meta = {"resistance": r, "coefficients": out["coefficients"], "info": out["info"], "qa": out["qa"],
+                "params": {k: float(v) for k, v in params.items()}, "route": "double body"}
+        values = {"Ct": r["Ct"], "Cf": r["Cf_field"], "Cpressure": r["Cp"], "Rt": r["Rt_N"],
+                  "R_pressure": r["Rp_N"], "R_viscous": r["Rv_N"], "Cf_ittc57": r["Cf_ittc57"],
+                  "form_factor": r["form_factor"]}
+        bad = [k for k, v in values.items() if not math.isfinite(v)]
+        if out["qa"] or bad:
+            return SimOutcome(values, False, "; ".join(out["qa"] + ([f"non-finite {bad}"] if bad else [])),
+                              float(out.get("seconds") or 0.0), None, meta)
+        fields = {"cp": on_template(hull, out["result"].surface, "cp"),
+                  "cf": on_template(hull, out["result"].surface, "cf")}
+        return SimOutcome(values, True, "", float(out.get("seconds") or 0.0), fields, meta)
+
+
 def info() -> dict[str, Any]:
     """What this domain is, for the reports: the variables, the fixed conditions and the mesh family."""
     return {"name": ShipHull.name, "variables": [v.name for v in VARIABLES], "conditions": CONDITIONS,
             "meshes": sorted(MESHES), "points": int(len(hull_points())), "model_length_m": MODEL_LENGTH,
-            "outputs": list(OUTPUTS), "fields": ["cp", "cf", "wave"], "wave_shape": list(WAVE_SHAPE)}
+            "outputs": list(OUTPUTS), "fields": ["cp", "cf", "wave"], "wave_shape": list(WAVE_SHAPE),
+            "routes": {"vof": {"class": ShipHull.__name__, "meshes": sorted(MESHES), "outputs": list(OUTPUTS),
+                               "fields": ["cp", "cf", "wave"], "cost": "hours per case"},
+                       "double_body": {"class": ShipHullDoubleBody.__name__, "meshes": sorted(DOUBLE_BODY_MESHES),
+                                       "outputs": list(DOUBLE_BODY_OUTPUTS), "fields": ["cp", "cf"],
+                                       "cost": "minutes per case"}}}

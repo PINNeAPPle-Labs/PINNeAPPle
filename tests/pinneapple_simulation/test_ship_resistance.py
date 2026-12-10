@@ -92,3 +92,31 @@ def test_the_checks_a_resistance_number_needs():
     assert set(out["failed"]) == {"mesh_ok", "yplus_mean", "Rt_settled"}
     empty = qa_checks({})                              # nothing recorded is never a pass
     assert not empty["passed"] and "mesh_ok" in empty["failed"]
+
+
+def test_the_absorption_zone_is_off_by_default_and_a_box_at_the_outlet_when_asked():
+    """The seiche of a closed tank is why Rt never settles; the zone is what removes it, so its box has to end at the
+    outlet, cover the waterline and stay clear of the hull."""
+    off = ShipResistance()
+    assert off.damping_zone() is None and off.fv_options() is None
+    on = ShipResistance(damping=2.0, damping_length=0.15)
+    (x0, y0, z0), (x1, y1, z1) = on.damping_zone()
+    lo, hi = on.bounds()
+    L = on.hull.L
+    assert x1 == pytest.approx(hi[0])                                  # flush with the outlet face
+    assert x0 == pytest.approx(hi[0] - 0.15 * L)
+    assert x0 > 0.5 * L + on.upstream * L * 0.5                        # well downstream of the hull
+    assert (y0, y1) == (pytest.approx(lo[1]), pytest.approx(hi[1]))    # full width
+    assert z0 == pytest.approx(lo[2])                                  # the whole depth
+    assert z1 > 0.0                                                    # and above the waterline, over the crests
+    assert z1 < hi[2]
+    text = on.fv_options()
+    for phrase in ("explicitPorositySource", "geometric", "source  box", "DarcyForchheimer", "d               (2 2 2)"):
+        assert phrase in text
+    # the case carries the dictionary: the writer must not drop it
+    assert on.flow().fv_options == text
+
+
+def test_a_zone_of_an_unusable_length_is_refused_before_the_run():
+    for bad in (0.01, 0.9):
+        assert any("damping_length" in w for w in ShipResistance(damping=2.0, damping_length=bad).check())

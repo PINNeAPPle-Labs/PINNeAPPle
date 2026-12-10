@@ -17,8 +17,14 @@ guide reproduces, not the numbers, which belong to their data and their hull.
 |---|---|---|
 | The hull family | `pinneapple_simulation.naval.hull_form` | one analytic family of displacement hulls; the classical Wigley hull is its corner |
 | The resistance case | `pinneapple_simulation.naval.ship_resistance` | interFoam free-surface case, run and read back: `Rt`, its pressure and friction parts, `Cp`/`Cf` on a fixed template, the wave elevation |
-| The study simulator | `pinneapple_autolab.domains.ship` | the family as a `Simulator` for the study framework (campaign, dataset, benchmark) |
+| The screening case | `pinneapple_simulation.naval.ship_double_body` | steady RANS on the hull mirrored at the waterline: minutes per case, `Ct = (1 + k) Cf`, no wave resistance |
+| The study simulator | `pinneapple_autolab.domains.ship` | the family as a `Simulator` for the study framework (campaign, dataset, benchmark), on either route |
 | The parecer | `pinneapple_autolab.domains.ship_verdict` | the VeriPhysics record of a run and of a surrogate: checks, references, provenance, status |
+| The page | `pinneapple_autolab.domains.ship_figures`, `ship_report` | the pictures of a case (Cp, Cf, waves, history) and the self-contained dashboard with the 3-D scene and the parecer |
+| The app | `apps/hull_studio` | the case built in conversation, run (or replayed), and shown in three panes |
+
+Run it: `python examples/end_to_end/hull_resistance/02_studio_pipeline.py` writes the dashboard, the scene and the
+dossier from a finished case without starting a solver; `01_cfd_campaign.py` is the campaign that solves.
 
 ## The geometry
 
@@ -126,8 +132,11 @@ What works, and what was verified by running it:
 - **the case**: meshes clean (`checkMesh` OK, 98 548 cells on the campaign mesh, y+ 58-260 on 96 % of the hull),
   the level of the free surface holds, and the case costs about **200 s of solver time for 14 s of physical time on
   eight cores** — a design of experiments of tens of cases is an afternoon;
-- **the friction**: the measured `Cf` lands on the ITTC-57 line within 7 % (0.00317 against 0.00341 at Re 4.4e6),
-  which is what a wall-function RANS on this mesh should give;
+- **the friction**: early in the run the measured `Cf` lands on the ITTC-57 line within 7 % (0.00317 against 0.00341
+  at Re 4.4e6), which is what a wall-function RANS on this mesh should give. Read again at t = 30 s of the same case,
+  the same hull gives 0.00266, 24 % below the line: the friction of a tank that is still sloshing is not a settled
+  number either, and the read-back now quotes `Cp` against the hydrostatic head so that the pressure field is not
+  buried under `rho g z`;
 - **the parecer**: it produces a filed document and a status, and on the runs done here the status is **failed** on
   `resistance_settled` — correctly.
 
@@ -142,18 +151,62 @@ What does not work yet, and why the parecer says failed:
   hundreds of ship lengths — before quoting resistance, and it is meshed far finer. Matching that with VOF is a
   campaign of hours per case, not minutes.
 
-Two ways forward, and the trade-off between them:
+Both routes are now in place, because the trade-off between them is real and the answer is "both", in this order:
 
-1. **Rigid lid / double body** (single phase, symmetry plane at the waterline, steady RANS): converges in minutes,
-   gives the pressure and friction fields on the hull and the viscous-plus-form resistance, and **loses the wave
-   pattern** — the visually strongest half of what the Damen post shows. The resistance then follows the
-   ITTC-78 form-factor route, `Ct = (1 + k) Cf`, with `1 + k` measured on the same solution.
-2. **Keep the VOF free surface** and pay for it: a damping zone at the outlet (or a moving hull in a long tank), a
-   mesh fine enough for the wave band, and runs of hundreds of lengths — the honest version of "eight hours of CFD",
-   and the one where a surrogate earning its keep is worth the most.
+### The screening route: the double body
 
-The family, the case writer, the checks and the parecer are the same under either; what changes is the physics the
-surrogate learns, and that is a decision to take before the campaign, not after it.
+```python
+from pinneapple_simulation.naval.hull_form import HullForm
+from pinneapple_simulation.naval.ship_double_body import ShipDoubleBody
+
+hull = HullForm()                                   # the Wigley corner, 3 m
+case = ShipDoubleBody(hull, speed=hull.speed_for_froude(0.30), mesh="L1")
+print(case.check())                                 # y+, Froude range, geometry, before any solver time
+out = case.run("pin-runs/db-wigley", procs=8, log=print)
+out["resistance"]      # Rt, Rp, Rv, Ct, Cf_field, Cf_ittc57, form_factor, y+ band coverage
+```
+
+The waterline is a plane of symmetry, so the hull is meshed **and its mirror image**, welded at the waterline
+(`HullForm.surface_double_body`): no free surface, no wave resistance, no transient — a steady RANS that costs minutes.
+The reference area is the wetted area, so `Ct` is the ship's coefficient and the form factor falls out as
+`(1 + k) = Ct / Cf`, which is the number the ITTC-78 route needs (`Ct = (1 + k) Cf` with `Cf` from ITTC-57). What it
+cannot give is the wave pattern, and above Froude ~0.35 the wave part dominates and the route stops being the one to
+quote — `check()` says so before the run.
+
+The mirror costs twice the cells compared with a `symmetryPlane` patch, and buys the case writer the whole
+hull-crossing-the-plane special case: there is no freeboard to build and no patch to clip.
+
+### The reference route: keeping the VOF free surface, and paying for it
+
+The seiche that keeps `Rt` from settling is removed by an absorption zone at the outlet, not by waiting:
+
+```python
+from pinneapple_simulation.naval.ship_resistance import ShipResistance
+
+sim = ShipResistance(mesh="campaign", end_time=60.0, damping=2.0, damping_length=0.15)
+```
+
+The zone is a Darcy sink written as `constant/fvOptions` (`explicitPorositySource`, selected **geometrically** so no
+`topoSet` run or cellZone is needed before the solver); interFoam weights it by the liquid fraction, so it damps the
+water and leaves the air alone. `d` has to be tuned on the mesh in use — start near `2/t_wave` and raise it until the
+resistance history flattens; too strong and the zone reflects the wave back. It is off by default for that reason, and
+`damping_length` is checked to be 0.02-0.5 L. The wave band around the hull is refined at the far level over the length
+the waves occupy and one level coarser beyond it.
+
+Both routes are the same family, the same checks and the same parecer; what changes is the physics the surrogate
+learns, and the campaign should say which one it trained on.
+
+### The page and the app
+
+`examples/end_to_end/hull_resistance/02_studio_pipeline.py` reads a finished case back and writes a self-contained
+dashboard: the figures, the resistance breakdown, the 3-D scene (`web_viewer(single_file=True)`, so it opens from
+`file://`), the ValidationDossier and the next steps with their cost. It starts no solver, which is why it can be run
+on a laptop while the campaign is still being planned.
+
+`apps/hull_studio` puts the same thing behind a conversation: the case is built by describing it ("resistência de um
+casco Wigley a Fr 0,27, quero ver a onda"), the app asks only for what is still missing, and the run comes back in
+three panes — the 3-D scene, the page, the parecer. With `HULLSTUDIO_LIVE=1` it solves; without it, it replays a
+recorded run, so the interface can be shown anywhere.
 
 ## References
 

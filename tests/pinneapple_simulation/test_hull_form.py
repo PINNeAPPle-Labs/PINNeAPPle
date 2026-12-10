@@ -148,3 +148,18 @@ def test_the_domain_is_bigger_ahead_and_behind_than_to_the_side():
     every = np.concatenate([v for k, (v, _) in regions.items() if k != "hull"]).min(0)
     assert every[0] < hull[:, 0].min()
     assert regions["outlet"][0][:, 0].min() > hull[:, 0].max() + 3.0 * h.L   # downstream is the longest way out
+
+
+def test_the_double_body_is_the_hull_and_its_mirror_and_still_watertight():
+    """The rigid-lid route meshes the hull and its image welded along the waterline: same displacement twice, no
+    deck between them, and a closed surface or snappyHexMesh will happily mesh through the gap."""
+    h = HullForm()
+    V, F = h.surface_double_body(n_stations=61, n_sections=20)
+    assert _manifold(V, F) == []
+    # the mirror doubles the volume and puts the mirrored keel as far above the waterline as the keel is below it
+    assert _volume(V, F) == pytest.approx(2 * h.volume, rel=0.01)
+    assert V[:, 2].max() == pytest.approx(-V[:, 2].min(), rel=1e-9)
+    assert V[:, 2].max() == pytest.approx(h.T, rel=0.05)
+    # no triangle lies flat in the waterline plane: the deck is what the mirror replaces
+    flat = np.all(np.abs(V[F][:, :, 2]) < 1e-12, axis=1)
+    assert not flat.any()

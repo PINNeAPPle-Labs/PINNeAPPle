@@ -513,6 +513,7 @@ class ExternalFlow:
                                                    # e.g. a geometric family 6, 6*sqrt(2), 12 for a GCI study
     surface_level: tuple[int, int] | None = None
     body_levels: dict[str, tuple[int, int]] | None = None   # per body (min, max) surface level, e.g. thin wings finer
+    box: tuple[float, ...] | None = None           # the background box write() built, (x0, x1, y0, y1, z0, z1)
     refine_boxes: Sequence[tuple[Sequence[float], Sequence[float], int]] = ()   # extra (min xyz, max xyz, level)
     layers: int = 0                                # prism layers on the bodies (0: none, wall functions on the
                                                    # first cell); sizes relative to the surface cell
@@ -566,6 +567,7 @@ class ExternalFlow:
         z0 = self.ground_z if self.ground_z is not None else ctr[2] - zs * L
         z1 = (hi[2] + zs * L) if self.ground_z is not None else ctr[2] + zs * L
         nx, ny, nz = (max(4, int(round((b - a) / h))) for a, b in ((x0, x1), (y0, y1), (z0, z1)))
+        self.box = (float(x0), float(x1), float(y0), float(y1), float(z0), float(z1))   # the tank, not the body
         far = ["(1 2 6 5)", "(0 4 7 3)", "(3 7 6 2)", "(4 5 6 7)"]           # outlet, inlet, y max, z max
         sym = "(0 1 5 4)"
         bottom = "(0 3 2 1)"
@@ -619,7 +621,7 @@ mergePatchPairs ();
                 "rho": self.rho, "ref_area": self.ref_area, "ref_length": self.L, "half_model": self.half_model,
                 "ground": self.ground_z, "bodies": names, "bounds": [lo.tolist(), hi.tolist()],
                 "Re": self.speed * self.L / self.nu, "background_cell": h, "turbulence": self.turbulence,
-                "domain": [float(v) for v in (up, down, ys, zs)], "surface_level": list(lev),
+                "domain": [float(v) for v in (up, down, ys, zs)], "box": list(self.box), "surface_level": list(lev),
                 "body_levels": {b: list(v) for b, v in blev.items()},
                 "layers": int(self.layers), "cells_per_length": per_len,
                 "refine_boxes": [[list(map(float, a)), list(map(float, b)), int(c)] for a, b, c in self.refine_boxes]}
@@ -681,7 +683,7 @@ mergePatchPairs ();
         times = sorted((float(d), d) for d in os.listdir(case) if _is_time(case, d))
         out = []
         for it, d in times:
-            c, (xyz, cpl, _cfl, bid, frc, _yp) = _wall_forces(CaseFields(case, d), info)
+            c, (xyz, cpl, _cfl, bid, frc, _yp, _ar) = _wall_forces(CaseFields(case, d), info)
             row = {"iteration": it, **{k: c[k] for k in ("CD", "CL", "drag_N", "lift_N")},
                    "bodies": {b: {"CD": v["CD"], "CL": v["CL"]} for b, v in c["bodies"].items()}}
             if faces:
@@ -695,7 +697,7 @@ mergePatchPairs ();
         cf = CaseFields(case)
         V = info["speed"]
         q = 0.5 * V * V
-        out, (xyz, cpl, cfl, bid, frc, ypl) = _wall_forces(cf, info)
+        out, (xyz, cpl, cfl, bid, frc, ypl, arl) = _wall_forces(cf, info)
         names = info["bodies"]
         lo, hi = np.array(info["bounds"][0]), np.array(info["bounds"][1])
         L = hi[0] - lo[0]
@@ -751,7 +753,7 @@ mergePatchPairs ();
         info = {**info, "time": cf.time}
         return FlowResult(out, {"xyz": np.concatenate(xyz), "cp": np.concatenate(cpl), "cf": np.concatenate(cfl),
                                 "body": np.concatenate(bid), "force": np.concatenate(frc),    # force per face / rho
-                                "yplus": np.concatenate(ypl)},
+                                "yplus": np.concatenate(ypl), "area": np.concatenate(arl)},
                           names, lines, speeds, slices, info, self.geometry)
 
 
@@ -763,7 +765,7 @@ def _wall_forces(cf: CaseFields, info: dict[str, Any]):
     dd, ll, ss = flow_directions(info["alpha"], info["beta"])
     out: dict[str, Any] = {"bodies": {}}
     Fp, Fv = np.zeros(3), np.zeros(3)
-    xyz, cpl, cfl, bid, frc, ypl = [], [], [], [], [], []
+    xyz, cpl, cfl, bid, frc, ypl, arl = [], [], [], [], [], [], []
     names = info["bodies"]
     half_m = info["half_model"]
     for patch in cf.patches():
@@ -782,13 +784,14 @@ def _wall_forces(cf: CaseFields, info: dict[str, Any]):
         bid.append(np.full(len(w["cp"]), names.index(patch["name"])))
         frc.append(w["f_pressure"] + w["f_viscous"])
         ypl.append(w["yplus"])
+        arl.append(w["area"])
     F = Fp + Fv
     out.update(CD=float(F @ dd / (q * S)), CL=float(F @ ll / (q * S)),
                CS=0.0 if half_m else float(F @ ss / (q * S)),              # a half model is symmetric
                CD_pressure=float(Fp @ dd / (q * S)), CD_friction=float(Fv @ dd / (q * S)),
                drag_N=float(F @ dd * info["rho"] * (2 if info["half_model"] else 1)),
                lift_N=float(F @ ll * info["rho"] * (2 if info["half_model"] else 1)), cells=cf.n_cells)
-    return out, (xyz, cpl, cfl, bid, frc, ypl)
+    return out, (xyz, cpl, cfl, bid, frc, ypl, arl)
 
 
 def _is_time(case: str, d: str) -> bool:

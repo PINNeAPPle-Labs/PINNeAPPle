@@ -1,0 +1,6 @@
+**/__pycache__
+**/*.pyc
+**/.venv
+**/node_modules
+**/jobs
+**/runs

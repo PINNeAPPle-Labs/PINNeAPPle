@@ -143,6 +143,10 @@ class FreeSurfaceFlow:
     # warm-started solve, with the library in ``libs``; default PCG/DIC, tolerance 1e-7, relTol 0.05
     pressure_solver: dict | None = None
     libs: Sequence[str] = ()                              # extra libraries loaded by controlDict
+    fv_options: str | None = None                          # body of constant/fvOptions, when the case needs a source
+    #                                                        (a wave-absorption zone is the usual one); written as
+    #                                                        given, because the model and its coefficients are the
+    #                                                        caller's physics, not this writer's
 
     def __post_init__(self):
         if (self.regions is None) == (self.mesh is None):
@@ -199,11 +203,14 @@ class FreeSurfaceFlow:
         self._write_fields(case, patches)
         self._write_constant(case)
         self._write_system(case, procs)
+        if self.fv_options:
+            _w(case, "constant/fvOptions", "dictionary", self.fv_options)
         info = {"liquid": self.liquid.__dict__, "gas": self.gas.__dict__, "sigma": self.sigma,
                 "gravity": list(self.gravity), "level": self.level, "patches": patches,
                 "inlet_velocity": {k: list(v) for k, v in self.inlet_velocity.items()},
                 "lines": [{"name": ln.name, "start": list(ln.start), "end": list(ln.end), "n": ln.n} for ln in self.lines],
-                "end_time": self.end_time, "sample_every": self.sample_every, "turbulence": self.turbulence}
+                "end_time": self.end_time, "sample_every": self.sample_every, "turbulence": self.turbulence,
+                "fv_options": bool(self.fv_options)}
         with open(os.path.join(case, "pinneapple_free_surface.json"), "w") as f:
             json.dump(info, f, indent=1)
         return info

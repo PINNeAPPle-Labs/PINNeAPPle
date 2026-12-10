@@ -488,6 +488,11 @@ REASONS: dict[str, str] = {
                                  "node that trains, which reads its verdict",
     "pinneapple_data.review": "the engineering review record -- a named person approving a specific set of evidence "
                               "(#1493): a judgement and an audit trail, not a computation step",
+    "pinneapple_data.factory": "the dataset factory of #2023/#2025 -- a design space with constraints and a seeded "
+                              "sample, the solver capability matrix with its explainable ranking, and the versioned "
+                              "manifest with the SHA-256 of every artefact: it is a command line "
+                              "(`python -m pinneapple_data.factory plan`) that plans a campaign before any solver "
+                              "runs, and the flow nodes it would take are the ones the campaigns already have",
     "pinneapple_data.registry": "one list of the public datasets and the pre-trained models with the licence, the "
                                 "citation and the checksums, and the load of one of them (#528): what it returns is "
                                 "the arrays a data node already takes (auto.data.datasets.*), and the choice -- which "

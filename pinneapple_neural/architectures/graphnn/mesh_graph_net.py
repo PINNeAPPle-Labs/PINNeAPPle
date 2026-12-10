@@ -6,23 +6,27 @@ Reference: Pfaff et al., ICLR 2021
 
 Scope
 -----
-This implements the single-edge-type variant of MeshGraphNet, appropriate
-for domains without external contact (e.g. CFD / continuum meshes where a
-single fixed mesh connectivity fully determines interactions). The full
-paper additionally defines a *world-space* edge set — dynamically rebuilt
-each step from spatial proximity, with its own edge encoder/embedding — to
-let the network learn contact effects (e.g. cloth self-collision) that are
-not captured by mesh-space (rest-pose) connectivity alone. That second edge
-type is not implemented here; ``edge_index``/``edge_attr`` are treated as a
-single, fixed mesh-space edge set for the whole rollout.
+The default is the single-edge-type variant, appropriate for domains without external contact (CFD and continuum
+meshes, where one fixed connectivity determines the interaction). Setting ``world_edges=True`` adds the paper's second
+edge type: every pair of nodes within ``world_radius``, with its own encoder and its own processor blocks, so that
+contact between parts the mesh does not connect can be learnt (#236). It is off by default and costs a second set of
+processor blocks.
+
+The remaining options are the ones the paper and the PhysicsNeMo implementation carry and this one did not
+(#236): ``encoder_hidden``/``processor_hidden`` for the wider encoder and narrower processor the MGN examples use,
+``aggregation="mean"`` as an alternative to the sum over incoming edges, ``concat_trick=True`` to avoid materialising
+the ``(B, E, 3H)`` tensor in the edge MLP, and ``checkpoint_processor=True`` to recompute the processor's activations
+in the backward pass instead of storing them.
 
 Architecture
 ------------
-1. Node encoder  : MLP(node_in_dim [+ pos_dim]) → hidden_dim, LayerNorm
-2. Edge encoder  : MLP(edge_in_dim [+ pos_dim+1]) → hidden_dim, LayerNorm
+1. Node encoder  : MLP(node_in_dim [+ pos_dim]) → encoder_hidden, LayerNorm
+2. Edge encoder  : MLP(edge_in_dim [+ pos_dim+1]) → encoder_hidden, LayerNorm
                    (omitted when no edge features and use_pos=False)
-3. Processor     : K rounds of _ProcessorBlock (edge-then-node update, residual)
-4. Node decoder  : Linear(hidden_dim → out_dim)  — no activation, no LayerNorm
+   World encoder : MLP(pos_dim+1) → encoder_hidden, only when world_edges=True
+3. Processor     : K rounds of _ProcessorBlock at processor_hidden (edge-then-node, residual),
+                   preceded by processor_in and followed by processor_out when the two widths differ
+4. Node decoder  : Linear(encoder_hidden → out_dim)  — no activation, no LayerNorm
 
 Batch convention
 ----------------
@@ -79,12 +83,43 @@ class _ProcessorBlock(nn.Module):
     """
 
     def __init__(self, hidden_dim: int, n_layers: int, dropout: float,
-                 activation: str = "gelu") -> None:
+                 activation: str = "gelu", *, aggregation: str = "sum",
+                 concat_trick: bool = False) -> None:
         super().__init__()
+        if aggregation not in ("sum", "mean"):
+            raise ValueError(f"_ProcessorBlock: aggregation must be 'sum' or 'mean', got {aggregation!r}")
+        self.aggregation = aggregation
+        self.concat_trick = bool(concat_trick)
+        self.hidden_dim = hidden_dim
         self.edge_mlp = _mlp(3 * hidden_dim, hidden_dim, hidden_dim,
                              n_layers, dropout, layernorm=True, activation=activation)
         self.node_mlp = _mlp(2 * hidden_dim, hidden_dim, hidden_dim,
                              n_layers, dropout, layernorm=True, activation=activation)
+
+    def _edge_update(self, e: torch.Tensor, h_src: torch.Tensor, h_dst: torch.Tensor) -> torch.Tensor:
+        """``MLP_e([e, h_src, h_dst])``, with or without ever materialising the concatenation.
+
+        The concat trick is exact, not an approximation: the first ``Linear`` of the edge MLP is block-structured
+        over its input, so applying its three blocks separately and summing gives the same pre-activation while the
+        ``(B, E, 3H)`` tensor -- the largest allocation in the block -- never exists. Splitting the weight is a view,
+        so the parameters (and their gradients) are the same ones.
+        """
+        if not self.concat_trick:
+            return self.edge_mlp(torch.cat([e, h_src, h_dst], dim=-1))
+        layers = list(self.edge_mlp)
+        first = layers[0]
+        if not isinstance(first, nn.Linear) or first.in_features != 3 * self.hidden_dim:
+            raise RuntimeError("concat_trick expects the edge MLP to start with Linear(3H, H)")
+        weight, bias = first.weight, first.bias
+        H = self.hidden_dim
+        out = (torch.nn.functional.linear(e, weight[:, :H])
+               + torch.nn.functional.linear(h_src, weight[:, H:2 * H])
+               + torch.nn.functional.linear(h_dst, weight[:, 2 * H:]))
+        if bias is not None:
+            out = out + bias
+        for module in layers[1:]:
+            out = module(out)
+        return out
 
     def forward(
         self,
@@ -98,10 +133,14 @@ class _ProcessorBlock(nn.Module):
         h_src = h[:, src, :]                          # (B, E, H)
         h_dst = h[:, dst, :]                          # (B, E, H)
 
-        e_in  = torch.cat([e, h_src, h_dst], dim=-1)  # (B, E, 3H)
-        e_new = self.edge_mlp(e_in) + e               # residual
+        e_new = self._edge_update(e, h_src, h_dst) + e   # residual
 
         agg   = scatter_add(e_new, dst, N)            # (B, N, H)
+        if self.aggregation == "mean":
+            # the in-degree, never zero: a node with no incoming edge keeps a zero aggregate instead of a NaN
+            degree = torch.zeros(N, device=h.device, dtype=h.dtype).index_add_(
+                0, dst, torch.ones_like(dst, dtype=h.dtype))
+            agg = agg / degree.clamp_min(1.0).view(1, N, 1)
         h_new = self.node_mlp(torch.cat([h, agg], dim=-1)) + h  # residual
 
         return h_new, e_new
@@ -183,6 +222,13 @@ class MeshGraphNet(GraphModelBase):
         activation: str = "gelu",
         absolute_pos: bool = True,
         decoder_layers: int = 0,
+        encoder_hidden: int | None = None,
+        processor_hidden: int | None = None,
+        aggregation: str = "sum",
+        concat_trick: bool = False,
+        checkpoint_processor: bool = False,
+        world_edges: bool = False,
+        world_radius: float = 0.0,
     ) -> None:
         super().__init__()
 
@@ -192,6 +238,9 @@ class MeshGraphNet(GraphModelBase):
                 "Pass pos_dim=<spatial_dim> to the constructor."
             )
 
+        if aggregation not in ("sum", "mean"):
+            raise ValueError(f"MeshGraphNet: aggregation must be 'sum' or 'mean', got {aggregation!r}")
+
         self.node_in_dim       = node_in_dim
         self.edge_in_dim       = edge_in_dim
         self.pos_dim           = pos_dim
@@ -199,12 +248,33 @@ class MeshGraphNet(GraphModelBase):
         self.n_message_passing = n_message_passing
         self.use_pos           = use_pos
         self.absolute_pos      = absolute_pos
+        self.aggregation       = aggregation
+        self.concat_trick      = bool(concat_trick)
+        self.checkpoint_processor = bool(checkpoint_processor)
+        # ── separate widths ──────────────────────────────────────────
+        # Pfaff et al. and the PhysicsNeMo examples widen the encoders (256) relative to the processor (128): the
+        # encoder maps raw features into the latent space and benefits from the room, while the processor's cost is
+        # per edge per round. `hidden_dim` stays the single knob, and these two default to it, so nothing changes for
+        # a caller that does not ask.
+        self.encoder_hidden   = int(encoder_hidden or hidden_dim)
+        self.processor_hidden = int(processor_hidden or hidden_dim)
+
+        # ── world-space edges ────────────────────────────────────────
+        self.world_edges  = bool(world_edges)
+        self.world_radius = float(world_radius)
+        if self.world_edges:
+            if not use_pos:
+                raise ValueError("MeshGraphNet: world_edges=True needs use_pos=True -- the edges are built from "
+                                 "the node coordinates")
+            if self.world_radius <= 0.0:
+                raise ValueError("MeshGraphNet: world_edges=True needs world_radius > 0")
 
         # ── Node encoder ─────────────────────────────────────────────────
         # Input: raw node features [+ positions when use_pos]
         node_enc_in = node_in_dim + (pos_dim if (use_pos and absolute_pos) else 0)
+        H = self.encoder_hidden
         self.node_encoder = _mlp(
-            node_enc_in, hidden_dim, hidden_dim, n_layers, dropout, layernorm=True,
+            node_enc_in, H, H, n_layers, dropout, layernorm=True,
             activation=activation,
         )
 
@@ -216,7 +286,7 @@ class MeshGraphNet(GraphModelBase):
 
         if edge_enc_in > 0:
             self.edge_encoder: nn.Module | None = _mlp(
-                edge_enc_in, hidden_dim, hidden_dim, n_layers, dropout, layernorm=True,
+                edge_enc_in, H, H, n_layers, dropout, layernorm=True,
                 activation=activation,
             )
         else:
@@ -225,20 +295,83 @@ class MeshGraphNet(GraphModelBase):
             self.edge_encoder = None
 
         # ── Processor ────────────────────────────────────────────────────
+        P = self.processor_hidden
+        self.processor_in  = nn.Linear(H, P) if P != H else nn.Identity()
+        self.processor_out = nn.Linear(P, H) if P != H else nn.Identity()
         self.processor = nn.ModuleList([
-            _ProcessorBlock(hidden_dim, n_layers, dropout, activation)
+            _ProcessorBlock(P, n_layers, dropout, activation,
+                            aggregation=aggregation, concat_trick=self.concat_trick)
             for _ in range(n_message_passing)
         ])
 
+        # ── The contact edge set, with its own encoder and its own blocks ─
+        if self.world_edges:
+            self.world_encoder = _mlp(pos_dim + 1, H, H, n_layers, dropout, layernorm=True,
+                                      activation=activation)
+            self.world_processor = nn.ModuleList([
+                _ProcessorBlock(P, n_layers, dropout, activation,
+                                aggregation=aggregation, concat_trick=self.concat_trick)
+                for _ in range(n_message_passing)
+            ])
+        else:
+            self.world_encoder = None
+            self.world_processor = None
+
         # ── Decoder ──────────────────────────────────────────────────────
         # No activation / LayerNorm — raw linear projection to output field
-        self.decoder = (nn.Linear(hidden_dim, out_dim) if decoder_layers <= 0 else
-                        _mlp(hidden_dim, hidden_dim, out_dim, decoder_layers, 0.0, layernorm=False,
+        self.decoder = (nn.Linear(H, out_dim) if decoder_layers <= 0 else
+                        _mlp(H, H, out_dim, decoder_layers, 0.0, layernorm=False,
                              activation=activation))
 
     # ------------------------------------------------------------------
     # Positional edge features
     # ------------------------------------------------------------------
+
+    def _world_edges(self, g: GraphBatch, device: torch.device) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """The contact edge set: every pair of nodes within ``world_radius``, with its own features.
+
+        It is built from ``g.pos`` at every forward, which is what "world space" means here -- the mesh edges are the
+        rest-pose connectivity and this set is the proximity that changes when the body moves. Within one forward the
+        positions are an input and do not change, so the set is built once; a model that predicts a new position
+        passes it on the next call and gets a new set.
+
+        The batch shares one topology, as it does for the mesh edges, so the positions have to agree across the batch;
+        a batch of different bodies is a different model, not a different flag.
+        """
+        pos = g.pos
+        if pos is None:
+            raise ValueError("MeshGraphNet: world_edges=True but g.pos is None.")
+        if pos.size(0) > 1 and not torch.allclose(pos[0], pos[1:], atol=1e-4):
+            raise ValueError(
+                f"MeshGraphNet: world_edges builds one edge set for the batch, so every sample needs the same "
+                f"positions; sample 0 and the rest differ by up to "
+                f"{float((pos[0] - pos[1:]).abs().max()):.3g}")
+        w_src, w_dst = self.radius_graph(pos[0].detach(), self.world_radius)
+        w_raw = self._pos_to_edge_attr(pos, w_src, w_dst)          # (B, E_w, pos_dim+1)
+        return w_src, w_dst, w_raw
+
+    @staticmethod
+    def radius_graph(pos: torch.Tensor, radius: float, *, chunk: int = 2048) -> tuple[torch.Tensor, torch.Tensor]:
+        """All ordered pairs ``(i, j)`` with ``|x_i - x_j| <= radius`` and ``i != j``.
+
+        Chunked over the sources so the ``(chunk, N)`` distance block, not the full ``(N, N)`` matrix, is what lives
+        in memory at once. Self-loops are excluded: contact is between two nodes, and a node touching itself is a
+        message the mesh edge set already carries.
+        """
+        n = pos.size(0)
+        srcs: list[torch.Tensor] = []
+        dsts: list[torch.Tensor] = []
+        for start in range(0, n, chunk):
+            block = pos[start:start + chunk]                        # (c, P)
+            distance = torch.cdist(block, pos)                      # (c, N)
+            rows, cols = torch.nonzero(distance <= radius, as_tuple=True)
+            keep = rows + start != cols
+            srcs.append(rows[keep] + start)
+            dsts.append(cols[keep])
+        if not srcs:
+            empty = torch.zeros(0, dtype=torch.long, device=pos.device)
+            return empty, empty
+        return torch.cat(srcs), torch.cat(dsts)
 
     @staticmethod
     def _pos_to_edge_attr(
@@ -318,12 +451,38 @@ class MeshGraphNet(GraphModelBase):
             e = self.edge_encoder(e_raw)                   # (B, E, hidden_dim)
         else:
             # Zero-initialised edge embeddings
-            e = torch.zeros(B, g.edge_index.size(1), self.hidden_dim,
+            e = torch.zeros(B, g.edge_index.size(1), self.encoder_hidden,
                             device=g.x.device, dtype=g.x.dtype)
 
         # ── Processor ────────────────────────────────────────────────
-        for block in self.processor:
-            h, e = block(h, e, src, dst)
+        h = self.processor_in(h)                           # (B, N, processor_hidden)
+        e = self.processor_in(e)                           # the edge embedding lives at the same width
+        w_src = w_dst = None
+        if self.world_edges:
+            w_src, w_dst, w_raw = self._world_edges(g, h.device)
+            e_w = self.world_encoder(w_raw)                # (B, E_w, encoder_hidden)
+            e_w = self.processor_in(e_w)                   # the world set lives in the same width as the processor
+        for k, block in enumerate(self.processor):
+            if self.checkpoint_processor and self.training and torch.is_grad_enabled():
+                # recompute the block's activations in the backward pass instead of keeping them: the processor is
+                # the memory peak on a large mesh, and the block is a pure function of its inputs
+                def _run(h_in, e_in, _block=block):
+                    return _block(h_in, e_in, src, dst)
+                h, e = torch.utils.checkpoint.checkpoint(_run, h, e, use_reentrant=False)
+            else:
+                h, e = block(h, e, src, dst)
+            if self.world_edges:
+                def _run_world(h_in, e_in, _block=self.world_processor[k]):
+                    return _block(h_in, e_in, w_src, w_dst)
+                if self.checkpoint_processor and self.training and torch.is_grad_enabled():
+                    h, e_w = torch.utils.checkpoint.checkpoint(_run_world, h, e_w, use_reentrant=False)
+                else:
+                    h, e_w = _run_world(h, e_w)
+        # back to the encoder width, which is what the decoder and the extras report
+        h = self.processor_out(h)
+        e = self.processor_out(e)
+        if self.world_edges:
+            e_w = self.processor_out(e_w)
 
         # ── Decoder ──────────────────────────────────────────────────
         y = self.decoder(h)                                # (B, N, out_dim)
@@ -340,7 +499,10 @@ class MeshGraphNet(GraphModelBase):
                 losses["mse"] = self.mse(y, y_true)
             losses["total"] = losses["mse"]
 
-        return GraphOutput(y=y, losses=losses, extras={"h": h, "e": e})
+        extras: dict[str, torch.Tensor] = {"h": h, "e": e}
+        if self.world_edges:
+            extras["e_world"] = e_w
+        return GraphOutput(y=y, losses=losses, extras=extras)
 
     def forward_batch(self, batch: dict[str, Any]) -> GraphOutput:
         """Dict-based interface used by the Arena / GNNAdapter.

@@ -187,6 +187,9 @@ class StudyRun:
     constraints: list[dict[str, Any]] = field(default_factory=list)
     rows: list[dict[str, Any]] = field(default_factory=list)
     pareto: list[dict[str, Any]] = field(default_factory=list)
+    #: the surrogate's own front members that no solver run has evaluated. Kept, never merged into ``pareto``: the
+    #: acceptance of #162 is that every candidate the loop returns as a Pareto member was validated by the solver.
+    pareto_predicted: list[dict[str, Any]] = field(default_factory=list)
     rejected: list[dict[str, Any]] = field(default_factory=list)
     surrogate: dict[str, Any] = field(default_factory=dict)
     optimizer: dict[str, Any] = field(default_factory=dict)
@@ -221,7 +224,13 @@ class StudyRun:
         return {"status": self.status, "decision": self.decision, "kind": self.spec.kind, "title": self.spec.title,
                 "digest": self.spec.digest(), "evaluations": {"used": len(self.rows), **p,
                                                               "max": self.spec.budget.max_evaluations},
-                "n_pareto": len(self.pareto), "n_pareto_verified": sum(1 for d in self.pareto if d["verified"]),
+                "n_pareto": len(self.pareto),
+                # every member of `pareto` was evaluated by the solver; `n_pareto_re_verified` counts the ones a
+                # verification round ran a second time, which is a statement about the surrogate, not about the design
+                "n_pareto_validated": sum(1 for d in self.pareto if d.get("source") == "solver"),
+                "n_pareto_re_verified": sum(1 for d in self.pareto if d.get("re_verified")),
+                "n_pareto_predicted": len(self.pareto_predicted),
+                "n_pareto_verified": sum(1 for d in self.pareto if d["verified"]),
                 "n_rejected": len(self.rejected), "rounds": len(self.loop.get("rounds") or []),
                 "stop": str(self.stop.get("reason", "")), "reasons": list(self.reasons),
                 "wall_s": round(self.wall_s, 3)}
@@ -230,6 +239,7 @@ class StudyRun:
         return {"spec": self.spec.to_dict(), "summary": self.summary(), "status": self.status,
                 "reasons": list(self.reasons), "created": self.created, "baseline": dict(self.baseline),
                 "constraints": list(self.constraints), "rows": list(self.rows), "pareto": list(self.pareto),
+                "pareto_predicted": list(self.pareto_predicted),
                 "rejected": list(self.rejected), "surrogate": dict(self.surrogate),
                 "optimizer": dict(self.optimizer), "trust": dict(self.trust), "domain": dict(self.domain),
                 "budget": dict(self.budget), "loop": dict(self.loop), "notes": list(self.notes),
@@ -264,7 +274,17 @@ class StudyRun:
         for d in self.pareto:
             out.append("| " + ", ".join(f"{k} {f(v)}" for k, v in d["params"].items()) + " | "
                        + " | ".join(f(d["objectives"].get(o.output)) for o in self.spec.objectives) + " | "
-                       + ("yes" if d["verified"] else "predicted") + " |")
+                       + ("yes, re-run" if d.get("re_verified") else "yes") + " |")
+        if self.pareto_predicted:
+            out += ["", f"### {len(self.pareto_predicted)} design(s) predicted and **not** validated", "",
+                    "The surrogate put these on its own front; no solver run has evaluated them. They are reported "
+                    "here rather than as Pareto candidates, because a candidate is a design the solver has run.", "",
+                    "| design | " + " | ".join(o.output for o in self.spec.objectives) + " | measured |",
+                    "|---" * (len(self.spec.objectives) + 2) + "|"]
+            for d in self.pareto_predicted:
+                out.append("| " + ", ".join(f"{k} {f(v)}" for k, v in d["params"].items()) + " | "
+                           + " | ".join(f(d["objectives"].get(o.output)) for o in self.spec.objectives)
+                           + " | no |")
         if self.surrogate:
             out += ["", "## Surrogate", ""]
             for out_name, row in self.surrogate.get("outputs", {}).items():
@@ -489,6 +509,7 @@ def _run(spec: DesignStudy, tool: _Tool, tell: Callable[[dict], None], workdir: 
                         wall_s=time.perf_counter() - started)
     targets = spec.outputs or spec.evaluator.output_names
     pareto: list[dict[str, Any]] = []
+    pareto_predicted: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     optimizer: dict[str, Any] = {}
     verified_designs: list[dict[str, Any]] = []
@@ -708,9 +729,17 @@ def _run(spec: DesignStudy, tool: _Tool, tell: Callable[[dict], None], workdir: 
     for i in front_measured:
         d = space.as_dicts(measured.X[i])[0]
         key = tuple(np.round(measured.X[i], 9))
+        # a member of the measured front was evaluated by the solver. Whether a verification round re-ran it is a
+        # different fact -- it changes the *surrogate's* score, not this design's validity -- so it is recorded
+        # separately instead of being folded into `verified`, which used to read "predicted" for a design the solver
+        # had in fact run.
         pareto.append({"params": d, "objectives": {o.output: float(measured.Y[o.output][i]) for o in spec.objectives},
                        "outputs": {k: float(measured.Y[k][i]) for k in measured.Y if k != VALID},
-                       "verified": key in verified_keys, "predicted": None, "violation": 0.0})
+                       # `verified` keeps its established meaning -- a verification round re-ran this design; the
+                       # new `source` is what says the solver evaluated it, which every member of this front is
+                       "verified": key in verified_keys, "source": "solver",
+                       "re_verified": key in verified_keys,
+                       "predicted": None, "violation": 0.0})
     if spec.kind == "optimize" and ev is not None and len(front):
         # near-identical members of the surrogate's front are one design to the precision that matters here
         kept = [space.to_unit(measured.X[i:i + 1])[0] for i in front_measured]
@@ -720,22 +749,24 @@ def _run(spec: DesignStudy, tool: _Tool, tell: Callable[[dict], None], workdir: 
             if any(np.linalg.norm(u - k) < _FRONT_MIN_DISTANCE for k in kept):
                 continue
             kept.append(u)
-            pareto.append({"params": d, "objectives": {o.output: float(ev.Y[o.output][i])
-                                                       for o in spec.objectives},
-                           "outputs": {k: float(ev.Y[k][i]) for k in targets}, "verified": False,
-                           "predicted": True, "violation": 0.0})
+            pareto_predicted.append({"params": d, "objectives": {o.output: float(ev.Y[o.output][i])
+                                                                 for o in spec.objectives},
+                                     "outputs": {k: float(ev.Y[k][i]) for k in targets}, "verified": False,
+                                     "source": "surrogate", "predicted": True, "violation": 0.0})
         notes.append(f"The predicted members of the front are merged to {_FRONT_MIN_DISTANCE:g} of the range: "
                      "designs closer than that are the same design.")
-        n_front = len(pareto)
-        if n_front > _MAX_FRONT_LISTED:
-            measured_part = [p for p in pareto if p["predicted"] is None]
-            predicted_part = [p for p in pareto if p["predicted"] is not None]
-            room = max(_MAX_FRONT_LISTED - len(measured_part), 1)
-            if len(predicted_part) > room:
-                keep = np.unique(np.linspace(0, len(predicted_part) - 1, room).astype(int))
-                pareto = measured_part + [predicted_part[i] for i in keep]
-            notes.append(f"The front is listed at {len(pareto)} of its {n_front} designs: every measured member, and "
-                         "an even spread of the predicted ones, ends kept.")
+        if len(pareto_predicted) > _MAX_FRONT_LISTED:
+            keep = np.unique(np.linspace(0, len(pareto_predicted) - 1, _MAX_FRONT_LISTED).astype(int))
+            kept_predicted = len(pareto_predicted)
+            pareto_predicted = [pareto_predicted[i] for i in keep]
+            notes.append(f"The surrogate's front is listed at {len(pareto_predicted)} of its {kept_predicted} "
+                         "designs: an even spread, and none of them is counted as a Pareto candidate the solver "
+                         "validated.")
+        if pareto_predicted:
+            notes.append(
+                f"{len(pareto_predicted)} surrogate front design(s) have not been evaluated by the solver and are "
+                "reported apart from the Pareto set: a candidate the loop returns as a Pareto member is one the "
+                "solver has run.")
 
     # measured designs that violate a limit, with the limit that they violate
     viol = np.where(~measured.feasible)[0]
@@ -785,7 +816,7 @@ def _run(spec: DesignStudy, tool: _Tool, tell: Callable[[dict], None], workdir: 
                                   "kind": c.kind, "label": c.label, "text": c.describe(),
                                   "relative": any(lim.relative for lim in spec.constraints
                                                   if lim.output == c.name)} for c in constraints],
-                    rows=rows, pareto=pareto, rejected=rejected, surrogate=surrogate, optimizer=optimizer,
+                    rows=rows, pareto=pareto, pareto_predicted=pareto_predicted, rejected=rejected, surrogate=surrogate, optimizer=optimizer,
                     trust=_trust_dict(trust), domain=domain_info, loop=loop,
                     budget={"planned": plan, "max_evaluations": spec.budget.max_evaluations,
                             "used": len(rows),

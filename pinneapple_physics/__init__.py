@@ -39,7 +39,10 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import closed_form, metrics, pde_environment, pinn_solver, symbolic_pde
+from . import closed_form, mechanical, metrics, pde_environment, pinn_solver, symbolic_pde
+
+# structural dynamics: the mass-spring-damper as a component, in one degree of freedom and in a chain
+from .mechanical import ChainSystem, Damage, MassSpringDamper, Response
 from .physical_problem import (
     PARAMETER_ROLES,
     Constraint,
@@ -624,6 +627,8 @@ __all__ = [
     "PhysicalProblem", "Parameter", "Quantity", "PARAMETER_ROLES",
     # Sub-modules (new names)
     "pde_environment", "pinn_solver", "symbolic_pde", "closed_form",
+    # Structural dynamics: the mass-spring-damper as a reusable component (#3344)
+    "mechanical", "MassSpringDamper", "ChainSystem", "Damage", "Response",
     # Sub-modules (old aliases — backward compat)
     "environment", "pinn", "symbolic",
     # Integration helpers

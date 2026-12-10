@@ -142,7 +142,11 @@ class OpenDatasetSpec:
             problems.append("name is required (it is what the report calls the dataset)")
         if self.format not in FORMATS:
             problems.append(f"format must be one of {list(FORMATS)}, got {self.format!r}")
-        if not self.coordinates:
+        if self.format == "vtk":
+            # a VTK file carries its own points: the coordinates come from the mesh, not from a named array
+            if self.coordinates:
+                problems.append("coordinates must be left empty for the vtk format: the mesh carries its own points")
+        elif not self.coordinates:
             problems.append("coordinates is required (the array key or the column names that hold the point positions)")
         if not self.fields:
             problems.append("fields is required (at least one output field)")

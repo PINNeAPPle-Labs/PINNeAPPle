@@ -99,6 +99,7 @@ examples/freecad_openfoam/_work/
 examples/weather_forecasting/_out/
 # open surrogate lab: the generated corpus and the experiment it files are rebuilt by the example
 examples/open_surrogate_lab/_out/
+examples/pump_surrogate_demo/_out/
 
 # Ahmed-body end-to-end study: OpenFOAM runs and fields (results/ is committed)
 examples/end_to_end/ahmed_body/_runs/

@@ -74,7 +74,7 @@ def collate_samples(dataset, ids, *, standardize: dict | None = None, uses_parts
             y[i, :, :n] = v
         else:
             y[i, :n] = v
-    if standardize:
+    if standardize and "mean" in standardize:
         # the target is standardised with the training statistics, the padding set back to zero; the
         # de-standardisation in ``predict_field_model`` multiplies by the same std, so the two have to agree — when
         # only one of them ran, the loss was in raw units and the prediction came back scaled by 1e-3
@@ -82,6 +82,14 @@ def collate_samples(dataset, ids, *, standardize: dict | None = None, uses_parts
         std = np.asarray(standardize["std"], np.float32).reshape(-1)
         valid = mask[:, None, :, None] if transient else mask[:, :, None]
         y = np.where(valid, (y - mean) / std, 0.0).astype(np.float32)
+    if extra is not None and standardize and "extra_mean" in standardize:
+        # the design vector is a set of *inputs*, and its channels do not share a scale: an operating point arrives as
+        # (0.006 m^3/s, 1450 rpm) and a DXF descriptor as (2.0 m, 0.63). Fed raw next to coordinates in the unit box,
+        # the largest channel dominates the first layer and the run stalls at the mean — so it is standardised with
+        # the training statistics like the target is, and the padding goes back to zero.
+        extra_mean = np.asarray(standardize["extra_mean"], np.float32).reshape(-1)
+        extra_std = np.asarray(standardize["extra_std"], np.float32).reshape(-1)
+        extra = np.where(mask[:, :, None], (extra - extra_mean) / extra_std, 0.0).astype(np.float32)
     out = {"x": torch.from_numpy(x), "mask": torch.from_numpy(mask), "y": torch.from_numpy(y),
            "channels": channels, "transient": transient, "lengths": [s.n_points for s in samples]}
     if uses_parts:
@@ -142,6 +150,12 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
         flat = np.concatenate([np.asarray(s.values, np.float64).reshape(-1, np.asarray(s.values).shape[-1])
                                for s in dataset_ids], axis=0)               # every point of every training design
         stats = {"mean": flat.mean(axis=0).astype(np.float32), "std": (flat.std(axis=0) + 1e-8).astype(np.float32)}
+        extras = [np.asarray(s.extra, np.float64).reshape(-1, np.asarray(s.extra).shape[-1])
+                  for s in dataset_ids if s.extra is not None]
+        if extras:
+            wide = np.concatenate(extras, axis=0)
+            stats["extra_mean"] = wide.mean(axis=0).astype(np.float32)
+            stats["extra_std"] = np.where(wide.std(axis=0) == 0, 1.0, wide.std(axis=0)).astype(np.float32)
     model = model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(epochs, 1), eta_min=lr / 100.0)
@@ -219,9 +233,13 @@ def predict_field_model(model, dataset, ids, *, device: str = "cpu", uses_parts:
     stats = getattr(model, "_pinneapple_standardize", None)
     mean = None if not stats else np.asarray(stats["mean"], np.float32)
     std = None if not stats else np.asarray(stats["std"], np.float32)
+    # the design channels carry their own training statistics; only they are applied here, since the target is
+    # standardised after the forward pass instead of inside the batch
+    extra_stats = None if not stats or "extra_mean" not in stats else {
+        "extra_mean": stats["extra_mean"], "extra_std": stats["extra_std"]}
     for start in range(0, len(ids), batch_size):
         chunk = ids[start:start + batch_size]
-        batch = collate_samples(dataset, chunk, standardize=None, uses_parts=uses_parts, uses_extra=uses_extra)
+        batch = collate_samples(dataset, chunk, standardize=extra_stats, uses_parts=uses_parts, uses_extra=uses_extra)
         inputs = {k: v.to(device) for k, v in batch.items()
                   if k in ("x", "part", "part_id", "thickness", "extra", "time", "mask")}
         with torch.no_grad():

@@ -67,6 +67,22 @@ def _geometry(args: argparse.Namespace) -> int:
     return 0
 
 
+def _benchmarks(args: argparse.Namespace) -> int:
+    from .presets import describe, preset
+
+    if args.dataset:
+        one = preset(args.dataset)
+        print(f"{one.name} ({one.dataset_id}) — {one.status}, {one.domain}")
+        print(f"  splits:  {', '.join(one.splits)}")
+        print(f"  outputs: {', '.join(one.outputs)}")
+        print(f"  scoring: {one.metric_note}")
+        if one.data_note:
+            print(f"  data:    {one.data_note}")
+        return 0
+    print(describe(only_open=args.open_only))
+    return 0
+
+
 def _run(args: argparse.Namespace) -> int:
     from .dataset import OpenDatasetSpec
     from .experiment import ExperimentSettings, run_experiment
@@ -105,6 +121,11 @@ def main(argv: list[str] | None = None) -> int:
     p_geo.add_argument("--points", type=int, default=0, help="also resample the outline to this many points")
     p_geo.add_argument("--scale", default="chord", choices=("chord", "raw"))
     p_geo.set_defaults(func=_geometry)
+
+    p_bench = sub.add_parser("benchmarks", help="the FluidsBench datasets, their splits and how they are scored")
+    p_bench.add_argument("dataset", nargs="?", default="", help="one dataset by id; without it, the whole table")
+    p_bench.add_argument("--open-only", action="store_true", help="only the ones accepting submissions")
+    p_bench.set_defaults(func=_benchmarks)
 
     p_run = sub.add_parser("run", help="train every requested architecture on a dataset and file the result")
     p_run.add_argument("dataset")

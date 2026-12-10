@@ -1,0 +1,63 @@
+{
+ "schema": "pinneapple-open-dataset-v1",
+ "name": "bombas-centrifugas-2d",
+ "description": "RANS 2-D estacionário, malha grossa, frozen rotor — descreva aqui o que o estudo é",
+ "format": "npz",
+ "coordinates": "xy",
+ "fields": {
+  "pressao": "p",
+  "velocidade_x": "u",
+  "velocidade_y": "v"
+ },
+ "design": ["vazao_m3s", "rpm"],
+ "units": {
+  "coordinates": "m",
+  "pressao": "Pa",
+  "velocidade_x": "m/s",
+  "velocidade_y": "m/s"
+ },
+ "geometry": {"dxf": "geom/{geometry_id}.dxf"},
+ "cases": [
+  {
+   "id": "volutaA_q05_r1450",
+   "geometry_id": "volutaA",
+   "path": "cases/volutaA_q05_r1450.npz",
+   "design": {"vazao_m3s": 0.005, "rpm": 1450}
+  },
+  {
+   "id": "volutaA_q08_r1450",
+   "geometry_id": "volutaA",
+   "path": "cases/volutaA_q08_r1450.npz",
+   "design": {"vazao_m3s": 0.008, "rpm": 1450}
+  },
+  {
+   "id": "volutaB_q05_r1450",
+   "geometry_id": "volutaB",
+   "path": "cases/volutaB_q05_r1450.npz",
+   "design": {"vazao_m3s": 0.005, "rpm": 1450}
+  },
+  {
+   "id": "volutaB_q08_r1450",
+   "geometry_id": "volutaB",
+   "path": "cases/volutaB_q08_r1450.npz",
+   "design": {"vazao_m3s": 0.008, "rpm": 1450}
+  },
+  {
+   "id": "volutaC_q05_r1450",
+   "geometry_id": "volutaC",
+   "path": "cases/volutaC_q05_r1450.npz",
+   "design": {"vazao_m3s": 0.005, "rpm": 1450}
+  },
+  {
+   "id": "volutaC_q08_r1450",
+   "geometry_id": "volutaC",
+   "path": "cases/volutaC_q08_r1450.npz",
+   "design": {"vazao_m3s": 0.008, "rpm": 1450}
+  }
+ ],
+ "splits": {
+  "train": ["volutaA_q05_r1450", "volutaA_q08_r1450", "volutaC_q05_r1450"],
+  "val": ["volutaC_q08_r1450"],
+  "test": ["volutaB_q05_r1450", "volutaB_q08_r1450"]
+ }
+}

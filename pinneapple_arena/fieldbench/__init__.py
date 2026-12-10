@@ -40,6 +40,9 @@ from .metrics import (
                       score_model,
 )
 from .models import OperatorSetAdapter, available_models, build_model_specs
+from .presets import PRESETS, BenchmarkPreset
+from .presets import describe as describe_benchmarks
+from .presets import preset as benchmark_preset
 from .protocol import (
                       FieldDataset,
                       FieldSample,
@@ -58,4 +61,5 @@ __all__ = ["FieldSample", "FieldDataset", "normalize_geometry", "subsample_nodes
            "paired_bootstrap", "model_cost", "leaderboard", "score_model", "ModelScore", "PatchwiseProtocol",
            "OpenDatasetSpec", "OpenDatasetError", "ExperimentSettings", "run_experiment", "aggregate",
            "catalog_architectures", "resolve_architectures",
-           "read_outline", "shape_descriptor", "boundary_points", "Outline", "UnsupportedDxf"]
+           "read_outline", "shape_descriptor", "boundary_points", "Outline", "UnsupportedDxf",
+           "BenchmarkPreset", "PRESETS", "benchmark_preset", "describe_benchmarks"]

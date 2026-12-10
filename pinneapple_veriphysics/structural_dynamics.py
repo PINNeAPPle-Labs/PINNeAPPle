@@ -57,10 +57,12 @@ import numpy as np
 from pinneapple_physics.metrics import relative_l2
 
 from .check_record import CheckReport, CheckResult
+from .evidence_graph import VERDICT_TO_STATUS, Evidence, entity_reference, register_verifier
 from .findings import FAIL, NOT_RUN, PASS
 
 __all__ = ["StructuralCriteria", "equation_of_motion", "energy_balance", "passivity", "reference_agreement",
-           "frequency_agreement", "amplitude_and_phase", "identification_agreement", "verify"]
+           "frequency_agreement", "amplitude_and_phase", "identification_agreement", "verify",
+           "evidence_for_component", "evidence_for_chain"]
 
 
 @dataclass(frozen=True)
@@ -367,3 +369,51 @@ def verify(response: Any, *, system: Any = None, reference: Any = None,
         notes.append(f"verified response: {response.label}")
     return CheckReport.of(title, results, subject=getattr(system, "name", "") if system is not None else "",
                           notes=notes)
+
+
+# --------------------------------------------------------------------------- evidence for the graph
+@register_verifier("pinneapple_physics.mechanical.mass_spring_damper.MassSpringDamper")
+def evidence_for_component(system: Any, *, periods: float = 5.0, n: int = 2001) -> Evidence:
+    """The component as a graph entity: its closed form verified against RK4 over ``periods`` of its own period.
+
+    The evidence holds for the free response of *this* parameter set over that window, and it declares no validity
+    domain -- so :meth:`~.evidence_graph.Evidence.covers` refuses every input until someone measures one. That is the
+    honest default: a component is not a validated model until a domain has been tested.
+    """
+    t = np.linspace(0.0, float(periods) * system.undamped_period(), int(n))
+    exact = system.free_response(t)
+    numeric = system.response(t, method="rk4")
+    report = verify(numeric, system=system, reference=exact)
+    entity_id, kind, content_hash = entity_reference(system)
+    return Evidence(
+        entity_id=entity_id, kind=kind, content_hash=content_hash,
+        status=VERDICT_TO_STATUS.get(report.status, "not run"),
+        reference="closed form against RK4 on the same grid",
+        metrics={r.name: float(r.value) for r in report.ran if r.value is not None},
+        thresholds={r.name: float(r.threshold) for r in report.ran if r.threshold is not None},
+        assumptions=tuple(report.notes) + (f"the free response on [0, {t[-1]:.6g}] s, {system.regime}",),
+        provenance={"regime": system.regime, "damping_ratio": system.damping_ratio, "n_points": int(n)},
+        message=f"{report.status} at {system.natural_frequency_hz:.4g} Hz, zeta={system.damping_ratio:.3g}")
+
+
+@register_verifier("pinneapple_physics.mechanical.multi_dof.ChainSystem")
+def evidence_for_chain(chain: Any, *, n: int = 801, n_modes: int = 2) -> Evidence:
+    """The chain as a graph entity: modal superposition (exact for proportional damping) against Newmark-beta."""
+    t = np.linspace(0.0, float(n_modes) * 2.0 * math.pi / chain.omega_n()[0], int(n))
+    u0 = np.zeros(chain.n_dof)
+    u0[0] = 1.0
+    exact = chain.modal_response(t, u0=u0)
+    numeric = chain.integrate(t, method="newmark", u0=u0)
+    report = verify(numeric, system=chain, reference=exact)
+    entity_id, kind, content_hash = entity_reference(chain)
+    return Evidence(
+        entity_id=entity_id, kind=kind, content_hash=content_hash,
+        status=VERDICT_TO_STATUS.get(report.status, "not run"),
+        reference="modal superposition against Newmark-beta on the same grid",
+        metrics={r.name: float(r.value) for r in report.ran if r.value is not None},
+        thresholds={r.name: float(r.threshold) for r in report.ran if r.threshold is not None},
+        assumptions=tuple(report.notes) + ("proportional (Rayleigh) damping, which is what makes modal superposition "
+                                           "exact",),
+        provenance={"n_dof": chain.n_dof, "rayleigh": list(chain.rayleigh()), "damage":
+                    None if chain.damage is None else chain.damage.describe()},
+        message=f"{report.status} for {chain.n_dof} DOF, {n_modes} modes, {t[-1]:.4g} s")

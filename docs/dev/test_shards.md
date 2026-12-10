@@ -2,7 +2,7 @@
 
 The wide suite blocks in the parts that have been measured green, and says why the rest does not. `python scripts/tier_shards.py --check` is the gate; the pull-request job runs `--run-blocking`.
 
-**Blocking: 12 of 26 shards · tests covered: 1134 files.**
+**Blocking: 12 of 26 shards · tests covered: 1135 files.**
 
 ## Blocking (every pull request runs these)
 

@@ -200,16 +200,47 @@ reaches `K = 10.21` and `C = 0.46`. And the inverse PINN quotes a point estimate
 Cramer-Rao bound -- so when both are available, the interval from
 `identify_mass_spring_damper` is the number to quote and this one is the cross-check.
 
+## The evidence graph: is the evidence still about the thing I am about to use?
+
+A report answers "do these checks pass". An engineering decision needs the other question, and that is what
+`pinneapple_veriphysics.evidence_graph` carries: every piece of evidence is pinned to the **content hash** of the
+entity it is about, and to the hashes of the dependencies it was verified against. Change the component and everything
+downstream is stale, whether or not anyone edited it.
+
+```python
+from pinneapple_veriphysics.evidence_graph import EvidenceGraph
+
+graph = EvidenceGraph()
+component = graph.verify(pp.structure.MassSpringDamper(1.0, 0.5, 10.0, initial_displacement=1.0))
+print(component)          # approved at the hash of these parameters, with the metrics and their thresholds
+print(graph.require(component.entity_id).status)       # the pipeline gate
+```
+
+The verifiers for the component and for the chain ship with the library
+(`pinneapple_veriphysics.verifiers`), and a kind joins the graph with `@register_verifier("<kind>")`. What the graph
+adds, and what it does not:
+
+| it does | it does not |
+|---|---|
+| propagate staleness along the dependency edges when a hash moves | decide anything: every status came from a verifier |
+| re-verify only what is stale (`verify(..., incremental=True)`) | re-verify something whose hash has not moved, unless `force=True` |
+| refuse a pipeline step whose evidence is stale, rejected or `not run`, naming what blocks it (`require`) | claim that evidence transfers between entities, or that a passed check holds across a domain |
+| answer `Evidence.covers(inputs)` against a declared validity domain, and treat *no declared domain* as *not covered* | invent a domain: a component whose domain was never measured covers nothing until someone measures it |
+
+The last row is the one that matters in practice. `covers` is deliberately pessimistic: an undeclared domain is not a
+wide one. `Evidence.to_dict()` / `EvidenceGraph.from_dict()` round-trip the whole thing, so the graph of a run can be
+stored next to its result and diffed against the next run's.
+
 ## What is not here yet
 
-The component, the verification and the two inverse problems are the base; these are the pieces of the same programme
-that this release does not include, so nobody reads a gap as a guarantee:
+The component, the verification, the two inverse problems and the evidence graph are the base; these are the pieces of
+the same programme that this release does not include, so nobody reads a gap as a guarantee:
 
 * operator-learning surfaces (DeepONet, FNO) and graph networks for connected mechanical components;
 * remaining useful life, continuous runtime monitoring and the digital-twin loop on top of the identified parameters;
-* the hierarchical VeriPhysics layer (evidence graph, incremental revalidation, validity domain) that would let a
-  component's evidence be reused by the system that contains it. The pieces it needs already exist in
-  `PhysicsEntity` / `EntityRef` (`pinneapple_physics.entities`, PR #3344); this guide does not claim they are wired.
+* the **hierarchical scopes** of the verification (`self` / `components` / `interfaces` / `recursive` /
+  `full_pipeline`) and the per-kind verifiers for geometry, mesh, dataset and solver: the graph already carries the
+  edges those scopes would walk, but only two kinds (the component and the chain) are registered today.
 
 ## References
 

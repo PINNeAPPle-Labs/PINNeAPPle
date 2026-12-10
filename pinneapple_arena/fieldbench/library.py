@@ -27,9 +27,28 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["catalog", "resolve", "known_names", "NATIVE_META", "SCALES"]
+__all__ = ["catalog", "resolve", "known_names", "NATIVE_META", "POLICY_ROWS", "SCALES"]
 
 SCALES = ("small", "paper")
+
+#: Rows that exist in the project but cannot be put on this table, each with the reason. They are listed so that a
+#: reader sees what is *not* being compared and why, instead of a table that quietly leaves it out.
+#:
+#: ``ab_upt`` is the Anchored-Branched Universal Physics Transformer (arXiv:2502.09692), which the industrial
+#: benchmarks put near the top. PINNeAPPle has it through ``pinneapple_neural.architectures.neural_operators
+#: .noether_bridge`` (``NoetherABUPT``), behind the research-only guard: the framework is under the Emmi AI
+#: Non-Production Licence and the AB-UPT weights are CC BY-NC 4.0, so it is refused outright when
+#: ``PINNEAPPLE_COMMERCIAL_MODE=1``. It is not a buildable row here for a second reason too — the bridge forwards
+#: ``**kwargs`` to the upstream model, and this machine does not have ``emmiai-noether`` installed, so the call its
+#: forward expects has not been read and will not be guessed.
+POLICY_ROWS: tuple[dict[str, Any], ...] = (
+    {"name": "ab_upt", "source": "noether", "family": "operator",
+     "reason": "research-only: Noether is under the Emmi Non-Production Licence and the AB-UPT weights are CC BY-NC "
+               "4.0; and emmiai-noether is not installed here, so the forward contract was not read",
+     "best_for": "the strongest family on the industrial surface-pressure benchmarks, if the licence fits the study",
+     "paper": "Anchored-Branched UPT, arXiv:2502.09692 — pinneapple_neural.architectures.neural_operators"
+              ".noether_bridge.NoetherABUPT"},
+)
 
 #: What the library adds to a row it did not write: what the architecture is for, and the paper to read. The rows
 #: themselves come from ``models.build_model_specs`` / ``external.build_external_specs``.
@@ -85,6 +104,8 @@ def catalog(*, in_dim: int = 3, out_dim: int = 1, extra_dim: int = 0, transient:
                      "best_for": meta.get("best_for", ""), "paper": spec.get("paper", meta.get("paper", "")),
                      "notes": spec.get("notes", ""), "uses_extra": bool(spec.get("uses_extra", False)),
                      "available": not reason, "reason": reason})
+    for row in POLICY_ROWS:
+        rows.append({**row, "notes": row["reason"], "uses_extra": False, "available": False})
     return rows
 
 
@@ -113,8 +134,15 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
         raise ValueError("Choose at least one architecture (or None for every row)")
     unknown = [n for n in chosen if n not in available]
     if unknown:
-        raise KeyError(f"Unknown architecture(s): {', '.join(map(str, unknown))}. "
-                       f"Available: {', '.join(sorted(available))}")
+        blocked = {row["name"]: row["reason"] for row in POLICY_ROWS}
+        explained = [f"{n} — {blocked[n]}" for n in unknown if n in blocked]
+        rest = [str(n) for n in unknown if n not in blocked]
+        message = ""
+        if rest:
+            message += f"Unknown architecture(s): {', '.join(rest)}. Available: {', '.join(sorted(available))}"
+        if explained:
+            message += ("\nNot on this table by policy:\n  " + "\n  ".join(explained))
+        raise KeyError(message.strip())
     if len(set(chosen)) != len(chosen):
         raise ValueError("architecture names must be distinct")
     return [available[n] for n in chosen]

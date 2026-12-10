@@ -1,0 +1,71 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/pump_surrogate_demo",
+ "title": "Do DXF e das simula\u00e7\u00f5es ao surrogate treinado, medido e verificado",
+ "description": "O pipeline completo num comando: uma pasta de simula\u00e7\u00f5es descrita por dataset.json (unidades, campos, vetor de projeto, split por geometria, contorno DXF por geometria), treinada com Transolver e GeoTransolver sob o mesmo or\u00e7amento de parede, medida numa geometria que o modelo nunca viu e verificada pelos port\u00f5es do VeriPhysics.",
+ "domain": "physics AI",
+ "methods": [],
+ "modules": [
+  "pinneapple_arena.fieldbench",
+  "pinneapple_data.schema.bundle",
+  "pinneapple_data.schema.models",
+  "pinneapple_veriphysics.surrogate_gates"
+ ],
+ "params": {},
+ "scripts": [
+  "01_pipeline_do_victor.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "_out/pump-demo/cases/g0_q0.npz",
+   "_out/pump-demo/cases/g0_q1.npz",
+   "_out/pump-demo/cases/g0_q2.npz",
+   "_out/pump-demo/cases/g0_q3.npz",
+   "_out/pump-demo/cases/g1_q0.npz",
+   "_out/pump-demo/cases/g1_q1.npz",
+   "_out/pump-demo/cases/g1_q2.npz",
+   "_out/pump-demo/cases/g1_q3.npz",
+   "_out/pump-demo/cases/g2_q0.npz",
+   "_out/pump-demo/cases/g2_q1.npz",
+   "_out/pump-demo/cases/g2_q2.npz",
+   "_out/pump-demo/cases/g2_q3.npz",
+   "_out/pump-demo/cases/g3_q0.npz",
+   "_out/pump-demo/cases/g3_q1.npz",
+   "_out/pump-demo/cases/g3_q2.npz",
+   "_out/pump-demo/cases/g3_q3.npz",
+   "_out/pump-demo/cases/g4_q0.npz",
+   "_out/pump-demo/cases/g4_q1.npz",
+   "_out/pump-demo/cases/g4_q2.npz",
+   "_out/pump-demo/cases/g4_q3.npz",
+   "_out/pump-demo/cases/g5_q0.npz",
+   "_out/pump-demo/cases/g5_q1.npz",
+   "_out/pump-demo/cases/g5_q2.npz",
+   "_out/pump-demo/cases/g5_q3.npz",
+   "_out/pump-demo/dataset.json",
+   "_out/pump-demo/runs/config.json",
+   "_out/pump-demo/runs/leaderboard.md",
+   "_out/pump-demo/runs/metrics.json",
+   "_out/pump-demo/runs/predictions.npz",
+   "_out/pump-demo/runs/report.md",
+   "dataset.example.json"
+  ]
+ },
+ "links": {
+  "script": "examples/pump_surrogate_demo/01_pipeline_do_victor.py"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "c9a73ec5a"
+ },
+ "cinema": {},
+ "quality": {}
+}

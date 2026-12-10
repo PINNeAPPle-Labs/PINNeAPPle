@@ -174,3 +174,55 @@ def test_a_wall_clock_budget_stops_training_early(tmp_path):
                              batch_size=1, budget_seconds=1e-6)
     assert hist["budget_hit"] is True
     assert hist["epochs_run"] == 1
+
+
+# -- a prediction that is the mean --------------------------------------------------------------------------------
+
+
+def test_the_spread_of_a_prediction_separates_a_field_from_a_mean():
+    import math
+
+    from pinneapple_arena.fieldbench.experiment import STALL_SPREAD, _prediction_spread
+
+    rng = np.random.default_rng(0)
+    truth = [rng.normal(size=(50, 2)) for _ in range(3)]
+    follows = [t * 0.9 + 0.1 for t in truth]                 # the same shape, 10 % smaller: still a field
+    flat = [np.full_like(t, t.mean(axis=0)) for t in truth]  # the mean of each case, node by node
+    assert _prediction_spread(follows, truth) == pytest.approx(0.9, abs=1e-9)
+    assert _prediction_spread(flat, truth) < STALL_SPREAD
+    # a channel the reference does not move carries no information: it is left out, and with no channel left the
+    # answer is "not measured" rather than a confident zero
+    still = [np.full((20, 2), 3.0)]
+    assert math.isnan(_prediction_spread(still, still))
+    # two different point sets are not compared at all
+    assert math.isnan(_prediction_spread([np.zeros((10, 2))], [np.zeros((11, 2))]))
+
+
+def test_a_run_that_stalls_on_the_mean_says_so_instead_of_reporting_the_number(tmp_path, monkeypatch):
+    """A row that can only output the mean reports a relative L2 that describes the data, not the model. The run has to
+    say which of the two the number is — so the model here is, on purpose, one that can only output a constant."""
+    import torch
+
+    spec = _dataset(tmp_path / "data")
+
+    class _MeanOnly(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.level = torch.nn.Parameter(torch.zeros(1, 1, 3))
+
+        def forward(self, x=None, **_):                      # noqa: ANN001 -- the trainer's keyword batch
+            return self.level.expand(x.shape[0], x.shape[1], self.level.shape[-1])
+
+    only = {"name": "mean-only", "family": "operator", "source": "custom", "build": _MeanOnly,
+            "uses_parts": False, "uses_extra": False}
+    monkeypatch.setattr("pinneapple_arena.fieldbench.library.resolve", lambda *a, **k: [only])
+    result = run_experiment(spec, architectures=["mean-only"],
+                            settings=ExperimentSettings(epochs=20, seeds=(0,), n_boot=10, patience=20),
+                            out_dir=tmp_path / "run")
+    row = result["rows"][0]
+    assert row["stalled"] is True and row["pred_spread"] < 0.05
+    assert "⚠" in result["table"] and "predicting a constant" in result["table"]
+    report = Path(result["paths"]["report"]).read_text()
+    assert "## Warnings" in report and "reproducing the mean" in report
+    metrics = json.loads(Path(result["paths"]["metrics"]).read_text())
+    assert metrics["trials"][0]["stalled"] is True and metrics["trials"][0]["pred_spread"] < 0.05

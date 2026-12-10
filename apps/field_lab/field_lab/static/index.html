@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Field Surrogate Lab</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-0: #0d0d0d;
+    --surface-1: #1a1a19;
+    --surface-2: #201f1d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --gridline: #2c2c2a;
+    --border: rgba(255,255,255,0.10);
+    --blue: #3987e5;
+    --blue-dim: #1c5cab;
+    --good: #0ca30c;
+    --good-bg: rgba(12,163,12,0.13);
+    --warning: #fab219;
+    --warning-bg: rgba(250,178,25,0.14);
+    --critical: #e66767;
+    --critical-bg: rgba(230,103,103,0.13);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 56px 24px 96px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue);
+             font-weight: 700; margin-bottom: 14px; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.01em; font-weight: 750; }
+  .sub { font-size: 17px; color: var(--text-secondary); line-height: 1.55; max-width: 720px; margin: 0 0 36px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px;
+          padding: 22px 24px; margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: 0.01em; }
+  .card .hint { font-size: 13px; color: var(--text-muted); margin: 0 0 18px; line-height: 1.5; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 12px; }
+  label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  input[type=text], input[type=number], select {
+    background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 14px; min-width: 90px;
+  }
+  input[type=text] { min-width: 380px; flex: 1; }
+  button { font: inherit; font-size: 14px; font-weight: 600; border-radius: 9px; border: 1px solid var(--border);
+           background: var(--surface-2); color: var(--text-primary); padding: 10px 16px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--blue-dim); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #2f76cc; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 999px;
+          padding: 7px 13px; font-size: 13px; color: var(--text-secondary); cursor: pointer; user-select: none;
+          background: var(--surface-2); }
+  .chip.on { border-color: var(--blue); color: var(--text-primary); background: rgba(57,135,229,0.14); }
+  .chip .src { font-size: 11px; color: var(--text-muted); }
+  .chip.on .src { color: #9dc3f0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .kv { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+  .kv .k { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .kv .v { font-size: 15px; margin-top: 4px; word-break: break-word; }
+  .bar { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 14px; }
+  .bar > i { display: block; height: 100%; width: 0%; background: var(--blue); transition: width .4s ease; }
+  .stage { font-size: 13px; color: var(--text-secondary); margin-top: 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--gridline); }
+  th { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+  tr.best td { color: var(--text-primary); }
+  tr.best td:first-child { box-shadow: inset 2px 0 0 var(--blue); }
+  .badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 12px;
+           font-size: 12.5px; font-weight: 700; letter-spacing: 0.03em; }
+  .badge.good { background: var(--good-bg); color: var(--good); }
+  .badge.bad { background: var(--critical-bg); color: var(--critical); }
+  .badge.mid { background: var(--warning-bg); color: var(--warning); }
+  .verdict { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .muted { color: var(--text-muted); }
+  .ok { color: var(--good); }
+  .no { color: var(--critical); }
+  pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px;
+        overflow: auto; max-height: 360px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary);
+        white-space: pre-wrap; }
+  .problems { margin: 12px 0 0; padding: 12px 16px; border-radius: 11px; background: var(--critical-bg);
+              border: 1px solid rgba(230,103,103,0.35); font-size: 13px; line-height: 1.6; color: #f4b8b8; }
+  .problems li { margin: 2px 0; }
+  .warn { border-color: rgba(250,178,25,0.35); background: var(--warning-bg); color: #f3d69a; }
+  .hide { display: none !important; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--text-secondary); }
+  a { color: var(--blue); }
+  footer { margin-top: 34px; font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
+  @media (max-width: 640px) {
+    .wrap { padding: 34px 16px 70px; }
+    h1 { font-size: 27px; }
+    input[type=text] { min-width: 0; width: 100%; }
+    .row { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">PINNeAPPle Studio · Field Surrogate Lab</div>
+  <h1>Your simulations in. A surrogate measured on the cases it never saw, out.</h1>
+  <p class="sub">
+    A folder of simulations becomes a trained surrogate model. Pick the architectures, give them the same time budget,
+    and the run is scored on the test cases only — then checked by the <strong>VeriPhysics</strong> gates on the
+    prediction it saved. Nothing here is a demo corpus: the data is yours.
+  </p>
+
+  <section class="card">
+    <h2>1 · The dataset</h2>
+    <p class="hint">
+      A folder carrying a <code>dataset.json</code> — the description of the cases, the fields, their units, the design
+      parameters and the split. Point at the folder on this machine, or send the description to have it read.
+    </p>
+    <div class="row">
+      <input id="path" type="text" placeholder="/data/minhas-simulacoes  (or .../dataset.json)" spellcheck="false" />
+      <button id="check">Check</button>
+      <button id="pick">Send dataset.json…</button>
+      <input id="file" type="file" accept=".json,application/json" class="hide" />
+    </div>
+    <div id="checked" class="hide">
+      <div id="summary" class="grid"></div>
+      <div id="problems" class="problems hide"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · The experiment</h2>
+    <p class="hint">
+      Every architecture is trained on the same data, for the same wall-clock budget per model, and scored on the test
+      split. A row that cannot run says why instead of vanishing.
+    </p>
+    <div id="archs" class="row"></div>
+    <div class="row" style="margin-top:16px">
+      <label class="field">Epochs at most<input id="epochs" type="number" min="1" max="2000" step="1" /></label>
+      <label class="field">Budget per model (s)<input id="budget" type="number" min="1" step="10" /></label>
+      <label class="field">Seeds<input id="seeds" type="text" value="0" /></label>
+      <label class="field">Accuracy gate (%)<input id="tol" type="number" min="0.01" max="100" step="0.5" value="5" /></label>
+      <label class="field">Nodes per case<input id="nodes" type="number" min="64" max="200000" step="100" value="1200" /></label>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button id="run" class="primary" disabled>Run the experiment</button>
+      <span id="runhint" class="muted" style="font-size:13px">check a dataset first</span>
+    </div>
+    <div id="progress" class="hide">
+      <div class="bar"><i id="fill"></i></div>
+      <div id="stage" class="stage"></div>
+    </div>
+    <div id="error" class="problems hide"></div>
+  </section>
+
+  <section id="results" class="card hide">
+    <h2>3 · The result</h2>
+    <p class="hint">What the run wrote to disk: the leaderboard, one row per architecture, the interval from the
+      bootstrap over cases and the cost of the model.</p>
+    <table id="board">
+      <thead><tr><th>Architecture</th><th>Source</th><th>Rel. L2 (mean)</th><th>std over seeds</th><th>R²</th>
+        <th>Params (M)</th><th>Train (s)</th><th>Seeds</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="seednote" class="muted" style="font-size:12.5px;margin-top:10px"></p>
+  </section>
+
+  <section id="verification" class="card hide">
+    <h2>4 · The verification</h2>
+    <p class="hint">
+      The accuracy gate of VeriPhysics, per output field, on the prediction the run saved for the model that came first.
+      A gate that could not be asked shows as <em>not assessed</em> — never as passed.
+    </p>
+    <div class="verdict"><span id="vbadge" class="badge mid">—</span><span id="vtext" class="muted"></span></div>
+    <table id="gates">
+      <thead><tr><th>Field</th><th>Gate</th><th>Result</th><th>Value</th><th>Tolerance</th><th>Detail</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="reportcard" class="card hide">
+    <h2>The report on disk</h2>
+    <p class="hint">Exactly the file the run wrote — the same one to attach to a message or paste into a notebook.</p>
+    <pre id="report"></pre>
+    <p id="artifacts" class="muted" style="font-size:12.5px;margin:12px 0 0"></p>
+  </section>
+
+  <footer>
+    <div>Benchmarks with public data behind them (FluidsBench, open sets): <span id="presets">…</span></div>
+    <div style="margin-top:8px">
+      The pipeline is <code>pinneapple_arena.fieldbench</code>; the gates are
+      <code>pinneapple_veriphysics.surrogate_gates</code>. Runs are written to <code id="datadir">—</code>.
+    </div>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { chosen: new Set(), ready: false, timer: null, archs: [] };
+
+const fmt = (v, d = 3) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
+
+function tabulate(el, rows, cells) {
+  el.innerHTML = '';
+  rows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'best';
+    cells(r).forEach((c) => {
+      const td = document.createElement('td');
+      if (c && typeof c === 'object') { td.className = c.cls || ''; td.innerHTML = c.html; }
+      else td.textContent = c;
+      tr.appendChild(td);
+    });
+    el.appendChild(tr);
+  });
+}
+
+function showProblems(id, lines, warning) {
+  const box = $(id);
+  if (!lines || !lines.length) { box.classList.add('hide'); box.innerHTML = ''; return; }
+  box.classList.remove('hide');
+  box.className = 'problems' + (warning ? ' warn' : '');
+  const ul = document.createElement('ul');
+  lines.forEach((l) => { const li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
+  box.innerHTML = '';
+  box.appendChild(ul);
+}
+
+function renderSummary(data) {
+  const m = data.manifest || data.summary || {};
+  const splits = m.splits || {};
+  const kv = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const fields = Array.isArray(m.fields) ? m.fields : Object.keys(m.fields || {});
+  $('summary').innerHTML = [
+    kv('Name', m.name || '—'),
+    kv('Format', m.format || '—'),
+    kv('Cases', m.n_cases ?? '—'),
+    kv('Geometries', m.geometries ?? m.n_geometries ?? '—'),
+    kv('Outputs', fields.length ? fields.join(', ') : '—'),
+    kv('Design', (m.design && m.design.length) ? m.design.join(', ') : 'none'),
+    kv('Split', Object.keys(splits).length ? Object.entries(splits).map(([k, v]) => `${k} ${v}`).join(' · ') : '—'),
+    kv('Fingerprint', m.fingerprint ? `<code>${String(m.fingerprint).slice(0, 16)}…</code>` : '—')
+  ].join('');
+  $('checked').classList.remove('hide');
+}
+
+async function check() {
+  const path = $('path').value.trim();
+  if (!path) { showProblems('problems', ['give the path of a folder on the server, or send the dataset.json']); $('checked').classList.remove('hide'); return; }
+  $('check').disabled = true;
+  try {
+    const res = await fetch('/api/validate?path=' + encodeURIComponent(path), { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      renderSummary(data);
+      const missing = (data.missing_files || []).length;
+      showProblems('problems', missing ? [`${missing} case file(s) named by the description are not next to it — a run needs them`] : [], true);
+      state.ready = missing === 0;
+    } else {
+      $('checked').classList.remove('hide');
+      $('summary').innerHTML = '';
+      showProblems('problems', data.problems || [data.detail || 'could not read the description']);
+      state.ready = false;
+    }
+  } catch (e) {
+    showProblems('problems', [String(e)]);
+  } finally {
+    $('check').disabled = false;
+    updateRunButton();
+  }
+}
+
+async function send() {
+  const f = $('file').files[0];
+  if (!f) return;
+  const body = new FormData();
+  body.append('file', f);
+  $('check').disabled = true;
+  try {
+    const res = await fetch('/api/validate', { method: 'POST', body });
+    const data = await res.json();
+    $('checked').classList.remove('hide');
+    if (data.ok) {
+      $('summary').innerHTML = '';
+      renderSummary(data);
+      showProblems('problems', (data.missing_files || []).length
+        ? [`${data.missing_files.length} case file(s) missing — expected: the description travels ahead of its data`,
+           data.note || ''].filter(Boolean) : [data.note || ''], true);
+    } else {
+      $('summary').innerHTML = '';
+      showProblems('problems', data.problems || [data.detail || 'could not read the description']);
+    }
+  } catch (e) {
+    showProblems('problems', [String(e)]);
+  } finally {
+    $('check').disabled = false;
+  }
+}
+
+function updateRunButton() {
+  const running = $('run').dataset.running === '1';
+  $('run').disabled = running || !state.ready || state.chosen.size === 0;
+  $('runhint').textContent = running ? 'a run is in progress'
+    : !state.ready ? 'check a dataset first'
+    : state.chosen.size === 0 ? 'pick at least one architecture' : '';
+}
+
+async function run() {
+  $('run').dataset.running = '1';
+  updateRunButton();
+  $('error').classList.add('hide');
+  $('results').classList.add('hide');
+  $('verification').classList.add('hide');
+  $('reportcard').classList.add('hide');
+  $('progress').classList.remove('hide');
+  $('fill').style.width = '2%';
+  $('stage').textContent = 'starting…';
+  const body = {
+    path: $('path').value.trim(),
+    architectures: [...state.chosen],
+    epochs: Number($('epochs').value) || 40,
+    seeds: $('seeds').value.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n)),
+    budget_seconds: Number($('budget').value) || 90,
+    tolerance: (Number($('tol').value) || 5) / 100,
+    max_nodes: Number($('nodes').value) || 1200
+  };
+  try {
+    const res = await fetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify(body) });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || ('HTTP ' + res.status));
+    }
+    poll();
+  } catch (e) {
+    $('run').dataset.running = '0';
+    updateRunButton();
+    $('progress').classList.add('hide');
+    showProblems('error', [String(e.message || e)]);
+  }
+}
+
+function poll() {
+  clearInterval(state.timer);
+  state.timer = setInterval(async () => {
+    let run;
+    try {
+      run = (await (await fetch('/api/status')).json()).run;
+    } catch (e) { return; }
+    $('fill').style.width = Math.max(2, Math.round((run.progress || 0) * 100)) + '%';
+    $('stage').textContent = run.stage || run.status;
+    if (run.status === 'running') return;
+    clearInterval(state.timer);
+    $('run').dataset.running = '0';
+    updateRunButton();
+    if (run.status === 'error') {
+      showProblems('error', [run.error || 'the run failed']);
+      return;
+    }
+    if (run.status === 'done') render(run.result);
+  }, 1500);
+}
+
+function render(result) {
+  const rows = result.rows || [];
+  tabulate($('board').querySelector('tbody'), rows, (r) => [
+    r.stalled
+      ? { html: `${r.architecture} <span class="badge mid" title="the prediction barely moves: it is the mean">flat</span>` }
+      : r.architecture,
+    r.source || '—',
+    { cls: 'num', html: r.rel_l2_mean === null ? '—' : (r.rel_l2_mean * 100).toFixed(2) + ' %' },
+    { cls: 'num muted', html: r.rel_l2_std ? '± ' + (r.rel_l2_std * 100).toFixed(2) + ' %' : '—' },
+    { cls: 'num', html: fmt(r.r2_mean) },
+    { cls: 'num', html: fmt(r.params_m, 2) },
+    { cls: 'num', html: fmt(r.train_seconds, 1) },
+    { cls: 'num' + (r.failed ? ' no' : ' muted'),
+      html: r.failed ? `${r.seeds_completed}/${r.seeds_attempted} · ${r.failed} failed` : `${r.seeds_completed}` }
+  ]);
+  const seeds = (result.settings && result.settings.seeds) || [];
+  $('seednote').textContent = `${rows.length} architecture(s) · ${seeds.length} seed(s) · ${fmt(result.seconds, 1)} s`
+    + (seeds.length < 2 ? ' · one seed only: that is a number, not a ranking — repeat with more seeds before choosing.' : '');
+  $('results').classList.remove('hide');
+
+  const v = result.verification || {};
+  const badge = $('vbadge');
+  badge.textContent = v.verdict || '—';
+  badge.className = 'badge ' + (v.verdict === 'APPROVED' ? 'good' : v.verdict === 'FAILED' ? 'bad' : 'mid');
+  $('vtext').textContent = v.model
+    ? `model ${v.model} · accuracy gate at ${((v.tolerance || 0) * 100).toFixed(1)} % · test cases ${(v.cases || []).join(', ')}`
+    : (v.reason || '');
+  tabulate($('gates').querySelector('tbody'), v.gates || [], (g) => [
+    g.field, g.gate,
+    { cls: g.passed === true ? 'ok' : g.passed === false ? 'no' : 'muted',
+      html: g.passed === true ? 'passed' : g.passed === false ? 'FAILED' : 'not assessed' },
+    { cls: 'num', html: g.value === null || g.value === undefined ? '—' : fmt(g.value * 100, 2) + ' %' },
+    { cls: 'num muted', html: g.tolerance === null || g.tolerance === undefined ? '—' : fmt(g.tolerance * 100, 2) + ' %' },
+    { cls: 'muted', html: g.detail || '' }
+  ]);
+  $('verification').classList.remove('hide');
+
+  const paths = result.paths || {};
+  $('artifacts').innerHTML = Object.entries(paths).map(([k, p]) => `${k}: <code>${p}</code>`).join('<br />');
+  $('reportcard').classList.remove('hide');
+  fetch('/api/report').then((r) => (r.ok ? r.text() : '')).then((t) => { $('report').textContent = t; });
+}
+
+function chips() {
+  const box = $('archs');
+  box.innerHTML = '';
+  state.archs.forEach((a) => {
+    const el = document.createElement('span');
+    el.className = 'chip' + (state.chosen.has(a.name) ? ' on' : '');
+    el.innerHTML = `${a.name}<span class="src">${a.source || ''}</span>`;
+    el.title = [a.family, a.notes].filter(Boolean).join(' — ');
+    el.addEventListener('click', () => {
+      state.chosen.has(a.name) ? state.chosen.delete(a.name) : state.chosen.add(a.name);
+      el.classList.toggle('on');
+      updateRunButton();
+    });
+    box.appendChild(el);
+  });
+}
+
+async function meta() {
+  const m = await (await fetch('/api/meta')).json();
+  state.archs = m.architectures || [];
+  (m.defaults.architectures || []).forEach((n) => state.chosen.add(n));
+  chips();
+  $('epochs').value = m.defaults.epochs;
+  $('budget').value = m.defaults.budget_seconds;
+  $('datadir').textContent = m.data_dir;
+  $('presets').textContent = (m.fluidsbench || []).map((p) => p.name).join(' · ') || '—';
+  updateRunButton();
+}
+
+$('check').addEventListener('click', check);
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', send);
+$('run').addEventListener('click', run);
+$('path').addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+meta().catch((e) => showProblems('error', ['could not load the app: ' + e]));
+fetch('/api/status').then((r) => r.json()).then((d) => {
+  if (d.run && d.run.status === 'running') { $('run').dataset.running = '1'; updateRunButton(); poll(); }
+}).catch(() => {});
+</script>
+</body>
+</html>

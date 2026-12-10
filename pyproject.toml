@@ -60,6 +60,13 @@ pinneapple = "pinneapple_check.cli:main"
 [project.optional-dependencies]
 # The base is sufficient for the first study. This extra gives it a consistent profile name.
 start = []
+# Classical and gradient-boosted surrogates behind the estimator contract (#1951). `hist` needs
+# nothing beyond scikit-learn; the three boosters are what this extra adds.
+ml = [
+  "xgboost>=2.0",
+  "lightgbm>=4.0",
+  "catboost>=1.2",
+]
 # ---- profiles: start from one of these instead of choosing among the extras below ----------
 # Geometry -> mesh -> an OpenFOAM or CalculiX campaign, plus 3-D viewing. `pinneapple doctor cfd`
 # checks the same set. OpenFOAM and CalculiX themselves are separate installs.
@@ -578,6 +585,7 @@ packages = [
   "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
   "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
   "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
+  "pinneapple_estimators",   # one estimator contract: sklearn/torch/tabular behind fit/predict/save/load (#1950)
 
   # ── arena + compatibility shims ───────────────────────────────────────────
   "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
@@ -605,6 +613,7 @@ include = [
   "pinneapple_data/**",
   "pinneapple_pdb/**",
   "pinneapple_problemdesign/**",
+  "pinneapple_estimators/**",
   "pinneapple_advisor/**",
   "pinneapple_pipeline/**",
   "pinneapple_core/**",

@@ -188,6 +188,16 @@ from .solver import (
     InverseSolverConfig,
     InverseSolverResult,
 )
+from .structural_dynamics import (
+    DamageFit,
+    DamageIdentification,
+    MassSpringDamperModel,
+    damage_candidates,
+    identify_damage,
+    identify_mass_spring_damper,
+    modal_signature,
+    synthetic_observations,
+)
 from .studio import METHODS, InverseProblem, available_methods, compare_methods, solve_inverse
 
 # From an inverse model to an equation: sampling inside the support, several symbolic-regression back ends, the
@@ -306,6 +316,15 @@ __all__ = [
     "PlateModel",
     "LumpedCoolingModel",
     "ArrheniusModel",
+    # Structural dynamics: the parameters of a mass-spring-damper, and the damage in a chain
+    "MassSpringDamperModel",
+    "synthetic_observations",
+    "identify_mass_spring_damper",
+    "damage_candidates",
+    "DamageFit",
+    "DamageIdentification",
+    "identify_damage",
+    "modal_signature",
     "METHODS",
     "InverseProblem",
     "available_methods",

@@ -34,6 +34,8 @@ of its own):
 ``multiscale``             Hill-Mandel energy consistency and the Voigt/Reuss bounds of an effective property
 ``constitutive_reference`` reference constitutive laws (J2 with combined hardening) used as oracle by the checks
 ``check_record``           one record per check that ran, in the vocabulary of ``findings``
+``structural_dynamics``    the equation of motion, the energy balance (and why it is not independent evidence), passivity,
+                           the agreement with an independent method, the frequency, amplitude and phase, identifiability
 =========================  ==============================================================================================
 
 Most of these render what other modules computed. The three checks added for history-dependent models
@@ -51,7 +53,7 @@ __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness"
            "example_cases", "ledger", "validation_lab", "evidence_package", "usecase", "findings", "maturity",
            "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "history_domain",
            "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
-           "constitutive_reference", "check_record"]
+           "constitutive_reference", "check_record", "structural_dynamics"]
 
 
 def __getattr__(name: str):

@@ -75,6 +75,24 @@
    "value": -0.01113,
    "unit": "",
    "how": "relative change of the first natural frequency caused by the damage (damaged minus undamaged over undamaged)"
+  },
+  {
+   "name": "inverse_pinn_stiffness_error",
+   "value": 0.0167,
+   "unit": "",
+   "how": "relative error of the stiffness the inverse PINN identified (10.17 N/m against the 10 N/m that generated the record), 800 epochs, 300 sensor readings over 6 s"
+  },
+  {
+   "name": "inverse_pinn_damping_error",
+   "value": 0.02,
+   "unit": "",
+   "how": "the same run for the damping (0.51 against 0.5 N.s/m)"
+  },
+  {
+   "name": "forward_pinn_relative_residual",
+   "value": 0.0508,
+   "unit": "",
+   "how": "max |M a + C v + K u| of the forward PINN response over its largest force term, 600 epochs, 512 collocation points (the closed form and RK4 give 8.9e-17)"
   }
  ],
  "checks": [
@@ -120,12 +138,26 @@
    "kind": "reference",
    "detail": "best candidate element 2 at 20 %, no alternative within the 5 % resolution"
   }
+,
+  {
+   "name": "learned: the inverse PINN identifies the stiffness and the damping that generated the record",
+   "passed": true,
+   "kind": "reference",
+   "detail": "10.17 N/m and 0.51 N.s/m against 10 and 0.5 (1.7 % and 2.0 %), 800 epochs"
+  },
+  {
+   "name": "learned: the forward PINN response is rejected by the same report at 600 epochs",
+   "passed": true,
+   "kind": "residual",
+   "detail": "relative residual 5.1 % of the force scale, against 8.9e-17 for the closed form: the report fails the reference, frequency and phase checks, which is the report working"
+  }
  ],
  "files": {
   "figures": [
    "01_forward_references.png",
    "02_inverse_parameters.png",
-   "03_damage_localisation.png"
+   "03_damage_localisation.png",
+   "04_learned_response.png"
   ],
   "videos": [],
   "viewers": [],

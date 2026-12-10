@@ -24,3 +24,9 @@ Structural dynamics: the mass-spring-damper as a component, its references, and 
 - `examples/structural_dynamics/01_mass_spring_damper.py` runs the three faces and measures its own claims: the
   convergence orders of RK4 and Newmark-beta come out 4.01 and 2.00, ``K`` and ``C`` are recovered inside their
   intervals, the frequency-only damage search keeps 62 candidates and the mode shapes at three sensors keep one.
+
+- `pinneapple_physics.mechanical.pinn` gives the same component a **learned response**: `forward_pinn` solves it with
+  `pp.solve(problem, "pinn")` (the ODE as the library's `reaction_kinetics_network` problem, velocity as the second
+  state and acceleration by autograd) and `inverse_pinn` identifies the mass, damping or stiffness with the trainer's
+  `InversePINN` against sparse readings. Both return a `Response`, so `verify` runs on them unchanged -- and it fails
+  an under-trained network instead of reporting a pass, which is what the example shows at 600 epochs.

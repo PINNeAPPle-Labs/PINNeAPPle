@@ -137,7 +137,7 @@ def test_the_fluid_domain_holds_the_hull_and_has_a_role_for_every_face():
     assert info["inlet_velocity"] == (1.63, 0.0, 0.0)
     assert info["ref_area"] == pytest.approx(h.midship_area)
     assert info["Froude"] == pytest.approx(0.3, abs=1e-3)
-    for name, (V, F) in box.items():              # each box face is a closed-enough patch: every edge two triangles
+    for name, (_V, F) in box.items():             # each box face is a closed-enough patch: every edge two triangles
         assert len(F) == 2, name
 
 

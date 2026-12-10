@@ -124,9 +124,9 @@ def write_flow_fields(case: str, speed: float, alpha_deg: float, beta_deg: float
     ext += "    \"proc.*\"\n    {\n        type processor;\n        value $internalField;\n    }\n"
 
     def bf(wall, far, gnd=None):
-        s = "boundaryField\n{\n    %s\n    {\n%s    }\n    farfield\n    {\n%s    }\n" % (walls, wall, far)
+        s = f"boundaryField\n{{\n    {walls}\n    {{\n{wall}    }}\n    farfield\n    {{\n{far}    }}\n"
         if ground:
-            s += "    %s\n    {\n%s    }\n" % (ground, gnd or wall)
+            s += f"    {ground}\n    {{\n{gnd or wall}    }}\n"
         return s + ext + "}\n"
     io = lambda v: f"        type inletOutlet;\n        inletValue uniform {v};\n        value uniform {v};\n"  # noqa: E731
     gv = ground_velocity if ground_velocity is not None else (0.0, 0.0, 0.0)
@@ -457,13 +457,14 @@ class FlowResult:
         scene.add_lines(lines, speeds, label="Speed |U|/U∞")
         for s in self.slices:
             for k, g in s["grids"].items():
-                O, u, v, G = np.asarray(s["origin"]), np.asarray(s["u"]), np.asarray(s["v"]), np.asarray(g, float)
+                org, u, v, G = (np.asarray(s["origin"]), np.asarray(s["u"]), np.asarray(s["v"]),
+                                np.asarray(g, float))
                 if half and s.get("mirror"):
                     sign = -1.0 if k in s.get("odd", ()) else 1.0
                     G = np.concatenate([sign * G[:, ::-1], G], axis=1)
-                    O = O - u
+                    org = org - u
                     u = 2 * u
-                scene.add_slice(f"{s['name']}: {k}", O, u, v, G, label=s["labels"].get(k, k),
+                scene.add_slice(f"{s['name']}: {k}", org, u, v, G, label=s["labels"].get(k, k),
                                 group=f"{s.get('group', s['name'])}: {k}")
         return scene
 

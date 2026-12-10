@@ -453,6 +453,14 @@ def render_html(report: dict[str, Any], figures: dict[str, str] | None = None) -
     cfgs = "".join(f"<p class='muted'>{e(x['source'])}</p><pre>{e(x['config'])}</pre><pre>{e(x['reproduce'])}</pre>"
                    for x in report["configs"])
     lim = "".join(f"<li>{e(x)}</li>" for x in report["limitations"])
+    # Section 8 is a person's decision, not a measurement: it is rendered from pinneapple_data.review so that the
+    # wording that keeps the two apart lives in one place, and it is absent when nobody has reviewed the artifact.
+    try:
+        from pinneapple_data.review import render_html_section
+        review_html = (render_html_section(report["reviews"]) if report.get("reviews") else
+                       render_html_section([]))
+    except Exception:                                                # noqa: BLE001 - the report must still render
+        review_html = ""
     refs = "".join(f"<li>{e(x)}</li>" for x in report["references"])
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(report['title'])}</title>
 <style>{_CSS}</style></head><body>
@@ -475,6 +483,7 @@ def render_html(report: dict[str, Any], figures: dict[str, str] | None = None) -
 <h2>6. Limitations</h2><ul>{lim}</ul>
 <h2>7. References and artifacts</h2>{f'<ul>{refs}</ul>' if refs else ''}
 <table><tr><th>Artifact</th><th>Kind</th><th>Bytes</th><th>SHA-256</th><th>URL</th></tr>{arts}</table>
+{review_html}
 </body></html>"""
 
 

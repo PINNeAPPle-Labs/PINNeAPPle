@@ -26,10 +26,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Any
 
 DECISIONS = ("approve", "reject", "request_more_data", "accept_exception")
 
@@ -60,11 +61,11 @@ class ReviewRecord:
     reviewer: str
     role: str = ""
     notes: str = ""
-    scope: List[Dict[str, str]] = field(default_factory=list)      # [{"finding": id, "reason": why}]
-    annotations: List[Dict[str, Any]] = field(default_factory=list)
-    evidence_seen: List[str] = field(default_factory=list)         # digests of the reports shown
-    checklist: Dict[str, Any] = field(default_factory=dict)
-    environment: Dict[str, Any] = field(default_factory=dict)
+    scope: list[dict[str, str]] = field(default_factory=list)      # [{"finding": id, "reason": why}]
+    annotations: list[dict[str, Any]] = field(default_factory=list)
+    evidence_seen: list[str] = field(default_factory=list)         # digests of the reports shown
+    checklist: dict[str, Any] = field(default_factory=dict)
+    environment: dict[str, Any] = field(default_factory=dict)
     at: str = ""
 
     def __post_init__(self) -> None:
@@ -86,7 +87,7 @@ class ReviewRecord:
             raise ReviewError(f"a '{self.decision}' decision does not override findings; use accept_exception")
         self.at = self.at or datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    def overridden(self) -> List[str]:
+    def overridden(self) -> list[str]:
         """The finding ids this record accepts."""
         return [str(item["finding"]) for item in self.scope]
 
@@ -96,14 +97,14 @@ class ReviewRecord:
         body.pop("at", None)                       # the same decision saved twice is the same record
         return digest_of(body)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {"id": self.id, **asdict(self)}
 
     def applies_to(self, subject: str) -> bool:
         """A record applies only to the evidence it was made against."""
         return self.subject == subject
 
-    def accepts(self, finding_ids: Iterable[str]) -> List[str]:
+    def accepts(self, finding_ids: Iterable[str]) -> list[str]:
         """Which of ``finding_ids`` this record covers -- empty when it covers none of them."""
         if self.decision == "approve":
             return list(finding_ids)
@@ -122,10 +123,10 @@ class ReviewStore:
         self.path = Path(path)
 
     # -- reading ----------------------------------------------------------------------------------------
-    def records(self) -> List[Dict[str, Any]]:
+    def records(self) -> list[dict[str, Any]]:
         if not self.path.is_file():
             return []
-        out: List[Dict[str, Any]] = []
+        out: list[dict[str, Any]] = []
         for i, line in enumerate(self.path.read_text(encoding="utf-8").splitlines(), start=1):
             line = line.strip()
             if not line:
@@ -136,11 +137,11 @@ class ReviewStore:
                 raise ReviewError(f"{self.path.name}: line {i} is not JSON ({exc})") from exc
         return out
 
-    def latest(self, subject: str) -> Optional[Dict[str, Any]]:
+    def latest(self, subject: str) -> dict[str, Any] | None:
         found = [r for r in self.records() if r.get("subject") == subject]
         return found[-1] if found else None
 
-    def decisions(self, subject: str) -> List[Dict[str, Any]]:
+    def decisions(self, subject: str) -> list[dict[str, Any]]:
         return [r for r in self.records() if r.get("subject") == subject]
 
     # -- writing ----------------------------------------------------------------------------------------
@@ -159,9 +160,9 @@ class ReviewStore:
         return record
 
     # -- integrity --------------------------------------------------------------------------------------
-    def verify(self) -> List[str]:
+    def verify(self) -> list[str]:
         """Every problem with the chain. An empty list means the records are exactly the ones that were written."""
-        problems: List[str] = []
+        problems: list[str] = []
         prev = ""
         for i, row in enumerate(self.records(), start=1):
             body = {k: v for k, v in row.items() if k not in ("id", "prev")}
@@ -177,15 +178,15 @@ class ReviewStore:
         return len(self.records())
 
 
-def approval_for(store: Optional[ReviewStore], subject: str, finding_ids: Sequence[str], *,
-                 required: bool = True) -> Dict[str, Any]:
+def approval_for(store: ReviewStore | None, subject: str, finding_ids: Sequence[str], *,
+                 required: bool = True) -> dict[str, Any]:
     """The review that lets ``finding_ids`` through for ``subject``, or a refusal.
 
     Returns ``{"approved": bool, "record": id | None, "reviewer": ..., "accepted": [...], "missing": [...]}``; the gate
     in :func:`pinneapple_data.readiness.require` turns it into an exception.
     """
     ids = list(finding_ids)
-    out: Dict[str, Any] = {"approved": False, "record": None, "reviewer": "", "accepted": [], "missing": ids}
+    out: dict[str, Any] = {"approved": False, "record": None, "reviewer": "", "accepted": [], "missing": ids}
     if store is None:
         return out
     for row in reversed(store.decisions(subject)):
@@ -202,3 +203,189 @@ def approval_for(store: Optional[ReviewStore], subject: str, finding_ids: Sequen
         if required:
             return out
     return out
+
+
+# ── annotations against a real mesh ───────────────────────────────────────────────────────────────────────────
+ANNOTATION_STATUSES = ("acceptable", "suspect", "incorrect")
+
+
+def annotations_problems(record: ReviewRecord) -> list[str]:
+    """What is structurally wrong with the record's annotations, with no mesh needed.
+
+    An annotation marks a *place* in the answer. ``{"region": {"cells": [...]}}`` is the only region shape this
+    module knows how to check, and it exists because the failure it prevents is real: a reviewer writes "the model is
+    wrong around the seat" against indices that the remesh has since renumbered, and the note then points at nothing
+    while still reading as evidence.
+    """
+    problems: list[str] = []
+    for position, note in enumerate(record.annotations or ()):
+        if not isinstance(note, dict):
+            problems.append(f"annotation {position} is not an object")
+            continue
+        target = str(note.get("finding") or note.get("target") or note.get("check_id") or "").strip()
+        if not target:
+            problems.append(f"annotation {position} names no finding or region")
+        status = str(note.get("status") or "").strip()
+        if status not in ANNOTATION_STATUSES:
+            problems.append(f"annotation {position} ({target or '?'}) has status {status!r}, which is not one of "
+                            f"{ANNOTATION_STATUSES}")
+        elif status != "acceptable" and not str(note.get("note") or "").strip():
+            problems.append(f"annotation {position} ({target}) is marked {status} with no note")
+        region = note.get("region")
+        if region is not None and not isinstance(region, dict):
+            problems.append(f"annotation {position} ({target}) has a region that is not an object")
+        if isinstance(region, dict) and "cells" in region and not isinstance(region["cells"], (list, tuple)):
+            problems.append(f"annotation {position} ({target}) names cells as "
+                            f"{type(region['cells']).__name__}, not a list")
+    return problems
+
+
+def validate_annotations(record: ReviewRecord, mesh: Any) -> list[str]:
+    """Every structural problem plus whether each annotated region points at a cell the mesh actually has.
+
+    ``mesh`` may be an object with ``n_cells`` (or ``num_cells``), a mapping with ``n_cells``, or a sequence of valid
+    cell indices. A region that names cell ``17`` of a mesh with twelve cells is the thing this catches.
+    """
+    problems = annotations_problems(record)
+    valid = _cell_universe(mesh)
+    if valid is None:
+        problems.append("the mesh does not say how many cells it has (n_cells/num_cells), so no annotated region "
+                        "can be checked against it")
+        return problems
+    for position, note in enumerate(record.annotations or ()):
+        if not isinstance(note, dict):
+            continue
+        region = note.get("region")
+        if not isinstance(region, dict) or "cells" not in region:
+            continue
+        target = note.get("finding") or note.get("target") or f"annotation {position}"
+        outside = [c for c in region["cells"] if not _cell_ok(c, valid)]
+        if outside:
+            problems.append(f"{target} points at cell(s) {outside[:5]} that this mesh does not have "
+                            f"({getattr(valid, 'n_cells', len(valid))} cells)")
+    return problems
+
+
+def require_valid_annotations(record: ReviewRecord, mesh: Any) -> None:
+    """Raise :class:`ReviewError` unless every annotation lands on a real cell."""
+    problems = validate_annotations(record, mesh)
+    if problems:
+        raise ReviewError("; ".join(problems))
+
+
+def _cell_universe(mesh: Any) -> Any:
+    if mesh is None:
+        return None
+    for attribute in ("n_cells", "num_cells"):
+        count = getattr(mesh, attribute, None)
+        if isinstance(count, int):
+            return range(count)
+    if isinstance(mesh, (list, tuple, set, range)):
+        return mesh
+    try:
+        import numpy as np
+
+        if isinstance(mesh, np.ndarray):
+            return range(int(mesh.size)) if mesh.ndim == 1 else None
+    except Exception:                                            # noqa: BLE001 - absence is the answer
+        return None
+    if isinstance(mesh, dict):
+        count = mesh.get("n_cells") or mesh.get("num_cells")
+        return range(int(count)) if count else None
+    return None
+
+
+def _cell_ok(cell: Any, valid: Any) -> bool:
+    try:
+        index = int(cell)
+    except (TypeError, ValueError):
+        return False
+    return index in valid if hasattr(valid, "__contains__") else False
+
+
+# ── the section a model card and an evidence report carry ────────────────────────────────────────────────────
+def render_section(records: ReviewRecord | Sequence[ReviewRecord], *, title: str = "Engineering review") -> str:
+    """The Markdown section for a model card, kept visibly apart from the automated verdicts.
+
+    The heading and the first paragraph exist to stop the one confusion this whole module is about: a reader taking
+    "an engineer approved this" for "the checks passed", or the reverse.
+    """
+    items = [records] if isinstance(records, ReviewRecord) else list(records)
+    if not items:
+        return (f"## {title}\n\n_No engineer has reviewed this artifact._ The automated checks say what they measured; "
+                "nothing says the artifact was accepted for a decision.\n")
+    lines = [f"## {title}", "",
+             "This section records a person's decision. It is **not** a verification and does not replace the "
+             "automated checks; it says that someone read them and accepted the artifact for a purpose.", ""]
+    for record in items:
+        who = f"{record.reviewer}, {record.role}" if record.role else record.reviewer
+        lines.append(f"### {record.decision.replace('_', ' ')} — {who}")
+        lines.append("")
+        lines.append(f"_{record.at}_ · subject `{record.subject[:20]}`")
+        if record.evidence_seen:
+            lines.append("")
+            lines.append("evidence seen: " + ", ".join(f"`{str(d)[:20]}`" for d in record.evidence_seen))
+        if record.scope:
+            lines.append("")
+            lines.append("**Overridden:**")
+            for item in record.scope:
+                lines.append(f"- `{item.get('finding')}` — {item.get('reason')}")
+        if record.annotations:
+            lines.append("")
+            lines.append("**Judged regions:**")
+            for note in record.annotations:
+                target = note.get("finding") or note.get("target") or "?"
+                region = note.get("region")
+                where = f" at {region}" if region else ""
+                tail = f" — {note['note']}" if note.get("note") else ""
+                lines.append(f"- `{target}`{where}: {note.get('status', '?')}{tail}")
+        if record.checklist:
+            lines.append("")
+            lines.append("**Checklist:**")
+            for item, reply in sorted(record.checklist.items()):
+                lines.append(f"- {item}: {reply}")
+        if record.notes:
+            lines.append("")
+            lines.append(f"> {record.notes}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_html_section(records: Iterable[ReviewRecord | Mapping[str, Any]], *,
+                        title: str = "Engineering review") -> str:
+    """The same section as HTML, for :func:`pinneapple_veriphysics.evidence_package.render_html`.
+
+    Accepts records or the dicts a report carries, so the report does not have to reconstruct the objects.
+    """
+    import html as _html
+
+    e = _html.escape
+    items = [r if isinstance(r, Mapping) else r.to_dict() for r in records]
+    if not items:
+        return (f"<h2>{e(title)}</h2><p class='notrun'>No engineer has reviewed this artifact. The automated checks "
+                "say what they measured; nothing says it was accepted for a decision.</p>")
+    out = [f"<h2>{e(title)}</h2>",
+           "<p>This section records a person's decision. It is <b>not</b> a verification and does not replace the "
+           "tests above; it says that someone read them and accepted the artifact for a purpose.</p>"]
+    for row in items:
+        who = f"{row.get('reviewer', '')}, {row['role']}" if row.get("role") else str(row.get("reviewer", ""))
+        out.append(f"<h3>{e(str(row.get('decision', '')).replace('_', ' '))} "
+                   f"<span class='muted'>— {e(who)}</span></h3>")
+        out.append(f"<p class='muted'>{e(str(row.get('at', '')))} · subject <code>{e(str(row.get('subject', ''))[:24])}"
+                   "</code></p>")
+        if row.get("evidence_seen"):
+            out.append("<p class='muted'>evidence seen: "
+                       + ", ".join(f"<code>{e(str(d)[:24])}</code>" for d in row["evidence_seen"]) + "</p>")
+        if row.get("scope"):
+            out.append("<ul>" + "".join(
+                f"<li><code>{e(str(i.get('finding')))}</code> — {e(str(i.get('reason')))}</li>"
+                for i in row["scope"]) + "</ul>")
+        if row.get("annotations"):
+            out.append("<ul>" + "".join(
+                f"<li><code>{e(str(i.get('finding') or i.get('target') or '?'))}</code>"
+                f"{' at ' + e(str(i.get('region'))) if i.get('region') else ''}: {e(str(i.get('status')))}"
+                f"{' — ' + e(str(i.get('note'))) if i.get('note') else ''}</li>"
+                for i in row["annotations"]) + "</ul>")
+        if row.get("notes"):
+            out.append(f"<blockquote>{e(str(row['notes']))}</blockquote>")
+    return "\n".join(out)

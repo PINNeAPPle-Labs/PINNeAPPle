@@ -124,8 +124,15 @@ def _inputs_of(batch: dict, device: str) -> dict:
 def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, batch_size: int = 2,
                       lr: float = 1e-3, weight_decay: float = 1e-5, device: str | None = None, patience: int = 10,
                       seed: int = 0, standardize: bool = True, grad_clip: float = 1.0, uses_parts: bool = True,
-                      uses_extra: bool = True, verbose: bool = False) -> dict:
-    """Train one surrogate on the training split, early-stop on the validation split, restore the best weights."""
+                      uses_extra: bool = True, budget_seconds: float | None = None,
+                      verbose: bool = False) -> dict:
+    """Train one surrogate on the training split, early-stop on the validation split, restore the best weights.
+
+    ``budget_seconds`` is the wall-clock budget the comparison runs under: training stops at the first epoch boundary
+    past it, so two architectures are compared at the same cost instead of at the same epoch count. ``None`` runs
+    every epoch; what was honoured is reported back as ``budget_hit``."""
+    if budget_seconds is not None and (not np.isfinite(budget_seconds) or budget_seconds <= 0):
+        raise ValueError("budget_seconds must be a finite positive number, or None")
     torch.manual_seed(int(seed))
     np.random.seed(int(seed))
     device = device or _best_device()
@@ -149,6 +156,8 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
             pred = model(**_inputs_of(batch, device))
             return float(_masked_mse(pred, batch["y"].to(device), batch["mask"].to(device)))
 
+    started = time.perf_counter()
+    budget_hit = False
     for epoch in range(int(epochs)):
         model.train()
         order = rng.permutation(n_train)
@@ -177,6 +186,9 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
             print(f"epoch {epoch + 1}/{epochs}  train {tr:.4g}  val {va:.4g}")
         if val_ids and epoch - best["epoch"] >= patience:
             break
+        if budget_seconds is not None and time.perf_counter() - started >= budget_seconds:
+            budget_hit = True
+            break
     if best["state"] is not None:
         model.load_state_dict(best["state"])
     model.eval()
@@ -195,7 +207,8 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
     return {"history": history, "best_val": best["val"], "best_epoch": best["epoch"], "device": device,
             "standardize": stats, "params_m": sum(p.numel() for p in model.parameters()) / 1e6,
             "latency_ms": latency * 1e3, "throughput_per_s": 1.0 / max(latency, 1e-9),
-            "val_loss": best["val"], "epochs_run": len(history["train"])}
+            "val_loss": best["val"], "epochs_run": len(history["train"]),
+            "train_seconds": time.perf_counter() - started, "budget_hit": budget_hit}
 
 
 def predict_field_model(model, dataset, ids, *, device: str = "cpu", uses_parts: bool = True,

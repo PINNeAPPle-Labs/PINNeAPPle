@@ -73,7 +73,7 @@ quando o critério de aceite pedia, página de documentação — e nenhuma fech
 | 528 | Dataset and model catalogue: one registry for public physic… | M | P1 | **parcial** | pinneapple_hub.zoo já carrega datasets; falta o registro único com licença e citação e a tabela gerada. |
 | 918 | One house theme for all 2-D figures (extend pinneapple_tool… | M | P1 | **parcial** | Tema, helpers (53b8ccacf) e, no #2301, codemod + gate de figura: `scripts/apply_house_theme.py --check` reprova exemplo que desenha sem `use_theme`, com dívida declarada em `examples/.house_theme_baseline` que só encolhe (114 de 139 restantes) e 21 testes próprios, incluindo o do import multilinha que o codemod quebrava (#2309). 25 exemplos migrados, cada lote com sheet antes/depois em `docs/assets/house_theme/`. Falta migrar os 114. |
 | 918 | One house theme for all 2-D figures (extend pinneapple_tool… | M | P1 | **parcial** | Tema, helpers (53b8ccacf) e, no #2301, codemod + gate de figura: `scripts/apply_house_theme.py --check` reprova exemplo que desenha sem `use_theme`, com dívida declarada em `examples/.house_theme_baseline` que só encolhe (131 de 139 restantes) e 20 testes próprios. Oito exemplos migrados com sheet antes/depois em `docs/assets/house_theme/`. Falta migrar os 131 em lotes. |
-| 1474 | [E3] Plugin diagnostics: list, inspect, doctor, enable, dis… | M | P1 | **bloqueada** | Depende de #1472 (contrato de plugin) e #1473 (busca por capacidade), ambas abertas; hoje não há sistema de plugins para diagnosticar. |
+| 1474 | [E3] Plugin diagnostics: list, inspect, doctor, enable, dis… | M | P1 | **feito** | Entregue junto com o contrato de #1472 e a busca de #1473 (PR #2360, commit `6937925cf`): `pinneapple plugins list/inspect/doctor/enable/disable`, cinco checagens por plugin na ordem do contrato, "not installed" separado de "installed but failing" e de "disabled", `enable`/`disable` escrevendo `~/.pinneapple/plugins.json`. Coberto por `tests/test_plugins.py`. A nota anterior — "bloqueada por #1472 e #1473, ambas abertas" — estava velha: as duas estão implementadas desde aquele PR. |
 | 33 | [B7] DesignPipeline: from problem to validated design | L | P1 | **pendente** | Encadear geometria → surrogate → otimizador → verificação sobre DesignOptLoop, com orçamento e critério de parada. |
 | 34 | [B8] ActiveLearning behind one interface on Experiment | M | P1 | **pendente** | ResidualBasedAL e AdaptiveCollocationTrainer existem; falta a opção active=True em Experiment e a medida de ganho no benchmark. |
 | 35 | [B9] Multi-fidelity workflow | L | P1 | **pendente** | Dois níveis de dados; medir ganho contra usar só alta fidelidade. Depende do custo medido (D1) e de K4. |
@@ -242,7 +242,6 @@ não no cronograma: o corte foi por dependência e por tamanho, não por data.
 
 | Issue | Dependência | Próximo passo |
 |---|---|---|
-| PINNeAPPle #1474 | #1472 e #1473 (contrato e busca de plugin), abertas | Não há plugin para diagnosticar antes do contrato existir |
 | API #29 | PINNeAPPle #1048 | Subir `PINNEAPPLE_COMMIT` quando o módulo numérico entrar |
 | API #30 | PINNeAPPle #1049 | Idem, para os experimentos por área |
 | API #31 | PINNeAPPle #1036 | Idem, para o study spec e o `run_study` |

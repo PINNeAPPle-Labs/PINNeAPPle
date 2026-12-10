@@ -38,3 +38,20 @@ Structural dynamics: the mass-spring-damper as a component, its references, and 
   domain -- treating *no declared domain* as *not covered*, because an undeclared domain is not a wide one. A kind joins
   with `@register_verifier`; the component and the chain ship as the first two.
 
+
+- `NodeCoupling` (one per degree of freedom, from `ChainSystem.couplings()`) makes the **junction between two elements
+  an entity of its own**: the spring coming in, the spring going out and the node's inertia and ground damper between
+  them, with `residual`/`relative_residual` and a verifier that reports the imbalance. The balance is row ``i`` of the
+  assembled residual, so it is not a second opinion on the chain -- what it buys is *where*: a response from a chain
+  whose element moved fails every junction of the original, the two worst being the ones that element is part of.
+- The evidence graph answers **approved as what**: `EvidenceGraph.validate(entity_id, scope=...)` walks the same edges
+  at six scopes -- `self`, `components`, `interfaces` (the couplings recorded against the entity), `recursive`,
+  `full_pipeline` (the release gate) and `runtime` (inside the validity domain, with a stated uncertainty and an
+  operating point, because a bare point estimate is not something to run a loop on). `require(..., scope=...)` is the
+  same answer as a gate, so the report and the gate can never disagree; walking further can only find more that blocks.
+- `pinneapple_veriphysics.structural_dynamics` also verifies a **dataset** as an entity: an `Observations` record is
+  checked for sampling per period, the number of periods it spans, the noise it declares and whether its sigma column
+  carries that noise, with the frequency read from the record's own zero crossings rather than from the model that
+  generated it. Its validity domain is the time window it covers, and `require(..., inputs={"time": ...})` refuses a
+  query outside it. `Observations.content_hash` hashes the arrays, not their `repr`, so two large datasets that print
+  the same are still different entities.

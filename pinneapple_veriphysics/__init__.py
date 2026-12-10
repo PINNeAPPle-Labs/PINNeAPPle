@@ -34,11 +34,13 @@ of its own):
 ``multiscale``             Hill-Mandel energy consistency and the Voigt/Reuss bounds of an effective property
 ``constitutive_reference`` reference constitutive laws (J2 with combined hardening) used as oracle by the checks
 ``check_record``           one record per check that ran, in the vocabulary of ``findings``
-``evidence_graph``         what was verified, at which content hash, against which dependencies, what is now stale and
-                           what a pipeline gate refuses; ``register_verifier`` is how an entity kind joins it
+``evidence_graph``         what was verified, at which content hash, against which dependencies, what is now stale,
+                           what each scope walks (self / components / interfaces / recursive / full_pipeline /
+                           runtime) and what a pipeline gate refuses; ``register_verifier`` is how a kind joins it
 ``verifiers``              the verifiers the library ships, imported once so the graph finds them by kind
 ``structural_dynamics``    the equation of motion, the energy balance (and why it is not independent evidence), passivity,
-                           the agreement with an independent method, the frequency, amplitude and phase, identifiability
+                           the agreement with an independent method, the frequency, amplitude and phase, identifiability,
+                           the balance at a junction between two elements, and whether a record can be measured from
 =========================  ==============================================================================================
 
 Most of these render what other modules computed. The three checks added for history-dependent models

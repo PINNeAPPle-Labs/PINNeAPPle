@@ -13,8 +13,9 @@ import pytest
 
 from pinneapple_physics.mechanical import ChainSystem, MassSpringDamper, Response
 from pinneapple_veriphysics.check_record import CheckReport, CheckResult
-from pinneapple_veriphysics.findings import FAIL, NOT_RUN, PASS
+from pinneapple_veriphysics.findings import FAIL, NOT_RUN, PASS, WARNING
 from pinneapple_veriphysics.structural_dynamics import (
+    DatasetCriteria,
     StructuralCriteria,
     amplitude_and_phase,
     energy_balance,
@@ -24,6 +25,8 @@ from pinneapple_veriphysics.structural_dynamics import (
     passivity,
     reference_agreement,
     verify,
+    verify_coupling,
+    verify_observations,
 )
 
 T = np.linspace(0.0, 10.0, 4001)
@@ -173,3 +176,90 @@ def test_a_reference_on_a_different_grid_is_not_silently_interpolated():
     other = SYSTEM.free_response(np.linspace(0.0, 10.0, 1001))
     result = reference_agreement(EXACT, other)
     assert result.status == NOT_RUN and "same time grid" in result.message
+
+
+# --------------------------------------------------------------------------- a junction, and a dataset
+def test_a_junction_balances_its_own_chain_and_traces_a_foreign_response_to_where_it_breaks():
+    chain = ChainSystem.uniform(4)
+    u0 = np.zeros(4)
+    u0[0] = 1.0
+    report = verify_coupling(chain.couplings()[2])
+    assert report.status == PASS
+    assert _check(report, "junction balance").value < 1e-10
+    assert "not a second opinion on the chain" in report.notes[0]
+
+    # the answer to "is this junction consistent with its own chain" is yes for every element; the sharper question is
+    # whether the junctions can balance a motion the chain no longer produces -- a chain whose element 2 lost 30 %
+    damaged = chain.with_damage(2, 0.3)
+    response = damaged.modal_response(np.linspace(0.0, 2.0 * 2.0 * np.pi / chain.omega_n()[0], 801), u0=u0)
+    defects = {c.node: _check(verify_coupling(c, response=response), "junction balance").value
+               for c in chain.couplings()}
+    assert all(_check(verify_coupling(c, response=response), "junction balance").status == FAIL
+               for c in chain.couplings())
+    worst = sorted(defects, key=lambda node: -defects[node])[:2]
+    assert worst == [2, 1]                       # the two junctions element 2 takes part in
+    assert defects[2] > 100.0 * defects[0]       # and the far end is two orders down
+
+
+def test_the_dataset_checks_read_the_record_and_not_the_model():
+    from pinneapple_analysis.inverse_problems.structural_dynamics import synthetic_observations
+
+    system = MassSpringDamper(1.0, 0.5, 10.0, 1.0)
+    good = synthetic_observations(system, np.linspace(0.0, 3.0, 601), noise=0.02)
+    report = verify_observations(good)
+    assert report.status == PASS and report.coverage == 1.0
+    assert 1.0 < _check(report, "record spans the decay").value < 4.0
+    assert _check(report, "sampling resolves the oscillation").value > 100.0
+
+    # aliased, short and noisy at once: three warnings and the sigma column no longer matching the noise it declares
+    poor = synthetic_observations(system, np.linspace(0.0, 0.05, 12), noise=0.3)
+    report = verify_observations(poor)
+    assert report.status == WARNING
+    assert _check(report, "noise leaves room").status == WARNING
+    assert _check(report, "declared noise matches sigma").value > 1.0
+
+
+def test_a_dataset_that_cannot_be_read_is_not_run_and_not_a_pass():
+    from pinneapple_analysis.inverse_problems.forward import Observations
+
+    flat = Observations({"t": np.linspace(0.0, 1.0, 50)}, np.full(50, 1e-3), np.zeros(50), np.array(["x"] * 50))
+    report = verify_observations(flat)
+    assert _check(report, "sampling resolves the oscillation").status == NOT_RUN
+    assert _check(report, "noise leaves room").status == NOT_RUN          # nothing declared
+    assert report.status == NOT_RUN                                        # nothing ran, so nothing passed
+    assert verify_observations(Observations({"t": np.linspace(0.0, 1.0, 20)}, np.full(20, 1e-3))).status == NOT_RUN
+
+
+def test_the_dataset_carries_the_window_it_covers_as_its_domain():
+    from pinneapple_analysis.inverse_problems.structural_dynamics import synthetic_observations
+    from pinneapple_veriphysics.evidence_graph import EvidenceGraph
+
+    system = MassSpringDamper(1.0, 0.5, 10.0, 1.0)
+    observed = synthetic_observations(system, np.linspace(0.0, 2.0, 401), noise=0.01)
+    graph = EvidenceGraph()
+    evidence = graph.verify(observed)
+    assert evidence.validity_domain["time"] == (0.0, pytest.approx(2.0))
+    assert evidence.status == "approved"
+    assert graph.require(evidence.entity_id, inputs={"time": 1.0}).status == "approved"
+    with pytest.raises(Exception, match="outside its validity domain"):
+        graph.require(evidence.entity_id, inputs={"time": 5.0})
+    # the hash is over the arrays: a different noise seed is a different dataset, not the same one edited
+    other = synthetic_observations(system, np.linspace(0.0, 2.0, 401), noise=0.01, seed=7)
+    assert other.content_hash != observed.content_hash
+    assert DatasetCriteria().describe()["samples_per_period"] == 10.0
+
+
+def test_the_declared_noise_is_read_per_channel():
+    import dataclasses
+
+    from pinneapple_analysis.inverse_problems.structural_dynamics import synthetic_observations
+
+    system = MassSpringDamper(1.0, 0.5, 10.0, 1.0)
+    record = synthetic_observations(system, np.linspace(0.0, 2.0, 401), noise=0.02,
+                                    observables=("displacement", "velocity", "acceleration"))
+    assert _check(verify_observations(record), "declared noise matches sigma").status == PASS
+    # a channel whose sigma column was scaled after the fact is what this check exists to catch
+    edited = dataclasses.replace(record, sigma=record.sigma.copy())
+    edited.sigma[edited.observable == "velocity"] *= 4.0
+    result = _check(verify_observations(edited), "declared noise matches sigma")
+    assert result.status == WARNING and result.value > 1.0

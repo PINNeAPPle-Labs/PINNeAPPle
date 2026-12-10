@@ -3,6 +3,7 @@
 =============================  ===========================================================================
 ``MassSpringDamper``           one DOF: parameters, the closed-form free response, energy, residuals
 ``ChainSystem``                n DOF in series, proportional damping, modal superposition, localised damage
+``NodeCoupling``               the junction between two elements: an entity in its own right
 ``Damage``                    a localised loss of stiffness (``element`` keeps ``1 - severity`` of its ``k``)
 ``Response``                   ``u``, ``v``, ``a`` on one grid, with the energy and the measured frequency
 ``IntegrationResult``          the same for several DOF (``n_t x n_dof``)
@@ -22,10 +23,10 @@ References are in each module's docstring.
 from __future__ import annotations
 
 from .mass_spring_damper import REGIMES, MassSpringDamper
-from .multi_dof import ChainSystem, Damage
+from .multi_dof import ChainSystem, Damage, NodeCoupling
 from .pinn import PINNFit, forward_pinn, inverse_pinn
 from .response import Response
 from .time_integration import IntegrationResult, newmark_beta, rk4
 
-__all__ = ["REGIMES", "MassSpringDamper", "ChainSystem", "Damage", "Response", "IntegrationResult", "rk4",
+__all__ = ["REGIMES", "MassSpringDamper", "ChainSystem", "Damage", "NodeCoupling", "Response", "IntegrationResult", "rk4",
            "newmark_beta", "PINNFit", "forward_pinn", "inverse_pinn"]

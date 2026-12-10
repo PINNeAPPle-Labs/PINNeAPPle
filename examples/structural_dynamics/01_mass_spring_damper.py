@@ -18,6 +18,9 @@ What this example shows
 7. **A learned response, held to the same checks**: the inverse PINN identifies stiffness and damping from the same
    kind of record, and the forward PINN produces a response the same report rejects at this budget -- which is the
    report working, not a defect.
+8. **The evidence graph**: every entity above verified at its own content hash, the junctions between the chain's
+   elements as entities of their own, a dataset that carries the time window it covers, and the same evidence asked at
+   four scopes -- and what goes stale when the chain moves.
 
 Tier 2 -- Engineer. Runs in under a minute on a CPU; no GPU, no solver, no external dependency beyond numpy and
 matplotlib.
@@ -41,7 +44,8 @@ from pinneapple_analysis.inverse_problems import (  # noqa: E402
 )
 from pinneapple_physics.mechanical import ChainSystem, MassSpringDamper, forward_pinn, inverse_pinn  # noqa: E402
 from pinneapple_tools.visualization.style import use_theme  # noqa: E402
-from pinneapple_veriphysics.structural_dynamics import verify  # noqa: E402
+from pinneapple_veriphysics.evidence_graph import EvidenceGraph, IncompleteEvidence  # noqa: E402
+from pinneapple_veriphysics.structural_dynamics import verify, verify_observations  # noqa: E402
 
 use_theme("report")
 
@@ -273,11 +277,64 @@ def learned_response() -> dict:
             "exact_response_relative_residual": system.relative_residual(system.response(t, method="rk4"))}
 
 
+def evidence_graph() -> dict:
+    print("\n=== 5. the evidence graph: what was verified, on which version, approved as what ===")
+    system = MassSpringDamper(mass=1.0, damping=0.5, stiffness=10.0, initial_displacement=1.0)
+    chain = ChainSystem.uniform(6, mass=1.0, stiffness=100.0, damping_ratios=(0.02, 0.03))
+    measured = synthetic_observations(system, np.linspace(0.0, 3.0, 601), noise=0.02)
+
+    graph = EvidenceGraph()
+    graph.verify(system)
+    graph.verify(chain)
+    for coupling in chain.couplings():          # the junctions are entities of their own, children of the chain
+        graph.verify(coupling)
+    dataset = graph.verify(measured)
+    print(graph.report().replace("\n", "\n  "))
+
+    print("\n  -- the same evidence, asked at four scopes")
+    for scope in ("self", "components", "interfaces", "recursive"):
+        report = graph.validate(chain.name, scope=scope)
+        print(f"    {scope:<12} {report.status:<10} ({len(report.checked)} checked, "
+              f"{len(report.blocking)} blocking)")
+    runtime = graph.validate(chain.name, scope="runtime", inputs={"time": 1.0})
+    print(f"    {'runtime':<12} {runtime.status:<10} ({runtime.message})")
+
+    print(f"\n  -- the dataset carries the window it covers: {dataset.entity_id} "
+          f"-> {dataset.validity_domain}")
+    print(f"    inside  (t = 2 s): {graph.require(dataset.entity_id, inputs={'time': 2.0}).status}")
+    try:
+        graph.require(dataset.entity_id, inputs={"time": 9.0})
+    except IncompleteEvidence as err:
+        print(f"    outside (t = 9 s): refused -- {err}")
+
+    print("\n  -- the chain moves (element 3 loses 20 %): what it was built on goes stale")
+    graph.verify(chain.with_damage(2, 0.2))
+    stale = graph.stale()
+    after = graph.validate(chain.name, scope="interfaces")
+    print(f"    {len(stale)} entities stale: {', '.join(sorted(stale))[:80]}...")
+    print(f"    interfaces scope: {after.status} ({len(after.blocking)} blocking)")
+    print("    a junction verified against the old chain is not evidence about the new one -- that is why the")
+    print("    hashes are pinned, and why re-verifying is a per-entity decision rather than a rebuild")
+
+    junctions = [c.node for c in chain.couplings()]
+    balances = {c.node: c.relative_residual(chain.modal_response(np.linspace(0.0, 1.0, 401),
+                                                                 u0=np.eye(chain.n_dof)[0]))
+                for c in chain.couplings()}
+    return {"graph_entities": len(graph.entities),
+            "junctions_verified": len(junctions),
+            "junction_balance_max": max(balances.values()),
+            "dataset_samples_per_period": next(r.value for r in verify_observations(measured).ran
+                                               if r.name == "sampling resolves the oscillation"),
+            "stale_after_the_chain_moved": len(stale),
+            "interfaces_scope_after_the_chain_moved": after.status}
+
+
 def main() -> None:
     OUT.update(forward_and_verify())
     OUT.update(inverse_parameters())
     OUT.update(damage_localisation())
     OUT.update(learned_response())
+    OUT.update(evidence_graph())
     print("\n=== summary ===")
     for key, value in OUT.items():
         shown = f"{value:.4g}" if isinstance(value, float) else value

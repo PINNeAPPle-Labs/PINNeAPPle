@@ -1,20 +1,22 @@
-"""The Evidence Graph: pinned hashes, propagated staleness, incremental re-verification and the pipeline gate.
+"""The Evidence Graph: pinned hashes, propagated staleness, incremental re-verification, scopes and the pipeline gate.
 
-The entity used here is a small stand-in so the graph can be tested without a physics model; the last two tests run the
-real verifiers the library ships for the mass-spring-damper and the chain.
+The entity used here is a small stand-in so the graph can be tested without a physics model; the tests at the end run the
+real verifiers the library ships for the mass-spring-damper, the chain and the junctions between its elements.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import pytest
 
 from pinneapple_physics.mechanical import ChainSystem, MassSpringDamper
 from pinneapple_veriphysics.evidence_graph import (
+    SCOPES,
     Evidence,
     EvidenceGraph,
     IncompleteEvidence,
     entity_reference,
+    is_interface_kind,
     register_verifier,
     registered_kinds,
 )
@@ -192,3 +194,90 @@ def test_the_structural_verifiers_are_shipped_and_reach_a_verdict():
     assert component.dependencies == ()
     with pytest.raises(IncompleteEvidence):
         graph.require(component.entity_id, inputs={"damping": 0.5})
+
+
+# --------------------------------------------------------------------------- scopes: approved *as what*
+def test_a_scope_asks_the_same_graph_a_further_question():
+    a = Node("a", 1.0)
+    b = Node("b", 1.0, deps=(a,))
+    graph = EvidenceGraph()
+    graph.verify(b)
+    assert graph.validate("b", scope="self").ok
+    # a is rejected at the same content hash, so b's own evidence is untouched -- a rejected dependency does not
+    # rewrite the dependent, which is exactly why the scope exists
+    graph.add(Evidence("a", "test:node", entity_reference(a)[2], "rejected", message="hand rejected"))
+    assert graph.status("b") == "approved"
+    assert graph.validate("b", scope="self").ok
+    deeper = graph.validate("b", scope="components")
+    assert deeper.status == "rejected" and deeper.blocking == ("a",) and "a (rejected)" in deeper.message
+    with pytest.raises(IncompleteEvidence) as err:
+        graph.require("b", scope="components")
+    assert err.value.status == "rejected" and err.value.blocking == ("a",)
+
+
+def test_a_scope_names_every_entity_it_looked_at():
+    graph = EvidenceGraph()
+    graph.verify(Node("c", 1.0, deps=(Node("b", 1.0, deps=(Node("a", 1.0),)),)))
+    report = graph.validate("c", scope="recursive")
+    assert report.checked == ("c", "a", "b") and report.ok          # the entity first, then dependencies-first
+    assert "3 entities" in report.to_markdown()
+    assert graph.validate("c", scope="self").checked == ("c",)
+    assert set(graph.validate("c", scope="full_pipeline").checked) == {"a", "b", "c"}
+
+
+def test_an_unknown_scope_is_refused_instead_of_guessed():
+    graph = EvidenceGraph()
+    graph.verify(Node("a", 1.0))
+    assert "self" in SCOPES and "runtime" in SCOPES and len(SCOPES) == 6
+    with pytest.raises(ValueError, match="scope must be one of"):
+        graph.validate("a", scope="whatever")
+    with pytest.raises(ValueError, match="scope must be one of"):
+        graph.require("a", scope="whatever")
+
+
+def test_the_release_scope_holds_the_whole_graph():
+    graph = EvidenceGraph()
+    graph.verify(Node("a", 1.0))
+    graph.verify(Node("z", -1.0))
+    assert graph.validate("a", scope="self").ok
+    release = graph.validate("a", scope="full_pipeline")
+    assert release.status == "rejected" and release.blocking == ("z",)
+
+
+def test_the_runtime_scope_wants_a_domain_an_uncertainty_and_an_operating_point():
+    graph = EvidenceGraph()
+    graph.verify(Node("a", 1.0, validity={"load": (0.0, 10.0)}))
+    assert graph.validate("a", scope="runtime", inputs={"load": 5.0}).status == "not run"   # no uncertainty stated
+    graph.add(replace(graph.evidence("a"), uncertainty=0.2))
+    assert graph.validate("a", scope="runtime", inputs={"load": 5.0}).ok
+    assert graph.validate("a", scope="runtime").status == "not run"                          # no operating point
+    outside = graph.validate("a", scope="runtime", inputs={"load": 50.0})
+    assert not outside.ok and outside.status == "outside its validity domain"
+    assert "outside [0, 10]" in outside.outside[0]
+
+
+def test_the_interfaces_scope_needs_the_junctions_verified_as_entities_of_their_own():
+    chain = ChainSystem.uniform(3)
+    graph = EvidenceGraph()
+    graph.verify(chain)
+    empty = graph.validate(chain.name, scope="interfaces")
+    assert empty.status == "not run" and "no coupling is recorded" in empty.message
+    for coupling in chain.couplings():
+        graph.verify(coupling)
+    assert all(is_interface_kind(ev.kind) for ev in
+               (graph.evidence(c.name) for c in chain.couplings()))
+    full = graph.validate(chain.name, scope="interfaces")
+    assert full.ok and len(full.checked) == 4                       # the chain and its three junctions
+    assert graph.children(chain.name) == [c.name for c in chain.couplings()]
+    assert graph.children(chain.couplings()[0].name) == []           # nothing is built on a junction here
+
+    graph.verify(chain.with_damage(1, 0.2))                         # the chain moved: the junctions no longer hold
+    assert graph.validate(chain.name, scope="interfaces").status == "stale"
+
+
+def test_a_junction_records_the_chain_it_depends_on_even_though_it_builds_its_own_evidence():
+    chain = ChainSystem.uniform(2)
+    graph = EvidenceGraph()
+    coupling = graph.verify(chain.couplings()[0])
+    assert [dep for dep, _ in coupling.dependencies] == [chain.name]
+    assert coupling.dependencies[0][1] == entity_reference(chain)[2]

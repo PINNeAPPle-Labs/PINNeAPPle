@@ -38,12 +38,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .external_flow import FOAM_BASHRC, _stl, _w, snappy_dict
+from .external_flow import _stl, _w, foam_bashrc, snappy_dict
 
 __all__ = ["Phase", "SampleLine", "FreeSurfaceFlow", "LiveLineSampler", "split_surface", "sample_lines",
            "read_profiles", "time_average", "cell_centres"]
 
-ROLES = ("inlet", "outlet", "atmosphere", "wall")
+ROLES = ("inlet", "inlet_air", "outlet", "atmosphere", "wall", "slip")
+
+# the six faces of the background hex, in the order of the blockMeshDict the case is written with
+BOX_FACES = {"x_min": "(0 4 7 3)", "x_max": "(1 2 6 5)", "y_min": "(0 1 5 4)", "y_max": "(3 7 6 2)",
+             "z_min": "(0 3 2 1)", "z_max": "(4 5 6 7)"}
 
 
 @dataclass
@@ -93,8 +97,26 @@ class FreeSurfaceFlow:
     regions: dict | None = None
     roles: dict[str, str] = field(default_factory=dict)
     mesh: str | None = None
+    box: dict[str, str] | None = None        # {patch name: BOX_FACES key}: the outer boundary comes from blockMesh and
+    #                                          every entry of ``regions`` is an obstacle inside it (a hull), instead of
+    #                                          the regions forming the boundary of the fluid volume themselves
+    box_bounds: Sequence[Sequence[float]] | None = None   # [[x0, y0, z0], [x1, y1, z1]] of that box (required with box)
+    layers: dict[str, int] = field(default_factory=dict)   # prism layers on the obstacle surfaces {patch regex: n}
     inlet_velocity: dict[str, Sequence[float]] = field(default_factory=dict)
     level: float = 0.0
+    initial_velocity: Sequence[float] | None = None   # the velocity field the transient starts from; default: the
+    #                                      inlet velocity. Starting from rest while the inlet is prescribed is a step
+    #                                      start: it excites the tank's seiche and the resistance never settles. The
+    #                                      DTCHull tutorial of this OpenFOAM starts from the inflow velocity, and so
+    #                                      does this default.
+    inlet_ramp: float = 0.0              # s: bring the inlet velocity from zero to its value over this time. A step
+    #                                      start excites the longitudinal seiche of the tank, whose period (2L/sqrt(g h))
+    #                                      is a few seconds: the level sloshes, the resistance oscillates by tens of
+    #                                      times its own value and never settles. 1-2 s is enough and costs nothing.
+    inlet_alpha: str = "liquid"          # "liquid": the whole inlet is liquid (a runner, a channel); "stratified":
+    #                                      the inlet carries the liquid below ``level`` and the gas above it, taken from
+    #                                      the field inside (zeroGradient) -- a vessel in a tank, where the open inlet
+    #                                      reaches over the waterline and a uniform 1 would flood the domain
     liquid: Phase = field(default_factory=lambda: Phase("water", 1000.0, 1e-6))
     gas: Phase = field(default_factory=lambda: Phase("air", 1.2, 1.5e-5))
     sigma: float = 0.07
@@ -112,6 +134,7 @@ class FreeSurfaceFlow:
     keep_every: float | None = None
     lines: list[SampleLine] = field(default_factory=list)
     cell_size: float | None = None                       # background cell (regions only); default: 30 across
+    decomposition: str = "simple"                        # decomposePar method: "simple" (slices) or "scotch"
     surface_level: dict[str, int] = field(default_factory=dict)
     refine_boxes: list[tuple[Sequence[float], Sequence[float], int]] = field(default_factory=list)
     location_in_mesh: Sequence[float] | None = None
@@ -128,9 +151,9 @@ class FreeSurfaceFlow:
             if r not in ROLES:
                 raise ValueError(f"role of {n!r} must be one of {ROLES}, not {r!r}")
         for n in self.inlet_velocity:
-            if self.roles.get(n) != "inlet":
+            if self.roles.get(n) not in ("inlet", "inlet_air"):
                 raise ValueError(f"{n!r} has an inlet velocity but its role is {self.roles.get(n)!r}")
-        missing = [n for n, r in self.roles.items() if r == "inlet" and n not in self.inlet_velocity]
+        missing = [n for n, r in self.roles.items() if r in ("inlet", "inlet_air") and n not in self.inlet_velocity]
         if missing:
             raise ValueError(f"inlets without a velocity: {missing}")
 
@@ -149,7 +172,15 @@ class FreeSurfaceFlow:
         return k, math.sqrt(max(k, 1e-12)) / (0.09 ** 0.25 * self.mixing_length)
 
     def _patches(self, names: Sequence[str]) -> dict[str, str]:
-        return {n: self.roles.get(n, "wall") for n in names}
+        """Role of each patch: the declared one, and the part of a split inlet that sits over the level is atmosphere
+        (the submerged part keeps the name and stays the inlet)."""
+        out = {}
+        for n in names:
+            role = self.roles.get(n)
+            if role is None and n.endswith("_air"):
+                role = "atmosphere"
+            out[n] = role or "wall"
+        return out
 
     # ---------------------------------------------------------------- writing
     def write(self, case: str, procs: int = 4) -> dict:
@@ -188,17 +219,88 @@ class FreeSurfaceFlow:
             with open(os.path.join(tri, f"{nm}.stl"), "wb") as f:
                 f.write(_stl(np.asarray(V, float), np.asarray(F, np.int64), nm))
         V = np.concatenate(allV)
-        lo, hi = V.min(0), V.max(0)
+        if self.box and self.box_bounds is None:
+            raise ValueError("box_bounds (the outer box [[x0, y0, z0], [x1, y1, z1]]) is required with box: the "
+                             "obstacles alone do not say how far the domain reaches")
+        if self.box_bounds is not None:
+            lo, hi = (np.asarray(self.box_bounds[0], float), np.asarray(self.box_bounds[1], float))
+            if np.any(hi <= lo):
+                raise ValueError(f"box_bounds: the upper corner {hi.tolist()} must be beyond the lower {lo.tolist()}")
+            if not (np.all(V.min(0) >= lo - 1e-12) and np.all(V.max(0) <= hi + 1e-12)):
+                raise ValueError(f"box_bounds {lo.tolist()}-{hi.tolist()} do not contain every region: the obstacles "
+                                 f"span {V.min(0).tolist()}-{V.max(0).tolist()}")
+        else:
+            lo, hi = V.min(0), V.max(0)
         h = self.cell_size or float((hi - lo).max()) / 30
-        lo, hi = lo - 0.5 * h, hi + 0.5 * h
+        if self.box_bounds is None:
+            lo, hi = lo - 0.5 * h, hi + 0.5 * h
         n = [max(1, int(math.ceil((hi[i] - lo[i]) / h))) for i in range(3)]
         hi = lo + np.array(n) * h
+        if self.box:
+            unknown = [k for k in self.box.values() if k not in BOX_FACES]
+            if unknown:
+                raise ValueError(f"box faces must be keys of BOX_FACES {sorted(BOX_FACES)}, not {unknown}")
+            split = bool(lo[2] < self.level < hi[2])
+            if split:
+                # two blocks stacked at the liquid level, with the same vertices on their shared face (blockMesh
+                # makes it internal): the inlet face is then two patches, the submerged one pinned to liquid and the
+                # one over the level open as atmosphere. Pinning the submerged column is what holds the level; with a
+                # single inlet there is nothing that fixes how much liquid the domain holds, and the vessel silently
+                # drains until it is out of the water.
+                zb = float(self.level)
+                verts = [(lo[0], lo[1], lo[2]), (hi[0], lo[1], lo[2]), (hi[0], hi[1], lo[2]), (lo[0], hi[1], lo[2]),
+                         (lo[0], lo[1], zb), (hi[0], lo[1], zb), (hi[0], hi[1], zb), (lo[0], hi[1], zb),
+                         (lo[0], lo[1], hi[2]), (hi[0], lo[1], hi[2]), (hi[0], hi[1], hi[2]), (lo[0], hi[1], hi[2])]
+                nb_low = max(1, int(math.ceil((zb - lo[2]) / h)))
+                nb_high = max(1, int(math.ceil((hi[2] - zb) / h)))
+                vertices = "\n           ".join(f"({v[0]} {v[1]} {v[2]})" for v in verts)
+                blocks = (f"hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {nb_low}) simpleGrading (1 1 1)\n"
+                          f"          hex (4 5 6 7 8 9 10 11) ({n[0]} {n[1]} {nb_high}) simpleGrading (1 1 1)")
+                upper = {"x_min": "(4 8 11 7)", "x_max": "(5 6 10 9)", "y_min": "(4 5 9 8)",
+                         "y_max": "(7 11 10 6)", "z_min": None, "z_max": "(8 9 10 11)"}
+                faces: dict[str, list[str]] = {}
+                for name, face in self.box.items():
+                    key = "x_min" if face == "x_min" else face
+                    if face in ("x_min", "x_max", "y_min", "y_max"):
+                        faces[name] = [BOX_FACES[face], upper[face]]
+                    elif face == "z_min":
+                        faces[name] = [BOX_FACES[face]]
+                    else:
+                        faces[name] = [upper[face]]
+                    del key
+                if "inlet" in faces:                       # the submerged part keeps the name, the rest opens up
+                    faces["inlet_air"] = [upper["x_min"]]
+                    faces["inlet"] = [BOX_FACES["x_min"]]
+                boundary = "\n".join(f"    {nm} {{ type patch; faces ( {' '.join(fs)} ); }}"
+                                     for nm, fs in faces.items())
+                box_names = list(faces)
+            else:
+                boundary = "\n".join(f"    {name} {{ type patch; faces ( {BOX_FACES[face]} ); }}"
+                                     for name, face in self.box.items())
+                box_names = list(self.box)
+                vertices = (f"({lo[0]} {lo[1]} {lo[2]}) ({hi[0]} {lo[1]} {lo[2]}) ({hi[0]} {hi[1]} {lo[2]}) "
+                            f"({lo[0]} {hi[1]} {lo[2]})\n           ({lo[0]} {lo[1]} {hi[2]}) ({hi[0]} {lo[1]} {hi[2]}) "
+                            f"({hi[0]} {hi[1]} {hi[2]}) ({lo[0]} {hi[1]} {hi[2]})")
+                blocks = f"hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading (1 1 1)"
+        else:
+            boundary = ("    background { type patch; faces ( (0 3 2 1) (4 5 6 7) (0 4 7 3) (1 2 6 5) "
+                        "(0 1 5 4) (3 7 6 2) ); }")
+            box_names = ["background"]
+            vertices = (f"({lo[0]} {lo[1]} {lo[2]}) ({hi[0]} {lo[1]} {lo[2]}) ({hi[0]} {hi[1]} {lo[2]}) "
+                        f"({lo[0]} {hi[1]} {lo[2]})\n           ({lo[0]} {lo[1]} {hi[2]}) ({hi[0]} {lo[1]} {hi[2]}) "
+                        f"({hi[0]} {hi[1]} {hi[2]}) ({lo[0]} {hi[1]} {hi[2]})")
+            blocks = f"hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading (1 1 1)"
         _w(case, "system/blockMeshDict", "dictionary", f"""convertToMeters 1;
-vertices ( ({lo[0]} {lo[1]} {lo[2]}) ({hi[0]} {lo[1]} {lo[2]}) ({hi[0]} {hi[1]} {lo[2]}) ({lo[0]} {hi[1]} {lo[2]})
-           ({lo[0]} {lo[1]} {hi[2]}) ({hi[0]} {lo[1]} {hi[2]}) ({hi[0]} {hi[1]} {hi[2]}) ({lo[0]} {hi[1]} {hi[2]}) );
-blocks ( hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading (1 1 1) );
+vertices ( {vertices} );
+blocks
+(
+          {blocks}
+);
 edges ();
-boundary ( background {{ type patch; faces ( (0 3 2 1) (4 5 6 7) (0 4 7 3) (1 2 6 5) (0 1 5 4) (3 7 6 2) ); }} );
+boundary
+(
+{boundary}
+);
 mergePatchPairs ();
 """)
         _w(case, "system/surfaceFeatureExtractDict", "dictionary", "\n".join(
@@ -208,7 +310,7 @@ mergePatchPairs ();
         for k, (a, b, _) in enumerate(self.refine_boxes):
             geom += f"\n    box{k} {{ type searchableBox; min ({a[0]} {a[1]} {a[2]}); max ({b[0]} {b[1]} {b[2]}); }}"
         feats = "\n".join(f"        {{ file \"{b}.eMesh\"; level {self.surface_level.get(b, 0)}; }}" for b in names)
-        ptype = {"wall": "wall", "inlet": "patch", "outlet": "patch", "atmosphere": "patch"}
+        ptype = {"wall": "wall", "inlet": "patch", "outlet": "patch", "atmosphere": "patch", "slip": "wall"}
         surfs = "\n".join(f"        {b} {{ level ({self.surface_level.get(b, 0)} {self.surface_level.get(b, 0)}); "
                           f"patchInfo {{ type {ptype[self.roles.get(b, 'wall')]}; }} }}" for b in names)
         regs = "\n".join(f"        box{k} {{ mode inside; levels ((1E15 {lv})); }}"
@@ -216,8 +318,9 @@ mergePatchPairs ();
         loc = self.location_in_mesh
         if loc is None:
             raise ValueError("location_in_mesh is required with regions: a point inside the fluid volume")
-        _w(case, "system/snappyHexMeshDict", "dictionary", snappy_dict(geom, feats, surfs, regs, loc))
-        return names
+        _w(case, "system/snappyHexMeshDict", "dictionary",
+           snappy_dict(geom, feats, surfs, regs, loc, dict(self.layers) or None))
+        return box_names + names
 
     def _write_fields(self, case: str, patches: dict[str, str]) -> None:
         U0 = next(iter(self.inlet_velocity.values()), (1.0, 0.0, 0.0))
@@ -231,33 +334,58 @@ mergePatchPairs ();
                 out.append("    \"(front|back|frontAndBack)\"\n    {\n        type empty;\n    }")
             return "boundaryField\n{\n" + "\n".join(out) + "\n}\n"
         open_U = "        type pressureInletOutletVelocity;\n        value uniform (0 0 0);"
-        U_in = {n: f"        type fixedValue;\n        value uniform ({' '.join(repr(float(c)) for c in v)});"
-                for n, v in self.inlet_velocity.items()}
-        _w(case, "0/U", "volVectorField", "dimensions [0 1 -1 0 0 0 0];\ninternalField uniform (0 0 0);\n" + bf(
-            {"wall": "        type noSlip;", "outlet": open_U, "atmosphere": open_U, "inlet": ""}, U_in))
-        open_p = f"        type prghTotalPressure;\n        p0 uniform {self.p_ref!r};\n        value uniform {self.p_ref!r};"
+        u0 = next(iter(self.inlet_velocity.values()), (1.0, 0.0, 0.0))
+        umag = float(np.linalg.norm(u0))
+        out_U = (f"        type outletPhaseMeanVelocity;\n        alpha {self.alpha};\n        Umean {umag!r};\n"
+                 f"        value uniform ({' '.join(repr(float(c)) for c in u0)});")
+        out_p = "        type zeroGradient;"
+        out_a = ("        type variableHeightFlowRate;\n        lowerBound 0;\n        upperBound 1;\n"
+                 "        value uniform 0;")
+        U_in = {}
+        for n, v in self.inlet_velocity.items():
+            if self.inlet_ramp > 0:
+                U_in[n] = (f"        type uniformFixedValue;\n        uniformValue table\n        (\n"
+                           f"            (0 (0 0 0))\n            ({self.inlet_ramp!r} "
+                           f"({' '.join(repr(float(c)) for c in v)}))\n        );")
+            else:
+                U_in[n] = f"        type fixedValue;\n        value uniform ({' '.join(repr(float(c)) for c in v)});"
+        u_init = (self.initial_velocity if self.initial_velocity is not None else U0)
+        _w(case, "0/U", "volVectorField",
+           "dimensions [0 1 -1 0 0 0 0];\ninternalField uniform ("
+           + " ".join(repr(float(c)) for c in u_init) + ");\n" + bf(
+            {"wall": "        type noSlip;", "outlet": out_U, "atmosphere": open_U, "inlet": "",
+             "inlet_air": "", "slip": "        type slip;"}, U_in))
+        # the open boundaries follow the DTCHull recipe of this OpenFOAM (tutorials/multiphase/interFoam/RAS/DTCHull),
+        # which is the one that holds a free surface in a tank: the atmosphere fixes the static pressure
+        # (totalPressure on p), and the outlet lets the mixture out at the phase mean velocity while the liquid
+        # fraction there follows the phase height (variableHeightFlowRate). Fixing p_rgh instead at either boundary
+        # makes the open side a drain, and the vessel ends the run out of the water.
+        open_p = ("        type totalPressure;\n        p0 uniform 0;")
         ffp = "        type fixedFluxPressure;\n        value uniform 0;"
         _w(case, "0/p_rgh", "volScalarField", f"dimensions [1 -1 -2 0 0 0 0];\ninternalField uniform {self.p_ref!r};\n"
-           + bf({"wall": ffp, "inlet": ffp, "outlet": open_p, "atmosphere": open_p}))
+           + bf({"wall": ffp, "inlet": ffp, "inlet_air": ffp, "outlet": out_p, "atmosphere": open_p, "slip": ffp}))
         open_a = "        type inletOutlet;\n        inletValue uniform 0;\n        value uniform 0;"
+        in_a = ("        type zeroGradient;" if self.inlet_alpha == "stratified"
+                else "        type fixedValue;\n        value uniform 1;")
         _w(case, f"0/{self.alpha}", "volScalarField", "dimensions [0 0 0 0 0 0 0];\ninternalField uniform 0;\n" + bf(
-            {"wall": "        type zeroGradient;", "inlet": "        type fixedValue;\n        value uniform 1;",
-             "outlet": open_a, "atmosphere": open_a}))
+            {"wall": "        type zeroGradient;", "inlet": in_a,
+             "inlet_air": "        type fixedValue;\n        value uniform 0;",     # dry air over the level
+             "outlet": out_a, "atmosphere": open_a, "slip": "        type zeroGradient;"}))
         if self.turbulence == "laminar":
             return
         io = lambda v: f"        type inletOutlet;\n        inletValue uniform {v!r};\n        value uniform {v!r};"  # noqa: E731
         _w(case, "0/k", "volScalarField", f"dimensions [0 2 -2 0 0 0 0];\ninternalField uniform {k0!r};\n" + bf(
             {"wall": f"        type kqRWallFunction;\n        value uniform {k0!r};", "outlet": io(k0),
-             "atmosphere": io(k0), "inlet": f"        type turbulentIntensityKineticEnergyInlet;\n"
+             "atmosphere": io(k0), "slip": "        type zeroGradient;", "inlet_air": io(k0), "inlet": f"        type turbulentIntensityKineticEnergyInlet;\n"
                                              f"        intensity {self.intensity!r};\n        value uniform {k0!r};"}))
         _w(case, "0/omega", "volScalarField", f"dimensions [0 0 -1 0 0 0 0];\ninternalField uniform {w0!r};\n" + bf(
             {"wall": f"        type omegaWallFunction;\n        value uniform {w0!r};", "outlet": io(w0),
-             "atmosphere": io(w0), "inlet": f"        type turbulentMixingLengthFrequencyInlet;\n"
+             "atmosphere": io(w0), "slip": "        type zeroGradient;", "inlet_air": io(w0), "inlet": f"        type turbulentMixingLengthFrequencyInlet;\n"
                                              f"        mixingLength {self.mixing_length!r};\n        value uniform {w0!r};"}))
         calc = "        type calculated;\n        value uniform 0;"
         _w(case, "0/nut", "volScalarField", "dimensions [0 2 -1 0 0 0 0];\ninternalField uniform 0;\n" + bf(
             {"wall": "        type nutkWallFunction;\n        value uniform 0;", "outlet": calc, "atmosphere": calc,
-             "inlet": calc}))
+             "slip": calc, "inlet_air": calc, "inlet": calc}))
 
     def _write_constant(self, case: str) -> None:
         L, G = self.liquid, self.gas
@@ -355,15 +483,23 @@ regions ( {region}fieldValues ( volScalarFieldValue {a} 1 ); }} );
         k = self._gk()
         # simple decomposition along the longest horizontal axis (no scotch needed)
         n = [1, 1, 1]
-        if self.regions is not None:
+        if self.decomposition != "simple":
+            n = [procs, 1, 1]
+        elif self.regions is not None:
             V = np.concatenate([np.asarray(v, float) for v, _ in self.regions.values()])
             ext = V.max(0) - V.min(0)
             ext[k] = 0
             n[int(np.argmax(ext))] = procs
         else:
             n[0 if k != 0 else 1] = procs
-        _w(case, "system/decomposeParDict", "dictionary",
-           f"numberOfSubdomains {procs};\nmethod simple;\nsimpleCoeffs {{ n ({n[0]} {n[1]} {n[2]}); delta 0.001; }}\n")
+        if self.decomposition != "simple":
+            _w(case, "system/decomposeParDict", "dictionary",
+               f"numberOfSubdomains {procs};\nmethod {self.decomposition};\n"
+               f"{self.decomposition}Coeffs {{ processorWeights ( {' '.join(['1'] * procs)} ); }}\n")
+        else:
+            _w(case, "system/decomposeParDict", "dictionary",
+               f"numberOfSubdomains {procs};\nmethod simple;\nsimpleCoeffs {{ n ({n[0]} {n[1]} {n[2]}); "
+               f"delta 0.001; }}\n")
 
     # ---------------------------------------------------------------- running
     def run(self, case: str, procs: int = 4, log: Callable[[str], None] = print) -> dict[str, float]:
@@ -373,7 +509,7 @@ regions ( {region}fieldValues ( volScalarFieldValue {a} 1 ); }} );
 
         def sh(cmd, name):
             t0 = time.time()
-            r = subprocess.run(["bash", "-c", f'source "{FOAM_BASHRC}" >/dev/null 2>&1; cd "{case}" && {cmd} '
+            r = subprocess.run(["bash", "-c", f'source "{foam_bashrc()}" >/dev/null 2>&1; cd "{case}" && {cmd} '
                                               f'> log.{name} 2>&1'])
             t[name] = round(time.time() - t0, 1)
             log(f"  {name}: {t[name]} s (exit {r.returncode})")

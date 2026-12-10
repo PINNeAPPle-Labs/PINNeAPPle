@@ -42,7 +42,15 @@ from __future__ import annotations
 from . import closed_form, mechanical, metrics, pde_environment, pinn_solver, symbolic_pde
 
 # structural dynamics: the mass-spring-damper as a component, in one degree of freedom and in a chain
-from .mechanical import ChainSystem, Damage, MassSpringDamper, Response, forward_pinn, inverse_pinn
+from .mechanical import (
+    ChainSystem,
+    Damage,
+    MassSpringDamper,
+    NodeCoupling,
+    Response,
+    forward_pinn,
+    inverse_pinn,
+)
 from .physical_problem import (
     PARAMETER_ROLES,
     Constraint,  # noqa: F401 -- re-exported (pinneapple re-exports these)
@@ -628,7 +636,8 @@ __all__ = [
     # Sub-modules (new names)
     "pde_environment", "pinn_solver", "symbolic_pde", "closed_form",
     # Structural dynamics: the mass-spring-damper as a reusable component (#3344)
-    "mechanical", "MassSpringDamper", "ChainSystem", "Damage", "Response", "forward_pinn", "inverse_pinn",
+    "mechanical", "MassSpringDamper", "ChainSystem", "Damage", "NodeCoupling", "Response", "forward_pinn",
+    "inverse_pinn",
     # Sub-modules (old aliases — backward compat)
     "environment", "pinn", "symbolic",
     # Integration helpers

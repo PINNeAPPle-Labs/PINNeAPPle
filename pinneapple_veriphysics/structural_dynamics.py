@@ -58,7 +58,7 @@ from pinneapple_physics.metrics import relative_l2
 
 from .check_record import CheckReport, CheckResult
 from .evidence_graph import VERDICT_TO_STATUS, Evidence, entity_reference, register_verifier
-from .findings import FAIL, NOT_RUN, PASS
+from .findings import FAIL, NOT_RUN, PASS, WARNING
 
 __all__ = ["StructuralCriteria", "equation_of_motion", "energy_balance", "passivity", "reference_agreement",
            "frequency_agreement", "amplitude_and_phase", "identification_agreement", "verify",
@@ -93,10 +93,16 @@ class StructuralCriteria:
     identifiability: float = 0.1
     """Largest relative standard deviation, from the Cramer-Rao bound, accepted for an identified parameter."""
 
+    coupling: float = 1e-6
+    """Relative imbalance accepted at a junction between two elements (see :class:`~pinneapple_physics.mechanical.
+    multi_dof.NodeCoupling`). Tight because a junction balance is an algebraic identity for an exact response, not a
+    discretisation of one."""
+
     def describe(self) -> dict[str, float]:
         return {"residual": self.residual, "energy_balance": self.energy_balance, "passivity": self.passivity,
                 "reference": self.reference, "frequency": self.frequency, "amplitude": self.amplitude,
-                "phase_degrees": self.phase_degrees, "identifiability": self.identifiability}
+                "phase_degrees": self.phase_degrees, "identifiability": self.identifiability,
+                "coupling": self.coupling}
 
 
 # --------------------------------------------------------------------------- shape helpers
@@ -417,3 +423,222 @@ def evidence_for_chain(chain: Any, *, n: int = 801, n_modes: int = 2) -> Evidenc
         provenance={"n_dof": chain.n_dof, "rayleigh": list(chain.rayleigh()), "damage":
                     None if chain.damage is None else chain.damage.describe()},
         message=f"{report.status} for {chain.n_dof} DOF, {n_modes} modes, {t[-1]:.4g} s")
+
+
+# --------------------------------------------------------------------------- a junction between two elements
+def junction_balance(coupling: Any, *, response: Any = None, criterion: float = 1e-6, n: int = 801,
+                     periods: float = 2.0) -> CheckResult:
+    """The balance at one junction: the node's inertia and ground damper against the two elements' forces.
+
+    It is row ``i`` of the assembled residual, so it is **not** independent evidence about the chain -- what it adds is
+    *where*. A junction is the entity a substructure model or a coupling scheme exchanges, and a stiffness lost in one
+    element shows at the two junctions that element touches.
+    """
+    chain = coupling.chain
+    given = response is not None
+    if not given:
+        t = np.linspace(0.0, float(periods) * 2.0 * math.pi / chain.omega_n()[0], int(n))
+        u0 = np.zeros(chain.n_dof)
+        u0[0] = 1.0
+        response = chain.modal_response(t, u0=u0)
+    defect = float(coupling.relative_residual(response))
+    return CheckResult("junction balance", PASS if defect <= criterion else FAIL, value=defect, threshold=criterion,
+                       unit="-",
+                       message=f"{coupling.name}: elements {coupling.elements[0]}|{coupling.elements[1]}, "
+                               + ("a response given by the caller" if given else "the chain's own modal response"))
+
+
+def verify_coupling(coupling: Any, *, response: Any = None,
+                    criteria: StructuralCriteria | Mapping[str, float] | None = None,
+                    n: int = 801, periods: float = 2.0) -> CheckReport:
+    """The report for one junction. One check, and the note that says what it is and is not.
+
+    ``response`` defaults to the chain's own exact modal response, which asks whether the junction is *consistent*;
+    handing in a response from another system asks the sharper question -- does this junction balance *that* motion --
+    which is how a stiffness lost in one element is traced to the junctions it touches.
+    """
+    crit = criteria if isinstance(criteria, StructuralCriteria) else StructuralCriteria(**(criteria or {}))
+    results = [junction_balance(coupling, response=response, criterion=crit.coupling, n=n, periods=periods)]
+    return CheckReport.of("Junction", results, subject=coupling.name,
+                          notes=("the junction balance is row i of the assembled residual: it locates where an "
+                                 "assembly or a response is wrong, and it is not a second opinion on the chain",))
+
+
+@register_verifier("pinneapple_physics.mechanical.multi_dof.NodeCoupling", interface=True)
+def evidence_for_coupling(coupling: Any, *, n: int = 801, periods: float = 2.0) -> Evidence:
+    """The junction as a graph entity, depending on the chain it belongs to."""
+    report = verify_coupling(coupling, n=n, periods=periods)
+    entity_id, kind, content_hash = entity_reference(coupling)
+    chain = coupling.chain
+    return Evidence(
+        entity_id=entity_id, kind=kind, content_hash=content_hash,
+        status=VERDICT_TO_STATUS.get(report.status, "not run"),
+        reference="the chain's exact modal response, balanced at the junction",
+        metrics={r.name: float(r.value) for r in report.ran if r.value is not None},
+        thresholds={r.name: float(r.threshold) for r in report.ran if r.threshold is not None},
+        assumptions=tuple(report.notes),
+        provenance={"node": int(coupling.node), "elements": list(coupling.elements), "n_dof": chain.n_dof},
+        message=f"{report.status} at {coupling.name}")
+
+
+# --------------------------------------------------------------------------- a time-history dataset
+@dataclass(frozen=True)
+class DatasetCriteria:
+    """What a time history has to bring before an inverse problem is worth running on it.
+
+    These are policy, not physics: the one constant that is physics is the aliasing floor (four samples per period,
+    twice the Nyquist rate, is where a sinusoid stops being recoverable at all).
+    """
+
+    samples_per_period: float = 10.0
+    """Samples per oscillation period accepted; below four the record cannot represent what it is measuring."""
+
+    min_cycles: float = 2.0
+    """Oscillation periods the record must span, so that the decay it is meant to show is in it."""
+
+    max_noise: float = 0.1
+    """Relative noise above which the fit is asked to recover a signal it can barely see."""
+
+    sigma_agreement: float = 0.05
+    """How far the sigma column may sit from the noise level the dataset declares, relative."""
+
+    def describe(self) -> dict[str, float]:
+        return {"samples_per_period": self.samples_per_period, "min_cycles": self.min_cycles,
+                "max_noise": self.max_noise, "sigma_agreement": self.sigma_agreement}
+
+
+def _first_channel(data: Any) -> tuple[np.ndarray, np.ndarray]:
+    """``(t, values)`` of the first observable in the record, or two empty arrays when there is nothing to read."""
+    values = getattr(data, "values", None)
+    t = (getattr(data, "inputs", {}) or {}).get("t")
+    if values is None or t is None:
+        return np.empty(0), np.empty(0)
+    labels = np.asarray(getattr(data, "observable", []), dtype=object)
+    mask = labels == labels[0] if labels.size else np.ones(np.size(t), dtype=bool)
+    return np.asarray(t, dtype=float)[mask], np.asarray(values, dtype=float)[mask]
+
+
+def _record_frequency(t: np.ndarray, values: np.ndarray) -> float:
+    """The frequency of a record, read from its zero crossings -- not from the model that produced it [Hz]."""
+    if t.size < 3 or float(t[-1] - t[0]) <= 0.0:
+        return float("nan")
+    x = values - float(np.mean(values))
+    crossings = int(np.count_nonzero(np.signbit(x[1:]) != np.signbit(x[:-1])))
+    return crossings / (2.0 * float(t[-1] - t[0]))
+
+
+def sampling_resolves_oscillation(data: Any, *, criteria: DatasetCriteria | None = None) -> CheckResult:
+    """Samples per period against the criteria; below four the record aliases what it is meant to show."""
+    crit = criteria or DatasetCriteria()
+    t, values = _first_channel(data)
+    frequency = _record_frequency(t, values) if t.size else float("nan")
+    if not math.isfinite(frequency) or frequency <= 0.0:
+        return CheckResult("sampling resolves the oscillation", NOT_RUN,
+                           message="the record shows no oscillation to resolve (no time column, or a flat signal)")
+    dt = float(np.median(np.diff(t)))
+    per_period = 1.0 / (frequency * dt) if dt > 0 else float("inf")
+    status = FAIL if per_period < 4.0 else (PASS if per_period >= crit.samples_per_period else WARNING)
+    return CheckResult("sampling resolves the oscillation", status, value=per_period, threshold=crit.samples_per_period,
+                       unit="samples/period",
+                       message=f"dt={dt:.3g} s at {frequency:.4g} Hz")
+
+
+def record_spans_cycles(data: Any, *, criteria: DatasetCriteria | None = None) -> CheckResult:
+    """How many periods the record spans: a decay cannot be measured over less than one."""
+    crit = criteria or DatasetCriteria()
+    t, values = _first_channel(data)
+    frequency = _record_frequency(t, values) if t.size else float("nan")
+    if not math.isfinite(frequency) or frequency <= 0.0:
+        return CheckResult("record spans the decay", NOT_RUN, message="the record shows no oscillation to count")
+    cycles = frequency * float(t[-1] - t[0])
+    status = FAIL if cycles < 1.0 else (PASS if cycles >= crit.min_cycles else WARNING)
+    return CheckResult("record spans the decay", status, value=cycles, threshold=crit.min_cycles, unit="periods",
+                       message=f"{t[-1] - t[0]:.4g} s at {frequency:.4g} Hz")
+
+
+def noise_leaves_room(data: Any, *, criteria: DatasetCriteria | None = None) -> CheckResult:
+    """The noise level the dataset declares, against the one the criteria allow."""
+    crit = criteria or DatasetCriteria()
+    declared = (getattr(data, "meta", {}) or {}).get("noise")
+    if declared is None:
+        return CheckResult("noise leaves room", NOT_RUN,
+                           message="the dataset does not declare a noise level, so nothing can be said about it")
+    noise = abs(float(declared))
+    status = PASS if noise <= crit.max_noise else WARNING
+    return CheckResult("noise leaves room", status, value=noise, threshold=crit.max_noise, unit="-",
+                       message="relative to the peak of each channel")
+
+
+def declared_noise_matches_sigma(data: Any, *, criteria: DatasetCriteria | None = None) -> CheckResult:
+    """Does the sigma column carry the noise the dataset declares? A mismatch means one of the two was overwritten.
+
+    Read per observable, because each channel has its own peak and a single ratio over the whole record would flag a
+    perfectly consistent dataset whose channels differ in amplitude.
+    """
+    crit = criteria or DatasetCriteria()
+    declared = (getattr(data, "meta", {}) or {}).get("noise")
+    values = getattr(data, "values", None)
+    if declared is None or values is None or float(declared) == 0.0:
+        return CheckResult("declared noise matches sigma", NOT_RUN,
+                           message="needs both a declared noise level and a sigma column")
+    values = np.asarray(values, dtype=float)
+    sigma = np.asarray(data.sigma, dtype=float)
+    labels = np.asarray(getattr(data, "observable", []), dtype=object)
+    if labels.size != values.size:
+        labels = np.array([""] * values.size, dtype=object)
+    reference = abs(float(declared))
+    worst, ratios = 0.0, []
+    for label in dict.fromkeys(labels.tolist()):
+        mask = labels == label
+        peak = float(np.max(np.abs(values[mask] - np.mean(values[mask]))))
+        if peak <= 0.0:
+            continue
+        ratio = float(np.median(sigma[mask])) / peak
+        ratios.append(ratio)
+        worst = max(worst, abs(ratio - reference) / reference)
+    if not ratios:
+        return CheckResult("declared noise matches sigma", NOT_RUN, message="the signal is identically zero")
+    status = PASS if worst <= crit.sigma_agreement else WARNING
+    return CheckResult("declared noise matches sigma", status, value=worst, threshold=crit.sigma_agreement,
+                       unit="-", message=f"sigma/peak = {', '.join(f'{r:.4g}' for r in ratios)}")
+
+
+def verify_observations(data: Any, *, criteria: DatasetCriteria | Mapping[str, float] | None = None,
+                        title: str = "Dataset") -> CheckReport:
+    """Every dataset check that can run. A check whose input is missing is ``not run``, never a pass."""
+    crit = criteria if isinstance(criteria, DatasetCriteria) else DatasetCriteria(**(criteria or {}))
+    results = [
+        sampling_resolves_oscillation(data, criteria=crit),
+        record_spans_cycles(data, criteria=crit),
+        noise_leaves_room(data, criteria=crit),
+        declared_noise_matches_sigma(data, criteria=crit),
+    ]
+    notes = ("the frequency is read from the record's own zero crossings, not from the model that generated it",
+             "every criterion is this policy's: " + ", ".join(f"{k}={v:g}" for k, v in crit.describe().items()))
+    columns = sorted(getattr(data, "inputs", {}) or {})
+    return CheckReport.of(title, results, subject=", ".join(columns), notes=notes)
+
+
+@register_verifier("pinneapple_analysis.inverse_problems.forward.Observations")
+def evidence_for_observations(data: Any, *, criteria: DatasetCriteria | Mapping[str, float] | None = None) -> Evidence:
+    """A time history as a graph entity: is it sampled, long enough and quiet enough for the fit it will feed?
+
+    The validity domain it declares is the time window it actually covers, and nothing else: a dataset says nothing
+    about a parameter range, so it cannot vouch for one.
+    """
+    report = verify_observations(data, criteria=criteria)
+    entity_id, kind, content_hash = entity_reference(data)
+    t = (getattr(data, "inputs", {}) or {}).get("t")
+    domain: dict[str, tuple[float, float]] = {}
+    if t is not None and np.size(t) > 1:
+        domain["time"] = (float(np.min(t)), float(np.max(t)))
+    return Evidence(
+        entity_id=entity_id, kind=kind, content_hash=content_hash,
+        status=VERDICT_TO_STATUS.get(report.status, "not run"),
+        reference="the record's own sampling and noise, read against the policy",
+        metrics={r.name: float(r.value) for r in report.ran if r.value is not None},
+        thresholds={r.name: float(r.threshold) for r in report.ran if r.threshold is not None},
+        validity_domain=domain,
+        assumptions=tuple(report.notes),
+        provenance={"n": int(getattr(data, "n", 0)), "observables": report.subject},
+        message=f"{report.status} on {int(getattr(data, 'n', 0))} readings")

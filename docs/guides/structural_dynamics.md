@@ -231,6 +231,75 @@ The last row is the one that matters in practice. `covers` is deliberately pessi
 wide one. `Evidence.to_dict()` / `EvidenceGraph.from_dict()` round-trip the whole thing, so the graph of a run can be
 stored next to its result and diffed against the next run's.
 
+### The junction between two elements is an entity too
+
+`ChainSystem.couplings()` returns one `NodeCoupling` per degree of freedom: the spring coming in from the left, the
+spring going out to the right, and the node's own inertia and ground damper between them. Its balance is
+
+```
+m_i a_i + alpha m_i v_i + sum_e [ k_e (u_i - u_j) + beta k_e (v_i - v_j) ] = 0
+```
+
+which is row `i` of the assembled residual -- so it is **not** a second opinion on the chain, and the report says so.
+It is the same equation, cut where a substructure model, a coupling scheme or a damage localisation actually cuts it,
+which buys two things: each junction can be approved or refused on its own, and a stiffness lost in one element shows
+at the two junctions that element touches before it shows anywhere global. Hand the check a response from a chain whose
+element 3 lost 30 % and all four junctions of the undamaged chain fail, the two worst being the ones element 3 is part
+of (0.30 and 0.18 against 1.4e-3 at the far end).
+
+```python
+from pinneapple_veriphysics.structural_dynamics import verify_coupling
+
+for coupling in chain.couplings():
+    graph.verify(coupling)                       # each junction carries the chain as its dependency
+print(graph.validate(chain.name, scope="interfaces"))
+```
+
+### A dataset is an entity, and it declares the window it covers
+
+`synthetic_observations` (and any `Observations`) is verified as what it is: a record. Four checks, all read from the
+record itself -- the frequency from its own zero crossings, never from the model that generated it -- plus the sigma
+column against the noise level the dataset declares:
+
+| check | what it catches |
+|---|---|
+| sampling resolves the oscillation | fewer than four samples per period is aliasing and fails outright; ten is the policy |
+| record spans the decay | a decay cannot be measured over less than one period; two is the policy |
+| noise leaves room | a record so noisy the fit is asked to recover what it cannot see |
+| declared noise matches sigma | a sigma column that was overwritten, or a noise level that was |
+
+Its validity domain is the time window it actually covers and nothing else -- a dataset says nothing about a parameter
+range, so it cannot vouch for one. `graph.require(dataset_id, inputs={"time": 9.0})` refuses a query outside `[0, 3]`.
+
+### Scopes: approved *as what*
+
+"Approved" is never absolute. The same graph answers the question at six scopes, and walking further can only find
+more that blocks:
+
+| scope | what must be current |
+|---|---|
+| `self` | this entity alone |
+| `components` | this entity and what it directly depends on |
+| `interfaces` | this entity and the couplings recorded against it (its children of an interface kind) |
+| `recursive` | this entity and its whole transitive dependency chain |
+| `full_pipeline` | everything the graph holds -- the release gate |
+| `runtime` | the recursive chain, inside its validity domain, with a stated uncertainty |
+
+```python
+print(graph.validate(chain.name, scope="interfaces"))     # 7 checked: the chain and its 6 junctions
+print(graph.validate(chain.name, scope="runtime", inputs={"time": 1.0}))
+# not run -- the evidence states no uncertainty; no validity domain is declared
+```
+
+`runtime` is the strictest on purpose: a bare point estimate with no domain is not something to run a control loop on,
+and the scope says so instead of returning `approved` and letting the caller find out. A kind joins the scope
+machinery by being registered as a coupling -- `@register_verifier("<kind>", interface=True)` -- which is what keeps
+"the pieces are approved" from being mistaken for "the pieces joined are approved".
+
+One consequence worth knowing: when an entity's evidence is replaced by a **rejection at the same content hash**, the
+entities that depended on it are not staled, because their content did not change. Their own evidence is still true
+about that content; it is the *scope* that refuses, which is exactly what the scope is for.
+
 ## What is not here yet
 
 The component, the verification, the two inverse problems and the evidence graph are the base; these are the pieces of
@@ -238,9 +307,9 @@ the same programme that this release does not include, so nobody reads a gap as 
 
 * operator-learning surfaces (DeepONet, FNO) and graph networks for connected mechanical components;
 * remaining useful life, continuous runtime monitoring and the digital-twin loop on top of the identified parameters;
-* the **hierarchical scopes** of the verification (`self` / `components` / `interfaces` / `recursive` /
-  `full_pipeline`) and the per-kind verifiers for geometry, mesh, dataset and solver: the graph already carries the
-  edges those scopes would walk, but only two kinds (the component and the chain) are registered today.
+* the per-kind verifiers for **geometry, mesh and solver**: dataset and junction are registered (and the dataset one is
+  generic to any time history), but a mesh quality entity belongs with the simulation entities rather than here. The
+  registry takes them the same way: `@register_verifier("...")`, no change to the graph.
 
 ## References
 

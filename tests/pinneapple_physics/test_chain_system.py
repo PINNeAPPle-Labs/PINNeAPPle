@@ -11,7 +11,7 @@ import math
 import numpy as np
 import pytest
 
-from pinneapple_physics.mechanical import ChainSystem, Damage, MassSpringDamper
+from pinneapple_physics.mechanical import ChainSystem, Damage, MassSpringDamper, NodeCoupling
 
 T = np.linspace(0.0, 4.0, 801)
 
@@ -115,3 +115,50 @@ def test_a_damaged_chain_reports_the_mode_that_moved_most():
     shift = damaged.frequency_shift(chain)
     assert np.all(shift < 0)                                     # losing stiffness lowers every frequency
     assert int(np.argmax(np.abs(shift))) != 0                    # and not necessarily the first one
+
+
+# --------------------------------------------------------------------------- the junction between two elements
+def test_a_junction_balance_is_the_row_of_the_assembled_residual():
+    chain = ChainSystem.uniform(4)
+    u0 = np.zeros(4)
+    u0[0] = 1.0
+    response = chain.modal_response(T, u0=u0)
+    assembled = chain.equation_residual(response)
+    for coupling in chain.couplings():
+        assert np.allclose(coupling.residual(response), assembled[:, coupling.node], atol=1e-9)
+        assert coupling.relative_residual(response) < 1e-12
+
+
+def test_a_junction_says_which_two_elements_meet_there():
+    chain = ChainSystem.uniform(3, mass=1.0, stiffness=100.0)
+    first, middle, last = chain.couplings()
+    assert (first.elements, middle.elements, last.elements) == ((0, 1), (1, 2), (2, 3))
+    assert first.name == "chain/node0" and last.describe()["node"] == 2
+    assert [c.chain for c in chain.couplings()] == [chain, chain, chain]
+
+
+def test_the_junction_force_comes_from_its_own_element():
+    chain = ChainSystem.uniform(3, mass=1.0, stiffness=100.0)
+    response = chain.modal_response(T, u0=np.array([1.0, 0.0, 0.0]))
+    coupling = chain.couplings()[1]
+    left = coupling._element_force(response, 1)
+    right = coupling._element_force(response, 2)
+    # the two elements at the junction carry different forces; what balances them is the node's inertia
+    assert not np.allclose(left, right)
+    assert np.allclose(coupling.residual(response), 0.0, atol=1e-9)
+
+
+def test_a_node_that_is_not_a_degree_of_freedom_is_refused():
+    chain = ChainSystem.uniform(3)
+    with pytest.raises(ValueError, match="not a degree of freedom"):
+        NodeCoupling(chain, 3)
+
+
+def test_one_mass_between_two_walls_has_two_junctions_and_two_springs():
+    chain = ChainSystem.uniform(1, mass=1.0, stiffness=10.0)
+    coupling = chain.couplings()[0]
+    assert coupling.elements == (0, 1)
+    # both ends are fixed supports: the node sees 2k, which is what a one-mass chain has
+    assert chain.stiffness_matrix()[0, 0] == pytest.approx(20.0)
+    response = chain.modal_response(T, u0=np.array([1.0]))
+    assert coupling.relative_residual(response) < 1e-12

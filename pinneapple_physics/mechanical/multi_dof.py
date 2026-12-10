@@ -49,7 +49,7 @@ from .time_integration import IntegrationResult, newmark_beta, rk4
 if TYPE_CHECKING:                                     # the import itself is deferred, see ``modal``
     from pinneapple_analysis.linalg import ModalAnalysis
 
-__all__ = ["Damage", "ChainSystem"]
+__all__ = ["Damage", "ChainSystem", "NodeCoupling"]
 
 
 @dataclass(frozen=True)
@@ -357,7 +357,109 @@ class ChainSystem:
         )
         return float(defect) / scale
 
+    def couplings(self) -> tuple[NodeCoupling, ...]:
+        """One :class:`NodeCoupling` per degree of freedom -- the junctions the chain is assembled from."""
+        return tuple(NodeCoupling(self, i) for i in range(self.n_dof))
+
     def __str__(self) -> str:
         w = self.omega_n() / (2.0 * math.pi)
         dmg = "" if self.damage is None else f", damaged element {self.damage.element} (-{self.damage.severity:.0%})"
         return f"ChainSystem({self.n_dof} DOF, first mode {w[0]:.4g} Hz{dmg})"
+
+
+def _matrix(values: Any) -> np.ndarray:
+    """A response channel as ``(n_t, n_dof)``, whatever it was stored as."""
+    a = np.asarray(values, dtype=float)
+    return a[:, None] if a.ndim == 1 else a
+
+
+@dataclass(frozen=True)
+class NodeCoupling:
+    """The junction at one degree of freedom of a :class:`ChainSystem` -- an entity in its own right.
+
+    Two springs meet at node ``i``: element ``i`` comes in from node ``i - 1`` (the fixed support when ``i = 0``) and
+    element ``i + 1`` goes out to node ``i + 1`` (the fixed support when ``i = n - 1``). The balance at the junction is
+
+    .. math::  m_i \\ddot u_i + \\alpha m_i \\dot u_i + \\sum_e \\left[ k_e (u_i - u_j) + \\beta k_e (\\dot u_i - \\dot u_j) \\right] = 0
+
+    -- the node's own inertia and its mass-proportional damper against ground on one side, the two elements' spring and
+    stiffness-proportional damper forces on the other. Written out, it is row ``i`` of the assembled residual; the point
+    of keeping it apart is that a junction is what a substructure model, a coupling scheme or a damage localisation
+    actually exchanges, and that a stiffness lost in one element shows up at the two junctions it touches before it
+    shows up in any global quantity.
+
+    ``C = alpha M + beta K`` is what makes the split exact: the ``alpha M`` part is a damper to ground and belongs to the
+    node, the ``beta K`` part is a damper between nodes and belongs to the element. A non-proportional ``C`` could not be
+    taken apart this way, and this class says so rather than approximating it.
+    """
+
+    chain: ChainSystem
+    node: int
+
+    def __post_init__(self) -> None:
+        if not 0 <= int(self.node) < self.chain.n_dof:
+            raise ValueError(f"node {self.node} is not a degree of freedom of a chain with {self.chain.n_dof}")
+
+    @property
+    def name(self) -> str:
+        return f"{self.chain.name}/node{self.node}"
+
+    @property
+    def elements(self) -> tuple[int, int]:
+        """The element indices meeting here: ``node`` on the left and ``node + 1`` on the right."""
+        return (int(self.node), int(self.node) + 1)
+
+    def describe(self) -> dict[str, Any]:
+        i = int(self.node)
+        return {"name": self.name, "kind": "node coupling", "node": i, "elements": list(self.elements),
+                "stiffnesses": [self.chain.stiffnesses[e] for e in self.elements],
+                "mass": self.chain.masses[i], "chain": self.chain.describe()}
+
+    def dependencies(self) -> tuple[Any, ...]:
+        """The chain the junction belongs to: its evidence is what the balance here is measured against."""
+        return (self.chain,)
+
+    def response(self, t: Any, *, u0: Any = None, v0: Any = None) -> IntegrationResult:
+        """The chain's exact modal response -- the motion the junction is asked to balance."""
+        return self.chain.modal_response(t, u0=u0, v0=v0)
+
+    def _element_force(self, response: IntegrationResult, element: int) -> np.ndarray:
+        """The force ``element`` puts on this node: its spring plus its stiffness-proportional damper [N]."""
+        i = int(self.node)
+        other = element - 1 if element == i else element
+        u = _matrix(response.displacement)
+        v = _matrix(response.velocity)
+        inside = 0 <= other < self.chain.n_dof
+        du = u[:, i] - (u[:, other] if inside else 0.0)
+        dv = v[:, i] - (v[:, other] if inside else 0.0)
+        k = self.chain.stiffnesses[element]
+        return k * du + self.chain.rayleigh()[1] * k * dv
+
+    def residual(self, response: IntegrationResult) -> np.ndarray:
+        """The balance at the junction, one value per time [N]; zero for a response that satisfies the equations."""
+        i = int(self.node)
+        a, v = _matrix(response.acceleration), _matrix(response.velocity)
+        alpha, _ = self.chain.rayleigh()
+        mass = self.chain.masses[i]
+        out = mass * a[:, i] + alpha * mass * v[:, i]
+        for element in self.elements:
+            out = out + self._element_force(response, element)
+        return out
+
+    def relative_residual(self, response: IntegrationResult) -> float:
+        """``max|residual|`` over the largest force acting at this node -- dimensionless."""
+        i = int(self.node)
+        a, v = _matrix(response.acceleration), _matrix(response.velocity)
+        alpha, _ = self.chain.rayleigh()
+        mass = self.chain.masses[i]
+        scale = max(
+            float(np.max(np.abs(mass * a[:, i]))),
+            float(np.max(np.abs(alpha * mass * v[:, i]))),
+            *(float(np.max(np.abs(self._element_force(response, e)))) for e in self.elements),
+            1e-300,
+        )
+        return float(np.max(np.abs(self.residual(response)))) / scale
+
+    def __str__(self) -> str:
+        k = ", ".join(f"{self.chain.stiffnesses[e]:.4g}" for e in self.elements)
+        return f"NodeCoupling({self.name}: elements {self.elements[0]}|{self.elements[1]}, k = {k} N/m)"

@@ -221,7 +221,7 @@
  },
  "industrial_presets": {
   "domain": "engineering presets",
-  "notes": "one flow per preset (preset.run + preset.validate, #863 / #864 / #874), each compared with its committed results/result.json outputs at the data-sheet inputs. bolted_joint_preload has no flow on purpose: its deck is solved by an external CalculiX (ccx) binary, so on a machine without one the flow would record a written deck and no measurement \u2014 a quick configuration that never reproduces the committed numbers is worse than the stated reason"
+  "notes": "one flow per preset (preset.run + preset.validate, #863 / #864 / #874), each compared with its committed results/result.json outputs at the data-sheet inputs. bolted_joint_preload has no flow on purpose: its deck is solved by an external CalculiX (ccx) binary, so on a machine without one the flow would record a written deck and no measurement — a quick configuration that never reproduces the committed numbers is worse than the stated reason"
  },
  "inspection": {
   "domain": "inspection",
@@ -278,12 +278,6 @@
  },
  "motor_magnetics": {
   "domain": "electromagnetics"
- },
- "mujoco": {
-  "domain": "robotics",
-  "needs": "MuJoCo (pip install \"pinneapple[mujoco]\")",
-  "reason": "quickstart.py runs four MuJoCo sessions in about two seconds (a trajectory and its UPD export, validate(), a BatchRunner campaign, and an arm held by the multibody tree), but MuJoCo is an optional wheel the Flow Studio image does not install and no flow node wraps the backend yet",
-  "status": "needs"
  },
  "near_random_forecasting": {
   "domain": "time series",
@@ -449,11 +443,6 @@
   "domain": "visualization",
   "notes": "01_any_result_in_3d: glTF, USD, the three.js viewer and the Blender still (quick: no render); nothing numeric to compare. 02-06 couple the scenes to OpenFOAM runs of hours; 07 is the lunar-rover dashboard of the #850 session (vehicle.* nodes)"
  },
- "structural_ingestion": {
-  "domain": "structural CAE data",
-  "reason": "run.py drives the library's explicit crash solver over three coupon impacts and then reads each run back twice (the legacy-VTK time series and the staged OpenRadioss layout, both written by the example itself) before build_training_set normalises the campaign into a training set (#1500). Its first three steps have no node: nothing in the catalog wraps CrashSolver, StructuralRun.from_crash_result or build_training_set (the cae nodes are readers -- inp.vtk_type, dataset.describe, compare.tolerance_verdicts), and coupon(), staged_case() and the discrepancy table are script-side over the files the run wrote. ~25 s per run",
-  "status": "not_convertible"
- },
  "systems": {
   "domain": "systems",
   "notes": "the example fits random targets (an API demonstration); nothing to compare"
@@ -549,5 +538,9 @@
   "domain": "oil and gas",
   "reason": "pipeline_leak.py is a campaign, not a computation: it runs the method of characteristics 24 times (eight hole sizes at three positions), feeds each through two sampled and quantised transmitters with four kinds of injected fault, and judges 80 records of normal operation to count false alarms per hour. Every one of those is a library call (simulate, observe, detect) over a case that is generated in the script, and what the example argues is the distribution of verdicts over the campaign -- delay against flight time, position against truth, alarms per hour -- which a single node evaluation cannot carry",
   "status": "not_convertible"
+ },
+ "estimator_thermal_surrogate": {
+  "status": "not_convertible",
+  "reason": "the flow nodes wrap form-callable functions; an estimator's inputs are a fitted model, a design matrix and a target matrix, none of which a Flow Studio form can hold. The example is the executable record instead, and the estimator stack is reachable from a flow through pinneapple_surrogates only once a dataset node exists."
  }
 }

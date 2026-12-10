@@ -434,10 +434,13 @@ class OpenFOAMBridge(SolverBase):
                 RuntimeWarning,
                 stacklevel=2,
             )
+            # the empty tensor is the shape the SolverOutput protocol asks for, not an answer: ``status`` says so in
+            # words a caller can branch on, so nobody reads numel() == 0 as a converged solution (#1673)
             return SolverOutput(
                 result=torch.empty(0),
                 losses={},
-                extras={"openfoam_available": False},
+                extras={"openfoam_available": False, "status": "not_run",
+                        "reason": "OpenFOAM is not on PATH: the case did not run"},
             )
 
         case_dir = Path(case_dir)

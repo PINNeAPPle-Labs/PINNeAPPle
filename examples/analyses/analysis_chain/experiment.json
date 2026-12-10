@@ -1,0 +1,155 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/analyses/analysis_chain",
+ "title": "Two analyses end to end: friction factor to pressure drop",
+ "description": "The Darcy friction factor of a pipe at Reynolds 45 000 and relative roughness 4.5e-4, wired by name into the Darcy-Weisbach pressure drop over 120 m of 52.5 mm pipe carrying water at 2 m/s. Two analyses of the registry: the f the first one returns travels to the f the second one takes, and each node carries the sentence the analysis wrote for its own answer.",
+ "domain": "engineering",
+ "methods": [
+  "analysis_chain"
+ ],
+ "modules": [
+  "pinneapple_flow"
+ ],
+ "params": {
+  "seconds_quick": 1.6,
+  "seconds_full": 0.1
+ },
+ "scripts": [],
+ "metrics": [
+  {
+   "name": "run_seconds_quick",
+   "value": 1.6,
+   "unit": "s",
+   "how": "wall time of the quick configuration, 2026-12-10, commit d55cf500f"
+  },
+  {
+   "name": "run_seconds_full",
+   "value": 0.1,
+   "unit": "s",
+   "how": "wall time of the full configuration, 2026-12-10, commit d55cf500f"
+  },
+  {
+   "name": "friction.f",
+   "value": 0.022830477492216485,
+   "unit": "",
+   "how": "full run: friction factor"
+  },
+  {
+   "name": "friction.Re",
+   "value": 45000.0,
+   "unit": "",
+   "how": "full run: Reynolds number"
+  },
+  {
+   "name": "friction.rel_rough",
+   "value": 0.00045,
+   "unit": "",
+   "how": "full run: relative roughness \u03b5/D"
+  },
+  {
+   "name": "drop.dp",
+   "value": 104159.16131306082,
+   "unit": "",
+   "how": "full run: pressure drop [Pa]"
+  },
+  {
+   "name": "drop.f",
+   "value": 0.022830477492216485,
+   "unit": "",
+   "how": "full run: friction factor"
+  },
+  {
+   "name": "drop.L",
+   "value": 120.0,
+   "unit": "",
+   "how": "full run: length [m]"
+  },
+  {
+   "name": "drop.D",
+   "value": 0.0525,
+   "unit": "",
+   "how": "full run: internal diameter [m]"
+  },
+  {
+   "name": "drop.rho",
+   "value": 998.0,
+   "unit": "",
+   "how": "full run: density [kg/m\u00b3]"
+  },
+  {
+   "name": "drop.U",
+   "value": 2.0,
+   "unit": "",
+   "how": "full run: mean velocity [m/s]"
+  },
+  {
+   "name": "report.decisions",
+   "value": 0.0,
+   "unit": "",
+   "how": "full run"
+  },
+  {
+   "name": "report.decisions_without_reference",
+   "value": 0.0,
+   "unit": "",
+   "how": "full run"
+  },
+  {
+   "name": "report.items",
+   "value": 2.0,
+   "unit": "",
+   "how": "full run"
+  }
+ ],
+ "checks": [
+  {
+   "name": "run (quick)",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "done in 1.6 s",
+   "kind": "sanity"
+  },
+  {
+   "name": "run (full)",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "done in 0.1 s",
+   "kind": "sanity"
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "results/result.json"
+  ]
+ },
+ "links": {},
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "d55cf500f",
+  "created": "2026-12-10T20:08:54Z",
+  "seconds": 0.014,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "cinema": {},
+ "quality": {}
+}

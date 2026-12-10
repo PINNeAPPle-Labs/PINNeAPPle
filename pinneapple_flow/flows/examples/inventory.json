@@ -241,9 +241,9 @@
   "notes": "lbm.sphere_stokes and lbm.sphere_drag (FP32 / FP16 storage) wrap pinneapple_simulation.numerical_solvers.lbm_tunnel, compared with docs/core_concepts/lbm_wind_tunnel.md (Stokes error, Cd FP32 / FP16, Schiller-Naumann, bytes per cell); the full run is about an hour on 4 idle cores, so the quick configuration (smaller sphere and tunnel, fewer steps) compares only the configuration-independent numbers (Schiller-Naumann, bytes per cell); the full configuration has not been run here"
  },
  "lpm_design_space": {
-  "status": "flow",
+  "status": "not_convertible",
   "flow": "lpm.design_space",
-  "reason": "o nó lpm.design_space treina o Large Physics Model sobre a família de elipses com batch_designs e reporta o erro held-out ao lado do número que o manifesto do exemplo carrega (#1706)"
+  "reason": "the node lpm.design_space trains the Large Physics Model over the ellipse family and reports its held-out error beside the number the example's manifest carries (#1706), but the example is not a flow yet: at the node's default budget (120 designs, 48 points, 60 epochs) the held-out relative L2 is 32 %, against the 6.7 % the manifest records for 200 designs and 150 epochs, so recording a run of it as the reproduction would be false. What is left is the budget that reaches the manifest's number"
  },
  "lpm_five_models": {
   "domain": "physics AI / design-space surrogates",

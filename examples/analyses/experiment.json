@@ -1,0 +1,63 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/analyses",
+ "title": "Analyses: the registry as flows",
+ "description": "The library's declared analyses as flow nodes (#1696). A node's form is the analysis's own card -- its inputs with their unit and the range the model holds in, prefilled from its example -- its output ports are the outputs it declares, and its step outcome is the status it returns: a case it cannot answer does not run instead of failing. This entry wires two of them, the Darcy friction factor into the Darcy-Weisbach pressure drop, so the number the first one returns and the second one takes is one edge of the flow.",
+ "domain": "engineering",
+ "methods": [],
+ "modules": [
+  "pinneapple_flow"
+ ],
+ "params": {},
+ "scripts": [],
+ "metrics": [],
+ "checks": [
+  {
+   "name": "analysis_chain: full run",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "0.1 s, 2026-12-10",
+   "kind": "sanity"
+  },
+  {
+   "name": "analysis_chain: quick run",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "1.6 s, 2026-12-10",
+   "kind": "sanity"
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {},
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "d55cf500f",
+  "created": "2026-12-10T20:08:54Z",
+  "seconds": 0.013,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "cinema": {},
+ "quality": {}
+}

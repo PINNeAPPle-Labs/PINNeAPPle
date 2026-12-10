@@ -1,0 +1,135 @@
+{
+ "entry": "analysis_chain",
+ "example_flow": "analyses/analysis_chain",
+ "flow": "analysis_chain",
+ "group": "analyses",
+ "quick": {},
+ "runs": {
+  "full": {
+   "checks": [],
+   "commit": "d55cf500f",
+   "configuration": "full",
+   "date": "2026-12-10",
+   "metrics": {
+    "drop.D": {
+     "how": "internal diameter [m]",
+     "value": 0.0525
+    },
+    "drop.L": {
+     "how": "length [m]",
+     "value": 120.0
+    },
+    "drop.U": {
+     "how": "mean velocity [m/s]",
+     "value": 2.0
+    },
+    "drop.dp": {
+     "how": "pressure drop [Pa]",
+     "value": 104159.16131306082
+    },
+    "drop.f": {
+     "how": "friction factor",
+     "value": 0.022830477492216485
+    },
+    "drop.rho": {
+     "how": "density [kg/m\u00b3]",
+     "value": 998.0
+    },
+    "friction.Re": {
+     "how": "Reynolds number",
+     "value": 45000.0
+    },
+    "friction.f": {
+     "how": "friction factor",
+     "value": 0.022830477492216485
+    },
+    "friction.rel_rough": {
+     "how": "relative roughness \u03b5/D",
+     "value": 0.00045
+    },
+    "report.decisions": {
+     "how": "",
+     "value": 0
+    },
+    "report.decisions_without_reference": {
+     "how": "",
+     "value": 0
+    },
+    "report.items": {
+     "how": "",
+     "value": 2
+    }
+   },
+   "nodes": {
+    "drop": "done",
+    "friction": "done",
+    "report": "done"
+   },
+   "seconds": 0.1,
+   "status": "done"
+  },
+  "quick": {
+   "checks": [],
+   "commit": "d55cf500f",
+   "configuration": "quick",
+   "date": "2026-12-10",
+   "metrics": {
+    "drop.D": {
+     "how": "internal diameter [m]",
+     "value": 0.0525
+    },
+    "drop.L": {
+     "how": "length [m]",
+     "value": 120.0
+    },
+    "drop.U": {
+     "how": "mean velocity [m/s]",
+     "value": 2.0
+    },
+    "drop.dp": {
+     "how": "pressure drop [Pa]",
+     "value": 104159.16131306082
+    },
+    "drop.f": {
+     "how": "friction factor",
+     "value": 0.022830477492216485
+    },
+    "drop.rho": {
+     "how": "density [kg/m\u00b3]",
+     "value": 998.0
+    },
+    "friction.Re": {
+     "how": "Reynolds number",
+     "value": 45000.0
+    },
+    "friction.f": {
+     "how": "friction factor",
+     "value": 0.022830477492216485
+    },
+    "friction.rel_rough": {
+     "how": "relative roughness \u03b5/D",
+     "value": 0.00045
+    },
+    "report.decisions": {
+     "how": "",
+     "value": 0
+    },
+    "report.decisions_without_reference": {
+     "how": "",
+     "value": 0
+    },
+    "report.items": {
+     "how": "",
+     "value": 2
+    }
+   },
+   "nodes": {
+    "drop": "done",
+    "friction": "done",
+    "report": "done"
+   },
+   "seconds": 1.6,
+   "status": "done"
+  }
+ }
+}

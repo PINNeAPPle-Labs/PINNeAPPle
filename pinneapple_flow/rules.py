@@ -124,6 +124,14 @@ RULES: dict[str, Rule] = {r.id: r for r in [
     Rule("surrogate.gnn", "graph network for mesh-based fields", cites=("pfaff2021meshgraphnet",
                                                                         "battaglia2018graphnets"),
          topic="architecture"),
+    Rule("lpm.design_space", "the Large Physics Model of examples/lpm_design_space: its radii, width, attention "
+         "heads and two attention layers, and the design budget the node is run with",
+         uncited="the example's own configuration, adopted unchanged so the node's held-out error is comparable "
+                 "with the number that example's manifest carries",
+         topic="architecture",
+         evidence=(("example", "examples/lpm_design_space/experiment.json",
+                    "the held-out relative L2 the node reports beside its own"),
+                   ("test", "tests/test_flow_lpm_node.py", "the node's held-out error against the manifest")),),
     Rule("architecture.default_sizes", "suggested widths, depths and modes", topic="architecture",
          uncited="rule-of-thumb sizes; the HPO node or a benchmark should confirm them", evidence=(_EX_OP,)),
     Rule("sampling.lhs", "Latin hypercube samples of the varied coefficients", cites=("mckay1979lhs",),

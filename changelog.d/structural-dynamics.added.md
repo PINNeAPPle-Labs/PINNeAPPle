@@ -30,3 +30,11 @@ Structural dynamics: the mass-spring-damper as a component, its references, and 
   state and acceleration by autograd) and `inverse_pinn` identifies the mass, damping or stiffness with the trainer's
   `InversePINN` against sparse readings. Both return a `Response`, so `verify` runs on them unchanged -- and it fails
   an under-trained network instead of reporting a pass, which is what the example shows at 600 epochs.
+
+- `pinneapple_veriphysics.evidence_graph` adds the **Evidence Graph**: each piece of evidence is pinned to the content
+  hash of the entity it is about and to the hashes of its dependencies, staleness propagates along those edges when a
+  hash moves, `verify(..., incremental=True)` re-runs only what is stale, `require()` is the pipeline gate that refuses
+  a stale, rejected or unverified step and names what blocks it, and `Evidence.covers(inputs)` answers the validity
+  domain -- treating *no declared domain* as *not covered*, because an undeclared domain is not a wide one. A kind joins
+  with `@register_verifier`; the component and the chain ship as the first two.
+

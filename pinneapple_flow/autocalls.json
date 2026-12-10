@@ -9172,6 +9172,32 @@
     }
    ],
    "check": "runs with its defaults (returns list)"
+  },
+  {
+   "key": "auto.veriphysics.evidence_graph.verifier_for",
+   "target": "pinneapple_veriphysics.evidence_graph:verifier_for",
+   "module": "pinneapple_veriphysics.evidence_graph",
+   "title": "verifier for",
+   "description": "",
+   "params": [
+    {
+     "name": "kind",
+     "kind": "str",
+     "default": "",
+     "choices": null,
+     "required": true
+    }
+   ],
+   "check": "runs with its defaults (returns NoneType)"
+  },
+  {
+   "key": "auto.veriphysics.evidence_graph.registered_kinds",
+   "target": "pinneapple_veriphysics.evidence_graph:registered_kinds",
+   "module": "pinneapple_veriphysics.evidence_graph",
+   "title": "registered kinds",
+   "description": "",
+   "params": [],
+   "check": "runs with its defaults (returns tuple)"
   }
  ],
  "reasons": {
@@ -9370,6 +9396,7 @@
   "pinneapple_physics.mechanical.response": "no public functions: its API is classes (Response) that Python code builds and composes",
   "pinneapple_physics.mechanical.time_integration": "no form-callable function: 2 with argument takes an object (Any)",
   "pinneapple_veriphysics.structural_dynamics": "no form-callable function: 8 with argument takes an object (Any)",
-  "pinneapple_physics.mechanical.pinn": "no form-callable function: 2 with argument takes an object (MassSpringDamper)"
+  "pinneapple_physics.mechanical.pinn": "no form-callable function: 2 with argument takes an object (MassSpringDamper)",
+  "pinneapple_veriphysics.verifiers": "no public functions: constants and re-exports only"
  }
 }

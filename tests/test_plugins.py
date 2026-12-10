@@ -316,6 +316,41 @@ def test_find_matches_every_axis_and_refuses_to_pick_between_two(tmp_path):
         manager.find_one(capability="optimizer")
 
 
+def test_find_order_does_not_depend_on_which_plugin_was_inspected_first(tmp_path):
+    """#1473: the resolution order is stated, so it cannot be the insertion order of an internal dict."""
+    class Other(Plugin):
+        name = "other"
+        version = "1"
+        capabilities = {"solver": ["cfd"]}
+
+    manager = PluginManager(entries=[Entry(name="tiny", loader=lambda: TinySolver()),
+                                     Entry(name="other", loader=lambda: Other())],
+                            config=tmp_path / "plugins.json")
+    manager.inspect("other")        # loads "other" first, before anything else
+    assert [m.plugin for m in manager.find(capability="solver")] == ["other", "tiny"]
+
+    fresh = PluginManager(entries=[Entry(name="tiny", loader=lambda: TinySolver()),
+                                   Entry(name="other", loader=lambda: Other())],
+                          config=tmp_path / "plugins.json")
+    fresh.load_all()
+    assert [m.plugin for m in fresh.find(capability="solver")] == ["other", "tiny"]
+
+
+def test_a_plugin_addressed_under_another_name_is_broken_at_the_contract_stage(tmp_path):
+    """#1472: the name the plugin declares is the name it is installed under, or the loader records why not."""
+    class Renamed(Plugin):
+        name = "tiny"               # installed as "not-tiny" below
+        version = "1"
+        capabilities = {"solver": ["cfd"]}
+
+    manager = PluginManager(entries=[Entry(name="not-tiny", loader=lambda: Renamed())],
+                            config=tmp_path / "plugins.json")
+    record = manager.load_all()["not-tiny"]
+    assert record.state == "broken" and record.stage == "contract"
+    assert "'tiny'" in record.reason and "'not-tiny'" in record.reason, "both names are in the message"
+    assert manager.find(capability="solver") == []
+
+
 # ------------------------------------------------------------------------------------------------ the CLI
 def test_cli_lists_inspects_and_doctors(tmp_path, config_file, monkeypatch, capsys):
     monkeypatch.setenv("PINNEAPPLE_PLUGINS_CONFIG", str(config_file))     # never the developer's own file

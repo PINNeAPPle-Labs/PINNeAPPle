@@ -1,0 +1,14 @@
+.git
+**/__pycache__
+**/*.pyc
+data
+!data/bundles
+examples
+notebooks
+benchmarks
+docs
+tests
+projects
+pinneapple_app/frontend
+apps/field_lab/_out
+apps/*/artifacts/dataset_*

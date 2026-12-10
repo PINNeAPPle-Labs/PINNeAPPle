@@ -101,10 +101,12 @@ def compile_study(text: str, *, answers: dict[str, Any] | None = None, family: s
         raise ValueError(f"unknown mode {mode!r}; known: {list(MODES)}")
     if mode not in EXECUTABLE_MODES:
         return OutOfScope(request, "needs",
-                          "Text-to-science needs a literature stage this release does not have.",
-                          "the article or hypothesis to reproduce, and a research stage that searches, cites and "
-                          "compares published results; text-to-simulation and text-to-physics-ai run end to end "
-                          "today", [], )
+                          "A science request needs the source it reproduces: this call compiles a sentence, and a "
+                          "claim is only a claim with the document it was read from.",
+                          "the article or hypothesis to reproduce. With the source in hand, "
+                          "`pinneapple_intent.science.compile_reproduction(request, source)` reads the claims with "
+                          "their spans, reproduces them with this library's own calls and decides; "
+                          "text-to-simulation and text-to-physics-ai run end to end from a sentence alone", [], )
 
     llm_out: dict[str, Any] = {}
     if llm is not None:

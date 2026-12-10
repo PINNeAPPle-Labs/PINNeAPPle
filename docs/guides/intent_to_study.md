@@ -152,10 +152,42 @@ break, because the report is built from them:
 - **Never invent a number.** A value comes from a closed form, a solver call, a cited reference, or the contract.
 - **Never return a rung without its checks.** A number without the checks that make it a result is not a result.
 
+## Text to science: from a source to a reproduced number
+
+`compile_study(..., mode="science")` still answers `needs` with a reason, because a sentence alone cannot be checked
+against anything. Given the source, `pinneapple_intent.science` does the work:
+
+```python
+from pinneapple_intent import science
+
+src = science.Source.from_path("paper.txt")          # or .pdf, with pypdf installed
+contract = science.compile_reproduction("reproduce the Nusselt number", src)
+run = science.run_reproduction(contract, out_dir="runs/nusselt")
+run.decision                                          # 'APPROVED' only if every claim was checked and agreed
+```
+
+What makes the answer trustworthy is what it refuses:
+
+- a claim is read with the character span it came from, and a span that no longer holds its quote
+  (`quote == text[start:end]`) refuses the run instead of answering;
+- the value comes from a call this library names — `pinneapple_physics.closed_form.heat_exchanger.gnielinski` for the
+  fully developed laminar Nusselt number, `...pipe_flow.laminar` for the laminar friction factor — and the registry
+  records the range that call was measured over, so a claim outside it is `out_of_validity`, not agreement;
+- a number that matches while the assumptions do not is reported in those words: 3.66 is the constant-wall-temperature
+  value and 4.36 is the constant-heat-flux one, so a sentence that omits the assumption is a coincidence, not a
+  reproduction;
+- a condition the source never states is a question, never a default;
+- the tolerance is the precision the source printed (3.66 → ±0.005), so the difference is reported even when it passes;
+- `replay` re-checks the source hash before re-reading a claim — a reproduction against a different document is not a
+  reproduction, and it says so.
+
 ## What this does not do yet
 
-- `text-to-science` (a hypothesis or an article to a reproduced experiment) has no literature stage; the
-  design and what remains is written down in [#1862](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1862).
+- **Retrieval, hypothesis generation, and any judgement about the paper** are out of scope on purpose: they help a
+  human choose a source and do not make a claim verifiable.
+- The reader is deterministic and narrow: a sentence becomes a claim only when it names a quantity the registry knows
+  and prints a number for it. Two quantities are registered today; each new one is an entry with a real call, a
+  validity range and the assumptions that call makes.
 - The surrogate rung fits a small MLP over one swept input; it is not a PINN or a neural operator trained on the
   field. Neural operators live in `pinneapple_neural` and are not wired into the ladder yet.
 - Three families ship. The registry makes a fourth a module, not a rewrite, but the physics of each one is real work:

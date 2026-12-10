@@ -424,6 +424,11 @@
   "reason": "the four scripts are one mission study, not a chain of library calls: 01 flies one ascent and checks it against the 1976 atmosphere, the pad rotation, the Tsiolkovsky bound and an independent element solver; 02 closes the vehicle design on the simulation (a least-squares over the ideal velocity); 03 and 04 write three.js pages and a dashboard of the same flight. No flow node wraps the ascent simulation (pinneapple_simulation.launch) yet.",
   "status": "not_convertible"
  },
+ "structural_dynamics": {
+  "domain": "structural mechanics",
+  "reason": "the script is three studies, not a chain of library calls: 01 compares RK4 and Newmark-beta with the closed form and the verification report, 02 fits the parameters of the component with Cramer-Rao intervals (identify_mass_spring_damper, a least-squares that a node would have to configure with bounds and a parametrisation), and 03 searches 63 damage candidates and ranks them, then draws three figures. The flow catalog has no node for the inverse fit or for the candidate search, and a flow that only ran the forward response would report different numbers than the script. The parts that are single library calls are smoked by the hub snippet example:examples/structural_dynamics, which loads this experiment.json through pinneapple_lab.manifest and runs",
+  "status": "not_convertible"
+ },
  "science": {
   "domain": "science",
   "notes": "one flow per pp.science experiment (science.run in every committed dimension at the committed resolution, #882-#884), compared with the relative error of each quantity in its result.json; the quick configuration uses the reduced sizes and compares nothing. science.atlas (the atlas page) is the bundled side of the same nodes"

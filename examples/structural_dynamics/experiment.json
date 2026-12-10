@@ -1,0 +1,156 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/structural_dynamics",
+ "title": "Structural dynamics: the mass-spring-damper, its references, and the two inverse problems",
+ "description": "The mass-spring-damper as a component, not as a solver. (1) The closed form of the free response in the three damping regimes, with exact derivatives. (2) Two independent numerical references, RK4 and Newmark-beta, whose convergence orders are measured (4.01 and 2.00) rather than assumed. (3) The VeriPhysics report on each response: equation of motion, energy balance (with the note that it is the residual weighted by the velocity, hence not independent evidence), passivity, and the agreement with a method that is not the one being checked. (4) The parameters of the component from a noisy displacement record, with intervals and the Cramer-Rao bound. (5) The same record with M, C and K all free: the data fix ratios, not three parameters, and the analysis reports the dead direction instead of quoting three intervals. (6) Damage localisation in an 8-mass chain: the natural frequencies alone leave the mirror element in the answer, and the mode shapes at three sensors localise the 20 % stiffness loss.",
+ "domain": "structural mechanics",
+ "methods": ["newmark-beta", "runge-kutta-4", "modal superposition", "least squares with Cramer-Rao intervals", "damage identification by frequency and mode-shape misfit"],
+ "modules": [
+  "pinneapple_physics.mechanical",
+  "pinneapple_veriphysics.structural_dynamics",
+  "pinneapple_analysis.inverse_problems"
+ ],
+ "params": {
+  "mass_kg": 1.0,
+  "damping_Ns_per_m": 0.5,
+  "stiffness_N_per_m": 10.0,
+  "chain_masses": 8,
+  "damage_element": 2,
+  "damage_severity": 0.2
+ },
+ "scripts": [
+  "01_mass_spring_damper.py"
+ ],
+ "metrics": [
+  {
+   "name": "order_rk4",
+   "value": 4.013,
+   "unit": "",
+   "how": "slope of log(max |u - u_exact|) against log(number of steps) over 101 to 3201 steps of the free response"
+  },
+  {
+   "name": "order_newmark",
+   "value": 2.002,
+   "unit": "",
+   "how": "the same fit for Newmark-beta with beta=1/4, gamma=1/2 (average acceleration)"
+  },
+  {
+   "name": "residual_rk4",
+   "value": 1.776e-16,
+   "unit": "",
+   "how": "max |M a + C v + K u - F| divided by the largest force term, on the RK4 response (noise-free free vibration)"
+  },
+  {
+   "name": "reference_relative_l2_newmark",
+   "value": 4.322e-05,
+   "unit": "",
+   "how": "relative L2 of the Newmark displacement against the closed form, 4001 points over 10 s"
+  },
+  {
+   "name": "stiffness_relative_std",
+   "value": 0.000224,
+   "unit": "",
+   "how": "Cramer-Rao bound of the least-squares fit of K to the synthetic record with 1 % noise, mass known (K = 10 N/m)"
+  },
+  {
+   "name": "damping_relative_std",
+   "value": 0.001418,
+   "unit": "",
+   "how": "the same bound for C (C = 0.5 N.s/m), from the same record"
+  },
+  {
+   "name": "unidentifiable_parameters_when_all_free",
+   "value": 3.0,
+   "unit": "",
+   "how": "number of parameters the identifiability analysis reports as a dead direction when mass, damping and stiffness are all free"
+  },
+  {
+   "name": "frequency_only_alternatives",
+   "value": 62.0,
+   "unit": "",
+   "how": "candidates whose frequency misfit is within 5 % of the best one, for the 8-mass chain damaged at element 2 (severity 20 %), searching 9 elements x 7 severities"
+  },
+  {
+   "name": "frequency_shift_first_mode",
+   "value": -0.01113,
+   "unit": "",
+   "how": "relative change of the first natural frequency caused by the damage (damaged minus undamaged over undamaged)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "equation of motion: RK4 and Newmark responses are solutions of M a + C v + K u = F",
+   "passed": true,
+   "kind": "residual",
+   "detail": "relative residual 1.8e-16 (RK4) and 2.1e-11 (Newmark)"
+  },
+  {
+   "name": "reference agreement: both numerical methods against the closed form",
+   "passed": true,
+   "kind": "reference",
+   "detail": "relative L2 2.7e-10 (RK4) and 4.3e-05 (Newmark); the second is the discretisation error of a second-order method at 4001 points"
+  },
+  {
+   "name": "passivity: neither response gains mechanical energy",
+   "passed": true,
+   "kind": "physical consistency",
+   "detail": "the energy is monotone non-increasing over the window"
+  },
+  {
+   "name": "identifiability: the K and C intervals contain the values that generated the data",
+   "passed": true,
+   "kind": "reference",
+   "detail": "K = 9.999 [9.995, 10.003], C = 0.5002 [0.4988, 0.5016], truth 10.0 and 0.5"
+  },
+  {
+   "name": "identifiability: M, C and K are reported as one dead direction when all three are free",
+   "passed": true,
+   "kind": "physical consistency",
+   "detail": "the fit is flat along a common scaling of the three; the intervals are unbounded and the analysis says so"
+  },
+  {
+   "name": "damage: the natural frequencies alone do not separate the mirror element",
+   "passed": true,
+   "kind": "physical consistency",
+   "detail": "element 2 and its mirror element produce identical frequencies to 1e-10 relative, so 62 candidates stay within 5 % of the best"
+  },
+  {
+   "name": "damage: mode shapes at three sensors localise the element and its severity",
+   "passed": true,
+   "kind": "reference",
+   "detail": "best candidate element 2 at 20 %, no alternative within the 5 % resolution"
+  }
+ ],
+ "files": {
+  "figures": [
+   "01_forward_references.png",
+   "02_inverse_parameters.png",
+   "03_damage_localisation.png"
+  ],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/structural_dynamics/01_mass_spring_damper.py",
+  "guide": "docs/guides/structural_dynamics.md"
+ },
+ "references": [
+  "Thomson, W.T. and Dahleh, M.D., Theory of Vibration with Applications, 5th ed., Prentice Hall, 1998, ch. 2",
+  "Craig, R.R. and Kurdila, A.J., Fundamentals of Structural Dynamics, 2nd ed., Wiley, 2006, ch. 2-4",
+  "Newmark, N.M., A method of computation for structural dynamics, J. Eng. Mech. Div. ASCE 85(3), 1959, 67-94",
+  "Chopra, A.K., Dynamics of Structures, 4th ed., Prentice Hall, 2012, ch. 2 and ch. 5",
+  "Clough, R.W. and Penzien, J., Dynamics of Structures, 2nd ed., McGraw-Hill, 1993, ch. 11-13",
+  "Doebling, S.W., Farrar, C.R., Prime, M.B. and Shevitz, D.W., Damage identification and health monitoring of structural and mechanical systems from changes in their vibration characteristics: a literature review, LA-13070-MS, 1996",
+  "Farrar, C.R. and Worden, K., Structural Health Monitoring: A Machine Learning Perspective, Wiley, 2013",
+  "Raue, A. et al., Structural and practical identifiability analysis of partially observed dynamical models, Bioinformatics 25(15), 2009",
+  "Salawu, O.S., Detection of structural damage through changes in frequency: a review, Engineering Structures 19(9), 1997, 718-723"
+ ],
+ "status": "curated",
+ "lab": {},
+ "provenance": {
+  "source": "manual curation after running the script",
+  "methods": "measured by the script",
+  "git": "e8eb01c45"
+ }
+}

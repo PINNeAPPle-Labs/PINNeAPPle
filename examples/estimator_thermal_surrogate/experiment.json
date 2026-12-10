@@ -1,0 +1,97 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/estimator_thermal_surrogate",
+ "title": "A heat-sink surrogate behind the estimator contract: units, groups and gates",
+ "description": "A plate-fin heat sink sampled over seven design variables (base width, flow length, fin height, pitch, fin and base thickness, air velocity) and labelled with the published laminar correlations -- Nu = 7.541 for a channel between isothermal plates (Shah & London 1978, Table 42) for the thermal resistance, and Hagen-Poiseuille over the hydraulic diameter for the pressure drop. The example exercises the four pieces of the estimator stack: the unit-aware FeaturePipeline (millimetres and m/s in, SI out, with the factor of every column recorded), a dimensionally checked Reynolds number, a TabularEstimator fitted on the design matrix with the pressure drop fitted on its logarithm, and the model-agnostic gates. What it reports is deliberately two numbers per target: the global relative L2, which the smallest channels dominate, and the median absolute relative error, which is what a typical design sees. The pressure drop's relative L2 stays high because a tree model interpolates the 1/Dh^2 tail poorly and cannot extrapolate past it -- the domain_of_validity gate is what catches that, and the example prints the three worst designs by name rather than hiding them.",
+ "domain": "heat transfer",
+ "methods": [
+  "tabular surrogate",
+  "gradient boosting",
+  "dimensional analysis",
+  "model-agnostic verification"
+ ],
+ "modules": [
+  "pinneapple_data.physical_units",
+  "pinneapple_estimators",
+  "pinneapple_veriphysics.tabular_gates"
+ ],
+ "params": {
+  "rows": 600,
+  "train": 500,
+  "family": "hist",
+  "seed": 7
+ },
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [
+  {
+   "name": "thermal resistance, held-out median absolute error",
+   "value": 0.0803,
+   "unit": "1",
+   "how": "median over 100 held-out designs of |prediction - truth| / truth, the surrogate fitted on 500 designs"
+  },
+  {
+   "name": "thermal resistance, held-out relative L2",
+   "value": 0.0982,
+   "unit": "1",
+   "how": "||prediction - truth|| / ||truth|| over the held-out designs"
+  },
+  {
+   "name": "pressure drop, held-out median absolute error",
+   "value": 0.0864,
+   "unit": "1",
+   "how": "as above, with the target fitted on its logarithm and the error taken after exp()"
+  },
+  {
+   "name": "pressure drop, held-out relative L2",
+   "value": 0.4288,
+   "unit": "1",
+   "how": "as above; dominated by the smallest hydraulic diameters, which is the reported limitation"
+  },
+  {
+   "name": "improvement over the constant baseline, thermal resistance",
+   "value": 5.72,
+   "unit": "1",
+   "how": "relative L2 of the training mean over the same held-out designs, divided by the surrogate's"
+  },
+  {
+   "name": "improvement over the constant baseline, pressure drop",
+   "value": 2.09,
+   "unit": "1",
+   "how": "as above for the pressure drop"
+  }
+ ],
+ "checks": [
+  "the Reynolds number of every design is computed through pinneapple_estimators.nondimensional, so its dimension vector is checked to be zero before it is reported",
+  "the unit-aware pipeline converts mm and m/s to SI and records the factor of every column",
+  "the gates return four states: held_out_error and domain_of_validity fail here and say why, pde_residual is unsupported because a tabular model has no field, and no gate reads as a pass without running",
+  "leakage_check reports no finding on this table, which is the expected result for an independent sample"
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "results/summary.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/studio/COVERAGE.md",
+  "script": "examples/estimator_thermal_surrogate/run.py"
+ },
+ "references": [
+  "Shah, R. K. and London, A. L., Laminar Flow Forced Convection in Ducts, Academic Press, 1978, Table 42 (Nu = 7.541 for parallel plates at constant wall temperature)",
+  "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Appendix A (dry air at 300 K)"
+ ],
+ "status": "curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "stated by hand",
+  "git": "4da9f0071",
+  "registered": "2026-12-10"
+ },
+ "cinema": {},
+ "quality": {}
+}

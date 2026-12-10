@@ -1,0 +1,12 @@
+{
+ "code_hash": "f5b43a69b88b4d45",
+ "figures": [],
+ "id": "example:examples/estimator_thermal_surrogate",
+ "ok": true,
+ "recorded": "2026-12-10",
+ "seconds": 0.44,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "A heat-sink surrogate behind the estimator contract: units, groups and gates | heat transfer | curated\nthermal resistance, held-out median absolute error 0.0803 1\nthermal resistance, held-out relative L2 0.0982 1\npressure drop, held-out median absolute error 0.0864 1\npressure drop, held-out relative L2 0.4288 1\nimprovement over the constant baseline, thermal resistance 5.72 1",
+ "timed_out": false
+}

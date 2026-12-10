@@ -15,17 +15,51 @@ from __future__ import annotations
 import os
 import warnings
 
-__all__ = ["NOETHER_NOTICE", "ResearchOnlyWarning", "ResearchOnlyError", "commercial_mode",
+__all__ = ["NOETHER_NOTICE", "NOETHER_LICENCE", "ResearchOnlyWarning", "ResearchOnlyError", "commercial_mode",
            "require_research_use", "PUBLICACAO_ACERVO_NAO_COMERCIAL", "PUBLICACAO_ACERVO_LIVRE", "ARTEFATOS",
            "LicenceError", "politica_de_publicacao", "bloco_de_publicacao", "pode_publicar", "require_publishable"]
 
+#: The licence record for the Noether bridge, read from the sources rather than assumed (#1436). Every field here is
+#: checkable: ``licence_url`` is the file that was read, ``weights_url`` the model card that declares the other
+#: licence, and ``checked_at`` the day both were read. ``tests/test_noether_pin.py`` holds the pinned version in the
+#: optional extra and in :mod:`pinneapple_neural.architectures.neural_operators.noether_bridge` to ``version``, so a
+#: bump that is not re-read here fails the suite instead of shipping a stale notice.
+#:
+#: Read on 2026-12-10: the repository ``Emmi-AI/noether`` (branch ``main``, last push 2026-10-07) ships
+#: ``LICENSE.txt`` — "Emmi AI Non-Production License (ENPL)", adapted from Mistral AI's MNPL, governed by Austrian law
+#: (§8.1). The announced Mistral acquisition is not reflected in the licence text: it still names Emmi AI as the
+#: licensor, so the terms and the name are unchanged. The PyPI metadata of ``emmiai-noether`` 2026.4.0 declares
+#: ``License-Expression: LicenseRef-ENPL`` and ships that same file under ``dist-info/licenses/``.
+NOETHER_LICENCE: dict[str, str] = {
+    "component": "Noether framework",
+    "package": "emmiai-noether",
+    "licence": "Emmi AI Non-Production License (ENPL)",
+    "spdx": "LicenseRef-ENPL",
+    "adapted_from": "Mistral AI Non-Production License (MNPL)",
+    "licensor": "Emmi AI",
+    "licence_url": "https://github.com/Emmi-AI/noether/blob/main/LICENSE.txt",
+    "restriction": ("use only for testing, research, personal or evaluation purposes in non-production environments; "
+                    "the software, its derivatives and its model outputs shall not be supplied in the course of a "
+                    "commercial activity, including through a hosted or managed service (§3.2)"),
+    "governing_law": "Austria (§8.1)",
+    "weights": "AB-UPT",
+    "weights_licence": "CC-BY-NC-4.0",
+    "weights_url": "https://huggingface.co/EmmiAI/AB-UPT",
+    "version": "2026.4.0",
+    "checked_at": "2026-12-10",
+}
+
 NOETHER_NOTICE = (
     "Noether (emmiai-noether) and the Emmi AI pretrained weights are RESEARCH ONLY in "
-    "PINNeAPPle: the Noether framework is distributed under the Emmi Noether Public License, "
-    "which prohibits production use, and the AB-UPT weights are CC BY-NC 4.0 (licenses checked "
-    "on 2026-09-23). Do not use this integration to train, serve or deliver models or services "
-    "to clients."
+    "PINNeAPPle: the framework is distributed under the Emmi AI Non-Production License (ENPL), "
+    "adapted from Mistral AI's MNPL, which allows use only for testing, research, personal or "
+    "evaluation in non-production environments and forbids supplying the software, its "
+    "derivatives or its model outputs in the course of a commercial activity, including through "
+    "a hosted or managed service (§3.2); the AB-UPT weights are CC BY-NC 4.0 (licences read on "
+    "2026-12-10, see NOETHER_LICENCE). Do not use this integration to train, serve or deliver "
+    "models or services to clients."
 )
+
 
 
 class ResearchOnlyWarning(UserWarning):

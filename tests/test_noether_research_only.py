@@ -4,7 +4,10 @@ import warnings
 import pytest
 
 from pinneapple_neural._licencas import (
-    ResearchOnlyError, ResearchOnlyWarning, commercial_mode, require_research_use,
+    ResearchOnlyError,
+    ResearchOnlyWarning,
+    commercial_mode,
+    require_research_use,
 )
 
 

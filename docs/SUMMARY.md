@@ -32,6 +32,7 @@
   * [One registry for every extensible object type](core_concepts/registry.md)
   * [The analysis contract: what a calculation takes and how it words its finding](core_concepts/analysis_contract.md)
   * [Plugins: what installing one does, and what it does not guarantee](core_concepts/plugins.md)
+  * [The Noether bridge: research comparisons, and nothing that reaches a client](core_concepts/noether_bridge.md)
   * [The physical data graph: from a prediction back to the problem](core_concepts/physical_data_graph.md)
   * [Datasets and models: the registry](core_concepts/datasets_and_models.md)
   * [PhysicsOptimizer](core_concepts/physics_optimizer.md)

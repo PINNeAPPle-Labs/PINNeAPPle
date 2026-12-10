@@ -67,6 +67,7 @@ SECTION_OF: dict[str, str] = {
     "lib.antenna.open_study": "solvers",
     "train.pinn": "physics_ai", "train.finetune": "physics_ai", "transfer.pinn": "physics_ai",
     "meta.learn": "physics_ai", "gnn.meshgraphnet": "physics_ai", "surrogate.train": "physics_ai",
+    "lpm.design_space": "physics_ai",
     "lib.model.architecture": "physics_ai", "terramechanics.zoo_surrogate": "physics_ai",
     "surrogate.study": "surrogates", "surrogate.hpo": "surrogates", "rom.fit": "surrogates",
     "lib.rom.compare": "surrogates", "lib.rom.parametric_pod": "surrogates",

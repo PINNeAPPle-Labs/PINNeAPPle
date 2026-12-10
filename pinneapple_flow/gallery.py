@@ -67,6 +67,19 @@ GROUPS: dict[str, dict[str, Any]] = {
             "multiphysics_coupling": {"flow": "multiphysics_coupling", "quick": {}},
         },
     },
+    "analyses": {
+        "title": "Analyses: the registry as flows",
+        "description": "The library's declared analyses as flow nodes (#1696). A node's form is the analysis's own "
+                       "card -- its inputs with their unit and the range the model holds in, prefilled from its "
+                       "example -- its output ports are the outputs it declares, and its step outcome is the status "
+                       "it returns: a case it cannot answer does not run instead of failing. This entry wires two of "
+                       "them, the Darcy friction factor into the Darcy-Weisbach pressure drop, so the number the "
+                       "first one returns and the second one takes is one edge of the flow.",
+        "domain": "engineering",
+        "entries": {
+            "analysis_chain": {"flow": "analysis_chain", "quick": {}},
+        },
+    },
 }
 
 

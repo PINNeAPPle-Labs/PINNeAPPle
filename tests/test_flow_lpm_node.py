@@ -93,6 +93,21 @@ def test_the_quick_configuration_finishes_in_seconds(run):
     assert ctx.metrics["train_seconds"] < 120
 
 
+def test_it_runs_on_the_real_node_context_and_its_decision_is_a_registered_rule(tmp_path):
+    """O contexto falso acima aceita qualquer ``decide``; o de verdade recusa um id de regra que não existe, e foi
+    assim que o nó quebrou no Studio depois de o teste passar aqui."""
+    from pinneapple_flow.rules import RULES
+    from pinneapple_flow.runtime import NodeContext
+
+    ctx = NodeContext("lpm", "lpm.design_space", tmp_path, lambda _m: None)
+    out = lpm_design_space(ctx, {}, dict(QUICK))
+    assert 0.0 < out["metrics"]["held_out_rel_l2"] < 1.0
+    decisions = ctx.report["decisions"]
+    assert decisions, "the node's choice of architecture and budget is not recorded"
+    assert decisions[0]["decided_by"] == {"kind": "rule", "id": "lpm.design_space"}
+    assert "lpm.design_space" in RULES
+
+
 def test_it_returns_the_model_so_the_next_node_can_use_it(run):
     _, out = run
     assert out["model"] is not None and hasattr(out["model"], "predict")

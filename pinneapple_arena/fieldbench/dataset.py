@@ -34,6 +34,11 @@ What the file is asked to be honest about, because a benchmark that guesses is n
 * **the split**, either explicit case ids or fractions drawn **by geometry id**, so two runs of the same shape never
   land on opposite sides of the split. Leakage is refused, not warned about.
 
+An optional fifth block puts the **shape** in the design vector: ``"geometry": {"dxf": "geom/{geometry_id}.dxf"}``.
+Each outline is read once and turned into the fixed descriptor of :mod:`.geometry` (area, perimeter, compactness,
+aspect, gyration radius…) which travels as further channels — how a family of CAD outlines becomes a parametric
+study without remeshing anything, and how a case gains a descriptor it did not have to tabulate by hand.
+
 Reading is three formats out of the box: ``npz`` (one array file per case), ``csv`` (one table per case, columns
 named) and ``vtk``/``vtu`` through pyvista when it is installed. A format this module does not read raises with the
 list of the ones it does, instead of returning a plausible zero.
@@ -84,8 +89,10 @@ class OpenDatasetSpec:
     cases: tuple[dict[str, Any], ...]
     splits: dict[str, Any]
     time: str | None = None
+    geometry: dict[str, Any] = field(default_factory=dict)
     description: str = ""
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
+    _shapes: dict[str, list[float]] = field(default_factory=dict, repr=False, compare=False)
 
     # -- reading ----------------------------------------------------------------------------------------------
 
@@ -114,6 +121,7 @@ class OpenDatasetSpec:
             cases=tuple(raw.get("cases") or ()),
             splits=dict(raw.get("splits") or {}),
             time=raw.get("time"),
+            geometry=dict(raw.get("geometry") or {}),
             description=str(raw.get("description") or "").strip(),
             raw=raw,
         )
@@ -187,13 +195,43 @@ class OpenDatasetSpec:
             if len(values) <= 1:
                 problems.append(f"design[{key!r}] has the same value on every case; a constant channel is not a "
                                 "design parameter (drop it or vary it)")
-        problems += self._split_problems(ids, geometry_ids)
+        problems += self._geometry_problems(geometry_ids)
         for needed in ("coordinates", *self.fields):
             unit = self.units.get(needed)
             if not unit:
                 problems.append(f"units[{needed!r}] is required; use {UNKNOWN_UNIT!r} when the dataset cannot say")
             elif not isinstance(unit, str):
                 problems.append(f"units[{needed!r}] must be a string")
+        return problems + self._split_problems(ids, geometry_ids)
+
+    def _geometry_problems(self, geometry_ids: set[str]) -> list[str]:
+        """The optional ``geometry`` block: a DXF per geometry, read into shape channels of the design vector."""
+        if not self.geometry:
+            return []
+        template = self.geometry.get("dxf")
+        if not isinstance(template, str) or "{geometry_id}" not in template:
+            return ["geometry.dxf must be a path template that contains {geometry_id}, e.g. "
+                    "\"geom/{geometry_id}.dxf\" — one outline per geometry, not one per case"]
+        problems = []
+        for geometry_id in sorted(geometry_ids):
+            path = self._resolve(template.replace("{geometry_id}", geometry_id))
+            if not path.is_file():
+                problems.append(f"geometry.dxf: {template} resolves to {path.name} for geometry {geometry_id!r}, "
+                                "which does not exist")
+                continue
+            try:
+                from .geometry import DRAWS_GEOMETRY, read_outline
+                outline = read_outline(path)
+            except Exception as exc:
+                problems.append(f"geometry.dxf: {path.name} cannot be read ({type(exc).__name__}: {exc})")
+                continue
+            missing = {k: v for k, v in outline.ignored.items() if k in DRAWS_GEOMETRY}
+            if missing:
+                # annotations (text, dimensions) are harmless; an entity that draws the shape is not, because a shape
+                # read with a piece missing is not the shape the simulation ran on
+                problems.append(f"geometry.dxf: {path.name} draws with entities this reader does not read "
+                                f"({', '.join(f'{k} x{v}' for k, v in sorted(missing.items()))}); export the outline "
+                                "as LINE/LWPOLYLINE/CIRCLE/ARC, or drop the geometry block")
         return problems
 
     def _split_problems(self, ids: list[str], geometry_ids: set[str]) -> list[str]:
@@ -280,6 +318,7 @@ class OpenDatasetSpec:
         if not np.isfinite(values).all() or not np.isfinite(points).all():
             raise OpenDatasetError(f"{path.name}: the arrays carry NaN or infinite values")
         design = [float(case["design"][key]) for key in self.design]
+        design += self.shape_channels(case)
         extra = np.repeat(np.asarray(design, np.float32)[None, :], len(points), axis=0) if design else None
         times = arrays.get("times")
         return FieldSample(id=str(case["id"]), points=points, values=np.asarray(values, np.float32),
@@ -287,6 +326,33 @@ class OpenDatasetSpec:
                            meta={"geometry_id": str(case.get("geometry_id") or case["id"]),
                                  "design": {k: float(case["design"][k]) for k in self.design},
                                  "units": dict(self.units), "source": str(path.name)})
+
+    def shape_channels(self, case: dict[str, Any]) -> list[float]:
+        """The DXF shape descriptor of this case's geometry, in ``DESCRIPTOR_NAMES`` order (empty without a block).
+
+        This is what makes a corpus of outlines parametric without remeshing: the numbers travel in the design vector
+        the model already reads, so a geometry the model never saw is a new row of channels, not a new file format."""
+        if not self.geometry:
+            return []
+        from .geometry import DESCRIPTOR_NAMES, read_outline, shape_descriptor
+
+        geometry_id = str(case.get("geometry_id") or case["id"])
+        cached = self._shapes.get(geometry_id)
+        if cached is None:
+            template = str(self.geometry["dxf"])
+            outline = read_outline(self._resolve(template.replace("{geometry_id}", geometry_id)))
+            descriptor = shape_descriptor(outline)
+            cached = [float(descriptor[name]) for name in DESCRIPTOR_NAMES]
+            self._shapes[geometry_id] = cached
+        return list(cached)
+
+    def design_channel_names(self) -> list[str]:
+        """Every channel of the design vector, in order: the declared parameters, then the DXF shape numbers."""
+        names = list(self.design)
+        if self.geometry:
+            from .geometry import DESCRIPTOR_NAMES
+            names += [f"dxf_{name}" for name in DESCRIPTOR_NAMES]
+        return names
 
     def resolve_splits(self) -> dict[str, list[str]]:
         """The partition of case ids, drawn by geometry when the description gives fractions."""
@@ -323,6 +389,12 @@ class OpenDatasetSpec:
             path = self._resolve(case["path"])
             digest.update(str(case["id"]).encode("utf-8"))
             digest.update(_file_sha256(path).encode("ascii"))
+        if self.geometry:
+            template = str(self.geometry["dxf"])
+            for geometry_id in sorted({str(c.get("geometry_id") or c["id"]) for c in self.cases}):
+                digest.update(geometry_id.encode("utf-8"))
+                digest.update(_file_sha256(self._resolve(template.replace("{geometry_id}", geometry_id)))
+                              .encode("ascii"))
         return digest.hexdigest()
 
     def manifest(self) -> dict[str, Any]:
@@ -331,6 +403,8 @@ class OpenDatasetSpec:
                 "fields": dict(self.fields), "design": list(self.design), "units": dict(self.units),
                 "n_cases": len(self.cases),
                 "geometry_ids": sorted({str(c.get("geometry_id") or c["id"]) for c in self.cases}),
+                "design_channels": self.design_channel_names(),
+                "geometry": (dict(self.geometry) if self.geometry else {}),
                 "splits": {k: len(v) for k, v in self.resolve_splits().items()},
                 "fingerprint": self.fingerprint()}
 

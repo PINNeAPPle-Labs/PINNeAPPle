@@ -66,6 +66,26 @@ module reads.
 of every file it points at — or every problem, one per line, and exits 1. The fingerprint is what a result is filed
 under: the same fingerprint means the same data.
 
+### When the geometry is a drawing
+
+A parametric family usually arrives as CAD files, not as a table of shape parameters. One extra block puts the shape
+in the design vector without anyone tabulating it by hand:
+
+```json
+"geometry": {"dxf": "geom/{geometry_id}.dxf"}
+```
+
+Each outline is read once (`LINE`, `LWPOLYLINE`, `POLYLINE`, `CIRCLE`, `ARC` — a small dependency-free reader, see
+`geometry.py`) and turned into a fixed descriptor: bounding box, perimeter, area, area fraction, compactness, aspect,
+centroid, gyration radius, vertex density. Those travel as further channels, named `dxf_<field>`, after the declared
+parameters — a geometry the model never saw is a new row of channels, not a new file format.
+
+The block is strict about two things, because a silently partial outline is worse than no outline: the template must
+contain `{geometry_id}` (one outline per geometry, not per case), and an entity the reader does not draw — `SPLINE`,
+`INSERT`, `ELLIPSE`, 3-D faces — is an error. Annotations (`TEXT`, `DIMENSION`) are not. `python -m
+pinneapple_arena.fieldbench geometry outline.dxf` prints the descriptor of a single file, which is the fastest way to
+find out whether a CAD export is readable before describing a corpus with it.
+
 ## 2. The architecture table
 
 Two sources, one table, and the table never hides which is which:
@@ -135,10 +155,10 @@ of the workflow; the numbers of a 12-epoch run on 160 points are not a claim abo
 
 ## What this is not
 
-It does not read CAD. A DXF or a STEP file describes a shape, not a field: to train a field surrogate the case still
-has to arrive as points with values on them, which is what every CFD export gives. Deriving a geometry descriptor
-from DXF (so a case can be described by its outline instead of by a design table) is a separate piece of work and is
-not in this one.
+It does not read CAD into a mesh. A DXF gives the outline, and this layer uses it for what an outline can honestly
+give — the shape channels of a parametric study — plus boundary points when the field lives on the boundary. It does
+not turn a drawing into a volume mesh, and it does not interpolate a CFD solution onto a drawing: the case still has
+to arrive as points with values on them, which is what every CFD export already is.
 
 It is not the official score of any benchmark. The FluidsBench leaderboard, its evaluator and its package format are
 handled by `pinneapple_arena.fluidsbench`; this layer trains and compares, and the two meet at the model.

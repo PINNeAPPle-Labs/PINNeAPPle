@@ -48,6 +48,23 @@ Four things the description is made to be honest about, because a benchmark that
 `python -m pinneapple_arena.fieldbench validate dataset.json` prints the manifest — cases, split sizes, design, units,
 the fingerprint of the data — or the list of everything wrong with it, and exits 1.
 
+## When the geometry arrives as a drawing
+
+The example also writes three DXF outlines, one per volute, and describes them with one extra line:
+
+```json
+"geometry": {"dxf": "geom/{geometry_id}.dxf"}
+```
+
+Each outline becomes a fixed descriptor — bounding box, perimeter, area, compactness, aspect, centroid, gyration
+radius — that travels in the design vector as `dxf_*` channels, so the shape a simulation ran on reaches the model
+without anyone tabulating it by hand. The reader is small and dependency-free (LINE, LWPOLYLINE, POLYLINE, CIRCLE,
+ARC) and refuses an outline it cannot draw completely rather than returning half a shape:
+
+```bash
+python -m pinneapple_arena.fieldbench geometry geom/volute_a.dxf --points 128
+```
+
 ## The architectures
 
 `architectures` lists every row with its **source**: `pinneapple` for the models this repository implements,

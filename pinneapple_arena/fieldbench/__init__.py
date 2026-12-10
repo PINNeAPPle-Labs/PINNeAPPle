@@ -6,7 +6,8 @@ Three layers, on purpose:
 
 * the **benchmark** — containers, metrics, the trainer, the leaderboard of one seed (this module's original half);
 * the **open dataset** — ``OpenDatasetSpec``: somebody else's simulations described by a ``dataset.json`` instead of
-  by a module, with the units, the design vector and the split written down and checked (:mod:`.dataset`);
+  by a module, with the units, the design vector and the split written down and checked (:mod:`.dataset`), and an
+  optional DXF per geometry whose shape descriptor becomes further design channels (:mod:`.geometry`);
 * the **experiment** — ``run_experiment``: several architectures, equal wall-clock budget, repeated seeds, and the run
   filed on disk as config + metrics + leaderboard + report (:mod:`.experiment`), with the architecture table of
   :mod:`.library`, which bridges PhysicsNeMo instead of reimplementing it (:mod:`.external`).
@@ -20,6 +21,7 @@ Command line: ``python -m pinneapple_arena.fieldbench architectures | validate D
 """
 from .dataset import OpenDatasetError, OpenDatasetSpec
 from .experiment import ExperimentSettings, aggregate, run_experiment
+from .geometry import Outline, UnsupportedDxf, boundary_points, read_outline, shape_descriptor
 from .library import catalog as catalog_architectures
 from .library import resolve as resolve_architectures
 from .metrics import (
@@ -55,4 +57,5 @@ __all__ = ["FieldSample", "FieldDataset", "normalize_geometry", "subsample_nodes
            "extreme_of_field", "extreme_errors", "bootstrap_ci",
            "paired_bootstrap", "model_cost", "leaderboard", "score_model", "ModelScore", "PatchwiseProtocol",
            "OpenDatasetSpec", "OpenDatasetError", "ExperimentSettings", "run_experiment", "aggregate",
-           "catalog_architectures", "resolve_architectures"]
+           "catalog_architectures", "resolve_architectures",
+           "read_outline", "shape_descriptor", "boundary_points", "Outline", "UnsupportedDxf"]

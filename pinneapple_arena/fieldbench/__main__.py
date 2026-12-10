@@ -41,9 +41,29 @@ def _validate(args: argparse.Namespace) -> int:
     print(f"{spec.name}: {manifest['n_cases']} case(s), {len(manifest['geometry_ids'])} geometry id(s)")
     print(f"  splits: {manifest['splits']}")
     print(f"  design: {', '.join(spec.design) or 'none'}")
+    if spec.geometry:
+        extra = [name for name in spec.design_channel_names() if name not in spec.design]
+        print(f"  geometry: {spec.geometry.get('dxf')} -> {len(extra)} shape channel(s) ({', '.join(extra[:4])}…)")
     print(f"  fields: {', '.join(spec.fields)}")
     print(f"  units:  {', '.join(f'{k}={v}' for k, v in spec.units.items())}")
     print(f"  fingerprint: {manifest['fingerprint']}")
+    return 0
+
+
+def _geometry(args: argparse.Namespace) -> int:
+    from .geometry import DESCRIPTOR_NAMES, boundary_points, read_outline, shape_descriptor
+
+    outline = read_outline(args.path)
+    descriptor = shape_descriptor(outline)
+    print(f"{args.path}: {outline.n_polylines} polyline(s), {outline.n_vertices} vertices")
+    if outline.ignored:
+        print(f"  not read: {', '.join(f'{k} x{v}' for k, v in sorted(outline.ignored.items()))}")
+    for name in DESCRIPTOR_NAMES:
+        print(f"  {name:<22} {descriptor[name]:.6g}")
+    if args.points:
+        points = boundary_points(outline, args.points, scale=args.scale)
+        print(f"  boundary points ({args.points}, scale {args.scale!r}): {points.shape}")
+        print("  " + "  ".join(f"({x:.3f}, {y:.3f})" for x, y in points[:5]) + ("  …" if len(points) > 5 else ""))
     return 0
 
 
@@ -79,6 +99,12 @@ def main(argv: list[str] | None = None) -> int:
     p_val = sub.add_parser("validate", help="check a dataset.json against the open dataset contract")
     p_val.add_argument("dataset")
     p_val.set_defaults(func=_validate)
+
+    p_geo = sub.add_parser("geometry", help="read a 2-D DXF: the shape descriptor, and optionally boundary points")
+    p_geo.add_argument("path")
+    p_geo.add_argument("--points", type=int, default=0, help="also resample the outline to this many points")
+    p_geo.add_argument("--scale", default="chord", choices=("chord", "raw"))
+    p_geo.set_defaults(func=_geometry)
 
     p_run = sub.add_parser("run", help="train every requested architecture on a dataset and file the result")
     p_run.add_argument("dataset")

@@ -45,9 +45,9 @@ from . import closed_form, mechanical, metrics, pde_environment, pinn_solver, sy
 from .mechanical import ChainSystem, Damage, MassSpringDamper, Response
 from .physical_problem import (
     PARAMETER_ROLES,
-    Constraint,
-    Fidelity,
-    Objective,
+    Constraint,  # noqa: F401 -- re-exported (pinneapple re-exports these)
+    Fidelity,  # noqa: F401 -- re-exported (pinneapple re-exports these)
+    Objective,  # noqa: F401 -- re-exported (pinneapple re-exports these)
     Parameter,
     PhysicalProblem,
     Quantity,
@@ -59,7 +59,7 @@ pinn        = pinn_solver
 symbolic    = symbolic_pde
 
 # ── pde_environment re-exports ────────────────────────────────────────────────
-from .pde_environment import (
+from .pde_environment import (  # noqa: E402 -- staged re-export, after the aliases
     SST_CONSTS,
     ConditionSpec,
     DataConstraint,
@@ -111,18 +111,18 @@ from .pde_environment import (
 
 try:
     from .pde_environment import (
-        drill_pipe_torsion_default,
-        linear_elasticity_3d,
-        plane_strain_2d_default,
-        plane_stress_2d_default,
-        thermoelasticity_2d_default,
-        von_mises_2d_default,
+        drill_pipe_torsion_default,  # noqa: F401 -- re-exported when the preset is built
+        linear_elasticity_3d,  # noqa: F401 -- re-exported when the preset is built
+        plane_strain_2d_default,  # noqa: F401 -- re-exported when the preset is built
+        plane_stress_2d_default,  # noqa: F401 -- re-exported when the preset is built
+        thermoelasticity_2d_default,  # noqa: F401 -- re-exported when the preset is built
+        von_mises_2d_default,  # noqa: F401 -- re-exported when the preset is built
     )
 except ImportError:
     pass
 
 # ── pinn_solver re-exports ────────────────────────────────────────────────────
-from .pinn_solver import (
+from .pinn_solver import (  # noqa: E402 -- staged re-export, after the aliases
     OPENFOAM_SYMM_TENSOR_PAIRS,
     AdaptiveWeights,
     CorrelatedLatentField,
@@ -136,12 +136,12 @@ from .pinn_solver import (
     mean_covariance_loss,
     sample_latent,
 )
-from .symbolic_pde import (
+from .symbolic_pde import (  # noqa: E402 -- staged re-export, after the aliases
     DirichletBC as SymbolicDirichletBC,
 )
 
 # ── symbolic_pde re-exports ───────────────────────────────────────────────────
-from .symbolic_pde import (
+from .symbolic_pde import (  # noqa: E402 -- staged re-export, after the aliases
     HardBC,
     MultiPeriodicBC,
     PeriodicBC,
@@ -149,7 +149,7 @@ from .symbolic_pde import (
     auto_residual,
     pde_from_sympy,
 )
-from .symbolic_pde import (
+from .symbolic_pde import (  # noqa: E402 -- staged re-export, after the aliases
     NeumannBC as SymbolicNeumannBC,
 )
 

@@ -243,8 +243,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\n[3/6] THE TRAINING — {len(requested)} architectures × {len(seeds)} seed(s), "
           f"up to {epochs} epochs and {budget:g} s per model")
     if args.quick:
-        print("      (quick mode: 12 epochs and 20 s per model — everything below holds for THIS budget; the number of "
-              "a model trained for real comes without --quick)")
+        print(f"      (quick mode: {epochs} epochs and {budget:g} s per model — everything below holds for THIS budget; "
+              "the number of a model trained for real comes without --quick)")
     result = run_experiment(spec, architectures=requested,
                             settings=ExperimentSettings(epochs=epochs, seeds=seeds, budget_seconds=budget,
                                                         n_boot=400, max_nodes=1200),

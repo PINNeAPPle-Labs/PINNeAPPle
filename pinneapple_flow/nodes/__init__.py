@@ -10,6 +10,7 @@ from . import (  # noqa: F401
     data,
     futures,
     immersed,
+    lpm,
     methods,
     physics_learning,
     presets,

@@ -65,36 +65,59 @@ With inverse problem
         "inverse": {"enabled": True, "params": ["re"], "n_iters": 1000},
     })
 """
+from .arena import Arena, physics_aware_rank, rank_by_accuracy
 from .config import (
     ArenaConfig,
-    ProblemConfig,
-    ModelConfig,
-    NetworkConfig,
-    TrainingConfig,
-    OutputConfig,
-    InverseConfig,
-    UQConfig,
     DatasetConfig,
     DecisionConfig,
+    InverseConfig,
+    ModelConfig,
+    NetworkConfig,
+    OutputConfig,
+    ProblemConfig,
+    TrainingConfig,
+    UQConfig,
 )
-from .arena import Arena, rank_by_accuracy, physics_aware_rank
-from .problems import get_problem, list_problems, list_problems_by_domain, ArenaProblem, register_problem
+from .custom_builder import EasyArenaProblem, define_problem
+from .dataset_bench import (
+    DATASET_PRESETS,
+    benchmark_dataset,
+    get_benchmark_preset,
+    list_benchmarks,
+)
+from .dataset_problems import DatasetProblem
+from .decision_mode import ArenaDecisionReport, ArenaExecutor, run_decision_mode
+from .draft import ArenaDraft, draft_arena_config
 from .model_factory import (
     build_model,
-    is_pinn_model,
     is_graph_model,
-    is_operator_model,
     is_inverse_model,
+    is_operator_model,
+    is_pinn_model,
+)
+from .nas import (
+    DEFAULT_CANDIDATES,
+    ArchitectureCandidate,
+    ArchitectureSearchSpace,
+    NASResult,
+    search_architecture,
+)
+from .problems import (
+    ArenaProblem,
+    get_problem,
+    list_problems,
+    list_problems_by_domain,
+    register_problem,
 )
 from .trainer import (
     TrainResult,
+    evaluate_model,
+    load_pinneapple_dataset,
+    run_inverse,
+    run_uq,
+    train_graph,
     train_pinn,
     train_supervised,
-    train_graph,
-    evaluate_model,
-    run_uq,
-    run_inverse,
-    load_pinneapple_dataset,
 )
 from .visualizer import (
     plot_field_comparison,
@@ -102,23 +125,6 @@ from .visualizer import (
     plot_metrics_table,
     plot_streamlines,
     plot_uq,
-)
-from .custom_builder import define_problem, EasyArenaProblem
-from .draft import ArenaDraft, draft_arena_config
-from .dataset_problems import DatasetProblem
-from .dataset_bench import (
-    DATASET_PRESETS,
-    benchmark_dataset,
-    list_benchmarks,
-    get_benchmark_preset,
-)
-from .decision_mode import ArenaDecisionReport, ArenaExecutor, run_decision_mode
-from .nas import (
-    ArchitectureCandidate,
-    ArchitectureSearchSpace,
-    DEFAULT_CANDIDATES,
-    NASResult,
-    search_architecture,
 )
 
 __version__ = "0.2.0"
@@ -155,6 +161,8 @@ __all__ = [
     "DATASET_PRESETS", "benchmark_dataset", "list_benchmarks", "get_benchmark_preset",
     # field surrogates over many geometries (surface pressure, crash displacement sequences)
     "fieldbench",
+    # the surrogate factory: one object from a folder of simulations to a trained, verified model
+    "factory", "SurrogateFactory", "StudyResult", "FieldPredictor", "FactoryError",
     # architecture + hyperparameter search (NAS-over-a-fixed-catalog)
     "ArchitectureCandidate", "ArchitectureSearchSpace", "DEFAULT_CANDIDATES",
     "NASResult", "search_architecture",
@@ -162,5 +170,7 @@ __all__ = [
 
 # experimental (labs): see pinneapple_stability and docs/api_stability.md; nothing here changes behaviour
 from pinneapple_stability import warn_experimental as _warn_experimental  # noqa: E402
+
+from .factory import FactoryError, FieldPredictor, StudyResult, SurrogateFactory  # noqa: E402
 
 _warn_experimental(__name__)

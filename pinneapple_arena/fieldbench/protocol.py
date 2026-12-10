@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -236,7 +237,8 @@ def subsample_nodes(dataset: FieldDataset, max_nodes: int, seed: int = 0) -> Fie
 
 def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size: int = 2, lr: float = 1e-3,
                   device: str | None = None, patience: int = 10, seed: int = 0, standardize: bool = True,
-                  budget_seconds: float | None = None, verbose: bool = False, n_boot: int = 2000) -> dict:
+                  budget_seconds: float | None = None, verbose: bool = False, n_boot: int = 2000,
+                  keep_models: bool = False) -> dict:
     """Train and score every model spec on the dataset's splits; returns scores, predictions and the leaderboard.
 
     A spec is ``{"name", "family", "build": callable -> nn.Module, "uses_parts": bool, "uses_extra": bool,
@@ -246,7 +248,10 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
     is never a stand-in for another architecture.
 
     ``budget_seconds`` is the wall-clock budget each row is trained under (see ``trainer.train_field_model``), which
-    is what makes the table an equal-cost comparison rather than an equal-epoch one."""
+    is what makes the table an equal-cost comparison rather than an equal-epoch one.
+
+    ``keep_models`` keeps the trained module of every row in ``result["models"]`` — the model a benchmark scores is
+    also the model someone wants to call afterwards, and a benchmark that throws it away makes the caller retrain it."""
     from .trainer import predict_field_model, train_field_model
 
     ids_test = dataset.splits["test"]
@@ -254,6 +259,7 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
     scores: list[ModelScore] = []
     predictions: dict[str, list[np.ndarray]] = {}
     histories: dict[str, dict] = {}
+    models: dict[str, Any] = {}
     for spec in specs:
         model = spec["build"]()
         hist = train_field_model(model, dataset, train_ids=dataset.splits["train"], val_ids=dataset.splits["val"],
@@ -267,6 +273,8 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
                                     uses_extra=spec.get("uses_extra", True))
         predictions[spec["name"]] = preds
         histories[spec["name"]] = hist
+        if keep_models:
+            models[str(spec["name"])] = model
         cost = {"params_m": hist["params_m"], "latency_ms": hist["latency_ms"],
                 "throughput_per_s": hist["throughput_per_s"], "train_seconds": hist.get("train_seconds"),
                 "epochs_run": hist.get("epochs_run")}
@@ -276,7 +284,7 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
                                   strata=strata if len(set(strata)) > 1 else None))
         if verbose:
             print(f"{spec['name']}: Rel L2 {scores[-1].rel_l2:.4f}  R² {scores[-1].r2:.4f}")
-    return {"scores": scores, "predictions": predictions, "histories": histories,
+    return {"scores": scores, "predictions": predictions, "histories": histories, "models": models,
             "table": leaderboard(scores), "dataset": dataset.name, "n_test": len(ids_test)}
 
 

@@ -20,6 +20,10 @@ python -m pinneapple_arena.fieldbench run my-corpus/dataset.json \
     --architectures geotransolver,transolver,pointnet --epochs 60 --seeds 0,1,2 --budget 900 --out runs/mine
 ```
 
+The three pieces below are the library layer, and this page documents them one by one. If you would rather not compose
+them yourself, [`pp.surrogates`](surrogate_factory.md) is the same run behind six calls: `.data(...)`,
+`.architectures(...)`, `.training(...)`, `.verification(...)`, `plan()`, `run()`.
+
 ## 1. The description
 
 A dataset is a directory and one file. The file says what the arrays are called, what they mean, what varies between

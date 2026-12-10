@@ -142,6 +142,7 @@
     * [Design studies: optimisers and verified candidates](guides/design_studies.md)
     * [Design studies as documents: templates, a sentence, one node](guides/design_study.md)
     * [Quality-diversity: a map of designs, and where a model fails](guides/quality_diversity.md)
+    * [The surrogate factory: a folder in, a model and a verdict out](guides/surrogate_factory.md)
     * [Colab notebooks](guides/colab_notebooks.md)
     * [PINNeAPPle from coding agents (MCP server)](guides/mcp_server.md)
     * [Cinematic flow films: a real wake, lit](guides/cinematic_flow.md)

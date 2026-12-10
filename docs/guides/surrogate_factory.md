@@ -20,9 +20,11 @@ print(result.report())                           # markdown: table, per-case err
 result.model("transolver").predict_case("g3_q0") # the field in physical units
 ```
 
-Measured on the demonstration corpus (six volutes × four flow rates, 60 epochs per row, CPU): transolver 3.97 % relative
-L2 on the untouched test split, geotransolver (PhysicsNeMo) 5.84 %, verdict `APPROVED` at a 5 % tolerance — 41 s for both
-rows. Numbers move between runs; the notebook reprints them.
+Measured on the demonstration corpus (six volutes × four flow rates, 60 epochs per row, CPU, four rows): transolver
+3.5 % mean relative L2 on the untouched test split, geotransolver (PhysicsNeMo) 5.8 %, edgeconv 14.7 %, pointnet 38.0 %,
+verdict `APPROVED` at a 5 % tolerance — 73 s for the four. The spread is the measurement: global pooling loses where
+each point is, so the point rows fall behind on a field that varies across the domain. Numbers move between runs; the
+notebook reprints them.
 
 ## The six calls
 
@@ -109,6 +111,27 @@ a new file format and not a retraining requirement.
 
 `result.write(folder)` puts `report.md` and `study.json` on disk. `result.report()` returns the same markdown, with the
 table, the error per geometry, the gates, the warnings and one sentence on whether the run can conclude.
+
+## The field in 3-D
+
+The prediction is a point cloud with values, so it draws itself: a relief surface per case, simulation and surrogate on
+one colour scale, and the difference beside them. For the interactive view — the one the aircraft and CFD cases use —
+the surfaces go into `Scene` and out through `pp.viz.web_viewer`, one self-contained HTML page with three.js vendored
+(no server, no internet):
+
+```python
+from pinneapple_tools.visualization.studio import Scene, Surface
+
+scene = Scene([Surface(name="simulation", vertices=V_ref, faces=tri.triangles,
+                       fields={"pressure [Pa]": truth}),
+               Surface(name="surrogate", vertices=V_pred, faces=tri.triangles,
+                       fields={"pressure [Pa]": pred})],
+              axes="z_up", title="pump — pressure [Pa]")
+pp.viz.web_viewer(scene, "viewer/", single_file=True)      # viewer/index.html
+```
+
+`Surface.fields` is one value per vertex; a field name that appears on two surfaces shares one colour range, which is
+what makes the side-by-side comparison honest. Notebook 08 runs both views.
 
 ## When there is no data yet
 

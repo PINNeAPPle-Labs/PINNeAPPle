@@ -13,8 +13,14 @@ import numpy as np
 
 from pinneapple_core.workflows import StepFailed
 
-PINN_ARCHITECTURES = Literal["modified_mlp", "vanilla_pinn", "siren", "hash_grid_mlp", "vpinn", "xtfc", "pielm",
-                             "elm", "rbf", "neural_gp", "bench_res_mlp", "bench_fourier_mlp"]
+#: Architectures ``pp.solve(..., "pinn")`` can *train*: every one of them has a trainable parameter at build time.
+#: ``elm`` is not here on purpose -- it freezes every parameter (``W_out`` is written by ``fit()`` alone), so gradient
+#: descent leaves it at zero and the old entry returned the zero field with a loss history that looked like a run.
+#: ``xtfc`` is spelled ``xtfc_pinn``: the measured X-TFC is the *solver* (``pinneapple_simulation.numerical_solvers``
+#: ``.xtfc_pde`` / ``xtfc_general``, catalog S8, validated against closed forms), and this key is the TFC-constrained
+#: torch architecture, which is a different thing that happens to share the name.
+PINN_ARCHITECTURES = Literal["modified_mlp", "vanilla_pinn", "siren", "hash_grid_mlp", "vpinn", "xtfc_pinn", "pielm",
+                             "rbf", "neural_gp", "bench_res_mlp", "bench_fourier_mlp"]
 SOILS = Literal["GRC-1", "JSC-1A", "Ding2011-TYII", "FJS-1/Hurrell2025", "KLS-1", "Apollo-lunar"]
 MESHLESS_DOMAINS = Literal["square", "lshape", "disk", "annulus", "plate_hole"]
 

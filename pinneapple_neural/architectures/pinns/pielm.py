@@ -1,5 +1,17 @@
 from __future__ import annotations
-"""Physics-informed extreme learning machine for fast PINN training."""
+"""Physics-informed extreme learning machine for fast PINN training.
+
+Two things share the name PIELM, and they are not the same method:
+
+* the class here -- a one-hidden-layer network with frozen random weights and a readout (``Beta``) that
+  :meth:`PIELM.fit_ridge` writes in closed form from **data**. When it is trained as a PINN (``pp.solve(...,
+  "pinn", architecture="pielm")``) the readout is updated by gradient descent on the physics loss instead, because
+  that path has no target values to fit; that is a one-layer ELM network, not the closed-form solve;
+* the published PIELM (Dwivedi & Srinivasan, arXiv:1907.03507, Neurocomputing 391 (2020) 96-118) -- constraints and
+  residual rows assembled and solved by least squares -- which lives in
+  :func:`pinneapple_simulation.numerical_solvers.xtfc_general.solve_xtfc` with ``constraints="rows"``. That is the
+  implementation the reproduction numbers in ``examples/reproductions/deflorio2024`` come from.
+"""
 
 from typing import Dict, List, Optional, Callable, Any, Tuple
 

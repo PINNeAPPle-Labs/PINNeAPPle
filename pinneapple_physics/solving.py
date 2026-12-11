@@ -301,7 +301,8 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
 
     An unknown option raises ``TypeError``, and an explicit size the architecture cannot take (``n_layers`` for the
     single-layer ``elm``, both for ``rbf``, ...) warns: a silently ignored option trains a different model from the
-    one asked for."""
+    one asked for. An architecture with no trainable parameter at build time (``elm``, whose readout only ``fit()``
+    writes) raises ``NotSupported`` instead of running an Adam loop over nothing and returning the zero field."""
     import torch
 
     import pinneapple_neural.architectures  # noqa: F401  (registers the model zoo)
@@ -334,6 +335,24 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
         import warnings
         warnings.warn(f"architecture '{architecture}' does not take {ignored}: they are ignored and it builds its own "
                       f"size", UserWarning, stacklevel=3)
+    # A closed-form architecture freezes its readout (``elm`` freezes every parameter, including ``W_out``, which
+    # only ``fit()`` writes). Adam over an empty parameter list is a no-op, so this path used to return the zero
+    # field with a loss history that looked like a run that had converged to u = 0: the exact failure the
+    # ``architecture is not gradient-trained`` guard below exists to refuse. Measured before the guard: ``u`` was
+    # 0.000e+00 everywhere on ``burgers_1d``, at any epoch count.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    if not trainable:
+        from pinneapple_core.errors import NotSupported
+
+        raise NotSupported(
+            f"architecture '{architecture}' has no trainable parameter before fit(): gradient descent cannot "
+            f"change it, so the solution would be identically zero with a loss curve that looks like a run",
+            fix="use a gradient-trained architecture ('modified_mlp', 'siren', 'vanilla_pinn', ...); for a "
+                "closed-form readout use the path that actually fits it -- "
+                "pinneapple_simulation.numerical_solvers.xtfc_general.solve_xtfc(..., constraints='rows') for a "
+                "physics-informed least-squares solve, or pinneapple_arena.pointwise (CLOSED_FORM) for a "
+                "supervised one",
+            docs="docs/guides/pinn_validation.md")
     t0 = time.perf_counter()
     # The fixture brings its own ctx (the tag masks); a caller's ctx must not drop it, and the two
     # must not arrive as two keyword arguments.

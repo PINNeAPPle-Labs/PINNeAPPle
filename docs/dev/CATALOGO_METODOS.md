@@ -1,6 +1,4 @@
-# Catálogo de métodos do PINNeAPPle
-
-> Gerado por `scripts/build_method_status.py` a partir de `pinneapple_catalog/methods.py` e dos testes. Não editar à mão: rode o script de novo.
+/Users/yanbarros/Documents/GitHub/pinneapple-labs/PINNeAPPle/docs/dev/CATALOGO_METODOS.mdrtir de `pinneapple_catalog/methods.py` e dos testes. Não editar à mão: rode o script de novo.
 
 **Regra (D5 de `PEDIDOS_2026-09-24.md`):** ✅ = existe teste que compara o método com uma referência independente (solução fechada, solução manufaturada, valor publicado ou tabelado), na mesma função de teste. 🟡 = há teste, mas nenhum compara com referência. ⚪ = nenhum teste encontrado. Só ✅ entra na lista oficial (`validated_methods()`). O resto fica **pendente: paper + benchmark**; nenhum código foi apagado.
 
@@ -9,7 +7,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 | Categoria | ✅ | 🟡 | ⚪ |
 |---|---|---|---|
 | A. Solvers (S) | 36 | 13 | 1 |
-| B. Métodos de treino (T) | 4 | 17 | 2 |
+| B. Métodos de treino (T) | 6 | 18 | 2 |
 | C. Equações físicas (E) | 56 | 15 | 2 |
 | D. Problemas físicos (P) | 31 | 38 | 1 |
 
@@ -383,7 +381,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_neural/trainer/weight_scheduler.py`
 - **Referências no código:** McClenny & Braga-Neto, Self-Adaptive PINNs, arXiv:2009.04544 · Chen et al., GradNorm, ICML 2018, arXiv:1711.02257 · Wang, Yu & Perdikaris, When and why PINNs fail to train: an NTK perspective, arXiv:2007.14527
 
-### T10 — Domain decomposition: XPINN, DoMINO/D3M
+### T10 — Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO)
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/pinneapple_analysis/test_architecture_recommendation.py::test_scarce_data_no_solver_recommends_pinn`; `PINNeAPPle/tests/pinneapple_neural/test_pinn_architectures_core_contracts.py::test_xpinn_interface_loss_vanishes_for_identical_subnets`; `PINNeAPPle/tests/pinneapple_physics/test_pinn_solver_pieces_core_contracts.py::test_domino_partition_and_blending` (+1)
 - **Código:** `pinneapple_neural/architectures/pinns/xpinn.py`, `pinneapple_physics/pinn_solver/domino.py`
@@ -456,11 +454,11 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_arena/autoresearch.py`
 - **Referências adicionadas:** karpathy/autoresearch (MIT), https://github.com/karpathy/autoresearch
 
-### T22 — Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, ensemble UQ, OOD score, fine-tuning)
+### T22 — Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, ensemble UQ, OOD score, fine-tuning, query-to-surface attention, batched design-space training)
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/test_lpm.py::test_query_independence_permutation_and_subsets`
 - **Código:** `pinneapple_neural/lpm.py`
-- **Referências no código:** Luminary, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026) · Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, arXiv:2006.10739 · Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114 · Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474
+- **Referências no código:** Luminary, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026) · Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, arXiv:2006.10739 · Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114 · Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474 · Wu, Hao, Liu et al., Transolver: a fast transformer solver for PDEs on general geometries, ICML 2024, arXiv:2402.02366 · Herde et al., GeoTransolver: geometry-aware transformer for PDE solving, 2025, arXiv:2507.13822 · Gao et al., AB-UPT: anchor-based universal physics transformer, 2025, arXiv:2505.18781
 - **Referências adicionadas:** Milne-Thomson, Theoretical Hydrodynamics, §9.61 (ellipse potential flow, benchmark reference)
 
 ### T23 — MultiAdam: per-loss-term Adam moments for multi-term PINN losses
@@ -468,6 +466,27 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Evidência:** `PINNeAPPle/tests/test_multiadam.py::test_poisson_with_badly_balanced_boundary_term_beats_adam`
 - **Código:** `pinneapple_neural/trainer/multiadam.py`
 - **Referências no código:** Yao, Su, Hao, Liu, Su & Zhu, MultiAdam: Parameter-wise Scale-invariant Optimizer for Multiscale Training of PINNs, ICML 2023, arXiv:2306.02816
+
+### T24 — FokasNets: Global Relation completion of missing boundary data inside PINN training
+- **Estado:** ✅ validado
+- **Evidência:** `PINNeAPPle/tests/test_fokasnets.py::test_lifted_laplacian_follows_the_chain_rule_of_eq_79`; `PINNeAPPle/tests/test_fokasnets.py::test_lifted_normal_derivative_is_the_gated_correction`
+- **Código:** `pinneapple_physics/fokasnets/global_relation.py`, `pinneapple_physics/fokasnets/square.py`, `pinneapple_physics/fokasnets/neural.py`
+- **Referências no código:** Georgiou, Shukla, Fokas & Karniadakis, FokasNets: Completing missing boundary data in PINNs and Operators via the Global Relation, arXiv:2611.33549 · Fokas, A unified approach to boundary value problems, SIAM 2008 (the Global Relation) · Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems
+- **Referências adicionadas:** Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) 113656 -- SSBroyden, the optimizer of Sec. 6.1
+
+### T25 — PIELM: physics-informed extreme learning machine (frozen random layer, readout solved in closed form)
+- **Estado:** ✅ validado
+- **Evidência:** `PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_is_refused_by_the_gradient_training_path_and_the_error_names_the_fix`; `PINNeAPPle/tests/test_pielm_elm_routing.py::test_pielm_proper_is_the_rows_mode_and_recovers_a_polynomial_exactly`
+- **Código:** `pinneapple_neural/architectures/pinns/pielm.py`, `pinneapple_simulation/numerical_solvers/xtfc_general.py`
+- **Referências no código:** Dwivedi & Srinivasan, Physics informed extreme learning machine (PIELM), arXiv:1907.03507; Neurocomputing 391 (2020) 96-118
+- **Referências adicionadas:** Calabrò, Fabiani & Siettos, Extreme learning machine collocation for elliptic PDEs with sharp gradients, arXiv:2012.05871 (CMAME 387 (2021) 114188) -- the weight sampling PIELM inherits · De Florio, Schiassi, Calabrò & Furfaro, PINNs for 2nd order ODEs with sharp gradients, J. Comput. Appl. Math. 436 (2024) 115396 -- the reproduction in examples/reproductions/deflorio2024
+
+### T26 — Extreme learning machine: random hidden layer, output weights by ridge regression
+- **Estado:** 🟡 testado, sem referência
+- **Evidência:** `PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_has_nothing_for_gradient_descent_to_move`; `PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_ridge_readout_solves_its_normal_equations`
+- **Código:** `pinneapple_neural/architectures/reservoir_computing/elm.py`
+- **Referências no código:** Huang, Zhu & Siew, Extreme learning machine: theory and applications, Neurocomputing 70 (2006) 489-501
+- **Referências adicionadas:** Huang, Zhou, Ding & Zhang, Extreme learning machine for regression and multiclass classification, IEEE Trans. Syst. Man Cybern. B 42 (2012) 513-529 (the ridge / regularised readout)
 
 
 ## C. Equações físicas (E)

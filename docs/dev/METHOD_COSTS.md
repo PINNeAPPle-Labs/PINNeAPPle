@@ -53,7 +53,7 @@ A wall time without its machine cannot be compared with anything, so it travels 
 
 Measured at `2026-11-25T13:41:40+00:00` on commit `556c526b6`.
 
-## Measured (29 of 216)
+## Measured (29 of 219)
 
 Each `id` is the key of that method's record in `pinneapple_catalog/method_costs.json`, where the per-size
 times with their interquartile range live.
@@ -88,14 +88,14 @@ times with their interquartile range live.
 | **S43** | Dimensional analysis: exact Buckingham pi groups, homogeneity checks, curve collapse | pinneapple_analysis.dynamics.dimensional.BuckinghamPiAnalyzer.analyze (pi groups by Rayleigh's method over n quantities, in exact Fractions) | n (quantities in the analysis) | 8, 12, 16, 20 | 2.38 | [0.89, 4.10] | 0.893 | n^3 | consistent | 189.1 ms | 638.4 KiB | — (not countable) |
 | **S46** | Koopman operator from data: exact / TLS DMD, EDMD, generator EDMD, ResDMD residuals | pinneapple_analysis.dynamics.koopman.DMD.fit (rank-8 exact DMD of a 32-state damped linear trajectory) | n (snapshots) | 2048, 8192, 32768 | 1.39 | [1.34, 1.47] | 0.975 | n | worse than declared | 156.2 ms | 52.0 MiB | — (not countable) |
 | **T1** | Base trainer: AMP, gradient accumulation, auto batch size, CUDA graphs, profiler | pinneapple_neural.trainer.trainer.Trainer.fit (one epoch of a 8-16-1 tanh MLP on CPU, batch 64) | n (training samples in the epoch) | 2048, 8192, 32768 | 0.55 | [0.52, 1.09] | 0.955 | n | consistent | 242.4 ms | 129.7 KiB | 1,245,184 (flop_counter) |
-| **T22** | Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, ensemble UQ, OOD score, fine-tuning) | pinneapple_neural.lpm.FourierEncoding.__call__ (the large-physics-model positional encoding over a point cloud) | n (query points) | 16384, 65536, 262144 | 1.08 | [0.91, 1.73] | 0.997 | n | consistent | 2.9 ms | 93.0 MiB | — (not countable) |
+| **T22** | Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, ensemble UQ, OOD score, fine-tuning, query-to-surface attention, batched design-space training) | pinneapple_neural.lpm.FourierEncoding.__call__ (the large-physics-model positional encoding over a point cloud) | n (query points) | 16384, 65536, 262144 | 1.08 | [0.91, 1.73] | 0.997 | n | consistent | 2.9 ms | 93.0 MiB | — (not countable) |
 
 The median time is the median over the sizes' medians, so it is the order of magnitude of one call, not one
 size; the per-size numbers (with the IQR) are in the JSON under `per_size`. The exponent is the log-log slope
 of time against `n` over the sizes listed, and `declared` is the complexity the probe says the method has,
 with `verdict` saying whether the fit agrees with it inside the interval.
 
-## Unmeasured (187 of 216)
+## Unmeasured (190 of 219)
 
 A closed set of blockers, so the gap can be counted and cannot be waved away:
 
@@ -107,7 +107,7 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | `needs_external_solver` | 1 | the work happens in a program the repository only bridges to (OpenFOAM, FEniCS, ANSYS, MATLAB, Modelica, MuJoCo, NVIDIA Newton, PICT) |
 | `needs_input` | 16 | the entry point needs a configuration a probe cannot synthesize on its own (a mesh, a material set, a geometry, a dataset, a boundary set) |
 | `needs_optional_package` | 3 | the module needs a package that is not a dependency of the library (jax, rebound, warp, pysr) |
-| `not_a_single_operation` | 20 | the cost is set by a loop or an orchestration the caller writes, so there is no one call whose time is the method's |
+| `not_a_single_operation` | 23 | the cost is set by a loop or an orchestration the caller writes, so there is no one call whose time is the method's |
 
 | id | method | blocker | why there is no number |
 |---|---|---|---|
@@ -142,7 +142,7 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | **T7** | Adaptive residual-based collocation | `needs_input` | adaptive collocation needs the residual it resamples, i.e. a trainer run to measure |
 | **T8** | Loss balancing: ReLoBRaLo, SoftAdapt, PCGrad, Augmented Lagrangian, Inverse Dirichlet, LR Annealing, AutoBalancer | `not_a_single_operation` | the loss balancers (ReLoBRaLo, SoftAdapt, PCGrad, ...) are scalar or gradient operations inside the training step: their cost is a fraction of the backward pass T1 measures |
 | **T9** | Weight schedulers: SA-PINN, GradNorm, LossRatio, NTK | `not_a_single_operation` | the weight schedulers (SA-PINN, GradNorm, LossRatio, NTK) run inside the training step, on quantities the backward pass produces |
-| **T10** | Domain decomposition: XPINN, DoMINO/D3M | `needs_input` | XPINN / DoMINO decompose the domain the user supplies into subdomains |
+| **T10** | Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO) | `needs_input` | XPINN / DoMINO decompose the domain the user supplies into subdomains |
 | **T11** | Inverse PINN (learnable physical parameters) | `needs_input` | the inverse PINN needs a data set to invert against |
 | **T12** | Gray-box + symbolic regression (PySR) | `needs_optional_package` | the gray-box path calls PySR, which is not installed here |
 | **T13** | Uncertainty: heteroscedastic, B-PINN, MC Dropout, deep ensembles | `not_a_single_operation` | heteroscedastic / B-PINN / MC-dropout / deep ensembles multiply the training cost by the number of samples or members |
@@ -155,6 +155,9 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | **T20** | Self-scaled quasi-Newton: BFGS / SSBFGS / SSBroyden (new, 2026-09-24) | `not_a_single_operation` | the self-scaled quasi-Newton step converges in one or two iterations whatever the parameter count is, so its cost is set by the caller's objective: a quadratic in 64, 256 and 1024 parameters all took 0.19 ms |
 | **T21** | Autoresearch loop (fixed-budget trials, keep/revert, random or LLM proposer) | `not_a_single_operation` | the autoresearch loop runs a budget of trials: the cost is the budget |
 | **T23** | MultiAdam: per-loss-term Adam moments for multi-term PINN losses | `not_a_single_operation` | MultiAdam keeps per-term moments inside the training step, so its cost is a fraction of the backward pass T1 measures |
+| **T24** | FokasNets: Global Relation completion of missing boundary data inside PINN training | `not_a_single_operation` | FokasNets completes the boundary data through the Global Relation inside every training step: the cost is a boundary quadrature over the Fourier modes, not a function of the sample count a probe would sweep |
+| **T25** | PIELM: physics-informed extreme learning machine (frozen random layer, readout solved in closed form) | `not_a_single_operation` | PIELM's closed-form solve is one least-squares problem over (collocation points x hidden units): two size axes, so a probe that swept one of them would report the other as the exponent |
+| **T26** | Extreme learning machine: random hidden layer, output weights by ridge regression | `not_a_single_operation` | the ELM readout is one ridge regression over (training rows x hidden units); the time is set by both and by the lstsq driver, so no single size axis describes it |
 | **E1** | Laplace | `definition` | equation definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **E2** | Poisson | `definition` | equation definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **E3** | Helmholtz | `definition` | equation definition: not an executable of its own, its cost belongs to the solver that discretizes it |

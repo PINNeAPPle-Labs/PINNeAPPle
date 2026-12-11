@@ -13,11 +13,11 @@ All 80+ model keys registered in ModelRegistry are supported:
 """
 from __future__ import annotations
 
-import torch.nn as nn
 from typing import Any
 
-from .config import ModelConfig, NetworkConfig
+import torch.nn as nn
 
+from .config import ModelConfig, NetworkConfig
 
 # ── lightweight fallback MLP ───────────────────────────────────────────────────
 
@@ -130,7 +130,7 @@ _PINN_TYPES = {
     "pinnsformer", "pinn_former",
     "vpinn", "variational_pinn",
     "xpinn",
-    "xtfc", "extreme_tfc",
+    "xtfc", "extreme_tfc", "xtfc_pinn",
     "physics_aware_neural_network", "pann",
     "structure_preserving_network", "spn",
 }
@@ -196,10 +196,12 @@ def build_model(cfg: ModelConfig, in_dim: int = 2, out_dim: int = 1,
         "gnn": "gnn",
         "mgn": "mesh_graph_net",
         "meshgraphnet": "mesh_graph_net",
-        "extreme_tfc": "xtfc",
+        # the Arena's "XTFC" is the TFC-constrained architecture, under its canonical registry key; the X-TFC that
+        # was measured against closed forms is the solver in pinneapple_simulation.numerical_solvers (catalog S8)
+        "extreme_tfc": "xtfc_pinn", "xtfc": "xtfc_pinn",
     }
     registry_key = _ALIASES.get(mtype, mtype)
-    if registry_key == "xtfc" and "activation" not in cfg.network.extra:
+    if registry_key == "xtfc_pinn" and "activation" not in cfg.network.extra:
         # X-TFC's random Fourier features (cos/sin) take no activation, and it refuses one rather than ignore it;
         # the NetworkConfig default ("tanh") is not a choice the user made, so it is not passed on
         kwargs.pop("activation", None)

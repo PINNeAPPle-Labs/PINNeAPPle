@@ -43,13 +43,14 @@ it. See ``docs/guides/jaxfluids.md``.
 What is measured
 ----------------
 Measured on 2026-12-11 on this machine (CPU, no GPU), ``jaxfluids`` 0.2.1 from git master ``b9774a1`` with
-``jax`` 0.10.2. The Sod shock tube to ``t = 0.2`` costs about 3 s wall per resolution and about 5 s for the first,
-which pays for the import and the trace. The L1 error against the exact solution falls from 7.192e-3 at 50 cells to
-3.972e-3, 2.040e-3 and 1.038e-3 at 100, 200 and 400 cells -- observed order 0.86, 0.96 and 0.97, first order as it
-must be in a norm taken over a discontinuity, whatever the order of the scheme. The gradient of a smooth functional
-with respect to the six initial-condition parameters agrees with a central finite difference to 2e-8 after one step
-and to 2.9e-3 after 200: the reverse pass drifts and the forward pass does not, see :func:`forward_and_grad`.
-``benchmarks/jaxfluids/RESULTS.md`` holds the tables and the commands that regenerate them.
+``jax`` 0.10.2. The Sod shock tube to ``t = 0.2`` costs 2.4 s to 2.9 s of wall clock per resolution from 100 to 400
+cells, and 4.0 s for the first, which pays for the import and the trace. The L1 error against the exact solution
+falls from 7.192e-3 at 50 cells to 3.972e-3, 2.040e-3 and 1.038e-3 at 100, 200 and 400 cells -- observed order
+0.86, 0.96 and 0.97, first order as it must be in a norm taken over a discontinuity, whatever the order of the
+scheme. The gradient of a smooth functional with respect to the six initial-condition parameters agrees with a
+central finite difference to 1.9e-8 after one step and to 2.9e-3 after 200: the reverse pass drifts and the forward
+pass does not, see :func:`forward_and_grad`. ``benchmarks/jaxfluids/RESULTS.md`` holds the tables and the commands
+that regenerate them.
 
 What it does not cover
 ----------------------
@@ -454,8 +455,8 @@ def read_solution(path: str | Path) -> dict[str, Any]:
                   "x_faces": np.asarray(faces, dtype=np.float64).reshape(-1) if faces is not None else None,
                   "density": density,
                   "pressure": pressure,
-                  "velocity": velocity.reshape(velocity.shape[-1], -1).T if velocity.ndim >= 4
-                  else velocity.reshape(-1, 1)}
+                  # one row per cell, one column per momentum component the case actually solved
+                  "velocity": velocity.reshape(-1, velocity.shape[-1])}
     if not (frames["density"].size == frames["pressure"].size == frames["x"].size):
         raise ValueError(f"{path}: {frames['x'].size} cell centres for {frames['density'].size} densities and "
                          f"{frames['pressure'].size} pressures")
@@ -643,17 +644,16 @@ class GradientResult:
 
 def _objective(functional: Callable[..., Any], problem: RiemannProblem, *, cells: int,
                x_range: tuple[float, float], numerical: dict[str, Any] | None, dt: float,
-               outer_steps: int) -> tuple[Callable[[Any], tuple[Any, Any]], Any]:
-    """``(objective, start)``: the traced map from the six parameters to the functional and the trajectory.
+               outer_steps: int) -> Callable[[Any], tuple[Any, Any]]:
+    """The traced map from the six parameters to the functional and the trajectory, built once.
 
-    Built once and shared by :func:`forward_and_grad` and :func:`forward_and_tangent`, so the reverse-mode gradient
-    and the forward-mode tangent are taken through exactly the same graph -- which is the only way the disagreement
-    between them reported in ``benchmarks/jaxfluids/RESULTS.md`` can be attributed to the differentiation and not to
-    two different setups.
+    Shared by :func:`forward_and_grad` and :func:`forward_and_tangent`, so the reverse-mode gradient and the
+    forward-mode tangent are taken through exactly the same graph -- which is the only way the disagreement between
+    them, reported in ``benchmarks/jaxfluids/RESULTS.md``, can be attributed to the differentiation and not to two
+    different setups.
     """
     _require_jaxfluids()
     _configure_precision()
-    import jax.numpy as jnp
     from jaxfluids.feed_forward.data_types import FeedForwardSetup
 
     if outer_steps < 1:
@@ -675,7 +675,7 @@ def _objective(functional: Callable[..., Any], problem: RiemannProblem, *, cells
         primitives = data["primitives"]
         return functional(primitives, times), (primitives, times)
 
-    return objective, jnp.asarray(problem.parameters, dtype=jnp.float64)
+    return objective
 
 
 def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, problem: RiemannProblem = Sod,
@@ -690,13 +690,15 @@ def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, prob
     the initial condition go in, the functional comes out, and ``jax.grad`` walks back through every step.
 
     **The number this returns agrees with a finite difference to about 1e-3 on a long horizon, not to machine
-    precision.** Measured on the Sod problem with a smooth quadratic functional: after one step the reverse-mode
-    gradient and a central difference agree to 2.5e-10, after 20 steps to 1.3e-7, after 100 to 4.1e-4 and after 200
-    (to ``t = 0.2``) to 2.9e-3 relative. The drift is the adjoint's, not the run's: :func:`forward_and_tangent`
-    (``jax.jvp``) through the same graph agrees with the same finite difference to 1e-8 at 200 steps. A scheme with
-    WENO weights, limiters and Riemann-solver switches is smooth only piecewise, and the reverse pass accumulates
-    those kinks while the tangent does not; the tables in ``benchmarks/jaxfluids/RESULTS.md`` are the measurement.
-    A caller who needs the derivative to better than that should use the tangent, or a shorter horizon.
+    precision.** Measured on the Sod problem with a smooth quadratic functional and a central difference at step
+    1e-6: after one step the reverse-mode gradient and the difference agree to 1.9e-8, after 5 steps to 1.7e-10,
+    after 20 to 1.7e-7, after 100 to 5.7e-4 and after 200 (to ``t = 0.2``) to 2.9e-3. The drift is the adjoint's,
+    not the run's: :func:`forward_and_tangent` (``jax.jvp``) through the same graph agrees with the same difference
+    to 2.0e-8 at 200 steps, and shrinking the difference's step moves it towards the tangent and never towards the
+    reverse-mode value. A scheme with WENO weights, limiters and Riemann-solver switches is smooth only piecewise,
+    and the reverse pass accumulates those kinks while the forward pass does not; the tables in
+    ``benchmarks/jaxfluids/RESULTS.md`` are the measurement. A caller who needs the derivative to better than that
+    should use the tangent, or a shorter horizon.
 
     The trajectory is returned alongside, so the same call answers "what did it do" and "which way does the answer
     move if the left density moves". With ``keep_trajectory=False`` only the scalars are kept, which is what a
@@ -704,11 +706,10 @@ def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, prob
     """
     _require_jaxfluids()
     import jax
-
-    objective, start = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
-                                  outer_steps=outer_steps)
     import jax.numpy as jnp
 
+    objective = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
+                           outer_steps=outer_steps)
     start = jnp.asarray(problem.parameters if params is None else params, dtype=jnp.float64)
     started = time.perf_counter()
     (value, (primitives, times)), gradient = jax.value_and_grad(objective, has_aux=True)(start)
@@ -737,11 +738,11 @@ def forward_and_tangent(functional: Callable[..., Any], *, direction: Any = None
     import jax
     import jax.numpy as jnp
 
-    objective, base = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
-                                 outer_steps=outer_steps)
-    point = jnp.asarray(base if params is None else params, dtype=jnp.float64)
+    objective = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
+                           outer_steps=outer_steps)
+    point = jnp.asarray(problem.parameters if params is None else params, dtype=jnp.float64)
     tangent = jnp.ones_like(point) if direction is None else jnp.asarray(direction, dtype=jnp.float64)
-    value, derivative = jax.jvp(lambda values: objective(values)[0], (point,), (tangent,))
+    _, derivative = jax.jvp(lambda values: objective(values)[0], (point,), (tangent,))
     return float(derivative)
 
 

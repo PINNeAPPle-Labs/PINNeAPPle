@@ -187,8 +187,8 @@ velocities off zero for the main table and measures that point separately.
 ## Run the measurements
 
 ```bash
-~/pp-jaxfluids/bin/python -m benchmarks.jaxfluids.sod_convergence        # about 15 s, four resolutions
-~/pp-jaxfluids/bin/python -m benchmarks.jaxfluids.gradient_check          # about 2 min, three derivatives
+~/pp-jaxfluids/bin/python -m benchmarks.jaxfluids.sod_convergence        # 16 s, four resolutions
+~/pp-jaxfluids/bin/python -m benchmarks.jaxfluids.gradient_check          # 2 min 10 s, three derivatives
 ~/pp-jaxfluids/bin/python -m benchmarks.jaxfluids.gradient_check --classic-sod
 ```
 

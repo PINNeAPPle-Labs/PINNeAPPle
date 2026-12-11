@@ -236,6 +236,20 @@ def _tiny_run(directory, *, cells: int = 24, end_time: float = 0.02):
                               case=jaxfluids.case_setup(problem, cells=cells, save_dt=end_time / 2))
 
 
+def test_the_version_the_bridge_was_measured_against_is_the_one_installed():
+    """A pin, not a formality: the reader reads one HDF5 layout and ``_feed_forward`` is one private signature.
+
+    When this fails the answer is to re-measure -- the case schema, the file layout and the trajectory the
+    differentiable path relies on are all read off the installed version -- and then to move the pin, never to
+    loosen this assertion.
+    """
+    pytest.importorskip("jaxfluids")
+    assert jaxfluids.version() == jaxfluids.PINNED_VERSION, (
+        f"the bridge was measured against jaxfluids {jaxfluids.PINNED_VERSION} ({jaxfluids.PINNED_COMMIT}); "
+        f"{jaxfluids.version()} is installed, so the reader, the case schema and the feed-forward signature "
+        f"have to be re-checked before the pin moves")
+
+
 def test_the_written_dictionaries_are_a_case_the_input_manager_accepts(tmp_path):
     """The round trip the issue asks for: our two dictionaries in, a ``SimulationManager`` out, no file edited."""
     pytest.importorskip("jaxfluids")

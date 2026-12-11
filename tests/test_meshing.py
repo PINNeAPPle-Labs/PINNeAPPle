@@ -1,13 +1,17 @@
-"""Geração de malha com o OpenFOAM: registro de ferramentas, blockMeshDict, snappyHexMeshDict e estudo de refino."""
+"""Geração de malha com o OpenFOAM: registro de ferramentas, blockMeshDict, snappyHexMeshDict, estudo de refino, e os
+dois critérios que decidem nível e recusa (requisito de refino local e resolução da tampa de um bocal)."""
 from __future__ import annotations
 
 import pytest
 
 from pinneapple_simulation.meshing import (
+    CELULAS_MINIMAS_POR_RECURSO,
+    Bocal,
     Caixa,
     Geometria,
     Refino,
     RefinoCaixa,
+    RequisitoRefino,
     SnappyConfig,
     aplicar_refino,
     detectar,
@@ -17,6 +21,7 @@ from pinneapple_simulation.meshing import (
     estudo_de_refino,
     nivel_para_resolver,
     tem,
+    validar_bocais,
 )
 
 
@@ -262,3 +267,275 @@ def test_aplicar_refino_divide_as_celulas_da_caixa(tmp_path):
     r = aplicar_refino(caso, RefinoCaixa("centro", (0.2, 0.2, 0.2), (0.8, 0.8, 0.8), nivel=2))
     assert r["ok"], open(r["log"]).read()[-800:]
     assert _celulas(caso) > antes
+
+
+# --- o critério antes do nível: "N células ao longo de d" -----------------------------------------------------------
+def test_requisito_refino_traduz_a_folga_de_4_mm_em_nivel_e_caixa():
+    """O caso da cortina: folga de 4 mm e célula de fundo de 2 mm dão 2 células; o requisito de 6 pede nível 2."""
+    cortina = RequisitoRefino("cortina", dimensao=0.004, centro=(0.0, 0.0, -2.0))
+    assert cortina.nivel(0.002) == 2                     # 2 mm / 2^2 = 0,5 mm -> 8 células na folga
+    assert cortina.celulas(0.002) == pytest.approx(8.0)
+    assert cortina.celulas(0.002) >= cortina.celulas_minimas
+    assert CELULAS_MINIMAS_POR_RECURSO == cortina.celulas_minimas
+
+    r = cortina.refino(0.002)
+    assert isinstance(r, Refino) and r.forma == "box" and r.nivel == 2 and r.modo == "inside"
+    assert r.minimo == pytest.approx((-0.008, -0.008, -2.008))          # meia_caixa padrão: 2·d = 8 mm
+    assert r.maximo == pytest.approx((0.008, 0.008, -1.992))
+    assert r.minimo[0] < -0.0 < r.maximo[0]                              # a caixa contém o centro
+
+    v = cortina.verificar(0.002)
+    assert v["ok"] and v["delta_x"] == pytest.approx(0.0005) and v["nivel"] == 2
+
+
+def test_requisito_refino_com_a_caixa_do_proprio_caso():
+    """A caixa anisotrópica do fundo entra pelo maior espaçamento — o critério é conservador, não otimista."""
+    caixa = Caixa(x=(0, 0.02), y=(0, 0.02), z=(0, 0.008), nx=10, ny=10, nz=2)      # 2 mm, 2 mm e 4 mm
+    furo = RequisitoRefino("furo", dimensao=0.004, celulas_minimas=3)              # 4 mm / 3 = 1,33 mm
+    assert furo.nivel(caixa) == 2 and furo.celulas(caixa) == pytest.approx(4.0)    # manda o lado de 4 mm
+    assert furo.nivel(0.002) == 1 and furo.celulas(0.002) == pytest.approx(4.0)    # com o fundo de 2 mm, um nível
+    assert RequisitoRefino("x", 0.004, meia_caixa=0.01).refino(0.002).maximo == pytest.approx((0.01, 0.01, 0.01))
+
+
+def test_requisito_refino_recusa_o_que_nao_descreve_um_recurso():
+    for ruim in (RequisitoRefino("x", 0.0), RequisitoRefino("x", -0.004), RequisitoRefino("x", 0.004, celulas_minimas=0),
+                 RequisitoRefino("x", 0.004, meia_caixa=0.0), RequisitoRefino("x", 0.004, modo="dentro")):
+        with pytest.raises(ValueError):
+            ruim.refino(0.002)
+    with pytest.raises(ValueError):
+        RequisitoRefino("x", 0.004).refino(0.0)           # sem célula de fundo não há nível
+
+
+# --- a tampa de um bocal: o tamanho que a malha não resolve é recusado ----------------------------------------------
+def test_bocal_conta_as_celulas_no_diametro_e_o_tamanho_maximo():
+    """Os números do caso da válvula: 20 mm de bocal contra 3,5 mm de fundo dão 5,71 células — abaixo do mínimo."""
+    entrada = Bocal("entrada", raio=0.010)
+    assert entrada.diametro == pytest.approx(0.020)
+    assert entrada.celulas(0.0035) == pytest.approx(5.714, abs=1e-3)
+    assert entrada.celulas(0.0025) == pytest.approx(8.0)                  # o --rapido de 2,5 mm passa
+    assert entrada.celulas(0.0025) >= CELULAS_MINIMAS_POR_RECURSO
+    assert entrada.delta_x_maximo() == pytest.approx(0.020 / 6)
+    assert entrada.nivel_necessario(0.0035) == 1                          # um nível de superfície já resolve
+    assert Bocal("entrada", 0.010, nivel=1).celulas(0.0035) == pytest.approx(11.428, abs=1e-3)
+
+
+def test_validar_bocais_recusa_a_celula_de_fundo_que_nao_resolve_a_tampa():
+    """O erro nomeia o raio do bocal e a célula de fundo, e diz o que fazer — antes de qualquer blockMesh."""
+    with pytest.raises(ValueError) as e:
+        validar_bocais(0.0035, [Bocal("entrada", raio=0.010)])
+    texto = str(e.value)
+    assert "entrada" in texto and "raio 10 mm" in texto and "célula de fundo 3.5 mm" in texto
+    assert "const/polyMesh/boundary" in texto.replace("constant/polyMesh/boundary", "const/polyMesh/boundary")
+    assert "nível 1" in texto                                             # o que fazer: refino de superfície
+
+    # o mesmo tamanho de fundo passa quando a tampa tem um nível de superfície
+    assert validar_bocais(0.0035, [Bocal("entrada", raio=0.010, nivel=1)])["ok"]
+    assert validar_bocais(0.0025, [Bocal("entrada", raio=0.010)])["ok"]
+    resumo = validar_bocais(0.0025, [Bocal("entrada", raio=0.010)])
+    assert resumo["bocais"][0]["celulas_no_diametro"] == pytest.approx(8.0)
+
+
+def test_validar_bocais_recusa_raio_e_celula_invalidos():
+    with pytest.raises(ValueError):
+        Bocal("b", 0.0).validar()
+    with pytest.raises(ValueError):
+        Bocal("b", 0.01, nivel=-1).validar()
+    with pytest.raises(ValueError):
+        validar_bocais(0.0, [Bocal("b", 0.01)])
+
+
+def test_snappy_recusa_o_dicionario_que_perderia_o_patch_do_bocal(tmp_path):
+    """O dicionário (o mesher) recusa; um bocal declarado sem o tamanho do fundo também não passa em silêncio."""
+    cfg = SnappyConfig(geometrias=[Geometria("a", "a.stl")], delta_x_fundo=0.0035, bocais=[Bocal("entrada", 0.010)])
+    with pytest.raises(ValueError, match="raio 10 mm"):
+        cfg.dict_texto()
+    with pytest.raises(ValueError, match="delta_x_fundo"):
+        SnappyConfig(geometrias=[Geometria("a", "a.stl")], bocais=[Bocal("entrada", 0.010)]).dict_texto()
+    # aceito com o refino de superfície na tampa, e o dicionário sai igual ao de antes do guarda
+    ok = SnappyConfig(geometrias=[Geometria("a", "a.stl")], delta_x_fundo=0.0035,
+                      bocais=[Bocal("entrada", 0.010, nivel=1)])
+    assert "refinementSurfaces" in ok.dict_texto() and "bocal" not in ok.dict_texto()
+
+
+    assert ok.dict_texto() == SnappyConfig(geometrias=[Geometria("a", "a.stl")]).dict_texto()   # só guarda, não muda
+
+
+# --- as duas coisas medidas numa malha de verdade -------------------------------------------------------------------
+_DOMINIO = 0.020                                                    # cubo de 20 mm
+_PLACA = {"x": (0.004, 0.016), "y": (0.004, 0.016), "z": (0.008, 0.010)}
+_FURO = {"centro": (0.010, 0.010), "raio": 0.002}                   # a folga fina: 4 mm de diâmetro
+_BOCAL = {"centro": (0.010, 0.010), "raio": 0.0015, "z": (0.0125, 0.0145)}   # 3 mm, dentro de uma célula de 4 mm
+# 1 mm de diâmetro, fora do centro da célula de fundo de 4 mm: o snappy nem vê a tampa (é a falha que o guarda evita)
+_BOCAL_MIUDO = {"centro": (0.009, 0.009), "raio": 0.0005, "z": (0.0128, 0.0136)}
+
+
+def _tri(V, F, a, b, c, referencia):
+    """Um triângulo do STL com a normal virada para o lado de ``referencia`` (o snappy quer normais para fora)."""
+    import numpy as np
+
+    a, b, c = np.asarray(a, float), np.asarray(b, float), np.asarray(c, float)
+    if float(np.dot(np.cross(b - a, c - a), np.asarray(referencia, float))) < 0:
+        b, c = c, b
+    i = len(V)
+    V.extend([a, b, c])
+    F.append((i, i + 1, i + 2))
+
+
+def _stl_placa_com_furo(n=48) -> bytes:
+    """STL de uma placa com um furo passante — a folga fina do caso, sem precisar de CAD."""
+    import numpy as np
+
+    from pinneapple_design.geometry_library.exporters import stl_bytes
+
+    (ax, bx), (ay, by), (z0, z1) = _PLACA["x"], _PLACA["y"], _PLACA["z"]
+    (cx, cy), r = _FURO["centro"], _FURO["raio"]
+    V, F = [], []
+    th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    dx, dy = np.cos(th), np.sin(th)
+    t = np.minimum(np.where(dx > 0, (bx - cx) / np.where(dx == 0, 1, dx), (ax - cx) / np.where(dx == 0, -1, dx)),
+                   np.where(dy > 0, (by - cy) / np.where(dy == 0, 1, dy), (ay - cy) / np.where(dy == 0, -1, dy)))
+    c0 = np.column_stack([cx + r * dx, cy + r * dy, np.full(n, z0)])
+    c1 = np.column_stack([cx + r * dx, cy + r * dy, np.full(n, z1)])
+    b0 = np.column_stack([cx + t * dx, cy + t * dy, np.full(n, z0)])
+    b1 = np.column_stack([cx + t * dx, cy + t * dy, np.full(n, z1)])
+    j = np.roll(np.arange(n), -1)
+    for k in range(n):
+        _tri(V, F, c1[k], b1[k], b1[j[k]], (0, 0, 1))                  # topo (anular)
+        _tri(V, F, c1[k], b1[j[k]], c1[j[k]], (0, 0, 1))
+        _tri(V, F, c0[k], b0[k], b0[j[k]], (0, 0, -1))                 # fundo (anular)
+        _tri(V, F, c0[k], b0[j[k]], c0[j[k]], (0, 0, -1))
+        _tri(V, F, c0[k], c1[k], c1[j[k]], (-dx[k], -dy[k], 0.0))      # parede do furo (normal para dentro)
+        _tri(V, F, c0[k], c1[j[k]], c0[j[k]], (-dx[k], -dy[k], 0.0))
+    cantos = [(ax, ay), (bx, ay), (bx, by), (ax, by)]
+    for (xa, ya), (xb, yb) in zip(cantos, cantos[1:] + cantos[:1], strict=True):
+        ref = (yb - ya, -(xb - xa), 0.0)                               # normal exterior da parede
+        _tri(V, F, (xa, ya, z0), (xb, yb, z0), (xb, yb, z1), ref)
+        _tri(V, F, (xa, ya, z0), (xb, yb, z1), (xa, ya, z1), ref)
+    return stl_bytes(np.asarray(V, float), np.asarray(F, int), "placa com furo passante")
+
+
+def _stl_cilindro(bocal=_BOCAL, n=32) -> bytes:
+    """STL de um cilindro sólido e fechado: o bocal, cuja tampa precisa continuar sendo patch."""
+    import numpy as np
+
+    from pinneapple_design.geometry_library.exporters import stl_bytes
+
+    (cx, cy), r, (z0, z1) = bocal["centro"], bocal["raio"], bocal["z"]
+    V, F = [], []
+    th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    dx, dy = np.cos(th), np.sin(th)
+    c0 = np.column_stack([cx + r * dx, cy + r * dy, np.full(n, z0)])
+    c1 = np.column_stack([cx + r * dx, cy + r * dy, np.full(n, z1)])
+    c0m, c1m = np.array([cx, cy, z0]), np.array([cx, cy, z1])
+    j = np.roll(np.arange(n), -1)
+    for k in range(n):
+        _tri(V, F, c1m, c1[k], c1[j[k]], (0, 0, 1))
+        _tri(V, F, c0m, c0[k], c0[j[k]], (0, 0, -1))
+        _tri(V, F, c0[k], c1[k], c1[j[k]], (dx[k], dy[k], 0.0))
+        _tri(V, F, c0[k], c1[j[k]], c0[j[k]], (dx[k], dy[k], 0.0))
+    return stl_bytes(np.asarray(V, float), np.asarray(F, int), "bocal")
+
+
+def _caso_cfd(tmp_path, nx, superficies, refinos=(), bocais=(), delta_x_fundo=None):
+    """Caso mínimo num cubo de 20 mm: ``superficies`` é ``[(nome, STL, nível)]``, e o dicionário sai do mesher.
+
+    O ``snappyHexMeshDict`` é escrito aqui, então um guarda que recuse (``bocais``) para o caso antes de existir malha.
+    """
+    caso = _caso_foam(tmp_path, dict_blockmesh(Caixa(x=(0, _DOMINIO), y=(0, _DOMINIO), z=(0, _DOMINIO),
+                                                    nx=nx, ny=nx, nz=nx)))
+    (caso / "0").mkdir()
+    tri = caso / "constant" / "triSurface"
+    tri.mkdir(parents=True)
+    for nome, dados, _ in superficies:
+        (tri / f"{nome}.stl").write_bytes(dados)
+    cfg = SnappyConfig(geometrias=[Geometria(nome, f"{nome}.stl", nivel=nivel) for nome, _, nivel in superficies],
+                       refinos=list(refinos), camadas=0, ponto_dentro=(0.010, 0.010, 0.004),
+                       bocais=list(bocais), delta_x_fundo=delta_x_fundo)
+    (caso / "system" / "snappyHexMeshDict").write_text(cfg.dict_texto())
+    return caso
+
+
+def _roda_malha(caso):
+    """blockMesh, snappyHexMesh e a escrita dos centros de célula (o campo C, escrito pelo próprio OpenFOAM)."""
+    for cmd in ("blockMesh", "snappyHexMesh -overwrite", "postProcess -func writeCellCentres -time 0"):
+        r = _foam(caso, cmd)
+        assert r.returncode == 0, f"{cmd}: {r.stdout[-1500:]}"
+
+
+def _malha(caso):
+    """Centros de célula e nomes dos patches do ``polyMesh`` que o OpenFOAM acabou de escrever."""
+    from pathlib import Path
+
+    import numpy as np
+
+    from pinneapple_check.fields import load_openfoam
+
+    fd = load_openfoam(Path(caso), time="0", only=["C"])
+    return np.asarray(fd.fields["C"], float), [p["name"] for p in fd.patches]
+
+
+def _celulas_na_folga(centros, y, z, cx, raio, n=161):
+    """Quantas células a linha pelo meio da folga atravessa — é o que "N células na folga" quer dizer."""
+    import numpy as np
+
+    from pinneapple_analysis.validation.mesh_adequacy import resolucao_da_linha
+
+    t = np.linspace(-0.9 * raio, 0.9 * raio, n)
+    P = np.column_stack([cx + t, np.full_like(t, y), np.full_like(t, z)])
+    return resolucao_da_linha(centros, P)["celulas_unicas"]
+
+
+@pytest.mark.skipif(not tem("snappyHexMesh"), reason="OpenFOAM não instalado nesta máquina")
+def test_refino_local_poe_seis_celulas_na_folga(tmp_path):
+    """Medido na malha: a folga de 4 mm fica com 2 células no fundo e 8 com o requisito de 6."""
+    dx = _DOMINIO / 10                                                 # 2 mm de célula de fundo
+    (cx, cy), r = _FURO["centro"], _FURO["raio"]
+    z_meio = 0.5 * sum(_PLACA["z"])
+    folga = RequisitoRefino("folga", dimensao=2 * r, centro=(cx, cy, z_meio), meia_caixa=0.005)
+    ref = folga.refino(dx)
+    assert ref.nivel == 2 and folga.celulas(dx) == pytest.approx(8.0)
+
+    caso_fundo = _caso_cfd(tmp_path / "fundo", nx=10, superficies=[("placa", _stl_placa_com_furo(), (0, 0))])
+    _roda_malha(caso_fundo)
+    centros, patches = _malha(caso_fundo)
+    na_fundo = _celulas_na_folga(centros, cy, z_meio, cx, r)
+    assert "placa" in patches and na_fundo < folga.celulas_minimas
+
+    caso_refinado = _caso_cfd(tmp_path / "refinado", nx=10, superficies=[("placa", _stl_placa_com_furo(), (0, 0))],
+                              refinos=[ref])
+    _roda_malha(caso_refinado)
+    centros_ref, _ = _malha(caso_refinado)
+    na_refinada = _celulas_na_folga(centros_ref, cy, z_meio, cx, r)
+
+    assert na_refinada >= folga.celulas_minimas, (
+        f"{na_refinada} células na folga refinada (nível {ref.nivel}); o requisito é {folga.celulas_minimas:.0f}")
+    assert na_refinada > na_fundo, f"fundo {na_fundo}, refinado {na_refinada}"
+    assert len(centros_ref) > len(centros)                             # refinar custou células
+
+
+@pytest.mark.skipif(not tem("snappyHexMesh"), reason="OpenFOAM não instalado nesta máquina")
+def test_bocal_pequeno_perde_o_patch_e_o_guarda_recusa_antes_do_blockmesh(tmp_path):
+    """Uma tampa de 1 mm dentro da célula de fundo de 4 mm não vira patch; o guarda recusa isso antes de rodar."""
+    dx = _DOMINIO / 5                                                  # 4 mm de célula de fundo
+    raio = _BOCAL["raio"]                                              # 3 mm de diâmetro: 0,75 célula
+
+    # 1) o mesher recusa antes de escrever malha nenhuma
+    with pytest.raises(ValueError, match=r"bocal 'bocal'.*raio 1\.5 mm.*4 mm"):
+        _caso_cfd(tmp_path / "recusado", nx=5, superficies=[("bocal", _stl_cilindro(), (0, 0))],
+                  bocais=[Bocal("bocal", raio)], delta_x_fundo=dx)
+    assert not (tmp_path / "recusado" / "caso" / "constant" / "polyMesh").exists()
+
+    # 2) sem declarar o bocal (sem guarda) o snappy roda e o patch some — é o que o guarda evita
+    caso = _caso_cfd(tmp_path / "sem_guarda", nx=5, superficies=[("bocal", _stl_cilindro(_BOCAL_MIUDO), (0, 0))])
+    _roda_malha(caso)
+    _, patches = _malha(caso)
+    assert "bocal" not in patches, f"patches: {patches}"
+    assert "zmin_parede" in patches                                    # a malha saiu, só perdeu o bocal
+
+    # 3) o mesmo tamanho de fundo, com o refino de superfície na tampa, é aceito e o patch existe
+    assert validar_bocais(dx, [Bocal("bocal", raio, nivel=3)])["ok"]   # 6 células no diâmetro
+    caso_ok = _caso_cfd(tmp_path / "com_guarda", nx=5, superficies=[("bocal", _stl_cilindro(), (3, 3))],
+                        bocais=[Bocal("bocal", raio, nivel=3)], delta_x_fundo=dx)
+    _roda_malha(caso_ok)
+    _, patches_ok = _malha(caso_ok)
+    assert "bocal" in patches_ok, f"patches: {patches_ok}"

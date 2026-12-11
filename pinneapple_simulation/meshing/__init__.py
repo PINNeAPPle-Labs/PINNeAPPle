@@ -7,7 +7,9 @@ Três camadas, cada uma fazendo uma coisa só:
   cfMesh. Nada é prometido antes de ser detectado;
 - :mod:`.blockmesh` — o **fundo estruturado** (``blockMeshDict``) a partir de uma caixa, com expansão por direção e
   fronteiras nomeadas;
-- :mod:`.snappy` — o **refino em volta da geometria** (``snappyHexMeshDict``) a partir de STL, regiões e camadas.
+- :mod:`.snappy` — o **refino em volta da geometria** (``snappyHexMeshDict``) a partir de STL, regiões e camadas,
+  com os dois critérios que decidem sozinhos: :class:`RequisitoRefino` (N células ao longo de d → nível e caixa) e
+  :class:`Bocal`/``validar_bocais`` (a célula de fundo que não resolve a tampa de um bocal é recusada antes de rodar).
 
 O estudo de refino (``estudo_de_refino``) monta as três malhas que alimentam o GCI de
 ``pinneapple_analysis.validation.mesh_adequacy``: sem ele, "a malha está boa" é opinião.
@@ -62,7 +64,16 @@ from .quality import (
 )
 from .refine import RefinoCaixa, aplicar_refino, dict_refinemesh, dict_toposet
 from .registry import CATALOGO, FerramentaMalha, bashrc_padrao, detectar, disponiveis, tem
-from .snappy import Geometria, Refino, SnappyConfig
+from .snappy import (
+    CELULAS_MINIMAS_POR_RECURSO,
+    Bocal,
+    Geometria,
+    Refino,
+    RequisitoRefino,
+    SnappyConfig,
+    nivel_para_resolver,
+    validar_bocais,
+)
 
 __all__ = ["Caixa", "dict_blockmesh", "Geometria", "Refino", "SnappyConfig", "FerramentaMalha", "CATALOGO",
            "RefinoCaixa", "dict_toposet", "dict_refinemesh", "aplicar_refino",
@@ -74,23 +85,9 @@ __all__ = ["Caixa", "dict_blockmesh", "Geometria", "Refino", "SnappyConfig", "Fe
            "CLASSIFICATIONS", "mesh_independence",
            # manifest (#2024)
            "MANIFEST_VERSION", "build_manifest", "file_record", "load_manifest", "manifest_digest", "verify_manifest",
-           "write_manifest"]
-
-
-def nivel_para_resolver(delta_x_fundo: float, delta_x_alvo: float) -> int:
-    """Quantos níveis de refino (cada um divide a célula por 2) para ir de ``delta_x_fundo`` a ``delta_x_alvo``.
-
-    É a ponte entre o critério de engenharia e o dicionário: se o jato precisa de ``Δx ≤ d/10``, este é o nível que
-    entrega isso a partir do fundo que se tem.
-    """
-    if delta_x_fundo <= 0 or delta_x_alvo <= 0:
-        raise ValueError("tamanhos de célula precisam ser positivos")
-    if delta_x_alvo >= delta_x_fundo:
-        return 0
-    n = 0
-    while delta_x_fundo / 2 ** n > delta_x_alvo:
-        n += 1
-    return n
+           "write_manifest",
+           # refinement criterion before the level (#1641)
+           "RequisitoRefino", "Bocal", "validar_bocais", "CELULAS_MINIMAS_POR_RECURSO"]
 
 
 def estudo_de_refino(caso_base: str | Path, niveis=(0, 1, 2), destino: str | Path | None = None,

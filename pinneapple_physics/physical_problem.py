@@ -31,8 +31,9 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
 
 from .pde_environment.conditions import ConditionSpec
 from .pde_environment.scales import ScaleSpec
@@ -63,15 +64,15 @@ class Parameter:
     dimensionless). ``distribution`` is a plain dict, e.g. ``{"type": "normal", "mean": 0.01, "std": 0.001}``.
     """
     name: str
-    value: Optional[float] = None
-    unit: Optional[str] = None
+    value: float | None = None
+    unit: str | None = None
     role: str = "fixed"
-    bounds: Optional[Tuple[float, float]] = None
-    distribution: Optional[Dict[str, Any]] = None
+    bounds: tuple[float, float] | None = None
+    distribution: dict[str, Any] | None = None
     description: str = ""
 
-    def issues(self) -> List[str]:
-        out: List[str] = []
+    def issues(self) -> list[str]:
+        out: list[str] = []
         if self.role not in PARAMETER_ROLES:
             out.append(f"parameter '{self.name}': role '{self.role}' is not one of {PARAMETER_ROLES}")
         if self.bounds is not None:
@@ -98,8 +99,8 @@ class Quantity:
     """A quantity of interest: what the user actually wants out of the solution (a field, a coefficient,
     a peak value). ``field`` names the model output it derives from, when there is one."""
     name: str
-    unit: Optional[str] = None
-    field: Optional[str] = None
+    unit: str | None = None
+    field: str | None = None
     description: str = ""
 
 
@@ -114,10 +115,10 @@ class Objective:
     name: str
     quantity: str = ""
     sense: str = "minimize"          # minimize | maximize | target
-    target: Optional[float] = None
-    tolerance: Optional[float] = None
+    target: float | None = None
+    tolerance: float | None = None
     weight: float = 1.0
-    unit: Optional[str] = None
+    unit: str | None = None
     description: str = ""
 
     def __post_init__(self) -> None:
@@ -152,9 +153,9 @@ class Constraint:
     kind: str = "bound"              # bound | expression
     quantity: str = ""
     op: str = "<="                   # <= | >= | ==
-    value: Optional[float] = None
+    value: float | None = None
     expression: str = ""
-    unit: Optional[str] = None
+    unit: str | None = None
     description: str = ""
     # -- #221: what kind of limit this is, and how it is paid for and enforced -------------------------------
     family: str = ""                 # physical | conservation | operational | material | actuator | safety | ""
@@ -195,7 +196,7 @@ class Fidelity:
     """
     level: str = "unspecified"
     mesh_level: str = ""
-    tolerance: Optional[float] = None
+    tolerance: float | None = None
     notes: str = ""
 
     def describe(self) -> str:
@@ -213,10 +214,10 @@ def _is_number(x: Any) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
-def _facade_dict(problem: "PhysicalProblem") -> Dict[str, Any]:
+def _facade_dict(problem: PhysicalProblem) -> dict[str, Any]:
     """The façade fields (#151), only when set: an empty tuple here would move the fingerprint of every preset
     that predates them, and a fingerprint is how a stored result names its problem."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     if problem.objectives:
         out["objectives"] = [dataclasses.asdict(o) for o in problem.objectives]
     if problem.constraints:
@@ -228,7 +229,7 @@ def _facade_dict(problem: "PhysicalProblem") -> Dict[str, Any]:
     return out
 
 
-def _pde_meta_with_facade(problem: "PhysicalProblem", saved: Mapping[str, Any]) -> Dict[str, Any]:
+def _pde_meta_with_facade(problem: PhysicalProblem, saved: Mapping[str, Any]) -> dict[str, Any]:
     """The ``meta`` of the exported spec: what it already had, plus the façade (#151) when the problem carries one."""
     meta = dict(saved.get("meta", {}) or {})
     facade = _facade_dict(problem)
@@ -237,7 +238,7 @@ def _pde_meta_with_facade(problem: "PhysicalProblem", saved: Mapping[str, Any]) 
     return meta
 
 
-def _facade_from(d: Mapping[str, Any]) -> Dict[str, Any]:
+def _facade_from(d: Mapping[str, Any]) -> dict[str, Any]:
     """Read back what :func:`_facade_dict` wrote (missing keys mean "not set", as in the source problem)."""
     objectives = tuple(Objective(**o) for o in d.get("objectives") or ())
     constraints = tuple(Constraint(**{k: v for k, v in c.items() if k != "text"})
@@ -276,47 +277,47 @@ class PhysicalProblem:
     references, metadata : citations and free-form provenance.
     """
     name: str
-    coords: Tuple[str, ...] = ()
-    fields: Tuple[str, ...] = ()
-    pde: Optional[PDETermSpec] = None
-    conditions: Tuple[ConditionSpec, ...] = ()
-    domain_bounds: Dict[str, Tuple[float, float]] = field(default_factory=dict)
+    coords: tuple[str, ...] = ()
+    fields: tuple[str, ...] = ()
+    pde: PDETermSpec | None = None
+    conditions: tuple[ConditionSpec, ...] = ()
+    domain_bounds: dict[str, tuple[float, float]] = field(default_factory=dict)
     geometry: Any = None
-    geometry_kind: Optional[str] = None
-    parameters: Dict[str, Parameter] = field(default_factory=dict)
-    units: Dict[str, str] = field(default_factory=dict)
-    quantities: Tuple[Quantity, ...] = ()
-    field_ranges: Dict[str, Tuple[float, float]] = field(default_factory=dict)
+    geometry_kind: str | None = None
+    parameters: dict[str, Parameter] = field(default_factory=dict)
+    units: dict[str, str] = field(default_factory=dict)
+    quantities: tuple[Quantity, ...] = ()
+    field_ranges: dict[str, tuple[float, float]] = field(default_factory=dict)
     scales: ScaleSpec = field(default_factory=ScaleSpec)
-    sample_defaults: Dict[str, int] = field(default_factory=dict)
-    solver: Optional[str] = None
-    solver_config: Dict[str, Any] = field(default_factory=dict)
-    reference_solver: Dict[str, Any] = field(default_factory=dict)
+    sample_defaults: dict[str, int] = field(default_factory=dict)
+    solver: str | None = None
+    solver_config: dict[str, Any] = field(default_factory=dict)
+    reference_solver: dict[str, Any] = field(default_factory=dict)
     task: str = "forward"
     # -- the façade (#151): what the problem is for, what limits it, and how much physics it needs ------------
-    objectives: Tuple[Objective, ...] = ()
-    constraints: Tuple[Constraint, ...] = ()
-    fidelity: Optional[Fidelity] = None
+    objectives: tuple[Objective, ...] = ()
+    constraints: tuple[Constraint, ...] = ()
+    fidelity: Fidelity | None = None
     geometry_ref: str = ""            # a path or URI to the CAD/mesh the domain came from
-    intent: Dict[str, Any] = field(default_factory=dict)
-    references: Tuple[str, ...] = ()
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    intent: dict[str, Any] = field(default_factory=dict)
+    references: tuple[str, ...] = ()
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     # ------------------------------------------------------------------ convenience
     @property
     def dim(self) -> int:
         return len(self.coords)
 
-    def parameter_values(self) -> Dict[str, Any]:
+    def parameter_values(self) -> dict[str, Any]:
         """Current value of every parameter that has one (what the PDE residual needs)."""
         return {k: p.value for k, p in self.parameters.items() if p.value is not None}
 
-    def parameters_by_role(self, role: str) -> Dict[str, Parameter]:
+    def parameters_by_role(self, role: str) -> dict[str, Parameter]:
         if role not in PARAMETER_ROLES:
             raise ValueError(f"role must be one of {PARAMETER_ROLES}, got {role!r}")
         return {k: p for k, p in self.parameters.items() if p.role == role}
 
-    def with_parameters(self, **values: float) -> "PhysicalProblem":
+    def with_parameters(self, **values: float) -> PhysicalProblem:
         """A copy with new parameter values (unknown names raise, so typos do not pass silently).
 
         The copy in ``pde.params`` moves with them: a stale entry there would make ``to_pde_spec()`` -- which
@@ -338,8 +339,8 @@ class PhysicalProblem:
             pde = replace(pde, params=pde_params)
         return replace(self, parameters=params, pde=pde)
 
-    def set_role(self, name: str, role: str, *, bounds: Optional[Tuple[float, float]] = None,
-                 distribution: Optional[Dict[str, Any]] = None) -> "PhysicalProblem":
+    def set_role(self, name: str, role: str, *, bounds: tuple[float, float] | None = None,
+                 distribution: dict[str, Any] | None = None) -> PhysicalProblem:
         """A copy where parameter ``name`` has a new role, e.g. ``set_role("nu", "unknown")`` for discovery."""
         if name not in self.parameters:
             raise KeyError(f"unknown parameter {name!r}; known: {sorted(self.parameters)}")
@@ -459,7 +460,7 @@ class PhysicalProblem:
         return check_dimensions(equation, problem=self, **kwargs)
 
     def validate(self, *, require_units: bool = False,
-                 equations: "str | Sequence[str] | None" = None) -> List[str]:
+                 equations: str | Sequence[str] | None = None) -> list[str]:
         """Inconsistencies as readable strings; an empty list means none were found.
 
         ``require_units=True`` adds "a field without a unit" to the list: the problem refuses to be called complete
@@ -468,7 +469,7 @@ class PhysicalProblem:
         ``equations`` adds the dimensional check (#205): each equation is read term by term against the problem's
         units, so a source term in W/m^3 next to a time derivative in K/s is reported here instead of becoming an
         error floor after training."""
-        out: List[str] = []
+        out: list[str] = []
         if len(set(self.coords)) != len(self.coords):
             out.append(f"duplicate coordinate names in {self.coords}")
         if len(set(self.fields)) != len(self.fields):
@@ -525,10 +526,10 @@ class PhysicalProblem:
         return out
 
     # ------------------------------------------------------------------ provenance
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """JSON-friendly description. Callables in conditions and the geometry object are described, not
         inlined (persist them with their own storage); everything else round-trips through ``from_dict``."""
-        def cond(c: ConditionSpec) -> Dict[str, Any]:
+        def cond(c: ConditionSpec) -> dict[str, Any]:
             d = {}
             for f in dataclasses.fields(c):
                 v = getattr(c, f.name)
@@ -564,7 +565,7 @@ class PhysicalProblem:
         }
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "PhysicalProblem":
+    def from_dict(cls, d: Mapping[str, Any]) -> PhysicalProblem:
         """Rebuild from ``to_dict()``. A condition whose selector or value function was a Python callable comes
         back with a placeholder (``to_dict`` only stored its name), which raises a clear error if it is called;
         re-attach the real function (``dataclasses.replace(cond, value_fn=...)``) before compiling."""
@@ -618,7 +619,7 @@ class PhysicalProblem:
         if self.geometry is not None:
             lines.append(f"  geometry: {type(self.geometry).__name__}" + (f" ({self.geometry_kind})" if self.geometry_kind else ""))
         if self.conditions:
-            kinds: Dict[str, int] = {}
+            kinds: dict[str, int] = {}
             for c in self.conditions:
                 kinds[c.kind] = kinds.get(c.kind, 0) + 1
             lines.append("  conditions: " + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))
@@ -640,8 +641,8 @@ class PhysicalProblem:
 
     # ------------------------------------------------------------------ adapter: PDE ProblemSpec (lossless)
     @classmethod
-    def from_pde_spec(cls, spec: ProblemSpec, *, units: Optional[Mapping[str, str]] = None,
-                      parameter_units: Optional[Mapping[str, str]] = None) -> "PhysicalProblem":
+    def from_pde_spec(cls, spec: ProblemSpec, *, units: Mapping[str, str] | None = None,
+                      parameter_units: Mapping[str, str] | None = None) -> PhysicalProblem:
         """From the PDE ``ProblemSpec`` (presets, ``ProblemBuilder``). Lossless: ``to_pde_spec()`` returns an
         equal spec. ``pde.params`` become ``fixed`` parameters (units may be given via ``parameter_units``)."""
         pu = dict(parameter_units or {})
@@ -680,14 +681,14 @@ class PhysicalProblem:
         )
 
     @classmethod
-    def from_preset(cls, name: str, **overrides: Any) -> "PhysicalProblem":
+    def from_preset(cls, name: str, **overrides: Any) -> PhysicalProblem:
         """From a named preset (``pp.list_presets()``); keyword overrides go to the preset, e.g. ``nu=0.01``."""
         from .pde_environment import get_preset
         return cls.from_pde_spec(get_preset(name, **overrides))
 
     # ------------------------------------------------------------------ adapter: PhysicsCase (lossless)
     @classmethod
-    def from_physics_case(cls, case: Any) -> "PhysicalProblem":
+    def from_physics_case(cls, case: Any) -> PhysicalProblem:
         """From ``pinneapple_data.physics_case.PhysicsCase``. Results and the reference benchmark are kept in
         ``metadata`` (a problem describes the question; results belong to a run)."""
         base = cls.from_pde_spec(case.physics) if case.physics is not None else cls(name=case.name)
@@ -701,7 +702,7 @@ class PhysicalProblem:
                        solver_config=dict(case.solver_config) if case.solver_config else base.solver_config,
                        metadata=md)
 
-    def to_physics_case(self, *, results: Any = None, reference_benchmark: Optional[str] = None):
+    def to_physics_case(self, *, results: Any = None, reference_benchmark: str | None = None):
         """A ``PhysicsCase`` referencing this problem's PDE spec, geometry and solver."""
         from pinneapple_data.physics_case import PhysicsCase
         saved = self.metadata.get("_physics_case", {})
@@ -720,7 +721,7 @@ class PhysicalProblem:
                          "anomaly_detection": "anomaly_detection", "other": "other"}
 
     @classmethod
-    def from_problem_design(cls, spec: Any) -> "PhysicalProblem":
+    def from_problem_design(cls, spec: Any) -> PhysicalProblem:
         """From the elicited ``pinneapple_problemdesign.schema.ProblemSpec``. Free-text equations and conditions
         cannot be compiled, so they go to ``intent``; outputs become fields and quantities of interest, known and
         unknown parameter names become ``fixed`` (value pending) and ``unknown`` parameters, and units carry over.
@@ -728,7 +729,7 @@ class PhysicalProblem:
         d = spec.to_dict() if hasattr(spec, "to_dict") else dataclasses.asdict(spec)
         phys = d.get("physics") or {}
         units = dict(phys.get("units") or {})
-        params: Dict[str, Parameter] = {}
+        params: dict[str, Parameter] = {}
         for n in phys.get("parameters_known") or ():
             params[n] = Parameter(name=n, unit=units.get(n), role="fixed",
                                   description="known; value not elicited yet")
@@ -753,8 +754,15 @@ class PhysicalProblem:
 
     def to_problem_design(self):
         """A problem-design ``ProblemSpec`` describing this problem (for the assistant and its reports)."""
-        from pinneapple_problemdesign.schema import (ConstraintsSpec, DataSpec, DeploymentSpec, GeometrySpec,
-                                                     PhysicsSpec, ProblemSpec as DesignSpec, ValidationSpec)
+        from pinneapple_problemdesign.schema import (
+            ConstraintsSpec,
+            DataSpec,
+            DeploymentSpec,
+            GeometrySpec,
+            PhysicsSpec,
+            ValidationSpec,
+        )
+        from pinneapple_problemdesign.schema import ProblemSpec as DesignSpec
         inv = {v: k for k, v in self._TASK_FROM_DESIGN.items()}
         it = self.intent
         ptxt = dict(it.get("physics_text") or {})
@@ -798,7 +806,7 @@ class PhysicalProblem:
 class _DetachedCallable:
     """Stands in for a condition callable that was not serialized. Calling it raises instead of guessing."""
 
-    def __init__(self, desc: Dict[str, Any], *, condition: str, slot: str):
+    def __init__(self, desc: dict[str, Any], *, condition: str, slot: str):
         self.__qualname__ = desc.get("name") or "callable"
         self.__module__ = desc.get("module")
         self._where = f"condition '{condition}' ({slot})"
@@ -811,15 +819,15 @@ class _DetachedCallable:
         return f"<detached {self.__qualname__} for {self._where}>"
 
 
-def _describe_callable(fn: Any) -> Dict[str, Any]:
+def _describe_callable(fn: Any) -> dict[str, Any]:
     return {"callable": True, "name": getattr(fn, "__qualname__", type(fn).__name__),
             "module": getattr(fn, "__module__", None)}
 
 
-def _describe_object(obj: Any) -> Optional[Dict[str, Any]]:
+def _describe_object(obj: Any) -> dict[str, Any] | None:
     if obj is None:
         return None
-    desc: Dict[str, Any] = {"type": type(obj).__name__}
+    desc: dict[str, Any] = {"type": type(obj).__name__}
     for attr in ("summary", "domain_type"):
         f = getattr(obj, attr, None)
         if callable(f):

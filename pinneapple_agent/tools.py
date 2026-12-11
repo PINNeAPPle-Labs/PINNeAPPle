@@ -441,7 +441,9 @@ def engineering_registry() -> Registry:
                     "meets the limit, or the extreme quantity), then solve at that value so the reported number is "
                     "the solver's.",
             inputs=(Param("variable", TEXT, "the value to search; default: the study's only critical length"),
-                    Param("limit", NUMBER, "a bound on the quantity of interest", required=False),
+                    Param("limit", NUMBER, "a bound on the quantity of interest, in that quantity's SI unit (the "
+                                            "study says which: K for a temperature, Pa for a pressure)",
+                          required=False),
                     Param("limit_sense", CHOICE, "which side of the limit is allowed", choices=("at_most", "at_least"),
                           default="at_most"),
                     Param("prefer", CHOICE, "which end of the allowed designs to report",

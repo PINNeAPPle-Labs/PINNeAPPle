@@ -44,6 +44,7 @@
   "ipykernel": "6.0",
   "jax": "0.4.25",
   "jax-cfd": "0.2.0",
+  "jaxfluids": "",
   "joblib": "1.3",
   "juliacall": "0.9.30",
   "jupyter": "1.0",

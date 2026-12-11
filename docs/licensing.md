@@ -99,6 +99,7 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `ipykernel` | BSD-3-Clause |
 | `jax` | Apache-2.0 |
 | `jax-cfd` | Apache 2.0 |
+| `jaxfluids` | GNU General Public License v3 (GPLv3) |
 | `joblib` | BSD-3-Clause |
 | `juliacall` | MIT License |
 | `matplotlib` | Python Software Foundation License |
@@ -178,6 +179,16 @@ what the dependency is, why it is acceptable next to an Apache-2.0 package, and 
   the LGPL asks for. A user who does install it inherits LGPL-3.0+ for that component, and for nothing else. The
   alternative was to vendor an OPC UA implementation, which would have put LGPL-derived code inside an Apache-2.0
   package — worse for everyone.
+- `jaxfluids` — the JAX-Fluids compressible solver (GPL-3.0-only), in the `jaxfluids` extra, and **not on PyPI**: the
+  extra installs it from `git+https://github.com/tumaer/JAXFLUIDS.git` at the commit the bridge was measured
+  against. It is a solver program reached through its Python API.
+  `pinneapple_simulation.external_solvers.jaxfluids` imports it inside the function that runs a case — never at module
+  import, so nothing needs it to import the package — hands it two dictionaries of numbers, and reads back the HDF5
+  it writes. None of its source is copied, ported, paraphrased or vendored here, and it is not redistributed in a
+  wheel; the reference the Sod measurement is judged against is this repository's own exact Riemann solution, written
+  here and tested with the GPL package absent, so the acceptance test does not need it. A user who does install it
+  inherits GPL-3.0 for that component, and for nothing else; a user who does not never installs it. The alternative —
+  a differentiable compressible solver written from scratch — was a research project, not an adapter.
 
 ## Using this repository's code elsewhere
 

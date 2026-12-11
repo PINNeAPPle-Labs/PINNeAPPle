@@ -42,6 +42,10 @@
    "licence": "Apache 2.0",
    "version": "0.2.1"
   },
+  "jaxfluids": {
+   "licence": "GNU General Public License v3 (GPLv3)",
+   "version": "0.2.1"
+  },
   "joblib": {
    "licence": "BSD-3-Clause",
    "version": "1.6.0"

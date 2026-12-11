@@ -181,6 +181,7 @@
     * [Simulation Campaign Planner: which simulations need to run](guides/campaign_planner.md)
     * [Numerical limits of the OpenFOAM connector](guides/openfoam_numerical_limits.md)
     * [External solvers: one interface, six backends, and what is out of scope](guides/external_solver_contract.md)
+    * [JAX-Fluids: a compressible case from the numbers, and the gradient through it](guides/jaxfluids.md)
     * [Choose a model by the scale of the question](guides/scale_aware_ensembles.md)
     * [Identifiability, calibration and inverse problems](guides/identifiability_calibration_inversion.md)
     * [From an inverse model to an equation: symbolic distillation](guides/symbolic_distillation.md)

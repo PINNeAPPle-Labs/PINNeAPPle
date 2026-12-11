@@ -75,13 +75,15 @@ não herda nada.
 
 ## 3. Resultados
 
-Configuração da rodada: `epochs=1200`, `hidden_dim=32`, `n_layers=3`, `512` pontos de colocação fixos,
-`n_cal=256` (metade ajuste, metade aferição), `n_test=800`, `n_boundary=300`, `mc_samples=64`,
-`max_fit_points=128`, uma thread (`num_threads=1`).
+Configuração da rodada: `hidden_dim=32`, `n_layers=3`, `512` pontos de colocação fixos, `n_cal=256` (metade ajuste,
+metade aferição), `n_test=800`, `n_boundary=300`, `mc_samples=64`, `max_fit_points=128`, uma thread
+(`num_threads=1`), semente 0.
 
-> **Aviso sobre os custos.** Os tempos desta rodada foram medidos com a máquina compartilhada com outra sessão
-> (load average 150–190 em 10 núcleos). A **ordem** entre os métodos é válida — todos sofreram a mesma carga —, mas
-> os segundos absolutos estão inflados e não devem ser citados como custo de referência.
+O orçamento de treino é escolhido **por precisão equivalente, não por épocas iguais**: 1200 épocas no 1-D
+(`relL2` 9.7e-4 soft, 2.5e-4 hard) e 3000 no 2-D (3.4e-3 soft, 3.8e-3 hard). Comparar estimadores sobre um modelo
+que ainda não convergiu mede o otimizador, não a incerteza; e o custo de chegar à mesma precisão passa a ser parte
+do resultado, reportado na tabela de custo. Máquina ociosa nesta rodada (load ~2 em 10 núcleos); os segundos são
+desta máquina e desta arquitetura.
 
 {{RESULTADOS}}
 

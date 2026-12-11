@@ -27,7 +27,11 @@ of its own:
     print(d.summary())
     study = ind.run_study(n_doe=48, out="runs/plate")     # measured: solver time, surrogate latency, error
     print(study.summary())
-    run = ind.run_pipeline(ind.plate_pipeline(), ind.default_inputs(), out="runs/automation")
+
+    run = ind.run_pipeline(ind.plate_pipeline(), ind.default_inputs(), out="runs/automation")   # stops unsigned
+    ind.approve(run.folder, "report", role=ind.APPROVER, user="head of engineering")
+    run = ind.run_pipeline(ind.plate_pipeline(), ind.default_inputs(), out="runs/automation")   # cached, done
+    run.status, run.artifact("report")["digest"]
 
 Labels: ``ind.LABEL`` is ``"MVP"`` and ``ind.VALIDATED`` is ``False``. Each result carries ``label``,
 ``validated=False`` and its ``limitations``, and no number in it is claimed beyond what was measured with the model
@@ -57,6 +61,25 @@ from .acceleration import (
     exact_rise,
     run_study,
     solve_design,
+)
+from .automation import (
+    APPROVER,
+    AUTOMATION_LIMITATIONS,
+    ENGINEER,
+    PIPELINE_VERSION,
+    VIEWER,
+    Context,
+    Pipeline,
+    Role,
+    Run,
+    Step,
+    StepFailure,
+    TransientFailure,
+    approve,
+    default_inputs,
+    plate_pipeline,
+    refuse,
+    run_pipeline,
 )
 from .multiobjective import DesignResult, DesignSpec, design_front, plot_front
 from .process import (
@@ -88,6 +111,10 @@ __all__ = [
     "scan", "pareto_record", "optimize_process", "with_supply", "with_target",
     # #1840 — multiobjective design
     "DesignSpec", "DesignResult", "design_front", "plot_front",
+    # #1837 — engineering automation
+    "APPROVER", "AUTOMATION_LIMITATIONS", "ENGINEER", "PIPELINE_VERSION", "VIEWER", "Context", "Pipeline", "Role",
+    "Run", "Step", "StepFailure", "TransientFailure", "approve", "default_inputs", "plate_pipeline", "refuse",
+    "run_pipeline",
     # #1838 — simulation and decision acceleration
     "AccelerationStudy", "CASE", "ConductionPlateSimulator", "DecisionSurface", "FIELD", "INPUTS", "LIMITATIONS",
     "OUTPUTS", "PlateCase", "SCALARS", "case_contract", "exact_rise", "run_study", "solve_design",

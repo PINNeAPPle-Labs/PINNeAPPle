@@ -903,7 +903,7 @@ def verify_reference(case: PlateCase = CASE, *, levels: Sequence[int] = (24, 32,
         cells = (int(n), int(min(max(2 * round(n * case.design(design)["base_width"]
                                         / case.design(design)["base_length"] / 2.0), 8), n)))
         out = solve_design(design, case, cells=cells)
-        rows.append({"name": f"n{n}", "cells": int(cells[0] * cells[1]),
+        rows.append({"name": f"n{n}", "cells": int(cells[0] * cells[1]), "n": int(n),
                      "values": {"peak_rise": float(out["outputs"]["peak_rise"])},
                      "cost_s": float(out["total_s"]), "cells_xy": list(cells),
                      "h": float(case.design(design)["base_length"] / cells[0])})
@@ -924,6 +924,8 @@ def verify_reference(case: PlateCase = CASE, *, levels: Sequence[int] = (24, 32,
         "mesh": rows,
         "gci": {"p": gci["peak_rise"]["p"], "extrapolated": gci["peak_rise"]["extrapolated"],
                 "gci_fine": gci["peak_rise"]["gci_fine"], "status": gci["peak_rise"]["status"],
+                "error_vs_extrapolated": gci["peak_rise"]["error_vs_extrapolated"],
+                "error_vs_finest": gci["peak_rise"]["error_vs_finest"],
                 "note": "grid-convergence index on the peak rise over three uniform refinements of the same "
                         "design (Roache 1994; Celik et al. 2008)"},
         "method": "FEM (P1, dense) against the Fourier series of the same boundary-value problem",

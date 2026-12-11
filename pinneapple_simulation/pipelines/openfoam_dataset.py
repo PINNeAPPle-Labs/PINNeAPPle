@@ -1150,7 +1150,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="a case parameter (reynolds=100, n=32, T_left=2); repeatable")
     parser.add_argument("--case-id", help="the id of the case this run writes")
     parser.add_argument("--name", help="the name of the dataset")
-    parser.add_argument("--out", default="runs/openfoam-dataset", help="where the dataset is written")
+    parser.add_argument("--out", default=None,
+                        help="where the dataset is written (default: the config's own 'out', else "
+                             "runs/openfoam-dataset)")
     parser.add_argument("--timeout", type=float, default=600.0, help="seconds per command before it is killed")
     parser.add_argument("--bashrc", help="the OpenFOAM etc/bashrc (default: the one this machine has)")
     parser.add_argument("--discover", metavar="ROOT", help="list the OpenFOAM cases under ROOT and exit")

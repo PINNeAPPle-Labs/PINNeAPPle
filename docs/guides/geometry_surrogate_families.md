@@ -52,6 +52,12 @@ Three decisions carry it:
 The catalogue in code (`available_families()`, also written into the benchmark JSON) carries the same reasons, so the
 page and the program cannot drift apart.
 
+A sixth family, the geometry-token operator (`geotokens`), is not behind this interface but behind the field
+benchmark's (`pinneapple_arena.fieldbench`): it reads a raw cloud into a latent of tokens seeded on the shape and
+answers any set of query points, with no query ever attending to another. It is described and measured in
+[the geometry-token operator](geotokens.md); its numbers are not on the same corpus as the four above and must not be
+compared with them.
+
 ## The measured case
 
 `benchmarks/geometry_surrogate_interface.py` trains both families on a real solver: bodies of the CST family the

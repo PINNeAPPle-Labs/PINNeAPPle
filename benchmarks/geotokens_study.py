@@ -592,6 +592,11 @@ def _report(record: dict[str, Any]) -> str:
                       "The deltas are read down this table, where all six variants ran back to back, and not across the "
                       "two.", ""]
     lines += ["## What this study does not say", "",
+              "- The comparison row is the *documented* configuration, not the best one this architecture reaches at "
+              "this budget. Where the ablation says a variation wins, the rank in the table above is a rank of a "
+              "configuration nobody would ship on that evidence, and the honest reading is the ablation, not the "
+              "rank. Tuning the documented defaults to each family and re-running the comparison is the next "
+              "experiment, and it has not been run.",
               "- The numbers are not comparable to the SMART paper's. Its benchmarks are three-dimensional, "
               "solver-generated and two orders of magnitude larger; these are two-dimensional closed forms that fit "
               "on a laptop. The architecture is compared against the library, on data whose truth is exact.",

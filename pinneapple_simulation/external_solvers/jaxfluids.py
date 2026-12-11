@@ -43,11 +43,13 @@ it. See ``docs/guides/jaxfluids.md``.
 What is measured
 ----------------
 Measured on 2026-12-11 on this machine (CPU, no GPU), ``jaxfluids`` 0.2.1 from git master ``b9774a1`` with
-``jax`` 0.10.2: the Sod shock tube on 200 cells to ``t = 0.2`` runs in about 5 s wall; the L1 error against the exact
-solution falls from 0.0234 at 50 cells to 0.00870, 0.00409 and 0.00199 at 100, 200 and 400 cells (observed order
-1.43 to 1.10, first order at the discontinuity as it should be), and the gradient of a density functional with
-respect to the six initial-condition parameters agrees with a central finite difference of the same functional to
-five significant digits. ``benchmarks/jaxfluids/RESULTS.md`` holds the tables and the command that regenerates them.
+``jax`` 0.10.2. The Sod shock tube to ``t = 0.2`` costs about 3 s wall per resolution and about 5 s for the first,
+which pays for the import and the trace. The L1 error against the exact solution falls from 7.192e-3 at 50 cells to
+3.972e-3, 2.040e-3 and 1.038e-3 at 100, 200 and 400 cells -- observed order 0.86, 0.96 and 0.97, first order as it
+must be in a norm taken over a discontinuity, whatever the order of the scheme. The gradient of a smooth functional
+with respect to the six initial-condition parameters agrees with a central finite difference to 2e-8 after one step
+and to 2.9e-3 after 200: the reverse pass drifts and the forward pass does not, see :func:`forward_and_grad`.
+``benchmarks/jaxfluids/RESULTS.md`` holds the tables and the commands that regenerate them.
 
 What it does not cover
 ----------------------
@@ -83,7 +85,7 @@ __all__ = [
     "run_case", "JaxFluidsRun", "latest_solution", "read_solution", "results",
     "compare_to_exact", "l1_error",
     "initial_condition", "feed_forward", "FeedForwardResult", "forward_and_grad", "GradientResult",
-    "finite_difference",
+    "forward_and_tangent", "finite_difference",
 ]
 
 #: Where the optional dependency comes from. It is not on PyPI, so the extra points at the git repository.
@@ -637,37 +639,33 @@ class GradientResult:
                 "frames": int(len(self.times)), "seconds": self.seconds, "version": self.version}
 
 
-def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, problem: RiemannProblem = Sod,
-                     cells: int = 200, x_range: tuple[float, float] = (0.0, 1.0),
-                     numerical: dict[str, Any] | None = None, dt: float = 1e-3, outer_steps: int = 200,
-                     keep_trajectory: bool = True) -> GradientResult:
-    """Advance the initial condition, apply ``functional`` to the trajectory, and differentiate it exactly.
+def _objective(functional: Callable[..., Any], problem: RiemannProblem, *, cells: int,
+               x_range: tuple[float, float], numerical: dict[str, Any] | None, dt: float,
+               outer_steps: int) -> tuple[Callable[[Any], tuple[Any, Any]], Any]:
+    """``(objective, start)``: the traced map from the six parameters to the functional and the trajectory.
 
-    ``functional(primitives, times)`` takes the whole trajectory -- ``(frames, 5, nx)`` in
-    ``[density, u, v, w, pressure]`` -- and returns one scalar. It must be written in JAX, because the gradient is
-    taken by reverse-mode automatic differentiation through the entire integration: the six numbers of the initial
-    condition go in, the functional comes out, and ``jax.grad`` walks back through every step. That is what a finite
-    difference can only approximate, and the acceptance measurement checks the two against each other.
-
-    The trajectory is returned alongside, so the same call answers "what did it do" and "which way does the answer
-    move if the left density moves". With ``keep_trajectory=False`` only the scalars are kept, which is what a
-    parameter-fitting loop wants.
+    Built once and shared by :func:`forward_and_grad` and :func:`forward_and_tangent`, so the reverse-mode gradient
+    and the forward-mode tangent are taken through exactly the same graph -- which is the only way the disagreement
+    between them reported in ``benchmarks/jaxfluids/RESULTS.md`` can be attributed to the differentiation and not to
+    two different setups.
     """
     _require_jaxfluids()
     _configure_precision()
-    import jax
     import jax.numpy as jnp
     from jaxfluids.feed_forward.data_types import FeedForwardSetup
 
     if outer_steps < 1:
         raise ValueError(f"outer_steps must be at least 1, got {outer_steps}")
+    if dt <= 0.0:
+        raise ValueError(f"the time step must be positive, got {dt}")
     numerical_dict = numerical if numerical is not None else numerical_setup()
     manager = _simulation(case_setup(problem, cells=cells, x_range=x_range), numerical_dict)
     # the cell centres keep the solver's own shape (nx, 1, 1): the primitive buffer it fills is (5, nx, 1, 1),
     # and a flat (nx,) grid would fail the scatter rather than broadcast into it
     grid = np.asarray(manager.domain_information.get_device_cell_centers()[0])
+    if grid.size != cells:
+        raise ValueError(f"the domain was built with {grid.size} cells, {cells} were asked for")
     setup = FeedForwardSetup(outer_steps=int(outer_steps), inner_steps=1, is_include_halos=False)
-    start = jnp.asarray(problem.parameters if params is None else params, dtype=jnp.float64)
 
     def objective(values: Any) -> tuple[Any, Any]:
         state = initial_condition(values, grid, interface=problem.interface)
@@ -675,6 +673,41 @@ def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, prob
         primitives = data["primitives"]
         return functional(primitives, times), (primitives, times)
 
+    return objective, jnp.asarray(problem.parameters, dtype=jnp.float64)
+
+
+def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, problem: RiemannProblem = Sod,
+                     cells: int = 200, x_range: tuple[float, float] = (0.0, 1.0),
+                     numerical: dict[str, Any] | None = None, dt: float = 1e-3, outer_steps: int = 200,
+                     keep_trajectory: bool = True) -> GradientResult:
+    """Advance the initial condition, apply ``functional`` to the trajectory, and differentiate it with ``jax.grad``.
+
+    ``functional(primitives, times)`` takes the whole trajectory -- ``(frames, 5, nx)` after the solver's singleton
+    axes -- in ``[density, u, v, w, pressure]`` and returns one scalar. It must be written in JAX, because the
+    gradient is taken by reverse-mode automatic differentiation through the entire integration: the six numbers of
+    the initial condition go in, the functional comes out, and ``jax.grad`` walks back through every step.
+
+    **The number this returns agrees with a finite difference to about 1e-3 on a long horizon, not to machine
+    precision.** Measured on the Sod problem with a smooth quadratic functional: after one step the reverse-mode
+    gradient and a central difference agree to 2.5e-10, after 20 steps to 1.3e-7, after 100 to 4.1e-4 and after 200
+    (to ``t = 0.2``) to 2.9e-3 relative. The drift is the adjoint's, not the run's: :func:`forward_and_tangent`
+    (``jax.jvp``) through the same graph agrees with the same finite difference to 1e-8 at 200 steps. A scheme with
+    WENO weights, limiters and Riemann-solver switches is smooth only piecewise, and the reverse pass accumulates
+    those kinks while the tangent does not; the tables in ``benchmarks/jaxfluids/RESULTS.md`` are the measurement.
+    A caller who needs the derivative to better than that should use the tangent, or a shorter horizon.
+
+    The trajectory is returned alongside, so the same call answers "what did it do" and "which way does the answer
+    move if the left density moves". With ``keep_trajectory=False`` only the scalars are kept, which is what a
+    parameter-fitting loop wants.
+    """
+    _require_jaxfluids()
+    import jax
+
+    objective, start = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
+                                  outer_steps=outer_steps)
+    import jax.numpy as jnp
+
+    start = jnp.asarray(problem.parameters if params is None else params, dtype=jnp.float64)
     started = time.perf_counter()
     (value, (primitives, times)), gradient = jax.value_and_grad(objective, has_aux=True)(start)
     seconds = time.perf_counter() - started
@@ -684,15 +717,45 @@ def forward_and_grad(functional: Callable[..., Any], *, params: Any = None, prob
                           trajectory=trajectory, seconds=seconds, version=version())
 
 
+def forward_and_tangent(functional: Callable[..., Any], *, direction: Any = None, params: Any = None,
+                        problem: RiemannProblem = Sod, cells: int = 200,
+                        x_range: tuple[float, float] = (0.0, 1.0), numerical: dict[str, Any] | None = None,
+                        dt: float = 1e-3, outer_steps: int = 200) -> float:
+    """The directional derivative of ``functional`` along ``direction``, by ``jax.jvp`` through the same graph.
+
+    Forward mode instead of reverse: it pushes the perturbation through the integration rather than pulling the
+    adjoint back through it. The two are the same number for an exactly differentiable map and, measured on Sod,
+    they are not: this one agrees with a central difference to eight digits where :func:`forward_and_grad` is off by
+    0.3 % after 200 steps (see that function). ``direction`` defaults to all ones, the sum of the six derivatives.
+
+    It is a scalar, not a gradient: ``n + 1`` of these would be the whole gradient at ``n`` times the cost. It is here
+    as the second opinion to hold the first one against.
+    """
+    _require_jaxfluids()
+    import jax
+    import jax.numpy as jnp
+
+    objective, base = _objective(functional, problem, cells=cells, x_range=x_range, numerical=numerical, dt=dt,
+                                 outer_steps=outer_steps)
+    point = jnp.asarray(base if params is None else params, dtype=jnp.float64)
+    tangent = jnp.ones_like(point) if direction is None else jnp.asarray(direction, dtype=jnp.float64)
+    value, derivative = jax.jvp(lambda values: objective(values)[0], (point,), (tangent,))
+    return float(derivative)
+
+
 def finite_difference(functional: Callable[..., Any], params: Any, *, step: float = 1e-5,
                       problem: RiemannProblem = Sod, cells: int = 200, x_range: tuple[float, float] = (0.0, 1.0),
                       numerical: dict[str, Any] | None = None, dt: float = 1e-3,
                       outer_steps: int = 200) -> np.ndarray:
     """Central finite differences of ``functional`` in the six parameters, for judging :func:`forward_and_grad`.
 
-    Central, at ``step``: the scheme is second order, so the difference between it and the exact gradient should fall
-    as ``step**2`` until rounding takes over. It is here rather than only in the benchmark because a gradient without
-    a second opinion is a number that agrees with itself.
+    Central, at ``step``: the scheme is second order, so the difference between it and an exact gradient falls as
+    ``step**2`` until rounding takes over -- which is how the benchmark tells a truncation artifact from a real
+    disagreement (a real one does not move when the step shrinks). It is here rather than only in the benchmark
+    because a gradient without a second opinion is a number that agrees with itself.
+
+    This path is deliberately eager and independent of the traced objective: it runs the solver the way a user who
+    has never heard of ``jax.grad`` would.
     """
     _require_jaxfluids()
     _configure_precision()

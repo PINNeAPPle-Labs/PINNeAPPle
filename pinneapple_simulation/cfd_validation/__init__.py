@@ -34,7 +34,7 @@ solver at all.
 from __future__ import annotations
 
 from . import cavity, cfdbench, foam, pinn, reference, step
-from .cavity import CavityRun, profile_error, sample
+from .cavity import CavityRun, cell_lattice, profile_error, sample, sample_from_fields
 from .cavity import study as cavity_study
 from .cavity import write_case as write_cavity_case
 from .cfdbench import study as cfdbench_study
@@ -64,7 +64,8 @@ __all__ = [
     "reference", "Profile", "GHIA_U", "GHIA_V", "GHIA_RE", "DEV_VAHL_DAVIS_NU", "ARMALY_REATTACHMENT", "PROFILES",
     "profile", "nu_for_grashof",
     # the lid-driven cavity
-    "cavity", "cavity_study", "write_cavity_case", "sample", "profile_error", "CavityRun",
+    "cavity", "cavity_study", "write_cavity_case", "sample", "sample_from_fields", "cell_lattice", "profile_error",
+    "CavityRun",
     # the backward-facing step
     "step", "step_study", "write_step_case", "reattachment_length", "StepRun",
     # the network, scored with the same ruler (#272)

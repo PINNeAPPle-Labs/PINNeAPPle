@@ -119,6 +119,26 @@ The guard is the model's own grouped relative L2 on the original held-out sample
 more than `tolerance` (2 % by default) is refused unless `force=True`, and the card of the saved copy records before,
 after, the tolerance and whether it was forced.
 
+## Fine-tuning on a small fraction of the data
+
+`pp.zoo.finetune` answers "does my new data make it worse". The other question a user arrives with — *I have 5 % of a
+dataset and no budget for the rest: is fine-tuning the shipped model worth it?* — has its own call, with a protocol
+stated once and three measurements instead of one:
+
+```python
+import pinneapple as pp
+
+res = pp.zoo.finetune_recipe("airfoil_cst_rans_mlp")   # 5 % of the train split, its own gate as the target
+print(res.table())          # pretrained | fine-tuned | from scratch, all on the untouched test split
+res.claim()                 # FinetuneClaimError when the defined error was not reached
+```
+
+The split is leakage-safe (a train row that is also a test row raises instead of being averaged in), the recipe is a
+`Recipe` of stated parameters (fraction, frozen trunk or not, lr, epochs, early stopping), and the third column — the
+same architecture trained from scratch on the same rows — is what makes a claim about pretraining meaningful. Measured
+on the airfoil model: fine-tuned on 16 rows it reaches Cd 0.55 % (target 2 %), the from-scratch baseline 3.5 %.
+[Guide](finetune_recipe.md).
+
 ## What is in the library, and what is not
 
 The library ships what passed a quality gate, plus — as experimental — what is reproducible and honestly measured.

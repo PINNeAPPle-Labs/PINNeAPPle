@@ -124,7 +124,7 @@ def _wing_points(geometry: dict[str, Any], rng: np.random.Generator, role: str) 
         levels = np.geomspace(1.06, 3.2, 16)
         zeta = (centre + (radius * levels)[:, None] * np.exp(1j * theta)[None, :]).ravel()
     else:
-        n_surface, n_rings, per_ring = 192, 16, 28
+        n_surface, n_rings, per_ring = 128, 12, 16
         wall = centre + radius * np.exp(1j * rng.uniform(0.0, 2 * np.pi, n_surface))
         ring = np.repeat(np.geomspace(1.08, 3.0, n_rings), per_ring)
         volume = centre + radius * ring * np.exp(1j * rng.uniform(0.0, 2 * np.pi, ring.size))
@@ -184,7 +184,7 @@ def _slab_points(geometry: dict[str, Any], rng: np.random.Generator, role: str) 
         gx, gy = np.linspace(0.0, length, 48), np.linspace(0.0, height, 32)
         mesh = np.stack(np.meshgrid(gx, gy, indexing="ij"), axis=-1).reshape(-1, 2)
         return np.concatenate([mesh, np.zeros((len(mesh), 1))], axis=-1)
-    n = 640
+    n = 384
     xy = np.stack([rng.uniform(0.0, length, n), rng.uniform(0.0, height, n)], axis=-1)
     return np.concatenate([xy, np.zeros((n, 1))], axis=-1)
 
@@ -248,8 +248,8 @@ def _sources_points(geometry: dict[str, Any], rng: np.random.Generator, role: st
         gx = np.linspace(-1.0, 1.0, 56)
         mesh = np.stack(np.meshgrid(gx, gx, indexing="ij"), axis=-1).reshape(-1, 2)
     else:
-        interior = rng.uniform(-1.0, 1.0, size=(512, 2))
-        collar_angle = np.linspace(0.0, 2 * np.pi, 40, endpoint=False)
+        interior = rng.uniform(-1.0, 1.0, size=(256, 2))
+        collar_angle = np.linspace(0.0, 2 * np.pi, 28, endpoint=False)
         collar = np.concatenate([p + radius * np.stack([np.cos(collar_angle), np.sin(collar_angle)], axis=-1)
                                  for p in positions for radius in (0.07, 0.12, 0.22)])
         mesh = np.concatenate([interior, collar])

@@ -166,9 +166,16 @@ def _slab_draw(rng: np.random.Generator) -> dict[str, Any]:
 
 
 def _slab_conditions(geometry: dict[str, Any], index: int) -> dict[str, Any]:
-    """The top-wall scale: three values seen in training and one extrapolated above their range."""
+    """Everything about a case that is not its shape, and the top-wall scale with one value held out.
+
+    The boundary mode is here rather than in the shape on purpose: a mode number is a property of the boundary data,
+    and nothing in the plate's point cloud could tell a model which one it was looking at. A parameter that shapes the
+    field and is in neither the cloud nor the design vector makes the case unanswerable, and a benchmark of
+    unanswerable cases measures nothing.
+    """
     return {"top_scale": (1.0, 1.6, 2.2, 3.4)[index % 4],
-            "amplitude": geometry["amplitude"], "conductivity": geometry["conductivity"]}
+            "amplitude": geometry["amplitude"], "conductivity": geometry["conductivity"],
+            "mode": geometry["mode"]}
 
 
 def _slab_points(geometry: dict[str, Any], rng: np.random.Generator, role: str) -> np.ndarray:
@@ -190,7 +197,7 @@ def _slab_solve(geometry: dict[str, Any], condition: dict[str, Any], points: np.
     on the grid where those gates can be asked.
     """
     length, height = 1.0, 1.0 / geometry["aspect"]
-    mode, k = int(geometry["mode"]), float(condition["conductivity"])
+    mode, k = int(condition["mode"]), float(condition["conductivity"])
     amplitude = float(condition["amplitude"]) * float(condition["top_scale"])
     x, y = points[:, 0], points[:, 1]
     kn = mode * np.pi / length
@@ -217,17 +224,35 @@ def _sources_draw(rng: np.random.Generator) -> dict[str, Any]:
 
 
 def _sources_conditions(geometry: dict[str, Any], index: int) -> dict[str, Any]:
-    """The far-field gradient, which tilts the whole field: four values, the last outside the training range."""
-    return {"gradient": (0.0, 0.4, 0.8, 1.6)[index % 4], "conductivity": geometry["conductivity"]}
+    """The far-field gradient, which tilts the whole field, and the material and the strengths that scale it.
+
+    A strength is not a shape: nothing in a cloud of query points can say how strong a source is, so leaving it out of
+    the design vector would make the magnitude of the field unanswerable and every model equally wrong.
+    """
+    strengths = np.asarray(geometry["strengths"], dtype=np.float64)
+    return {"gradient": (0.0, 0.4, 0.8, 1.6)[index % 4], "conductivity": geometry["conductivity"],
+            "strength_0": float(strengths[0]), "strength_1": float(strengths[1]),
+            "strength_2": float(strengths[2])}
 
 
 def _sources_points(geometry: dict[str, Any], rng: np.random.Generator, role: str) -> np.ndarray:
+    """Query points of the plate, plus a collar around every source — the only place the layout is visible.
+
+    The interior of the plate looks the same whatever the sources are doing; what tells a model where they sit is the
+    steep ring of field around each one. So the sample's cloud carries three collars, and the geometry is in the point
+    set rather than in a vector the architecture is not given. Points inside ``0.05`` of a source are still removed:
+    the solution is logarithmic there, so a query in the core is a singularity and not a field value.
+    """
     positions = np.asarray(geometry["positions"])
     if role == "grid":
         gx = np.linspace(-1.0, 1.0, 56)
         mesh = np.stack(np.meshgrid(gx, gx, indexing="ij"), axis=-1).reshape(-1, 2)
     else:
-        mesh = rng.uniform(-1.0, 1.0, size=(704, 2))
+        interior = rng.uniform(-1.0, 1.0, size=(512, 2))
+        collar_angle = np.linspace(0.0, 2 * np.pi, 40, endpoint=False)
+        collar = np.concatenate([p + radius * np.stack([np.cos(collar_angle), np.sin(collar_angle)], axis=-1)
+                                 for p in positions for radius in (0.07, 0.12, 0.22)])
+        mesh = np.concatenate([interior, collar])
     # the field is logarithmic at a source: a query inside the core is a singularity, not a field value
     keep = np.all(np.hypot(mesh[:, None, 0] - positions[None, :, 0],
                            mesh[:, None, 1] - positions[None, :, 1]) > 0.05, axis=1)
@@ -238,7 +263,7 @@ def _sources_points(geometry: dict[str, Any], rng: np.random.Generator, role: st
 def _sources_solve(geometry: dict[str, Any], condition: dict[str, Any], points: np.ndarray) -> np.ndarray:
     """``T = sum q_i log|x - x_i| / (2 pi k) + G . x`` and the flux ``-k grad T``, both exact."""
     positions = np.asarray(geometry["positions"])
-    strengths = np.asarray(geometry["strengths"])
+    strengths = np.asarray([condition["strength_0"], condition["strength_1"], condition["strength_2"]])
     k = float(condition["conductivity"])
     gradient = np.asarray([float(condition["gradient"]), 0.0])
     dx = points[:, None, 0] - positions[None, :, 0]
@@ -263,15 +288,16 @@ FAMILIES: dict[str, FamilySpec] = {
         name="slab", description="steady conduction in a plate with a single sine mode on the hot wall",
         fields=("temperature", "heat_flux_x", "heat_flux_y"),
         units={"temperature": "K", "heat_flux_x": "W/m2", "heat_flux_y": "W/m2"},
-        coordinates={"x": "m", "y": "m", "z": "m"}, design=("top_scale", "amplitude", "conductivity"),
-        shape=("aspect", "mode"), tolerance=0.05, draw=_slab_draw, conditions=_slab_conditions,
+        coordinates={"x": "m", "y": "m", "z": "m"}, design=("top_scale", "amplitude", "conductivity", "mode"),
+        shape=("aspect",), tolerance=0.05, draw=_slab_draw, conditions=_slab_conditions,
         points=_slab_points, solve=_slab_solve),
     "sources": FamilySpec(
         name="sources", description="conduction from three line heat sources in a conducting plate",
         fields=("temperature", "heat_flux_x", "heat_flux_y"),
         units={"temperature": "K", "heat_flux_x": "W/m2", "heat_flux_y": "W/m2"},
-        coordinates={"x": "m", "y": "m", "z": "m"}, design=("gradient", "conductivity"),
-        shape=("positions", "strengths"), tolerance=0.05, draw=_sources_draw, conditions=_sources_conditions,
+        coordinates={"x": "m", "y": "m", "z": "m"},
+        design=("gradient", "conductivity", "strength_0", "strength_1", "strength_2"),
+        shape=("positions",), tolerance=0.05, draw=_sources_draw, conditions=_sources_conditions,
         points=_sources_points, solve=_sources_solve),
 }
 

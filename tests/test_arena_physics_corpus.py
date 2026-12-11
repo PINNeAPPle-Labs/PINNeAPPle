@@ -30,11 +30,11 @@ from pinneapple_arena.fieldbench.physics_corpus import (
 
 WING = {"camber": 0.06, "thickness": 0.08, "speed": 40.0}
 WING_CONDITION = {"aoa": 5.0, "speed": 40.0}
-SLAB = {"aspect": 1.5, "mode": 2, "conductivity": 120.0, "amplitude": 100.0}
-SLAB_CONDITION = {"top_scale": 1.6, "amplitude": 100.0, "conductivity": 120.0}
-SOURCES = {"positions": np.array([[0.0, 0.0], [0.5, 0.5], [-0.4, 0.3]]),
-           "strengths": np.array([1.0, 0.7, -0.9]), "conductivity": 12.0}
-SOURCES_CONDITION = {"gradient": 0.4, "conductivity": 12.0}
+SLAB = {"aspect": 1.5}
+SLAB_CONDITION = {"top_scale": 1.6, "amplitude": 100.0, "conductivity": 120.0, "mode": 2}
+SOURCES = {"positions": np.array([[0.0, 0.0], [0.5, 0.5], [-0.4, 0.3]])}
+SOURCES_CONDITION = {"gradient": 0.4, "conductivity": 12.0,
+                     "strength_0": 1.0, "strength_1": 0.7, "strength_2": -0.9}
 
 
 def test_the_family_table_is_complete():
@@ -124,7 +124,8 @@ def test_the_slab_satisfies_its_boundary_conditions():
                    np.stack([np.full_like(wall, length), np.linspace(0.0, height, 64), np.zeros_like(wall)], -1)):
         assert np.abs(_slab_solve(SLAB, SLAB_CONDITION, points)[:, 0]).max() < 1e-9
     top = np.stack([wall, np.full_like(wall, height), np.zeros_like(wall)], -1)
-    expected = SLAB_CONDITION["amplitude"] * SLAB_CONDITION["top_scale"] * np.sin(SLAB["mode"] * np.pi * wall / length)
+    expected = (SLAB_CONDITION["amplitude"] * SLAB_CONDITION["top_scale"]
+                * np.sin(SLAB_CONDITION["mode"] * np.pi * wall / length))
     assert np.abs(_slab_solve(SLAB, SLAB_CONDITION, top)[:, 0] - expected).max() < 1e-9
 
 
@@ -138,7 +139,7 @@ def test_the_flux_around_a_line_source_is_its_strength():
     points = np.stack([0.2 * np.cos(theta), 0.2 * np.sin(theta), np.zeros_like(theta)], axis=-1)
     flux = _sources_solve(SOURCES, SOURCES_CONDITION, points)[:, 1:]
     radial = flux[:, 0] * np.cos(theta) + flux[:, 1] * np.sin(theta)
-    assert abs(radial.sum() * 0.2 * 2 * np.pi / 720 + SOURCES["strengths"][0]) < 1e-6
+    assert abs(radial.sum() * 0.2 * 2 * np.pi / 720 + SOURCES_CONDITION["strength_0"]) < 1e-6
 
 
 @pytest.mark.parametrize("name", sorted(FAMILIES))

@@ -259,8 +259,10 @@ def _structured_gates(family_name: str, model, dataset: FieldDataset, ids, *, to
         ys = np.unique(np.round(points[:, 1], 6))
         if len(xs) * len(ys) != len(points):
             continue
-        order_x = np.argsort(np.argsort(np.round(points[:, 0], 6)))
-        order_y = np.argsort(np.argsort(np.round(points[:, 1], 6)))
+        # the index of each point's coordinate among the distinct values, not a rank over all the points: a rank
+        # would run to the point count because every coordinate repeats once per row of the lattice
+        order_x = np.searchsorted(xs, np.round(points[:, 0], 6))
+        order_y = np.searchsorted(ys, np.round(points[:, 1], 6))
         grid = np.zeros((len(ys), len(xs)))
         truth = np.zeros_like(grid)
         grid[order_y, order_x] = predicted[:, 0]
@@ -269,7 +271,7 @@ def _structured_gates(family_name: str, model, dataset: FieldDataset, ids, *, to
         bundle = PhysicsDataBundle.from_arrays(
             {"axis:x": xs, "axis:t": ys, "field:temperature": grid}, fields=[field],
             axes=[AxisSpec(name="x", unit="m"), AxisSpec(name="t", unit="m")],
-            physics=_slab_physics(xs, ys), source="trained model", kind="prediction")
+            physics=_slab_physics(xs, ys), source="trained model", kind="experiment")
         report = run_surrogate_gates(
             bundle, reference=truth, field="temperature", model="geotokens",
             equation="", residual=_laplacian_2d, tolerance=tolerance, gates=("accuracy", "boundary", "residual"))

@@ -2,7 +2,7 @@
 
 Every folder under `examples/` is either run by CI or marked manual with a reason. The reasons are measured, not assumed: `python scripts/example_catalog.py --measure` runs each example and records what happened, and `--check` is the gate that keeps this page true.
 
-**In the CI tier: 10 · manual: 103 · budget: 660 s.**
+**In the CI tier: 10 · manual: 107 · budget: 660 s.**
 
 ## Runs in CI
 
@@ -29,6 +29,7 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/autolab_aero_agent` | takes longer than 12 s (agent_mission.py): too slow for the ci tier |
 | `examples/autolab_digital_twin` | takes longer than 12 s (twin_knows_when_wrong.py): too slow for the ci tier |
 | `examples/autolab_rover` | takes longer than 12 s (rover_learns_planet.py): too slow for the ci tier |
+| `examples/backends` | takes longer than 12 s (01_one_problem_two_engines.py): about 70 s of JAX training and one-off compilation, and it needs jax, which the ci tier does not install; the parity check and the two fits are the point of the example and neither is meaningful inside 12 s |
 | `examples/base_workflows` | no script: the folder declares an example but has no .py to run |
 | `examples/benchmark` | fails when run: concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending. |
 | `examples/benchmark_suite` | imports a name this repository does not have yet (01_quickstart_native.py, 04_custom_task_poisson_bundle.py, 04_digital_twin_flow.py, 05_surrogate_deeponet_multifield.py, 07_end_to_end_genetic_sdf_fdm_sweep.py, 08_hyperparameter_sweep_parallel.py, 09_full_pipeline_yaml.py, 12_physics_benchmark_suite.py, 13_transfer_meta_benchmark.py); listed in scripts/example_imports_baseline.txt |
@@ -65,6 +66,7 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/getting_started` | takes longer than 12 s (01_harmonic_oscillator.py): too slow for the ci tier |
 | `examples/granular_dem` | runs clean in 8.4 s but is not in the ci tier yet: promote it with --promote |
 | `examples/handoff_cases` | runs clean in 3.8 s but is not in the ci tier yet: promote it with --promote |
+| `examples/hemodynamics_4dflow` | takes longer than 12 s (run.py): too slow for the ci tier; the full campaign fits 33 networks and takes about 35 minutes |
 | `examples/hpo_experiments` | imports a name this repository does not have yet (00_quickstart_end_to_end.py, 01_discover.py, 02_build_kb.py, 03_extract.py, 04_reproduce.py, 06_compare_chunking_settings.py, 07_export_problemdesign_from_extracted.py); listed in scripts/example_imports_baseline.txt |
 | `examples/industrial` | no script: the folder declares an example but has no .py to run |
 | `examples/industrial_presets` | no script: the folder declares an example but has no .py to run |
@@ -103,6 +105,7 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/qualitative` | runs clean in 1.7 s but is not in the ci tier yet: promote it with --promote |
 | `examples/quality_diversity` | takes longer than 12 s (heat_sink_failure_map.py): too slow for the ci tier |
 | `examples/quickstart` | runs clean in 1.7 s but is not in the ci tier yet: promote it with --promote |
+| `examples/reactor_twin` | takes longer than 12 s (reactor_twin_benchmark.py): runs the 11-case protocol in about 70 s, too slow for the ci tier |
 | `examples/reproductions` | fails when run: /opt/homebrew/Cellar/python@3.11/3.11.16/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/yanbarros/Documents/GitHub/wt-pn-issues/examples/ |
 | `examples/rigid_body` | fails when run: ModuleNotFoundError: No module named 'newton' |
 | `examples/rocket_launch` | runs clean in 2.2 s but is not in the ci tier yet: promote it with --promote |
@@ -113,6 +116,7 @@ Every folder under `examples/` is either run by CI or marked manual with a reaso
 | `examples/sports` | takes longer than 12 s (01_ball_flight.py): too slow for the ci tier |
 | `examples/structural_ingestion` | takes 26 s: the three coupon impacts and their two ingestions are over the 20 s cap for the ci tier |
 | `examples/studio` | runs clean in 1.7 s but is not in the ci tier yet: promote it with --promote |
+| `examples/surrogate_pipeline` | runs clean in 11.7 s but is not in the ci tier yet: promote it with --promote |
 | `examples/systems` | runs clean in 2.1 s but is not in the ci tier yet: promote it with --promote |
 | `examples/time_series` | imports a name this repository does not have yet (01_FNO.py, 02_full_pipeline.py, 03_audit_and_features.py, 04_backtest_baselines.py, 05_quantile_uncertainty.py, 07_fft_lstm_hybrid.py, 08_hht_lstm_hybrid.py); listed in scripts/example_imports_baseline.txt |
 | `examples/topology_optimization` | runs clean in 9.8 s but is not in the ci tier yet: promote it with --promote |

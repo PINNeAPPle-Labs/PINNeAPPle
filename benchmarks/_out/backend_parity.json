@@ -1,0 +1,614 @@
+{
+ "backends": {
+  "jax": {
+   "artifact": ".npz",
+   "available": true,
+   "detail": "jax 0.10.2"
+  },
+  "physicsnemo": {
+   "artifact": ".mdlus",
+   "available": true,
+   "detail": "physicsnemo"
+  },
+  "pytorch": {
+   "artifact": ".pt",
+   "available": true,
+   "detail": "torch 2.15.0"
+  }
+ },
+ "cases": [
+  {
+   "accuracy": {
+    "jax": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 0.5993610320672345,
+     "extrapolation_rmse": 0.2887946920394235,
+     "in_domain_relative_l2": 0.012124156533135444,
+     "in_domain_rmse": 0.0075268617324079365,
+     "n_parameters": 4289,
+     "notes": "jax 0.10.2, Fourier(32) + tanh MLP 32 x 3, jit step, residual built in pinneapple_neural.problem_backends",
+     "seconds": 32.50822216598317,
+     "seconds_per_epoch": 0.10836074055327724
+    },
+    "pytorch": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 0.5346019548310222,
+     "extrapolation_rmse": 0.25759133251722616,
+     "in_domain_relative_l2": 0.0025462822375870056,
+     "in_domain_rmse": 0.0015807709411887036,
+     "n_parameters": 6305,
+     "notes": "pinneapple.pinn, architecture modified_mlp",
+     "seconds": 5.523704499995802,
+     "seconds_per_epoch": 0.01841234833331934
+    }
+   },
+   "conditions": [
+    "initial",
+    "dirichlet",
+    "dirichlet"
+   ],
+   "coords": [
+    "x",
+    "t"
+   ],
+   "cost": {
+    "epochs_timed": 100,
+    "fastest": "torch",
+    "jax_eager": {
+     "median_seconds": 58.18420910398709,
+     "min_seconds": 57.70092874998227,
+     "samples": [
+      58.667489457991906,
+      57.70092874998227
+     ],
+     "seconds_per_epoch": 0.5818420910398708,
+     "times_slower_than_torch": 17.731286218734642
+    },
+    "jax_jit": {
+     "median_seconds": 13.5578765419923,
+     "min_seconds": 13.400500291987555,
+     "samples": [
+      13.715252791997045,
+      13.400500291987555
+     ],
+     "seconds_per_epoch": 0.135578765419923,
+     "times_slower_than_torch": 4.131680969568432
+    },
+    "jax_jit_first_call_seconds": 2.322888499998953,
+    "torch": {
+     "median_seconds": 3.2814432290033437,
+     "min_seconds": 3.097065208014101,
+     "samples": [
+      3.4658212499925867,
+      3.097065208014101
+     ],
+     "seconds_per_epoch": 0.03281443229003344,
+     "times_slower_than_torch": 1.0
+    }
+   },
+   "id": "01",
+   "name": "heat_1d",
+   "parity": {
+    "agrees": true,
+    "compared": "jax",
+    "dtype": "float64",
+    "gradients": {
+     "embed_b": {
+      "absolute_difference": 5.684341886080802e-14,
+      "compared": 109.21556977463808,
+      "reference": 109.21556977463804,
+      "relative_difference": 5.204699199766308e-16
+     },
+     "layer0_b": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 81.52744270386819,
+      "reference": 81.52744270386816,
+      "relative_difference": 3.486152452204354e-16
+     },
+     "layer0_w": {
+      "absolute_difference": 5.684341886080802e-14,
+      "compared": 116.85451102248298,
+      "reference": 116.85451102248301,
+      "relative_difference": 4.864460803731509e-16
+     },
+     "layer1_b": {
+      "absolute_difference": 2.1316282072803006e-14,
+      "compared": 62.86799074787137,
+      "reference": 62.86799074787138,
+      "relative_difference": 3.39064153621368e-16
+     },
+     "layer1_w": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 60.39493375392225,
+      "reference": 60.39493375392226,
+      "relative_difference": 4.70597576051786e-16
+     },
+     "layer2_b": {
+      "absolute_difference": 2.1316282072803006e-14,
+      "compared": 43.41491370018227,
+      "reference": 43.41491370018228,
+      "relative_difference": 4.909898524735178e-16
+     },
+     "layer2_w": {
+      "absolute_difference": 2.1316282072803006e-14,
+      "compared": 53.33762421865203,
+      "reference": 53.337624218652046,
+      "relative_difference": 3.996481355341048e-16
+     },
+     "layer3_b": {
+      "absolute_difference": 5.684341886080802e-14,
+      "compared": 93.49041955116488,
+      "reference": 93.49041955116493,
+      "relative_difference": 6.080133037556757e-16
+     },
+     "layer3_w": {
+      "absolute_difference": 7.105427357601002e-14,
+      "compared": 176.47946421955018,
+      "reference": 176.4794642195502,
+      "relative_difference": 4.026206328891308e-16
+     }
+    },
+    "hidden_dim": 32,
+    "max_relative_difference": 6.080133037556757e-16,
+    "n_condition_points": 64,
+    "n_fourier": 32,
+    "n_layers": 3,
+    "n_points": 64,
+    "prediction": {
+     "absolute_difference": 6.106226635438361e-16,
+     "compared": 1.2735508649542737,
+     "reference": 1.2735508649542735,
+     "relative_difference": 4.794646844087851e-16
+    },
+    "problem": "heat_equation",
+    "reference": "torch",
+    "schema": "pinneapple.backend_parity/1",
+    "table": "**AGREES**: worst relative difference 6.080e-16 against a tolerance of 1.0e-08 (heat_equation, torch as the reference, jax under test, float64, 64 collocation points, seed-derived parameter tree)\n\n| quantity | torch | jax | absolute | relative |\n|---|---|---|---|---|\n| total | 1.638907e+02 | 1.638907e+02 | 2.842e-14 | 1.734e-16 |\n| prediction | 1.273551e+00 | 1.273551e+00 | 6.106e-16 | 4.795e-16 |\n| term: pde | 4.452688e+00 | 4.452688e+00 | 8.882e-16 | 1.995e-16 |\n| term: ic_0 | 6.516751e-01 | 6.516751e-01 | 0.000e+00 | 0.000e+00 |\n| term: bc_dirichlet_1 | 8.343025e-01 | 8.343025e-01 | 2.220e-16 | 2.661e-16 |\n| term: bc_dirichlet_2 | 1.084026e-01 | 1.084026e-01 | 4.163e-17 | 3.841e-16 |\n| grad: embed_b | 1.092156e+02 | 1.092156e+02 | 5.684e-14 | 5.205e-16 |\n| grad: layer0_w | 1.168545e+02 | 1.168545e+02 | 5.684e-14 | 4.864e-16 |\n| grad: layer0_b | 8.152744e+01 | 8.152744e+01 | 2.842e-14 | 3.486e-16 |\n| grad: layer1_w | 6.039493e+01 | 6.039493e+01 | 2.842e-14 | 4.706e-16 |\n| grad: layer1_b | 6.286799e+01 | 6.286799e+01 | 2.132e-14 | 3.391e-16 |\n| grad: layer2_w | 5.333762e+01 | 5.333762e+01 | 2.132e-14 | 3.996e-16 |\n| grad: layer2_b | 4.341491e+01 | 4.341491e+01 | 2.132e-14 | 4.910e-16 |\n| grad: layer3_w | 1.764795e+02 | 1.764795e+02 | 7.105e-14 | 4.026e-16 |\n| grad: layer3_b | 9.349042e+01 | 9.349042e+01 | 5.684e-14 | 6.080e-16 |",
+    "terms": {
+     "bc_dirichlet_1": {
+      "absolute_difference": 2.220446049250313e-16,
+      "compared": 0.83430253425647,
+      "reference": 0.8343025342564703,
+      "relative_difference": 2.661439895096534e-16
+     },
+     "bc_dirichlet_2": {
+      "absolute_difference": 4.163336342344337e-17,
+      "compared": 0.10840257401103406,
+      "reference": 0.1084025740110341,
+      "relative_difference": 3.8406249854551963e-16
+     },
+     "ic_0": {
+      "absolute_difference": 0.0,
+      "compared": 0.6516751150103646,
+      "reference": 0.6516751150103646,
+      "relative_difference": 0.0
+     },
+     "pde": {
+      "absolute_difference": 8.881784197001252e-16,
+      "compared": 4.4526876676412295,
+      "reference": 4.45268766764123,
+      "relative_difference": 1.9947018205537633e-16
+     }
+    },
+    "tolerance": 1e-08,
+    "total": {
+     "absolute_difference": 2.842170943040401e-14,
+     "compared": 163.8907099954281,
+     "reference": 163.89070999542813,
+     "relative_difference": 1.7341867291438822e-16
+    },
+    "versions": {
+     "jax": "0.10.2",
+     "torch": "2.15.0"
+    }
+   },
+   "pde": "alpha T_xx = T_t, alpha = 0.05, T(x, 0) = sin(pi x), T = 0 at x = 0 and x = 1"
+  },
+  {
+   "accuracy": {
+    "jax": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 1.1607371331663194,
+     "extrapolation_rmse": 0.27810882948470333,
+     "in_domain_relative_l2": 0.07401304525933769,
+     "in_domain_rmse": 0.029401334097217898,
+     "n_parameters": 4321,
+     "notes": "jax 0.10.2, Fourier(32) + tanh MLP 32 x 3, jit step, residual built in pinneapple_neural.problem_backends",
+     "seconds": 30.371891084010713,
+     "seconds_per_epoch": 0.10123963694670238
+    },
+    "pytorch": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 0.7756340794571429,
+     "extrapolation_rmse": 0.18583939445259628,
+     "in_domain_relative_l2": 0.023318812559401356,
+     "in_domain_rmse": 0.009263288605502453,
+     "n_parameters": 6305,
+     "notes": "pinneapple.pinn, architecture modified_mlp",
+     "seconds": 10.750840042019263,
+     "seconds_per_epoch": 0.03583613347339754
+    }
+   },
+   "conditions": [
+    "initial",
+    "dirichlet",
+    "dirichlet",
+    "dirichlet",
+    "dirichlet"
+   ],
+   "coords": [
+    "x",
+    "y",
+    "t"
+   ],
+   "cost": {
+    "epochs_timed": 100,
+    "fastest": "torch",
+    "jax_eager": {
+     "median_seconds": 30.708802812485374,
+     "min_seconds": 26.970895291975467,
+     "samples": [
+      34.44671033299528,
+      26.970895291975467
+     ],
+     "seconds_per_epoch": 0.30708802812485375,
+     "times_slower_than_torch": 9.154636607082267
+    },
+    "jax_jit": {
+     "median_seconds": 11.249609687496559,
+     "min_seconds": 11.211689291987568,
+     "samples": [
+      11.211689291987568,
+      11.28753008300555
+     ],
+     "seconds_per_epoch": 0.11249609687496559,
+     "times_slower_than_torch": 3.353634112322735
+    },
+    "jax_jit_first_call_seconds": 2.2648236250097398,
+    "torch": {
+     "median_seconds": 3.3544535005057696,
+     "min_seconds": 2.940761667006882,
+     "samples": [
+      3.7681453340046573,
+      2.940761667006882
+     ],
+     "seconds_per_epoch": 0.0335445350050577,
+     "times_slower_than_torch": 1.0
+    }
+   },
+   "id": "02",
+   "name": "heat_2d",
+   "parity": {
+    "agrees": true,
+    "compared": "jax",
+    "dtype": "float64",
+    "gradients": {
+     "embed_b": {
+      "absolute_difference": 4.973799150320701e-14,
+      "compared": 173.81479036977908,
+      "reference": 173.81479036977908,
+      "relative_difference": 2.861551160139643e-16
+     },
+     "layer0_b": {
+      "absolute_difference": 4.263256414560601e-14,
+      "compared": 102.5168987662508,
+      "reference": 102.51689876625082,
+      "relative_difference": 4.158588940815766e-16
+     },
+     "layer0_w": {
+      "absolute_difference": 4.263256414560601e-14,
+      "compared": 95.3501257194078,
+      "reference": 95.35012571940781,
+      "relative_difference": 4.471159720445808e-16
+     },
+     "layer1_b": {
+      "absolute_difference": 2.1316282072803006e-14,
+      "compared": 83.07994277222872,
+      "reference": 83.07994277222873,
+      "relative_difference": 2.565755507468697e-16
+     },
+     "layer1_w": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 80.83052408439261,
+      "reference": 80.83052408439264,
+      "relative_difference": 3.516209965523641e-16
+     },
+     "layer2_b": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 90.87399655892409,
+      "reference": 90.87399655892409,
+      "relative_difference": 3.127595407556983e-16
+     },
+     "layer2_w": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 128.73829139712691,
+      "reference": 128.7382913971269,
+      "relative_difference": 2.207712182751425e-16
+     },
+     "layer3_b": {
+      "absolute_difference": 0.0,
+      "compared": 297.4446211699431,
+      "reference": 297.4446211699431,
+      "relative_difference": 0.0
+     },
+     "layer3_w": {
+      "absolute_difference": 5.684341886080802e-14,
+      "compared": 317.08382217078054,
+      "reference": 317.08382217078054,
+      "relative_difference": 1.792693757494581e-16
+     }
+    },
+    "hidden_dim": 32,
+    "max_relative_difference": 4.471159720445808e-16,
+    "n_condition_points": 64,
+    "n_fourier": 32,
+    "n_layers": 3,
+    "n_points": 64,
+    "prediction": {
+     "absolute_difference": 5.551115123125783e-16,
+     "compared": 1.5803342030083658,
+     "reference": 1.5803342030083654,
+     "relative_difference": 3.512621009251419e-16
+    },
+    "problem": "heat_equation",
+    "reference": "torch",
+    "schema": "pinneapple.backend_parity/1",
+    "table": "**AGREES**: worst relative difference 4.471e-16 against a tolerance of 1.0e-08 (heat_equation, torch as the reference, jax under test, float64, 64 collocation points, seed-derived parameter tree)\n\n| quantity | torch | jax | absolute | relative |\n|---|---|---|---|---|\n| total | 3.838933e+02 | 3.838933e+02 | 1.137e-13 | 2.961e-16 |\n| prediction | 1.580334e+00 | 1.580334e+00 | 5.551e-16 | 3.513e-16 |\n| term: pde | 1.610207e+01 | 1.610207e+01 | 3.553e-15 | 2.206e-16 |\n| term: ic_0 | 5.472268e-01 | 5.472268e-01 | 1.110e-16 | 2.029e-16 |\n| term: bc_dirichlet_1 | 1.588003e+00 | 1.588003e+00 | 4.441e-16 | 2.797e-16 |\n| term: bc_dirichlet_2 | 1.408495e-01 | 1.408495e-01 | 0.000e+00 | 0.000e+00 |\n| term: bc_dirichlet_3 | 1.317841e+00 | 1.317841e+00 | 4.441e-16 | 3.370e-16 |\n| term: bc_dirichlet_4 | 8.399130e-02 | 8.399130e-02 | 2.776e-17 | 3.305e-16 |\n| grad: embed_b | 1.738148e+02 | 1.738148e+02 | 4.974e-14 | 2.862e-16 |\n| grad: layer0_w | 9.535013e+01 | 9.535013e+01 | 4.263e-14 | 4.471e-16 |\n| grad: layer0_b | 1.025169e+02 | 1.025169e+02 | 4.263e-14 | 4.159e-16 |\n| grad: layer1_w | 8.083052e+01 | 8.083052e+01 | 2.842e-14 | 3.516e-16 |\n| grad: layer1_b | 8.307994e+01 | 8.307994e+01 | 2.132e-14 | 2.566e-16 |\n| grad: layer2_w | 1.287383e+02 | 1.287383e+02 | 2.842e-14 | 2.208e-16 |\n| grad: layer2_b | 9.087400e+01 | 9.087400e+01 | 2.842e-14 | 3.128e-16 |\n| grad: layer3_w | 3.170838e+02 | 3.170838e+02 | 5.684e-14 | 1.793e-16 |\n| grad: layer3_b | 2.974446e+02 | 2.974446e+02 | 0.000e+00 | 0.000e+00 |",
+    "terms": {
+     "bc_dirichlet_1": {
+      "absolute_difference": 4.440892098500626e-16,
+      "compared": 1.5880030375494,
+      "reference": 1.5880030375493996,
+      "relative_difference": 2.7965261989383805e-16
+     },
+     "bc_dirichlet_2": {
+      "absolute_difference": 0.0,
+      "compared": 0.14084952747167995,
+      "reference": 0.14084952747167995,
+      "relative_difference": 0.0
+     },
+     "bc_dirichlet_3": {
+      "absolute_difference": 4.440892098500626e-16,
+      "compared": 1.3178413281225505,
+      "reference": 1.31784132812255,
+      "relative_difference": 3.369823061193034e-16
+     },
+     "bc_dirichlet_4": {
+      "absolute_difference": 2.7755575615628914e-17,
+      "compared": 0.08399129670205152,
+      "reference": 0.08399129670205155,
+      "relative_difference": 3.3045775818997404e-16
+     },
+     "ic_0": {
+      "absolute_difference": 1.1102230246251565e-16,
+      "compared": 0.5472267549981121,
+      "reference": 0.547226754998112,
+      "relative_difference": 2.0288171484396567e-16
+     },
+     "pde": {
+      "absolute_difference": 3.552713678800501e-15,
+      "compared": 16.102074500429683,
+      "reference": 16.102074500429687,
+      "relative_difference": 2.206370165971904e-16
+     }
+    },
+    "tolerance": 1e-08,
+    "total": {
+     "absolute_difference": 1.1368683772161603e-13,
+     "compared": 383.8932689848091,
+     "reference": 383.89326898480897,
+     "relative_difference": 2.9614178446591803e-16
+    },
+    "versions": {
+     "jax": "0.10.2",
+     "torch": "2.15.0"
+    }
+   },
+   "pde": "alpha (T_xx + T_yy) = T_t, alpha = 0.05, T = sin(pi x) sin(pi y) at t = 0, T = 0 on the walls"
+  },
+  {
+   "accuracy": {
+    "jax": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 1.1320906193542533,
+     "extrapolation_rmse": 0.5672356175696436,
+     "in_domain_relative_l2": 0.20024813609782216,
+     "in_domain_rmse": 0.13529737155479127,
+     "n_parameters": 4289,
+     "notes": "jax 0.10.2, Fourier(32) + tanh MLP 32 x 3, jit step, residual built in pinneapple_neural.problem_backends",
+     "seconds": 29.718636708013946,
+     "seconds_per_epoch": 0.09906212236004648
+    },
+    "pytorch": {
+     "epochs": 300,
+     "extrapolation_relative_l2": 0.7943020771492101,
+     "extrapolation_rmse": 0.39798618729442453,
+     "in_domain_relative_l2": 0.15667483880465707,
+     "in_domain_rmse": 0.10585713451377916,
+     "n_parameters": 6305,
+     "notes": "pinneapple.pinn, architecture modified_mlp",
+     "seconds": 5.515662166988477,
+     "seconds_per_epoch": 0.018385540556628256
+    }
+   },
+   "conditions": [
+    "initial",
+    "dirichlet",
+    "dirichlet"
+   ],
+   "coords": [
+    "x",
+    "t"
+   ],
+   "cost": {
+    "epochs_timed": 100,
+    "fastest": "torch",
+    "jax_eager": {
+     "median_seconds": 20.65228387499519,
+     "min_seconds": 20.589316375000635,
+     "samples": [
+      20.589316375000635,
+      20.715251374989748
+     ],
+     "seconds_per_epoch": 0.20652283874995192,
+     "times_slower_than_torch": 8.488704106452152
+    },
+    "jax_jit": {
+     "median_seconds": 10.451982708487776,
+     "min_seconds": 10.16128754199599,
+     "samples": [
+      10.742677874979563,
+      10.16128754199599
+     ],
+     "seconds_per_epoch": 0.10451982708487777,
+     "times_slower_than_torch": 4.296076360132239
+    },
+    "jax_jit_first_call_seconds": 3.1750847499934025,
+    "torch": {
+     "median_seconds": 2.4329136245069094,
+     "min_seconds": 1.663251541001955,
+     "samples": [
+      3.2025757080118638,
+      1.663251541001955
+     ],
+     "seconds_per_epoch": 0.024329136245069095,
+     "times_slower_than_torch": 1.0
+    }
+   },
+   "id": "03",
+   "name": "burgers_1d",
+   "parity": {
+    "agrees": true,
+    "compared": "jax",
+    "dtype": "float64",
+    "gradients": {
+     "embed_b": {
+      "absolute_difference": 4.796163466380676e-14,
+      "compared": 178.5078812591244,
+      "reference": 178.5078812591244,
+      "relative_difference": 2.686807681851594e-16
+     },
+     "layer0_b": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 59.50467557735413,
+      "reference": 59.504675577354156,
+      "relative_difference": 4.776382553914894e-16
+     },
+     "layer0_w": {
+      "absolute_difference": 2.1316282072803006e-14,
+      "compared": 63.170544826375526,
+      "reference": 63.17054482637555,
+      "relative_difference": 3.37440212545117e-16
+     },
+     "layer1_b": {
+      "absolute_difference": 1.4210854715202004e-14,
+      "compared": 41.333011465553966,
+      "reference": 41.33301146555398,
+      "relative_difference": 3.4381367849388417e-16
+     },
+     "layer1_w": {
+      "absolute_difference": 1.4210854715202004e-14,
+      "compared": 48.57887537857608,
+      "reference": 48.57887537857608,
+      "relative_difference": 2.925315706561041e-16
+     },
+     "layer2_b": {
+      "absolute_difference": 1.0658141036401503e-14,
+      "compared": 44.13088760768353,
+      "reference": 44.130887607683526,
+      "relative_difference": 2.41512047778206e-16
+     },
+     "layer2_w": {
+      "absolute_difference": 2.842170943040401e-14,
+      "compared": 58.35203011218907,
+      "reference": 58.35203011218904,
+      "relative_difference": 4.87073189668975e-16
+     },
+     "layer3_b": {
+      "absolute_difference": 1.4210854715202004e-14,
+      "compared": 105.27751860883313,
+      "reference": 105.27751860883315,
+      "relative_difference": 1.3498470426533842e-16
+     },
+     "layer3_w": {
+      "absolute_difference": 4.263256414560601e-14,
+      "compared": 156.23865574313322,
+      "reference": 156.2386557431332,
+      "relative_difference": 2.728682216499404e-16
+     }
+    },
+    "hidden_dim": 32,
+    "max_relative_difference": 7.613822958544098e-16,
+    "n_condition_points": 64,
+    "n_fourier": 32,
+    "n_layers": 3,
+    "n_points": 64,
+    "prediction": {
+     "absolute_difference": 9.43689570931383e-16,
+     "compared": 1.2394424930414107,
+     "reference": 1.2394424930414114,
+     "relative_difference": 7.613822958544098e-16
+    },
+    "problem": "burgers_1d_default",
+    "reference": "torch",
+    "schema": "pinneapple.backend_parity/1",
+    "table": "**AGREES**: worst relative difference 7.614e-16 against a tolerance of 1.0e-08 (burgers_1d_default, torch as the reference, jax under test, float64, 64 collocation points, seed-derived parameter tree)\n\n| quantity | torch | jax | absolute | relative |\n|---|---|---|---|---|\n| total | 1.028968e+02 | 1.028968e+02 | 0.000e+00 | 0.000e+00 |\n| prediction | 1.239442e+00 | 1.239442e+00 | 9.437e-16 | 7.614e-16 |\n| term: pde | 7.803591e+00 | 7.803591e+00 | 8.882e-16 | 1.138e-16 |\n| term: u_init | 7.035631e-01 | 7.035631e-01 | 1.110e-16 | 1.578e-16 |\n| term: bc_left | 9.423381e-02 | 9.423381e-02 | 0.000e+00 | 0.000e+00 |\n| term: bc_right | 1.531346e-01 | 1.531346e-01 | 8.327e-17 | 5.437e-16 |\n| grad: embed_b | 1.785079e+02 | 1.785079e+02 | 4.796e-14 | 2.687e-16 |\n| grad: layer0_w | 6.317054e+01 | 6.317054e+01 | 2.132e-14 | 3.374e-16 |\n| grad: layer0_b | 5.950468e+01 | 5.950468e+01 | 2.842e-14 | 4.776e-16 |\n| grad: layer1_w | 4.857888e+01 | 4.857888e+01 | 1.421e-14 | 2.925e-16 |\n| grad: layer1_b | 4.133301e+01 | 4.133301e+01 | 1.421e-14 | 3.438e-16 |\n| grad: layer2_w | 5.835203e+01 | 5.835203e+01 | 2.842e-14 | 4.871e-16 |\n| grad: layer2_b | 4.413089e+01 | 4.413089e+01 | 1.066e-14 | 2.415e-16 |\n| grad: layer3_w | 1.562387e+02 | 1.562387e+02 | 4.263e-14 | 2.729e-16 |\n| grad: layer3_b | 1.052775e+02 | 1.052775e+02 | 1.421e-14 | 1.350e-16 |",
+    "terms": {
+     "bc_left": {
+      "absolute_difference": 0.0,
+      "compared": 0.09423381134327546,
+      "reference": 0.09423381134327546,
+      "relative_difference": 0.0
+     },
+     "bc_right": {
+      "absolute_difference": 8.326672684688674e-17,
+      "compared": 0.15313464528115456,
+      "reference": 0.15313464528115447,
+      "relative_difference": 5.437484554459207e-16
+     },
+     "pde": {
+      "absolute_difference": 8.881784197001252e-16,
+      "compared": 7.803591216169485,
+      "reference": 7.803591216169486,
+      "relative_difference": 1.1381662558896844e-16
+     },
+     "u_init": {
+      "absolute_difference": 1.1102230246251565e-16,
+      "compared": 0.7035631422904594,
+      "reference": 0.7035631422904595,
+      "relative_difference": 1.578000548764977e-16
+     }
+    },
+    "tolerance": 1e-08,
+    "total": {
+     "absolute_difference": 0.0,
+     "compared": 102.89675110765842,
+     "reference": 102.89675110765842,
+     "relative_difference": 0.0
+    },
+    "versions": {
+     "jax": "0.10.2",
+     "torch": "2.15.0"
+    }
+   },
+   "pde": "u_t + u u_x = nu u_xx, nu = 0.01, u(x, 0) = -sin(pi x), u = 0 at x = -1 and x = 1"
+  }
+ ],
+ "protocol_budget": {
+  "epochs": 300,
+  "hidden_dim": 32,
+  "n_collocation": 512,
+  "n_layers": 3
+ },
+ "schema": "pinneapple.backend_benchmark/1",
+ "seed": 0,
+ "versions": {
+  "jax": "0.10.2",
+  "jaxlib": "0.10.2",
+  "machine": "arm64",
+  "numpy": "2.4.6",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.16",
+  "torch": "2.15.0"
+ }
+}

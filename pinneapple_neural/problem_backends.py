@@ -6,11 +6,11 @@ whichever engine was asked for, and what comes out is read the same way in all t
 
     import pinneapple as pp
 
-    problem = pp.PhysicalProblem.from_preset("heat_1d")          # or a benchmark case, or your own
-    train = problem.backend("jax", epochs=300, seed=0)
-    report = train.fit()                                         # a FitReport: loss history, seconds, parameters
+    problem = pp.PhysicalProblem.from_preset("burgers_1d")       # or a benchmark case, or your own
+    train = problem.backend("jax")
+    report = train.fit(epochs=300, seed=0)                       # a FitReport: loss history, seconds, parameters
     y = train.predict(X)                                         # a Prediction (a torch tensor, one row per point)
-    train.save("runs/heat_1d_jax.npz")                           # the artifact each engine writes
+    train.save("runs/burgers_1d_jax.npz")                        # the artifact each engine writes
     reloaded = pinneapple_neural.model_provider.load(...)        # the same door for all three
 
 What each backend is
@@ -21,6 +21,10 @@ What each backend is
 * **jax** -- a tanh multilayer perceptron whose derivatives come from :mod:`jax` (``jacfwd`` twice for the Laplacian),
   trained with Adam written in JAX. It builds its own residual for the PDE kinds in :data:`JAX_KINDS`, using the same
   loss weighting the torch compiler uses (``pde`` 1, ``bc`` 10, ``ic`` 10, times each condition's own ``weight``).
+  The residual, the loss and the network are written **once**, over the engine interface of
+  :mod:`pinneapple_neural.residual_engines`, and the JAX engine supplies the derivatives: ``torch`` can evaluate the
+  same residual from the same weights, which is what :mod:`pinneapple_neural.backend_parity` uses to show that the
+  two engines compute the same number and not merely that both converge.
 * **physicsnemo** -- a :class:`physicsnemo.Module` trained by the library's own PINN loop (the module is an
   ``nn.Module``, so the compiled residual accepts it unchanged) and saved as an ``.mdlus`` checkpoint. That is what
   lets ``ModelProvider``'s ``physicsnemo`` door read it back.
@@ -53,6 +57,7 @@ from pinneapple_neural.physics_model import (
     Prediction,
     UncertaintyNotAvailable,
 )
+from pinneapple_neural.residual_engines import MLEngine, get_engine
 
 __all__ = [
     "BACKENDS",
@@ -68,6 +73,8 @@ __all__ = [
     "backends",
     "jax_forward",
     "jax_function_ref",
+    "make_loss",
+    "make_residual",
     "problem_backend",
 ]
 
@@ -334,7 +341,14 @@ class JaxProblemBackend(ProblemBackend):
 
     def __init__(self, problem: Any, **options: Any):
         super().__init__(problem)
-        self.options = dict(options)
+        if options:
+            # a training budget handed to the constructor used to be stored and never read, so a caller who wrote
+            # problem.backend("jax", epochs=300) trained the default 300 epochs by coincidence and any other value
+            # by not at all. The refusal names where the option belongs instead of dropping it.
+            raise TypeError(
+                f"{self.name}: {sorted(options)} are not options of the jax backend. Its constructor takes none: the "
+                f"training options (epochs, n_collocation, lr, seed, hidden_dim, n_layers, n_fourier, sigma, jit) "
+                f"belong to fit(), as in problem.backend('jax').fit(epochs=300, seed=0)")
         self._params: dict[str, Any] | None = None
 
     @property
@@ -347,13 +361,17 @@ class JaxProblemBackend(ProblemBackend):
 
     # -- the network ---------------------------------------------------------------------------------------
     def fit(self, data: Any = None, *, epochs: int = 300, n_collocation: int = 512, lr: float = 1e-3, seed: int = 0,
-            hidden_dim: int = 32, n_layers: int = 3, n_fourier: int = 32, sigma: float = 0.5,
+            hidden_dim: int = 32, n_layers: int = 3, n_fourier: int = 32, sigma: float = 0.5, jit: bool = True,
             **options: Any) -> FitReport:
         """Train on the problem's residual with Adam, ``epochs`` steps of ``n_collocation`` fresh points.
 
         Fora o ``n_fourier``/``sigma``, the budget is the benchmark protocol's. ``sigma=0.5`` is the default because
         the registry's ``1.0`` puts most of the band above the frequency of the benchmark cases' solutions: on case
         02 at seed 0 and 300 epochs it measured 0.074 in-domain relative L2 against 0.25 with 1.0.
+
+        ``jit=True`` compiles the whole training step -- residual, loss, gradient and the Adam update -- once and runs
+        the compiled program for every epoch; ``jit=False`` runs it eagerly, which is only useful for measuring what
+        the compilation is worth (``benchmarks/backend_parity.py`` does exactly that).
         """
         if data is not None:
             raise TypeError(f"{self.name}: pass data as a 'data' condition on the problem, not to fit()")
@@ -361,49 +379,29 @@ class JaxProblemBackend(ProblemBackend):
         ok, detail = self.available()
         if not ok:
             raise BackendNotInstalled(f"cannot train on jax: {detail}")
-        kind = str(self.problem.pde.kind)
-        if kind not in JAX_KINDS:
-            raise UnsupportedProblem(
-                f"{self.name}: the residual for PDE kind {kind!r} is not written in this module. Kinds it builds: "
-                f"{list(JAX_KINDS)}. The pytorch and physicsnemo backends go through the library's compiled residual, "
-                f"which covers every kind the compiler knows")
-        bad = [f"{c.name} ({c.kind})" for c in self.problem.conditions if c.kind not in JAX_CONDITIONS]
-        if bad:
-            raise UnsupportedProblem(
-                f"{self.name}: conditions {bad} need a boundary normal (or an interface pair), which this residual "
-                f"does not build. It turns {list(JAX_CONDITIONS)} conditions into loss terms")
+        _check_jax_buildable(self.problem, self.name)
 
         import jax
         import jax.numpy as jnp
 
+        engine = get_engine("jax")
         rng = np.random.default_rng(int(seed))
         params = _jax_init_params(jax.random.PRNGKey(int(seed)), in_dim=len(self.problem.coords),
                                   out_dim=len(self.problem.fields), width=int(hidden_dim), depth=int(n_layers),
                                   n_fourier=int(n_fourier), sigma=float(sigma))
         batches = _condition_batches(self.problem, n=max(64, int(n_collocation) // 4), rng=rng)
-        residual = _jax_residual(self.problem)
-
-        def loss_fn(params: dict[str, Any], x_col: Any):
-            res = residual(params, x_col)
-            l_pde = jnp.mean(res ** 2)
-            terms = {"pde": l_pde}
-            total = W_PDE * l_pde
-            for name, (x_c, y_c, weight, cond_kind) in batches.items():
-                pred = _jax_mlp(params, x_c)
-                term = jnp.mean((pred - y_c) ** 2)
-                terms[name] = term
-                total = total + (_cond_weight(cond_kind) * weight) * term
-            return total, terms
+        loss_fn = make_loss(self.problem, engine, batches, dtype=jnp.float32)
 
         state = _jax_adam_init(params)
         lo = np.array([self.problem.domain_bounds[c][0] for c in self.problem.coords], dtype=np.float64)
         hi = np.array([self.problem.domain_bounds[c][1] for c in self.problem.coords], dtype=np.float64)
 
-        @jax.jit
-        def step(params, state, x_col, step_size):
+        def step_fn(params, state, x_col, step_size):
             (total, terms), grads = jax.value_and_grad(loss_fn, has_aux=True)(params, x_col)
             params, state = _jax_adam_apply(params, grads, state, step_size)
             return params, state, total, terms
+
+        step = jax.jit(step_fn) if jit else step_fn
 
         self.history = []
         t0 = time.perf_counter()
@@ -418,6 +416,7 @@ class JaxProblemBackend(ProblemBackend):
         return self._report(epochs=epochs, seconds=seconds, n_params=_n_params_numpy(self._params),
                             notes=f"jax {jax.__version__}, Fourier({int(n_fourier)}) + tanh MLP "
                                   f"{int(hidden_dim)} x {int(n_layers)}, "
+                                  f"{'jit' if jit else 'eager'} step, "
                                   f"residual built in pinneapple_neural.problem_backends")
 
     def predict(self, x: Any, **options: Any) -> Prediction:
@@ -452,53 +451,42 @@ def jax_forward(params: Mapping[str, Any], x: Any) -> Any:
 
 
 def _jax_mlp(params: Mapping[str, Any], x: Any) -> Any:
-    """A tanh MLP whose layers are named ``layer{i}_w`` / ``layer{i}_b``, from the last one back to the first.
+    """The network on the JAX engine: a delegate to :meth:`pinneapple_neural.residual_engines.MLEngine.forward`.
 
-    When the parameters carry ``embed_b`` the input goes through the same random Fourier embedding the registry's
-    ``modified_mlp`` uses -- ``[cos(2 pi x B), sin(2 pi x B)]`` with ``B`` fixed -- which is what lets a plain tanh
-    stack fit an oscillatory field at the benchmark budget. One function reads both layouts, so a saved artifact
-    reloads through the ``jax`` provider without the provider knowing which one it wrote.
+    The forward pass used to be written here and, in a second copy, for torch. It is written once now, on the engine
+    interface, so a parity check compares the *derivatives* of one network instead of two networks that look alike.
+    ``layer{i}_w`` / ``layer{i}_b`` with an optional ``embed_b`` remain the layout of a saved artifact.
     """
-    import jax.numpy as jnp
-
-    n = sum(1 for k in params if str(k).endswith("_w") and not str(k).startswith("embed"))
-    if n == 0:
-        raise ValueError(f"no layer weights in the parameter dictionary (keys: {sorted(params)})")
-    h = x
-    if "embed_b" in params:
-        proj = h @ params["embed_b"]
-        h = jnp.concatenate([jnp.cos(2.0 * jnp.pi * proj), jnp.sin(2.0 * jnp.pi * proj)], axis=-1)
-    for i in range(n - 1):
-        h = jnp.tanh(h @ params[f"layer{i}_w"] + params[f"layer{i}_b"])
-    return h @ params[f"layer{n - 1}_w"] + params[f"layer{n - 1}_b"]
+    return get_engine("jax").forward(params, x)
 
 
 def _jax_init_params(key: Any, *, in_dim: int, out_dim: int, width: int, depth: int, n_fourier: int = 32,
-                     sigma: float = 0.5) -> dict[str, Any]:
+                     sigma: float = 0.5, dtype: Any = None) -> dict[str, Any]:
     """LeCun-scaled weights and zero biases, one split of the key per layer (the ``jax_pinn`` backend's scheme).
 
     With ``n_fourier > 0`` the input first goes through a fixed random Fourier projection (``embed_b``), matching
-    ``pinneapple_neural.architectures.modified_mlp.FourierFeatureEmbedding``.
+    ``pinneapple_neural.architectures.modified_mlp.FourierFeatureEmbedding``. ``dtype`` defaults to float32, the
+    training dtype; :mod:`pinneapple_neural.backend_parity` asks for float64 so agreement with torch is measurable.
     """
     import jax
     import jax.numpy as jnp
 
+    dtype = dtype or jnp.float32
     if depth < 1:
         raise ValueError(f"depth must be at least 1, got {depth}")
     keys = jax.random.split(key, depth + 2)
     params: dict[str, Any] = {}
     d_in = int(in_dim)
     if int(n_fourier) > 0:
-        params["embed_b"] = jax.random.normal(keys[0], (d_in, int(n_fourier)), dtype=jnp.float32) * float(sigma)
+        params["embed_b"] = jax.random.normal(keys[0], (d_in, int(n_fourier)), dtype=dtype) * float(sigma)
         d_in = 2 * int(n_fourier)
     for i in range(depth):
         k = keys[i + 1]
-        params[f"layer{i}_w"] = jax.random.normal(k, (d_in, width), dtype=jnp.float32) * jnp.sqrt(2.0 / d_in)
-        params[f"layer{i}_b"] = jnp.zeros((width,), dtype=jnp.float32)
+        params[f"layer{i}_w"] = jax.random.normal(k, (d_in, width), dtype=dtype) * jnp.sqrt(2.0 / d_in)
+        params[f"layer{i}_b"] = jnp.zeros((width,), dtype=dtype)
         d_in = width
-    params[f"layer{depth}_w"] = jax.random.normal(keys[-1], (d_in, out_dim),
-                                                  dtype=jnp.float32) * jnp.sqrt(2.0 / d_in)
-    params[f"layer{depth}_b"] = jnp.zeros((out_dim,), dtype=jnp.float32)
+    params[f"layer{depth}_w"] = jax.random.normal(keys[-1], (d_in, out_dim), dtype=dtype) * jnp.sqrt(2.0 / d_in)
+    params[f"layer{depth}_b"] = jnp.zeros((out_dim,), dtype=dtype)
     return params
 
 
@@ -523,13 +511,38 @@ def _adam_step_size(lr: float, step: int, beta1: float = 0.9, beta2: float = 0.9
     return lr * (1.0 - beta2 ** step) ** 0.5 / (1.0 - beta1 ** step)
 
 
-def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
-    """The PDE residual of ``problem`` as a function ``(params, X) -> (N,)``.
+def _check_jax_buildable(problem: Any, who: str = "jax") -> None:
+    """Refuse, by name, a PDE kind or a condition the residual written here does not build.
 
-    The derivatives are the network's own, by forward-mode differentiation (:func:`jax.jacfwd` twice for a second
-    derivative), which is what makes this a physics residual and not a fitted field. The forms match the compiler's
-    branches in ``pinneapple_physics/pinn_solver/compiler/compile.py`` term for term.
+    Called before training *and* before a parity check: an engine comparison of a residual that silently dropped the
+    boundary term would agree perfectly and mean nothing.
     """
+    kind = str(problem.pde.kind)
+    if kind not in JAX_KINDS:
+        raise UnsupportedProblem(
+            f"{who}: the residual for PDE kind {kind!r} is not written in this module. Kinds it builds: "
+            f"{list(JAX_KINDS)}. The pytorch and physicsnemo backends go through the library's compiled residual, "
+            f"which covers every kind the compiler knows")
+    bad = [f"{c.name} ({c.kind})" for c in problem.conditions if c.kind not in JAX_CONDITIONS]
+    if bad:
+        raise UnsupportedProblem(
+            f"{who}: conditions {bad} need a boundary normal (or an interface pair), which this residual "
+            f"does not build. It turns {list(JAX_CONDITIONS)} conditions into loss terms")
+
+
+def make_residual(problem: Any, engine: MLEngine | None = None) -> Callable[[Mapping[str, Any], Any], Any]:
+    """The PDE residual of ``problem`` as ``(params, X) -> (N,)``, over whichever engine is passed.
+
+    The derivatives are the network's own, by forward-mode differentiation (``jacfwd`` twice for a second derivative),
+    which is what makes this a physics residual and not a fitted field. The forms match the compiler's branches in
+    ``pinneapple_physics/pinn_solver/compiler/compile.py`` term for term.
+
+    The kind is dispatched here and nowhere else: with ``engine=None`` the JAX engine is used (the training path), and
+    passing :class:`~pinneapple_neural.residual_engines.TorchMLEngine` evaluates the *same* branches with torch's
+    derivatives -- the same weights, the same points, the same arithmetic, which is what
+    :mod:`pinneapple_neural.backend_parity` compares.
+    """
+    engine = engine or get_engine("jax")
     coords = tuple(problem.coords)
     kind = str(problem.pde.kind)
     p = dict(problem.pde.params or {})
@@ -537,17 +550,14 @@ def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
     t_index = coords.index("t") if has_t else None
     spatial = [i for i, c in enumerate(coords) if c != "t"]
 
-    import jax
-    import jax.numpy as jnp
-
-    def _terms(params: Mapping[str, Any], X: Any):
-        """``(y, jac, hess)`` of the network: ``(N,F)``, ``(N,F,D)`` and ``(N,F,D,D)``."""
-        def one(z):
-            return _jax_mlp(params, z[None, :])[0]
-
-        jac = jax.vmap(jax.jacfwd(one))(X)
-        hess = jax.vmap(jax.jacfwd(jax.jacfwd(one)))(X)
-        return _jax_mlp(params, X), jac, hess
+    def _laplacian(hess: Any) -> Any:
+        """``sum_i d2/dx_i2`` over the spatial coordinates, from the first one (no ``zeros_like``: engine-free)."""
+        if not spatial:                                  # a problem in time only: no spatial derivative to sum
+            return hess[:, 0, 0, 0] * 0.0
+        lap = hess[:, 0, spatial[0], spatial[0]] * 0.0
+        for i in spatial:
+            lap = lap + hess[:, 0, i, i]
+        return lap
 
     if kind == "heat_equation":
         if not has_t:
@@ -555,23 +565,17 @@ def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
         alpha = float(p.get("alpha", p.get("kappa", 1e-3)))
 
         def residual(params: Mapping[str, Any], X: Any):
-            _y, jac, hess = _terms(params, X)
+            jac, hess = engine.jac_hess(params, X)
             T_t = jac[:, 0, t_index]
-            lap = jnp.zeros_like(T_t)
-            for i in spatial:
-                lap = lap + hess[:, 0, i, i]
-            return T_t - alpha * lap
+            return T_t - alpha * _laplacian(hess)
         return residual
 
     if kind in ("poisson", "laplace"):
         f_value = float(p.get("f", 0.0)) if kind == "poisson" else 0.0
 
         def residual(params: Mapping[str, Any], X: Any):
-            _y, _jac, hess = _terms(params, X)
-            lap = jnp.zeros(X.shape[0], dtype=jnp.float32)
-            for i in spatial:
-                lap = lap + hess[:, 0, i, i]
-            return lap - f_value
+            _jac, hess = engine.jac_hess(params, X)
+            return _laplacian(hess) - f_value
         return residual
 
     if kind in ("burgers", "inviscid_burgers"):
@@ -581,7 +585,8 @@ def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
         x_index = spatial[0]
 
         def residual(params: Mapping[str, Any], X: Any):
-            y, jac, hess = _terms(params, X)
+            y = engine.forward(params, X)
+            jac, hess = engine.jac_hess(params, X)
             u = y[:, 0]
             u_t = jac[:, 0, t_index]
             u_x = jac[:, 0, x_index]
@@ -592,21 +597,57 @@ def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
     raise UnsupportedProblem(f"no residual is written for PDE kind {kind!r}; kinds: {list(JAX_KINDS)}")
 
 
+def _jax_residual(problem: Any) -> Callable[[Mapping[str, Any], Any], Any]:
+    """The residual on the JAX engine -- :func:`make_residual` with the engine it trains with."""
+    return make_residual(problem, get_engine("jax"))
+
+
+def make_loss(problem: Any, engine: MLEngine, batches: Mapping[str, tuple], dtype: Any = None
+              ) -> Callable[[Mapping[str, Any], Any], tuple[Any, dict[str, Any]]]:
+    """``(params, x_collocation) -> (total, terms)``: the objective both engines minimise, written once.
+
+    The weights are the compiler's (``W_PDE`` on the residual, ``W_BC``/``W_IC``/``W_DATA`` times each condition's own
+    ``weight``), so a comparison of two engines is a comparison of engines and not of two objectives. ``batches`` is
+    what :func:`_condition_batches` returns (numpy); it is converted once, so the compiled step keeps its shapes.
+    """
+    residual = make_residual(problem, engine)
+    points = {str(name): (engine.asarray(x_c, dtype=dtype), engine.asarray(y_c, dtype=dtype), float(weight),
+                          str(cond_kind))
+              for name, (x_c, y_c, weight, cond_kind) in batches.items()}
+
+    def loss_fn(params: Mapping[str, Any], x_col: Any):
+        xp = engine.xp
+        res = residual(params, x_col)
+        l_pde = xp.mean(res ** 2)
+        terms: dict[str, Any] = {"pde": l_pde}
+        total = W_PDE * l_pde
+        for name, (x_c, y_c, weight, cond_kind) in points.items():
+            pred = engine.forward(params, x_c)
+            term = xp.mean((pred - y_c) ** 2)
+            terms[name] = term
+            total = total + (_cond_weight(cond_kind) * weight) * term
+        return total, terms
+
+    return loss_fn
+
+
 def _cond_weight(kind: str) -> float:
     """The loss weight a condition's own ``weight`` multiplies: the compiler's ``w_bc``/``w_ic``/``w_data``."""
     return {"dirichlet": W_BC, "initial": W_IC}.get(kind, W_DATA)
 
 
 def _condition_batches(problem: Any, *, n: int, rng: np.random.Generator) -> dict[str, tuple[Any, Any, float, str]]:
-    """``{condition name: (x, y, weight, kind)}`` sampled once, so the compiled JAX step keeps its shapes.
+    """``{condition name: (x, y, weight, kind)}`` sampled once, in numpy, so the compiled step keeps its shapes.
 
     Points come from :func:`pinneapple_physics.pde_environment.condition_sampling.sample_condition_points`, the
     sampler ``solve_pde`` itself uses (it draws inside the box *and* on every face, because a boundary selector
     almost never accepts a point drawn inside the volume). A condition that selects no point is an error and not a
     silently missing term.
-    """
-    import jax.numpy as jnp
 
+    Numpy, not engine arrays: the same batches are then fed to whichever engine evaluates the loss
+    (:func:`make_loss` converts once), so a parity check compares the engines on the *same points* instead of on two
+    independent draws.
+    """
     from pinneapple_physics.pde_environment.condition_sampling import sample_condition_points
 
     batches: dict[str, tuple[Any, Any, float, str]] = {}
@@ -627,7 +668,7 @@ def _condition_batches(problem: Any, *, n: int, rng: np.random.Generator) -> dic
             if len(cols) == y.shape[1]:
                 full[:, cols] = y
             y = full
-        batches[cond.name] = (jnp.asarray(x, dtype=jnp.float32), jnp.asarray(y, dtype=jnp.float32),
+        batches[cond.name] = (np.asarray(x, dtype=np.float32), y,
                               float(getattr(cond, "weight", 1.0) or 1.0), str(cond.kind))
     return batches
 

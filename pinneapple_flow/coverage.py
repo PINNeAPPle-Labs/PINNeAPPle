@@ -545,6 +545,13 @@ REASONS: dict[str, str] = {
                                           "itself is the 'pinn' method node (and pp.solve), which is what this "
                                           "backend calls; what it adds is the choice of engine, the artifact and "
                                           "the provenance, which the node already carries",
+    "pinneapple_neural.residual_engines": "the MLP and its derivatives written once over two autodiff engines: a node "
+                                          "runs a *method* (a residual, a loss, a step), and this is the leaf "
+                                          "arithmetic those methods are made of -- choosing it is what "
+                                          "pinneapple_neural.problem_backends already exposes as a parameter",
+    "pinneapple_neural.backend_parity": "the check that two engines compute the same loss, gradients and field from "
+                                        "one parameter tree: it produces a verdict about arithmetic, not a physics "
+                                        "result, so it is a gate on the nodes rather than a node of its own",
     # The CalculiX run files, and the three modules the merges of 2026-11-25 put into api/core.json without a node:
     # what a verification reads *after* a solve, and what a study carries around one. A node is a step that produces
     # a result; these decide whether the result may be believed, and the solve itself is the node.

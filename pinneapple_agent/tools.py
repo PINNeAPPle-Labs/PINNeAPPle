@@ -32,12 +32,11 @@ from typing import Any
 from pinneapple_analysis.trust.trust_report import (
     CONTRADICTS,
     NOT_RUN,
-    REVIEW,
     SUPPORTS,
     Check,
     TrustReport,
 )
-from pinneapple_design.intent.spec import DERIVED
+from pinneapple_design.intent.spec import DERIVED, from_si
 from pinneapple_intent import (
     MODE_SIMULATION,
     READY,
@@ -56,12 +55,11 @@ from pinneapple_intent.family import (
     relative_error,
 )
 
-from .log import ToolCall, calls_from_evidence
+from .log import calls_from_evidence
 from .report import EngineeringReport
 from .schema import CHOICE, NUMBER, TEXT, Param, Registry, Tool, ToolSchema
 
 # The words a tool reports as its verdict, one per outcome, so a log line says what the call concluded.
-NOT_READY = "not_ready"
 REFUSED = "refused"
 PASS, FAIL = "pass", "fail"
 CONFIRMED, UNCONFIRMED, UNMET, NOT_APPLICABLE = "confirmed", "unconfirmed", "unmet", "not_applicable"
@@ -487,7 +485,6 @@ def _shown_value(slot: Any, value: float) -> str:
     """A design value in the unit the slot is read in (mm for a wall), with the SI value kept alongside."""
     unit = slot.shown_unit()
     if unit and unit != slot.unit:
-        from pinneapple_design.intent.spec import from_si
         return f"{from_si(value, unit):.4g} {unit}"
     return f"{value:.6g} {slot.unit}".strip()
 
@@ -553,6 +550,5 @@ def _ladder(contract: StudyContract | None, run: Any, surrogate: Any = None) -> 
     return tuple(out)
 
 
-__all__ = ["engineering_registry", "SIMPLE_RUNGS", "READY", "REVIEW",
-           "NOT_READY", "REFUSED", "PASS", "FAIL", "CONFIRMED", "UNCONFIRMED", "UNMET", "NOT_APPLICABLE",
-           "ToolCall"]
+__all__ = ["engineering_registry", "SIMPLE_RUNGS", "REFUSED", "PASS", "FAIL",
+           "CONFIRMED", "UNCONFIRMED", "UNMET", "NOT_APPLICABLE"]

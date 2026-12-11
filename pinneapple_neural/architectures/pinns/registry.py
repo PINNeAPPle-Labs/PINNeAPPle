@@ -1,19 +1,19 @@
-from __future__ import annotations
 """Registry and catalog for PINN model family."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import PINNBase
-from .vanilla import VanillaPINN
 from .inverse import InversePINN
 from .pielm import PIELM
 from .pinn_lstm import PINNLSTM
 from .pinnsformer import PINNsFormer
 from .pinnsformer_paper import PINNsFormerPaper
+from .vanilla import VanillaPINN
 from .vpinn import VPINN
 from .xpinn import XPINN
 from .xtfc import XTFC
-
 
 _REGISTRY: dict[str, type[PINNBase]] = {
     "vanilla_pinn": VanillaPINN,

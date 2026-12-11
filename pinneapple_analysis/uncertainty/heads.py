@@ -211,6 +211,8 @@ class ConformalHead(MeanStdHead):
             ya = ya.reshape(-1, 1)
         if ya.shape[0] != n:
             raise ValueError(f"{n} calibration inputs for {ya.shape[0]} targets")
+        if ya.ndim > 2:                        # a field target: one score per case, over its flattened elements
+            ya = ya.reshape(n, -1)
         r = np.abs(ya - self._predict(Xa).reshape(n, -1)).reshape(n, -1)
         scores = r.max(axis=1) if r.shape[1] > 1 else r.reshape(-1)
         self.quantile_ = conformal_quantile(scores, self.alpha)

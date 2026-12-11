@@ -2324,7 +2324,7 @@
   "pinneapple_neural.architectures.neural_operators.base": {
    "NeuralOperatorBase": {
     "class": [
-     "nn.Module"
+     "BaseModel"
     ],
     "methods": {
      "__init__": "()",
@@ -3108,7 +3108,7 @@
   "pinneapple_neural.architectures.rom.base": {
    "ROMBase": {
     "class": [
-     "nn.Module"
+     "BaseModel"
     ],
     "methods": {
      "__init__": "()",
@@ -3393,15 +3393,18 @@
    "AutoPDEWeightCalibrator": "from .loss_balancer import AutoPDEWeightCalibrator",
    "CUDAGraphModule": "from .hpc import CUDAGraphModule",
    "CUDAPrefetcher": "from .parallel import CUDAPrefetcher",
+   "Candidate": "from .surrogate_fabric import Candidate",
    "CausalPINNTrainer": "from .causal import CausalPINNTrainer",
    "CausalWeightScheduler": "from .causal import CausalWeightScheduler",
    "CombinedLoss": "from .losses import CombinedLoss",
+   "ConformalInterval": "from .surrogate_fabric import ConformalInterval",
    "DDPPINNTrainer": "from .distributed import DDPPINNTrainer",
    "DDPTrainerConfig": "from .distributed import DDPTrainerConfig",
    "DataModule": "from .datamodule import DataModule",
    "DiagnosticReport": "from .advisor import DiagnosticReport",
    "EarlyStopping": "from .callbacks import EarlyStopping",
    "FSDPConfig": "from .hpc import FSDPConfig",
+   "FabricBundle": "from .surrogate_fabric import FabricBundle",
    "FnAdapter": "from .datamodule import FnAdapter",
    "GradAccumConfig": "from .parallel import GradAccumConfig",
    "GradAccumTrainer": "from .parallel import GradAccumTrainer",
@@ -3431,6 +3434,7 @@
    "RestartResult": "from .multistart import RestartResult",
    "RunLogger": "from .audit import RunLogger",
    "SLURMConfig": "from .hpc import SLURMConfig",
+   "Selection": "from .surrogate_fabric import Selection",
    "SelfAdaptiveWeights": "from .weight_scheduler import SelfAdaptiveWeights",
    "SelfScaledQuasiNewton": "from .self_scaled_qn import SelfScaledQuasiNewton",
    "SoftAdapt": "from .loss_balancer import SoftAdapt",
@@ -3440,6 +3444,7 @@
    "Suggestion": "from .advisor import Suggestion",
    "SupervisedLoss": "from .losses import SupervisedLoss",
    "SweepConfig": "from .parallel import SweepConfig",
+   "TargetMetrics": "from .surrogate_fabric import TargetMetrics",
    "ThroughputMonitor": "from .parallel import ThroughputMonitor",
    "TimeMarchingTrainer": "from .time_marching import TimeMarchingTrainer",
    "TorchRunConfig": "from .hpc import TorchRunConfig",
@@ -3450,6 +3455,7 @@
    "TwoPhaseHistory": "from .two_phase import TwoPhaseHistory",
    "TwoPhaseTrainer": "from .two_phase import TwoPhaseTrainer",
    "UnnormModel": "from .two_phase import UnnormModel",
+   "ValidityEnvelope": "from .surrogate_fabric import ValidityEnvelope",
    "WeightScheduler": "from .weight_scheduler import WeightScheduler",
    "WeightSchedulerConfig": "from .weight_scheduler import WeightSchedulerConfig",
    "batched_inference": "from .parallel import batched_inference",
@@ -3458,6 +3464,7 @@
    "build_slurm_script": "from .hpc import build_slurm_script",
    "build_torchrun_cmd": "from .hpc import build_torchrun_cmd",
    "count_gpus": "from .parallel import count_gpus",
+   "default_candidates": "from .surrogate_fabric import default_candidates",
    "default_metrics": "from .metrics import default_metrics",
    "enable_gradient_checkpointing": "from .parallel import enable_gradient_checkpointing",
    "estimate_channel_scales": "from .collocation import estimate_channel_scales",
@@ -3468,6 +3475,7 @@
    "is_distributed": "from .distributed import is_distributed",
    "maybe_compile": "from .parallel import maybe_compile",
    "multi_round_lbfgs": "from .lbfgs_finetune import multi_round_lbfgs",
+   "register_family": "from .surrogate_fabric import register_family",
    "register_powersgd_hook": "from .hpc import register_powersgd_hook",
    "register_topk_hook": "from .hpc import register_topk_hook",
    "run_adaptive_sweep": "from .adaptive_sweep import run_adaptive_sweep",
@@ -4142,6 +4150,44 @@
    },
    "self_scaled_parameters": "def(s, y, g, alpha, Hy, n, variant)"
   },
+  "pinneapple_neural.trainer.surrogate_fabric": {
+   "Candidate": {
+    "class": [],
+    "methods": {}
+   },
+   "ConformalInterval": {
+    "class": [],
+    "methods": {}
+   },
+   "FabricBundle": {
+    "class": [],
+    "methods": {
+     "predict": "(df)",
+     "predict_interval": "(df)",
+     "to_dict": "()",
+     "from_dict": "(payload)",
+     "save": "(path)",
+     "load": "(path)"
+    }
+   },
+   "Selection": {
+    "class": [],
+    "methods": {}
+   },
+   "TargetMetrics": {
+    "class": [],
+    "methods": {}
+   },
+   "ValidityEnvelope": {
+    "class": [],
+    "methods": {
+     "contains": "(df)"
+    }
+   },
+   "default_candidates": "def()",
+   "fit": "def(df, inputs, targets, candidates=None, *, seed=42, holdout=0.25, alpha=0.1, r2_floor=0.9, calibration_fraction=0.5, refit_on_all=False)",
+   "register_family": "def(name, cls)"
+  },
   "pinneapple_neural.trainer.time_marching": {
    "TimeMarchingTrainer": {
     "class": [],
@@ -4164,7 +4210,9 @@
      "__init__": "(model, loss_fn, metrics=None, preprocess=None, early_stopping=None, checkpoint=None, scheduler=None, loss_balancer=None, readiness=None, review=None, constraints=None)",
      "fit": "(train_loader, val_loader=None, cfg=None)"
     }
-   }
+   },
+   "amp_settings": "def(enabled, device)",
+   "autocast_context": "def(enabled, dtype, device)"
   },
   "pinneapple_neural.trainer.two_phase": {
    "TwoPhaseConfig": {
@@ -4259,6 +4307,7 @@
    "burgers": "from . import burgers",
    "cantilever_fatigue": "from . import cantilever_fatigue",
    "compressible": "from . import compressible",
+   "crush": "from . import crush",
    "fin_array_conduction": "from . import fin_array_conduction",
    "heat": "from . import heat",
    "helmholtz_resonator": "from . import helmholtz_resonator",
@@ -4292,6 +4341,17 @@
    "isentropic_ratios": "def(M, gamma=1.4)",
    "normal_shock": "def(M, gamma=1.4)",
    "pitot_pressure_ratio": "def(M, gamma=1.4)"
+  },
+  "pinneapple_physics.closed_form.crush": {
+   "CrushCurve": {
+    "class": [],
+    "methods": {
+     "final_energy": "()",
+     "final_sea": "()"
+    }
+   },
+   "abramowicz_jones_crush_curve": "def(sigma0, b, t, length, *, rho=7850.0, crush_fraction=0.7, amplitude=0.3, n=200, constant=ABRAMOWICZ_JONES_SQUARE)",
+   "abramowicz_jones_mean_crush_force": "def(sigma0, b, t, *, constant=ABRAMOWICZ_JONES_SQUARE)"
   },
   "pinneapple_physics.closed_form.eddy_coil": {
    "coil_impedance": "def(f, *, r1, r2, l1, l2, turns, sigma, thickness=math.inf)",

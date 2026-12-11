@@ -1,0 +1,146 @@
+{
+ "case": "02",
+ "epochs": 60,
+ "seed": 0,
+ "engines": {
+  "pytorch": {
+   "seconds": 0.9695228339987807,
+   "seconds_per_epoch": 0.01615871389997968,
+   "n_parameters": 6305,
+   "in_domain": 0.328878504095848,
+   "extrapolation": 0.875658431212018
+  },
+  "jax": {
+   "seconds": 6.101901583024301,
+   "seconds_per_epoch": 0.10169835971707168,
+   "n_parameters": 4321,
+   "in_domain": 0.24362503318908887,
+   "extrapolation": 1.4832817833121206
+  }
+ },
+ "parity": {
+  "schema": "pinneapple.backend_parity/1",
+  "problem": "heat_equation",
+  "reference": "torch",
+  "compared": "jax",
+  "dtype": "float64",
+  "n_points": 64,
+  "n_condition_points": 64,
+  "hidden_dim": 32,
+  "n_layers": 3,
+  "n_fourier": 32,
+  "tolerance": 1e-08,
+  "max_relative_difference": 4.471159720445808e-16,
+  "agrees": true,
+  "total": {
+   "reference": 383.89326898480897,
+   "compared": 383.8932689848091,
+   "absolute_difference": 1.1368683772161603e-13,
+   "relative_difference": 2.9614178446591803e-16
+  },
+  "terms": {
+   "pde": {
+    "reference": 16.102074500429687,
+    "compared": 16.102074500429683,
+    "absolute_difference": 3.552713678800501e-15,
+    "relative_difference": 2.206370165971904e-16
+   },
+   "ic_0": {
+    "reference": 0.547226754998112,
+    "compared": 0.5472267549981121,
+    "absolute_difference": 1.1102230246251565e-16,
+    "relative_difference": 2.0288171484396567e-16
+   },
+   "bc_dirichlet_1": {
+    "reference": 1.5880030375493996,
+    "compared": 1.5880030375494,
+    "absolute_difference": 4.440892098500626e-16,
+    "relative_difference": 2.7965261989383805e-16
+   },
+   "bc_dirichlet_2": {
+    "reference": 0.14084952747167995,
+    "compared": 0.14084952747167995,
+    "absolute_difference": 0.0,
+    "relative_difference": 0.0
+   },
+   "bc_dirichlet_3": {
+    "reference": 1.31784132812255,
+    "compared": 1.3178413281225505,
+    "absolute_difference": 4.440892098500626e-16,
+    "relative_difference": 3.369823061193034e-16
+   },
+   "bc_dirichlet_4": {
+    "reference": 0.08399129670205155,
+    "compared": 0.08399129670205152,
+    "absolute_difference": 2.7755575615628914e-17,
+    "relative_difference": 3.3045775818997404e-16
+   }
+  },
+  "gradients": {
+   "embed_b": {
+    "reference": 173.81479036977908,
+    "compared": 173.81479036977908,
+    "absolute_difference": 4.973799150320701e-14,
+    "relative_difference": 2.861551160139643e-16
+   },
+   "layer0_w": {
+    "reference": 95.35012571940781,
+    "compared": 95.3501257194078,
+    "absolute_difference": 4.263256414560601e-14,
+    "relative_difference": 4.471159720445808e-16
+   },
+   "layer0_b": {
+    "reference": 102.51689876625082,
+    "compared": 102.5168987662508,
+    "absolute_difference": 4.263256414560601e-14,
+    "relative_difference": 4.158588940815766e-16
+   },
+   "layer1_w": {
+    "reference": 80.83052408439264,
+    "compared": 80.83052408439261,
+    "absolute_difference": 2.842170943040401e-14,
+    "relative_difference": 3.516209965523641e-16
+   },
+   "layer1_b": {
+    "reference": 83.07994277222873,
+    "compared": 83.07994277222872,
+    "absolute_difference": 2.1316282072803006e-14,
+    "relative_difference": 2.565755507468697e-16
+   },
+   "layer2_w": {
+    "reference": 128.7382913971269,
+    "compared": 128.73829139712691,
+    "absolute_difference": 2.842170943040401e-14,
+    "relative_difference": 2.207712182751425e-16
+   },
+   "layer2_b": {
+    "reference": 90.87399655892409,
+    "compared": 90.87399655892409,
+    "absolute_difference": 2.842170943040401e-14,
+    "relative_difference": 3.127595407556983e-16
+   },
+   "layer3_w": {
+    "reference": 317.08382217078054,
+    "compared": 317.08382217078054,
+    "absolute_difference": 5.684341886080802e-14,
+    "relative_difference": 1.792693757494581e-16
+   },
+   "layer3_b": {
+    "reference": 297.4446211699431,
+    "compared": 297.4446211699431,
+    "absolute_difference": 0.0,
+    "relative_difference": 0.0
+   }
+  },
+  "prediction": {
+   "reference": 1.5803342030083654,
+   "compared": 1.5803342030083658,
+   "absolute_difference": 5.551115123125783e-16,
+   "relative_difference": 3.512621009251419e-16
+  },
+  "versions": {
+   "torch": "2.15.0",
+   "jax": "0.10.2"
+  }
+ }
+}

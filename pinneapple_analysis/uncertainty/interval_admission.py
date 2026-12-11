@@ -5,6 +5,25 @@ from math import isfinite
 import numpy as np
 from scipy.stats import beta
 
+__all__ = ["IntervalAdmission", "assess_intervals", "coverage_lower_bound"]
+
+
+def coverage_lower_bound(k: int, n: int, confidence: float = 0.95) -> float:
+    """One-sided exact (Clopper-Pearson) lower confidence bound on a proportion ``k / n``.
+
+    ``beta.ppf(1 - confidence, k, n - k + 1)``: the smallest coverage a binomial proportion can be said to exceed at
+    ``confidence`` after observing ``k`` hits in ``n`` independent trials (0.0 when nothing hit). This is the bound
+    :func:`assess_intervals` compares with its requirement, exposed so that a caller counting coverage somewhere else
+    -- the case level of a field surrogate, say -- uses the same definition rather than a second one.
+    """
+    if n < 1 or not 0 <= k <= n:
+        raise ValueError(f"need 0 <= k <= n with n >= 1; got k={k}, n={n}")
+    if not 0 < confidence < 1:
+        raise ValueError(f"confidence must be in (0, 1); got {confidence}")
+    if k == 0:
+        return 0.0
+    return float(beta.ppf(1 - confidence, k, n - k + 1))
+
 
 @dataclass(frozen=True)
 class IntervalAdmission:
@@ -36,7 +55,7 @@ def assess_intervals(target, lower, upper, *, min_coverage: float,
         raise ValueError("Intervals and targets must be finite and ordered")
     n = y.size
     hits = int(np.count_nonzero((lo <= y) & (y <= hi)))
-    bound = float(beta.ppf(1 - confidence, hits, n - hits + 1)) if hits else 0.0
+    bound = coverage_lower_bound(hits, n, confidence)
     width = float(np.mean(hi - lo))
     reasons = []
     if n < min_samples:

@@ -89,6 +89,12 @@ Post-hoc posteriors and physics-based scales (no retraining, no extra models)
 ``VarianceScaling`` / ``TemperatureScaling`` / ``recalibrate``
     One-parameter recalibration of a width that misses its nominal coverage, fitted on a held-out set
     (``recalibration``).
+``UQFramework`` / ``UQAssessment`` / ``UQAcceptance``
+    The one object that composes all of the above for one model: fit a method on a calibration split, predict with
+    the interval and the domain flag, measure coverage, calibration, cost and the domain gate on a held-out split,
+    propagate the inputs with the model's own calibrated width inside the margin, and decide -- accept or reject
+    against the criteria the caller states (``framework``). ``assess_uncertainty`` is fit-and-assess in one call.
+
 ``GuardedPredictor`` / ``Prediction``
     The one ``predict()`` contract: value, uncertainty and the in/out-of-domain flag from an applicability
     envelope, refusing or calling an attached solver for the cases outside it, with one audit record per fallback
@@ -132,6 +138,14 @@ from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
 from pinneapple_analysis.uncertainty.drift import DriftReport, DriftThresholds, assess_drift
 from pinneapple_analysis.uncertainty.ensemble import EnsembleConfig, EnsembleUQ
+from pinneapple_analysis.uncertainty.framework import (
+    AleatoricMeanStdHead,
+    UQAcceptance,
+    UQAssessment,
+    UQFramework,
+    UQPrediction,
+    assess_uncertainty,
+)
 from pinneapple_analysis.uncertainty.heads import (
     METHODS,
     ConformalHead,
@@ -292,4 +306,11 @@ __all__ = [
     "ManufacturedCase",
     "run_benchmark",
     "plot_benchmark",
+    # The one framework: fit, predict, measure, gate, propagate, decide
+    "UQFramework",
+    "UQAcceptance",
+    "UQAssessment",
+    "UQPrediction",
+    "AleatoricMeanStdHead",
+    "assess_uncertainty",
 ]

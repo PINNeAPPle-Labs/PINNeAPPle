@@ -1,0 +1,6449 @@
+{
+ "schema": "pinneapple-uq-framework-benchmark/v1",
+ "level": 0.9,
+ "acceptance": {
+  "min_coverage": 0.85,
+  "max_mean_width": null,
+  "min_samples": 150,
+  "max_ece": 0.1,
+  "max_outside_fraction": null,
+  "confidence": 0.95
+ },
+ "quick": false,
+ "started": "2026-12-11T17:40:24",
+ "families": [
+  {
+   "name": "pinn",
+   "problem": "burgers_1d, 250 epochs x 3 seeds",
+   "acceptance": {
+    "min_coverage": 0.85,
+    "max_mean_width": 1.2069828417532276,
+    "min_samples": 150,
+    "max_ece": 0.1,
+    "max_outside_fraction": null,
+    "confidence": 0.95
+   },
+   "train_seconds": 71.82067775726318,
+   "methods": {
+    "ensemble": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 600,
+      "n_elements": 600,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.4766666666666667,
+       "empirical_case": 0.4766666666666667,
+       "lower_bound": 0.442434666992687,
+       "wilson_ci": [
+        0.43697814242908756,
+        0.5166520702848852
+       ],
+       "n_cases": 600,
+       "n_elements": 600,
+       "mean_width": 0.12664879549919655,
+       "mean_half_width": 0.06332439774959828,
+       "width_relative": 0.23739131907456246,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.18,
+        "wilson_ci": [
+         0.1513253010749538,
+         0.2127461875738147
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.42333333333333334,
+        "wilson_ci": [
+         0.3844095112561622,
+         0.46323261623260537
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.4766666666666667,
+        "wilson_ci": [
+         0.43697814242908756,
+         0.5166520702848852
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.5133333333333333,
+        "wilson_ci": [
+         0.473382466464604,
+         0.5531145548416971
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.6133333333333333,
+        "wilson_ci": [
+         0.5737634979850633,
+         0.6514611831184979
+        ],
+        "n": 600
+       }
+      ],
+      "calibration": {
+       "ece": 0.13266666666666668,
+       "coverage_at_level": 0.4766666666666667,
+       "sharpness": 0.038498500238566546,
+       "nll": 4.172046911058821,
+       "z_abs_mean": 2.714768974986556,
+       "pit_mean": 0.5064513091118463,
+       "pit_std": 0.4094576965890738
+      },
+      "reliability": {
+       "mae": 0.10255693507937826,
+       "rmse": 0.16703893519851234,
+       "error_width_rank_correlation": 0.6414701707504742,
+       "mean_width": 0.12664879549919655,
+       "width_to_error": 1.2349120554467758
+      },
+      "ood": {
+       "share_inside": 0.9816666666666667,
+       "share_sparse": 0.008333333333333333,
+       "share_outside": 0.01,
+       "coverage_inside": 0.4770797962648557,
+       "coverage_outside": 0.6666666666666666,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 11,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9894806335336177,
+         "upper": 0.9976049752648035
+        },
+        {
+         "name": "x1",
+         "lower": 0.004734265710911845,
+         "upper": 0.9947058013577481
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 600,
+       "n_calls": 3,
+       "unit": "model calls",
+       "case_evaluations": 1800,
+       "seconds": 0.019955916999606416,
+       "ms_per_case": 0.03325986166601069,
+       "ms_per_call": 6.6519723332021385
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1327 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.442434666992687,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": false,
+       "spread_pct": 23.739131907456247,
+       "coverage": 0.4766666666666667,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: coverage lower confidence bound below requirement; calibration error 0.1327 above the accepted 0.1000",
+       "evidence": "pinn: ensemble: 600 held-out cases"
+      }
+     },
+     "ood": null,
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.2219 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.06252068939704082,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1327 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.442434666992687,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9011971832871545,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (600 cases, 600 elements)\n  coverage 0.477 per element, 0.477 per case, against 0.900 nominal; lower bound 0.442 at 95%; mean width 0.1266\n  calibration: ECE 0.1327, |z| mean 2.715 (0.798 when Gaussian and calibrated), NLL 4.172\n  cost: 3 model calls over 600 cases (1800 case evaluations), 0.033 ms per case\n  domain: 1.0% of the cases outside, 0.8% sparse\n  verdict: REJECT -- coverage lower confidence bound below requirement; calibration error 0.1327 above the accepted 0.1000"
+    },
+    "mc_dropout": {
+     "assessment": {
+      "method": "mc_dropout",
+      "level": 0.9,
+      "n_cases": 600,
+      "n_elements": 600,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.8316666666666667,
+       "empirical_case": 0.8316666666666667,
+       "lower_bound": 0.8045045617140856,
+       "wilson_ci": [
+        0.7996389415628021,
+        0.8594744634314432
+       ],
+       "n_cases": 600,
+       "n_elements": 600,
+       "mean_width": 0.3707140659454003,
+       "mean_half_width": 0.18535703297270015,
+       "width_relative": 0.6948688360390384,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.6333333333333333,
+        "wilson_ci": [
+         0.594039718833861,
+         0.6709304942291522
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.7783333333333333,
+        "wilson_ci": [
+         0.7433855127100799,
+         0.8097398070589601
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.8316666666666667,
+        "wilson_ci": [
+         0.7996389415628021,
+         0.8594744634314432
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.8666666666666667,
+        "wilson_ci": [
+         0.8371206082599051,
+         0.8915474776633813
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.9166666666666666,
+        "wilson_ci": [
+         0.8918125904008819,
+         0.9362193254210341
+        ],
+        "n": 600
+       }
+      ],
+      "calibration": {
+       "ece": 0.046222222222222234,
+       "coverage_at_level": 0.8316666666666667,
+       "sharpness": 0.11268907453864813,
+       "nll": -0.14274482468572963,
+       "z_abs_mean": 0.9269492516566178,
+       "pit_mean": 0.5387914762766323,
+       "pit_std": 0.27305864006714936
+      },
+      "reliability": {
+       "mae": 0.10429297794310216,
+       "rmse": 0.16546456982452337,
+       "error_width_rank_correlation": 0.2523907010852808,
+       "mean_width": 0.3707140659454003,
+       "width_to_error": 3.554544833762885
+      },
+      "ood": {
+       "share_inside": 0.9816666666666667,
+       "share_sparse": 0.008333333333333333,
+       "share_outside": 0.01,
+       "coverage_inside": 0.831918505942275,
+       "coverage_outside": 1.0,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 11,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9894806335336177,
+         "upper": 0.9976049752648035
+        },
+        {
+         "name": "x1",
+         "lower": 0.004734265710911845,
+         "upper": 0.9947058013577481
+        }
+       ]
+      },
+      "cost": {
+       "method": "mc_dropout",
+       "n_cases": 600,
+       "n_calls": 50,
+       "unit": "model calls",
+       "case_evaluations": 30000,
+       "seconds": 0.3902869999874383,
+       "ms_per_case": 0.6504783333123972,
+       "ms_per_call": 7.805739999748766
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8045045617140856,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "mc_dropout",
+       "calibrated": false,
+       "spread_pct": 69.48688360390383,
+       "coverage": 0.8316666666666667,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: coverage lower confidence bound below requirement",
+       "evidence": "pinn: mc_dropout: 600 held-out cases"
+      }
+     },
+     "ood": null,
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1476 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.40775508382308745,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8133113827062121,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.1754 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9848095604858572,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- mc_dropout at level 0.9 (600 cases, 600 elements)\n  coverage 0.832 per element, 0.832 per case, against 0.900 nominal; lower bound 0.805 at 95%; mean width 0.3707\n  calibration: ECE 0.0462, |z| mean 0.927 (0.798 when Gaussian and calibrated), NLL -0.1427\n  cost: 50 model calls over 600 cases (30000 case evaluations), 0.650 ms per case\n  domain: 1.0% of the cases outside, 0.8% sparse\n  verdict: REJECT -- coverage lower confidence bound below requirement"
+    },
+    "conformal": {
+     "assessment": {
+      "method": "conformal",
+      "level": 0.9,
+      "n_cases": 600,
+      "n_elements": 600,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.9116666666666666,
+       "empirical_case": 0.9116666666666666,
+       "lower_bound": 0.8902316059047776,
+       "wilson_ci": [
+        0.8862624651137733,
+        0.9318330677182797
+       ],
+       "n_cases": 600,
+       "n_elements": 600,
+       "mean_width": 0.5544945481840354,
+       "mean_half_width": 0.2772472740920177,
+       "width_relative": 1.0393481571950423,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.74,
+        "wilson_ci": [
+         0.7034543051603652,
+         0.7734920783530586
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.87,
+        "wilson_ci": [
+         0.8407194386030814,
+         0.8945729026467801
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.9116666666666666,
+        "wilson_ci": [
+         0.8862624651137733,
+         0.9318330677182797
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.9333333333333333,
+        "wilson_ci": [
+         0.9104908108641832,
+         0.9506623815906097
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.9683333333333334,
+        "wilson_ci": [
+         0.9510727848694855,
+         0.9796350885143483
+        ],
+        "n": 600
+       }
+      ],
+      "calibration": {
+       "ece": 0.09711111111111112,
+       "coverage_at_level": 0.9116666666666666,
+       "sharpness": 0.1685543744131571,
+       "nll": -0.4174855206270525,
+       "z_abs_mean": 0.5651821290076313,
+       "pit_mean": 0.5348966094650762,
+       "pit_std": 0.2207349433290123
+      },
+      "reliability": {
+       "mae": 0.09526392018437753,
+       "rmse": 0.1588481375828791,
+       "error_width_rank_correlation": null,
+       "mean_width": 0.5544945481840354,
+       "width_to_error": 5.820614426855886
+      },
+      "ood": {
+       "share_inside": 0.9816666666666667,
+       "share_sparse": 0.008333333333333333,
+       "share_outside": 0.01,
+       "coverage_inside": 0.9117147707979627,
+       "coverage_outside": 1.0,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 11,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9894806335336177,
+         "upper": 0.9976049752648035
+        },
+        {
+         "name": "x1",
+         "lower": 0.004734265710911845,
+         "upper": 0.9947058013577481
+        }
+       ]
+      },
+      "cost": {
+       "method": "conformal",
+       "n_cases": 600,
+       "n_calls": 1,
+       "unit": "model calls",
+       "case_evaluations": 600,
+       "seconds": 0.006157166993943974,
+       "ms_per_case": 0.010261944989906624,
+       "ms_per_call": 6.157166993943974
+      },
+      "verdict": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8902316059047776,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": true,
+      "status": "warning",
+      "evidence": {
+       "method": "conformal",
+       "calibrated": true,
+       "spread_pct": 103.93481571950423,
+       "coverage": 0.9116666666666666,
+       "target_coverage": 0.9,
+       "limitation": "",
+       "evidence": "pinn: conformal: 600 held-out cases"
+      }
+     },
+     "ood": null,
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.606470701246681,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8902316059047776,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.2009 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9950195566196387,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- conformal at level 0.9 (600 cases, 600 elements)\n  coverage 0.912 per element, 0.912 per case, against 0.900 nominal; lower bound 0.890 at 95%; mean width 0.5545\n  calibration: ECE 0.0971, |z| mean 0.565 (0.798 when Gaussian and calibrated), NLL -0.4175\n  cost: 1 model calls over 600 cases (600 case evaluations), 0.010 ms per case\n  domain: 1.0% of the cases outside, 0.8% sparse\n  verdict: ACCEPT"
+    },
+    "ensemble+var": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 600,
+      "n_elements": 600,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.8866666666666667,
+       "empirical_case": 0.8866666666666667,
+       "lower_bound": 0.8631130003788651,
+       "wilson_ci": [
+        0.8588034397487048,
+        0.9096101781340336
+       ],
+       "n_cases": 600,
+       "n_elements": 600,
+       "mean_width": 0.46743986607915533,
+       "mean_half_width": 0.23371993303957767,
+       "width_relative": 0.8761722996194737,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.5966666666666667,
+        "wilson_ci": [
+         0.5569191470800464,
+         0.6351842573906382
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.78,
+        "wilson_ci": [
+         0.7451303445000342,
+         0.8113071029322935
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.8866666666666667,
+        "wilson_ci": [
+         0.8588034397487048,
+         0.9096101781340336
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.95,
+        "wilson_ci": [
+         0.9295197368722641,
+         0.9647547322154053
+        ],
+        "n": 600
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.9833333333333333,
+        "wilson_ci": [
+         0.9695947528170743,
+         0.9909222695363482
+        ],
+        "n": 600
+       }
+      ],
+      "calibration": {
+       "ece": 0.044111111111111115,
+       "coverage_at_level": 0.8866666666666667,
+       "sharpness": 0.14209163004537242,
+       "nll": -0.8864843805953128,
+       "z_abs_mean": 0.7355432124876007,
+       "pit_mean": 0.5256205593206564,
+       "pit_std": 0.2701375908864117
+      },
+      "reliability": {
+       "mae": 0.10255693507937826,
+       "rmse": 0.16703893519851234,
+       "error_width_rank_correlation": 0.6414701707504742,
+       "mean_width": 0.46743986607915533,
+       "width_to_error": 4.557857210898128
+      },
+      "ood": {
+       "share_inside": 0.9816666666666667,
+       "share_sparse": 0.008333333333333333,
+       "share_outside": 0.01,
+       "coverage_inside": 0.8862478777589134,
+       "coverage_outside": 0.8333333333333334,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 11,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9894806335336177,
+         "upper": 0.9976049752648035
+        },
+        {
+         "name": "x1",
+         "lower": 0.004734265710911845,
+         "upper": 0.9947058013577481
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 600,
+       "n_calls": 3,
+       "unit": "model calls",
+       "case_evaluations": 1800,
+       "seconds": 0.010186500003328547,
+       "ms_per_case": 0.01697750000554758,
+       "ms_per_call": 3.3955000011095158
+      },
+      "verdict": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8631130003788651,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": true,
+      "status": "warning",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": true,
+       "spread_pct": 87.61722996194737,
+       "coverage": 0.8866666666666667,
+       "target_coverage": 0.9,
+       "limitation": "",
+       "evidence": "pinn: ensemble+var: 600 held-out cases"
+      }
+     },
+     "ood": null,
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1417 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.4242484961705629,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8631130003788651,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.1867 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.2069828417532276,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9950195566196387,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (600 cases, 600 elements)\n  coverage 0.887 per element, 0.887 per case, against 0.900 nominal; lower bound 0.863 at 95%; mean width 0.4674\n  calibration: ECE 0.0441, |z| mean 0.736 (0.798 when Gaussian and calibrated), NLL -0.8865\n  cost: 3 model calls over 600 cases (1800 case evaluations), 0.017 ms per case\n  domain: 1.0% of the cases outside, 0.8% sparse\n  verdict: ACCEPT"
+    }
+   }
+  },
+  {
+   "name": "operator",
+   "problem": "FNO2d Darcy 16x16, 100 epochs x batch 40 x 3 members",
+   "acceptance": {
+    "min_coverage": 0.85,
+    "max_mean_width": 0.007426170566805402,
+    "min_samples": 150,
+    "max_ece": 0.1,
+    "max_outside_fraction": null,
+    "confidence": 0.95
+   },
+   "train_seconds": 30.359040021896362,
+   "methods": {
+    "ensemble": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 40,
+      "n_elements": 10240,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.473046875,
+       "empirical_case": 0.0,
+       "lower_bound": 0.0,
+       "wilson_ci": [
+        0.0,
+        0.08762160119728664
+       ],
+       "n_cases": 40,
+       "n_elements": 10240,
+       "mean_width": 0.0007550896569841337,
+       "mean_half_width": 0.00037754482849206684,
+       "width_relative": 0.12745744613644905,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.22314453125,
+        "wilson_ci": [
+         0.2151849952023368,
+         0.23131170988697158
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.3919921875,
+        "wilson_ci": [
+         0.3825787267540171,
+         0.4014866544907008
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.473046875,
+        "wilson_ci": [
+         0.46338857410941386,
+         0.48272539083049776
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.5291015625,
+        "wilson_ci": [
+         0.5194245759246182,
+         0.5387567227996802
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.62802734375,
+        "wilson_ci": [
+         0.6186195204248651,
+         0.6373391461105552
+        ],
+        "n": 10240
+       }
+      ],
+      "calibration": {
+       "ece": 0.12473958333333333,
+       "coverage_at_level": 0.473046875,
+       "sharpness": 0.00022953095783470926,
+       "nll": 14.474466326670585,
+       "z_abs_mean": 3.1194147345148773,
+       "pit_mean": 0.507105711602048,
+       "pit_std": 0.40821694688866744
+      },
+      "reliability": {
+       "mae": 0.00048566315242268645,
+       "rmse": 0.0006564198979658474,
+       "error_width_rank_correlation": 0.12761615105978155,
+       "mean_width": 0.0007550896569841337,
+       "width_to_error": 1.5547600290807273
+      },
+      "ood": {
+       "share_inside": 1.0,
+       "share_sparse": 0.0,
+       "share_outside": 0.0,
+       "coverage_inside": 0.0,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 0,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x1",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x2",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x3",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x4",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x5",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x6",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x7",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x8",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x9",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x10",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x11",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x12",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x13",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x14",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x15",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x16",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x17",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x18",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x19",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x20",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x21",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x22",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x23",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x24",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x25",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x26",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x27",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x28",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x29",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x30",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x31",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x32",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x33",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x34",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x35",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x36",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x37",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x38",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x39",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x40",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x41",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x42",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x43",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x44",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x45",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x46",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x47",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x48",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x49",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x50",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x51",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x52",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x53",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x54",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x55",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x56",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x57",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x58",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x59",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x60",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x61",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x62",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x63",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x64",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x65",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x66",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x67",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x68",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x69",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x70",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x71",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x72",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x73",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x74",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x75",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x76",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x77",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x78",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x79",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x80",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x81",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x82",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x83",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x84",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x85",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x86",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x87",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x88",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x89",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x90",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x91",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x92",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x93",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x94",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x95",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x96",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x97",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x98",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x99",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x100",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x101",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x102",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x103",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x104",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x105",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x106",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x107",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x108",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x109",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x110",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x111",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x112",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x113",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x114",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x115",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x116",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x117",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x118",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x119",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x120",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x121",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x122",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x123",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x124",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x125",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x126",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x127",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x128",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x129",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x130",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x131",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x132",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x133",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x134",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x135",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x136",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x137",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x138",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x139",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x140",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x141",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x142",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x143",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x144",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x145",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x146",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x147",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x148",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x149",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x150",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x151",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x152",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x153",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x154",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x155",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x156",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x157",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x158",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x159",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x160",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x161",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x162",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x163",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x164",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x165",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x166",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x167",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x168",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x169",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x170",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x171",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x172",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x173",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x174",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x175",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x176",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x177",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x178",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x179",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x180",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x181",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x182",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x183",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x184",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x185",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x186",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x187",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x188",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x189",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x190",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x191",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x192",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x193",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x194",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x195",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x196",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x197",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x198",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x199",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x200",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x201",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x202",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x203",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x204",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x205",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x206",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x207",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x208",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x209",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x210",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x211",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x212",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x213",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x214",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x215",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x216",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x217",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x218",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x219",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x220",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x221",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x222",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x223",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x224",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x225",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x226",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x227",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x228",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x229",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x230",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x231",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x232",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x233",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x234",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x235",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x236",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x237",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x238",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x239",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x240",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x241",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x242",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x243",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x244",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x245",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x246",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x247",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x248",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x249",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x250",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x251",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x252",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x253",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x254",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x255",
+         "lower": 3.0,
+         "upper": 12.0
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 40,
+       "n_calls": 3,
+       "unit": "model calls",
+       "case_evaluations": 120,
+       "seconds": 0.08609649998834357,
+       "ms_per_case": 2.152412499708589,
+       "ms_per_call": 28.698833329447854
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1247 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": false,
+       "spread_pct": 12.745744613644906,
+       "coverage": 0.0,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: insufficient independent evaluation cases; coverage lower confidence bound below requirement; calibration error 0.1247 above the accepted 0.1000",
+       "evidence": "operator: ensemble: 40 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.0,
+      "recall": 0.45,
+      "false_positive_rate": 0.0,
+      "auroc": 0.97875,
+      "coverage_inside": 0.0,
+      "coverage_outside": null,
+      "labelled": 20
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.2049 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1247 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (40 cases, 10240 elements)\n  coverage 0.473 per element, 0.000 per case, against 0.900 nominal; lower bound 0.000 at 95%; mean width 0.0007551\n  calibration: ECE 0.1247, |z| mean 3.119 (0.798 when Gaussian and calibrated), NLL 14.47\n  cost: 3 model calls over 40 cases (120 case evaluations), 2.152 ms per case\n  domain: 0.0% of the cases outside, 0.0% sparse\n  verdict: REJECT -- insufficient independent evaluation cases; coverage lower confidence bound below requirement; calibration error 0.1247 above the accepted 0.1000"
+    },
+    "conformal": {
+     "assessment": {
+      "method": "conformal",
+      "level": 0.9,
+      "n_cases": 40,
+      "n_elements": 10240,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.99990234375,
+       "empirical_case": 0.975,
+       "lower_bound": 0.8868116390552625,
+       "wilson_ci": [
+        0.8711863103652591,
+        0.9955731684973186
+       ],
+       "n_cases": 40,
+       "n_elements": 10240,
+       "mean_width": 0.006028711055646072,
+       "mean_half_width": 0.003014355527823036,
+       "width_relative": 1.0176329493324925,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.9337890625,
+        "wilson_ci": [
+         0.9288085369658162,
+         0.9384442446896663
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.9966796875,
+        "wilson_ci": [
+         0.99536397162826,
+         0.9976228918340956
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.99990234375,
+        "wilson_ci": [
+         0.9994469978927417,
+         0.9999827610659288
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.95,
+        "coverage": 1.0,
+        "wilson_ci": [
+         0.9996249982161345,
+         1.0
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.99,
+        "coverage": 1.0,
+        "wilson_ci": [
+         0.9996249982161345,
+         1.0
+        ],
+        "n": 10240
+       }
+      ],
+      "calibration": {
+       "ece": 0.1550846354166667,
+       "coverage_at_level": 0.99990234375,
+       "sharpness": 0.0018325980369510227,
+       "nll": -5.318730233522855,
+       "z_abs_mean": 0.2713871047387465,
+       "pit_mean": 0.5092782142860762,
+       "pit_std": 0.13190406384867606
+      },
+      "reliability": {
+       "mae": 0.0004973434753980483,
+       "rmse": 0.0006574500557292026,
+       "error_width_rank_correlation": null,
+       "mean_width": 0.006028711055646072,
+       "width_to_error": 12.121825969107164
+      },
+      "ood": {
+       "share_inside": 1.0,
+       "share_sparse": 0.0,
+       "share_outside": 0.0,
+       "coverage_inside": 0.975,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 0,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x1",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x2",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x3",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x4",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x5",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x6",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x7",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x8",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x9",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x10",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x11",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x12",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x13",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x14",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x15",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x16",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x17",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x18",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x19",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x20",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x21",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x22",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x23",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x24",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x25",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x26",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x27",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x28",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x29",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x30",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x31",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x32",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x33",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x34",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x35",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x36",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x37",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x38",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x39",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x40",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x41",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x42",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x43",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x44",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x45",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x46",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x47",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x48",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x49",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x50",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x51",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x52",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x53",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x54",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x55",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x56",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x57",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x58",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x59",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x60",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x61",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x62",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x63",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x64",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x65",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x66",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x67",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x68",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x69",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x70",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x71",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x72",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x73",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x74",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x75",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x76",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x77",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x78",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x79",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x80",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x81",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x82",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x83",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x84",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x85",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x86",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x87",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x88",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x89",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x90",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x91",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x92",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x93",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x94",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x95",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x96",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x97",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x98",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x99",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x100",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x101",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x102",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x103",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x104",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x105",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x106",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x107",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x108",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x109",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x110",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x111",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x112",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x113",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x114",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x115",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x116",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x117",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x118",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x119",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x120",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x121",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x122",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x123",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x124",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x125",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x126",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x127",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x128",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x129",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x130",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x131",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x132",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x133",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x134",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x135",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x136",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x137",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x138",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x139",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x140",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x141",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x142",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x143",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x144",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x145",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x146",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x147",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x148",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x149",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x150",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x151",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x152",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x153",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x154",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x155",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x156",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x157",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x158",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x159",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x160",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x161",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x162",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x163",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x164",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x165",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x166",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x167",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x168",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x169",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x170",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x171",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x172",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x173",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x174",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x175",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x176",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x177",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x178",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x179",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x180",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x181",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x182",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x183",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x184",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x185",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x186",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x187",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x188",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x189",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x190",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x191",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x192",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x193",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x194",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x195",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x196",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x197",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x198",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x199",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x200",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x201",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x202",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x203",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x204",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x205",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x206",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x207",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x208",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x209",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x210",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x211",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x212",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x213",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x214",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x215",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x216",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x217",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x218",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x219",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x220",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x221",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x222",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x223",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x224",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x225",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x226",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x227",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x228",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x229",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x230",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x231",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x232",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x233",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x234",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x235",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x236",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x237",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x238",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x239",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x240",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x241",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x242",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x243",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x244",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x245",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x246",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x247",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x248",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x249",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x250",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x251",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x252",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x253",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x254",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x255",
+         "lower": 3.0,
+         "upper": 12.0
+        }
+       ]
+      },
+      "cost": {
+       "method": "conformal",
+       "n_cases": 40,
+       "n_calls": 1,
+       "unit": "model calls",
+       "case_evaluations": 40,
+       "seconds": 0.035358916997211054,
+       "ms_per_case": 0.8839729249302763,
+       "ms_per_call": 35.358916997211054
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "calibration error 0.1551 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8868116390552625,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "conformal",
+       "calibrated": false,
+       "spread_pct": 101.76329493324926,
+       "coverage": 0.975,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: insufficient independent evaluation cases; calibration error 0.1551 above the accepted 0.1000",
+       "evidence": "operator: conformal: 40 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.0,
+      "recall": 0.45,
+      "false_positive_rate": 0.0,
+      "auroc": 0.97875,
+      "coverage_inside": 0.9803921568627451,
+      "coverage_outside": null,
+      "labelled": 20
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "calibration error 0.1551 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8868116390552625,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "interval width exceeds tolerance",
+        "calibration error 0.2282 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9278424754944854,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- conformal at level 0.9 (40 cases, 10240 elements)\n  coverage 1.000 per element, 0.975 per case, against 0.900 nominal; lower bound 0.887 at 95%; mean width 0.006029\n  calibration: ECE 0.1551, |z| mean 0.271 (0.798 when Gaussian and calibrated), NLL -5.319\n  cost: 1 model calls over 40 cases (40 case evaluations), 0.884 ms per case\n  domain: 0.0% of the cases outside, 0.0% sparse\n  verdict: REJECT -- insufficient independent evaluation cases; calibration error 0.1551 above the accepted 0.1000"
+    },
+    "ensemble+var": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 40,
+      "n_elements": 10240,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.96796875,
+       "empirical_case": 0.0,
+       "lower_bound": 0.0,
+       "wilson_ci": [
+        0.0,
+        0.08762160119728664
+       ],
+       "n_cases": 40,
+       "n_elements": 10240,
+       "mean_width": 0.005389880000383396,
+       "mean_half_width": 0.002694940000191698,
+       "width_relative": 0.9097996952767502,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.8322265625,
+        "wilson_ci": [
+         0.8248648962282079,
+         0.8393390576646222
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.94658203125,
+        "wilson_ci": [
+         0.9420568311768222,
+         0.9507722932064556
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.96796875,
+        "wilson_ci": [
+         0.9643789058756372,
+         0.9712076158922761
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.9771484375,
+        "wilson_ci": [
+         0.9740702699575582,
+         0.9798687420119795
+        ],
+        "n": 10240
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.9853515625,
+        "wilson_ci": [
+         0.9828359202202658,
+         0.9875031893762555
+        ],
+        "n": 10240
+       }
+      ],
+      "calibration": {
+       "ece": 0.11954427083333335,
+       "coverage_at_level": 0.96796875,
+       "sharpness": 0.0016384071847088475,
+       "nll": -5.242592395505609,
+       "z_abs_mean": 0.4370111768181367,
+       "pit_mean": 0.5129951003046346,
+       "pit_std": 0.18256894079595948
+      },
+      "reliability": {
+       "mae": 0.00048566315242268645,
+       "rmse": 0.0006564198979658474,
+       "error_width_rank_correlation": 0.12761615105978155,
+       "mean_width": 0.005389880000383396,
+       "width_to_error": 11.097980098956386
+      },
+      "ood": {
+       "share_inside": 1.0,
+       "share_sparse": 0.0,
+       "share_outside": 0.0,
+       "coverage_inside": 0.0,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 0,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x1",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x2",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x3",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x4",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x5",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x6",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x7",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x8",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x9",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x10",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x11",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x12",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x13",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x14",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x15",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x16",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x17",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x18",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x19",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x20",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x21",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x22",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x23",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x24",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x25",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x26",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x27",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x28",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x29",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x30",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x31",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x32",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x33",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x34",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x35",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x36",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x37",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x38",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x39",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x40",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x41",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x42",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x43",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x44",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x45",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x46",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x47",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x48",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x49",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x50",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x51",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x52",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x53",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x54",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x55",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x56",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x57",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x58",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x59",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x60",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x61",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x62",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x63",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x64",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x65",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x66",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x67",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x68",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x69",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x70",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x71",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x72",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x73",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x74",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x75",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x76",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x77",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x78",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x79",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x80",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x81",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x82",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x83",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x84",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x85",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x86",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x87",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x88",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x89",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x90",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x91",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x92",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x93",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x94",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x95",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x96",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x97",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x98",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x99",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x100",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x101",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x102",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x103",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x104",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x105",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x106",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x107",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x108",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x109",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x110",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x111",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x112",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x113",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x114",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x115",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x116",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x117",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x118",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x119",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x120",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x121",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x122",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x123",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x124",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x125",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x126",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x127",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x128",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x129",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x130",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x131",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x132",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x133",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x134",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x135",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x136",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x137",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x138",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x139",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x140",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x141",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x142",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x143",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x144",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x145",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x146",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x147",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x148",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x149",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x150",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x151",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x152",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x153",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x154",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x155",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x156",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x157",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x158",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x159",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x160",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x161",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x162",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x163",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x164",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x165",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x166",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x167",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x168",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x169",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x170",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x171",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x172",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x173",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x174",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x175",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x176",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x177",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x178",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x179",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x180",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x181",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x182",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x183",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x184",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x185",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x186",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x187",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x188",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x189",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x190",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x191",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x192",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x193",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x194",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x195",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x196",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x197",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x198",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x199",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x200",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x201",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x202",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x203",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x204",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x205",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x206",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x207",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x208",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x209",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x210",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x211",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x212",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x213",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x214",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x215",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x216",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x217",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x218",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x219",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x220",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x221",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x222",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x223",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x224",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x225",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x226",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x227",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x228",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x229",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x230",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x231",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x232",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x233",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x234",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x235",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x236",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x237",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x238",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x239",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x240",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x241",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x242",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x243",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x244",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x245",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x246",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x247",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x248",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x249",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x250",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x251",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x252",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x253",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x254",
+         "lower": 3.0,
+         "upper": 12.0
+        },
+        {
+         "name": "x255",
+         "lower": 3.0,
+         "upper": 12.0
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 40,
+       "n_calls": 3,
+       "unit": "model calls",
+       "case_evaluations": 120,
+       "seconds": 0.0302847079874482,
+       "ms_per_case": 0.757117699686205,
+       "ms_per_call": 10.094902662482733
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1195 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": false,
+       "spread_pct": 90.97996952767502,
+       "coverage": 0.0,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: insufficient independent evaluation cases; coverage lower confidence bound below requirement; calibration error 0.1195 above the accepted 0.1000",
+       "evidence": "operator: ensemble+var: 40 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.0,
+      "recall": 0.45,
+      "false_positive_rate": 0.0,
+      "auroc": 0.97875,
+      "coverage_inside": 0.0,
+      "coverage_outside": null,
+      "labelled": 20
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1195 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.0,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "insufficient independent evaluation cases",
+        "coverage lower confidence bound below requirement",
+        "interval width exceeds tolerance",
+        "calibration error 0.2141 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 0.007426170566805402,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.48275173590411435,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (40 cases, 10240 elements)\n  coverage 0.968 per element, 0.000 per case, against 0.900 nominal; lower bound 0.000 at 95%; mean width 0.00539\n  calibration: ECE 0.1195, |z| mean 0.437 (0.798 when Gaussian and calibrated), NLL -5.243\n  cost: 3 model calls over 40 cases (120 case evaluations), 0.757 ms per case\n  domain: 0.0% of the cases outside, 0.0% sparse\n  verdict: REJECT -- insufficient independent evaluation cases; coverage lower confidence bound below requirement; calibration error 0.1195 above the accepted 0.1000"
+    }
+   }
+  },
+  {
+   "name": "surrogate",
+   "problem": "heteroscedastic 1-D, 800 epochs x 5 members + 1 variance head",
+   "acceptance": {
+    "min_coverage": 0.85,
+    "max_mean_width": 1.7607429099165126,
+    "min_samples": 150,
+    "max_ece": 0.1,
+    "max_outside_fraction": null,
+    "confidence": 0.95
+   },
+   "train_seconds": 6.66713285446167,
+   "methods": {
+    "ensemble": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 250,
+      "n_elements": 250,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.204,
+       "empirical_case": 0.204,
+       "lower_bound": 0.16287314342237044,
+       "wilson_ci": [
+        0.15870525412410838,
+        0.2582536591771948
+       ],
+       "n_cases": 250,
+       "n_elements": 250,
+       "mean_width": 0.057467726632111055,
+       "mean_half_width": 0.028733863316055527,
+       "width_relative": 0.07203424895288062,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.08,
+        "wilson_ci": [
+         0.052382328372331775,
+         0.12032964320384165
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.152,
+        "wilson_ci": [
+         0.11278766728175409,
+         0.20174510916707533
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.204,
+        "wilson_ci": [
+         0.15870525412410838,
+         0.2582536591771948
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.248,
+        "wilson_ci": [
+         0.19855156651487427,
+         0.3050756164308297
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.332,
+        "wilson_ci": [
+         0.2765538920259372,
+         0.39253089660453205
+        ],
+        "n": 250
+       }
+      ],
+      "calibration": {
+       "ece": 0.19386666666666666,
+       "coverage_at_level": 0.204,
+       "sharpness": 0.01746894851021492,
+       "nll": 38.861364800269236,
+       "z_abs_mean": 6.253906392773606,
+       "pit_mean": 0.5208892804167806,
+       "pit_std": 0.4637732453631336
+      },
+      "reliability": {
+       "mae": 0.09970076069890613,
+       "rmse": 0.1358670348705864,
+       "error_width_rank_correlation": -0.029480535688571015,
+       "mean_width": 0.057467726632111055,
+       "width_to_error": 0.5764020879004343
+      },
+      "ood": {
+       "share_inside": 0.992,
+       "share_sparse": 0.008,
+       "share_outside": 0.0,
+       "coverage_inside": 0.20161290322580644,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 2,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9999972797485162,
+         "upper": 0.9986761092245646
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 250,
+       "n_calls": 5,
+       "unit": "model calls",
+       "case_evaluations": 1250,
+       "seconds": 0.004259083012584597,
+       "ms_per_case": 0.017036332050338387,
+       "ms_per_call": 0.8518166025169194
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1939 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.16287314342237044,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": false,
+       "spread_pct": 7.2034248952880615,
+       "coverage": 0.204,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: coverage lower confidence bound below requirement; calibration error 0.1939 above the accepted 0.1000",
+       "evidence": "surrogate: ensemble: 250 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.1935483870967742,
+      "recall": 1.0,
+      "false_positive_rate": 0.008,
+      "auroc": 1.0,
+      "coverage_inside": 0.20161290322580644,
+      "coverage_outside": 0.0,
+      "labelled": 60
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.2264 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.02185921872914855,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1939 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.16287314342237044,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.6156920723220869,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (250 cases, 250 elements)\n  coverage 0.204 per element, 0.204 per case, against 0.900 nominal; lower bound 0.163 at 95%; mean width 0.05747\n  calibration: ECE 0.1939, |z| mean 6.254 (0.798 when Gaussian and calibrated), NLL 38.86\n  cost: 5 model calls over 250 cases (1250 case evaluations), 0.017 ms per case\n  domain: 0.0% of the cases outside, 0.8% sparse\n  verdict: REJECT -- coverage lower confidence bound below requirement; calibration error 0.1939 above the accepted 0.1000"
+    },
+    "mc_dropout": {
+     "assessment": {
+      "method": "mc_dropout",
+      "level": 0.9,
+      "n_cases": 250,
+      "n_elements": 250,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.908,
+       "empirical_case": 0.908,
+       "lower_bound": 0.8721802888258823,
+       "wilson_ci": [
+        0.8657382427250239,
+        0.9379129848866933
+       ],
+       "n_cases": 250,
+       "n_elements": 250,
+       "mean_width": 0.49516022126997006,
+       "mean_half_width": 0.24758011063498503,
+       "width_relative": 0.6206700132556506,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.608,
+        "wilson_ci": [
+         0.5462866446092448,
+         0.6664445626997392
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.848,
+        "wilson_ci": [
+         0.7982548908329247,
+         0.8872123327182458
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.908,
+        "wilson_ci": [
+         0.8657382427250239,
+         0.9379129848866933
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.94,
+        "wilson_ci": [
+         0.9033771072831172,
+         0.9633055891608915
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.984,
+        "wilson_ci": [
+         0.9595901906588808,
+         0.9937607754295288
+        ],
+        "n": 250
+       }
+      ],
+      "calibration": {
+       "ece": 0.03786666666666667,
+       "coverage_at_level": 0.908,
+       "sharpness": 0.1505180197060108,
+       "nll": -0.5380560339370638,
+       "z_abs_mean": 0.6888512899057952,
+       "pit_mean": 0.4997277928191301,
+       "pit_std": 0.2586629977397462
+      },
+      "reliability": {
+       "mae": 0.10440848274085901,
+       "rmse": 0.14302190061684272,
+       "error_width_rank_correlation": 0.21940383046128736,
+       "mean_width": 0.49516022126997006,
+       "width_to_error": 4.742528655444152
+      },
+      "ood": {
+       "share_inside": 0.992,
+       "share_sparse": 0.008,
+       "share_outside": 0.0,
+       "coverage_inside": 0.907258064516129,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 2,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9999972797485162,
+         "upper": 0.9986761092245646
+        }
+       ]
+      },
+      "cost": {
+       "method": "mc_dropout",
+       "n_cases": 250,
+       "n_calls": 50,
+       "unit": "model calls",
+       "case_evaluations": 12500,
+       "seconds": 0.02434570901095867,
+       "ms_per_case": 0.09738283604383469,
+       "ms_per_call": 0.48691418021917343
+      },
+      "verdict": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8721802888258823,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": true,
+      "status": "warning",
+      "evidence": {
+       "method": "mc_dropout",
+       "calibrated": true,
+       "spread_pct": 62.067001325565066,
+       "coverage": 0.908,
+       "target_coverage": 0.9,
+       "limitation": "",
+       "evidence": "surrogate: mc_dropout: 250 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.1935483870967742,
+      "recall": 1.0,
+      "false_positive_rate": 0.008,
+      "auroc": 1.0,
+      "coverage_inside": 0.8991935483870968,
+      "coverage_outside": 0.05,
+      "labelled": 60
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1429 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.37537490624915354,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8767268547191437,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.1896 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9880885802850193,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- mc_dropout at level 0.9 (250 cases, 250 elements)\n  coverage 0.908 per element, 0.908 per case, against 0.900 nominal; lower bound 0.872 at 95%; mean width 0.4952\n  calibration: ECE 0.0379, |z| mean 0.689 (0.798 when Gaussian and calibrated), NLL -0.5381\n  cost: 50 model calls over 250 cases (12500 case evaluations), 0.097 ms per case\n  domain: 0.0% of the cases outside, 0.8% sparse\n  verdict: ACCEPT"
+    },
+    "conformal": {
+     "assessment": {
+      "method": "conformal",
+      "level": 0.9,
+      "n_cases": 250,
+      "n_elements": 250,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.888,
+       "empirical_case": 0.888,
+       "lower_bound": 0.8496774775332925,
+       "wilson_ci": [
+        0.8428908673839414,
+        0.9213656922075936
+       ],
+       "n_cases": 250,
+       "n_elements": 250,
+       "mean_width": 0.4530705755726787,
+       "mean_half_width": 0.22653528778633936,
+       "width_relative": 0.56791177495076,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.604,
+        "wilson_ci": [
+         0.5422420845485156,
+         0.6626101891564318
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.816,
+        "wilson_ci": [
+         0.7633112722157498,
+         0.859124482503129
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.888,
+        "wilson_ci": [
+         0.8428908673839414,
+         0.9213656922075936
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.932,
+        "wilson_ci": [
+         0.8938107478142963,
+         0.9571140814216397
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.964,
+        "wilson_ci": [
+         0.9330095775982306,
+         0.9809467204699966
+        ],
+        "n": 250
+       }
+      ],
+      "calibration": {
+       "ece": 0.026866666666666664,
+       "coverage_at_level": 0.888,
+       "sharpness": 0.1377236758788038,
+       "nll": -0.5617316500216956,
+       "z_abs_mean": 0.7372662848221099,
+       "pit_mean": 0.501735772352558,
+       "pit_std": 0.2679937588269652
+      },
+      "reliability": {
+       "mae": 0.10153902284721009,
+       "rmse": 0.1379762727724077,
+       "error_width_rank_correlation": null,
+       "mean_width": 0.4530705755726787,
+       "width_to_error": 4.462034032516075
+      },
+      "ood": {
+       "share_inside": 0.992,
+       "share_sparse": 0.008,
+       "share_outside": 0.0,
+       "coverage_inside": 0.8870967741935484,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 2,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9999972797485162,
+         "upper": 0.9986761092245646
+        }
+       ]
+      },
+      "cost": {
+       "method": "conformal",
+       "n_cases": 250,
+       "n_calls": 1,
+       "unit": "model calls",
+       "case_evaluations": 250,
+       "seconds": 0.0017959170218091458,
+       "ms_per_case": 0.007183668087236583,
+       "ms_per_call": 1.7959170218091458
+      },
+      "verdict": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8496774775332925,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": false,
+      "status": "fail",
+      "evidence": {
+       "method": "conformal",
+       "calibrated": false,
+       "spread_pct": 56.79117749507599,
+       "coverage": 0.888,
+       "target_coverage": 0.9,
+       "limitation": "measured and refused: coverage lower confidence bound below requirement",
+       "evidence": "surrogate: conformal: 250 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.1935483870967742,
+      "recall": 1.0,
+      "false_positive_rate": 0.008,
+      "auroc": 1.0,
+      "coverage_inside": 0.8870967741935484,
+      "coverage_outside": 0.016666666666666666,
+      "labelled": 60
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1504 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.3558968574083658,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8496774775332925,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.1877 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9880885802850193,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- conformal at level 0.9 (250 cases, 250 elements)\n  coverage 0.888 per element, 0.888 per case, against 0.900 nominal; lower bound 0.850 at 95%; mean width 0.4531\n  calibration: ECE 0.0269, |z| mean 0.737 (0.798 when Gaussian and calibrated), NLL -0.5617\n  cost: 1 model calls over 250 cases (250 case evaluations), 0.007 ms per case\n  domain: 0.0% of the cases outside, 0.8% sparse\n  verdict: REJECT -- coverage lower confidence bound below requirement"
+    },
+    "aleatoric": {
+     "assessment": {
+      "method": "aleatoric",
+      "level": 0.9,
+      "n_cases": 250,
+      "n_elements": 250,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.956,
+       "empirical_case": 0.956,
+       "lower_bound": 0.9282202965079451,
+       "wilson_ci": [
+        0.9229422290276481,
+        0.9752562018325064
+       ],
+       "n_cases": 250,
+       "n_elements": 250,
+       "mean_width": 0.5279868513285669,
+       "mean_half_width": 0.26399342566428347,
+       "width_relative": 0.6618173107129298,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.664,
+        "wilson_ci": [
+         0.6033592248176015,
+         0.7196770529478927
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.896,
+        "wilson_ci": [
+         0.8519796592920389,
+         0.928034767507569
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.956,
+        "wilson_ci": [
+         0.9229422290276481,
+         0.9752562018325064
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.996,
+        "wilson_ci": [
+         0.9776942144345839,
+         0.9992935524659348
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.99,
+        "coverage": 1.0,
+        "wilson_ci": [
+         0.9848667005045553,
+         0.9999999999999998
+        ],
+        "n": 250
+       }
+      ],
+      "calibration": {
+       "ece": 0.06846666666666666,
+       "coverage_at_level": 0.956,
+       "sharpness": 0.1604966067123929,
+       "nll": -0.6704630142452997,
+       "z_abs_mean": 0.5951643016370072,
+       "pit_mean": 0.5415092335899792,
+       "pit_std": 0.23660828277924814
+      },
+      "reliability": {
+       "mae": 0.10119377816725239,
+       "rmse": 0.13910480105917794,
+       "error_width_rank_correlation": 0.4973267412278596,
+       "mean_width": 0.5279868513285669,
+       "width_to_error": 5.21758215664123
+      },
+      "ood": {
+       "share_inside": 0.992,
+       "share_sparse": 0.008,
+       "share_outside": 0.0,
+       "coverage_inside": 0.9556451612903226,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 2,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9999972797485162,
+         "upper": 0.9986761092245646
+        }
+       ]
+      },
+      "cost": {
+       "method": "aleatoric",
+       "n_cases": 250,
+       "n_calls": 1,
+       "unit": "model calls",
+       "case_evaluations": 250,
+       "seconds": 0.001790292008081451,
+       "ms_per_case": 0.007161168032325804,
+       "ms_per_call": 1.790292008081451
+      },
+      "verdict": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9282202965079451,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": true,
+      "status": "warning",
+      "evidence": {
+       "method": "aleatoric",
+       "calibrated": true,
+       "spread_pct": 66.18173107129299,
+       "coverage": 0.956,
+       "target_coverage": 0.9,
+       "limitation": "",
+       "evidence": "surrogate: aleatoric: 250 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.1935483870967742,
+      "recall": 1.0,
+      "false_positive_rate": 0.008,
+      "auroc": 1.0,
+      "coverage_inside": 0.9556451612903226,
+      "coverage_outside": 0.15,
+      "labelled": 60
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1609 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.3831901166758631,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9282202965079451,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.2080 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9880885802850193,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- aleatoric at level 0.9 (250 cases, 250 elements)\n  coverage 0.956 per element, 0.956 per case, against 0.900 nominal; lower bound 0.928 at 95%; mean width 0.528\n  calibration: ECE 0.0685, |z| mean 0.595 (0.798 when Gaussian and calibrated), NLL -0.6705\n  cost: 1 model calls over 250 cases (250 case evaluations), 0.007 ms per case\n  domain: 0.0% of the cases outside, 0.8% sparse\n  verdict: ACCEPT"
+    },
+    "ensemble+var": {
+     "assessment": {
+      "method": "ensemble",
+      "level": 0.9,
+      "n_cases": 250,
+      "n_elements": 250,
+      "coverage": {
+       "nominal": 0.9,
+       "empirical": 0.892,
+       "empirical_case": 0.892,
+       "lower_bound": 0.8541499277179985,
+       "wilson_ci": [
+        0.8474274415961268,
+        0.9247080515994447
+       ],
+       "n_cases": 250,
+       "n_elements": 250,
+       "mean_width": 0.47055793732657003,
+       "mean_half_width": 0.23527896866328502,
+       "width_relative": 0.5898317123475009,
+       "criterion_min_coverage": 0.85
+      },
+      "by_level": [
+       {
+        "level": 0.5,
+        "coverage": 0.624,
+        "wilson_ci": [
+         0.5625067230275577,
+         0.681740218697572
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.8,
+        "coverage": 0.824,
+        "wilson_ci": [
+         0.7719933833943993,
+         0.8662002385325525
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.9,
+        "coverage": 0.892,
+        "wilson_ci": [
+         0.8474274415961268,
+         0.9247080515994447
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.95,
+        "coverage": 0.928,
+        "wilson_ci": [
+         0.8890714648901645,
+         0.953974430741735
+        ],
+        "n": 250
+       },
+       {
+        "level": 0.99,
+        "coverage": 0.952,
+        "wilson_ci": [
+         0.9179876987868126,
+         0.9723317984693053
+        ],
+        "n": 250
+       }
+      ],
+      "calibration": {
+       "ece": 0.0352,
+       "coverage_at_level": 0.892,
+       "sharpness": 0.14303945640399918,
+       "nll": -0.43099683669189914,
+       "z_abs_mean": 0.7637694627033808,
+       "pit_mean": 0.5087763844923512,
+       "pit_std": 0.26573711895675733
+      },
+      "reliability": {
+       "mae": 0.09970076069890613,
+       "rmse": 0.1358670348705864,
+       "error_width_rank_correlation": -0.029480535688571015,
+       "mean_width": 0.47055793732657003,
+       "width_to_error": 4.719702578274639
+      },
+      "ood": {
+       "share_inside": 0.992,
+       "share_sparse": 0.008,
+       "share_outside": 0.0,
+       "coverage_inside": 0.8911290322580645,
+       "coverage_outside": null,
+       "recall": null,
+       "false_positive_rate": null,
+       "auroc": null,
+       "labelled": 0,
+       "flagged": 2,
+       "verified_ranges": [
+        {
+         "name": "x0",
+         "lower": -0.9999972797485162,
+         "upper": 0.9986761092245646
+        }
+       ]
+      },
+      "cost": {
+       "method": "ensemble",
+       "n_cases": 250,
+       "n_calls": 5,
+       "unit": "model calls",
+       "case_evaluations": 1250,
+       "seconds": 0.004883374989731237,
+       "ms_per_case": 0.01953349995892495,
+       "ms_per_call": 0.9766749979462475
+      },
+      "verdict": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8541499277179985,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "gate": {
+      "approved": true,
+      "status": "warning",
+      "evidence": {
+       "method": "ensemble",
+       "calibrated": true,
+       "spread_pct": 58.98317123475009,
+       "coverage": 0.892,
+       "target_coverage": 0.9,
+       "limitation": "",
+       "evidence": "surrogate: ensemble+var: 250 held-out cases"
+      }
+     },
+     "ood": {
+      "share_outside": 0.1935483870967742,
+      "recall": 1.0,
+      "false_positive_rate": 0.008,
+      "auroc": 1.0,
+      "coverage_inside": 0.8911290322580645,
+      "coverage_outside": 0.11666666666666667,
+      "labelled": 60
+     },
+     "width_scales": {
+      "x0.25": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "coverage lower confidence bound below requirement",
+        "calibration error 0.1451 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.37147241575382145,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x1": {
+       "approved": true,
+       "status": "accept",
+       "reasons": [],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.8541499277179985,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      },
+      "x4": {
+       "approved": false,
+       "status": "reject",
+       "reasons": [
+        "interval width exceeds tolerance",
+        "calibration error 0.1859 above the accepted 0.1000"
+       ],
+       "criterion": {
+        "min_coverage": 0.85,
+        "max_mean_width": 1.7607429099165126,
+        "min_samples": 150,
+        "max_ece": 0.1,
+        "max_outside_fraction": null,
+        "confidence": 0.95
+       },
+       "coverage_bound": 0.9880885802850193,
+       "min_coverage": 0.85,
+       "admission": "exact one-sided binomial lower bound on the case-level coverage"
+      }
+     },
+     "render": "Uncertainty assessment -- ensemble at level 0.9 (250 cases, 250 elements)\n  coverage 0.892 per element, 0.892 per case, against 0.900 nominal; lower bound 0.854 at 95%; mean width 0.4706\n  calibration: ECE 0.0352, |z| mean 0.764 (0.798 when Gaussian and calibrated), NLL -0.431\n  cost: 5 model calls over 250 cases (1250 case evaluations), 0.020 ms per case\n  domain: 0.0% of the cases outside, 0.8% sparse\n  verdict: ACCEPT"
+    }
+   }
+  }
+ ],
+ "finished": "2026-12-11T17:42:16",
+ "wall_seconds": 112.51828408241272
+}

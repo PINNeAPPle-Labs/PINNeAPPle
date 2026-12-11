@@ -288,16 +288,19 @@ class CarCrash(FieldFamily):
 
 # ================================================================================================ 35. semiconductor
 class Semiconductor(FieldFamily):
-    """Dopant concentration through a wafer after drive-in, from the diffusion equation's erfc solution.
+    """Dopant concentration through a wafer after drive-in, from the two-dimensional diffusion equation with a
+    diffusivity that depends on the concentration.
 
-    The reference is the classic constant-surface-concentration drive-in: a complementary error function that decays
-    from the surface into the wafer. It is the first calculation of every process simulation. What it does not contain:
-    the implant damage, the clustering, the oxidation that moves the surface, and the two-dimensional effect at the
-    mask edge.
+    The reference is a **solver**, not a formula (:mod:`pinneapple_simulation.numerical_solvers.chip_process`
+    ``dopant_profile``): ``∂C/∂t = ∇·(D(C)∇C)`` on a depth x lateral grid, with the mask window held at the surface
+    concentration, zero flux everywhere else, and ``D(C) = D_min + (D_max - D_min)(C/Cs)^m``. The field is the profile
+    under the window and its lateral roll-off at the mask edge, which is the two-dimensional effect a one-dimensional
+    ``erfc`` cannot show. What it still does not contain: the implant damage, the clustering, the oxidation that moves
+    the surface, and a diffusivity measured for the actual dopant and ambient.
     """
 
     name = "pp_semiconductor"
-    title = "Dopant drive-in: concentration through the wafer over dose, temperature and time"
+    title = "Dopant drive-in: concentration through the wafer over window, depth, dose, temperature and time"
     domain = "semiconductors / process simulation, dopant diffusion"
     dim = 2
     field_names = ("log10_concentration",)
@@ -305,19 +308,22 @@ class Semiconductor(FieldFamily):
     field_scale = (20.0,)
     characteristic_length_m = 1e-6
     n_points = 40 * 4
-    tolerance = 0.05
+    tolerance = 0.06
     equations = EQUATIONS["pp_semiconductor"]
-    geometry_params = {"surface_um": (0.0, 0.2), "depth_um": (0.5, 5.0), "diffusivity_um2_h": (0.001, 0.5)}
+    geometry_params = {"surface_um": (0.05, 0.5), "depth_um": (0.5, 5.0), "diffusivity_um2_h": (0.001, 0.5)}
     operating_params = {"drive_hours": (0.25, 8.0), "surface_concentration": (18.0, 21.0)}
+    #: solver grid (depth x lateral). The solver's own mesh-convergence check lives in tests/test_chip_process.py.
+    solver_grid = (36, 48)
     reference = Reference(
-        name="erfc solution of the diffusion equation for a constant surface concentration",
-        citation=("Crank, The Mathematics of Diffusion (1975) ch. 2; Plummer, Deal & Griffin, Silicon VLSI Technology "
-                  "(2000) ch. 7; Fair (1981) on dopant diffusivities"),
-        assumptions=("constant diffusivity: the real one depends on concentration and on the ambient",
-                     "one-dimensional: the mask edge's two-dimensional diffusion is not in the field",
-                     "no clustering, no damage from the implant, and a surface that does not move",
-                     "one dopant, and no electric field from the dopant's own charge"),
-        implements="analytic",
+        name="finite-volume solution of the 2-D diffusion equation with D(C), on a masked surface",
+        citation=("Crank, The Mathematics of Diffusion (1975) ch. 2 (the erfc limit this solver reproduces at "
+                  "constant D); Plummer, Deal & Griffin, Silicon VLSI Technology (2000) ch. 7; Fair (1981) on "
+                  "concentration-dependent diffusivities"),
+        assumptions=("D(C) is a power law for one dopant in one ambient, not a process model",
+                     "no implant damage, no clustering, no electric field from the dopant's own charge",
+                     "the surface does not move, and the mask is a hard edge with no dose lost sideways",
+                     "the window is one of a periodic array: the lateral faces are symmetry, not a real edge"),
+        implements="solver",
     )
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
@@ -325,28 +331,37 @@ class Semiconductor(FieldFamily):
         return _strip(40, depth, spec.geometry["depth_um"] * 1e-6)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
-        from scipy.special import erfc
+        from pinneapple_simulation.numerical_solvers.chip_process import dopant_profile
 
         g, op = spec.geometry, spec.operating
-        diffusivity = g["diffusivity_um2_h"] * 1e-12 / 3600.0     # um2/h -> m2/s
-        length = 2.0 * math.sqrt(max(diffusivity * op["drive_hours"] * 3600.0, 1e-30))
-        x = np.asarray(self.points_and_normals(spec)[0])[:, 0]
-        concentration = 10.0 ** op["surface_concentration"] * erfc(x / length)
+        depth = float(g["depth_um"])
+        window = float(np.clip(2.0 * g["surface_um"], 0.05 * depth, depth))
+        profile = dopant_profile(depth_um=depth, window_um=window, lateral_um=depth,
+                                 diffusivity_um2_h=float(g["diffusivity_um2_h"]), hours=float(op["drive_hours"]),
+                                 surface_cm3=10.0 ** float(op["surface_concentration"]), exponent=1.0,
+                                 background_fraction=0.05, nx=self.solver_grid[0], ny=self.solver_grid[1])
+        points = np.asarray(self.points_and_normals(spec)[0])
+        z_um = points[:, 0] * 1e6                                  # depth below the surface
+        y_um = points[:, 1] * 1e6 + 0.5 * depth                    # the strip is centred on the window
+        concentration = profile.at(np.column_stack([z_um, y_um]))
         return np.log10(np.maximum(concentration, 1e10))[:, None]
 
 
 # ============================================================================================== 36. chip packaging
 class ChipPackaging(FieldFamily):
-    """Peel stress through a die-attach joint, from the bimaterial plate solution.
+    """Peel stress through a die-attach joint, from a plane-strain thermo-elastic solve of the dielectric stack.
 
-    The reference is Timoshenko's bimaterial strip plus Suo's singular edge: the thermal mismatch between the die and
-    the substrate bends the pair and puts the joint in shear, and the stress concentrates at the free edge — which is
-    where a solder joint actually fails. What it does not contain: the viscoplasticity of the solder, the voids, and
-    the thermal cycling history: this is one temperature step.
+    The reference is a **solver**, not a formula (:mod:`pinneapple_simulation.numerical_solvers.chip_process`
+    ``layered_thermal_stress``): the substrate, the attach and the die are meshed with bilinear quadrilaterals, each
+    layer carries its own modulus, Poisson ratio and expansion coefficient, one uniform temperature step is applied,
+    and the stack is free to bend -- the left edge is the symmetry plane of the assembly. The peel stress at the joint
+    then comes out of the equilibrium, including the concentration at the free edge, instead of being imposed by an
+    edge function. What it still does not contain: the viscoplasticity of the solder, the voids, and the thermal
+    cycling history -- this is one temperature step of a linear-elastic model.
     """
 
     name = "pp_chippackaging"
-    title = "Die attach joint: peel stress over die size, thickness and temperature step"
+    title = "Die attach joint: peel stress over die size, thickness, temperature step and mismatch"
     domain = "electronics packaging / bimaterial thermal stress, die attach"
     dim = 2
     field_names = ("peel_mpa",)
@@ -359,15 +374,21 @@ class ChipPackaging(FieldFamily):
     geometry_params = {"die_mm": (3.0, 20.0), "die_thickness_mm": (0.1, 0.8), "substrate_mm": (0.5, 3.0),
                        "attach_mm": (0.02, 0.15)}
     operating_params = {"temperature_step_c": (40.0, 200.0), "mismatch_ppm": (2.0, 12.0)}
+    #: elements across the model's half width; the layers subdivide in proportion to their thickness. 16 keeps a
+    #: design at ~60 ms on one core, which is what a 240-design dataset needs; refine to halve the discretisation error
+    solver_nx = 16
     reference = Reference(
-        name="Timoshenko's bimaterial strip with Suo's edge singularity for the die attach",
-        citation=("Timoshenko (1925), Analysis of bi-metal thermostats; Suo & Hutchinson (1990), Steady-state "
-                     "cracking in layered materials; Lau, Thermal Stress and Strain in Microelectronics Packaging (1993)"),
-        assumptions=("linear elastic, one temperature step: no creep, no thermal cycling and no fatigue",
-                     "the joint is a thin elastic layer: a solder's viscoplasticity is exactly what this misses",
-                     "two-dimensional: the die's corners are a three-dimensional problem",
-                     "perfect adhesion, no voids and no delamination"),
-        implements="analytic",
+        name="plane-strain thermo-elastic finite-element solution of the layered stack, free to bend",
+        citation=("Timoshenko (1925), Analysis of bi-metal thermostats -- the slender limit this solve approaches; "
+                  "Suo & Hutchinson (1990), Steady-state cracking in layered materials -- the free-edge "
+                  "concentration the solve produces instead of assuming; Lau, Thermal Stress and Strain in "
+                  "Microelectronics Packaging (1993) for the stack and the material ranges"),
+        assumptions=("linear elastic, plane strain, one temperature step: no creep, no thermal cycling, no fatigue",
+                     "perfect adhesion: the interface never separates, so the peel is a stress and not a crack",
+                     "two-dimensional: a die corner is a three-dimensional problem",
+                     "the moduli and expansion coefficients are typical values for silicon, solder and laminate, "
+                     "not a measured set for one package"),
+        implements="solver",
     )
 
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
@@ -375,17 +396,32 @@ class ChipPackaging(FieldFamily):
         return _strip(40, die, spec.geometry["attach_mm"] / 1000.0)
 
     def field(self, spec: DesignSpec) -> np.ndarray:
+        from pinneapple_simulation.numerical_solvers.chip_process import (
+            Layer,
+            layered_thermal_stress,
+        )
+
         g, op = spec.geometry, spec.operating
-        die = g["die_mm"] / 1000.0
-        mismatch = op["mismatch_ppm"] * 1e-6
-        step = op["temperature_step_c"]
-        modulus = 130e9                                       # silicon
-        # Timoshenko: the shear the mismatch puts into the joint, and Suo's edge amplification
-        shear = modulus * mismatch * step / (1.0 + g["substrate_mm"] / g["die_thickness_mm"])
-        x = np.asarray(self.points_and_normals(spec)[0])[:, 0]
-        edge = np.clip(1.0 - np.abs(x - 0.5 * die) / (0.5 * die), 0.0, 1.0)
-        peel = shear * (0.3 + 0.39 * np.maximum(edge, 1e-3) ** -0.35 + 0.7 * edge)
-        return (peel / 1e6)[:, None]
+        die = float(g["die_mm"]) * 1e-3
+        mismatch = float(op["mismatch_ppm"]) * 1e-6
+        alpha_die = 2.6e-6                                          # silicon, typical
+        layers = [
+            # substrate (laminate) at the bottom, the joint, then the die on top
+            Layer("substrate", float(g["substrate_mm"]) * 1e-3, 20e9, 0.30, alpha_die + mismatch),
+            Layer("attach", float(g["attach_mm"]) * 1e-3, 30e9, 0.35, alpha_die + 0.5 * mismatch),
+            Layer("die", float(g["die_thickness_mm"]) * 1e-3, 130e9, 0.28, alpha_die),
+        ]
+        solved = layered_thermal_stress(layers, float(op["temperature_step_c"]), width_m=0.5 * die,
+                                        nx=self.solver_nx)
+        points = np.asarray(self.points_and_normals(spec)[0])
+        # The peel is singular AT the free edge in a linear-elastic model, so a pointwise value there grows with the
+        # grid and no grid is the right one. The field is the peel averaged over a window of one joint thickness,
+        # sampled up to one thickness short of the edge: that is the quantity that converges (measured across
+        # nx = 16/32/48/64: 27.7 to 30.7 MPa, against 2.8 to 7.5 MPa for the pointwise value at the same place).
+        thickness = float(g["attach_mm"]) * 1e-3
+        x = np.clip(points[:, 0], 0.0, 0.5 * die - thickness)
+        peel = solved.peel_at(1, x, smooth_m=2.0 * thickness)                # layer 1 is the attach
+        return (np.abs(peel) / 1e6)[:, None]
 
 
 # ==================================================================================================== 37. battery

@@ -284,3 +284,60 @@ def test_the_fieldbox_row_builds_and_trains_one_step():
                              epochs=1, batch_size=1, device="cpu", patience=2, uses_parts=False)
     assert hist["epochs_run"] == 1
     assert np.isfinite(hist["best_val"]) or hist["best_val"] == float("inf")
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# the comparison the issue asks for: the data, the three rows, and the width search that makes them comparable
+# ----------------------------------------------------------------------------------------------------------------
+
+def test_the_coupon_is_a_structural_solve_and_not_a_fabricated_field():
+    """The label is the solver's own: the clamped face does not move, the loaded tip moves most, and two designs
+    disagree — a dataset whose field did not depend on the geometry could not measure a geometry-aware model."""
+    import numpy as np
+
+    from benchmarks.geo_transolver.dataset import notched_coupon, solve_coupon
+
+    a = solve_coupon({"plate_height": 0.44, "leg_depth": 0.36, "cut_height": 0.20})
+    b = solve_coupon({"plate_height": 0.38, "leg_depth": 0.44, "cut_height": 0.24})
+    mesh = a["points"]
+    root = np.abs(mesh[:, 0]) < 1e-9
+    assert np.allclose(a["displacement"][root], 0.0, atol=1e-12), "the clamped face moved"
+    tip = mesh[:, 0] > mesh[:, 0].max() - 1e-9
+    magnitude = np.linalg.norm(a["displacement"], axis=1)
+    assert bool(tip[int(np.argmax(magnitude))]), "the largest displacement is not on the loaded face"
+    assert magnitude[tip].min() > magnitude[~tip].mean(), "the tip is not the part of the coupon that moves"
+    assert np.all(np.isfinite(a["displacement"])) and np.abs(a["displacement"]).max() > 0.0
+    # the designs really are different geometries: other node counts (the notch removes other elements), other fields
+    assert a["points"].shape[0] != b["points"].shape[0]
+    solid = notched_coupon(plate_height=0.44, leg_depth=0.36, cut_height=0.20)
+    assert len(solid.nodes) == a["points"].shape[0]
+
+
+def test_every_row_of_the_comparison_builds_and_answers_with_the_same_shape():
+    import numpy as np
+
+    from benchmarks.geo_transolver.rows import ROWS, count_parameters, row
+
+    x = torch.rand(1, 200, 3) * 0.2                          # the benchmark hands over coordinates only
+    batch = {"x": x, "extra": torch.rand(1, 200, 3), "thickness": torch.ones(1, 200),
+             "mask": torch.ones(1, 200, dtype=torch.bool)}
+    params = {}
+    for name in ROWS:
+        spec = row(name, in_dim=7, out_dim=3, width=24, depth=2, radius=0.05)
+        y = spec["build"]()(**batch)
+        assert tuple(y.shape) == (1, 200, 3), f"{name} answered {tuple(y.shape)}"
+        assert np.isfinite(y.detach().numpy()).all()
+        params[name] = count_parameters(spec)
+    assert all(p > 0 for p in params.values())
+
+
+def test_the_width_search_terminates_and_matches_the_parameter_count():
+    """The binary search of the equal-parameter protocol: it has to end, and end near the target."""
+    from benchmarks.geo_transolver.rows import count_parameters, row
+    from benchmarks.geo_transolver.run import match_width
+
+    target = count_parameters(row("geo_transolver", in_dim=7, out_dim=3, width=32, depth=2, heads=8, slices=8))
+    width = match_width("transolver", target, in_dim=7, out_dim=3, depth=2, heads=8, slices=32, hi=256)
+    assert width % 8 == 0, "the width has to be a multiple of the heads, or the operator cannot be built"
+    matched = count_parameters(row("transolver", in_dim=7, out_dim=3, width=width, depth=2, heads=8, slices=32))
+    assert abs(matched - target) / target < 0.10, f"matched {matched} against a target of {target}"

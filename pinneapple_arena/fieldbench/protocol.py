@@ -260,7 +260,15 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
     predictions: dict[str, list[np.ndarray]] = {}
     histories: dict[str, dict] = {}
     models: dict[str, Any] = {}
+    import torch
+
     for spec in specs:
+        # seed *before* the model is built. The trainer seeds again before it trains, but the initial weights were
+        # already drawn by then, so without this a row's starting point depends on how many models the process built
+        # before it — the same configuration measured twice in one session came out 20 % apart, and an ablation table
+        # could not be read against the comparison it was meant to explain.
+        torch.manual_seed(int(seed))
+        np.random.seed(int(seed))
         model = spec["build"]()
         hist = train_field_model(model, dataset, train_ids=dataset.splits["train"], val_ids=dataset.splits["val"],
                                  epochs=epochs, batch_size=batch_size, lr=lr, device=device, patience=patience,

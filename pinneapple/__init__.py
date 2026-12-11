@@ -841,6 +841,9 @@ _SUBMODULES = {
     "maxwell":    "pinneapple_physics.maxwell_checks",
     # industrial presets: engineering cases set up, solved and validated (pp.presets.load(name).run(...))
     "presets":    "pinneapple_presets",
+    # industrial intelligence: constrained process optimisation (#1836) and multiobjective design (#1840) on the
+    # library's own models -- pp.industrial.optimize_process(), pp.industrial.design_front()
+    "industrial": "pinneapple_industrial",
     # science by area: experiments (academic / research, theory / practice, 0-D to 3-D + time) and the atlas
     "science":    "pinneapple_science",
     # speculative physics and engineering: what-if questions, plausibility classes and the Futures Lab's three

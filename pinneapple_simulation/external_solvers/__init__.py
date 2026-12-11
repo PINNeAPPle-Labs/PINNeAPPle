@@ -143,12 +143,8 @@ try:
         load_model,
         make_data,
         mujoco_version,
-        has_batch as mujoco_has_batch,
-        has_mjx as mujoco_has_mjx,
-        summary as mujoco_summary,
         trajectories_to_upd,
         trajectory_to_upd,
-        validate as validate_mujoco,
     )
     from .mujoco import (
         has_batch as mujoco_has_batch,
@@ -222,9 +218,11 @@ from .backends import (
     BACKENDS,
     AnsysFluentBackend,
     CalculiXBackend,
+    ElmerBackend,
     FEniCSxBackend,
     MatlabBackend,
     MBDynBackend,
+    MooseBackend,
     OpenFOAMBackend,
     SolidFEMBackend,
     SU2Backend,
@@ -273,7 +271,7 @@ __all__ = [
     "ExternalSolver", "SolverError", "SolverUnavailable", "CaseUnsupported", "RunUnusable", "classify_run",
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
-    "MBDynBackend", "SU2Backend",
+    "MBDynBackend", "SU2Backend", "ElmerBackend", "MooseBackend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

@@ -98,8 +98,8 @@ def _no_solvers(monkeypatch, tmp_path) -> None:
 # ---------------------------------------------------------------------------------------------- the interface itself
 def test_every_registered_backend_answers_the_same_six_questions():
     assert solver_names() == sorted(BACKENDS)
-    assert set(solver_names()) == {"ansys-fluent", "calculix", "fenicsx", "matlab", "mbdyn", "openfoam", "solid-fem",
-                                  "su2"}
+    assert set(solver_names()) == {"ansys-fluent", "calculix", "elmer", "fenicsx", "matlab", "mbdyn", "moose",
+                                   "openfoam", "solid-fem", "su2"}
     for name in solver_names():
         solver = get_solver(name)
         assert isinstance(solver, ExternalSolver)

@@ -55,7 +55,8 @@ from .contract import (
 )
 
 __all__ = ["BackendMissing", "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend",
-           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "BACKENDS", "BACKEND_CLASSES"]
+           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "BACKENDS",
+           "BACKEND_CLASSES"]
 
 
 class BackendMissing(SolverError):
@@ -1096,6 +1097,320 @@ class MBDynBackend(ExternalSolver):
 
 
 
+#: How a neutral boundary side becomes one of the boundaries ``elmer.write_mesh`` numbers (:data:`elmer.SIDES`).
+_ELMER_SIDES = {"x-": "left", "x+": "right", "y-": "bottom", "y+": "top"}
+
+
+class ElmerBackend(ExternalSolver):
+    """Multiphysics FEM through Elmer: the ``.sif`` and the mesh written from the neutral case, the profile read back.
+
+    What it takes: a :meth:`~.contract.SolverCase.conduction` (steady heat conduction, 2-D) or a
+    :meth:`~.contract.SolverCase.plane_cantilever` (linear elasticity, 2-D). Both are written by
+    ``external_solvers.elmer`` -- the ``.sif`` from the case values and the mesh in Elmer's own format, so no
+    ``ElmerGrid`` and no meshing tool is in the path between the case and the solve.
+
+    What is measured and what is not: **nothing here has been run**. The binary is not on this machine and there is no
+    Docker daemon on it (measured 10/12/2026), so the backend ships with its environment verdict, its writer and its
+    reader exercised by tests, and the Elmer keywords taken from the two sources the module docstring names. The first
+    machine that runs it judges the conduction case against ``conduction_profile`` -- the error comes out of
+    ``results()`` as ``erro_max`` -- and the elasticity case against the beam, which is why the latter ships without a
+    reference: the plane-stress/plane-strain choice moves it by ``1 - nu^2`` and has to be read off a run first.
+
+    Where the binary lives: Elmer is not packaged for macOS and has no conda-forge binary; the route this project has
+    seen work is the container image in :data:`~.elmer.IMAGE`, whose binaries sit in :data:`~.elmer.IMAGE_BIN`.
+    ``PINNEAPPLE_ELMER`` takes the whole command line for exactly that (``{workdir}`` is replaced by the run directory
+    when the case starts), so the container is reached through the contract and not around it.
+    """
+
+    name = "elmer"
+    kind = "elmer"
+    #: Elmer prints this line when the solvers have all finished (measured on 30/11/2026 in the project's container).
+    converged_markers = (r"ALL DONE",)
+    divergence_markers = (r"^ERROR::", r"Matrix is singular")
+
+    def _requirements(self) -> Sequence[Requirement]:
+        from . import elmer
+
+        fix = (f"instale o Elmer (não há pacote para macOS nem binário no conda-forge) ou aponte "
+               f"{elmer.COMMAND_ENV} para a linha de comando que o roda — a rota medida é o contentor: "
+               f'docker run --rm -v "{elmer.WORKDIR_TOKEN}":/case -w /case {elmer.IMAGE} '
+               f"{elmer.IMAGE_BIN}/{elmer.BINARY} {elmer.SIF}")
+
+        def found() -> tuple[bool, str, str]:
+            argv = elmer.command()
+            if not argv:
+                return (False, f"{elmer.BINARY} is not on PATH, under $ELMER_HOME or in {elmer.IMAGE_BIN}, and "
+                               f"{elmer.COMMAND_ENV} points at nothing", fix)
+            return True, " ".join(argv), ""
+
+        executable = self._probe(EXECUTABLE, elmer.BINARY, found, fix=fix)
+        version = Requirement(VERSION, "Elmer version", True,
+                              "not read (the solver announces it in the banner of its own run, and no case has run "
+                              "here)", verified=False)
+        return (executable, version,
+                Requirement(LICENCE, "Elmer licence", True, "none: Elmer is free software (GPL)"))
+
+    def version(self) -> str | None:
+        """The version: the banner of the run's own log once a case has run, and nothing invented before that."""
+        from . import elmer
+
+        known = self._known_version()
+        if known:
+            return known
+        return elmer.version_from_log(self.handle.read_log()) if self.handle is not None else None
+
+    def prepare(self, case: SolverCase) -> Path:
+        from . import elmer
+
+        if case.physics == HEAT_TRANSFER and case.dimension == 2:
+            self._kind = "conduction"
+            self._sif = elmer.write_heat_sif(**self._conduction(case))
+        elif case.physics == LINEAR_ELASTICITY and case.dimension == 2:
+            self._kind = "elasticity"
+            self._sif = elmer.write_elasticity_sif(**self._elasticity(case))
+        else:
+            raise CaseUnsupported(f"elmer runs steady conduction or linear elasticity in 2-D, not {case.physics!r} in "
+                                  f"{case.dimension}-D")
+        self._mesh = elmer.write_mesh(bounds=self._bounds, nx=self._grid[0], ny=self._grid[1])
+        mesh_dir = self.workdir / elmer.MESH_DIR
+        mesh_dir.mkdir(parents=True, exist_ok=True)
+        for name, text in self._mesh.items():
+            (mesh_dir / name).write_text(text, encoding="utf-8")
+        (self.workdir / elmer.SIF).write_text(self._sif, encoding="utf-8")
+        self.case = case
+        return self.workdir
+
+    def _conduction(self, case: SolverCase) -> dict[str, Any]:
+        """The ``write_heat_sif`` arguments of a conduction case: everything the ``.sif`` carries, from the case."""
+        g, m = case.geometry, case.mesh
+        length, height = float(g.get("L", 1.0)), float(g.get("H", 1.0))
+        nx, ny = int(m.get("nx", 16)), int(m.get("ny", 16))
+        conditions = []
+        for bc in case.boundary_conditions:
+            if bc.get("type") != "dirichlet":
+                raise CaseUnsupported(f"elmer conduction takes prescribed temperatures ('dirichlet'), not "
+                                      f"{bc.get('type')!r}")
+            conditions.append((_ELMER_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
+        if not conditions:
+            raise CaseUnsupported("elmer conduction needs at least one prescribed temperature: with none the steady "
+                                  "problem has no unique solution and the run would converge onto nothing")
+        self._bounds = (0.0, 0.0, length, height)
+        self._grid = (nx, ny)
+        self._line = ((0.0, height / 2.0), (length, height / 2.0))
+        return {"k": float(case.material.get("k", 1.0)), "source": float(case.parameters.get("source", 0.0)),
+                "dirichlet": tuple(conditions), "line": self._line, "divisions": nx}
+
+    def _elasticity(self, case: SolverCase) -> dict[str, Any]:
+        """The ``write_elasticity_sif`` arguments: the uniform load becomes a body force over the depth, ``q / h``."""
+        g, m = case.geometry, case.mesh
+        length, depth = float(g.get("L", 1.0)), float(g.get("h", 0.1))
+        nx, ny = int(m.get("nx", 40)), int(m.get("ny", 8))
+        clamps = []
+        for bc in case.boundary_conditions:
+            if bc.get("type") != "clamp":
+                raise CaseUnsupported(f"elmer elasticity takes a 'clamp' boundary condition, not {bc.get('type')!r}")
+            clamps.append(_ELMER_SIDES[bc.get("side", "x-")])
+        if not clamps:
+            raise CaseUnsupported("elmer elasticity needs a clamped side: a body under a load with nothing holding it "
+                                  "is a rigid-body motion, not a solve")
+        loads = [ld for ld in case.loads if ld.get("type") == "uniform_load"]
+        if not loads:
+            raise CaseUnsupported(f"elmer elasticity carries a 'uniform_load' as the body force, not "
+                                  f"{[ld.get('type') for ld in case.loads] or 'no load'}")
+        value = float(loads[0]["value"])
+        direction = loads[0].get("direction", [0.0, -1.0])
+        self._bounds = (0.0, 0.0, length, depth)
+        self._grid = (nx, ny)
+        self._line = ((0.0, depth / 2.0), (length, depth / 2.0))
+        return {"E": float(case.material.get("E", 210e9)), "nu": float(case.material.get("nu", 0.3)),
+                "clamp": tuple(clamps), "body_force": (float(direction[0]) * value / depth,
+                                                       float(direction[1]) * value / depth),
+                "line": self._line, "divisions": nx}
+
+    def _start(self, timeout: float | None) -> RunHandle:
+        from . import elmer
+
+        argv = elmer.command(workdir=self.workdir)
+        if not argv:
+            raise SolverError(f"{elmer.BINARY} is not installed: see check_environment() for what is missing and the "
+                              f"fix (or point {elmer.COMMAND_ENV} at the command line that runs it)")
+        process = self._spawn([*argv, elmer.SIF])
+        return RunHandle.new(self.name, self.workdir, argv=[*argv, elmer.SIF], log_path=self.log_path,
+                             process=process)
+
+    def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
+        from . import elmer
+
+        log = handle.read_log()
+        return classify_run(backend=self.name, log=log, returncode=returncode, converged=self.converged_markers,
+                            divergence=self.divergence_markers,
+                            artefacts={elmer.LINE_DUMP: (self.workdir / elmer.LINE_DUMP).is_file()},
+                            elapsed_s=handle.elapsed_s, progress=self._progress(log),
+                            version=elmer.version_from_log(log))
+
+    def _progress(self, log: str) -> dict[str, Any]:
+        iterations = re.findall(r"Steady state iteration\s+(\d+)", log, flags=re.IGNORECASE)
+        return {"iteration": int(iterations[-1])} if iterations else {}
+
+    def _results(self) -> SolverResults:
+        import numpy as np
+
+        from . import elmer
+        from .contract import conduction_profile
+
+        case = self.case or SolverCase()
+        dump = elmer.read_line_dump(self.workdir / elmer.LINE_DUMP,
+                                    names=("T",) if self._kind == "conduction" else ("U_x", "U_y"),
+                                    expect={"y": self._line[0][1], "z": 0.0})
+        x, y = np.asarray(dump["x"]), np.asarray(dump["y"])
+        coords = {"x": x, "y": y}
+        if self._kind == "conduction":
+            temperature = np.asarray(dump["T"])
+            exact = np.asarray(conduction_profile(case, x), dtype=float)
+            error = float(np.abs(temperature - exact).max())
+            spread = float(exact.max() - exact.min())
+            scalars: dict[str, float | int] = {"T_min": float(temperature.min()), "T_max": float(temperature.max()),
+                                               "erro_max": error, "points": int(temperature.size)}
+            if spread:
+                scalars["erro_pct"] = 100.0 * error / spread
+            return SolverResults(backend=self.name, version=self.version(), fields={"T": temperature}, scalars=scalars,
+                                 coords=coords, units={"T": "K", "erro_max": "K", "erro_pct": "%"},
+                                 provenance={"physics_domain": "thermal", "pde": "steady conduction",
+                                             "reference": "conduction_profile", "sif": str(self.workdir / elmer.SIF),
+                                             "assumption": "2-D Cartesian, steady", "status": "converged"})
+        ux, uy = np.asarray(dump["U_x"]), np.asarray(dump["U_y"])
+        magnitude = np.hypot(ux, uy)
+        return SolverResults(backend=self.name, version=self.version(),
+                             fields={"U_x": ux, "U_y": uy, "U": magnitude},
+                             scalars={"max_deflection": float(magnitude.max()), "points": int(magnitude.size)},
+                             coords=coords, units={"U_x": "m", "U_y": "m", "U": "m", "max_deflection": "m"},
+                             provenance={"physics_domain": "structural", "pde": "linear elasticity",
+                                         "sif": str(self.workdir / elmer.SIF),
+                                         "assumption": "2-D Cartesian; the plane stress/strain the solver took is not "
+                                                       "measured here, so no reference is quoted",
+                                         "status": "converged"})
+
+
+class MooseBackend(ExternalSolver):
+    """Steady heat conduction through a MOOSE app: the ``.i`` written from the neutral case, the postprocessors read
+    back from the CSV the case declares.
+
+    What it takes: a :meth:`~.contract.SolverCase.conduction` (2-D). ``external_solvers.moose`` writes the block-syntax
+    input from the case values with framework objects only (``Diffusion`` with ``coef`` = k, ``BodyForce`` for the
+    source, ``DirichletBC``, ``NodalExtremeValue``), so a build without the ``heat_conduction`` module can run it.
+
+    What is measured and what is not: **nothing here has been run.** There is no ``moose-opt`` on this machine and
+    MOOSE is not distributed as a binary -- it is built from source with libMesh and PETSc. What a run would answer is
+    narrow by construction: the CSV carries postprocessors, not fields, so ``results()`` reports the extremes and the
+    closed-form extremes beside them (``erro_Tmax`` / ``erro_Tmin``) and no field. Reading the field would mean reading
+    Exodus, which this module does not do and does not pretend to.
+
+    No end marker is declared: MOOSE has none that was measured here, so a run is judged by the rule the MATLAB backend
+    uses -- exit 0 **and** the CSV the case declares, written. A marker invented from memory would turn a clean run into
+    a ``failed`` the first time the real wording differed.
+    """
+
+    name = "moose"
+    kind = "moose"
+    converged_markers = ()
+    divergence_markers = (r"DIVERGED", r"Solve Did NOT Converge", r"Nonlinear solve failed",
+                          r"Floating point exception")
+
+    def _requirements(self) -> Sequence[Requirement]:
+        from . import moose
+
+        fix = (f"compile um app MOOSE (o próprio MOOSE não é um binário: é o framework com o libMesh e o PETSc "
+               f"juntos) ou aponte {moose.COMMAND_ENV} para o '<app>-opt' que já existe")
+
+        def found() -> tuple[bool, str, str]:
+            argv = moose.command()
+            if not argv:
+                return (False, f"{moose.BINARY} is not on PATH, and {moose.COMMAND_ENV} points at nothing", fix)
+            return True, " ".join(argv), ""
+
+        executable = self._probe(EXECUTABLE, moose.BINARY, found, fix=fix)
+        version = Requirement(VERSION, "MOOSE version", True,
+                              "not read (the app prints it in its own log, and no case has run here)", verified=False)
+        return (executable, version,
+                Requirement(LICENCE, "MOOSE licence", True, "none: MOOSE is free software (LGPL-2.1)"))
+
+    def version(self) -> str | None:
+        """The version the app's own log announces, once there is a log; nothing before that."""
+        from . import moose
+
+        known = self._known_version()
+        if known:
+            return known
+        return moose.version_from_log(self.handle.read_log()) if self.handle is not None else None
+
+    def prepare(self, case: SolverCase) -> Path:
+        from . import moose
+
+        self._require_case_supported(case, physics=(HEAT_TRANSFER,), dimension=2)
+        g, m = case.geometry, case.mesh
+        length, height = float(g.get("L", 1.0)), float(g.get("H", 1.0))
+        conditions = []
+        for bc in case.boundary_conditions:
+            if bc.get("type") != "dirichlet":
+                raise CaseUnsupported(f"moose takes prescribed temperatures ('dirichlet') on this case, not "
+                                      f"{bc.get('type')!r}")
+            conditions.append((_ELMER_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
+        if not conditions:
+            raise CaseUnsupported("moose needs at least one prescribed temperature: a steady conduction problem with "
+                                  "none has no unique solution")
+        (self.workdir / moose.INPUT).write_text(
+            moose.write_input(k=float(case.material.get("k", 1.0)),
+                              source=float(case.parameters.get("source", 0.0)),
+                              bounds=(0.0, 0.0, length, height), nx=int(m.get("nx", 16)), ny=int(m.get("ny", 16)),
+                              dirichlet=tuple(conditions), file_base=Path(moose.CSV).stem), encoding="utf-8")
+        self.case = case
+        return self.workdir
+
+    def _start(self, timeout: float | None) -> RunHandle:
+        from . import moose
+
+        argv = moose.command(workdir=self.workdir)
+        if not argv:
+            raise SolverError(f"{moose.BINARY} is not installed: see check_environment() for what is missing and the "
+                              f"fix (or point {moose.COMMAND_ENV} at the app)")
+        process = self._spawn([*argv, "-i", moose.INPUT])
+        return RunHandle.new(self.name, self.workdir, argv=[*argv, "-i", moose.INPUT], log_path=self.log_path,
+                             process=process)
+
+    def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
+        from . import moose
+
+        log = handle.read_log()
+        return classify_run(backend=self.name, log=log, returncode=returncode, converged=self.converged_markers,
+                            divergence=self.divergence_markers,
+                            artefacts={moose.CSV: (self.workdir / moose.CSV).is_file()},
+                            elapsed_s=handle.elapsed_s, version=moose.version_from_log(log))
+
+    def _results(self) -> SolverResults:
+        from . import moose
+
+        case = self.case or SolverCase()
+        table = moose.read_csv(self.workdir / moose.CSV, required=("time", "T_max", "T_min"))
+        last = {name: values[-1] for name, values in table.items() if values}
+        length = float(case.geometry.get("L", 1.0))
+        left = float(next((bc.get("value", 0.0) for bc in case.boundary_conditions if bc.get("side") == "x-"), 0.0))
+        right = float(next((bc.get("value", 1.0) for bc in case.boundary_conditions if bc.get("side") == "x+"), 1.0))
+        expected = moose.conduction_extremes(L=length, k=float(case.material.get("k", 1.0)),
+                                             source=float(case.parameters.get("source", 0.0)),
+                                             left=left, right=right)
+        scalars: dict[str, float | int] = {**last, "T_min_exato": expected[0], "T_max_exato": expected[1],
+                                           "erro_T_min": last["T_min"] - expected[0],
+                                           "erro_T_max": last["T_max"] - expected[1],
+                                           "steps": len(table.get("time", ()))}
+        return SolverResults(backend=self.name, version=self.version(), scalars=scalars,
+                             units={"T_min": "K", "T_max": "K", "T_min_exato": "K", "T_max_exato": "K",
+                                    "erro_T_min": "K", "erro_T_max": "K"},
+                             provenance={"physics_domain": "thermal", "pde": "steady conduction",
+                                         "reference": "moose.conduction_extremes", "input": str(self.workdir /
+                                                                                              moose.INPUT),
+                                         "csv": str(self.workdir / moose.CSV), "status": "converged"})
+
+
 def _is_number(s: str) -> bool:
     try:
         float(s)
@@ -1107,7 +1422,7 @@ def _is_number(s: str) -> bool:
 # ---------------------------------------------------------------------------------------------- registry
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
-                                                     SU2Backend, MBDynBackend)
+                                                     SU2Backend, MBDynBackend, ElmerBackend, MooseBackend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

@@ -1112,7 +1112,7 @@ class ElmerBackend(ExternalSolver):
 
     What is measured and what is not: **nothing here has been run**. The binary is not on this machine and there is no
     Docker daemon on it (measured 10/12/2026), so the backend ships with its environment verdict, its writer and its
-    reader exercised by tests, and the Elmer keywords taken from the two sources the module docstring names. The first
+    reader exercised by tests, and the Elmer keywords taken from the sources the module docstring names. The first
     machine that runs it judges the conduction case against ``conduction_profile`` -- the error comes out of
     ``results()`` as ``erro_max`` -- and the elasticity case against the beam, which is why the latter ships without a
     reference: the plane-stress/plane-strain choice moves it by ``1 - nu^2`` and has to be read off a run first.
@@ -1246,12 +1246,7 @@ class ElmerBackend(ExternalSolver):
         return classify_run(backend=self.name, log=log, returncode=returncode, converged=self.converged_markers,
                             divergence=self.divergence_markers,
                             artefacts={elmer.LINE_DUMP: (self.workdir / elmer.LINE_DUMP).is_file()},
-                            elapsed_s=handle.elapsed_s, progress=self._progress(log),
-                            version=elmer.version_from_log(log))
-
-    def _progress(self, log: str) -> dict[str, Any]:
-        iterations = re.findall(r"Steady state iteration\s+(\d+)", log, flags=re.IGNORECASE)
-        return {"iteration": int(iterations[-1])} if iterations else {}
+                            elapsed_s=handle.elapsed_s, version=elmer.version_from_log(log))
 
     def _results(self) -> SolverResults:
         import numpy as np
@@ -1303,7 +1298,7 @@ class MooseBackend(ExternalSolver):
     What is measured and what is not: **nothing here has been run.** There is no ``moose-opt`` on this machine and
     MOOSE is not distributed as a binary -- it is built from source with libMesh and PETSc. What a run would answer is
     narrow by construction: the CSV carries postprocessors, not fields, so ``results()`` reports the extremes and the
-    closed-form extremes beside them (``erro_Tmax`` / ``erro_Tmin``) and no field. Reading the field would mean reading
+    closed-form extremes beside them (``erro_T_max`` / ``erro_T_min``) and no field. Reading the field would mean reading
     Exodus, which this module does not do and does not pretend to.
 
     No end marker is declared: MOOSE has none that was measured here, so a run is judged by the rule the MATLAB backend

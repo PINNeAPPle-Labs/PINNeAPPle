@@ -15,6 +15,7 @@ import torch
 import torch.nn as nn
 
 from pinneapple_neural.architectures.crash_solver import CrashSolverModel, FourierTime
+from pinneapple_neural.architectures.neural_operators.geo_transolver import GeoTransolver
 from pinneapple_neural.architectures.neural_operators.transolver import Transolver, TransolverLite
 from pinneapple_neural.architectures.point_surrogates import (
     EdgeConvSurrogate,
@@ -24,7 +25,62 @@ from pinneapple_neural.architectures.point_surrogates import (
 
 from .point_operators import DeepONetRow, FourierRow, GalerkinRow, GeometryTokenRow
 
-__all__ = ["OperatorSetAdapter", "build_model_specs", "available_models"]
+__all__ = ["OperatorSetAdapter", "GeometrySetAdapter", "build_model_specs", "available_models"]
+
+
+class GeometrySetAdapter(nn.Module):
+    """``GeoTransolver`` in the set-to-set contract, with the mask reaching the ball query.
+
+    The coordinates ride in the feature vector *and* are passed as positions, which is the input contract of the
+    geometry-aware operator (coordinates first, node features after). ``mask`` is forwarded, so a padded node is
+    nobody's neighbour: that is the whole difference between this adapter and
+    :class:`OperatorSetAdapter`, and it is the difference that matters — a padded batch whose padding sits at the
+    origin is a defect of the point cloud, not a property of the geometry.
+
+    ``radius`` may be a number (in the units of the coordinates) or ``"auto"``, which takes the mean distance to the
+    k-th nearest neighbour of the sample being scored — the radius the mesh implies, rather than a constant that
+    happens to suit one of the geometries in the dataset.
+    """
+
+    def __init__(self, operator: GeoTransolver, out_dim: int = 1, time_dim: int = 8, t_max: float = 1.0,
+                 radius: float | str = "auto", neighbours: int = 6):
+        super().__init__()
+        self.op = operator
+        self.out_dim = int(out_dim)
+        self.time_enc = FourierTime(time_dim, t_max=t_max) if time_dim else None
+        self.radius = radius
+        self.neighbours = int(neighbours)
+
+    def _features(self, x, extra, thickness) -> torch.Tensor:
+        if thickness is None:
+            thickness = torch.ones(x.shape[:2], dtype=x.dtype, device=x.device)
+        if thickness.dim() == x.dim() - 1:
+            thickness = thickness.unsqueeze(-1)
+        parts = [x]
+        if extra is not None:
+            parts.append(extra)
+        parts.append(thickness)
+        return torch.cat(parts, dim=-1)
+
+    def _radius(self, x: torch.Tensor, mask: torch.Tensor | None):
+        if self.radius != "auto":
+            return self.radius
+        from pinneapple_neural.architectures.neural_operators.geo_transolver import suggest_radius
+        return suggest_radius(x, mask, neighbours=self.neighbours)
+
+    def forward(self, x: torch.Tensor, *, part=None, part_id=None, thickness=None, extra=None, time=None,
+                mask=None, **_) -> torch.Tensor:
+        base = self._features(x, extra, thickness)
+        radius = self._radius(x, mask)
+        if time is None:
+            return self.op(base, positions=x, radius=radius, mask=mask).y
+        frames = []
+        t_feat = self.time_enc(time.to(x.dtype)) if self.time_enc is not None else None
+        for ti in range(time.shape[1]):
+            inp = base if t_feat is None else torch.cat(
+                [base, t_feat[:, ti].unsqueeze(1).expand(-1, base.shape[1], -1)], dim=-1)
+            frames.append(self.op(inp, positions=x, radius=radius, mask=mask).y)
+        return torch.stack(frames, dim=1)
 
 
 class OperatorSetAdapter(nn.Module):
@@ -96,6 +152,14 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
         lambda: OperatorSetAdapter(TransolverLite(in_dim=op_in, out_dim=out_dim, d_model=64 if not big else 128,
                                                   n_slices=8), out_dim=out_dim, in_dim=op_in),
         "the simplified slice-attention variant kept in the library for reproduction studies")
+    add("geo_transolver", "operator",
+        lambda: GeometrySetAdapter(GeoTransolver(in_dim=op_in, out_dim=out_dim, dim=dim, depth=4 if not big else 6,
+                                                 heads=8, slices=32, radius="auto", scales=(1.0, 2.0),
+                                                 max_neighbours=16),
+                                   out_dim=out_dim, time_dim=time_dim),
+        "geometry-aware slice attention: the physics tokens also read a ball query around every node, and a local "
+        "membership path attends over it (#1501, this repository's clean-room GeoTransolver); the radius is the "
+        "mesh's own k-th neighbour distance, which is part of what the row costs")
     if big:
         add("transolver_large", "operator",
             lambda: OperatorSetAdapter(Transolver(in_dim=op_in, out_dim=out_dim, dim=384, depth=7, heads=12,

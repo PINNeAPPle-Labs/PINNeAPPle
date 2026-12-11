@@ -115,10 +115,18 @@ def train_row(spec: dict, dataset, *, epochs: int, budget_seconds: float | None,
 
     One geometry per step (``batch_size`` from the protocol is 1 at both ends): the graph row takes one shared
     topology per batch and these coupons do not share one, and holding every row to the same step keeps the
-    comparison from depending on how the padding happens to fall."""
+    comparison from depending on how the padding happens to fall.
+
+    The seed is set **before** the model is built. ``train_field_model`` seeds the training loop itself, but the
+    weights are drawn in the caller's process, and a fresh process starts from a different RNG state — which made
+    two runs of the same configuration differ by 20 % of the field error, more than most of the differences the
+    ablation is trying to measure. With the init seeded, a row is reproducible up to the number of epochs a clock
+    lets it run (which is why the equal-parameter column, not the equal-time one, is the one that decides a tie)."""
+    import torch
 
     from pinneapple_arena.fieldbench import predict_field_model, score_model, train_field_model
 
+    torch.manual_seed(int(seed))
     model = spec["build"]()
     started = time.perf_counter()
     hist = train_field_model(model, dataset, train_ids=dataset.splits["train"], val_ids=dataset.splits["val"],

@@ -18,9 +18,10 @@ differences the architectures *are*:
 * the rows do not share a parameter count. That is the point of the two protocols in :mod:`benchmarks.geo_transolver.
   run`: at equal wall time the extra parameters may be part of the win, at equal parameters they cannot be.
 
-The graph row runs one geometry per step: MeshGraphNet takes one shared topology for the whole batch, and the
-coupons of this dataset have different node counts by construction (the notch removes different elements). The
-comparison therefore trains every row at ``batch_size=1``, so the constraint costs nothing and favours nobody.
+The graph row runs one graph per geometry: MeshGraphNet takes one shared topology for the whole batch, and the
+coupons of this dataset have different node counts by construction (the notch removes different elements). Training
+is at ``batch_size=1`` — the constraint then costs nothing and favours nobody — and a batched call (which the
+trainer's validation pass makes) runs the geometries one by one and writes the answers back into the padded tensor.
 """
 from __future__ import annotations
 
@@ -47,14 +48,16 @@ RADIUS = float | str
 ROWS = ("geo_transolver", "transolver", "meshgraphnet")
 
 
-def radius_graph(pos: torch.Tensor, radius: float, neighbours: int = 8) -> tuple[torch.Tensor, torch.Tensor]:
+def radius_graph(pos: torch.Tensor, radius: float, neighbours: int = 8,
+                 valid: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
     """A symmetric radius graph over one geometry: ``(edge_index (2, E), relative displacement (1, E, 4))``.
 
     The ball gives each node its ``neighbours`` nearest within ``radius``; the edges are made symmetric because
     message passing is not: a node that is inside a ball but does not have that node inside its own has to keep the
     message it receives. Edge features are the relative displacement and its norm, which is what the paper encodes.
-    """
-    ball = ball_query(pos, pos, radius, max_neighbours=neighbours, chunk_size=None)
+    ``valid`` keeps the padding of a batched call out of the graph — a padded node sits at the origin and would
+    otherwise be an edge of every valid node near it."""
+    ball = ball_query(pos, pos, radius, max_neighbours=neighbours, chunk_size=None, valid=valid)
     centre = torch.arange(pos.shape[1], device=pos.device).unsqueeze(-1).expand_as(ball.index)
     src = torch.cat([centre[ball.keep], ball.index[ball.keep]])
     dst = torch.cat([ball.index[ball.keep], centre[ball.keep]])
@@ -68,16 +71,20 @@ def radius_graph(pos: torch.Tensor, radius: float, neighbours: int = 8) -> tuple
 
 
 class MeshGraphNetRow(nn.Module):
-    """MeshGraphNet in the set-to-set contract: a radius graph rebuilt from the coordinates on every call.
+    """MeshGraphNet in the set-to-set contract: a radius graph rebuilt from the coordinates, one per geometry.
 
-    One geometry per call (``B = 1``): the topology is shared over the batch by construction, and these geometries
-    do not share one. A larger batch raises instead of quietly broadcasting the first geometry's edges onto the
-    others, which would be a different (and wrong) model."""
+    ``MeshGraphNet`` carries **one** ``edge_index`` for the whole batch, and these coupons do not share a topology —
+    the notch removes different elements, so they do not even have the same node count. A batch larger than one is
+    therefore run geometry by geometry and the answers are written back into the padded tensor; handing the first
+    geometry's edges to the others would be a different (and wrong) model, and raising would make the row unusable by
+    the trainer, which validates the whole split in one call. The per-geometry loop costs what one forward per
+    geometry costs, which is what the comparison charges it."""
 
     def __init__(self, in_dim: int, out_dim: int, hidden: int = 64, *, n_layers: int = 2,
                  message_passing: int = 6, neighbours: int = 8, radius: RADIUS = "auto"):
         super().__init__()
         self.in_dim = int(in_dim)
+        self.out_dim = int(out_dim)
         self.radius = radius
         self.neighbours = int(neighbours)
         self.model = MeshGraphNet(node_in_dim=in_dim, out_dim=out_dim, edge_in_dim=4, hidden_dim=int(hidden),
@@ -93,18 +100,25 @@ class MeshGraphNetRow(nn.Module):
         parts.append(thickness)
         return torch.cat(parts, dim=-1)
 
+    def _one(self, x, feats, mask, radius) -> torch.Tensor:
+        edge_index, edge_attr = radius_graph(x, float(radius), self.neighbours, valid=mask)
+        out = self.model(GraphBatch(x=feats, edge_index=edge_index, edge_attr=edge_attr, mask=mask))
+        return out.y
+
     def forward(self, x, *, part=None, part_id=None, thickness=None, extra=None, time=None, mask=None, **_):
         if time is not None:
             raise ValueError("the graph row is steady: a transient benchmark needs a rollout, not this row")
-        if x.shape[0] != 1:
-            raise ValueError("the graph row runs one geometry per call: the coupons do not share a topology")
         feats = self._features(x, extra, thickness)
         radius = self.radius
         if radius == "auto":
             radius = suggest_radius(x, mask, neighbours=self.neighbours)
-        edge_index, edge_attr = radius_graph(x, float(radius), self.neighbours)
-        out = self.model(GraphBatch(x=feats, edge_index=edge_index, edge_attr=edge_attr, mask=mask))
-        return out.y
+        if x.shape[0] == 1:
+            return self._one(x, feats, mask, radius)
+        out = x.new_zeros(x.shape[0], x.shape[1], self.out_dim)
+        for b in range(x.shape[0]):
+            out[b:b + 1] = self._one(x[b:b + 1], feats[b:b + 1], None if mask is None else mask[b:b + 1],
+                                     radius)
+        return out
 
 
 def row(name: str, *, in_dim: int, out_dim: int, width: int = 64, depth: int = 4, heads: int = 8,

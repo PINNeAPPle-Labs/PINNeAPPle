@@ -331,6 +331,32 @@ def test_every_row_of_the_comparison_builds_and_answers_with_the_same_shape():
     assert all(p > 0 for p in params.values())
 
 
+def test_the_graph_row_answers_a_padded_batch_geometry_by_geometry():
+    """The trainer validates the whole split in one call, and these coupons do not even share a node count: the graph
+    row has to answer a batch by running one graph per geometry, with the padding left at zero."""
+    from benchmarks.geo_transolver.rows import row
+
+    batch = {"x": torch.rand(1, 90, 3) * 0.2, "extra": torch.rand(1, 90, 3),
+             "thickness": torch.ones(1, 90), "mask": torch.ones(1, 90, dtype=torch.bool)}
+    other = {"x": torch.rand(1, 60, 3) * 0.2, "extra": torch.rand(1, 60, 3),
+             "thickness": torch.ones(1, 60), "mask": torch.ones(1, 60, dtype=torch.bool)}
+    model = row("meshgraphnet", in_dim=7, out_dim=3, width=24, depth=2, radius=0.05)["build"]()
+    single = model(**batch).detach()
+    # one batched call of the two geometries, padded to 90 nodes with a mask
+    x = torch.zeros(2, 90, 3)
+    extra = torch.zeros(2, 90, 3)
+    thick = torch.ones(2, 90)
+    mask = torch.zeros(2, 90, dtype=torch.bool)
+    x[0], extra[0] = batch["x"][0], batch["extra"][0]
+    x[1, :60], extra[1, :60], mask[1, :60] = other["x"][0], other["extra"][0], True
+    mask[0] = True
+    out = model(x=x, extra=extra, thickness=thick, mask=mask).detach()
+    assert tuple(out.shape) == (2, 90, 3)
+    second = model(**other).detach()
+    assert torch.allclose(out[0], single[0], atol=1e-5), "the padded batch changed the first geometry"
+    assert torch.allclose(out[1, :60], second[0, :60], atol=1e-5), "the padding reached the second geometry"
+
+
 def test_the_width_search_terminates_and_matches_the_parameter_count():
     """The binary search of the equal-parameter protocol: it has to end, and end near the target."""
     from benchmarks.geo_transolver.rows import count_parameters, row

@@ -21,6 +21,8 @@ from .contract import (
     EXECUTABLE_MODES,
     MODE_SIMULATION,
     MODES,
+    SURROGATE_KINDS,
+    SURROGATE_RESPONSE_SURFACE,
     Provenance,
     StudyContract,
 )
@@ -82,15 +84,21 @@ def _all_families():
 
 
 def compile_study(text: str, *, answers: dict[str, Any] | None = None, family: str | StudyFamily | None = None,
-                  mode: str = MODE_SIMULATION, llm: IntentLLM | None = None, seed: int = 0) -> StudyContract | OutOfScope:
+                  mode: str = MODE_SIMULATION, surrogate_kind: str = SURROGATE_RESPONSE_SURFACE,
+                  llm: IntentLLM | None = None, seed: int = 0) -> StudyContract | OutOfScope:
     """Compile a request into a :class:`~pinneapple_intent.contract.StudyContract`.
 
     * ``answers`` fills the follow-up questions (``{slot: value}``, ``{slot: (value, unit)}`` or ``"70 degC"``).
     * ``family`` forces a family instead of selecting one from the words.
     * ``mode`` is ``simulation`` (analytic, numerical, convergence) or ``physics_ai`` (adds the surrogate rung).
       ``science`` is recognised and refused with what it would need, because the literature stage is not built.
+    * ``surrogate_kind`` is ``response_surface`` (the cheap default: a regression on one swept input) or ``field``
+      (a model of the solution field, compared at equal budget and held to the physics gates). It only means
+      something in ``physics_ai`` mode, where the surrogate rung exists.
     * ``llm`` is optional; the deterministic compiler runs regardless and wins on conflicts.
     """
+    if surrogate_kind not in SURROGATE_KINDS:
+        raise ValueError(f"unknown surrogate kind {surrogate_kind!r}; known: {list(SURROGATE_KINDS)}")
     request = (text or "").strip()
     provenance = Provenance.capture(request, seed=seed)
     if not request:
@@ -134,10 +142,11 @@ def compile_study(text: str, *, answers: dict[str, Any] | None = None, family: s
                        else {})
     spec = _apply_hints(spec, chosen, request)
     contract = StudyContract(
-        family=chosen.name, mode=mode, objective=chosen.objective, title=chosen.title, domain=chosen.domain,
+        family=chosen.name, mode=mode, surrogate_kind=surrogate_kind, objective=chosen.objective, title=chosen.title,
+        domain=chosen.domain,
         equations=chosen.equations, assumptions=chosen.assumptions, limitations=chosen.limitations,
         references=chosen.references, values=dict(spec.values),
-        ladder=chosen.rungs(mode), validation=chosen.validation,
+        ladder=chosen.rungs(mode, surrogate_kind), validation=chosen.validation,
         questions=list(spec.questions), issues=list(spec.issues), unsupported=list(spec.unsupported),
         provenance=provenance,
     )

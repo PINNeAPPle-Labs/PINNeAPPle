@@ -28,6 +28,9 @@ from pinneapple_design.intent.spec import Slot
 
 from .contract import (
     MODE_PHYSICS_AI,
+    SURROGATE_FIELD,
+    SURROGATE_KINDS,
+    SURROGATE_RESPONSE_SURFACE,
     Rung,
     StudyContract,
 )
@@ -51,6 +54,10 @@ class Measurement:
     checks: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     artifacts: dict[str, str] = field(default_factory=dict)      # name -> path or a small JSON-able payload
+    #: a rung whose answer is a comparison rather than a number (the equal-budget table of the field surrogate)
+    #: leaves its rows here, so the report can show them instead of summarising them into one figure.
+    table: list[dict[str, Any]] = field(default_factory=list)
+    table_caption: str = ""
     wall_s: float = 0.0
     ran: bool = True
     reason: str = ""                                             # why it did not run
@@ -58,7 +65,7 @@ class Measurement:
     def to_dict(self) -> dict[str, Any]:
         return {"rung": self.rung, "ran": self.ran, "reason": self.reason, "outputs": self.outputs,
                 "units": self.units, "checks": self.checks, "notes": self.notes, "artifacts": self.artifacts,
-                "wall_s": self.wall_s}
+                "table": self.table, "table_caption": self.table_caption, "wall_s": self.wall_s}
 
     @property
     def passed(self) -> bool:
@@ -112,12 +119,32 @@ class StudyFamily:
     def required(self) -> tuple[str, ...]:
         return tuple(s.name for s in self.slots if s.critical)
 
-    def rungs(self, mode: str) -> tuple[Rung, ...]:
+    def rungs(self, mode: str, surrogate_kind: str = SURROGATE_RESPONSE_SURFACE) -> tuple[Rung, ...]:
         """The ladder this family offers, filtered by mode: ``surrogate`` only when the study asks for Physics AI."""
         wanted = (ANALYTIC, NUMERICAL, CONVERGENCE) if mode != MODE_PHYSICS_AI else LADDER
-        return tuple(r for r in self.ladder() if r.name in wanted)
+        return tuple(r for r in self.ladder(surrogate_kind) if r.name in wanted)
 
-    def ladder(self) -> tuple[Rung, ...]:
+    def ladder(self, surrogate_kind: str = SURROGATE_RESPONSE_SURFACE) -> tuple[Rung, ...]:
+        """The four rungs, with the surrogate rung describing the kind of surrogate the study asked for.
+
+        The two kinds train different things and cost different amounts, so the ladder says which one it will run
+        instead of leaving a reader to assume the cheap one.
+        """
+        if surrogate_kind not in SURROGATE_KINDS:
+            raise ValueError(f"unknown surrogate kind {surrogate_kind!r}; known: {list(SURROGATE_KINDS)}")
+        if surrogate_kind == SURROGATE_FIELD:
+            surrogate = Rung(SURROGATE, self.surrogate_field_label(),
+                             self.surrogate_field_method(), modules=self.surrogate_field_modules(),
+                             label_pt=self.surrogate_field_label_pt(),
+                             method_pt=self.surrogate_field_method_pt(), surrogate_kind=surrogate_kind)
+        else:
+            surrogate = Rung(SURROGATE, "a surrogate trained on the solver",
+                             "a sweep over one input run through the numerical rung, a regression fitted to it, and its "
+                             "relative error on designs held out of the fit", modules=("pinneapple_simulation.immersed",),
+                             label_pt="um substituto treinado no solver",
+                             method_pt="uma varredura de uma entrada pela etapa numérica, uma regressão ajustada a ela, "
+                                       "e o erro relativo nos projetos deixados fora do ajuste",
+                             surrogate_kind=surrogate_kind)
         return (
             Rung(ANALYTIC, self.analytic_label(), self.analytic_method(), modules=self.analytic_modules(),
                  label_pt=self.analytic_label_pt(), method_pt=self.analytic_method_pt()),
@@ -130,13 +157,29 @@ class StudyFamily:
                  label_pt="o mesmo solver em duas malhas",
                  method_pt="a etapa numérica repetida num espaçamento mais grosso e noutro mais fino, e a mudança da "
                            "grandeza de interesse entre os dois"),
-            Rung(SURROGATE, "a surrogate trained on the solver",
-                 "a sweep over one input run through the numerical rung, a regression fitted to it, and its "
-                 "relative error on designs held out of the fit", modules=("pinneapple_simulation.immersed",),
-                 label_pt="um substituto treinado no solver",
-                 method_pt="uma varredura de uma entrada pela etapa numérica, uma regressão ajustada a ela, e o erro "
-                           "relativo nos projetos deixados fora do ajuste"),
+            surrogate,
         )
+
+    #: the field surrogate: what it trains and what it is held to. A family with a field overrides the method line
+    #: with its own coordinates and its own physics, because "which field, on which grid" is the family's decision.
+    def surrogate_field_label(self) -> str:
+        return "a field model trained on the solver's solution"
+
+    def surrogate_field_method(self) -> str:
+        return ("the solver's solution exported as a PhysicsDataBundle, the library's field candidates trained on it "
+                "at equal budget (pinneapple_arena equal-data / equal-compute protocol), scored on designs held out "
+                "of the fit and put through the residual, boundary and conservation gates")
+
+    def surrogate_field_label_pt(self) -> str:
+        return "um modelo de campo treinado na solução do solver"
+
+    def surrogate_field_method_pt(self) -> str:
+        return ("a solução do solver exportada como PhysicsDataBundle, os candidatos de campo da biblioteca "
+                "treinados nela em orçamento igual, pontuados em projetos deixados fora do ajuste e submetidos às "
+                "verificações de resíduo, contorno e conservação")
+
+    def surrogate_field_modules(self) -> tuple[str, ...]:
+        return ("pinneapple_arena.regimes", "pinneapple_data.schema", "pinneapple_veriphysics.surrogate_gates")
 
     #: os mesmos rótulos em português. A família que não os declara devolve vazio, e a tela mostra o inglês — uma
     #: tradução inventada para o nome de um método seria pior do que o nome original.

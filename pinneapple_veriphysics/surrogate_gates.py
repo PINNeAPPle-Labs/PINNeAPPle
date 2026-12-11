@@ -21,6 +21,10 @@ Four gates, each with a number and a tolerance:
     its own terms, so the number is "how much of the equation's own magnitude is left unbalanced" rather than a
     number whose size depends on the units.
 
+The residual operators are written for a field stored ``(time, space)``. A *steady* field has no time axis: a
+design-space surrogate predicts one field per design, so it hands over a ``(case, space)`` field and names the axes
+with ``axes=("case", "x")``; :func:`conduction_residual` is the operator for that case.
+
 Nothing here is imported from the data layer: a bundle is duck-typed (``.manifest``, ``.field_array``, ``.axes``,
 ``.array``), so this module keeps the property the rest of the package has -- it holds no physics of its own and no
 dependency it does not need.
@@ -44,7 +48,7 @@ from typing import Any
 import numpy as np
 
 __all__ = ["SurrogateGateResult", "SurrogateGateReport", "run_surrogate_gates", "RESIDUALS",
-           "advection_residual", "burgers_residual", "diffusion_residual", "relative_l2"]
+           "advection_residual", "burgers_residual", "conduction_residual", "diffusion_residual", "relative_l2"]
 
 
 class NotApplicable(Exception):
@@ -67,10 +71,22 @@ def relative_l2(computed: np.ndarray, reference: np.ndarray) -> float:
 
 
 # ── the residual operators, by named equation ────────────────────────────────────────────────────────────────
-def _grid(bundle: Any) -> tuple[np.ndarray, np.ndarray]:
-    t = np.asarray(bundle.axis_array("t"), dtype=np.float64)
-    x = np.asarray(bundle.axis_array("x"), dtype=np.float64)
-    return t, x
+def _grid(bundle: Any, axes: Sequence[str] = ("t", "x")) -> tuple[np.ndarray, np.ndarray]:
+    """The two coordinates a residual operator differentiates over: ``axes[0]``, then ``axes[1]``.
+
+    ``("t", "x")`` is the convention of the transient operators below. A *steady* field has no time axis and its
+    first axis is the case (one field per design), so the caller names the axes instead: ``axes=("case", "x")``.
+    """
+    if len(axes) != 2:
+        raise NotApplicable(f"a residual differentiates over exactly two axes; {len(axes)} were named")
+    missing = [str(name) for name in axes if name not in bundle.axes]
+    if missing:
+        raise NotApplicable(f"this field has no axis {missing[0]!r} (it has {list(bundle.axes)}): name the two axes "
+                            "the equation lives on with axes=('case', 'x') for a steady field, or leave the default "
+                            "('t', 'x') for a transient one")
+    first = np.asarray(bundle.axis_array(str(axes[0])), dtype=np.float64)
+    second = np.asarray(bundle.axis_array(str(axes[1])), dtype=np.float64)
+    return first, second
 
 
 def _derivatives(field: np.ndarray, t: np.ndarray, x: np.ndarray) -> dict[str, np.ndarray]:
@@ -110,12 +126,29 @@ def wave_residual(field: np.ndarray, t: np.ndarray, x: np.ndarray, *, c: float =
     return d["u_tt"] - (c ** 2) * d["u_xx"]
 
 
+def conduction_residual(field: np.ndarray, cases: np.ndarray, x: np.ndarray, *, k: float = 1.0,
+                        f: float = 0.0) -> np.ndarray:
+    """``k d2u/dx2 + f`` along the last axis: steady conduction, with no time axis.
+
+    The field is ``(n_cases, n_x)`` -- one steady field per design, which is what a design-space surrogate predicts
+    -- so the equation is invariant along ``cases`` and holds along ``x`` for each row. ``cases`` is that axis'
+    coordinate: accepted for the operator signature and not used, because a steady equation has no marching
+    direction. Pass ``axes=("case", "x")`` to :func:`run_surrogate_gates` to select this family.
+    """
+    u = np.asarray(field, dtype=np.float64)
+    dx = np.gradient(np.asarray(x, dtype=np.float64))
+    u_x = np.gradient(u, axis=-1) / dx
+    return k * (np.gradient(u_x, axis=-1) / dx) + f
+
+
 #: The equations a bundle from PDEBench or a solver case usually names. A caller with a different one passes
 #: ``residual=`` directly -- this library will not guess an equation from prose.
 RESIDUALS: dict[str, Callable[..., np.ndarray]] = {
     "advection": advection_residual,
     "linear_advection": advection_residual,
     "burgers": burgers_residual,
+    "conduction": conduction_residual,
+    "steady_conduction": conduction_residual,
     "diffusion": diffusion_residual,
     "heat": diffusion_residual,
     "wave": wave_residual,
@@ -286,7 +319,7 @@ def _edge_index(values: np.ndarray, region: str, axes: Sequence[str]) -> Any | N
 
 def _residual(predicted: Any, field: str, equation: str, parameters: Mapping[str, float],
               tolerance: float, residual: Callable[..., np.ndarray] | None,
-              region: Any = None) -> SurrogateGateResult:
+              region: Any = None, axes: Sequence[str] = ("t", "x")) -> SurrogateGateResult:
     if residual is None:
         if not equation:
             raise NotApplicable("no equation was named, and this library will not infer one from the prose in "
@@ -298,19 +331,26 @@ def _residual(predicted: Any, field: str, equation: str, parameters: Mapping[str
         residual = RESIDUALS[key]
     values = _cut(np.asarray(predicted.field_array(field), dtype=np.float64), region)
     if values.ndim != 2:
-        raise NotApplicable(f"'{field}' is {values.shape}: the residual operators work on a (time, space) field")
-    t, x = _grid(predicted)
+        raise NotApplicable(f"'{field}' is {values.shape}: the residual operators work on a (time, space) field, or "
+                            "a (case, space) one with axes=('case', 'x')")
+    first, second = _grid(predicted, axes)
     if region is not None and isinstance(region, slice):
-        t = t[region]
-    if len(t) != values.shape[0]:
-        raise NotApplicable("the region and the time axis disagree: the residual needs the coordinates of the part "
-                            "it differentiates")
-    r = np.asarray(residual(values, t, x, **dict(parameters)), dtype=np.float64)
+        first = first[region]
+    if len(first) != values.shape[0]:
+        raise NotApplicable(f"the region and the '{axes[0]}' axis disagree: the residual needs the coordinates of "
+                            "the part it differentiates")
+    r = np.asarray(residual(values, first, second, **dict(parameters)), dtype=np.float64)
     if r.shape != values.shape:
         raise ValueError(f"the residual operator returned {r.shape} for a field of {values.shape}")
     magnitude = float(np.linalg.norm(_interior(r).ravel()))
-    scale = float(np.linalg.norm(_interior(np.gradient(values, axis=0)).ravel())) + \
-        float(np.linalg.norm(_interior(np.gradient(values, axis=1)).ravel()))
+    # The size of the equation's own terms: the spatial gradient the operator differentiates, and -- when the first
+    # axis is a time -- the time gradient as well. A first axis that is a case index is not a marching direction and
+    # its difference quotient is not a term of anything, so counting it would make the number depend on how far
+    # apart the design cases happen to be.
+    gradients = [np.gradient(values, axis=1)]
+    if str(axes[0]) == "t":
+        gradients.append(np.gradient(values, axis=0))
+    scale = sum(float(np.linalg.norm(_interior(g).ravel())) for g in gradients)
     if scale == 0.0:
         raise NotApplicable("the field has no gradient to compare the residual against (a constant field)")
     value = magnitude / scale
@@ -325,12 +365,14 @@ def run_surrogate_gates(predicted: Any, *, reference: Any = None, field: str, mo
                         residual: Callable[..., np.ndarray] | None = None,
                         gates: Sequence[str] = ("accuracy", "conservation", "boundary", "residual"),
                         region: Any = None, tolerance: float = 5e-2, conservation_tolerance: float = 1e-2,
-                        boundary_tolerance: float = 5e-2, residual_tolerance: float = 1e-1) -> SurrogateGateReport:
+                        boundary_tolerance: float = 5e-2, residual_tolerance: float = 1e-1,
+                        axes: Sequence[str] = ("t", "x")) -> SurrogateGateReport:
     """Run the model-side gates over a prediction (a bundle whose field holds the model's answer).
 
-    ``region`` restricts accuracy, conservation and the residual to a slice of the time axis -- the held-out part,
+    ``region`` restricts accuracy, conservation and the residual to a slice of the first axis -- the held-out part,
     which is the only part a model's score means anything on. Boundary conditions are edge conditions and ignore
-    it."""
+    it. ``axes`` names the two axes a residual differentiates over: ``("t", "x")`` for a transient field (the
+    default), ``("case", "x")`` for a steady one stored as one row per design."""
     report = SurrogateGateReport(model=model, bundle_id=getattr(predicted.manifest, "id", ""), field=field)
     for gate in gates:
         try:
@@ -342,7 +384,8 @@ def run_surrogate_gates(predicted: Any, *, reference: Any = None, field: str, mo
             elif gate == "boundary":
                 result = _boundary(predicted, field, boundary_tolerance)
             elif gate == "residual":
-                result = _residual(predicted, field, equation, parameters or {}, residual_tolerance, residual, region)
+                result = _residual(predicted, field, equation, parameters or {}, residual_tolerance, residual, region,
+                                   axes)
             else:
                 raise ValueError(f"unknown gate '{gate}'; known: accuracy, conservation, boundary, residual")
         except NotApplicable as exc:

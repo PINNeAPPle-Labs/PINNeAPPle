@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
     compile_parser = sub.add_parser("compile", help="compile a request into a study contract and print it")
     compile_parser.add_argument("text")
     compile_parser.add_argument("--mode", default="simulation")
+    compile_parser.add_argument("--surrogate", default="response_surface",
+                                help="response_surface (the cheap default) or field (a model of the solution field)")
     compile_parser.add_argument("--family", default=None)
     compile_parser.add_argument("--answer", action="append", default=[], metavar="SLOT=VALUE")
     compile_parser.add_argument("--out", default=None, help="write contract.json here")
@@ -28,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     run_parser = sub.add_parser("run", help="compile and run a request")
     run_parser.add_argument("text")
     run_parser.add_argument("--mode", default="simulation")
+    run_parser.add_argument("--surrogate", default="response_surface",
+                            help="response_surface (the cheap default) or field (a model of the solution field)")
     run_parser.add_argument("--family", default=None)
     run_parser.add_argument("--answer", action="append", default=[], metavar="SLOT=VALUE")
     run_parser.add_argument("--out", default="study_runs")
@@ -62,7 +66,8 @@ def main(argv: list[str] | None = None) -> int:
 
     answers = _answers(args.answer)
     if args.command == "compile":
-        contract = compile_study(args.text, answers=answers, mode=args.mode, family=args.family)
+        contract = compile_study(args.text, answers=answers, mode=args.mode, family=args.family,
+                                 surrogate_kind=args.surrogate)
         if isinstance(contract, StudyContract):
             print(contract.to_json())
             if args.out:
@@ -72,7 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
     if args.command == "run":
-        contract = compile_study(args.text, answers=answers, mode=args.mode, family=args.family)
+        contract = compile_study(args.text, answers=answers, mode=args.mode, family=args.family,
+                                 surrogate_kind=args.surrogate)
         if not isinstance(contract, StudyContract):
             print(json.dumps(contract.to_dict(), indent=2))
             return 3

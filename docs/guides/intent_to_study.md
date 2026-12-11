@@ -68,10 +68,49 @@ Every family runs the same shape of study, from cheap-and-exact to expensive-and
 | `analytic` | the closed form, with its assumptions stated and its reference cited |
 | `numerical` | a real solver in the library, on the case's own geometry |
 | `convergence` | the same solver on a coarse and a fine grid, so the discretisation error is **measured**, not assumed |
-| `surrogate` | `physics_ai` mode only: a sweep through the solver, a fitted surrogate, and its error on designs held out of the fit |
+| `surrogate` | `physics_ai` mode only, in one of two kinds: `response_surface` (a sweep through the solver, a regression fitted to it, and its error on designs held out of the fit) or `field` (a model of the solution field itself, compared with the alternatives at equal budget and held to the physics gates — see [the field rung](#the-field-rung)) |
 
 The grid spacing is derived from the case (`family.spacing(contract, rung)`), not fixed: a grid that does not resolve
 the section is the most common reason a solver appears to "disagree" with a closed form it should reproduce.
+
+## The field rung
+
+`pp.study(text, mode="physics_ai", surrogate_kind="field")` — or `--surrogate field` on the command line — trains a
+model of the **field** the solver produced instead of a regression on one scalar, and reports the comparison that
+makes it a result:
+
+1. the solver's solution is exported as a `PhysicsDataBundle` (`pinneapple_intent.field.FieldSweep`): one field per
+   design, on one common coordinate, with the governing equation and the Dirichlet condition the gates read;
+2. every candidate (`ridge`, `mlp`, `fno`, `pinn`) is trained on it **at equal budget** through
+   `pinneapple_arena.regimes.run_regime_arena` — one split shared by every method and seed, the same optimiser steps,
+   the same stopping rule, the model seed varied while the data is not;
+3. each prediction is scored on designs held out of its fit and put through
+   `pinneapple_veriphysics.surrogate_gates`: the relative L2, the Dirichlet face, the equation's residual, and whatever
+   the family adds (the wall's conduction/convection balance, for instance);
+4. the rule is stated in the report and enforced: **the lowest held-out error among the candidates that kept the
+   physics**. A model that is close in L2 and breaks the equation is reported with its numbers and is not the answer;
+   when none is eligible the study is `REVIEW`.
+
+The residual limit is twice the residual of the solver's own fields, measured in the same run and reported as the
+first row of the table: a prediction is compared against the discretisation error of the data it learned from, because
+a gate the reference itself cannot pass decides nothing.
+
+On the heat wall (40 thicknesses, 16 cells across each, 150 optimiser steps, 2 seeds) the table is:
+
+| method | held-out relative L2 | residual | balance | fit time | selected |
+|---|---|---|---|---|---|
+| the solver's own fields | — | 0.104 (the floor) | 3e-4 | — | — |
+| ridge (96 parameters) | 6.9e-4 | pass | pass | 0.26 s | yes |
+| MLP (10 008) | 4.6e-3 | **fail** (0.6) | **fail** | 0.08 s | — |
+| FNO (30 145) | 1.2e-2 | **fail** (2.7) | **fail** | 0.75 s | — |
+| PINN (12 737) | 4.0e-2 | **fail** | **fail** | 0.62 s | — |
+| response surface (the cheap rung) | — | — | — | 0.30 s | — |
+
+The honest reading: on this family the linear-in-the-design model wins, the neural candidates are close in L2 and
+break the equation, and the cheap rung's answer to the study's own question (the cold-face temperature, 2.3e-6
+relative) is within a factor of seven of the field model's (3.0e-7) at the same cost. That is a measurement, not a
+preference — the rung reports it either way, and on a family whose field carries more structure the order can be the
+other one.
 
 ## The checks and the decision
 
@@ -188,7 +227,9 @@ What makes the answer trustworthy is what it refuses:
 - The reader is deterministic and narrow: a sentence becomes a claim only when it names a quantity the registry knows
   and prints a number for it. Two quantities are registered today; each new one is an entry with a real call, a
   validity range and the assumptions that call makes.
-- The surrogate rung fits a small MLP over one swept input; it is not a PINN or a neural operator trained on the
-  field. Neural operators live in `pinneapple_neural` and are not wired into the ladder yet.
+- The `field` surrogate rung is wired for one family so far (the heat wall), and its candidates are the ones
+  `pinneapple_analysis.surrogate.methods` trains — a PINN, an FNO, a DeepONet and two classical fits. SIREN and the
+  rest of the `pinneapple_neural` registry are reachable through `pinneapple_arena.pointwise`, which is a different
+  protocol (equal epochs, no equal-compute budget) and is not what this rung runs.
 - Three families ship. The registry makes a fourth a module, not a rewrite, but the physics of each one is real work:
   every rung needs a closed form and a solver that can be checked against it.

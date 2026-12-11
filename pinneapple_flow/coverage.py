@@ -392,6 +392,10 @@ REASONS: dict[str, str] = {
                                  "through intent.study's ladder",
     "pinneapple_intent.cli": "the shell front end of the same calls (compile / run / replay), covered by "
                             "intent.compile and intent.study",
+    "pinneapple_intent.field": "the field rung's machinery (the solver's solution exported as a bundle, the "
+                               "equal-budget comparison of the candidates and the gates on each prediction); reached "
+                               "through intent.study's surrogate rung when the contract asks for surrogate_kind "
+                               "'field'",
     "pinneapple_reason.llm": "optional LLM advisor of the reasoning engine; flows reason without an LLM",
     "pinneapple_reason.narrative": "the text of Chain.explain, shown in the summary of reason.chain",
     "pinneapple_reason.props": "physical constants and properties read by the failure modes",

@@ -11,7 +11,9 @@ Three modes over one machinery:
 
 * ``simulation`` — analytic, numerical and refinement rungs: a problem described in words becomes a solved and
   checked case.
-* ``physics_ai`` — the same ladder plus a surrogate trained on the solver and scored on designs held out of its fit.
+* ``physics_ai`` — the same ladder plus a surrogate rung, of one of two kinds: ``response_surface`` (a regression
+  on one swept input, scored on designs held out of its fit — the cheap default) or ``field`` (a model of the
+  solution field itself, compared with the alternatives at equal budget and held to the physics gates).
 * ``science`` — recognised and refused with what it would need: the literature stage is not built yet.
 
 The stages, each a typed object:
@@ -28,6 +30,9 @@ The stages, each a typed object:
                              ``TrustReport`` decision, writes ``contract.json``, ``run.json`` and ``report.md``.
 :mod:`.replay`               ``replay(run_dir)``: rebuilds the run from its files and reports every number that did
                              not come back the same.
+:mod:`.field`                ``FieldSweep`` / ``compare``: the field rung's machinery — the solver's solution
+                             exported as a ``PhysicsDataBundle``, the candidates trained at equal budget, the gates
+                             on each prediction, and the rule that selects among them.
 
 The rule the whole capability is built on: the model plans and proposes, the deterministic compiler and the solvers
 check and execute. No value is invented, no result is reported without the checks that make it a result, and every
@@ -47,6 +52,9 @@ from .contract import (
     READY,
     RUN_SCHEMA_ID,
     SCHEMA_ID,
+    SURROGATE_FIELD,
+    SURROGATE_KINDS,
+    SURROGATE_RESPONSE_SURFACE,
     Provenance,
     Quantity,
     Question,
@@ -70,6 +78,7 @@ from .family import (
 from .family import (
     families as list_families,
 )
+from .field import FieldCandidate, FieldComparison, FieldSweep
 from .replay import ReplayResult, replay
 
 __all__ = [
@@ -82,6 +91,8 @@ __all__ = [
     "MODE_SIMULATION", "MODE_PHYSICS_AI", "MODE_SCIENCE",
     "READY", "NEEDS_CLARIFICATION", "OUT_OF_SCOPE",
     "ANALYTIC", "NUMERICAL", "CONVERGENCE", "SURROGATE",
+    "SURROGATE_RESPONSE_SURFACE", "SURROGATE_FIELD", "SURROGATE_KINDS",
+    "FieldSweep", "FieldComparison", "FieldCandidate",
     # registries
     "list_families", "get_family", "register", "select_family",
 ]

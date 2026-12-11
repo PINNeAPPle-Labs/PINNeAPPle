@@ -19,5 +19,7 @@
 - `benchmarks/geotokens_study.py` and `docs/guides/geotokens.md`: the study that puts the operator against the
   library on all three families under one wall-clock budget per model and seed, scores every row three ways (held-out
   geometry, held-out condition, a fresh analytic lattice), runs the ablations of its four design choices, and asks
-  VeriPhysics' model-side gates on the winning prediction — boundary and residual included on the `slab` family,
-  where the solution can be written into a structured bundle and those gates can be asked at all.
+  VeriPhysics' model-side gates of this operator — boundary and residual included on the `slab` family, where
+  the solution can be written into a structured bundle and those gates can be asked at all — with the family's
+  leaderboard winner measured alongside as a control, so a failed gate is not read as a property of the
+  architecture when the budget and the family would fail any row.

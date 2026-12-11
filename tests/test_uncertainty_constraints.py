@@ -186,3 +186,39 @@ def test_benchmark_end_to_end_on_a_tiny_budget():
         assert row.latency_ms_per_1k > 0
         assert np.isfinite(row.ece)
     assert "soft" in result.to_table() and "hard" in result.to_table()
+
+
+# --------------------------------------------------------------------------- one contract with the other estimators
+def test_the_new_heads_are_buildable_and_the_framework_takes_them():
+    """``build_head`` and ``UQFramework`` are the two entry points the rest of the library uses; a Laplace estimate
+    and a residual scale that only exist inside the benchmark would be a second, private interface."""
+    from pinneapple_analysis.uncertainty.framework import METHODS as FRAMEWORK_METHODS
+    from pinneapple_analysis.uncertainty.heads import METHODS, build_head
+
+    assert {"laplace", "residual"} <= set(METHODS)
+    assert {"laplace", "residual"} <= set(FRAMEWORK_METHODS)
+
+    torch.manual_seed(0)
+    X = np.linspace(0.0, 1.0, 120)[:, None]
+    y = np.sin(2.0 * np.pi * X).ravel()
+    model = Linear(1)
+    with torch.no_grad():
+        model.out.weight.fill_(1.0)
+        model.out.bias.fill_(0.0)
+
+    head = build_head("laplace", model=model, X_cal=X[:60], y_cal=y[:60], scope="last_layer")
+    mean, std = head.mean_std(X[60:])
+    assert mean.shape == std.shape == (60,)
+    assert np.all(std > 0)
+
+    # a residual that is a fixed multiple of the error: the calibrated scale must recover the coverage
+    residual = lambda Z: 0.5 * np.abs(np.sin(2.0 * np.pi * np.asarray(Z).reshape(-1)))  # noqa: E731
+    rhead = build_head("residual", model=model, residual_fn=residual, X_cal=X[:60], y_cal=y[:60], level=0.9)
+    assert rhead.level == pytest.approx(0.9)
+    assert 0.0 <= rhead.coverage(X[60:], y[60:]) <= 1.0
+
+    from pinneapple_analysis.uncertainty.framework import UQFramework
+    fw = UQFramework.fit(model, method="laplace", X_cal=X[:60], y_cal=y[:60], scope="last_layer")
+    assert fw.fitted["laplace"]["scope"] == "last_layer"
+    assert fw.fitted["laplace"]["output_scale"] is False
+    assert np.all(fw.predict(X[60:]).std > 0)

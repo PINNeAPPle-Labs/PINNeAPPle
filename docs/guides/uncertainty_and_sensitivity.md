@@ -50,9 +50,10 @@ POD-GP, an ONNX graph or a NumPy callable:
 import numpy as np
 from pinneapple_analysis.uncertainty import UQAcceptance, UQFramework
 
-fw = UQFramework.fit(members=[m1, m2, m3], method="ensemble",       # or "mc_dropout", "conformal", "gp", "aleatoric"
-                     X_cal=X_val, y_cal=y_val,                     # never the training split
-                     X_ref=X_train, level=0.9)                     # X_ref fits the applicability domain
+fw = UQFramework.fit(members=[m1, m2, m3], method="ensemble",       # or "mc_dropout", "conformal", "gp",
+                     X_cal=X_val, y_cal=y_val,                     # "laplace", "residual", "aleatoric"
+                     X_ref=X_train, level=0.9)                     # X_ref fits the applicability domain;
+                                                                   # X_cal is never the training split
 out = fw.predict(X_new)                 # value, std, lower, upper, in_domain, status
 report = fw.assess(X_test, y_test, acceptance=UQAcceptance(min_coverage=0.85, max_mean_width=0.5))
 print(report.render())                  # coverage + bound, ECE, cost, domain gate, verdict and its reasons
@@ -68,6 +69,20 @@ report.to_dict()                        # the record VeriPhysics reads
 | The domain gate: share inside / sparse / outside, and recall and AUROC against labelled outside cases | `report.ood` (`ood_labels=` in `assess`) |
 | Cost: model calls counted by a forward hook, case evaluations, ms per case | `report.cost` |
 | The verdict, with the criteria it was decided against | `report.verdict` |
+
+Two of the methods need nothing but the trained model and a calibration split -- no retraining, no extra members:
+
+| Method | What it is | Extra arguments |
+|---|---|---|
+| `method="laplace"` | A post-hoc Laplace posterior over the trained weights, delta-method predictive variance `g(x)ᵀ Σ g(x)`. `scope="last_layer"` is the exact last-layer Bayesian answer (one forward pass per calibration point and one small inverse); `scope="all"` is a diagonal Fisher (one backward per calibration point to fit, one per test point to predict). | `scope=`, `prior_precision=` (or `select_prior_precision`), `output_scale=` |
+| `method="residual"` | The model's own PDE residual as the *local* scale, calibrated conformally: `I(x) = f(x) ± q·(|r(x)| + floor)`. The only method here that is local without being built from weight spread. | `residual_fn=` (`X -> residual`), `alpha=`, `floor_ratio=` |
+
+`output_scale=` is the one argument that matters for a physics-constrained model. A hard-constrained ansatz
+`u(x) = a(x)·net(x) + c(x)` has Jacobian `a(x)·φ(x)` with respect to the last layer, so folding `a` into the design
+makes the width vanish exactly where the constraint pins the output -- and reporting a full-width interval on a value
+the model reproduces by construction is the failure mode this argument removes. The measured comparison of every
+method under a hard and a soft constraint -- coverage, calibration, cost and boundary violations -- is in
+[UQ under constraints](../dev/UQ_RESTRICOES.md).
 
 **The verdict is the point.** It accepts only when the *lower confidence bound* of the measured coverage reaches the
 required level (0.9 of 200 cases is not evidence of 0.9 coverage), and then only when the criteria the caller stated

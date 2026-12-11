@@ -363,6 +363,12 @@ class GeometryTokenOperator(NeuralOperatorBase):
         uniform draw. The benchmark reports both rather than assuming ours is better.
     ``share_blocks``
         share the cross-attention and MLP between encoder block ``l`` and decoder block ``l`` (the paper's setting).
+    ``seed``
+        ``None`` (the default) draws a fresh subset at every forward, which is the architecture: the re-sampling is a
+        regulariser and a forward pass is meant to see a different sample of the geometry each time. Setting a seed
+        makes every forward draw the *same* subsets — exactly what a test or a reproducibility check wants, and exactly
+        what a training run does not, because it removes the regularisation. It is not the benchmark's seed: the
+        trainer seeds the global RNG, and the row leaves this at ``None``.
 
     The forward is permutation-invariant over the query set by construction — no query attends to another query and
     nothing flows back into the latent — so ``op(coords)`` and ``op(coords[perm])`` agree up to the permutation, and a

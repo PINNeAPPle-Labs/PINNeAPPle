@@ -169,6 +169,56 @@ def _decoupled_score(row, dataset: FieldDataset, lattice: FieldDataset, ids) -> 
     return float(mean_relative_l2(predictions, truths))
 
 
+def _depth_profile(row, dataset: FieldDataset, ids) -> list[dict[str, Any]]:
+    """What each encoder block contributes on its own: the decoder fed one block's tokens and nothing else.
+
+    The architecture's multiscale claim is that early blocks carry coarse structure and deep blocks carry detail, and
+    that the decoder reads all of them. That is a claim about depth, so it is measured by depth: for every block, the
+    decoder is run with *only* that block's token set (repeated in every slot, so the wiring is unchanged and only the
+    content differs) and the held-out error is recorded. The pattern the claim predicts is an error that falls with
+    depth and a full model that beats every single block — a single early block carrying everything would mean the
+    per-block resampling is decoration, and a full model no better than its best block would mean the cross-layer link
+    is.
+
+    Only the geometry-token row can be asked this; the other rows have no latent to ablate.
+    """
+    from pinneapple_neural.architectures.neural_operators.geotokens import GeometryTokenOperator
+
+    inner = getattr(row, "model", None)
+    if not isinstance(inner, GeometryTokenOperator):
+        return []
+    import torch
+
+    from pinneapple_arena.fieldbench.point_operators import design_of
+    from pinneapple_arena.fieldbench.trainer import collate_samples
+
+    stats = getattr(row, "_pinneapple_standardize", None)
+    mean = None if not stats else np.asarray(stats["mean"], np.float32)
+    std = None if not stats else np.asarray(stats["std"], np.float32)
+    extra_stats = None if not stats or "extra_mean" not in stats else {
+        "extra_mean": stats["extra_mean"], "extra_std": stats["extra_std"]}
+    batch = collate_samples(dataset, list(ids), standardize=extra_stats)
+    with torch.no_grad():
+        params = design_of(batch["extra"], batch["mask"])
+        features = batch["thickness"].unsqueeze(-1)
+        published = inner.encode(batch["x"], params=params, mask=batch["mask"], features=features)
+        truths = [np.asarray(dataset[i].target(), dtype=np.float64) for i in ids]
+        lengths = batch["lengths"]
+
+        def score(tokens) -> float:
+            predicted = inner.decode(batch["x"], tokens, params=params, features=features,
+                                     query_mask=batch["mask"]).cpu().numpy()
+            if mean is not None:
+                predicted = predicted * std.reshape(-1) + mean.reshape(-1)
+            cut = [predicted[k, :n] for k, n in enumerate(lengths)]
+            return float(mean_relative_l2(cut, truths))
+
+        rows = [{"depth": f"block {i + 1} only", "rel_l2": score([published[i]] * len(published))}
+                for i in range(len(published))]
+        rows.append({"depth": "all blocks", "rel_l2": score(published)})
+    return rows
+
+
 def _veriphysics(family_name: str, dataset: FieldDataset, model, ids, *, tolerance: float) -> dict[str, Any]:
     """The model-side gates on a held-out prediction, through the package rather than a private reimplementation."""
     from pinneapple_arena.fieldbench.trainer import predict_field_model
@@ -342,6 +392,11 @@ def main(argv: list[str] | None = None) -> int:
         models = {name.split("__")[0]: model for name, model in result["models"].items()}
         representative = {name: model for name, model in models.items()}
         generalization = _generalization(family_name, dataset, representative, tolerance=args.tolerance)
+        profile = {}
+        for name, model in representative.items():
+            rows_here = _depth_profile(model, dataset, dataset.splits["test"])
+            if rows_here:
+                profile[name] = rows_here
         verification = {}
         best = min((t for t in result["trials"] if t.get("status") == "ok"), key=_relative_l2_of_row,
                    default=None)
@@ -368,8 +423,8 @@ def main(argv: list[str] | None = None) -> int:
 
         record[family_name] = {"experiment": {k: v for k, v in result.items()
                                               if k in ("rows", "trials", "table", "dataset", "paths", "seconds")},
-                              "generalization": generalization, "verification": verification,
-                              "ablations": ablations}
+                              "generalization": generalization, "depth_profile": profile,
+                              "verification": verification, "ablations": ablations}
 
     record["seconds"] = time.time() - started
     (out / "study.json").write_text(json.dumps(record, indent=2, default=str), encoding="utf-8")
@@ -455,6 +510,17 @@ def _report(record: dict[str, Any]) -> str:
                       "encoder and decoder are separate: the latent is read from the case's own cloud and the field "
                       "is produced on the lattice, which is the decoupled case the architecture is built for. A dash "
                       "means the question does not exist for that row, not that it failed it.", ""]
+        profile = block.get("depth_profile") or {}
+        if profile:
+            lines += ["### What each depth contributes", ""]
+            for name, rows in profile.items():
+                lines += [f"`{name}`, decoder fed one block's tokens at a time:", "",
+                          _table(rows, [("depth", "tokens the decoder read", "s"),
+                                        ("rel_l2", "Rel L2 on the held-out set", "f")]), ""]
+            lines += ["The claim the architecture makes is that depth carries scale and that the decoder needs all of "
+                      "it. The pattern to look for is an error that falls with depth and a full model that beats every "
+                      "single block; a full model no better than one of its blocks would mean the cross-layer link is "
+                      "not doing the work the paper attributes to it.", ""]
         verification = block.get("verification") or {}
         accuracy = verification.get("accuracy")
         if accuracy:

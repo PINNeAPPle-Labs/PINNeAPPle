@@ -15,6 +15,10 @@ and ``pinneapple_twin3d.demo.pipe_bend_scene`` (try the viewer without data).
 Wear twins (refractory / liner): ``pinneapple_twin3d.wear`` builds a twin from a spec (see
 ``docs/guides/recreate_a_wear_twin.md``).
 
+SimReady OpenUSD assets: ``pinneapple_twin3d.simready`` (pinned catalogue access), ``.simready_package`` (manifest,
+dependency closure, typed physics metadata, validation evidence) and ``.simready_usd`` (visual conversion that keeps
+the original USD and never lets visual geometry stand in for collision / CAE geometry).
+
 Decision D1 in docs/dev/PEDIDOS_2026-09-24.md: the viewer lives in the library so that
 PINNeAPPle-CFD (3D wear over time), PINNeAPPle-apps and pinneapple_systems.digital_twin all
 reuse it.

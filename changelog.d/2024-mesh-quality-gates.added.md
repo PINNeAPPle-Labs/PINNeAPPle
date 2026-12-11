@@ -19,4 +19,8 @@
   already returns. **`build_manifest`** records every input and output with its SHA-256, the parameters, the gate's
   decision, the refinement hierarchy and a complete `pinneapple_data.provenance` record under a versioned schema
   (`MANIFEST_VERSION`), with `manifest_digest` over its canonical bytes and `verify_manifest` that reports a file
-  that is gone or changed, or a manifest from a newer version, rather than half-reading it.
+  that is gone or changed, or a manifest from a newer version, rather than half-reading it. The guide is
+  `docs/guides/mesh_generation.md`, sections *The quality gate*, *Mesh independence* and *The manifest*: how a caller
+  puts a mesh through the gate, what each verdict means, where the limits come from, how the tolerance turns the GCI
+  into a decision, and the API examples — every Python block there was executed against gmsh 4.15.2 and a real
+  `checkMesh` log, including a real `generate_mesh` output that fails the gate.

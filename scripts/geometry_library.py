@@ -72,7 +72,8 @@ def cmd_manifest(a):
     for n in _names(a.only):
         spec = gl.get_spec(n)
         m["geometries"][n] = {"files": {}, "title": spec.title, "category": spec.category,
-                              "params_hash": {lod: gl.core.params_hash(n, spec.defaults(), lod) for lod in gl.LODS}}
+                              "params_hash": {lod: gl.core.params_hash(n, spec.defaults(), lod) for lod in gl.LODS},
+                              "constraints": [c.as_dict() for c in spec.constraints]}
         for lod, fmt in HUB_FILES:
             fname = store.file_name(n, lod, fmt)
             local = store.REPO_DATA / n / fname
@@ -128,7 +129,10 @@ bodies** (watertight, no self-intersections, checked by `tests/test_geometry_lib
 `light` (committed in `data/geometries/`, at most a few tens of thousands of triangles) and `fine` (on the Hugging
 Face Hub, dataset [`PINNeAPPle-Labs/geometry-library`](https://huggingface.co/datasets/PINNeAPPle-Labs/geometry-library)).
 Real-world dimensions come from the published sources listed by `info()`; values chosen by engineering judgement
-are flagged as estimates.
+are flagged as estimates. Some entries also document relations *between* parameters that the individual ranges cannot
+express (pins that would merge, an eye wider than the outlet); `info(name)["constraints"]` lists them, `build` refuses
+a combination that breaks one before any geometry is generated, and
+[Parametric geometries](geometry_constraints.md) covers the relations, the reproducible hashes and the export.
 
 ![All geometries](../assets/geometry_library/contact_sheet.png)
 
@@ -212,6 +216,9 @@ def cmd_docs(a):
             ps = ", ".join(f"`{p['name']}`" + (f" [{p['unit']}]" if p["unit"] and p["unit"] != "-" else "")
                            for p in i["parameters"])
             lines.append(f"- Parameters: {ps}.")
+            for c in i["constraints"]:
+                lines.append(f"- Relation (`{c['name']}`, {', '.join(f'`{k}`' for k in c['params'])}): {c['doc']}; "
+                             "checked before the build, see `docs/guides/geometry_constraints.md`.")
             lines.append(f"- Physics: {'; '.join(i['physics'])}.")
             src = "; ".join(("*(estimate)* " if s["estimate"] else "") + f"{s['what']}: {s['ref']}" for s in i["sources"])
             lines.append(f"- Sources: {src}")

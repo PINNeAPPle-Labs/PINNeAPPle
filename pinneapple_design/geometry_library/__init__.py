@@ -3,16 +3,18 @@ ready-made files.
 
     import pinneapple as pp
     pp.geometries.list()                                   # every entry
-    pp.geometries.info("wind_turbine_nrel5mw")             # dimensions, parameters with ranges, sources, uses
+    pp.geometries.info("wind_turbine_nrel5mw")             # dimensions, parameters, relations, sources, uses
     g = pp.geometries.build("wind_turbine_nrel5mw", pitch_deg=5.0)   # -> Geometry (closed bodies, materials)
     g.export("turbine.stl"); g.export("turbine.glb"); g.export("turbine.step")
     g.render("turbine.png")                                # thumbnail (software renderer)
     pp.geometries.load("airliner_a320", format="glb")      # path to the pre-generated file (repo, cache or Hub)
+    g.digest()                                             # the body, hashed; a parameter that breaks a documented
+                                                           # relation raises before anything is generated
 
 Every entry is in metres in a documented frame, made of closed, outward-oriented bodies, at two levels of detail
 (``lod="light"``: committed, ~20k triangles; ``"fine"``: on the Hugging Face Hub). ``build`` with the default
 parameters reproduces the stored files (tested). ``Geometry.solid()`` fuses the bodies into one watertight surface
-for meshing (``manifold3d``). See ``docs/guides/geometry_library.md``.
+for meshing (``manifold3d``). See ``docs/guides/geometry_library.md`` and ``docs/guides/geometry_constraints.md``.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ from .core import (
     FRAME_VEHICLE,
     LODS,
     Body,
+    Constraint,
     Geometry,
     GeometrySpec,
     Param,
@@ -32,6 +35,7 @@ from .core import (
     get_spec,
     info,
     names,
+    params_hash,
     register,
     summary_table,
 )
@@ -90,6 +94,6 @@ def export_web(directory: str, **kw: Any) -> dict[str, Any]:
 
 __all__ = ["list", "categories", "info", "build", "load", "export", "render", "thumbnail", "register", "export_web",
            "Geometry",
-           "GeometrySpec", "Body", "Param", "Source", "LODS", "FRAME_VEHICLE", "HUB_REPO", "summary_table",
-           "get_spec"]
+           "GeometrySpec", "Body", "Param", "Constraint", "Source", "LODS", "FRAME_VEHICLE", "HUB_REPO", "summary_table",
+           "get_spec", "params_hash"]
 del _builtins

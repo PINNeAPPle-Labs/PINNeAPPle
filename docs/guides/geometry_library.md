@@ -6,7 +6,10 @@ bodies** (watertight, no self-intersections, checked by `tests/test_geometry_lib
 `light` (committed in `data/geometries/`, at most a few tens of thousands of triangles) and `fine` (on the Hugging
 Face Hub, dataset [`PINNeAPPle-Labs/geometry-library`](https://huggingface.co/datasets/PINNeAPPle-Labs/geometry-library)).
 Real-world dimensions come from the published sources listed by `info()`; values chosen by engineering judgement
-are flagged as estimates.
+are flagged as estimates. Some entries also document relations *between* parameters that the individual ranges cannot
+express (pins that would merge, an eye wider than the outlet); `info(name)["constraints"]` lists them, `build` refuses
+a combination that breaks one before any geometry is generated, and
+[Parametric geometries](geometry_constraints.md) covers the relations, the reproducible hashes and the export.
 
 ![All geometries](../assets/geometry_library/contact_sheet.png)
 
@@ -97,6 +100,7 @@ X-configuration quadcopter on its landing legs: 450 mm diagonal frame with PCB c
 
 - Bounding box (default build, L x W x H): 0.559 x 0.498 x 0.27 m. Frame: right-handed, metres: x aft (the nose is between the two red arms, at -x), y to starboard, z up; origin on the ground below the frame centre (feet on z = 0).
 - Parameters: `arm_diagonal` [m], `prop_diameter` [m], `prop_pitch` [m], `rotor_azimuth_deg` [deg].
+- Relation (`rotors_do_not_intersect`, `arm_diagonal`, `prop_diameter`): neighbouring propellers must clear each other: the arm diagonal divided by sqrt(2) is the distance between two neighbouring motors, and it has to stay above the propeller diameter; checked before the build, see `docs/guides/geometry_constraints.md`.
 - Physics: multirotor aerodynamics (rotor-rotor and rotor-frame interaction, hover / forward flight); propeller noise; ground effect and downwash; flight-dynamics / control surrogates.
 - Sources: 450 mm diagonal wheelbase, 10 x 4.5 in propellers, 2212-class motors: DJI (2013). Flame Wheel F450 user manual / specifications: diagonal wheelbase 450 mm, frame weight 282 g, recommended 10 x 4.5 in propellers and 2212 motors. https://www.dji.com/flame-wheel-arf; constant geometric pitch: blade angle atan(P / (2 pi r)): standard propeller nomenclature (e.g. McCormick, B.W. (1995). Aerodynamics, Aeronautics and Flight Mechanics, 2nd ed., Wiley); *(estimate)* plate size, arm section, motor 28 x 26 mm, blade chord / thickness distribution, landing legs, 3S battery 135 x 43 x 26 mm, gimbal and camera sizes: estimates from hobby-grade parts
 
@@ -136,6 +140,7 @@ The CAARC standard tall building for wind-loading comparisons: a 30.48 x 45.72 x
 
 - Bounding box (default build, L x W x H): 600 x 600 x 183.9 m. Frame: right-handed, metres, full scale: x the wind direction at 0 deg incidence (normal to the 45.72 m wide face), y across, z up; origin at the tower base centre on the ground (z = 0 is the ground top; the ground disc is 1 m thick).
 - Parameters: `height` [m], `width` [m], `depth` [m], `orientation_deg` [deg], `surroundings`, `density`, `seed`, `ground_radius` [m].
+- Relation (`ground_disc_covers_the_block`, `ground_radius`, `width`, `depth`): the turntable disc must carry at least one 55 m lot of surroundings around the tower (lots beyond the disc are dropped, so a smaller disc silently gives an isolated building); checked before the build, see `docs/guides/geometry_constraints.md`.
 - Physics: mean and fluctuating wind pressures on a tall building (CAARC benchmark); along / across-wind base moments and vortex shedding; LES of the atmospheric boundary layer with urban roughness; pedestrian-level wind comfort around the tower.
 - Sources: 100 x 150 x 600 ft (30.48 x 45.72 x 182.88 m) CAARC tall-building model, wind normal to the wide face at 0 deg: Melbourne, W.H. (1980). Comparison of measurements on the CAARC standard tall building model in simulated model wind flows. J. Wind Eng. Ind. Aerodyn. 6(1-2), 73-88. https://doi.org/10.1016/0167-6105(80)90023-9; *(estimate)* 50 storeys of 12 ft, curtain-wall bays, spandrel bands (visual facade only): engineering estimate; *(estimate)* surrounding urban block (55 m street grid, 12-45 m buildings, density 0.7), 300 m ground disc: generic, generated (not a published configuration)
 
@@ -150,6 +155,8 @@ Closed (shrouded) centrifugal pump impeller of the ERCOFTAC test-case size: D2 =
 
 - Bounding box (default build, L x W x H): 0.42 x 0.42 x 0.166 m. Frame: right-handed, metres: z the rotation axis pointing into the suction eye (upstream), origin on the axis in the hub-side plane of the outlet (back-shroud inner face); the impeller rotates in +theta about +z, blades are backward-curved.
 - Parameters: `outlet_diameter` [m], `outlet_width` [m], `eye_diameter` [m], `blade_count`, `beta1_deg` [deg], `beta2_deg` [deg], `blade_thickness` [m], `bore_diameter` [m], `keyway`, `keyway_width` [m], `keyway_depth` [m], `front_shroud`.
+- Relation (`eye_inside_the_outlet`, `eye_diameter`, `outlet_diameter`): the suction eye must stay smaller than the outlet diameter, or the front shroud has no annulus left to close the impeller; checked before the build, see `docs/guides/geometry_constraints.md`.
+- Relation (`keyway_fits_the_bore`, `keyway_width`, `keyway_depth`, `bore_diameter`): the keyway must stay inside the bore (width below the bore diameter, depth below half of it); checked before the build, see `docs/guides/geometry_constraints.md`.
 - Physics: pump performance (head, efficiency) with frozen-rotor / sliding-mesh CFD; impeller-diffuser interaction and unsteady blade loading; cavitation at the blade leading edge; rotordynamic and structural (FEA) analysis of the impeller.
 - Sources: *(estimate)* outlet diameter D2 = 420 mm and 7 blades of the ERCOFTAC centrifugal-pump test impeller (recalled from the published description; check against the paper before quantitative use): Ubaldi, M., Zunino, P., Barigozzi, G., Cattanei, A. (1996). An experimental investigation of stator induced unsteadiness on centrifugal impeller outflow. J. Turbomach. 118(1), 41-54. https://doi.org/10.1115/1.2836604 (ERCOFTAC centrifugal pump test case); *(estimate)* b2 = 40 mm, eye 200 mm, beta1 = 20 deg, beta2 = 22.5 deg, blade thickness 6 mm, shroud / hub contours, wrap angle: generic design within the usual ranges: Gulich, J.F. (2014). Centrifugal Pumps, 3rd ed. Springer. https://doi.org/10.1007/978-3-642-40114-5 (impeller design: blade angles, log-spiral blades, shroud / hub contours); keyway 14 mm wide, 3.8 mm deep in the hub for a 50 mm shaft: DIN 6885-1 (1968). Parallel keys, keyways, deep pattern (shaft 44-50 mm: key 14 x 9, hub depth 3.8 mm)
 
@@ -189,6 +196,8 @@ Monocoque with sidepods and engine cover, floor with diffuser, two-element front
 
 - Bounding box (default build, L x W x H): 5.57 x 1.97 x 1.03 m. Frame: right-handed, metres: x aft from the nose (the free-stream direction), y to starboard (right), z up; origin on the centre plane at the front-wing leading edge, z = 0 on the ground for ground vehicles.
 - Parameters: `wheelbase` [m], `ride_height` [m], `front_wing_aoa` [deg], `front_flap_aoa` [deg], `rear_wing_aoa` [deg], `rear_flap_aoa` [deg], `drs_open`, `diffuser_angle` [deg].
+- Relation (`front_flap_opens_the_slot`, `front_wing_aoa`, `front_flap_aoa`): the front flap must be more deflected than the main plane it hangs from, or it closes the slot instead of opening it; checked before the build, see `docs/guides/geometry_constraints.md`.
+- Relation (`rear_flap_opens_the_slot`, `rear_wing_aoa`, `rear_flap_aoa`): the rear flap must be more deflected than the main plane it hangs from; checked before the build, see `docs/guides/geometry_constraints.md`.
 - Physics: ground-effect aerodynamics (downforce, floor and diffuser); wake / dirty-air studies for following; DRS open / closed drag delta; tyre-wake interaction.
 - Sources: max wheelbase 3.6 m, width 2.0 m, height 0.95 m above the reference plane, 18-inch wheels (tyre diameter ~0.72 m): FIA (2022). Formula 1 Technical Regulations, articles 3 and 10; *(estimate)* wing chords, sidepod and engine-cover shapes: estimates from broadcast imagery
 - Wraps `pinneapple_design.geometry.vehicles3d.FormulaCar` (still importable from there).
@@ -282,6 +291,8 @@ Electronics pin-fin heat sink: a 60 x 60 x 5 mm aluminium base plate carrying an
 
 - Bounding box (default build, L x W x H): 0.06 x 0.06 x 0.0265 m. Frame: right-handed, metres: x along the base length (cooling-air flow direction), y across, z up along the pins; origin at the centre of the base plate's underside (the heat-source pad lies below, z < 0).
 - Parameters: `base_length` [m], `base_width` [m], `base_thickness` [m], `pin_diameter` [m], `pin_height` [m], `pitch` [m], `pin_shape`, `pin_aspect`, `layout`, `heat_source`, `source_size` [m], `source_thickness` [m].
+- Relation (`pins_clear_the_pitch`, `pin_diameter`, `pin_aspect`, `pin_shape`, `pitch`): the pin footprint across the pitch (the diameter, times pin_aspect for an elliptic pin) must stay below the pitch, or neighbouring pins touch and merge into one body; checked before the build, see `docs/guides/geometry_constraints.md`.
+- Relation (`source_pad_under_the_base`, `source_size`, `base_length`, `base_width`): the heat-source pad must fit under the base plate; checked before the build, see `docs/guides/geometry_constraints.md`.
 - Physics: conjugate heat transfer (pins + base, heat source); forced convection and pressure drop across pin arrays (inline vs staggered); flow bypass and fin-efficiency studies; thermal design optimisation (pin diameter / pitch / height).
 - Sources: pin-fin heat-sink family and test configuration (square base with in-line pin arrays, bypass flow, pin diameter / height / pitch as the design variables): Jonsson, H., Moshfegh, B. (2001). Modeling of the thermal and hydraulic performance of plate fin, strip fin, and pin fin heat sinks - influence of flow bypass. IEEE Trans. Compon. Packag. Technol. 24(2), 142-149. https://doi.org/10.1109/6144.926376; in-line versus staggered pin-fin array arrangement: Sparrow, E.M., Ramsey, J.W., Altemani, C.A.C. (1980). Experiments on in-line pin fin arrays and performance comparisons with staggered arrays. J. Heat Transfer 102(1), 44-50. https://doi.org/10.1115/1.3244247; *(estimate)* base 60 x 60 x 5 mm, pins d = 3 mm, h = 20 mm, pitch 6 mm (10 x 10), 25 mm heat-source pad: representative of the tested heat sinks, not the exact published specimens: engineering estimate
 

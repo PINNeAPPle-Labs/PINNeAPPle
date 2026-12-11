@@ -236,7 +236,7 @@
      "unit": ""
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L525",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L581",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"aortic_arch\", lod=\"light\")\ng.export(\"aortic_arch.glb\")"
   },
   {
@@ -326,7 +326,7 @@
      "unit": "m"
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L352",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L402",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"caarc_building\", lod=\"light\")\ng.export(\"caarc_building.glb\")"
   },
   {
@@ -436,7 +436,7 @@
      "unit": ""
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L200",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/industrial_bio.py#L222",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"centrifugal_impeller\", lod=\"light\")\ng.export(\"centrifugal_impeller.glb\")"
   },
   {
@@ -593,7 +593,7 @@
      "unit": "deg"
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L148",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L154",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"f1_car\", lod=\"light\")\ng.export(\"f1_car.glb\")"
   },
   {
@@ -859,7 +859,7 @@
      "unit": "-"
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L202",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L215",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"launch_vehicle_two_stage\", lod=\"light\")\ng.export(\"launch_vehicle_two_stage.glb\")"
   },
   {
@@ -1038,7 +1038,7 @@
      "unit": "deg"
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/aircraft_new.py#L723",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/aircraft_new.py#L729",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"quadrotor_drone\", lod=\"light\")\ng.export(\"quadrotor_drone.glb\")"
   },
   {
@@ -1296,7 +1296,7 @@
      "unit": "m"
     }
    ],
-   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L239",
+   "code": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/pinneapple_design/geometry_library/entries/legacy.py#L252",
    "regenerate": "import pinneapple as pp\ng = pp.geometries.build(\"viper_rover\", lod=\"light\")\ng.export(\"viper_rover.glb\")"
   },
   {

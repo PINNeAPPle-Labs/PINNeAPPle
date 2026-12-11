@@ -2,6 +2,7 @@
  "geometries": {
   "airliner_a320": {
    "category": "aircraft",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 10.2327,
     "length_x": 38.7469,
@@ -65,6 +66,7 @@
   },
   "aortic_arch": {
    "category": "biomedical",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 0.3113,
     "length_x": 0.113,
@@ -128,6 +130,17 @@
   },
   "caarc_building": {
    "category": "civil",
+   "constraints": [
+    {
+     "doc": "the turntable disc must carry at least one 55 m lot of surroundings around the tower (lots beyond the disc are dropped, so a smaller disc silently gives an isolated building)",
+     "name": "ground_disc_covers_the_block",
+     "params": [
+      "ground_radius",
+      "width",
+      "depth"
+     ]
+    }
+   ],
    "dimensions_m": {
     "height_z": 183.88,
     "length_x": 600.0,
@@ -191,6 +204,25 @@
   },
   "centrifugal_impeller": {
    "category": "turbomachinery",
+   "constraints": [
+    {
+     "doc": "the suction eye must stay smaller than the outlet diameter, or the front shroud has no annulus left to close the impeller",
+     "name": "eye_inside_the_outlet",
+     "params": [
+      "eye_diameter",
+      "outlet_diameter"
+     ]
+    },
+    {
+     "doc": "the keyway must stay inside the bore (width below the bore diameter, depth below half of it)",
+     "name": "keyway_fits_the_bore",
+     "params": [
+      "keyway_width",
+      "keyway_depth",
+      "bore_diameter"
+     ]
+    }
+   ],
    "dimensions_m": {
     "height_z": 0.166,
     "length_x": 0.42,
@@ -254,6 +286,7 @@
   },
   "container_ship_kcs": {
    "category": "marine",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 47.0,
     "length_x": 241.1425,
@@ -317,6 +350,24 @@
   },
   "f1_car": {
    "category": "ground_vehicle",
+   "constraints": [
+    {
+     "doc": "the front flap must be more deflected than the main plane it hangs from, or it closes the slot instead of opening it",
+     "name": "front_flap_opens_the_slot",
+     "params": [
+      "front_wing_aoa",
+      "front_flap_aoa"
+     ]
+    },
+    {
+     "doc": "the rear flap must be more deflected than the main plane it hangs from",
+     "name": "rear_flap_opens_the_slot",
+     "params": [
+      "rear_wing_aoa",
+      "rear_flap_aoa"
+     ]
+    }
+   ],
    "dimensions_m": {
     "height_z": 1.03,
     "length_x": 5.57,
@@ -380,6 +431,7 @@
   },
   "falcon9_booster": {
    "category": "space",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 70.0,
     "length_x": 5.2,
@@ -443,6 +495,7 @@
   },
   "helicopter_h145": {
    "category": "rotorcraft",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 3.945,
     "length_x": 13.635,
@@ -506,6 +559,7 @@
   },
   "high_speed_train": {
    "category": "rail",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 5.067,
     "length_x": 51.95,
@@ -569,6 +623,7 @@
   },
   "launch_vehicle_two_stage": {
    "category": "space",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 7.8,
     "length_x": 43.5,
@@ -632,6 +687,27 @@
   },
   "pin_fin_heatsink": {
    "category": "thermal",
+   "constraints": [
+    {
+     "doc": "the pin footprint across the pitch (the diameter, times pin_aspect for an elliptic pin) must stay below the pitch, or neighbouring pins touch and merge into one body",
+     "name": "pins_clear_the_pitch",
+     "params": [
+      "pin_diameter",
+      "pin_aspect",
+      "pin_shape",
+      "pitch"
+     ]
+    },
+    {
+     "doc": "the heat-source pad must fit under the base plate",
+     "name": "source_pad_under_the_base",
+     "params": [
+      "source_size",
+      "base_length",
+      "base_width"
+     ]
+    }
+   ],
    "dimensions_m": {
     "height_z": 0.0265,
     "length_x": 0.06,
@@ -695,6 +771,16 @@
   },
   "quadrotor_drone": {
    "category": "aircraft",
+   "constraints": [
+    {
+     "doc": "neighbouring propellers must clear each other: the arm diagonal divided by sqrt(2) is the distance between two neighbouring motors, and it has to stay above the propeller diameter",
+     "name": "rotors_do_not_intersect",
+     "params": [
+      "arm_diagonal",
+      "prop_diameter"
+     ]
+    }
+   ],
    "dimensions_m": {
     "height_z": 0.2699,
     "length_x": 0.5586,
@@ -758,6 +844,7 @@
   },
   "road_car": {
    "category": "ground_vehicle",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 1.392,
     "length_x": 4.6,
@@ -821,6 +908,7 @@
   },
   "turboprop_atr72": {
    "category": "aircraft",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 7.6485,
     "length_x": 27.17,
@@ -884,6 +972,7 @@
   },
   "viper_rover": {
    "category": "space",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 2.4995,
     "length_x": 1.6925,
@@ -947,6 +1036,7 @@
   },
   "wigley_hull": {
    "category": "marine",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 0.1025,
     "length_x": 1.0,
@@ -1010,6 +1100,7 @@
   },
   "wind_turbine_nrel5mw": {
    "category": "energy",
+   "constraints": [],
    "dimensions_m": {
     "height_z": 152.465,
     "length_x": 24.4935,

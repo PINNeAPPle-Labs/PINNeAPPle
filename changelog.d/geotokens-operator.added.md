@@ -23,3 +23,7 @@
   the solution can be written into a structured bundle and those gates can be asked at all — with the family's
   leaderboard winner measured alongside as a control, so a failed gate is not read as a property of the
   architecture when the budget and the family would fail any row.
+- `docs/guides/geotokens_results.md`: the study's own record, rendered from the run's JSON
+  (`benchmarks/_out/geotokens_study.json`) rather than retyped, and the operator's guide with the reading of it —
+  first of eight on the airfoil family, fourth on the plate, sixth on the line sources, and the one row that
+  improves when the field is asked for on a discretisation it never trained on.

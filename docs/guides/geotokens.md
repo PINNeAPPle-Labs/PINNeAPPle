@@ -94,7 +94,126 @@ solution (`pinneapple_arena.fieldbench.physics_corpus`): a Joukowski airfoil in 
 and conduction from three line sources. The split holds whole geometries out and keeps the last operating condition of
 each family out of training. Every row is trained under the same wall-clock budget, for the same seeds.
 
-<!-- RESULTS -->
+Eight rows, two seeds, 110 s of training per row and seed, and 128 scored cases per family (72 train, 24 validation,
+24 test, 8 extrapolation). Relative L2 on the held-out geometries, in physical units, lower is better:
+
+| family | geometry-token | best row | its rank |
+|---|---|---|---|
+| `wing` — potential flow past a Joukowski airfoil | **0.170 ± 0.006** | 0.170 (itself) | **1 / 8** |
+| `slab` — conduction in a plate | 0.535 ± 0.026 | Transolver 0.240 | **4 / 8** |
+| `sources` — three line sources | 0.673 ± 0.015 | EdgeConv 0.507 | **6 / 8** |
+
+The full tables, the gates and the per-block probes are in [the study report](geotokens_results.md), regenerated from
+the run's own JSON. On `wing` it beats DeepONet (0.173), Transolver (0.201), GeoTransolver (0.205), EdgeConv (0.221),
+FNO (0.292), GNO (0.317) and PointNet (0.324) — the graph family there is `edgeconv`, a k-NN graph rebuilt every
+layer. On `slab` and `sources` the lighter rows win and it does not.
+
+### What it is good at, measured
+
+**Answering where it was not trained.** The corpus train/test split moves whole geometries out but keeps the point
+set; re-scoring the same cases on the family's analytic lattice changes *where* the field is asked for and *how many*
+points there are. Every row is scored that way, and the geometry-token operator is the one that improves:
+
+| family | held-out geometry | same cases, new lattice | latent from the cloud, decoded on the lattice |
+|---|---|---|---|
+| `wing` | 0.176 | 0.101 | **0.096** |
+| `slab` | 0.509 | 0.413 | 0.439 |
+| `sources` | 0.688 | 0.940 | 0.985 |
+
+The last column is the case the architecture exists for — one encoder pass over the case's own cloud, the field then
+produced on a lattice of a different size and layout. On `wing` it is the best number in the whole study, better than
+any row's score on the point set it trained on. That is what query independence buys, and the test suite asserts it
+exactly: permuting the query set permutes the output and changes nothing else.
+
+**Holding its own where the answer is smooth.** On `wing` it is first, and the gap to second is smaller than the run
+to run spread (below).
+
+### Where it loses, and why
+
+`slab` and `sources` are dominated by fields with sharp local structure — a hot wall boundary layer, three point
+sources with logarithmic singularities. Transolver's slice attention and EdgeConv's repeated k-NN graph place
+capacity where the field varies; a coarse scaffold of the geometry plus a 128-token latent spends it evenly. The
+architecture is built for a shape whose field follows the shape, and on these two families the field follows a
+boundary condition instead.
+
+Its training time says the same thing from the other side: on `slab` it stopped at 67 s of its 110 s budget while
+Transolver used 107 s and won. Under an equal *budget* the row is not starved; under an equal *cost* it is the more
+expensive model and still loses.
+
+### The cross-layer link is supported on one family of three
+
+Idea 3 — the decoder reads every block's latent, so depth supplies a scale hierarchy — is the part the paper calls
+load-bearing. It is measurable: feed the decoder one block's tokens at a time and see whether the full model beats
+every single one.
+
+| decoder read | `wing` | `slab` | `sources` |
+|---|---|---|---|
+| block 1 only | 0.181 | 0.815 | 1.232 |
+| block 2 only | 0.207 | **0.447** | 0.786 |
+| block 3 only | 0.229 | 0.522 | **0.661** |
+| block 4 only | 0.232 | 0.586 | 0.684 |
+| all blocks | **0.176** | 0.509 | 0.688 |
+
+On `wing` the claim holds: the full model is better than any single block, and the early blocks carry more than the
+late ones. On `slab` and `sources` it does not — one intermediate block alone matches or beats the full decoder. So
+the honest statement is that the cross-layer link earns its place on the family whose field follows the shape and not
+on the two where it follows a boundary condition, which is the same split as the ranking. Reading these as "the
+mechanism works" would be over-reading two families out of three.
+
+### The VeriPhysics verdict
+
+All three families **fail** the accuracy gate at tolerance 0.05. Measured on the library's best row as a control, so
+that the failure is read correctly:
+
+| family | geometry-token | leaderboard winner | reading |
+|---|---|---|---|
+| `wing` | vx 0.385, vy 0.495, p 0.975 | not measured — the winning row is this one | the control is absent here, so no reading is offered |
+| `slab` | 0.320 / 0.330 / 0.329 | Transolver 0.216 / 0.232 / 0.236, also failed | the budget, not the architecture |
+| `sources` | 0.295 / 0.116 / 1.002 | EdgeConv 0.237 / 0.090 / 1.002, also failed | both miss `heat_flux_y` identically |
+
+On `slab` the prediction is also written into a structured bundle with the three Dirichlet walls the family imposes,
+which lets two more gates be asked of the same weights:
+
+| gate | value | tolerance | verdict |
+|---|---|---|---|
+| accuracy on the lattice | 0.104 | 0.05 | fail |
+| boundary: three Dirichlet walls | 0.635 | 0.05 | **fail** |
+| residual: `d2T/dx2 + d2T/dy2`, normalised | 0.12 | 0.1 | **fail**, marginally |
+
+The boundary gate is the honest one to dwell on. The walls are declared to the *gate*, not fed to the model — what
+the gate asks is whether the field the model learned already respects them, and it does not: a 0.63 relative error on
+the three Dirichlet sides. In a mesh-free operator every query is answered from its own coordinate and the geometry,
+so nothing distinguishes a point on the wall from a point next to it; the wall is a fact about the data, and at this
+budget the model does not absorb it. On a CFD surrogate that is the error that propagates into a lift or a heat flux,
+which is why this is the gate to watch rather than the accuracy one — the accuracy gate fails for every row, the
+walls fail for this design.
+
+### What the ablations say about this repository's own choices
+
+On `wing`, against the documented configuration (0.164 re-measured):
+
+| variant | Rel L2 | vs base | reading |
+|---|---|---|---|
+| `blocks-1` | 0.136 | **−17 %** | one block beats four: the documented model is over-capacity for a 2-D closed form at this budget |
+| `encoding-plain` | 0.134 | **−18 %** | the modulated encoding costs accuracy here — the repository's own deviation from the paper is not paying for itself on this family |
+| `not-shared` | 0.170 | +4 % | sharing encoder and decoder blocks is worth keeping |
+| `latent-32` | 0.179 | +9 % | the 128-token latent is not obviously too small |
+| `scaffold-random` | 0.164 | +0.1 % | the voxel cover is indistinguishable from a uniform draw at this scale |
+
+Two of these go against the repository's own design notes and are reported as measured rather than dropped: the voxel
+scaffold's advantage does not show at these cloud sizes (a few thousand points, where a uniform draw rarely misses a
+side), and the modulated positional encoding — added because the plain transformer bands were numerically constant on
+a unit box — is beaten by the plain bands in the finished model. Both are kept because both are structurally
+defensible and cheap, but neither is credited with an improvement the data does not show.
+
+### One run's rank is not a standing
+
+The same protocol was run twice in one session. `wing` moved from 0.218 (2nd) to 0.170 (1st) and `sources` from 0.910
+to 0.673, while `slab` stayed 4th both times. Under a wall-clock budget the number of epochs a row completes depends
+on what else the machine is doing, so differences below roughly 20 % between rows are not resolved here. The ranks
+above are what this run measured; the reproducible part is the shape of the result — first or near it on `wing`,
+mid-pack on `slab`, behind the graph and slice models on `sources`, and better than anything else off its training
+discretisation.
 
 ## What this does not do
 

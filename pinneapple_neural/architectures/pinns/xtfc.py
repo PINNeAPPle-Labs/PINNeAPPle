@@ -7,6 +7,13 @@ constrained expressions that *exactly* satisfy initial/boundary conditions.
 Falls back to a manual g(x) + B(x)*N(x) formulation when `tfc` is not
 installed, so the module is always importable.
 
+**This is not the X-TFC of the catalog.** The class here is a ``PINNBase`` architecture, registered under the key
+``xtfc_pinn`` (the bare ``xtfc`` key is the old spelling and still resolves), and it is covered by its own contract
+tests only. The X-TFC that was reproduced against published tables -- closed forms, Burgers against MOL-RK4, the
+Schiassi / De Florio / gated-Dwivedi numbers -- is the *solver* in :mod:`pinneapple_simulation.numerical_solvers`
+(``xtfc_ivp`` / ``xtfc_pde`` / ``xtfc_subdomain`` / ``xtfc_general`` / ``gated_xtfc``), catalog entry S8,
+status ``validated``. Keep the two apart when a number is quoted.
+
 References
 ----------
 - Leake & Mortari (2020) "Deep Theory of Functional Connections" arXiv:1812.08625

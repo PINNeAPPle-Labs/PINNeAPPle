@@ -53,14 +53,18 @@ pielm = ArchitectureInfo(
     name="PIELM",
     family=ArchitectureFamily.PINN,
     description=(
-        "Physics-Informed Extreme Learning Machine: output-layer weights are computed "
-        "analytically via least squares — no back-propagation through hidden layers — "
-        "giving dramatically faster training than full-gradient PINNs."
+        "Physics-Informed Extreme Learning Machine: one hidden layer with frozen random "
+        "weights, whose output layer is the model's only free parameter, so training is "
+        "much cheaper than a deep PINN. In this Arena the readout is trained by gradient "
+        "descent on the physics loss (``pielm`` is not in ``CLOSED_FORM``); the closed-form "
+        "physics-informed least-squares solve it is named after is "
+        "``pinneapple_simulation.numerical_solvers.xtfc_general.solve_xtfc(..., "
+        "constraints='rows')``, which is where the published PIELM numbers are reproduced."
     ),
     supports_physics_loss=True,
     supports_3d=True,
     best_for=["Rapid solution screening", "Smooth elliptic PDEs", "Laplace / Poisson / linear elasticity", "Real-time training"],
-    parameters={"hidden_dim": 512, "n_layers": 1, "activation": "tanh", "solver": "lstsq"},
+    parameters={"hidden_dim": 512, "n_layers": 1, "activation": "tanh", "solver": "gradient descent"},
     paper_reference="Dwivedi & Srinivasan (2020) — Neurocomputing 391, 96-118.",
 )
 
@@ -134,15 +138,17 @@ xtfc = ArchitectureInfo(
     name="X-TFC",
     family=ArchitectureFamily.PINN,
     description=(
-        "Extreme Theory of Functional Connections: combines the TFC constrained "
-        "expression framework with extreme learning machine efficiency. Boundary and "
-        "initial conditions are satisfied by construction via constrained expressions, "
-        "and the free parameters are solved analytically."
+        "Extreme Theory of Functional Connections: the TFC constrained expression makes the "
+        "boundary and initial conditions hold by construction, and one random-feature layer "
+        "supplies the free function. In this Arena that layer is trained by gradient descent "
+        "on the physics loss, so the entry measures the constrained architecture, not the "
+        "one-shot least-squares X-TFC solver of pinneapple_simulation.numerical_solvers "
+        "(catalog S8), which is the one reproduced against published tables."
     ),
     supports_physics_loss=True,
     supports_3d=True,
     best_for=["BVPs with hard BC enforcement", "Fast PDE solving with TFC structure", "Smooth ODEs / PDEs", "Real-time embedded solving"],
-    parameters={"hidden_dim": 100, "n_layers": 1, "activation": "tanh", "solver": "lstsq"},
+    parameters={"hidden_dim": 100, "n_layers": 1, "activation": "tanh", "solver": "gradient descent"},
     paper_reference="De Florio, Schiassi & Furfaro (2022) — arXiv:2205.14012.",
 )
 

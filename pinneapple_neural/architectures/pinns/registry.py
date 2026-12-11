@@ -38,6 +38,12 @@ _REGISTRY: dict[str, type[PINNBase]] = {
 
     "xpinn": XPINN,
 
+    # The canonical key for the TFC-constrained architecture. It is *not* the X-TFC this repository measured against
+    # closed forms and published tables: that one is the solver in ``pinneapple_simulation.numerical_solvers``
+    # (``xtfc_pde`` / ``xtfc_ivp`` / ``xtfc_subdomain`` / ``xtfc_general``, catalog S8, status validated). This class
+    # is a ``PINNBase`` whose free function is trained here, and nothing but its own contract tests covers it. The
+    # bare ``xtfc`` key stays as the old spelling so existing flows keep resolving.
+    "xtfc_pinn": XTFC,
     "xtfc": XTFC,
     "extreme_tfc": XTFC,
 }

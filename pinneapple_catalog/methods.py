@@ -417,6 +417,25 @@ METHODS: list[Method] = [
                      "Fokas, Pelloni et al., numerical implementations of the Global Relation for elliptic problems"],
        refs_added=["Urban, Stefanou & Pons, Unveiling the optimization process of PINNs, J. Comput. Phys. 523 (2025) "
                    "113656 -- SSBroyden, the optimizer of Sec. 6.1"]),
+    # Two entries that have existed in the library since the architecture registry and were never in this catalog:
+    # neither appears in method_status.json, which is why "no row" was the honest reading of them rather than
+    # "available". Their status is whatever the scan finds; nothing here claims validation.
+    _m("T25", "PIELM: physics-informed extreme learning machine (frozen random layer, readout solved in closed form)",
+       ["pinneapple_neural/architectures/pinns/pielm.py",
+        "pinneapple_simulation/numerical_solvers/xtfc_general.py"],
+       ["PIELM", "PIELMFactoryAdapter", "constraints=\"rows\"", "constraints='rows'"],
+       refs_in_code=["Dwivedi & Srinivasan, Physics informed extreme learning machine (PIELM), arXiv:1907.03507; "
+                     "Neurocomputing 391 (2020) 96-118"],
+       refs_added=["Calabrò, Fabiani & Siettos, Extreme learning machine collocation for elliptic PDEs with sharp "
+                   "gradients, arXiv:2012.05871 (CMAME 387 (2021) 114188) -- the weight sampling PIELM inherits",
+                   "De Florio, Schiassi, Calabrò & Furfaro, PINNs for 2nd order ODEs with sharp gradients, "
+                   "J. Comput. Appl. Math. 436 (2024) 115396 -- the reproduction in examples/reproductions/deflorio2024"]),
+    _m("T26", "Extreme learning machine: random hidden layer, output weights by ridge regression",
+       ["pinneapple_neural/architectures/reservoir_computing/elm.py"], ["ExtremeLearningMachine", "reservoir_computing.elm"],
+       refs_in_code=["Huang, Zhu & Siew, Extreme learning machine: theory and applications, Neurocomputing 70 (2006) "
+                     "489-501"],
+       refs_added=["Huang, Zhou, Ding & Zhang, Extreme learning machine for regression and multiclass classification, "
+                   "IEEE Trans. Syst. Man Cybern. B 42 (2012) 513-529 (the ridge / regularised readout)"]),
     # ── C. Equations (PINN compiler kinds + closed forms) ────────────────
     _m("E1", "Laplace", [COMPILE], ['"laplace"', "laplace_2d"], refs_added=[EVANS]),
     _m("E2", "Poisson", [COMPILE], ['"poisson"', "poisson_2d"], refs_added=[EVANS]),

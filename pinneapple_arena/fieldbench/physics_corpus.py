@@ -30,10 +30,18 @@ What each family is asked to test, which is why these three and not three of the
 The fields are the ones a VeriPhysics bundle can carry: ``velocity_x``/``velocity_y``/``pressure`` for the flow and
 ``temperature``/``heat_flux_x``/``heat_flux_y`` for the conduction cases, with units declared per family.
 
-The **design vector** a case carries is everything about it that is not its shape: the operating conditions and the
-material constants. The shape itself is never handed over — it is only in the point cloud, which is the whole point of
-the exercise. A parameter that scales the field and is *not* readable would make the reference ambiguous, so speed,
-conductivity and amplitude are design channels, not hidden state.
+The **design vector** a case carries is everything about it that is not its shape: the operating conditions, the
+material constants, and the parameters that set the magnitude of the field. The shape itself is never handed over — it
+is only in the point cloud, which is the whole point of the exercise. A parameter that scales the field and is *not*
+readable anywhere would make the reference ambiguous and every model equally wrong, for a reason that has nothing to do
+with the models being compared; so speed, conductivity, amplitude, the plate's boundary mode and the source strengths
+are design channels, and the geometry is the cloud.
+
+That rule is why the ``sources`` family's samples carry a collar of points around every source: the interior of a plate
+looks the same whatever the sources are doing, so without the collar the layout would be in neither the cloud nor the
+design vector, and the case would be unanswerable. It is also the rule to check a family against before believing its
+numbers — the first draft of this module broke it for two of the three, and every architecture scored a relative L2
+above 1, which is worse than predicting the mean.
 
     >>> from pinneapple_arena.fieldbench.physics_corpus import build_family
     >>> data = build_family("wing", n_geometries=8, n_conditions=4)      # doctest: +SKIP

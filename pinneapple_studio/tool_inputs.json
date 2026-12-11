@@ -629,6 +629,10 @@
   "inputs": {},
   "source": "a factory with no arguments; the 2-D case of the same benchmark (examples/constraint_uncertainty/run.py --case poisson_2d_sine)"
  },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:annulus_radial": {
+  "inputs": {},
+  "source": "a factory with no arguments (the mesh resolution defaults to 128 faces per circle); tests/test_uncertainty_constraints.py builds it at 64 and at 256 to check the distance error falls with the mesh"
+ },
  "pinneapple_analysis.uncertainty.conformal_study:min_calibration_size": {
   "inputs": {
    "alpha": 0.1

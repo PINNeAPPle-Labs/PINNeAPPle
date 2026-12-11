@@ -207,7 +207,6 @@ class ResidualScaleHead:
     fit_time_s: float = 0.0
     name: str = "physics residual"
     _scale_norm: float = field(default=1.0, repr=False)
-    _violation_norm: float = field(default=1.0, repr=False)
 
     @property
     def level(self) -> float:

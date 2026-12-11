@@ -230,7 +230,8 @@ interface:
 | método | classe | o que precisa além do modelo |
 |---|---|---|
 | `"laplace"` | `LaplaceHead` sobre `LaplaceUQ` | `X_cal=`, `y_cal=`; opcionais `scope=`, `prior_precision=`, `output_scale=` |
-| `"residual"` | `ResidualScaleHead` | `residual_fn=`, `X_cal=`, `y_cal=`; opcionais `alpha=`/`level=`, `floor_ratio=` |
+| `"residual"` | `ResidualScaleHead` | `residual_fn=`, `X_cal=`, `y_cal=`; opcionais `alpha=`/`level=`, `floor_ratio=`, `violation_fn=`, `ansatz_scale=` |
+| `"conformal_groups"` | `GroupConformalHead` | `group_fn=`, `X_cal=`, `y_cal=`; opcional `min_group=` |
 
 ```python
 from pinneapple_analysis.uncertainty import UQFramework
@@ -249,9 +250,9 @@ leva um deles para produção.
 
 ## 5. Limitações (o que este benchmark não mostra)
 
-* **Um caso por face de uma caixa.** Os dois problemas são Poisson em um retângulo; a restrição dura é um ansatz de
-  função de distância, que existe porque o contorno é analítico. Uma geometria real (STL, malha) exigiria uma função
-  de distância numérica, com o erro dela dentro da incerteza.
+* ~~**Um caso por face de uma caixa.**~~ A §10 acrescentou um caso com contorno curvo e distância numérica. A
+  limitação que resta é outra, e está lá: o ansatz duro não transfere para essa geometria por um motivo ainda não
+  diagnosticado, então o caso mede a exatidão e o custo, não uma comparação limpa de precisão.
 * **A verdade é manufacturada.** É o que permite medir cobertura sem herdar o erro de um solver, e ao mesmo tempo
   torna a "verdade" mais lisa do que qualquer dado experimental.
 * **O ruído de observação é zero.** Todo o erro do modelo é epistêmico. Numa aplicação com dados ruidosos, o
@@ -262,17 +263,132 @@ leva um deles para produção.
 * **A cobertura é marginal.** É o que o conformal garante; cobertura por região é reportada à parte (contorno), e
   uma garantia condicional ao ponto não é oferecida por nenhum dos métodos.
 
-## 6. Próximos passos nomeados
+## 6. Próximos passos nomeados (todos cumpridos na §7-§10)
 
-1. **Um resíduo que saiba da restrição.** O estimador por resíduo é o único que localiza o erro e o único que
+1. **Um resíduo que saiba da restrição** — *feito, §7.* O estimador por resíduo é o único que localiza o erro e o único que
    aponta para o lado errado no caso duro, porque usa só o resíduo da equação. A escala natural é
    `|r(x)| + w_bc·|u(x) - g(x)|`, que é zero no contorno do modelo duro e não no do mole — e é exatamente o que
    `pinneapple_physics.constraint_engine` já sabe medir. É a mudança de maior retorno: daria ao método mais barato
    (0.01 ms/1k) a informação que hoje só a arquitetura carrega.
-2. **Laplace com estrutura completa por camada** (Kronecker/full em vez de diagonal), para separar "a diagonal era o
+2. **Laplace com estrutura completa por camada** (Kronecker/full em vez de diagonal) — *feito, §8, e o Kronecker já
+   respondeu à pergunta* —, para separar "a diagonal era o
    problema" de "a aproximação de Laplace era o problema" — hoje a diagonal custa 200-2000x a latência do conformal
    e ainda assim precisa de um fator de 0.25 a 0.53.
-3. **Geometria com contorno não analítico** (STL, malha): a função de distância passa a ser numérica e o erro dela
-   entra na incerteza. É onde o ansatz duro deixa de ser de graça e onde o §3.1 pode se inverter.
-4. **Cobertura condicional**, não só marginal: usar o `conformal_study` por região para corrigir a largura onde ela
-   falha (contorno do modelo mole: 0.540-0.603 no 2-D), não apenas para diagnosticar.
+3. **Geometria com contorno não analítico** (STL, malha) — *feito, §10.* A função de distância passa a ser numérica e
+   o erro dela entra na incerteza. É onde o ansatz duro deixa de ser de graça e onde o §3.1 pode se inverter.
+4. **Cobertura condicional**, não só marginal — *feito, §9:* o `conformal_study` por região corrige a largura onde
+   ela falha (contorno do modelo mole: 0.542 → 0.925 no 2-D), não apenas diagnostica.
+
+---
+
+# Segunda rodada: os quatro próximos passos, medidos (2026-12-11, noite)
+
+Os quatro itens do §6 viraram código, teste e medida no mesmo dia. Todos os números são do mesmo protocolo do §1:
+orçamento por precisão equivalente (1200 épocas no 1-D, 3000 no 2-D, 1500 no anel), a mesma metade de calibração para
+todos os métodos, e a partição de teste que nenhum viu. Tudo se reproduz com
+`python examples/constraint_uncertainty/run.py --case <caso>` ou chamando `run_benchmark` direto.
+
+## 7. A escala de resíduo que sabe da restrição (§6.1)
+
+A previsão do §6.1 estava **meio certa**, e a metade errada importa. O estimador por resíduo não falhava no modelo
+**mole** — ali o resíduo da equação já cresce no contorno, porque a penalidade deixa erro ali, e a cobertura de
+contorno já era 0.907 no 2-D soft. Ele falhava no modelo **duro**, e por um motivo que o termo `|u - g|` não alcança:
+no modelo duro `|u - g|` é zero no contorno, então somá-lo não muda nada. O que faltava era o contrário — um termo que
+*descontasse* o resíduo da equação onde o ansatz toma conta. Por isso a escala ganhou dois fatores, não um:
+
+```
+s(x) = rho(x)·|r(x)| + w_bc·|u(x) - g(x)| + floor        rho(x) = a(x) / mediana(a > 0)
+```
+
+`a(x)` é a função de distância do ansatz duro (a mesma que o Laplace já recebe como `output_scale`), `w_bc` é
+escolhido — pelo menor valor que atinge a cobertura nominal na partição de contorno, não pelo que minimiza a largura
+(que é degenerado: minimizar `q·s` sempre devolve `w_bc = 0`) — e o quantil conformal continua na partição de
+calibração que todos os outros métodos recebem, para que a garantia seja sobre a mesma população.
+
+| bloco | `w_bnd/w` antes | `w_bnd/w` depois | NLL antes | NLL depois | cobertura |
+|---|---:|---:|---:|---:|---:|
+| 1-D soft | 5.444 | 5.444 (w_bc = 0) | +2.120 | +2.120 | 0.915 |
+| 1-D hard | 1.302 | **0.011** | -2.894 | **-3.518** | 0.916 |
+| 2-D soft | 4.470 | 5.029 (w_bc > 0) | +0.191 | +0.191 | 0.886 |
+| 2-D hard | 3.852 | **0.006** | -1.650 | **-2.878** | 0.903 |
+
+Duas leituras. A primeira: no modelo duro o termo `rho` faz o que devia — a largura no contorno cai de 3.9x a 0.006x a
+do interior, e o NLL melhora em ambos os casos duros, porque a escala parou de apontar para os pontos que o ansatz
+reproduz na precisão da máquina. A segunda: `w_bc` só sai de zero onde o resíduo sozinho não resolvia. No 2-D soft ele
+sai (cobertura de contorno 0.907 → 1.000, ao custo de alargar 12% ali), no 1-D soft não sai — e o método **não muda
+nada** onde não precisa mudar, que é a propriedade que se quer de um parâmetro calibrado.
+
+## 8. Laplace com estrutura por camada (§6.2)
+
+`scope="kron"` (KFAC, Martens & Grosse 2015; Ritter et al. 2018) guarda um bloco `G (x) A` por camada afim: segundo
+momento dos gradientes de saída vezes segundo momento das entradas, com uma passada de volta por ponto — o mesmo
+número de passadas da diagonal, álgebra diferente. O `1/n` em `(Σ g gᵀ)(x)(Σ a aᵀ)/n` é toda a história: com uma
+saída e uma camada os fatores são exatos, e o teste prende o KFAC ao posterior de última camada em forma fechada com
+tolerância de 1e-6. A pergunta do §6.2 tem resposta:
+
+| bloco | última camada | diagonal (`scope="all"`) | KFAC (`scope="kron"`) | NLL do KFAC |
+|---|---:|---:|---:|---:|
+| 1-D soft | 0.547 | 1.000 | **0.829** | -5.249 (o melhor dos três) |
+| 1-D hard | 0.471 | 1.000 | **0.893** | -5.471 |
+| 2-D soft | 0.727 | 0.963 | **0.879** | -4.691 |
+| 2-D hard | 0.634 | 0.992 | **0.915** | -6.504 |
+
+**A diagonal era o problema, não a aproximação de Laplace.** O KFAC chega perto do nominal nos quatro blocos sem
+recalibração nenhuma (o fator que a diagonal precisa é 0.25-0.69 e o do KFAC fica perto de 1), com latência igual ou
+menor que a da diagonal (0.257 contra 0.356 ms/1k no 2-D soft) porque ele inverte duas matrizes pequenas por camada em
+vez de carregar um gradiente por parâmetro. A última camada continua subcobrindo (0.471-0.727): ela é exata na sua
+própria aproximação e herda a variância de ruído do resíduo, que encolhe mais rápido que o erro quando o modelo
+melhora. Isso é limitação da *variância de ruído*, não da estrutura.
+
+## 9. Cobertura por região (§6.4)
+
+`GroupConformalHead` é conformal de Mondrian: um quantil por grupo, um fallback declarado para grupo que a calibração
+não sustenta (`min_group`, e o motivo fica em `fell_back` em vez de virar silêncio), e `coverage_by_group` para auditar
+a afirmação em dados que o head nunca viu. O grupo do benchmark é a região — interior e contorno.
+
+| bloco | split conformal, contorno | por região, contorno | custo em largura |
+|---|---:|---:|---:|
+| 2-D soft | 0.542 | **0.925** | `w_bnd/w` 1.000 → 3.039 |
+| 2-D hard | 1.000 | 1.000 | 0.000 |
+| 1-D soft | 1.000 | 1.000 | 0.279 |
+| 1-D hard | 1.000 | 1.000 | 0.000 |
+
+É o único método que acerta o contorno do 2-D soft **sem** ser construído a partir da arquitetura: o split conformal de
+largura constante cobre 0.542 ali com 0.914 no total, e a região leva o contorno a 0.925 pagando 3x de largura no
+contorno e nada no interior. A cobertura total não se move (0.914), que é o ponto: a garantia marginal não foi
+comprada com a condicional, ela foi *distribuída*.
+
+## 10. Contorno que não é caixa (§6.3)
+
+`annulus_radial` é a mesma equação num anel, com a distância ao contorno medida numa polilinha de 128 segmentos por
+círculo. O erro da geometria é a sagitta `R(1 - cos(pi/n))` ≈ `3.0e-4` no círculo unitário, e ele entra na condição de
+contorno do modelo duro, que é `a(x)·net(x)`: medido, **`1e-16` no retângulo e `2.4e-3` no anel**. O "exato" do §3.1 é
+exato até a malha com que a distância foi medida.
+
+| anel, 1500 épocas | penalidade (soft) | ansatz duro |
+|---|---:|---:|
+| `relL2` | 0.107 | **0.845** |
+| violação da CC | 1.6e-01 | **2.4e-03** |
+| treino do modelo base [s] | 13.4 | **66.8** |
+
+O que o caso também mostrou, e não estava previsto: **o ansatz duro não converge nesse anel** (`relL2` 0.845 contra
+0.107 da penalidade), e isso *não* é o erro da geometria. Com a distância analítica exata o erro de campo continua em
+0.63, e com uma distância suave (soft-min, sem o vinco do `min` no eixo medial) em 0.78 — a mesma ordem de grandeza do
+0.845 medido com a polilinha, o que descarta o erro da malha e o vinco como causa. Duas escolhas de solução
+manufacturada foram testadas e rejeitadas no caminho, e as duas dizem algo sobre o ansatz: `u = log(r/a)` (harmônica,
+com Dirichlet não homogêneo) exige um *lift* cujo laplaciano a rede cancela através de `a`, e `u = (r-a)(b-r)` tem
+resíduo `-16 + 6/r`, que não se anula no contorno — em ambos a rede teria de crescer como `1/a` na parede. A solução
+adotada, `u = C(r-a)³(b-r)³`, anula `u`, `u'` e `u''` no contorno, e ainda assim o modelo duro para em 0.845.
+
+A hipótese que sobra é o termo cruzado `2∇a·∇net` do resíduo: com a distância normalizada para inclinar 4, ele
+multiplica o gradiente da rede por 8, e num problema radial com curvatura forte o gradiente do loss fica rígido na
+direção radial. Fica nomeada e **não** verificada — o que se pode dizer com o que foi medido é que a exatidão do
+ansatz duro no contorno é exata até a malha, e que a transferência dele para uma geometria curva não é de graça por
+outro motivo, ainda sem diagnóstico fechado.
+
+## 11. O que continua aberto
+
+* A causa do travamento do ansatz duro no anel (hipótese `2∇a·∇net`, não medida).
+* O `scope="kron"` só foi comparado nos dois retângulos; no anel ele não foi rodado.
+* A calibração de região usa duas regiões (interior, contorno). Uma partição mais fina (por face, por distância à
+  parede) é o passo seguinte, e o `min_group` é o que vai limitar quantas cabem.

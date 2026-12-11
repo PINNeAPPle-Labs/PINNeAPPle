@@ -159,6 +159,7 @@
     * [Dataset physics audit: does the data solve its PDE?](guides/dataset_audit.md)
     * [From residual to error bound](guides/residual_error_bound.md)
     * [Rollout validation: trust horizon of an autoregressive surrogate](guides/rollout_validation.md)
+    * [NVH: the modes of a component and its frequency response, checked against closed forms](guides/nvh.md)
     * [PINN validation: what the training loss does not say](guides/pinn_validation.md)
     * [Physics checks during training (Lightning, PhysicsNeMo, Hugging Face)](guides/training_callbacks.md)
     * [Validation gallery: one example per model family and physics](guides/validation_gallery.md)

@@ -219,7 +219,8 @@ def _depth_profile(row, dataset: FieldDataset, ids) -> list[dict[str, Any]]:
     return rows
 
 
-def _veriphysics(family_name: str, dataset: FieldDataset, model, ids, *, tolerance: float) -> dict[str, Any]:
+def _veriphysics(family_name: str, dataset: FieldDataset, model, ids, *, tolerance: float,
+                 label: str = "geotokens") -> dict[str, Any]:
     """The model-side gates on a held-out prediction, through the package rather than a private reimplementation."""
     from pinneapple_arena.fieldbench.trainer import predict_field_model
     from pinneapple_arena.fieldbench.verify import verify_predictions
@@ -229,7 +230,7 @@ def _veriphysics(family_name: str, dataset: FieldDataset, model, ids, *, toleran
     predicted = np.concatenate([np.asarray(p).reshape(-1, len(spec.fields)) for p in predictions])
     reference = np.concatenate([np.asarray(dataset[i].target()).reshape(-1, len(spec.fields)) for i in ids])
     return verify_predictions(spec, predicted, reference, fields=list(spec.fields), tolerance=tolerance,
-                              gates=("accuracy",), model="geotokens", cases=[str(i) for i in ids])
+                              gates=("accuracy",), model=label, cases=[str(i) for i in ids])
 
 
 def _structured_gates(family_name: str, model, dataset: FieldDataset, ids, *, tolerance: float) -> dict[str, Any]:
@@ -367,6 +368,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-ablations", action="store_true")
     parser.add_argument("--ablation-families", default="wing",
                         help="the families the ablation table is run on (it is six more rows each)")
+    parser.add_argument("--structured-families", default="slab",
+                        help="the families whose exact solution is also a lattice, so the boundary and residual gates "
+                             "can be asked; the others are point sets with no edges and no grid spacing")
     parser.add_argument("--detach", action="store_true",
                         help="run in a session of its own, so a three-hour study outlives the shell that started it")
     args = parser.parse_args(argv)
@@ -375,7 +379,9 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     if args.detach:
         from benchmarks._daemon import detach
-        detach(__spec__.name, out / "study.log", marker="PINNEAPPLE_GEOTOKENS_DETACHED")
+        # a module name, not a path: `python -m` is what lets the child import the repo and its own package, and
+        # `__spec__` is None when this file is run as a script rather than as a module
+        detach("benchmarks.geotokens_study", out / "study.log", marker="PINNEAPPLE_GEOTOKENS_DETACHED")
         print(f"detached; follow {out / 'study.log'}")
         return 0
     settings = ExperimentSettings(epochs=args.epochs, batch_size=1, seeds=tuple(int(s) for s in args.seeds.split(",")),
@@ -393,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dim = int(np.asarray(dataset[dataset.splits["train"][0]].values).shape[-1])
         print(f"cases {len(dataset)}  splits { {k: len(v) for k, v in dataset.splits.items()} }", flush=True)
         result = run_experiment(dataset, architectures=architectures, settings=settings,
-                                out_dir=out / family_name, save_predictions=False, keep_models=True)
+                                out_dir=out / family_name, save_predictions=True, keep_models=True)
         print(result["table"], flush=True)
 
         models = {name.split("__")[0]: model for name, model in result["models"].items()}
@@ -408,15 +414,24 @@ def main(argv: list[str] | None = None) -> int:
         best = min((t for t in result["trials"] if t.get("status") == "ok"), key=_relative_l2_of_row,
                    default=None)
         if best is not None:
-            winner = models.get(str(best["architecture"]))
-            if winner is not None:
-                verification["accuracy"] = _veriphysics(family_name, dataset, winner,
-                                                        dataset.splits["test"], tolerance=args.tolerance)
-        if family_name == "slab" and best is not None:
-            winner = models.get(str(best["architecture"]))
-            if winner is not None and hasattr(winner, "model"):
+            winner_name = str(best["architecture"])
+            winner = models.get(winner_name)
+            subject = models.get("geotokens")
+            if subject is not None:
+                verification["accuracy"] = _veriphysics(family_name, dataset, subject, dataset.splits["test"],
+                                                        tolerance=args.tolerance, label="geotokens")
+            if winner is not None and winner_name != "geotokens":
+                # the control: whether *any* row of the library would have cleared the gate on this family at this
+                # budget. Without it a failure reads as a property of the architecture when it may be the task.
+                verification["accuracy_leader"] = _veriphysics(family_name, dataset, winner, dataset.splits["test"],
+                                                              tolerance=args.tolerance, label=winner_name)
+        if family_name in args.structured_families.split(","):
+            # the model under study, not the leaderboard winner: the gates are a statement about this architecture,
+            # and keying them on the winner meant that on a family another row won they were silently not asked
+            subject = models.get("geotokens")
+            if subject is not None:
                 try:
-                    verification["structured"] = _structured_gates(family_name, winner, dataset,
+                    verification["structured"] = _structured_gates(family_name, subject, dataset,
                                                                    dataset.splits["test"][:2],
                                                                    tolerance=args.tolerance)
                 except Exception as exc:                       # a gate that cannot be assembled is reported, not hidden
@@ -533,7 +548,7 @@ def _report(record: dict[str, Any]) -> str:
         accuracy = verification.get("accuracy")
         if accuracy:
             lines += ["### VeriPhysics", "",
-                      f"**accuracy gate on the winning row: {accuracy['verdict']}** "
+                      f"**accuracy gate: {accuracy['verdict']}** on the GeometryToken operator "
                       f"(tolerance {accuracy['tolerance']:.2g}, {len(accuracy['cases'])} held-out cases, "
                       f"fields {', '.join(accuracy['fields'])}).", ""]
             rows = [{"field": g["field"], "gate": g["gate"], "passed": g["passed"], "value": g["value"],
@@ -541,10 +556,23 @@ def _report(record: dict[str, Any]) -> str:
             lines += [_table(rows, [("field", "field", "s"), ("gate", "gate", "s"),
                                     ("value", "value", "f"), ("tolerance", "tolerance", "f"),
                                     ("passed", "passed", "s")]), ""]
+            leader = verification.get("accuracy_leader")
+            if leader:
+                rows = [{"architecture": leader["model"], "field": g["field"], "gate": g["gate"],
+                         "passed": g["passed"], "value": g["value"], "tolerance": g["tolerance"]}
+                        for g in leader["gates"]]
+                lines += [f"As a control, the same gate on the family's leaderboard winner, "
+                          f"`{leader['model']}`, which scores better on relative L2:", "",
+                          _table(rows, [("architecture", "architecture", "s"), ("field", "field", "s"),
+                                        ("gate", "gate", "s"), ("value", "value", "f"),
+                                        ("tolerance", "tolerance", "f"), ("passed", "passed", "s")]), "",
+                          "A gate failed by both rows is a statement about the budget and the family, not about the "
+                          "architecture; a gate the winner passes and this row does not is a real gap.", ""]
         structured = verification.get("structured")
         if structured and "error" not in structured:
-            lines += ["On the lattice the same model is written into a structured bundle with declared axes and the "
-                      "three Dirichlet walls the family imposes, so two more gates can be asked:", ""]
+            lines += ["On the lattice the GeometryToken operator is written into a structured bundle with declared "
+                      "axes and the three Dirichlet walls the family imposes, so the boundary and residual gates can be "
+                      "asked as well:", ""]
             flat = [{"case": c["case"], "gate": g["check_id"], "value": g["value"], "tolerance": g["tolerance"],
                      "passed": g["passed"], "detail": g["detail"]} for c in structured["cases"] for g in c["gates"]]
             lines += [_table(flat, [("case", "case", "s"), ("gate", "gate", "s"), ("value", "value", "f"),

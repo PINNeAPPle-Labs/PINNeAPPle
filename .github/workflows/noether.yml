@@ -1,0 +1,66 @@
+name: Noether bridge (research only)
+
+# The Noether bridge wraps a framework under the Emmi AI Non-Production License (ENPL). Two things are checked on a
+# real install, which is why this job exists at all: that the pinned version still exposes the import paths and config
+# class names the bridge was written against (`tests/test_noether_pin.py`), and that the research-only guard still
+# refuses the components under PINNEAPPLE_COMMERCIAL_MODE=1 (`tests/test_noether_research_only.py`).
+#
+# Python 3.12 is required by every published version of emmiai-noether. When the pinned version cannot be installed
+# (yanked, or the interpreter moves ahead of it), the job says so and skips instead of failing the whole suite: what
+# must never happen is a green run that installed nothing.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "pyproject.toml"
+      - "pinneapple_neural/_licencas.py"
+      - "pinneapple_neural/architectures/neural_operators/noether_bridge.py"
+      - "tests/test_noether_pin.py"
+      - "tests/test_noether_research_only.py"
+      - ".github/workflows/noether.yml"
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "pinneapple_neural/_licencas.py"
+      - "pinneapple_neural/architectures/neural_operators/noether_bridge.py"
+      - "tests/test_noether_pin.py"
+      - "tests/test_noether_research_only.py"
+      - ".github/workflows/noether.yml"
+  schedule:
+    - cron: "17 5 * * 1"          # the licences are re-read at least once a year; this is how the date gets noticed
+  workflow_dispatch:
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the pinned extra
+        id: install
+        run: |
+          python -m pip install --upgrade pip
+          if pip install ".[noether]" pytest; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::emmiai-noether could not be installed here; the pinned-version contract test will skip"
+          fi
+      - name: Report the installed version
+        if: steps.install.outputs.installed == 'true'
+        run: |
+          python - <<'PY'
+          from importlib.metadata import version
+          from pinneapple_neural.architectures.neural_operators.noether_bridge import PINNED_NOETHER_VERSION
+          installed = version("emmiai-noether")
+          print(f"emmiai-noether {installed} (the bridge is written against {PINNED_NOETHER_VERSION})")
+          assert installed == PINNED_NOETHER_VERSION, (
+              "the extra installed a version the bridge was not read against; re-read the licence and the API, then "
+              "update PINNED_NOETHER_VERSION and NOETHER_LICENCE")
+          PY
+      - name: The research-only guard refuses the bridge in commercial mode
+        run: PINNEAPPLE_COMMERCIAL_MODE=1 python -m pytest tests/test_noether_research_only.py -q
+      - name: The licence record is current and the pinned API still resolves
+        run: python -m pytest tests/test_noether_pin.py -q

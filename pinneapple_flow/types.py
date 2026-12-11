@@ -21,6 +21,8 @@ PORT_TYPES: dict[str, str] = {
     "dataset": "arrays or a table for training or calibration (.npz / .csv artifact)",
     "series": "a time series (time + one or more channels)",
     "metrics": "measured numbers (errors, residuals, timings), with how they were measured",
+    "quantity": "one value an analysis returned, with its unit: a friction factor, a pressure drop, a frequency, or "
+                "the word it decided (laminar, turbulent)",
     "params": "parameter values (estimates, best hyperparameters, coefficients)",
     "architecture": "layer graph of a network with parameter counts",
     "figure": "an image artifact (PNG)",

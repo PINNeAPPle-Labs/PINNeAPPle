@@ -273,6 +273,12 @@ class PluginManager:
             declared = check_declaration(obj)
         except InvalidDeclaration as exc:
             return self._broken(record, "contract", str(exc))
+        if declared["name"] != entry.name:
+            return self._broken(record, "contract",
+                                f"declares name {declared['name']!r} but is installed as the entry point "
+                                f"{entry.name!r}: a plugin is addressed by the name it is installed under, so the "
+                                f"two must agree (rename the entry point to {declared['name']!r} or the plugin to "
+                                f"{entry.name!r})")
         record.version = declared["version"]
         record.contract_version = declared["contract_version"]
         record.capabilities = declared["capabilities"]
@@ -458,14 +464,18 @@ class PluginManager:
 
         ``find(capability="solver", domain="cfd", steady_state=True, formats=("stl", "step"))`` matches a plugin
         whose ``capabilities["solver"]`` lists ``cfd`` and ``steady_state`` and whose ``capabilities["formats"]``
-        lists ``stl`` and ``step``. The order is deterministic (plugin name). Nothing is inferred: a capability no
-        plugin declares returns an empty list, and the caller can ask :meth:`capabilities` what does exist.
+        lists ``stl`` and ``step``. The order is deterministic and does not depend on what happened to be loaded
+        first: built-ins live in :data:`pinneapple_core.registry` and are consulted before any plugin, and these
+        matches come back in plugin-name order. Nothing is inferred: a capability no plugin declares returns an
+        empty list, and the caller can ask :meth:`capabilities` what does exist.
         """
         if not capability:
             raise ValueError("find needs a capability, e.g. find(capability='solver', domain='cfd'); known "
                              f"capabilities: {sorted(self.capabilities())}")
+        records = self.records()
         matches: list[Match] = []
-        for record in self.records().values():
+        for name in sorted(records):
+            record = records[name]
             if record.state != "ready" or capability not in record.capabilities:
                 continue
             values = list(record.capabilities[capability])

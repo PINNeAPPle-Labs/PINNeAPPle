@@ -1,0 +1,39 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/pump_surrogate_demo",
+ "title": "From DXF and the simulations to a surrogate that is trained, measured and verified",
+ "description": "The whole pipeline in one command: a folder of simulations described by a dataset.json (units, fields, design vector, split by geometry, one DXF outline per geometry), trained with Transolver and GeoTransolver under the same wall-clock budget, measured on a geometry the model never saw, and verified by the VeriPhysics gates.",
+ "domain": "physics AI",
+ "methods": [],
+ "modules": [
+  "pinneapple_arena.fieldbench",
+  "pinneapple_data.schema.bundle",
+  "pinneapple_data.schema.models",
+  "pinneapple_veriphysics.surrogate_gates"
+ ],
+ "params": {},
+ "scripts": [
+  "01_pipeline.py"
+ ],
+ "metrics": [],
+ "checks": [],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {
+  "script": "examples/pump_surrogate_demo/01_pipeline.py"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "inferred from names",
+  "git": "c9a73ec5a"
+ },
+ "cinema": {},
+ "quality": {}
+}

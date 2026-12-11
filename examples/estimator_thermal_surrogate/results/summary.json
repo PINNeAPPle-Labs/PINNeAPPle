@@ -1,0 +1,83 @@
+{
+  "rows": 600,
+  "train": 500,
+  "family": "hist",
+  "seed": 7,
+  "reynolds_first_design": 881.6463541335605,
+  "gates": {
+    "model": "hist heat-sink surrogate",
+    "ok": false,
+    "failed": [
+      "held_out_error",
+      "domain_of_validity"
+    ],
+    "undecided": [
+      "pde_residual"
+    ],
+    "gates": [
+      {
+        "check_id": "held_out_error",
+        "status": "failed",
+        "value": 0.4257319569264318,
+        "tolerance": 0.05,
+        "detail": "relative L2 over 100 held-out rows; per target: Rth 0.0982, dP 0.429",
+        "tool": "pinneapple_veriphysics.tabular_gates"
+      },
+      {
+        "check_id": "physical_bounds",
+        "status": "passed",
+        "value": null,
+        "tolerance": null,
+        "detail": "1 target(s) inside their hard physical limits",
+        "tool": "pinneapple_veriphysics.tabular_gates"
+      },
+      {
+        "check_id": "conservation",
+        "status": "passed",
+        "value": 0.0,
+        "tolerance": 0.01,
+        "detail": "largest imbalance of the supplied observable over 100 rows, already relative to the quantity it conserves",
+        "tool": "pinneapple_veriphysics.tabular_gates"
+      },
+      {
+        "check_id": "domain_of_validity",
+        "status": "failed",
+        "value": 0.01,
+        "tolerance": 0.0,
+        "detail": "1 of 100 rows outside the training envelope",
+        "tool": "pinneapple_veriphysics.tabular_gates"
+      },
+      {
+        "check_id": "pde_residual",
+        "status": "unsupported",
+        "value": null,
+        "tolerance": null,
+        "detail": "a tabular model predicts quantities, not a field: there is no reconstruction for a numerical operator to differentiate, so a PDE residual cannot be evaluated on it. Use pinneapple_veriphysics.surrogate_gates for a field model.",
+        "tool": "pinneapple_veriphysics.tabular_gates"
+      }
+    ]
+  },
+  "per_target": {
+    "Rth [K/W]": {
+      "relative_l2": 0.09823133852272879,
+      "median_ape": 0.08030729473953005,
+      "constant": 0.561903437611511
+    },
+    "dP [Pa]": {
+      "relative_l2": 0.4287890732938676,
+      "median_ape": 0.0864361680838154,
+      "constant": 0.8959621230034445
+    }
+  },
+  "importance": {
+    "W": 0.024063847953763526,
+    "L": 0.032751885625008394,
+    "H": 0.02036665632430181,
+    "pitch": 0.5493094926870653,
+    "t": 0.15847438866021385,
+    "t_base": 0.010156803113637888,
+    "u": 0.2048769256360093
+  },
+  "leak_findings": [],
+  "seconds": 5.175302165996982
+}

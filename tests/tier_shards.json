@@ -316,6 +316,7 @@
     "tests/test_ansys_fluent_runner.py",
     "tests/test_antenna_3d.py",
     "tests/test_antenna_endfire.py",
+    "tests/test_app_field_lab.py",
     "tests/test_appkit_runtime.py",
     "tests/test_arena_autoresearch.py",
     "tests/test_arena_battle.py",

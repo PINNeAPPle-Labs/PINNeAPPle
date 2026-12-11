@@ -1,8 +1,9 @@
 # Colab notebooks
 
-Seven self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
-type > T4 GPU), or on a CPU (slower). The first cell installs PINNeAPPle from PyPI (`pinneapple>=0.7.0`) and picks the
-GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how big each run is.
+Eight self-contained notebooks that run top to bottom on a free Google Colab GPU runtime (Runtime > Change runtime
+type > T4 GPU), or on a CPU (slower). The first cell installs PINNeAPPle — from PyPI (`pinneapple>=0.7.0`), or from a
+clone of the repository for the notebooks whose modules are newer than the release (07 and 08) — and picks the GPU
+when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how big each run is.
 
 | Notebook | What it shows | Open |
 |---|---|---|
@@ -13,6 +14,7 @@ GPU when there is one; the parameter cell (`SMOKE`, epochs, grid sizes) sets how
 | [05 Verify a model](05_verify_a_model.ipynb) | the trust card catching an under-trained PINN, a harmonic field with the wrong boundary, and extrapolation, without a reference solution | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/05_verify_a_model.ipynb) |
 | [06 Thirteen recipes](06_quickstart_ten_recipes.ipynb) | the notebook version of [`GETTING_STARTED.md`](../../GETTING_STARTED.md): install, solve and compare, the trust card, your own problem and data, an inverse problem, grid prediction and export, an architecture benchmark, uncertainty and validation, an industrial case, a digital twin, visualisation (1-D/2-D/3-D/4-D), a sentence to a live twin, and geometry variants to a verified inverse model — each cell executed, outputs kept | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/06_quickstart_ten_recipes.ipynb) |
 | [07 Joule-Thomson numa válvula globo (PT)](07_valvula_joule_thomson.ipynb) | natural gas through a globe valve: the outlet temperature by GERG-2008, Peng-Robinson, SRK and the ideal gas, the isenthalpic path and μ_JT, the valve flow (IEC 60534-2-1), a CFD outlet temperature checked and graded by VeriPhysics, sensitivity, what to change in a CFD that shows no cooling, and the valve geometry generated and run in OpenFOAM through the library (ideal gas against Peng-Robinson); in Portuguese, CPU only; it installs the library from a shallow clone of the repository (its modules are newer than the PyPI release) and OpenFOAM with apt | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/07_valvula_joule_thomson.ipynb) |
+| [08 From a folder of simulations to a verified surrogate](08_surrogate_from_simulations.ipynb) | the surrogate factory in six calls — `pp.surrogates.SurrogateFactory(...).data(...).architectures(...).training(...).verification(...).run()` — on a folder of simulations that already exists: the `dataset.json` contract and the three formats it reads (CSV, VTK, npz), the architecture table with its PhysicsNeMo rows, one wall-clock budget for every row, the architectures picked from the catalogue so a row is used only if it builds on the machine, the verdict from the VeriPhysics gates on the saved prediction, the report, the model answering for a case, for arbitrary points and for a shape it never saw (from a DXF), the field in 3-D (matplotlib relief and the interactive three.js viewer the aircraft cases use), and the simulation stage that refuses to pretend it ran; the committed copy carries the outputs of a Colab T4 run (3.4 % for transolver, 47 s for three rows); CPU only, installs the library from a clone of the repository | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PINNeAPPle-Labs/PINNeAPPle/blob/main/notebooks/colab/08_surrogate_from_simulations.ipynb) |
 
 Files the notebooks read (the airfoil model and CFD results, the trust-card module on releases older than the one
 that ships `pp.trust_card`) come from a local checkout when there is one, otherwise from the repository on GitHub.
@@ -28,13 +30,19 @@ python ../../scripts/run_colab_notebooks.py --check-clean      # committed noteb
 The committed notebooks have their outputs cleared; `--clear` strips them after editing.
 
 A notebook can opt out of that, with `metadata.pinneapple.keep_outputs = true`: `06_quickstart_ten_recipes.ipynb`
-is the deliverable as a *tour*, so the printed numbers are the point and they stay. `--check-clean` accepts it and
-says so; `--clear` leaves it alone. Re-execute it after editing:
+is the deliverable as a *tour*, so the printed numbers are the point and they stay, and `08_surrogate_from_simulations`
+carries the outputs of a Colab T4 run (the leaderboard, the report, the 3-D relief) for the same reason. `--check-clean`
+accepts them and says so; `--clear` leaves them alone. Re-execute after editing:
 
 ```bash
 python ../../scripts/run_colab_notebooks.py 06 --out /tmp/nb && \
   cp /tmp/nb/06_quickstart_ten_recipes.ipynb 06_quickstart_ten_recipes.ipynb
 ```
+
+Notebook 08's committed copy came from Colab rather than from this script, so one output is missing on purpose: the
+inline three.js page (1.2 MB of generated HTML, 75 % of the file) is written by the cell and printed with its path and
+size, but it is not stored. Everything else — the catalogue table, the plan, the leaderboard, the report, the figure —
+is what the run produced.
 
 ## Coming next
 

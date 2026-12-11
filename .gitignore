@@ -47,6 +47,9 @@ examples/meshgraphnet/_out/*.log
 # ASME forms are copyrighted: keep users' copies out of the repository
 apps/deploy/forms/*.pdf
 
+# the Field Surrogate Lab writes the runs (config, metrics, report, predictions) under its own _out/
+apps/field_lab/_out/
+
 # studio examples: keep the renders and the coefficients, not the cases, models and viewers they write
 examples/studio/_out/**
 !examples/studio/_out/**/
@@ -97,6 +100,9 @@ examples/flight_dynamics/_*.log
 examples/autolab_rover/_out/
 examples/freecad_openfoam/_work/
 examples/weather_forecasting/_out/
+# open surrogate lab: the generated corpus and the experiment it files are rebuilt by the example
+examples/open_surrogate_lab/_out/
+examples/pump_surrogate_demo/_out/
 
 # Ahmed-body end-to-end study: OpenFOAM runs and fields (results/ is committed)
 examples/end_to_end/ahmed_body/_runs/

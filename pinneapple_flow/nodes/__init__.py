@@ -3,6 +3,7 @@ from ..libcalls import auto_specs, library_specs
 from ..registry import REGISTRY
 from . import (  # noqa: F401
     analysis,
+    analysis_cards,
     autolab,
     body_study,
     cfd_pipeline,
@@ -10,6 +11,7 @@ from . import (  # noqa: F401
     data,
     futures,
     immersed,
+    lpm,
     methods,
     physics_learning,
     presets,

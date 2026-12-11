@@ -345,13 +345,37 @@ REASONS: dict[str, str] = {
                            "export: it orchestrates nodes rather than computing one. Run it from Python or with "
                            "`python -m pinneapple.pipeline run experiment.yaml`",
     "pinneapple.pipeline": "the facade of pinneapple_pipeline under the pp namespace (see pinneapple_pipeline)",
+    # The unified high-level façade of #3280: every `pinneapple/*.py` module is a re-export or a one-call
+    # orchestrator over a backend that already has its node, so a node of the façade would be a second name for the
+    # node of the call it forwards -- and the palette would then offer two ways to say the same step. One reason for
+    # the package covers its modules (the reason of the nearest package above is the one a module inherits).
+    "pinneapple": "the experimental unified façade (#3280): its `pinneapple/*.py` modules re-export or orchestrate "
+                  "the backends that already have nodes (solve, data, train, pipeline), so a node here would be a "
+                  "second name for the node of the call it forwards",
+    "pinneapple_estimators": "the estimator contract of #1950-#1953 (the protocol, the scikit-learn and torch "
+                             "adapters, the tabular estimator, the unit-aware feature pipeline): it is the type a "
+                             "model that is not a field surrogate implements, and the step it enables -- a CSV, a "
+                             "family and the target columns in, a fitted tabular model out -- is what "
+                             "examples/estimator_thermal_surrogate runs end to end; no flow step composes it today",
+    "pinneapple_intent.science": "the literature stage of text-to-science (#1862): it reads a claim from a source "
+                                 "with the span it came from and reproduces it with a library call, which is a stage "
+                                 "of intent.study's ladder rather than a step, and the numbers it reproduces come "
+                                 "from the analyses that now have nodes of their own",
+    "pinneapple_tools.reports": "the case study written from an evidence record (#1458) -- Problem, Approach, What "
+                                "worked and what did not, Outcome, every number carrying the field it was read "
+                                "from: it reads what a run already wrote, so it is the document rather than a "
+                                "computation, and export.report writes the report of a flow from its nodes",
     "pinneapple_design.surrogate_inverse": "inverse design through a surrogate trained per case at start-up "
                                            "(seconds to minutes of MLP training); served by the apps/*_ai apps",
     "pinneapple_design.design_gate": "the staged gate a generated design passes through (geometry, mesh, "
                                      "convergence, physics, objectives) and the record of which stage rejected it: it "
                                      "wraps the steps of a design campaign rather than computing one",
     "pinneapple_check": "the CI physics linter (runs on files in a repository, not in a flow)",
-    "pinneapple_core.analysis": "the analysis contract itself (registry, result envelope, wording): a flow reaches an analysis through pp.run_analysis, and the analyses the library ships are declared in pinneapple_physics.closed_form.analyses",
+    # the parent is reached by the nodes pinneapple_flow/nodes/analysis_cards.py generates; the reason stays for
+    # what those nodes hand over rather than compute: the registry, the result envelope and the wording (#1696)
+    "pinneapple_core.analysis": "the analysis contract the generated analysis.<id> nodes hand over -- the registry, "
+                                "the Result envelope (status, severity, sentence) and the two-language wording: a "
+                                "flow step is the analysis, not the envelope it travels in",
     "pinneapple_lab": "covered by validate.lab (run, curation tiers, seal)",
     "pinneapple_autolab": "mission campaigns of a reference solver (hours of OpenFOAM runs with a budget); run by "
                           "examples/autolab_aero, not as one flow step",
@@ -464,6 +488,11 @@ REASONS: dict[str, str] = {
                                  "node that trains, which reads its verdict",
     "pinneapple_data.review": "the engineering review record -- a named person approving a specific set of evidence "
                               "(#1493): a judgement and an audit trail, not a computation step",
+    "pinneapple_data.factory": "the dataset factory of #2023/#2025 -- a design space with constraints and a seeded "
+                              "sample, the solver capability matrix with its explainable ranking, and the versioned "
+                              "manifest with the SHA-256 of every artefact: it is a command line "
+                              "(`python -m pinneapple_data.factory plan`) that plans a campaign before any solver "
+                              "runs, and the flow nodes it would take are the ones the campaigns already have",
     "pinneapple_data.registry": "one list of the public datasets and the pre-trained models with the licence, the "
                                 "citation and the checksums, and the load of one of them (#528): what it returns is "
                                 "the arrays a data node already takes (auto.data.datasets.*), and the choice -- which "
@@ -593,8 +622,9 @@ REASONS: dict[str, str] = {
         "components rather than a standalone solve"
     ),
     "pinneapple_physics.closed_form.analyses": (
-        "declarations and wrappers for the closed-form analysis registry; no separate Flow node for "
-        "that registry"
+        "the declarations of the analyses the library ships; each one is a node of its own, generated from its card "
+        "by pinneapple_flow/nodes/analysis_cards.py (analysis.<id>, #1696), so this module is where they are "
+        "declared rather than a step"
     ),
     "pinneapple_physics.engineering_trace": (
         "requirement and evidence records carry engineering provenance; they are data contracts "

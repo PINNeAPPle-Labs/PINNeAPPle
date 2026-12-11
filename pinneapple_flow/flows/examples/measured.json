@@ -1,4 +1,36 @@
 {
+ "analyses/analysis_chain": {
+  "full": {
+   "commit": "d55cf500f",
+   "comparisons": [],
+   "configuration": "full",
+   "date": "2026-12-10",
+   "manifest": "manifest /tmp/ppf1696/work/example.analyses.analysis_chain.experiment.json, Lab item manifest/flow/example.analyses.analysis_chain",
+   "matched": 0,
+   "nodes": {
+    "drop": "done",
+    "friction": "done",
+    "report": "done"
+   },
+   "seconds": 0.1,
+   "status": "done"
+  },
+  "quick": {
+   "commit": "d55cf500f",
+   "comparisons": [],
+   "configuration": "quick",
+   "date": "2026-12-10",
+   "manifest": "manifest /tmp/ppf1696/work/example.analyses.analysis_chain-quick.experiment.json, Lab item manifest/flow/example.analyses.analysis_chain-quick",
+   "matched": 0,
+   "nodes": {
+    "drop": "done",
+    "friction": "done",
+    "report": "done"
+   },
+   "seconds": 1.6,
+   "status": "done"
+  }
+ },
  "architectures/00_registry_tour": {
   "full": {
    "commit": "483932f3",

@@ -741,6 +741,8 @@ _SUBMODULES = {
     "structure":   "pinneapple_physics.mechanical",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
+    # the surrogate factory: pp.surrogates.SurrogateFactory(...).data(...).architectures(...).run()
+    "surrogates": "pinneapple_arena.factory",
     # advanced
     "uq":        "pinneapple_analysis.uncertainty",
     "transfer":  "pinneapple_adaptation.transfer_learning",
@@ -748,6 +750,9 @@ _SUBMODULES = {
     "export":    "pinneapple_tools.model_export",
     # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
     "pipeline":  "pinneapple.pipeline",
+    "surrogate": "pinneapple.surrogate",
+    # the estimator contract: any classical/neural model behind fit/predict/save/load (#1950-#1953)
+    "estimators": "pinneapple_estimators",
     # quantum
     "quantum":   "pinneapple_quantum",
     # new features (v0.5)

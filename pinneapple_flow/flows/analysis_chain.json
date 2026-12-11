@@ -1,0 +1,76 @@
+{
+ "schema": "pinneapple-flow/1",
+ "id": "analysis-chain-friction-to-pressure-drop",
+ "name": "Two analyses end to end: friction factor to pressure drop",
+ "description": "The Darcy friction factor of a pipe at Reynolds 45 000 and relative roughness 4.5e-4, wired by name into the Darcy-Weisbach pressure drop over 120 m of 52.5 mm pipe carrying water at 2 m/s. Two analyses of the registry: the f the first one returns travels to the f the second one takes, and each node carries the sentence the analysis wrote for its own answer.",
+ "nodes": [
+  {
+   "id": "friction",
+   "type": "analysis.pipe.friction_factor",
+   "params": {
+    "Re": 45000.0,
+    "rel_rough": 0.00045
+   },
+   "position": {
+    "x": 40.0,
+    "y": 40.0
+   },
+   "label": "Friction factor"
+  },
+  {
+   "id": "drop",
+   "type": "analysis.pipe.darcy_pressure_drop",
+   "params": {
+    "L": 120.0,
+    "D": 0.0525,
+    "rho": 998.0,
+    "U": 2.0
+   },
+   "position": {
+    "x": 340.0,
+    "y": 40.0
+   },
+   "label": "Darcy-Weisbach pressure drop"
+  },
+  {
+   "id": "report",
+   "type": "export.report",
+   "params": {
+    "title": "Two analyses end to end: friction factor to pressure drop"
+   },
+   "position": {
+    "x": 660.0,
+    "y": 40.0
+   },
+   "label": "Report"
+  }
+ ],
+ "edges": [
+  {
+   "source": "friction",
+   "source_port": "f",
+   "target": "drop",
+   "target_port": "f",
+   "id": "friction.f->drop.f"
+  },
+  {
+   "source": "friction",
+   "source_port": "metrics",
+   "target": "report",
+   "target_port": "items",
+   "id": "friction.metrics->report.items"
+  },
+  {
+   "source": "drop",
+   "source_port": "metrics",
+   "target": "report",
+   "target_port": "items",
+   "id": "drop.metrics->report.items"
+  }
+ ],
+ "meta": {
+  "family": "analyses",
+  "kind": "chain",
+  "issue": 1696
+ }
+}

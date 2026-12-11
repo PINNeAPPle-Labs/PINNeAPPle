@@ -33,6 +33,10 @@ The stages, each a typed object:
 :mod:`.field`                ``FieldSweep`` / ``compare``: the field rung's machinery — the solver's solution
                              exported as a ``PhysicsDataBundle``, the candidates trained at equal budget, the gates
                              on each prediction, and the rule that selects among them.
+:mod:`.engineering`          ``EngineeringProblem``: the engineering problem around the study, versioned -- the
+                             requirements with the page each was read from, the components, equations, conditions,
+                             fidelity ladder and decisions, conflict detection, and the trace from each requirement to
+                             the simulation, metric and artifact that evidence it, in both directions.
 
 The rule the whole capability is built on: the model plans and proposes, the deterministic compiler and the solvers
 check and execute. No value is invented, no result is reported without the checks that make it a result, and every
@@ -61,6 +65,16 @@ from .contract import (
     Rung,
     Slot,
     StudyContract,
+)
+from .engineering import (
+    Bound,
+    Citation,
+    Conflict,
+    EngineeringProblem,
+    Evidence,
+    Requirement,
+    Simulation,
+    Trace,
 )
 from .execute import StudyRun, run_study, study
 from .family import (
@@ -93,6 +107,8 @@ __all__ = [
     "ANALYTIC", "NUMERICAL", "CONVERGENCE", "SURROGATE",
     "SURROGATE_RESPONSE_SURFACE", "SURROGATE_FIELD", "SURROGATE_KINDS",
     "FieldSweep", "FieldComparison", "FieldCandidate",
+    # the engineering problem document (#1842): requirements, their citations, and the evidence for each
+    "EngineeringProblem", "Requirement", "Bound", "Citation", "Simulation", "Trace", "Evidence", "Conflict",
     # registries
     "list_families", "get_family", "register", "select_family",
 ]

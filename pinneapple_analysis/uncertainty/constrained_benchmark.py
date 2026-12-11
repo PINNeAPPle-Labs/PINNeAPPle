@@ -136,7 +136,10 @@ def poisson_1d_lift() -> ManufacturedCase:
         bounds={"x": (0.0, 1.0)},
         exact=lambda X: (np.sin(np.pi * X[:, 0]) + 0.5 * X[:, 0])[:, None],
         source=lambda X, ctx=None: (-np.pi ** 2 * np.sin(np.pi * X[:, 0]))[:, None],
-        distance=lambda X: (X[:, 0] * (1.0 - X[:, 0]))[:, None],
+        # normalised so the ansatz factor peaks at 1 instead of 1/4: a distance function that also shrinks the
+        # amplitude makes the network learn a 4x larger output, which is a conditioning problem of the ansatz and
+        # not a property of the constraint
+        distance=lambda X: (4.0 * X[:, 0] * (1.0 - X[:, 0]))[:, None],
         lift=lambda X: (0.5 * X[:, 0])[:, None],
         description="1-D Poisson, exact u(x) = sin(pi x) + x/2, Dirichlet u(0)=0 and u(1)=1/2",
     )
@@ -158,7 +161,8 @@ def poisson_2d_sine() -> ManufacturedCase:
         bounds={"x": (0.0, 1.0), "y": (0.0, 1.0)},
         exact=lambda X: (np.sin(np.pi * X[:, 0]) * np.sin(np.pi * X[:, 1]))[:, None],
         source=lambda X, ctx=None: (-2.0 * np.pi ** 2 * np.sin(np.pi * X[:, 0]) * np.sin(np.pi * X[:, 1]))[:, None],
-        distance=lambda X: (X[:, 0] * (1.0 - X[:, 0]) * X[:, 1] * (1.0 - X[:, 1]))[:, None],
+        # 16 * x(1-x) * y(1-y): peaks at 1 on the square, so the network does not have to produce 16x the field
+        distance=lambda X: (16.0 * X[:, 0] * (1.0 - X[:, 0]) * X[:, 1] * (1.0 - X[:, 1]))[:, None],
         lift=lambda X: X[:, 0:1] * 0.0,          # zeros that stay tensors (and keep the graph) for the torch path
         description="2-D Poisson, exact u = sin(pi x) sin(pi y), homogeneous Dirichlet exact on the boundary",
     )
@@ -532,7 +536,12 @@ def _measure(est: Fitted, X: np.ndarray, y: np.ndarray, level: float = 0.95) -> 
     mean, half = est.mean_half(X)
     y = np.asarray(y, dtype=np.float64).reshape(-1)
     half = np.asarray(half, dtype=np.float64).reshape(-1)
-    covered = np.abs(y - mean) <= half
+    # A hard-constrained estimator legitimately reports a width of *exactly* zero where the ansatz fixes the value.
+    # Comparing ``|y - mean| <= 0`` then turns the last bit of a float into a failure -- the model reproduces the
+    # boundary value to 1e-16 and scores zero coverage. ``tol`` is 1e-9 of the field's own scale: far below any real
+    # width, far above the rounding of the two evaluations being compared.
+    tol = 1e-9 * max(float(np.max(np.abs(y), initial=0.0)), 1.0)
+    covered = np.abs(y - mean) <= half + tol
     k, n = int(covered.sum()), int(covered.size)
     sigma = torch.as_tensor(np.maximum(half / _z90(), 1e-12))
     return {"mean": mean, "half": half, "coverage": k / n, "coverage_ci": wilson_interval(k, n, level),
@@ -556,7 +565,9 @@ def _recalibration(est: Fitted, X_score: np.ndarray, y_score: np.ndarray, X_test
     q = conformal_quantile(np.abs(np.asarray(y_score, dtype=np.float64) - mean_s) /
                            np.maximum(np.asarray(half_s, dtype=np.float64), 1e-30), alpha)
     mean_t, half_t = est.mean_half(X_test)
-    cov = float(np.mean(np.abs(np.asarray(y_test, dtype=np.float64) - mean_t) <= q * np.asarray(half_t)))
+    yt = np.asarray(y_test, dtype=np.float64)
+    tol = 1e-9 * max(float(np.max(np.abs(yt), initial=0.0)), 1.0)
+    cov = float(np.mean(np.abs(yt - mean_t) <= q * np.asarray(half_t) + tol))
     return {"factor": float(q), "coverage": cov}
 
 

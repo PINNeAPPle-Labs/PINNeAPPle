@@ -557,7 +557,12 @@ def _report(record: dict[str, Any]) -> str:
             lines += ["### Ablations", "", ablations["table"], "",
                       "Every variation is a benchmark row like any other: same split, same budget, same seeds. `vs base` "
                       "is the change in mean relative L2 against the documented configuration, so a positive number is "
-                      "worse.", ""]
+                      "worse.", "",
+                      "The base row is re-measured here rather than copied from the table above, and the two are not "
+                      "expected to agree: under a wall-clock budget the number of epochs a row completes depends on how "
+                      "fast the machine is at that moment, so an equal-cost re-run is a different amount of training. "
+                      "The deltas are read down this table, where all six variants ran back to back, and not across the "
+                      "two.", ""]
     lines += ["## What this study does not say", "",
               "- The numbers are not comparable to the SMART paper's. Its benchmarks are three-dimensional, "
               "solver-generated and two orders of magnitude larger; these are two-dimensional closed forms that fit "

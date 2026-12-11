@@ -265,8 +265,10 @@ def run_benchmark(specs, dataset: FieldDataset, *, epochs: int = 30, batch_size:
     for spec in specs:
         # seed *before* the model is built. The trainer seeds again before it trains, but the initial weights were
         # already drawn by then, so without this a row's starting point depends on how many models the process built
-        # before it — the same configuration measured twice in one session came out 20 % apart, and an ablation table
-        # could not be read against the comparison it was meant to explain.
+        # before it, and the same configuration is not the same experiment twice. This does not make an equal-cost
+        # re-run reproduce the first: under ``budget_seconds`` the number of epochs a row completes depends on how fast
+        # the machine is at that moment, which is the price of comparing architectures at equal cost instead of at
+        # equal epochs. It is why an ablation table is read within itself and not against the comparison above it.
         torch.manual_seed(int(seed))
         np.random.seed(int(seed))
         model = spec["build"]()

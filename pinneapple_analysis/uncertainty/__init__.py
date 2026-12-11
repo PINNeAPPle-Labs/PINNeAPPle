@@ -68,6 +68,21 @@ Unified interface
     Single entry-point for all methods.  Supported *method* values:
     ``"mc_dropout"``, ``"ensemble"``, ``"aleatoric"``, ``"decompose"``.
 
+Post-hoc posteriors and physics-based scales (no retraining, no extra models)
+----------------------------------------------------------------------------
+``LaplaceUQ`` / ``LaplaceConfig`` / ``select_prior_precision``
+    A Laplace posterior over a trained network's weights: a dense last-layer inverse (the last-layer Bayesian
+    inference of Snoek et al. 2015 and Kristiadi et al. 2020) or a diagonal Fisher over every weight. ``output_scale``
+    folds a hard-constraint ansatz into the design, so the width vanishes exactly where the constraint is imposed
+    (``laplace``).
+``ResidualScaleHead`` / ``residual_magnitude``
+    The PINN's own PDE residual as the local scale of its error, calibrated split-conformally, with the floor that
+    keeps the scale finite where the residual vanishes (``physics_residual``).
+``run_benchmark`` / ``BenchmarkConfig``
+    The comparative benchmark behind those two: a manufactured problem, a soft and a hard constraint, seven
+    estimators on one calibration and one test split, scored on cost, latency, coverage, calibration, PDE residual
+    and boundary violation (``constrained_benchmark``, and ``docs/dev/UQ_RESTRICOES.md`` for the measured numbers).
+
 ``MeanStdHead`` / ``build_head`` / ``mean_std``
     One contract for the four estimates -- deep ensemble, MC dropout, split conformal, Gaussian process: ``(mean,
     std)`` and ``intervals(X)`` as NumPy arrays, whatever estimate is behind it (``heads``).

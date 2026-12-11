@@ -1097,8 +1097,9 @@ class MBDynBackend(ExternalSolver):
 
 
 
-#: How a neutral boundary side becomes one of the boundaries ``elmer.write_mesh`` numbers (:data:`elmer.SIDES`).
-_ELMER_SIDES = {"x-": "left", "x+": "right", "y-": "bottom", "y+": "top"}
+#: How a neutral boundary side becomes a boundary name: the ones ``elmer.write_mesh`` numbers (:data:`elmer.SIDES`) and
+#: the ones a MOOSE ``GeneratedMesh`` names. Both backends speak the same four names, so the map lives here once.
+_SIDES = {"x-": "left", "x+": "right", "y-": "bottom", "y+": "top"}
 
 
 class ElmerBackend(ExternalSolver):
@@ -1190,7 +1191,7 @@ class ElmerBackend(ExternalSolver):
             if bc.get("type") != "dirichlet":
                 raise CaseUnsupported(f"elmer conduction takes prescribed temperatures ('dirichlet'), not "
                                       f"{bc.get('type')!r}")
-            conditions.append((_ELMER_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
+            conditions.append((_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
         if not conditions:
             raise CaseUnsupported("elmer conduction needs at least one prescribed temperature: with none the steady "
                                   "problem has no unique solution and the run would converge onto nothing")
@@ -1209,7 +1210,7 @@ class ElmerBackend(ExternalSolver):
         for bc in case.boundary_conditions:
             if bc.get("type") != "clamp":
                 raise CaseUnsupported(f"elmer elasticity takes a 'clamp' boundary condition, not {bc.get('type')!r}")
-            clamps.append(_ELMER_SIDES[bc.get("side", "x-")])
+            clamps.append(_SIDES[bc.get("side", "x-")])
         if not clamps:
             raise CaseUnsupported("elmer elasticity needs a clamped side: a body under a load with nothing holding it "
                                   "is a rigid-body motion, not a solve")
@@ -1354,7 +1355,7 @@ class MooseBackend(ExternalSolver):
             if bc.get("type") != "dirichlet":
                 raise CaseUnsupported(f"moose takes prescribed temperatures ('dirichlet') on this case, not "
                                       f"{bc.get('type')!r}")
-            conditions.append((_ELMER_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
+            conditions.append((_SIDES[bc.get("side", "x-")], float(bc.get("value", 0.0))))
         if not conditions:
             raise CaseUnsupported("moose needs at least one prescribed temperature: a steady conduction problem with "
                                   "none has no unique solution")

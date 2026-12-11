@@ -15,14 +15,15 @@ leitor do ``.dat`` devolve colunas nomeadas e recusa um arquivo em que a coluna 
 
 **Não** conferido: nada disto rodou nesta máquina. O ``ElmerSolver`` não está instalado aqui e não há daemon de Docker
 (medido em 10/12/2026: ``docker info`` não alcança o socket, e a VM Lima que roda o OPM Flow não tem Docker). A sintaxe
-do ``.sif`` vem de duas fontes declaradas, e não de memória:
+do ``.sif`` vem de uma fonte declarada, e não de memória:
 
 * o caso ``fem/tests/mgdyn2D_steady_wire`` do próprio Elmer (a estrutura ``Header`` / ``Simulation`` / ``Body`` /
-  ``Equation`` / ``Solver`` / ``Boundary Condition``) e a linha ``ALL DONE`` como marcador de fim;
-* ``app/gemeo/elmer.py`` do repositório ``pinneapple-studio``, que **rodou** o Elmer 26.2 na imagem ``openeuler/elmer``
-  em 30/11/2026: de lá vêm o formato da malha (``mesh.header``, ``mesh.nodes``, ``mesh.elements``, ``mesh.boundary``,
-  ``mesh.names``, com 404 = quadrilátero e 202 = linha), a ordem das colunas do ``SaveLine`` (três inteiros, depois
-  ``x y z``, depois os campos) e o nome das palavras-chave ``Procedure = "SaveData" "SaveLine"`` e ``FileName``.
+  ``Equation`` / ``Solver`` / ``Boundary Condition``), herdada por ``app/gemeo/elmer.py`` do repositório
+  ``pinneapple-studio``, que **rodou** o Elmer 26.2 na imagem ``openeuler/elmer`` em 30/11/2026: de lá vêm também a
+  linha ``ALL DONE`` como marcador de fim, o formato da malha (``mesh.header``, ``mesh.nodes``, ``mesh.elements``,
+  ``mesh.boundary``, ``mesh.names``, com 404 = quadrilátero e 202 = linha), a ordem das colunas do ``SaveLine`` (três
+  inteiros, depois ``x y z``, depois os campos) e o nome das palavras-chave ``Procedure = "SaveData" "SaveLine"`` e
+  ``FileName``.
 
 O que **não** vem de uma rodada é o resto: as palavras-chave do calor (``HeatSolve``/``HeatSolver``,
 ``Heat Conductivity``, ``Heat Source``, ``Temperature``) e as da elasticidade (``StressSolve``/``StressSolver``,

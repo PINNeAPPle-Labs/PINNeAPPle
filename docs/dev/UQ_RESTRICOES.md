@@ -57,15 +57,21 @@ entrando no desenho de mínimos quadrados, a variância do método delta,
 **se anula exatamente onde a restrição é imposta**. O estimador "sabe" que ali o modelo não pode errar, porque não
 pode: a restrição não é uma crença sobre a resposta, é uma identidade da arquitetura.
 
-Nenhum dos outros estimadores tem essa informação:
+A coluna `w_bnd/w` (largura média no contorno sobre a largura média no interior) mede isso diretamente. O
+experimento corrigiu a suposição que motivou a pergunta, em dois pontos:
 
-* o conformal (constante) e o conformal sobre o resíduo da EDP devolvem a mesma largura no contorno e no interior —
-  o resíduo da *equação* não vê a condição de contorno;
-* o MC dropout, o Laplace diagonal e os ensembles também não, porque tratam a rede como caixa-preta;
-* o Laplace diagonal com escopo `all` *também* se anula no contorno, porque o jacobiano é tirado pelo modelo
-  inteiro — mas paga por isso com um backward por ponto.
+* **não é uma propriedade do Laplace.** Todo estimador cuja largura é uma função da *sensibilidade da saída aos
+  pesos* herda o colapso: o Laplace diagonal (jacobiano pelo modelo inteiro), o MC dropout e os ensembles também dão
+  `w_bnd/w = 0.000` no caso duro. A razão é a mesma nos três — no contorno a saída não depende mais dos pesos.
+* **o estimador por resíduo da EDP erra na direção oposta.** Ele varia (`w_bnd/w = 5.7` no caso duro em 1-D), mas
+  para cima: o resíduo da *equação* é grande no contorno justamente porque o ansatz fixa o valor e não a equação. É
+  o único estimador que aponta para onde o modelo está exatamente certo.
+* só o **conformal de largura constante** devolve exatamente a mesma largura em todo lugar (`w_bnd/w = 1.000`, por
+  construção): ele não vê o contorno nem para mais nem para menos.
 
-A coluna `w_bnd/w` (largura média no contorno sobre a largura média no interior) é a medida direta disso.
+A lição não é "o Laplace é esperto" e sim a inversa: **a informação do contorno entra na incerteza pela arquitetura,
+não pelo estimador**. Quem propaga incerteza de pesos herda a restrição de graça; quem calibra uma largura em dados
+não herda nada.
 
 ## 3. Resultados
 
@@ -78,6 +84,22 @@ Configuração da rodada: `epochs=1200`, `hidden_dim=32`, `n_layers=3`, `512` po
 > os segundos absolutos estão inflados e não devem ser citados como custo de referência.
 
 {{RESULTADOS}}
+
+## 3.4 Três erros desta rodada, e o que eles custaram
+
+Registrados porque cada um mudou uma conclusão, e porque os três são armadilhas para quem repetir o experimento:
+
+1. **A função de distância do ansatz estava fora do grafo.** `torch.as_tensor(case.distance(x.detach().numpy()))`
+   corta a dependência em `x`, então o resíduo treinado virava `a·net''` em vez de `a''·net + 2a'·net' + a·net''`.
+   O modelo duro convergia para a solução de *outra* equação: `relL2 = 0.39` em 1200 épocas, e nem 12000 épocas
+   baixavam disso para menos de `1.3e-4`. Com o grafo preservado, 1200 épocas dão `relL2 = 2.0e-4`. A conclusão
+   provisória "o ansatz duro é mais difícil de otimizar" era **falsa** — e era um bug meu, não do método.
+2. **Um caso manufacturado cuja traço no contorno não era exatamente o dado imposto.** A solução tipo bump vale
+   `3.7e-6` na borda, mas o ansatz impõe zero: toda largura que corretamente colapsa no contorno pontuava cobertura
+   zero ali. Trocado por `sin(pi x) sin(pi y)`, cujo traço é exatamente zero.
+3. **Largura exatamente zero contra um erro de 1e-16.** `|u_exato - u_modelo| <= 0` é falso quando a diferença é o
+   último bit de um float; a cobertura no contorno do modelo duro saía `0.477` em vez de `1.000`. A comparação agora
+   tem uma tolerância de `1e-9` da escala do campo, documentada em `_measure`.
 
 ## 4. Limitações (o que este benchmark não mostra)
 

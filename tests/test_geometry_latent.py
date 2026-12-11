@@ -29,6 +29,8 @@ import pytest
 from pinneapple_design.geometry.gen.car2d import CarProfile, sample_designs
 from pinneapple_design.geometry.shape_code import (
     DEFAULT_GRID,
+    MASK_IOU_TOLERANCE,
+    RECONSTRUCTION_TOLERANCE,
     ShapeCodeEncoder,
     airfoil_outline,
     bluff_body_outline,
@@ -72,8 +74,10 @@ def test_encoder_roundtrips_a_geometry():
     assert code.shape == (6,)
     assert rec.shape == DEFAULT_GRID.shape
     rel = enc.reconstruction_error(target)
-    assert rel < 0.10, f"reconstruction is {rel:.4f} of the field's own norm, outside the stated 10% contract"
-    assert enc.mask_iou(target) > 0.90, "the decoded field no longer describes the same body"
+    assert rel < RECONSTRUCTION_TOLERANCE, (
+        f"reconstruction is {rel:.4f} of the field's own norm, outside the stated "
+        f"{RECONSTRUCTION_TOLERANCE} contract")
+    assert enc.mask_iou(target) > MASK_IOU_TOLERANCE, "the decoded field no longer describes the same body"
 
     # an encoder that returned the mean shape would satisfy neither bound; check it explicitly
     mean_field = enc.mean_.reshape(DEFAULT_GRID.shape)

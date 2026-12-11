@@ -101,7 +101,8 @@ version is the fold-by-fold drag error above):
 | 16 | 0.98634 | 0.03361 / 0.04536 | 0.99687 / 0.98662 |
 
 Six numbers reproduce the body's occupancy to a mean IoU of **0.986** (worst car **0.957**) while capturing
-96.3 % of the variance of the fields. The residual is dominated by the half-cell staircasing of a rasterised
+96.3 % of the variance of the fields, against the contracts the encoder states (`RECONSTRUCTION_TOLERANCE`
+0.10, `MASK_IOU_TOLERANCE` 0.90). The residual is dominated by the half-cell staircasing of a rasterised
 distance field, which is why the IoU stays high while the field's relative L2 does not go to zero.
 
 ## 3. Geometric OOD: both scores pass, and the shape code does not beat what was already there

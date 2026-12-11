@@ -27,7 +27,12 @@ from .compare import (
     regression_scores,
     run_surrogate_comparison,
 )
-from .encoder import ShapeCodeEncoder
+from .encoder import (
+    CAR_CODE_TOLERANCE,
+    MASK_IOU_TOLERANCE,
+    RECONSTRUCTION_TOLERANCE,
+    ShapeCodeEncoder,
+)
 from .families import (
     AIRFOIL_CHORD_LINE_Y,
     AIRFOIL_RANGES,
@@ -64,6 +69,9 @@ __all__ = [
     "polygon_area",
     "polygon_perimeter",
     "ShapeCodeEncoder",
+    "RECONSTRUCTION_TOLERANCE",
+    "MASK_IOU_TOLERANCE",
+    "CAR_CODE_TOLERANCE",
     "CarLbmDataset",
     "CAR_DESIGN_KEYS",
     "car_lbm_root",

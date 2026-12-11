@@ -41,9 +41,10 @@ trivially separable case, and the AUC against a case computed by hand.
   signed-distance field, so the car is not special;
 * `ShapeCodeEncoder` is POD of the flattened field, via `pinneapple_analysis.linalg.pod`, with `fit`, `encode`,
   `decode`, and its own price measured: `reconstruction_error` (relative L2 of the field) and `mask_iou` (is it
-  the same body?). POD rather than a convolutional autoencoder for a measurement reason: it is deterministic, so
-  a fold-to-fold difference cannot come from encoder initialisation, and on 76 shapes an autoencoder has more
-  parameters than it has shapes;
+  the same body?), against the contracts the package states -- `RECONSTRUCTION_TOLERANCE` 0.10 and
+  `MASK_IOU_TOLERANCE` 0.90, both met with margin. POD rather than a convolutional autoencoder for a measurement
+  reason: it is deterministic, so a fold-to-fold difference cannot come from encoder initialisation, and on 76
+  shapes an autoencoder has more parameters than it has shapes;
 * `prism_mesh` extrudes a silhouette into a closed triangle mesh (ear-clipped caps, checked against the polygon's
   shoelace area), which is what lets a *mesh-based* geometric check see the identical body.
 

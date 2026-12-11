@@ -93,16 +93,20 @@ print(guard.query(sdfs[0]).source_summary)                              # a p-va
 | Drag MAE, pooled over 76 shapes | **0.018505 Cd** | 0.020916 Cd |
 | Drag R², pooled | **0.9563** | 0.9455 |
 | Drag MAE per fold (min – max) | 0.0138 – 0.0256 | 0.0144 – 0.0295 |
-| OOD AUC, NACA sections | — | 1.0000 [1.0000, 1.0000] |
-| OOD AUC, superellipse sections | — | 0.9997 [0.9986, 1.0000] |
-| Same, shape-descriptor guardrail | — | 1.0000 on both |
+
+| Geometric OOD (AUC, pooled over 76 cars against 96 foreign bodies) | Latent density | Shape-descriptor guardrail |
+| --- | ---: | ---: |
+| NACA sections | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] |
+| Lamé superellipse sections | 0.9997 [0.9986, 1.0000] | 1.0000 [1.0000, 1.0000] |
 
 **What a shape code buys, then, is not accuracy.** It costs 13 % on the point estimate and the interval on the
 difference contains zero, so the honest statement is that it is a *re-parameterisation and not an improvement* --
 which is what it must be, since the code is computed from the same six numbers. What it buys is that the six
 numbers no longer have to exist: a body that arrives as an outline, a silhouette or a CAD section can be encoded
 on the same lattice, and the drag relationship survives the trip. The code-length sweep in
-`benchmarks/geometry_latent/RESULTS.md` shows the cost is a code shorter than four components, and nothing else.
+`benchmarks/geometry_latent/RESULTS.md` says the price is a code shorter than six components: at two and four the
+difference is outside the interval, and from six upwards it is not distinguishable from zero in either
+direction.
 
 **The latent density is a usable OOD score but not a better one.** Both scorers reach AUC 1.0 on the NACA set --
 which says nothing, because that set is far away and the descriptor guardrail gets there by *saturating*: for

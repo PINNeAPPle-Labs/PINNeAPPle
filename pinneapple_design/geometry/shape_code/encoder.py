@@ -12,10 +12,11 @@ A convolutional autoencoder would be the fashionable choice and it is the second
 take. It was not taken, for three reasons that are about the *measurement* rather than about taste: (i) POD is
 deterministic -- fit twice, get the same code, so a fold-to-fold difference in the drag error cannot come from
 encoder initialisation and the comparison with the parametric surrogate is about the representation and
-nothing else; (ii) it is linear, so ``decode`` is exact and the round-trip can be checked to machine precision
-against the basis, not "looks similar"; (iii) on 76 shapes an autoencoder has more parameters than it has
-shapes. If a convolutional encoder is added later, it belongs behind the same
-:class:`ShapeCodeEncoder` interface (``fit``/``encode``/``decode``) so the benchmark still runs unchanged.
+nothing else; (ii) it is linear, so ``decode`` is the exact image of the code under the basis and the round-trip
+error is the truncation error and nothing else, which is a number rather than a similarity; (iii) on 76 shapes an
+autoencoder has more parameters than it has shapes. If a convolutional encoder is added later, it belongs behind
+the same :class:`ShapeCodeEncoder` interface (``fit``/``encode``/``decode``) so the benchmark still runs
+unchanged.
 
     from pinneapple_design.geometry.shape_code import ShapeCodeEncoder, DEFAULT_GRID
     from pinneapple_design.geometry.gen.car2d import CarProfile

@@ -106,14 +106,18 @@ class GeometryTokenRow(_RowBase):
     node feature, and the frame loop of a transient field encodes the geometry **once** and decodes every frame — the
     latent depends only on the cloud and the condition, so recomputing it per frame would be the exact waste the
     architecture exists to avoid.
+
+    Every keyword that is not the row's own is forwarded to the operator, so the ablation rows are the *same* bridge
+    with one design choice moved — which is the only way an ablation measures the choice and not the plumbing.
     """
 
     def __init__(self, *, out_dim: int, extra_dim: int, dim: int = 96, blocks: int = 4, heads: int = 4,
-                 latent_tokens: int = 128, sample_points: int = 512, **kwargs):
-        super().__init__(out_dim=out_dim, extra_dim=extra_dim, **kwargs)
+                 latent_tokens: int = 128, sample_points: int = 512, transient: bool = False, n_frames: int = 8,
+                 **operator_kwargs):
+        super().__init__(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames)
         self.model = GeometryTokenOperator(in_dim=3, out_dim=out_dim, dim=dim, blocks=blocks, heads=heads,
                                            latent_tokens=latent_tokens, sample_points=sample_points,
-                                           n_params=extra_dim, node_features=1)
+                                           n_params=extra_dim, node_features=1, **operator_kwargs)
 
     def forward(self, x, *, part=None, part_id=None, thickness=None, extra=None, time=None, mask=None, **_):
         params = design_of(extra, mask)

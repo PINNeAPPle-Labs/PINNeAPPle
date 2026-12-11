@@ -311,10 +311,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-ablations", action="store_true")
     parser.add_argument("--ablation-families", default="wing",
                         help="the families the ablation table is run on (it is six more rows each)")
+    parser.add_argument("--detach", action="store_true",
+                        help="run in a session of its own, so a three-hour study outlives the shell that started it")
     args = parser.parse_args(argv)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.detach:
+        from benchmarks._daemon import detach
+        detach(__spec__.name, out / "study.log", marker="PINNEAPPLE_GEOTOKENS_DETACHED")
+        print(f"detached; follow {out / 'study.log'}")
+        return 0
     settings = ExperimentSettings(epochs=args.epochs, batch_size=1, seeds=tuple(int(s) for s in args.seeds.split(",")),
                                   budget_seconds=args.budget, scale=args.scale, device=args.device)
     families = [f.strip() for f in args.families.split(",") if f.strip()]

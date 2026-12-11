@@ -10,6 +10,7 @@ from .chebyshev import (
     HadamardDeepONet,
 )
 from .deeponet import DeepONet
+from .geotokens import GeometryTokenOperator
 from .fno import FourierNeuralOperator, FNO2d, FNO3d
 from .gno import GalerkinNeuralOperator
 from .ms_deeponet import MultiScaleDeepONet
@@ -40,6 +41,11 @@ _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     "transolver_native": Transolver,
     "physics_attention_transolver": Transolver,
     "transolver_lite": TransolverLite,
+
+    # mesh-free geometry-token operator (this repository's implementation of the principles published for
+    # Luminary-SMART; see the module docstring for what is derived and what is ours)
+    "geotokens": GeometryTokenOperator,
+    "geometry_token_operator": GeometryTokenOperator,
 
     # Chebyshev-basis operators (arXiv:2602.01737) and the Hadamard branch/trunk
     # variant used for multiphase flow (arXiv:2511.02962).

@@ -2,6 +2,7 @@ from .base import NeuralOperatorBase, OperatorOutput
 from .registry import NeuralOperatorCatalog
 from .fno import FourierNeuralOperator, FNO2d, MLPFNOSurrogate
 from .transolver import Transolver, TransolverLite, PhysicsAttention
+from .geotokens import GeometryTokenOperator, ModulatedPositionalEncoding
 from .chebyshev import (
     ChebyshevPolynomialNeuralOperator,
     ChebyshevBranchOperator,
@@ -45,6 +46,8 @@ __all__ = [
     "Transolver",
     "TransolverLite",
     "PhysicsAttention",
+    "GeometryTokenOperator",
+    "ModulatedPositionalEncoding",
     "ChebyshevPolynomialNeuralOperator",
     "ChebyshevBranchOperator",
     "HadamardDeepONet",

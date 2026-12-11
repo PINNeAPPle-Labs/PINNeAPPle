@@ -22,6 +22,8 @@ from pinneapple_neural.architectures.point_surrogates import (
     PointNetSurrogate,
 )
 
+from .point_operators import DeepONetRow, FourierRow, GalerkinRow, GeometryTokenRow
+
 __all__ = ["OperatorSetAdapter", "build_model_specs", "available_models"]
 
 
@@ -114,6 +116,28 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
         lambda: _PointRow(PartPointNetSurrogate(in_dim=op_in, out_dim=out_dim, dim=256 if not big else 1024,
                                                n_parts=max(n_parts, 1)), time_dim=time_dim),
         "PointNet with a learned embedding per semantic part")
+    add("geotokens", "geometry-token",
+        lambda: GeometryTokenRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                                 dim=96 if not big else 192, blocks=4 if not big else 6, heads=4,
+                                 latent_tokens=128 if not big else 512,
+                                 sample_points=512 if not big else 2048),
+        "a coarse scaffold of the raw cloud as the latent, re-grounded every block, read by query-independent "
+        "decoders (this repository's implementation of the principles published for Luminary-SMART)")
+    add("fno", "spectral",
+        lambda: FourierRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                           width=96 if not big else 192, modes=24, layers=4),
+        "Fourier neural operator over the cloud linearised by a Morton curve — a spectral model needs an order, and "
+        "this row's error includes that compromise (Li et al., ICLR 2021)")
+    add("gno", "galerkin",
+        lambda: GalerkinRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                            basis_dim=64 if not big else 128),
+        "global Galerkin/POD projection of the point features onto a learned basis, operator in coefficient space — "
+        "not the graph-kernel GNO of Li et al. 2020; the graph family here is edgeconv")
+    add("deeponet", "branch-trunk",
+        lambda: DeepONetRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                            modes=64 if not big else 128, hidden=128 if not big else 256, depth=2),
+        "branch/trunk operator whose branch reads a descriptor of the cloud (mean, spread, min, max) and whose trunk "
+        "reads the query point — a cloud has no fixed sensor set (Lu et al., Nat. Mach. Intell. 2021)")
     add("crash_solver", "hierarchical",
         lambda: CrashSolverModel(in_dim=in_dim - 3 + extra_dim, out_dim=out_dim, hidden=96 if not big else 128,
                                  local_slices=32, global_layers=2 if not big else 3, n_frames=n_frames if transient else 1,

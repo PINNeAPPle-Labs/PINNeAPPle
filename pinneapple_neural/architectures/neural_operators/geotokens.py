@@ -294,19 +294,18 @@ def voxel_scaffold(coords: torch.Tensor, mask: torch.Tensor | None, k: int,
             pts = coords[i, idx].detach()
             lo, span = pts.min(dim=0).values, (pts.max(dim=0).values - pts.min(dim=0).values).clamp_min(1e-9)
             low, high, best = 1, 128, None
-            for _ in range(8):                       # coarsest grid with at least k occupied cells
+            while low <= high:                       # binary search for the coarsest grid with at least k occupied cells
                 res = (low + high) // 2
                 cells = torch.floor((pts - lo) / span * res).clamp(0, res).to(torch.long)
                 key = (cells[:, 0] * (res + 1) + cells[:, 1]) * (res + 1) + cells[:, 2]
                 reps = _one_per_cell(key)
                 if reps.numel() >= k:
-                    best, high = reps, res
+                    best, high = reps, res - 1
                 else:
                     low = res + 1
-                if low >= high:
-                    break
-            if best is None:                         # the finest grid still had fewer cells than slots
-                best = _one_per_cell(torch.floor((pts - lo) / span * high).clamp(0, high).to(torch.long).sum(dim=1))
+            if best is None:                         # a cloud whose finest grid still has fewer cells than slots
+                cells = torch.floor((pts - lo) / span * 128).clamp(0, 128).to(torch.long)
+                best = _one_per_cell((cells[:, 0] * 129 + cells[:, 1]) * 129 + cells[:, 2])
             if best.numel() >= k:
                 # more representatives than slots: keep an even spread of them rather than the first k
                 step = best.numel() / float(k)

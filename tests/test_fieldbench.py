@@ -197,10 +197,14 @@ def test_every_spec_builds_and_is_registered_with_a_family():
     names = {s["name"] for s in specs}
     assert {"transolver", "transolver_lite", "pointnet", "pointnet_wide", "edgeconv", "part_pointnet",
             "crash_solver"} <= names
+    # the operator families a field study is normally asked about, and the row this repository implemented from the
+    # published SMART principles: each is a bridge to a real library operator, and its note says what the bridge costs
+    assert {"geotokens", "fno", "gno", "deeponet"} <= names
     for spec in specs:
         model = spec["build"]()
         assert sum(p.numel() for p in model.parameters()) > 0
-        assert spec["family"] in ("operator", "point", "point+part", "hierarchical")
+        assert spec["family"] in ("operator", "point", "point+part", "hierarchical", "geometry-token", "spectral",
+                                  "galerkin", "branch-trunk")
 
 
 # --------------------------------------------------------------------------------------------- shapes and padding

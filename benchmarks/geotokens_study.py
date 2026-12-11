@@ -285,13 +285,17 @@ def _laplacian_2d(field: np.ndarray, t: np.ndarray, x: np.ndarray, **_: Any) -> 
     The package's built-in residuals are the (time, space) operators of a 1-D conservation law; a steady 2-D
     conduction field needs its own, and the gate accepts one rather than guessing. Second-order central differences,
     edges left to the boundary gate.
+
+    The differences are **undivided** — ``u[i+1] - 2u[i] + u[i-1]``, which is ``h**2`` times the second derivative —
+    because the gate normalises the residual by the field's own *undivided* first differences. Returning the divided
+    Laplacian instead would make the reported ratio carry a ``1/h`` that has nothing to do with how well the model
+    resolves the equation; with the natural scaling the ratio is ``h * |grad^2 T| / |grad T|``, which is zero for the
+    exact harmonic solution and order one on a field whose error is of the field's own size, whatever the lattice.
     """
     u = np.asarray(field, dtype=np.float64)
-    dx, dy = float(x[1] - x[0]), float(t[1] - t[0])
-    d2x = (u[1:-1, 2:] - 2 * u[1:-1, 1:-1] + u[1:-1, :-2]) / dx ** 2
-    d2y = (u[2:, 1:-1] - 2 * u[1:-1, 1:-1] + u[:-2, 1:-1]) / dy ** 2
     out = np.zeros_like(u)
-    out[1:-1, 1:-1] = d2x + d2y
+    out[1:-1, 1:-1] = ((u[1:-1, 2:] - 2 * u[1:-1, 1:-1] + u[1:-1, :-2])
+                       + (u[2:, 1:-1] - 2 * u[1:-1, 1:-1] + u[:-2, 1:-1]))
     return out
 
 

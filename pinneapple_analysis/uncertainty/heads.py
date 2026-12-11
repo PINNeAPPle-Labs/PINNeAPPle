@@ -30,6 +30,17 @@ adapted here (no second implementation, no new estimator):
     any object whose ``predict`` takes ``return_std=True`` (``ParametricPOD`` with ``regressor="gpr"``,
     ``sklearn.gaussian_process``, ...) or with a bare ``(X) -> (mean, std)`` callable.
 
+``"laplace"`` (:class:`~pinneapple_analysis.uncertainty.laplace.LaplaceHead`)
+    A post-hoc Laplace posterior over the trained weights -- last-layer by default, diagonal Fisher with
+    ``scope="all"`` -- through :class:`~pinneapple_analysis.uncertainty.laplace.LaplaceUQ`. No retraining and no
+    extra models: one pass over the calibration split. Pass ``output_scale=`` the ansatz's distance function when
+    the model carries a **hard** constraint, so the width shrinks where the constraint pins the output.
+
+``"residual"`` (:class:`~pinneapple_analysis.uncertainty.physics_residual.ResidualScaleHead`)
+    The model's own PDE residual as the local scale, calibrated conformally
+    (:class:`~pinneapple_analysis.uncertainty.physics_residual.ResidualScaleHead`). Takes ``residual_fn=``, a
+    callable ``X -> residual``; the only method here that is *local* without being built from weight spread.
+
 None of these is calibrated by construction: an ensemble spread is epistemic, dropout spread is neither aleatoric
 nor epistemic in a precise sense, and a GP's posterior is only as good as its kernel. Measuring the coverage on
 unseen data (``pinneapple_lab.uq.coverage_check``, ``pinneapple_analysis.uncertainty.calibration``) is what turns a
@@ -60,7 +71,7 @@ __all__ = [
 ]
 
 METHODS = {"ensemble": "EnsembleHead", "mc_dropout": "MCDropoutHead", "conformal": "ConformalHead",
-           "gp": "GPHead"}
+           "gp": "GPHead", "laplace": "LaplaceHead", "residual": "ResidualScaleHead"}
 
 
 def _z(level: float) -> float:
@@ -260,9 +271,64 @@ class GPHead(MeanStdHead):
         return mean, np.maximum(std, 0.0)
 
 
+def _predictor(model: Any) -> Any:
+    """``X -> NumPy`` for a torch module (``eval()``, no grad) or for a callable already at the NumPy level.
+
+    The residual head and the conformal head both call the model with a NumPy array, which an ``nn.Module`` does not
+    accept; wrapping here keeps the two heads usable with the same object the other heads take.
+    """
+    import torch
+    if not isinstance(model, torch.nn.Module):
+        return model
+
+    def predict(X: Any) -> np.ndarray:
+        model.eval()
+        dtype = next((p.dtype for p in model.parameters()), torch.float32)
+        with torch.no_grad():
+            return _np(model(torch.as_tensor(np.asarray(X, dtype=float), dtype=dtype)))
+
+    return predict
+
+
+def _laplace_head(model: Any, *, X_cal: Any = None, y_cal: Any = None, level: float = 0.9,
+                  output_scale: Any = None, config: Any = None, **kwargs: Any) -> MeanStdHead:
+    """``LaplaceHead`` fitted on ``(X_cal, y_cal)``; ``kwargs`` go to ``LaplaceConfig`` (``scope=``,
+    ``prior_precision=``, ``noise_variance=``, ``max_fit_points=``)."""
+    from pinneapple_analysis.uncertainty.laplace import LaplaceConfig, LaplaceHead, LaplaceUQ
+    if X_cal is None or y_cal is None:
+        raise ValueError("method='laplace' needs X_cal= and y_cal= (the split the posterior is fitted on)")
+    cfg = config if config is not None else LaplaceConfig(**kwargs)
+    return LaplaceHead(uq=LaplaceUQ(model, cfg, output_scale=output_scale).fit(X_cal, y_cal), level=level)
+
+
+def _residual_head(model: Any, *, residual_fn: Any = None, X_cal: Any = None, y_cal: Any = None,
+                   alpha: float | None = None, level: float | None = None, floor_ratio: float = 1e-2,
+                   **kwargs: Any) -> MeanStdHead:
+    """``ResidualScaleHead`` over the point predictor ``model``, calibrated on ``(X_cal, y_cal)``.
+
+    The head's own level is ``1 - alpha``, so ``level=`` (the argument every other head takes) is accepted and
+    turned into ``alpha``; giving both and having them disagree is an error rather than a silent preference.
+    """
+    from pinneapple_analysis.uncertainty.physics_residual import (
+        ResidualScaleConfig,
+        ResidualScaleHead,
+    )
+    if residual_fn is None:
+        raise ValueError("method='residual' needs residual_fn= (X -> the PDE residual at each point)")
+    if X_cal is None or y_cal is None:
+        raise ValueError("method='residual' needs X_cal= and y_cal= (the split the scale is calibrated on)")
+    if level is not None:
+        if alpha is not None and abs((1.0 - float(level)) - float(alpha)) > 1e-12:
+            raise ValueError(f"level={level} and alpha={alpha} disagree: the head's level is 1 - alpha")
+        alpha = 1.0 - float(level)
+    cfg = ResidualScaleConfig(alpha=0.1 if alpha is None else float(alpha), floor_ratio=floor_ratio, **kwargs)
+    return ResidualScaleHead(predict=_predictor(model), residual_fn=residual_fn, config=cfg).fit(X_cal, y_cal)
+
+
 def build_head(method: str, **kwargs: Any) -> MeanStdHead:
-    """Build the head of ``method`` (``"ensemble"``, ``"mc_dropout"``, ``"conformal"``, ``"gp"``) with ``kwargs``
-    (``members=``, ``model=``, ``gp=``, ``n_samples=``, ``level=`` ...)."""
+    """Build the head of ``method`` (``"ensemble"``, ``"mc_dropout"``, ``"conformal"``, ``"gp"``, ``"laplace"``,
+    ``"residual"``) with ``kwargs`` (``members=``, ``model=``, ``gp=``, ``n_samples=``, ``level=``, ``X_cal=``,
+    ``y_cal=``, ``residual_fn=`` ...)."""
     if method == "ensemble":
         return EnsembleHead(**kwargs)
     if method == "mc_dropout":
@@ -271,6 +337,10 @@ def build_head(method: str, **kwargs: Any) -> MeanStdHead:
         return ConformalHead(**kwargs)
     if method == "gp":
         return GPHead(**kwargs)
+    if method == "laplace":
+        return _laplace_head(**kwargs)
+    if method == "residual":
+        return _residual_head(**kwargs)
     raise ValueError(f"unknown uncertainty method {method!r}; use one of {sorted(METHODS)}")
 
 
@@ -279,7 +349,8 @@ def mean_std(model: Any, X: Any, method: str = "mc_dropout", **kwargs: Any) -> t
 
     ``method="ensemble"`` takes ``members=[...]``; ``"conformal"`` takes ``X_cal=`` and ``y_cal=`` (it calibrates
     first); ``"gp"`` takes ``gp=`` or expects ``model`` itself to be the GP; ``"mc_dropout"`` takes ``n_samples=``
-    and ``dropout_p=``.
+    and ``dropout_p=``; ``"laplace"`` takes ``X_cal=``, ``y_cal=`` and optionally ``scope=`` / ``output_scale=``;
+    ``"residual"`` takes ``residual_fn=``, ``X_cal=`` and ``y_cal=``.
     """
     if method == "ensemble":
         members = kwargs.pop("members", None)
@@ -297,6 +368,8 @@ def mean_std(model: Any, X: Any, method: str = "mc_dropout", **kwargs: Any) -> t
         h = GPHead(gp=kwargs.pop("gp", model), **kwargs)
     elif method == "mc_dropout":
         h = MCDropoutHead(model=model, **kwargs)
+    elif method in ("laplace", "residual"):
+        h = build_head(method, model=model, **kwargs)
     else:
         raise ValueError(f"unknown uncertainty method {method!r}; use one of {sorted(METHODS)}")
     return h.mean_std(X)

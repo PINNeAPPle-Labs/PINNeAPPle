@@ -95,8 +95,9 @@ __all__ = [
     "assess_uncertainty",
 ]
 
-#: Every method the framework can be fitted with: the four adapters of
-#: :mod:`pinneapple_analysis.uncertainty.heads` and ``"aleatoric"``, a model's own variance head.
+#: Every method the framework can be fitted with: the adapters of
+#: :mod:`pinneapple_analysis.uncertainty.heads` -- ensemble, MC dropout, conformal, Gaussian process, Laplace and
+#: the physics-residual scale -- and ``"aleatoric"``, a model's own variance head.
 METHODS = (*sorted(HEAD_METHODS), "aleatoric")
 
 
@@ -435,8 +436,10 @@ class UQFramework:
         """Fit the head of ``method`` on ``(X_cal, y_cal)`` and, when ``X_ref`` is given, the domain on it.
 
         ``method`` is one of :data:`METHODS`. ``model`` is the single model of ``"mc_dropout"``, ``"conformal"``,
-        ``"gp"`` and ``"aleatoric"``; ``"ensemble"`` takes ``members=[...]`` (or a list as ``model``). For ``"gp"``
-        the model is anything with ``predict(X, return_std=True)`` (or ``gp=`` may be given instead). ``X_ref`` fits
+        ``"gp"``, ``"laplace"``, ``"residual"`` and ``"aleatoric"``; ``"ensemble"`` takes ``members=[...]`` (or a
+        list as ``model``). For ``"gp"`` the model is anything with ``predict(X, return_std=True)`` (or ``gp=`` may
+        be given instead); for ``"laplace"`` and ``"residual"`` it is the trained network, and both are fitted on
+        ``(X_cal, y_cal)`` -- no retraining and no extra models. ``X_ref`` fits
         the applicability domain; a field input ``(cases, points, channels)`` is flattened for it. The
         calibration split must be data the model was **not trained on**: it is what the conformal quantile and the
         recalibration are fitted to, and :meth:`assess` later measures on a third, independent split.
@@ -461,6 +464,10 @@ class UQFramework:
             head = ConformalHead(model=model, level=level, **head_kwargs).calibrate(X_cal, y_cal)
         elif method == "gp":
             head = GPHead(gp=head_kwargs.pop("gp", model), level=level, **head_kwargs)
+        elif method in ("laplace", "residual"):
+            # both are fitted on the calibration split, so it goes to the builder; "laplace" takes scope=,
+            # prior_precision= and output_scale=, "residual" takes residual_fn= and alpha=
+            head = build_head(method, model=model, level=level, X_cal=X_cal, y_cal=y_cal, **head_kwargs)
         else:
             head = build_head(method, model=model, level=level, **head_kwargs)
 
@@ -481,6 +488,12 @@ class UQFramework:
                                    "exchangeability": "the calibration and the evaluation cases must be "
                                                       "exchangeable; a split by design or by geometry is what makes "
                                                       "that plausible, and a region they do not cover is unprotected"}
+        elif method == "laplace":
+            # what the posterior was fitted to, and whether the ansatz's scale was folded into the Jacobian
+            fitted["laplace"] = {**head.uq.fit_record.to_dict(),
+                                 "output_scale": head.uq.output_scale is not None}
+        elif method == "residual":
+            fitted["residual"] = head.to_dict()
         domain = None
         if X_ref is not None:
             ref = np.asarray(_np(X_ref), dtype=float)

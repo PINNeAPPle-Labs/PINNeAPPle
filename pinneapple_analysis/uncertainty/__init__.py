@@ -68,6 +68,21 @@ Unified interface
     Single entry-point for all methods.  Supported *method* values:
     ``"mc_dropout"``, ``"ensemble"``, ``"aleatoric"``, ``"decompose"``.
 
+Post-hoc posteriors and physics-based scales (no retraining, no extra models)
+----------------------------------------------------------------------------
+``LaplaceUQ`` / ``LaplaceConfig`` / ``select_prior_precision``
+    A Laplace posterior over a trained network's weights: a dense last-layer inverse (the last-layer Bayesian
+    inference of Snoek et al. 2015 and Kristiadi et al. 2020) or a diagonal Fisher over every weight. ``output_scale``
+    folds a hard-constraint ansatz into the design, so the width vanishes exactly where the constraint is imposed
+    (``laplace``).
+``ResidualScaleHead`` / ``residual_magnitude``
+    The PINN's own PDE residual as the local scale of its error, calibrated split-conformally, with the floor that
+    keeps the scale finite where the residual vanishes (``physics_residual``).
+``run_benchmark`` / ``BenchmarkConfig``
+    The comparative benchmark behind those two: a manufactured problem, a soft and a hard constraint, seven
+    estimators on one calibration and one test split, scored on cost, latency, coverage, calibration, PDE residual
+    and boundary violation (``constrained_benchmark``, and ``docs/dev/UQ_RESTRICOES.md`` for the measured numbers).
+
 ``MeanStdHead`` / ``build_head`` / ``mean_std``
     One contract for the four estimates -- deep ensemble, MC dropout, split conformal, Gaussian process: ``(mean,
     std)`` and ``intervals(X)`` as NumPy arrays, whatever estimate is behind it (``heads``).
@@ -110,6 +125,14 @@ from pinneapple_analysis.uncertainty.applicability import (
 from pinneapple_analysis.uncertainty.calibration import CalibrationMetrics
 from pinneapple_analysis.uncertainty.conformal import ConformalPredictor
 from pinneapple_analysis.uncertainty.conformal_study import ConformalStudy, conformal_study
+from pinneapple_analysis.uncertainty.constrained_benchmark import (
+    BenchmarkConfig,
+    BenchmarkResult,
+    BenchmarkRow,
+    ManufacturedCase,
+    plot_benchmark,
+    run_benchmark,
+)
 from pinneapple_analysis.uncertainty.core import UQResult, uq_predict
 from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
@@ -133,8 +156,22 @@ from pinneapple_analysis.uncertainty.heads import (
     build_head,
     mean_std,
 )
+from pinneapple_analysis.uncertainty.laplace import (
+    LaplaceConfig,
+    LaplaceFit,
+    LaplaceHead,
+    LaplaceUQ,
+    last_linear_layer,
+    select_prior_precision,
+)
 from pinneapple_analysis.uncertainty.mc_dropout import MCDropout, MCDropoutConfig, MCDropoutWrapper
 from pinneapple_analysis.uncertainty.pce import PCEResult, polynomial_chaos
+from pinneapple_analysis.uncertainty.physics_residual import (
+    ResidualScaleConfig,
+    ResidualScaleHead,
+    residual_magnitude,
+    residual_scale_study,
+)
 from pinneapple_analysis.uncertainty.prediction import (
     GuardedPredictor,
     OutsideEnvelope,
@@ -250,6 +287,25 @@ __all__ = [
     "route_cases",
     "routing_summary",
     "uncertainty_study",
+    # Laplace / last-layer Bayesian inference over a trained network (no retraining)
+    "LaplaceConfig",
+    "LaplaceFit",
+    "LaplaceHead",
+    "LaplaceUQ",
+    "last_linear_layer",
+    "select_prior_precision",
+    # Uncertainty read off the physics residual, conformally calibrated
+    "ResidualScaleConfig",
+    "ResidualScaleHead",
+    "residual_magnitude",
+    "residual_scale_study",
+    # The comparative benchmark of the estimators above, on a hard and a soft constraint
+    "BenchmarkConfig",
+    "BenchmarkResult",
+    "BenchmarkRow",
+    "ManufacturedCase",
+    "run_benchmark",
+    "plot_benchmark",
     # The one framework: fit, predict, measure, gate, propagate, decide
     "UQFramework",
     "UQAcceptance",

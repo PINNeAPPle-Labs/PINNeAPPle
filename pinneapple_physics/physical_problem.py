@@ -372,6 +372,24 @@ class PhysicalProblem:
 
         return problem_backend(self, backend, **options)
 
+    def parity(self, other: str = "jax", *, reference: str = "torch", **options: Any) -> Any:
+        """Compare two engines on this problem at one parameter tree: the same physics, differentiated twice.
+
+        The training backends build different networks per engine, so their losses are not comparable number for
+        number. This is the part that *must* be identical, and it is checked element by element::
+
+            report = problem.parity()                  # torch as the reference, jax under test, float64
+            report.agrees                              # every number within report.tolerance
+            print(report.table())                      # per-term losses and per-parameter gradients
+
+        ``options`` are :func:`pinneapple_neural.backend_parity.parity`'s (``seed``, ``n_points``, ``tolerance``,
+        ``hidden_dim``, ``n_layers``, ...). A missing engine package, or a PDE kind the shared residual does not
+        build, is refused by name before any number is computed.
+        """
+        from pinneapple_neural.backend_parity import parity
+
+        return parity(self, reference=reference, other=other, **options)
+
     # ------------------------------------------------------------------ units (#110)
     def unit_names(self) -> list[str]:
         """Every name in the problem that can carry a unit: coordinates, fields and parameters."""

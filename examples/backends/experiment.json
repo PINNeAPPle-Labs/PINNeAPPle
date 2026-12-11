@@ -1,0 +1,96 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/backends",
+ "title": "One problem, two engines: PyTorch and JAX on the same physics, with the parity evidence",
+ "description": "The training backends compared without conflating two different questions. problem.parity() hands one parameter tree to torch and to JAX and compares every loss term, every parameter gradient and the forward field in float64, so agreement there is a statement about arithmetic (measured 4.5e-16). Then each engine trains the same benchmark case at the same budget and is scored against its closed form, inside the training window and outside it, which compares engines and not implementations. Both artifacts save to their own format and reload through pinneapple_neural.model_provider.load.",
+ "domain": "validation and benchmarks",
+ "methods": [
+  "PINN"
+ ],
+ "modules": [
+  "pinneapple",
+  "pinneapple_neural.backend_parity",
+  "pinneapple_neural.model_provider",
+  "pinneapple_neural.problem_backends",
+  "pinneapple_neural.residual_engines",
+  "pinneapple_tools.benchmark_suite.cases"
+ ],
+ "params": {
+  "case": "02 heat_2d",
+  "epochs": 60,
+  "n_collocation": 256,
+  "seed": 0
+ },
+ "scripts": [
+  "01_one_problem_two_engines.py"
+ ],
+ "metrics": [
+  {
+   "name": "parity_max_relative_difference",
+   "value": 4.471e-16,
+   "unit": "",
+   "how": "problem.parity(n_points=64): worst relative difference over the loss terms, the parameter gradients and the forward field, float64, seed 0 (_out/parity.json)"
+  },
+  {
+   "name": "in_domain_relative_l2_pytorch",
+   "value": 0.3289,
+   "unit": "",
+   "how": "registry modified_mlp trained 60 epochs, n_collocation 256, seed 0, scored on the case's closed form inside the training window (_out/engines.json)"
+  },
+  {
+   "name": "in_domain_relative_l2_jax",
+   "value": 0.2436,
+   "unit": "",
+   "how": "Fourier + tanh MLP trained 60 epochs, n_collocation 256, seed 0, same closed form and same points (_out/engines.json)"
+  },
+  {
+   "name": "seconds_per_epoch_pytorch",
+   "value": 0.0162,
+   "unit": "s",
+   "how": "wall clock of the 60-epoch run on this machine (Apple arm64, CPU), divided by the epochs; no compilation in this path (_out/engines.json)"
+  },
+  {
+   "name": "seconds_per_epoch_jax",
+   "value": 0.1017,
+   "unit": "s",
+   "how": "wall clock of the same 60-epoch run with jit=True, compilation included and amortised over 60 epochs, on the same machine (_out/engines.json)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "the two engines compute the same loss, the same gradients and the same field within 1e-8",
+   "passed": true
+  },
+  {
+   "name": "each engine's artifact reloads through the one model provider door",
+   "passed": true
+  }
+ ],
+ "files": {
+  "figures": [],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "_out/engines.json",
+   "_out/heat_2d.npz",
+   "_out/heat_2d.pt",
+   "_out/parity.json",
+   "_out/parity.md"
+  ]
+ },
+ "links": {
+  "script": "examples/backends/01_one_problem_two_engines.py",
+  "guide": "docs/guides/backends.md",
+  "benchmark": "benchmarks/backend_parity.py"
+ },
+ "references": [],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "register",
+  "methods": "curated",
+  "git": "cbb8d8a16"
+ },
+ "cinema": {},
+ "quality": {}
+}

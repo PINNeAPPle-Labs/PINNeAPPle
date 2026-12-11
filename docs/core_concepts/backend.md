@@ -85,4 +85,16 @@ solves a finite-difference Poisson problem and differentiates its objective with
 engines (values agree to 1e-10 relative, gradients to 1e-8). Add an engine (CUDA kernels, an FEM or FVM code, an external
 solver) with `register_backend("name", MyBackend)`, where `MyBackend` subclasses `PhysicsBackend` and implements the
 operations it supports; the rest raise `NotImplementedError`. `jax` is optional and enabled with x64 when first used.
-Existing PINN code paths are not yet ported to this interface: today it is the contract new kernel code uses.
+
+## The PINN path uses a narrower engine interface
+
+`PhysicsBackend` is the array/algebra contract that kernel code is written against. The PINN training path does not go
+through it: a residual needs the *network's* derivatives (Jacobian and Hessian at every collocation point) and the
+gradient of a scalar loss with respect to a parameter tree — a smaller, more specific interface,
+`pinneapple_neural.residual_engines.MLEngine`, with `JaxMLEngine` and `TorchMLEngine` behind it.
+
+That is what makes the two training backends comparable at all: the forward pass and the PDE residual are written once
+over that interface, so `problem.parity()` evaluates the *same* function on both engines and reports the difference per
+loss term and per parameter gradient (about 5e-16 relative in float64). What the engines build during *training* still
+differs — torch trains the registry MLP, JAX a tanh stack — and [the backends guide](../guides/backends.md) keeps those
+two claims apart and publishes the measured cost of each engine on a CPU.

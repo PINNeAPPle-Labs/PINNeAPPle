@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Registry and catalog for neural operator model family."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -10,14 +11,13 @@ from .chebyshev import (
     HadamardDeepONet,
 )
 from .deeponet import DeepONet
+from .fno import FNO2d, FNO3d, FourierNeuralOperator
 from .geotokens import GeometryTokenOperator
-from .fno import FourierNeuralOperator, FNO2d, FNO3d
 from .gno import GalerkinNeuralOperator
 from .ms_deeponet import MultiScaleDeepONet
 from .pino import PhysicsInformedNeuralOperator
-from .uno import UniversalUNO
 from .transolver import Transolver, TransolverLite
-
+from .uno import UniversalUNO
 
 _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     "deeponet": DeepONet,

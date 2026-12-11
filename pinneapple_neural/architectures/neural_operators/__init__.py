@@ -1,29 +1,29 @@
 from .base import NeuralOperatorBase, OperatorOutput
-from .registry import NeuralOperatorCatalog
-from .fno import FourierNeuralOperator, FNO2d, MLPFNOSurrogate
-from .transolver import Transolver, TransolverLite, PhysicsAttention
-from .geotokens import GeometryTokenOperator, ModulatedPositionalEncoding
 from .chebyshev import (
-    ChebyshevPolynomialNeuralOperator,
     ChebyshevBranchOperator,
+    ChebyshevPolynomialNeuralOperator,
     HadamardDeepONet,
     ModulatedPolynomialLayer,
     chebyshev_basis,
     chebyshev_features,
 )
+from .fno import FNO2d, FourierNeuralOperator, MLPFNOSurrogate
+from .geotokens import GeometryTokenOperator, ModulatedPositionalEncoding
+from .registry import NeuralOperatorCatalog
+from .transolver import PhysicsAttention, Transolver, TransolverLite
 
 # Noether (Emmi AI) — optional; None if emmiai-noether is not installed
 try:
     from .noether_bridge import (
-        NoetherUPT,
         NoetherABUPT,
-        NoetherTransformer,
-        NoetherTransolver,
-        NoetherAeroUPT,
         NoetherAeroABUPT,
         NoetherAeroTransformer,
         NoetherAeroTransolver,
+        NoetherAeroUPT,
         NoetherModelConfig,
+        NoetherTransformer,
+        NoetherTransolver,
+        NoetherUPT,
     )
 except Exception:
     NoetherUPT = None                # type: ignore

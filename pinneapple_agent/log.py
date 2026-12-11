@@ -51,9 +51,11 @@ class ToolCall:
         return [c for c in out if isinstance(c, dict)] if isinstance(out, list) else []
 
     def to_dict(self) -> dict[str, Any]:
+        # the time is recorded at the precision every document prints it at, so the number in the report is the
+        # number in the log and not a rounding of it (auditing against a rounded copy is a coin toss).
         return {"step": self.step, "tool": self.tool, "inputs": to_jsonable(self.inputs, digits=6),
                 "why": self.why, "ok": self.ok, "decision": self.decision, "error": self.error,
-                "seconds": round(self.seconds, 3), "output": to_jsonable(self.output, digits=6)}
+                "seconds": round(self.seconds, 2), "output": to_jsonable(self.output, digits=6)}
 
     def line(self) -> str:
         status = "ok" if self.ok else "FAILED"

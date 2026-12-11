@@ -585,6 +585,7 @@ packages = [
   "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
   "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
   "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
+  "pinneapple_agent",        # engineering agent: typed, audited tools over the study, the solver and the trust layer
   "pinneapple_estimators",   # one estimator contract: sklearn/torch/tabular behind fit/predict/save/load (#1950)
 
   # ── arena + compatibility shims ───────────────────────────────────────────
@@ -653,6 +654,7 @@ include = [
   "pinneapple_condense/**",
   "pinneapple_query/**",
   "pinneapple_intent/**",
+  "pinneapple_agent/**",
   "pinneapple_arena/**",
   "pinneapple_models/**",
   "pinneapple_train/**",

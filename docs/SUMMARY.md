@@ -192,6 +192,7 @@
     * [Self-modifying brick builds](guides/interlocking_bricks.md)
     * [Design from intent: a goal in words to a verified design](guides/design_from_intent.md)
     * [Text to simulation: a sentence to a verified, replayable study](guides/intent_to_study.md)
+    * [The engineering agent: a request, six typed tools, one report the trust layer signs off](guides/engineering_agent.md)
     * [The pipeline advisor: a problem in words, the study pipeline out](guides/pipeline_advisor.md)
     * [Chain of whys: why each element of a design exists, computed](guides/chain_of_whys.md)
     * [Autonomous Physics Lab: an AI that manages evidence for engineering decisions](guides/autonomous_lab.md)

@@ -206,6 +206,7 @@ def test_the_design_question_is_read_from_the_request_and_confirmed_on_the_solve
     assert optimum.output["meets_limit"] is True
     assert optimum.output["optimum_contract_id"] != run.report.contract_id, "the optimum is its own contract"
     assert run.decision == APPROVED
+    assert run.report.unsupported == (), "the wall-clock times the report prints are the ones the log recorded"
     assert any("design" in c["name"].lower() or "optimum" in c["name"].lower() for c in run.report.checks)
 
 

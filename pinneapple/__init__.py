@@ -850,6 +850,8 @@ _SUBMODULES = {
     "potential":  "pinneapple_physics.potential",
     # plugins installed from packages (the `pinneapple.plugins` entry point): list, inspect, doctor, enable, disable
     "plugins":    "pinneapple_plugins",
+    # engineering agent: a request in words -> typed, audited tool calls -> a report the trust layer decides (#163)
+    "agent":      "pinneapple_agent",
 }
 
 # Lazy functions: resolved on first access, so ``import pinneapple`` does not
@@ -905,6 +907,8 @@ _LAZY_ATTRS = {
     "PhysicsTensor": ("pinneapple_core.physics_tensor", "PhysicsTensor"),
     "study": ("pinneapple_intent", "study"),
     "compile_study": ("pinneapple_intent", "compile_study"),
+    # the whole engineering agent in one call: pp.engineering_agent("...") -> AgentRun (#163)
+    "engineering_agent": ("pinneapple_agent", "run_agent"),
     # a problem in words -> the study pipeline it needs, as a diagram and as JSON (pinneapple_advisor)
     "advise": ("pinneapple_advisor", "advise"),
     "PhysicsModule": ("pinneapple_core.module", "PhysicsModule"),

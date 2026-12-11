@@ -104,6 +104,14 @@ from pinneapple_analysis.uncertainty.applicability import (
 from pinneapple_analysis.uncertainty.calibration import CalibrationMetrics
 from pinneapple_analysis.uncertainty.conformal import ConformalPredictor
 from pinneapple_analysis.uncertainty.conformal_study import ConformalStudy, conformal_study
+from pinneapple_analysis.uncertainty.constrained_benchmark import (
+    BenchmarkConfig,
+    BenchmarkResult,
+    BenchmarkRow,
+    ManufacturedCase,
+    plot_benchmark,
+    run_benchmark,
+)
 from pinneapple_analysis.uncertainty.core import UQResult, uq_predict
 from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
@@ -119,8 +127,22 @@ from pinneapple_analysis.uncertainty.heads import (
     build_head,
     mean_std,
 )
+from pinneapple_analysis.uncertainty.laplace import (
+    LaplaceConfig,
+    LaplaceFit,
+    LaplaceHead,
+    LaplaceUQ,
+    last_linear_layer,
+    select_prior_precision,
+)
 from pinneapple_analysis.uncertainty.mc_dropout import MCDropout, MCDropoutConfig, MCDropoutWrapper
 from pinneapple_analysis.uncertainty.pce import PCEResult, polynomial_chaos
+from pinneapple_analysis.uncertainty.physics_residual import (
+    ResidualScaleConfig,
+    ResidualScaleHead,
+    residual_magnitude,
+    residual_scale_study,
+)
 from pinneapple_analysis.uncertainty.prediction import (
     GuardedPredictor,
     OutsideEnvelope,
@@ -236,4 +258,23 @@ __all__ = [
     "route_cases",
     "routing_summary",
     "uncertainty_study",
+    # Laplace / last-layer Bayesian inference over a trained network (no retraining)
+    "LaplaceConfig",
+    "LaplaceFit",
+    "LaplaceHead",
+    "LaplaceUQ",
+    "last_linear_layer",
+    "select_prior_precision",
+    # Uncertainty read off the physics residual, conformally calibrated
+    "ResidualScaleConfig",
+    "ResidualScaleHead",
+    "residual_magnitude",
+    "residual_scale_study",
+    # The comparative benchmark of the estimators above, on a hard and a soft constraint
+    "BenchmarkConfig",
+    "BenchmarkResult",
+    "BenchmarkRow",
+    "ManufacturedCase",
+    "run_benchmark",
+    "plot_benchmark",
 ]

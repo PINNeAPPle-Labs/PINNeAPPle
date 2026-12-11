@@ -10,7 +10,9 @@ Three layers, on purpose:
   optional DXF per geometry whose shape descriptor becomes further design channels (:mod:`.geometry`);
 * the **experiment** — ``run_experiment``: several architectures, equal wall-clock budget, repeated seeds, and the run
   filed on disk as config + metrics + leaderboard + report (:mod:`.experiment`), with the architecture table of
-  :mod:`.library`, which bridges PhysicsNeMo instead of reimplementing it (:mod:`.external`).
+  :mod:`.library`, which bridges PhysicsNeMo instead of reimplementing it (:mod:`.external`);
+* the **corpus** — ``build_physics_family``: three physics families whose ground truth is a closed-form solution,
+  generated here so a study needs no solver and no download (:mod:`.physics_corpus`).
 
     from pinneapple_arena.fieldbench import (FieldSample, FieldDataset, normalize_geometry, subsample_nodes,
                                              run_benchmark, build_model_specs, write_report,
@@ -40,6 +42,9 @@ from .metrics import (
                       score_model,
 )
 from .models import OperatorSetAdapter, available_models, build_model_specs
+from .physics_corpus import FAMILIES as PHYSICS_FAMILIES
+from .physics_corpus import build_family as build_physics_family
+from .physics_corpus import evaluate_on_grid as evaluate_physics_on_grid
 from .presets import PRESETS, BenchmarkPreset
 from .presets import describe as describe_benchmarks
 from .presets import preset as benchmark_preset
@@ -61,5 +66,6 @@ __all__ = ["FieldSample", "FieldDataset", "normalize_geometry", "subsample_nodes
            "paired_bootstrap", "model_cost", "leaderboard", "score_model", "ModelScore", "PatchwiseProtocol",
            "OpenDatasetSpec", "OpenDatasetError", "ExperimentSettings", "run_experiment", "aggregate",
            "catalog_architectures", "resolve_architectures",
+           "PHYSICS_FAMILIES", "build_physics_family", "evaluate_physics_on_grid",
            "read_outline", "shape_descriptor", "boundary_points", "Outline", "UnsupportedDxf",
            "BenchmarkPreset", "PRESETS", "benchmark_preset", "describe_benchmarks"]

@@ -1,16 +1,16 @@
-from __future__ import annotations
 """Registry and catalog for autoencoder model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .base import AEBase
-from .dense_ae import DenseAutoencoder
 from .ae_2d import Autoencoder2D
-from .vae import VariationalAutoencoder
+from .ae_rom_hybrid import AEROMHybrid
+from .base import AEBase
+from .conservation_latent import ConservationConstrainedAutoencoder
+from .dense_ae import DenseAutoencoder
 from .kae import KAEAutoencoder
 from .koopman_pi_ae import PhysicsInformedKoopmanAutoencoder
-from .ae_rom_hybrid import AEROMHybrid
-
+from .vae import VariationalAutoencoder
 
 _REGISTRY: dict[str, type[AEBase]] = {
     "dense_ae": DenseAutoencoder,
@@ -31,6 +31,10 @@ _REGISTRY: dict[str, type[AEBase]] = {
 
     "ae_rom_hybrid": AEROMHybrid,
     "rom_hybrid": AEROMHybrid,
+
+    "conservation_ae": ConservationConstrainedAutoencoder,
+    "conservation_rom": ConservationConstrainedAutoencoder,
+    "latent_conservation": ConservationConstrainedAutoencoder,
 }
 
 def register_into_global() -> None:

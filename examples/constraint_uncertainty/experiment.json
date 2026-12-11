@@ -1,0 +1,639 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/constraint_uncertainty",
+ "title": "Uncertainty under hard and soft physics constraints",
+ "description": "Seven uncertainty estimators (last-layer Laplace, diagonal Laplace, MC dropout, split conformal, conformal on the PDE residual, ensembles of 3 and 5) on one PINN with a soft and one with a hard boundary condition, scored on cost, latency, coverage, calibration and physics violation against a manufactured exact solution.",
+ "domain": "uncertainty quantification",
+ "methods": [
+  "pinneapple_analysis.uncertainty.constrained_benchmark",
+  "pinneapple_analysis.uncertainty.laplace",
+  "pinneapple_analysis.uncertainty.physics_residual",
+  "pinneapple_physics.symbolic_pde.bc.HardBC"
+ ],
+ "modules": [
+  "pinneapple_analysis.uncertainty",
+  "pinneapple_physics"
+ ],
+ "params": {
+  "case": "poisson_1d_lift",
+  "epochs": 300,
+  "seed": 0,
+  "alpha": 0.1,
+  "n_cal": 128,
+  "n_test": 300,
+  "n_boundary": 120,
+  "mc_samples": 16,
+  "hidden_dim": 32,
+  "n_layers": 3
+ },
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [
+  {
+   "name": "soft_laplace_last_layer_coverage",
+   "value": 0.38666666666666666,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_laplace_last_layer_mean_width",
+   "value": 0.007921320217853578,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_laplace_last_layer_ece",
+   "value": 0.42911111111111117,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_laplace_last_layer_train_time",
+   "value": 2.7927855419984553,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_laplace_last_layer_latency_ms_per_1k",
+   "value": 0.006276166008319706,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_laplace_last_layer_boundary_width_ratio",
+   "value": 2.1537074618890752,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_laplace_diagonal_coverage",
+   "value": 1.0,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_laplace_diagonal_mean_width",
+   "value": 0.012504836758131853,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_laplace_diagonal_ece",
+   "value": 0.3581111111111111,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_laplace_diagonal_train_time",
+   "value": 2.7927855419984553,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_laplace_diagonal_latency_ms_per_1k",
+   "value": 0.5288715409988072,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_laplace_diagonal_boundary_width_ratio",
+   "value": 0.9964279721530455,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_mc_dropout_coverage",
+   "value": 0.9733333333333334,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_mc_dropout_mean_width",
+   "value": 0.037429084833711386,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_mc_dropout_ece",
+   "value": 0.1851111111111111,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_mc_dropout_train_time",
+   "value": 2.7927855419984553,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_mc_dropout_latency_ms_per_1k",
+   "value": 0.07122204100596718,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_mc_dropout_boundary_width_ratio",
+   "value": 1.0362400021754583,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_conformal_coverage",
+   "value": 0.8633333333333333,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_conformal_mean_width",
+   "value": 0.011812365370967637,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_conformal_ece",
+   "value": 0.3791111111111112,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_conformal_train_time",
+   "value": 2.7927855419984553,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_conformal_latency_ms_per_1k",
+   "value": 0.0013561249943450093,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_conformal_boundary_width_ratio",
+   "value": 1.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_conformal_residual_coverage",
+   "value": 0.8833333333333333,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_conformal_residual_mean_width",
+   "value": 0.05715110366481466,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_conformal_residual_ece",
+   "value": 0.19577777777777777,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_conformal_residual_train_time",
+   "value": 2.7927855419984553,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_conformal_residual_latency_ms_per_1k",
+   "value": 0.009943125012796372,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_conformal_residual_boundary_width_ratio",
+   "value": 7.758835657232365,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_ensemble_3_coverage",
+   "value": 0.10333333333333333,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_ensemble_3_mean_width",
+   "value": 0.004020224330463916,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_ensemble_3_ece",
+   "value": 0.4808888888888889,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_ensemble_3_train_time",
+   "value": 10.126697333995253,
+   "unit": "s",
+   "how": "wall time of the 3 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_ensemble_3_latency_ms_per_1k",
+   "value": 0.0040785000019241124,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_ensemble_3_boundary_width_ratio",
+   "value": 1.8731920547485044,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "soft_ensemble_5_coverage",
+   "value": 0.26,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "soft_ensemble_5_mean_width",
+   "value": 0.008175873976665894,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "soft_ensemble_5_ece",
+   "value": 0.46888888888888886,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "soft_ensemble_5_train_time",
+   "value": 16.800466125976527,
+   "unit": "s",
+   "how": "wall time of the 5 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "soft_ensemble_5_latency_ms_per_1k",
+   "value": 0.007179707987233996,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "soft_ensemble_5_boundary_width_ratio",
+   "value": 0.9398626147121469,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_laplace_last_layer_coverage",
+   "value": 0.43666666666666665,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_laplace_last_layer_mean_width",
+   "value": 0.002599119430292463,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_laplace_last_layer_ece",
+   "value": 0.41955555555555557,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_laplace_last_layer_train_time",
+   "value": 3.8509907080151606,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_laplace_last_layer_latency_ms_per_1k",
+   "value": 0.008697165991179645,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_laplace_last_layer_boundary_width_ratio",
+   "value": 0.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_laplace_diagonal_coverage",
+   "value": 1.0,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_laplace_diagonal_mean_width",
+   "value": 0.008119753172162533,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_laplace_diagonal_ece",
+   "value": 0.264,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_laplace_diagonal_train_time",
+   "value": 3.8509907080151606,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_laplace_diagonal_latency_ms_per_1k",
+   "value": 0.851275833992986,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_laplace_diagonal_boundary_width_ratio",
+   "value": 0.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_mc_dropout_coverage",
+   "value": 0.9966666666666667,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_mc_dropout_mean_width",
+   "value": 0.024726539276646992,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_mc_dropout_ece",
+   "value": 0.17811111111111105,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_mc_dropout_train_time",
+   "value": 3.8509907080151606,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_mc_dropout_latency_ms_per_1k",
+   "value": 0.03520237500197254,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_mc_dropout_boundary_width_ratio",
+   "value": 0.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_conformal_coverage",
+   "value": 0.9266666666666666,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_conformal_mean_width",
+   "value": 0.004037309745875461,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_conformal_ece",
+   "value": 0.3608888888888889,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_conformal_train_time",
+   "value": 3.8509907080151606,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_conformal_latency_ms_per_1k",
+   "value": 0.00194620800903067,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_conformal_boundary_width_ratio",
+   "value": 1.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_conformal_residual_coverage",
+   "value": 0.89,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_conformal_residual_mean_width",
+   "value": 0.01796846301647919,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_conformal_residual_ece",
+   "value": 0.17888888888888885,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_conformal_residual_train_time",
+   "value": 3.8509907080151606,
+   "unit": "s",
+   "how": "wall time of the 1 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_conformal_residual_latency_ms_per_1k",
+   "value": 0.013884666986996308,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_conformal_residual_boundary_width_ratio",
+   "value": 0.7821228660367657,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_ensemble_3_coverage",
+   "value": 0.41333333333333333,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_ensemble_3_mean_width",
+   "value": 0.005024525747216321,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_ensemble_3_ece",
+   "value": 0.45755555555555555,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_ensemble_3_train_time",
+   "value": 10.365387416997692,
+   "unit": "s",
+   "how": "wall time of the 3 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_ensemble_3_latency_ms_per_1k",
+   "value": 0.004259374982211739,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_ensemble_3_boundary_width_ratio",
+   "value": 0.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  },
+  {
+   "name": "hard_ensemble_5_coverage",
+   "value": 0.5266666666666666,
+   "unit": "-",
+   "how": "fraction of 300 held-out exact values inside the method's own 90% interval"
+  },
+  {
+   "name": "hard_ensemble_5_mean_width",
+   "value": 0.0050740332219208414,
+   "unit": "-",
+   "how": "mean interval width over the same 300 points"
+  },
+  {
+   "name": "hard_ensemble_5_ece",
+   "value": 0.4593333333333333,
+   "unit": "-",
+   "how": "expected calibration error of the standardized residual, width / z(0.90) as the scale"
+  },
+  {
+   "name": "hard_ensemble_5_train_time",
+   "value": 20.330653667042498,
+   "unit": "s",
+   "how": "wall time of the 5 PINN(s) this method needs, 300 epochs each"
+  },
+  {
+   "name": "hard_ensemble_5_latency_ms_per_1k",
+   "value": 0.008599333988968283,
+   "unit": "ms",
+   "how": "wall time to produce a mean and a width for 1000 points, best of three"
+  },
+  {
+   "name": "hard_ensemble_5_boundary_width_ratio",
+   "value": 0.0,
+   "unit": "-",
+   "how": "mean width on 120 boundary points divided by the mean width on the interior"
+  }
+ ],
+ "checks": [
+  {
+   "name": "the hard ansatz makes the boundary condition exact",
+   "passed": true,
+   "value": 1.1102230246251565e-16,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": 1e-05,
+   "min": null,
+   "detail": "max |u - g| over the boundary points, hard-constraint model",
+   "kind": "reference"
+  },
+  {
+   "name": "the soft penalty leaves a residual boundary error",
+   "passed": true,
+   "value": 0.0005362052470445633,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": 1e-06,
+   "detail": "max |u - g| over the boundary points, soft-penalty model (it must not be zero)",
+   "kind": "sanity"
+  },
+  {
+   "name": "every interval is finite and non-negative",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "no method produced a NaN or a zero width",
+   "kind": "sanity"
+  },
+  {
+   "name": "split conformal covers within 5 points of nominal",
+   "passed": true,
+   "value": 0.8633333333333333,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "measured on points the calibration never saw",
+   "kind": "reference"
+  },
+  {
+   "name": "the hard constraint shrinks the Laplace width on the boundary",
+   "passed": true,
+   "value": 0.0,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "last-layer Laplace with the ansatz factor in the design: the Jacobian vanishes where the constraint is active",
+   "kind": "physics"
+  },
+  {
+   "name": "conformal width ignores the constraint",
+   "passed": true,
+   "value": 1.0,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "a constant-width interval cannot shrink where the model is exact by construction",
+   "kind": "physics"
+  }
+ ],
+ "files": {
+  "figures": [
+   "figures/benchmark_poisson_1d_lift.png"
+  ],
+  "videos": [],
+  "viewers": [],
+  "data": []
+ },
+ "links": {},
+ "references": [
+  "docs/dev/UQ_RESTRICOES.md"
+ ],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "7e83401a9",
+  "created": "2026-12-11T20:58:19Z",
+  "seconds": 49.328,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "cinema": {},
+ "quality": {}
+}

@@ -350,3 +350,34 @@ def test_a_group_the_calibration_never_saw_falls_back_and_says_so():
     assert np.all(high - low == pytest.approx(2 * unseen.pooled_))    # the pooled width, not an invented one
     assert any("not present" in why for why in unseen.fell_back.values())
     assert unseen.coverage_by_group(X[150:155], y[150:155])["True"]["conditional"] is False
+
+
+# --------------------------------------------------------------------------- Kronecker-factored Laplace
+def test_kfac_reproduces_the_exact_last_layer_posterior_when_the_factors_are_exact():
+    """With one output and one affine layer the Kronecker product *is* the Fisher, so ``scope="kron"`` must land on
+    the closed-form last-layer answer. That is what pins the ``1/n`` in the factorisation down."""
+    from pinneapple_analysis.uncertainty.laplace import LaplaceConfig, LaplaceUQ
+
+    model = Linear(3)
+    X = np.random.default_rng(0).random((80, 3))
+    y = np.sin(X.sum(axis=1)) + 0.1 * np.random.default_rng(1).normal(size=80)
+    exact = LaplaceUQ(model, LaplaceConfig(scope="last_layer", prior_precision=1e-10)).fit(X, y)
+    kfac = LaplaceUQ(model, LaplaceConfig(scope="kron", prior_precision=1e-10, max_fit_points=None)).fit(X, y)
+    np.testing.assert_allclose(kfac.variance(X[:20]), exact.variance(X[:20]), rtol=1e-6)
+
+
+def test_kfac_keeps_correlations_the_diagonal_drops():
+    """On a deeper model the two approximations disagree -- otherwise the new scope would be the old one renamed."""
+    from pinneapple_analysis.uncertainty.laplace import LaplaceConfig, LaplaceUQ, scope_cost
+
+    torch.manual_seed(0)
+    model = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 8), nn.Tanh(), nn.Linear(8, 1))
+    X = np.random.default_rng(0).random((60, 2))
+    y = np.sin(X.sum(axis=1)) + 0.05 * np.random.default_rng(2).normal(size=60)
+    diag = LaplaceUQ(model, LaplaceConfig(scope="all", prior_precision=1.0, max_fit_points=None)).fit(X, y)
+    kfac = LaplaceUQ(model, LaplaceConfig(scope="kron", prior_precision=1.0, max_fit_points=None)).fit(X, y)
+    a, b = diag.variance(X[:10]), kfac.variance(X[:10])
+    assert np.all(np.isfinite(b)) and np.all(b > 0)
+    assert not np.allclose(a, b, rtol=1e-3)
+    assert kfac.fit_record.scope == "kron"
+    assert "Kronecker" in scope_cost(LaplaceConfig(scope="kron"), n_features=8, n_parameters=100)["matrix"]

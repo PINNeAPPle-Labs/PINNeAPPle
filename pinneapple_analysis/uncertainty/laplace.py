@@ -28,6 +28,13 @@ predictive variance at an input ``x`` follows by the delta method, ``Var[f(x)] =
     backward pass **per calibration point** to fit, and one backward pass per test point to predict -- it is the
     cheap-to-fit, expensive-to-predict end of the trade-off, and its diagonal drops every weight correlation, which
     the benchmark in ``constrained_benchmark`` measures rather than assumes.
+``scope="kron"``
+    Kronecker-factored (KFAC; Martens & Grosse 2015, Ritter et al. 2018): the Fisher of each affine layer is
+    approximated by ``G (x) A``, the Kronecker product of the gradient second moment over its outputs and the input
+    second moment. Every *within-layer* correlation is kept and every *between-layer* one is dropped -- which is what
+    separates "the diagonal was the problem" from "the Laplace approximation was the problem". The cost is the same
+    as the diagonal's (one backward per point either way); what changes is the algebra, not the passes. With one
+    output and one affine layer the factors are exact, so it reproduces the closed-form last-layer posterior.
 
 The noise variance ``sigma^2`` is the residual variance on the calibration split (a Gaussian likelihood's own
 estimate), unless the caller supplies it.
@@ -54,7 +61,7 @@ import numpy as np
 import torch
 from torch import Tensor, nn
 
-SCOPES = ("last_layer", "all")
+SCOPES = ("last_layer", "all", "kron")
 
 __all__ = ["LaplaceConfig", "LaplaceUQ", "LaplaceFit", "LaplaceHead", "last_linear_layer", "scope_cost",
            "select_prior_precision"]
@@ -156,8 +163,9 @@ class LaplaceUQ:
         self.config = config or LaplaceConfig()
         self.output_scale = output_scale
         if output_scale is not None and self.config.scope != "last_layer":
-            raise ValueError("output_scale goes with scope='last_layer': with scope='all' the Jacobian is taken "
-                             "through the whole model, so a factor applied again outside it would be counted twice")
+            raise ValueError("output_scale goes with scope='last_layer': with scope='all' and scope='kron' the "
+                             "Jacobian is taken through the whole model, so a factor applied again outside it would "
+                             "be counted twice")
         self.fit_record: LaplaceFit | None = None
         # last-layer state
         self._sigma: np.ndarray | None = None      # (h+1, h+1) posterior covariance, standardized features
@@ -166,6 +174,11 @@ class LaplaceUQ:
         self._param_names: list[str] = []
         self._params: list[Tensor] = []
         self._sigma_diag: np.ndarray | None = None
+        # KFAC state
+        self._layers: list[nn.Linear] = []
+        self._kron_A: list[np.ndarray] = []
+        self._kron_G: list[np.ndarray] = []
+        self._kron_n: float = 1.0
 
     # ------------------------------------------------------------------ fitting
     def fit(self, X_cal: Any, y_cal: Any) -> LaplaceUQ:
@@ -181,9 +194,16 @@ class LaplaceUQ:
         sigma2 = max(float(sigma2), 1e-12)
         if self.config.scope == "last_layer":
             self._fit_last_layer(Xc, sigma2)
+        elif self.config.scope == "kron":
+            self._fit_kron(Xc, sigma2)
         else:
             self._fit_diagonal(Xc, sigma2)
-        n_par = self._sigma.shape[0] if self.config.scope == "last_layer" else int(self._sigma_diag.size)
+        if self.config.scope == "last_layer":
+            n_par = self._sigma.shape[0]
+        elif self.config.scope == "kron":
+            n_par = int(sum((A.shape[0]) * G.shape[0] for A, G in zip(self._kron_A, self._kron_G, strict=True)))
+        else:
+            n_par = int(self._sigma_diag.size)
         self.fit_record = LaplaceFit(scope=self.config.scope, n_parameters=n_par, noise_variance=sigma2,
                                      prior_precision=self.config.prior_precision, n_fit_points=int(Xc.shape[0]),
                                      fit_time_s=time.perf_counter() - t0, feature_rms=self._feature_rms)
@@ -228,6 +248,67 @@ class LaplaceUQ:
         fisher = acc / max(Xc.shape[0], 1) / sigma2
         self._sigma_diag = 1.0 / (self.config.prior_precision + fisher)
         self._feature_rms = None
+
+    def _fit_kron(self, Xc: np.ndarray, sigma2: float) -> None:
+        """KFAC factors ``A_l = sum_n a_ln a_ln^T`` and ``G_l = sum_n g_ln g_ln^T / sigma^2``, then their inverses.
+
+        Sums, not means, and the product divided by ``n``: the per-sample Fisher block is ``g g^T (x) a a^T``, so the
+        Fisher of the whole split is ``sum_n g_n g_n^T (x) a_n a_n^T ~ (sum_n g g^T) (x) (sum_n a a^T) / n`` -- that
+        ``1/n`` is exactly the step where a mean-vs-sum mix-up turns the predictive variance into ``1/n`` of the
+        truth, which is how it was caught. With one output and one affine layer the factors are then exact and the
+        predictive variance reproduces the closed-form last-layer posterior.
+
+        The prior precision damps each factor (``A + lambda I``), the usual KFAC damping. That is not the same as
+        adding ``lambda I`` to the full Fisher -- a Kronecker prior would need a third term -- and the benchmark
+        reports what the simpler choice does instead of assuming it is harmless.
+        """
+        self._layers = [m for m in self.model.modules() if isinstance(m, nn.Linear)]
+        if not self._layers:
+            raise TypeError("scope='kron' needs at least one nn.Linear layer to factorise")
+        n = Xc.shape[0] if self.config.max_fit_points is None else min(Xc.shape[0], self.config.max_fit_points)
+        Xc = Xc[:n]
+        A = [np.zeros((m.in_features + 1, m.in_features + 1), dtype=np.float64) for m in self._layers]
+        G = [np.zeros((m.out_features, m.out_features), dtype=np.float64) for m in self._layers]
+        for i in range(Xc.shape[0]):
+            for k, (a, g) in enumerate(self._kron_point(Xc[i:i + 1])):
+                A[k] += np.outer(a, a)
+                G[k] += np.outer(g, g)
+        lam = float(self.config.prior_precision)
+        self._kron_n = float(Xc.shape[0])
+        self._kron_A = [np.linalg.inv(Ak + lam * np.eye(Ak.shape[0])) for Ak in A]
+        self._kron_G = [np.linalg.inv(Gk / max(sigma2, 1e-12) + lam * np.eye(Gk.shape[0])) for Gk in G]
+        self._feature_rms = None
+
+    def _kron_point(self, x_row: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Per affine layer: its input (with the bias column) and ``d f / d output``, at one point.
+
+        One backward pass gives every layer's output gradient, which is why KFAC costs the same as the diagonal
+        Fisher and keeps correlations the diagonal throws away.
+        """
+        self.model.eval()
+        got_in: list[Tensor] = []
+        got_out: list[Tensor] = []
+
+        def hook(_m: nn.Module, inputs: tuple, output: Tensor) -> None:
+            got_in.append(inputs[0])
+            got_out.append(output)
+
+        handles = [m.register_forward_hook(hook) for m in self._layers]
+        try:
+            x = self._tensor(np.asarray(x_row, dtype=np.float64).reshape(1, -1))
+            y = _prediction(self.model(x)).sum()
+            grads = torch.autograd.grad(y, got_out, allow_unused=True)
+        finally:
+            for h in handles:
+                h.remove()
+        out = []
+        for a, g in zip(got_in, grads, strict=True):
+            aa = a.detach().cpu().numpy().astype(np.float64).reshape(-1)
+            aa = np.concatenate([aa, [1.0]])                  # the bias is a column of ones in the design
+            gg = np.zeros(aa.shape[0] - 1) if g is None else \
+                g.detach().cpu().numpy().astype(np.float64).reshape(-1)
+            out.append((aa, gg))
+        return out
 
     # ------------------------------------------------------------------ internals
     def _tensor(self, X: np.ndarray) -> Tensor:
@@ -277,6 +358,17 @@ class LaplaceUQ:
         if self.config.scope == "last_layer":
             Phi = self._design(Xa) / self._feature_rms
             return np.einsum("ij,jk,ik->i", Phi, self._sigma, Phi)
+        if self.config.scope == "kron":
+            out = np.empty(Xa.shape[0], dtype=np.float64)
+            for i in range(Xa.shape[0]):
+                total = 0.0
+                for (a, g), Ainv, Ginv in zip(self._kron_point(Xa[i:i + 1]), self._kron_A, self._kron_G,
+                                              strict=True):
+                    # J = g a^T, and <J, G^-1 J A^-1> = (a^T A^-1 a) (g^T G^-1 g); the n undoes the 1/n in the
+                    # Kronecker approximation of the split's Fisher
+                    total += self._kron_n * float(a @ Ainv @ a) * float(g @ Ginv @ g)
+                out[i] = total
+            return out
         out = np.empty(Xa.shape[0], dtype=np.float64)
         for i in range(Xa.shape[0]):
             g = self._gradient(Xa[i:i + 1])
@@ -327,7 +419,7 @@ class LaplaceHead:
 
 
 def select_prior_precision(model: nn.Module, X_cal: Any, y_cal: Any, *,
-                           scope: Literal["last_layer", "all"] = "last_layer",
+                           scope: Literal["last_layer", "all", "kron"] = "last_layer",
                            grid: Any = (1e-3, 1e-2, 1e-1, 1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6),
                            n_folds: int = 2, output_scale: Callable[[np.ndarray], np.ndarray] | None = None,
                            max_fit_points: int | None = 256, seed: int = 0) -> tuple[float, list[dict[str, Any]]]:
@@ -375,4 +467,6 @@ def scope_cost(config: LaplaceConfig, *, n_features: int, n_parameters: int) -> 
     """
     if config.scope == "last_layer":
         return {"matrix": f"{n_features + 1}x{n_features + 1} dense inverse", "backward_per_point": 0}
+    if config.scope == "kron":
+        return {"matrix": "one Kronecker pair per affine layer (two small inverses)", "backward_per_point": 1}
     return {"matrix": f"{n_parameters}-long diagonal", "backward_per_point": 1}

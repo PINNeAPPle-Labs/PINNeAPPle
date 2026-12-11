@@ -10,6 +10,8 @@ method                          retrains  what it needs
 ==============================  ========  ==============================================================
 ``laplace_last_layer``          no        one pass over the calibration split + an ``(h+1)`` inverse
 ``laplace_diagonal``            no        one backward pass per calibration point, one per test point
+``laplace_kron``                no        KFAC: the same pass count, a Kronecker block per affine layer instead of
+                                          a diagonal
 ``mc_dropout``                  no        ``n`` stochastic forward passes (the network is trained *with*
                                           dropout, so this is MC dropout proper, not a post-hoc hook)
 ``conformal``                   no        absolute residuals on the calibration split (constant width)
@@ -61,12 +63,14 @@ import numpy as np
 from pinneapple_analysis.uncertainty.conformal import conformal_quantile
 from pinneapple_analysis.uncertainty.tolerance import wilson_interval
 
-DEFAULT_METHODS = ("laplace_last_layer", "laplace_diagonal", "mc_dropout", "conformal", "conformal_residual",
+DEFAULT_METHODS = ("laplace_last_layer", "laplace_diagonal", "laplace_kron", "mc_dropout", "conformal",
+                   "conformal_residual",
                    "conformal_constraint", "conformal_regions", "ensemble_3", "ensemble_5")
 
 METHOD_LABELS = {
     "laplace_last_layer": "Laplace (last layer)",
     "laplace_diagonal": "Laplace (diagonal, all)",
+    "laplace_kron": "Laplace (KFAC)",
     "mc_dropout": "MC dropout",
     "conformal": "split conformal",
     "conformal_residual": "conformal on residual",
@@ -445,8 +449,8 @@ def _fit_estimator(method: str, trained: TrainedModel, case: ManufacturedCase, X
         ResidualScaleHead,
     )
 
-    if method in ("laplace_last_layer", "laplace_diagonal"):
-        scope = "last_layer" if method == "laplace_last_layer" else "all"
+    if method in ("laplace_last_layer", "laplace_diagonal", "laplace_kron"):
+        scope = {"laplace_last_layer": "last_layer", "laplace_diagonal": "all", "laplace_kron": "kron"}[method]
         # the ansatz factor belongs in the design only for the closed-form last-layer posterior; with scope="all"
         # the delta method differentiates the whole model, which already carries the factor
         scale = (lambda X: case.distance(np.asarray(X))) \

@@ -160,6 +160,10 @@ LIMITATIONS: tuple[str, ...] = (
     "The RUL is a linear extrapolation to a computed end-of-life criterion. It assumes the degradation mechanism "
     "and its rate stay as observed, which is exactly what a real machine does not promise. It is a maintenance "
     "planning number with an interval, never a guarantee of remaining life.",
+    "The baseline comes from the commissioning window and every level is measured against it: a window that is not "
+    "healthy absorbs part of the wear and biases every later level low by about half of it. The monitor reports the "
+    "wear it finds in its own window (calibration.window_contains_wear), but it cannot repair a baseline measured "
+    "on the wrong run -- only a re-calibration on a known-healthy run can.",
     "Vibration is reported as a corroborating indication against the ISO 10816-3 zone boundaries for a class of "
     "machines; it is not used as an independent measurement of wear, and no bearing or rotor fault is diagnosed "
     "from it here.",
@@ -748,6 +752,9 @@ class MonitorConfig:
     margin left, ``alarm_level=0.8`` leaves a fifth. They are declared engineering thresholds for this MVP, not
     measured optimums, and they are the same for every record so nothing about them can leak from a holdout.
 
+    ``calibration_wear_tolerance`` is how much of the wear range the commissioning window may itself contain before
+    the monitor says the window was not a healthy one (``calibration.window_contains_wear``).
+
     ``min_life_readings`` is the fastest this monitor believes this machine *can* wear out: it sets the per-reading
     jump that a wear model can explain, and therefore the jump above which a channel is treated as an instrument
     fault rather than fast degradation. ``drift_floor_per_reading`` is the slowest wear it will extrapolate at all:
@@ -1284,8 +1291,9 @@ class PumpConditionMonitor:
                             kind="sensor_fault", severity="warning", time=time, reading=i,
                             rule="sensor.sustained_offset", channel=name,
                             message=(f"{name} has held a {offset:+.4g} offset for {cfg.confirm_after} readings -- "
-                                     f"beyond the {tolerance:.4g} its own noise can explain. This is reported as a "
-                                     f"instrument fault and is NOT ingested as degradation"),
+                                     f"beyond the {tolerance:.4g} its own noise can explain. That is an instrument "
+                                     f"fault or a change in the system the monitor was calibrated on; either way it "
+                                     f"is NOT ingested as degradation"),
                             numbers={"offset": offset, "tolerance": tolerance,
                                      "noise": self._channel_noise(name),
                                      "window": float(cfg.confirm_after),

@@ -48,7 +48,7 @@ COMPARISON = ("geotokens", "transolver", "geotransolver", "pointnet", "edgeconv"
 COMPARISON_NATIVE = ("geotokens", "transolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
 
-def _ablation_specs(extra_dim: int, *, scale: str = "small") -> list[dict[str, Any]]:
+def _ablation_specs(extra_dim: int, out_dim: int, *, scale: str = "small") -> list[dict[str, Any]]:
     """The architecture with one design choice turned off at a time, all else equal.
 
     Each entry is a benchmark row like any other, so the ablation is measured by the same trainer, on the same split,
@@ -61,7 +61,7 @@ def _ablation_specs(extra_dim: int, *, scale: str = "small") -> list[dict[str, A
             "latent_tokens": 512 if wide else 128, "sample_points": 2048 if wide else 512}
 
     def row(**kwargs):
-        return lambda: GeometryTokenRow(out_dim=3, extra_dim=extra_dim, **{**base, **kwargs})
+        return lambda: GeometryTokenRow(out_dim=out_dim, extra_dim=extra_dim, **{**base, **kwargs})
 
     return [
         {"name": "geotokens", "family": "geometry-token", "build": row(),
@@ -386,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n=== {family_name} ===", flush=True)
         dataset = _dataset(family_name, n_geometries=args.geometries, n_conditions=args.conditions, seed=0)
         extra_dim = int(np.asarray(dataset[dataset.splits["train"][0]].extra).shape[-1])
+        out_dim = int(np.asarray(dataset[dataset.splits["train"][0]].values).shape[-1])
         print(f"cases {len(dataset)}  splits { {k: len(v) for k, v in dataset.splits.items()} }", flush=True)
         result = run_experiment(dataset, architectures=architectures, settings=settings,
                                 out_dir=out / family_name, save_predictions=False, keep_models=True)
@@ -420,7 +421,8 @@ def main(argv: list[str] | None = None) -> int:
         ablations = None
         if not args.no_ablations and family_name in args.ablation_families.split(","):
             print("--- ablations ---", flush=True)
-            ablations = _run_ablations(dataset, extra_dim, settings, out / family_name / "ablations", args.scale)
+            ablations = _run_ablations(dataset, extra_dim, out_dim, settings,
+                                       out / family_name / "ablations", args.scale)
             print(ablations["table"], flush=True)
 
         record[family_name] = {"experiment": {k: v for k, v in result.items()
@@ -435,12 +437,12 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _run_ablations(dataset: FieldDataset, extra_dim: int, settings: ExperimentSettings, target: Path,
+def _run_ablations(dataset: FieldDataset, extra_dim: int, out_dim: int, settings: ExperimentSettings, target: Path,
                    scale: str) -> dict[str, Any]:
     """Train each ablation row on the same split and budget; reported next to the comparison, not instead of it."""
     from pinneapple_arena.fieldbench.protocol import run_benchmark
 
-    specs = _ablation_specs(extra_dim, scale=scale)
+    specs = _ablation_specs(extra_dim, out_dim, scale=scale)
     trials = []
     for spec in specs:
         for seed in settings.seeds:

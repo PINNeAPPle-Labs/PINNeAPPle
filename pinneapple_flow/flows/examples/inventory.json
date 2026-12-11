@@ -291,6 +291,11 @@
   "domain": "numerical solvers",
   "notes": "flows for 12 (LJ molecular dynamics) and 13 (shallow water, without the Twin3D server); nothing committed to compare. 01-06 and 08-11 import modules that no longer exist (pinneapple_solvers.registry, .fem, .fvm, .hilbert_huang, cfd_pipeline, pinneapple_train.preprocess); 07 (SPH) builds isph / dfsph through a registry the shim does not populate"
  },
+ "nvh_bracket": {
+  "domain": "structural mechanics",
+  "reason": "run.py sweeps a bracket family into a frequency-response dataset (48 designs, one modal FE solve each through nvh_bracket.simulator) and trains and certifies four surrogates on it; the pieces are library calls (nvh_bracket.bracket_case, pinneapple_autolab.study.benchmark) that no flow node wraps yet, so the campaign itself is the experiment here",
+  "status": "not_convertible"
+ },
  "nvidia": {
   "domain": "NVIDIA stack",
   "needs": "usd-core (pxr), nvidia-physicsnemo and usd-brep",

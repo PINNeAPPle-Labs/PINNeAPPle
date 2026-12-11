@@ -32,6 +32,9 @@ response["magnitude"], response["phase_deg"]                    # FRF at the dri
 | `harmonic_response(modes, driven, freqs_hz, damping=)` | the FRF by modal superposition with Rayleigh damping `(zeta_a, f_a, zeta_b, f_b)` |
 | `direct_harmonic(mesh, ..., driven, freqs_hz)` | the same response solved directly, `(K + i omega C - omega^2 M) u = F`, as the independent check |
 | `rigid_body_residual`, `plane_stress_rigid_body_residual` | `max abs(K r) / max abs(K)` for a rigid translation and a rigid rotation: the check that the assembled stiffness costs no energy |
+| `nvh_bracket.BracketDesign`, `plate_with_rib_mesh` | the bracket family: a clamped plate with a rib on its root half, as one conforming hex mesh |
+| `nvh_bracket.bracket_case(design)` | one design: modes by `solve_modes`, the FRF by `harmonic_response`, the three numbers by `frf_metrics` |
+| `nvh_bracket.simulator` / `space` / `physics_checks` / `certify` | the same solve as a `pinneapple_autolab.study` simulator, its design space, and the checks a surrogate of it is held to |
 
 The dense eigensolve is used up to `dense_max` free DOFs (robust when a free-free stiffness is singular); above it
 the solver is shift-invert `eigsh` around a stated shift.
@@ -76,6 +79,86 @@ of the result, not an appendix:
 The peak halves and the bandwidth doubles as `zeta` doubles: a design decision that survives one row survives the
 next, and one that does not is not a decision about the structure.
 
+## The sweep, and the surrogate trained on it
+
+One bracket answers "where does this one amplify". A design decision needs the same question asked of a *family*, and
+then a model of the family cheap enough to answer it in a loop. `pinneapple_simulation.numerical_solvers.nvh_bracket`
+is that family and `examples/nvh_bracket/` runs the study.
+
+**The family.** A plate 100 mm long, clamped at its root, with a rib standing on the root half — half the width, half
+the length, the stiffener a casting has where the bending moment is largest. Three parameters move the response: the
+plate `thickness` (2.0-5.0 mm), the plate `width` (20-40 mm) and the `rib_height` (0.5-6.0 mm). The mesh is two
+structured hexahedral blocks that share the nodes of the plate's top face inside the rib's footprint, so the rib is
+part of the same `K phi = lambda M phi` as the plate — a conforming mesh, nothing to tie. With `rib_height = 0` the
+member is the plain plate, which is how the family is tied back to the closed form.
+
+**The three numbers**, on the excitation band 100-1200 Hz (every design of the family puts its first bending mode
+inside it; measured range 260-898 Hz) with a constant 2 % damping ratio:
+
+| Output | What it is |
+|---|---|
+| `peak_freq_hz` | the frequency of the largest amplification, refined by a parabola through the three grid points around the discrete maximum in log magnitude |
+| `peak_amp_m_per_N` | the amplification there, m/N |
+| `band_integral_m_per_N_hz` | the trapezoidal area under `|H|` across the band |
+
+The surrogate is asked for the curve as well as the numbers: the field `frf_db`, `20 log10(|H| / (1 m/N))` on the
+601-point grid. A curve per design is a second kind of output for this library's surrogates — the coordinate is the
+excitation frequency, not a point on a surface.
+
+The pieces under it are held to independent values:
+
+| Check | Measured | Reference |
+|---|---|---|
+| `frf_metrics` on a single-degree-of-freedom curve, `zeta = 2 %`, `f_n = 250 Hz`, 1.8 Hz grid | peak frequency to 6e-5, amplitude to 5e-4 (the largest *sample* is 1.7e-3 and 3.7e-3 off) | `wn sqrt(1 - 2 zeta^2)` and `1 / (2 zeta wn^2 sqrt(1 - zeta^2))` |
+| Plain-plate member, 3 x 3 mm section, 20 elements | 251.94 Hz, 0.51 % above the closed form | Blevins table 8-1 |
+| Plain-plate member of the family, 30 mm wide | 255.99 Hz, 2.1 % above the same closed form | Blevins — and the gap does not close under refinement (2.3 % at 12 elements, 2.0 % at 20, 1.95 % at 24), because a 30 mm wide, 3 mm thick strip is a plate and not a beam |
+| Ribbed design, mesh at 16x4x2 + 8x2x2 versus 20x6x3 + 10x3x3 elements | 523.30 versus 517.76 Hz, 1.1 % | mesh refinement |
+| Modal sum with 8 modes versus the direct complex solve | 3e-6 at the first mode, 3e-3 at the band edges, 2.1 % at 1150 Hz (145x below the peak) | `direct_harmonic`, which never forms the modes |
+
+**The campaign.** 48 maximin space-filling designs, 0.75-0.93 s each on one core (mesh, shift-invert modes,
+601-point FRF), so 36-45 s for the sweep; most of the example's three minutes is the POD-MLP cross-validation.
+The designs with a plate thicker than 4.2 mm are held out entirely (extrapolation, 13 designs);
+the rest split 25 / 5 / 5 into train, validation and test. Six families at equal data through
+`pinneapple_autolab.study.benchmark`: GP, MLP ensemble and quadratic response surface for the three numbers, POD-GP,
+POD-MLP and POD-RBF for the curve, with 5-fold cross-validation, cross-conformal 90 % intervals, the physics checks
+below and a written selection rule. Measured on the held-out designs:
+
+| Output | Chosen family | Test relative error | Test R^2 | Extrapolation relative error | Extrapolation R^2 |
+|---|---|---|---|---|---|
+| `peak_freq_hz` | GP (Matern 5/2, ARD) | 1.40 % (2.4 Hz rms) | 0.9992 | 0.46 % (0.8 Hz rms) | 1.0000 |
+| `peak_amp_m_per_N` | GP | 6.5 % | 0.9872 | 2.7 % | 0.9557 |
+| `band_integral_m_per_N_hz` | GP | 6.4 % | 0.9900 | 2.1 % | 0.9828 |
+| `frf_db` (the curve) | POD-GP | 1.88 % relative L2, 2.01 dB rms | — | 2.77 % relative L2, 3.19 dB rms | — |
+
+The relative errors are relative to the standard deviation of the training targets, which is what the house protocol
+uses; the rms values in Hz and dB are absolute and comparable across splits.
+
+Three things the table says, none of them tuned away:
+
+* **The peak frequency is nearly free** (1.4 % test, under 1 % outside the fitted region): it is a smooth function of
+  the three parameters once the plate is called a plate.
+* **The amplitude is the hard number** (6.5 %), and the quadratic response surface is the family that fails at it —
+  `extrapolation_r2 = -10` on the held-out thicker plates, i.e. worse than predicting the mean. A 19-fold range of
+  amplification over the family is not a quadratic. The GP holds because it carries a length scale per parameter.
+* **Extrapolating to the thicker plates is no worse than interpolating**, which is the useful surprise: the family's
+  response is monotone in thickness there, so holding a whole region out cost nothing. It would not be true of a
+  family that changed mode order inside the held-out region, and that is what the extrapolation split is for.
+
+**The curve and the number disagree about where the resonance is**, and that is the most useful thing the example
+found. Read the peak off the predicted curve and it lands 3.5 % of the true frequency away on the test designs (6.3 %
+on the extrapolation ones, 15 % at worst); ask the `peak_freq_hz` surrogate the same question and it is within 0.1 %.
+The curve is still right to 1.9 % relative L2 because the error is concentrated in a few Hz at the top of the peak —
+exactly where |H| is large, so it shows in dB. A tool that answers "does the mount amplify at the motor order" has to
+use the scalar surrogate for the frequency and the curve for the shape away from it; the one does not substitute for
+the other.
+
+Every chosen surrogate is certified (`nvh_bracket.certify`): its physics checks (peak inside the band, peak frequency
+rising with thickness, the amplification positive and inside the measured band widened by 50 %, the predicted curve
+peaking strictly inside the band) are critical; `R^2 >= 0.9` on the test designs is critical; the same on the
+extrapolation designs is advisory; and the coverage of the cross-conformal 90 % interval has to clear the binomial
+2-sigma floor. The four surrogates come out APPROVED on this dataset, and the checks are recorded in a VeriPhysics
+evidence ledger so the claim carries the run it came from.
+
 ## Envelope
 
 - **Linear, small strain, no contact.** This is not the crash model and is not a substitute for it. A mode extracted
@@ -92,6 +175,14 @@ next, and one that does not is not a decision about the structure.
 
 ## Not done here
 
-- The NVH surrogate (a bracket family swept into an FRF dataset, scored on peak frequency, peak amplitude and the
-  integral of the band) is a separate step with its own dataset; it is not part of this module.
+- One band, one damping ratio, one material (steel) in the sweep. The band is a stated choice (the motor-order band a
+  mount is asked about) and the damping ratio is an assumption about the joint, not a measured constant.
+- The rib's footprint — half the plate's length, half its width — is fixed; only its height moves. It snaps to whole
+  plate elements, which is what keeps the two blocks conforming.
+- The curve surrogate is trained on `20 log10 |H|`, not on `|H|`: a magnitude spanning four decades is a scale a POD
+  basis handles badly, and the dB curve is the one an NVH engineer reads. The peak-amplitude target is *not*
+  log-scaled, and it is the least accurate of the four (6.5 % on the test designs); a log-scaled target is the obvious
+  next improvement and it is not what is measured above.
+- The arena's budgeted curve family (DeepONet, branch = design, trunk = coordinate) is left out of this campaign: the
+  cheaper POD families already reach 1.9 % relative L2 here, and the budgeted comparison is the field campaigns' job.
 - Thermo-mechanical and pre-stressed modes (a mode extracted under a static preload) are not implemented.

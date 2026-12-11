@@ -1,0 +1,499 @@
+{
+ "schema": "pinneapple-evidence-ledger/v1",
+ "entries": [
+  {
+   "check_id": "peak_freq_hz/peak_freq_hz_inside_band",
+   "name": "peak_freq_hz_inside_band",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 231.31188892303493,
+    "threshold": 100.0,
+    "critical": true,
+    "detail": "predicted peak_freq_hz inside the excitation band (100.0, 1200.0) Hz"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "f2a48f29216bbbce26b1e1c7b18702d3a0fe916a625615af1f64149e530bb1af"
+  },
+  {
+   "check_id": "peak_freq_hz/peak_freq_hz_rises_with_thickness",
+   "name": "peak_freq_hz_rises_with_thickness",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "share of the sample where peak_freq_hz rises when thickness rises by 5 % of its range"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "b29843bc1bb9160b0f8e6a3a5825a14f021d3974f12455fd125bb37eaae23fee"
+  },
+  {
+   "check_id": "peak_freq_hz/peak_freq_hz_in_measured_band",
+   "name": "peak_freq_hz_in_measured_band",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 347.2638999610851,
+    "threshold": 637.9330834228999,
+    "critical": true,
+    "detail": "predicted peak_freq_hz within the campaign's range [259.6, 897.5] widened by 50 %"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "7bc97be120f2d97fc360c1418922c163077eb650ba7c4b80fb13251d4ae96283"
+  },
+  {
+   "check_id": "peak_freq_hz/test_r2",
+   "name": "test_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9992055990054322,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "R^2 of the surrogate on the test designs"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "3c7095c581fb80dcab61a5bd605619487822edc7d05211126eb65332f5c65a2c"
+  },
+  {
+   "check_id": "peak_freq_hz/test_coverage90",
+   "name": "test_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.8,
+    "threshold": 0.6316718427000252,
+    "critical": true,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "f0c3878a1dda7549413abae548bf7b57a6bd8a07ff5b121893e2b9612df1e850"
+  },
+  {
+   "check_id": "peak_freq_hz/extrapolation_r2",
+   "name": "extrapolation_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9999651657094416,
+    "threshold": 0.9,
+    "critical": false,
+    "detail": "R^2 of the surrogate on the extrapolation designs"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "18a367b9c1c2cdabf2abd33c4b9892c552625f9f5a25658d78ef54724dba54e4"
+  },
+  {
+   "check_id": "peak_freq_hz/extrapolation_coverage90",
+   "name": "extrapolation_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.7335899411324313,
+    "critical": false,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.088Z",
+   "finished_at": "2026-12-11T14:59:30.104Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "67400f08f6373dcde4fb440ff67e2f5fb54293e00695c7ee26bd7cdecbe55d99"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/peak_amp_m_per_N_positive",
+   "name": "peak_amp_m_per_N_positive",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 3.3694804932565933e-05,
+    "threshold": 0.0,
+    "critical": true,
+    "detail": "min predicted peak_amp_m_per_N"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "bacff6ef3c9d10ea3c3888462c795eaae936cfa16772665e5948fcc1dc7301c5"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/peak_amp_m_per_N_in_measured_band",
+   "name": "peak_amp_m_per_N_in_measured_band",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.0003243126887301231,
+    "threshold": 0.0006441831246640806,
+    "critical": true,
+    "detail": "predicted peak_amp_m_per_N within the campaign's range [3.592e-05, 0.0006801] widened by 50 %"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "2ce9d56e55715850021d6f1e1ee450db81f8b14fa8f90f1574bf36cecad38888"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/test_r2",
+   "name": "test_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9872383843553696,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "R^2 of the surrogate on the test designs"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "7f0fd32e3af5a171d4f106741f8c1f1f529339890848b32a9781fea7e9805c8f"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/test_coverage90",
+   "name": "test_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.6316718427000252,
+    "critical": true,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "f2f1a58328d04deba1a1d332e2ed14022855f4c7e6801ab782440f0f4992a40e"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/extrapolation_r2",
+   "name": "extrapolation_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9556911005563596,
+    "threshold": 0.9,
+    "critical": false,
+    "detail": "R^2 of the surrogate on the extrapolation designs"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "707c9e446390177f2df2fe269ddf06c311bbaf06f94310c16c348caa7a225f44"
+  },
+  {
+   "check_id": "peak_amp_m_per_N/extrapolation_coverage90",
+   "name": "extrapolation_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.7335899411324313,
+    "critical": false,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.105Z",
+   "finished_at": "2026-12-11T14:59:30.106Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "0103a89066a6b49e869d31c6ee3ef147d563e2b56b69603b41d6ca89537c1ba9"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/band_integral_m_per_N_hz_positive",
+   "name": "band_integral_m_per_N_hz_positive",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.00475905263700593,
+    "threshold": 0.0,
+    "critical": true,
+    "detail": "min predicted band_integral_m_per_N_hz"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "86ca88684d5419b179b21278295ab4e239beb38957f6d765efdcbaaddc7c2646"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/band_integral_m_per_N_hz_falls_with_thickness",
+   "name": "band_integral_m_per_N_hz_falls_with_thickness",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "share of the sample where band_integral_m_per_N_hz falls when thickness rises by 5 % of its range"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "3911c4641bc42e3a249141e552d7816af45dd5c5d540cae6ded492aef3201225"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/band_integral_m_per_N_hz_in_measured_band",
+   "name": "band_integral_m_per_N_hz_in_measured_band",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.01967471442597165,
+    "threshold": 0.038634714260718454,
+    "critical": true,
+    "detail": "predicted band_integral_m_per_N_hz within the campaign's range [0.005116, 0.04375] widened by 50 %"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "05589ebdfc7c107d79a177920164a5cabd6ce79a4b7467177cdc815bb283836d"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/test_r2",
+   "name": "test_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9900159796465703,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "R^2 of the surrogate on the test designs"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "2ad2ee59756faac2dba18b38c35c98a800f6edab89fd6130c8f2cfab32d40195"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/test_coverage90",
+   "name": "test_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.6316718427000252,
+    "critical": true,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "8082326c23f492b58e14ec5d770e73cbf2bf9fa9ca3637d951b6975a4397c53d"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/extrapolation_r2",
+   "name": "extrapolation_r2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9827690274682874,
+    "threshold": 0.9,
+    "critical": false,
+    "detail": "R^2 of the surrogate on the extrapolation designs"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "c2b2169eb974b28479b886bfe7bdea41307d941558c9c0b7a6281cfb699c172b"
+  },
+  {
+   "check_id": "band_integral_m_per_N_hz/extrapolation_coverage90",
+   "name": "extrapolation_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.7335899411324313,
+    "critical": false,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.107Z",
+   "finished_at": "2026-12-11T14:59:30.108Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "29d3760607b4cf70662b8a2d064832ba3e8f27edca16a17c94638e47b2079fcc"
+  },
+  {
+   "check_id": "frf_db/frf_db_peak_inside_band",
+   "name": "frf_db_peak_inside_band",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 1.0,
+    "threshold": 0.9,
+    "critical": true,
+    "detail": "share of the sample whose predicted curve peaks strictly inside the band"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "de8205da8bd0825a8199308ebd61696d3570804d8642a32086dc6a8e1bef8d7e"
+  },
+  {
+   "check_id": "frf_db/frf_db_below_measured_level",
+   "name": "frf_db_below_measured_level",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": -64.14314630318968,
+    "threshold": -47.98367976120524,
+    "critical": true,
+    "detail": "largest predicted level against the campaign's largest, plus 20 % of its dynamic range"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "a5ecc1ca3589a2608dc426f2ed594f9209e2b92f71be481b94b3424baad3b1ed"
+  },
+  {
+   "check_id": "frf_db/test_rel_l2",
+   "name": "test_rel_l2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.018828671308643862,
+    "threshold": 0.15,
+    "critical": true,
+    "detail": "mean relative L2 of the predicted curve on the test designs"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "9336e739e0f68c785d49cc909326c1cab225f460670d711d4b15280c52d04453"
+  },
+  {
+   "check_id": "frf_db/test_coverage90",
+   "name": "test_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9181364392678869,
+    "threshold": 0.6316718427000252,
+    "critical": true,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "1e8d82880727f0015edd19831ab27e2ecd5bdacfba4ec730e66e75c05f46f518"
+  },
+  {
+   "check_id": "frf_db/extrapolation_rel_l2",
+   "name": "extrapolation_rel_l2",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.027729433313862555,
+    "threshold": 0.15,
+    "critical": false,
+    "detail": "mean relative L2 of the predicted curve on the extrapolation designs"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "4b499c7062b10437a0c2f8ab1e6af5ef825d4ff7922b60b8cb8ae343c94e4634"
+  },
+  {
+   "check_id": "frf_db/extrapolation_coverage90",
+   "name": "extrapolation_coverage90",
+   "category": "",
+   "tool": "pinneapple_simulation.numerical_solvers.nvh_bracket",
+   "tool_version": "",
+   "inputs_sha256": "b9e562f354d781f669673fe07987075b45f737ee755c92c94045df88aa011c07",
+   "outputs": {
+    "value": 0.9375399974401638,
+    "threshold": 0.7335899411324313,
+    "critical": false,
+    "detail": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+   },
+   "started_at": "2026-12-11T14:59:30.108Z",
+   "finished_at": "2026-12-11T14:59:30.109Z",
+   "passed": true,
+   "error": "",
+   "entry_sha256": "6692095d67e2999476bdbaa18dcb3dacf31396c276d4412d92a5e38f3d04bc57"
+  }
+ ]
+}

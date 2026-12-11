@@ -44,6 +44,9 @@ examples/geometry/outputs/
 examples/meshgraphnet/_data/
 examples/meshgraphnet/_out/*.log
 
+# the NVH bracket example rebuilds its 48-design campaign in a minute; the manifest holds what it measured
+examples/nvh_bracket/_out/
+
 # ASME forms are copyrighted: keep users' copies out of the repository
 apps/deploy/forms/*.pdf
 

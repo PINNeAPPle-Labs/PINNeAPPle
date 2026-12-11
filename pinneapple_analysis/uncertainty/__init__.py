@@ -124,6 +124,7 @@ from pinneapple_analysis.uncertainty.applicability import (
 )
 from pinneapple_analysis.uncertainty.calibration import CalibrationMetrics
 from pinneapple_analysis.uncertainty.conformal import ConformalPredictor
+from pinneapple_analysis.uncertainty.conformal_groups import GroupConformalHead
 from pinneapple_analysis.uncertainty.conformal_study import ConformalStudy, conformal_study
 from pinneapple_analysis.uncertainty.constrained_benchmark import (
     BenchmarkConfig,
@@ -284,6 +285,7 @@ __all__ = [
     # Studies on predictions: conformal coverage, applicability, routing
     "ConformalStudy",
     "conformal_study",
+    "GroupConformalHead",
     "ApplicabilityDomain",
     "route_cases",
     "routing_summary",

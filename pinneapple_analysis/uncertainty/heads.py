@@ -71,7 +71,8 @@ __all__ = [
 ]
 
 METHODS = {"ensemble": "EnsembleHead", "mc_dropout": "MCDropoutHead", "conformal": "ConformalHead",
-           "gp": "GPHead", "laplace": "LaplaceHead", "residual": "ResidualScaleHead"}
+           "conformal_groups": "GroupConformalHead", "gp": "GPHead", "laplace": "LaplaceHead",
+           "residual": "ResidualScaleHead"}
 
 
 def _z(level: float) -> float:
@@ -328,6 +329,18 @@ def _residual_head(model: Any, *, residual_fn: Any = None, X_cal: Any = None, y_
                              violation_fn=violation_fn, ansatz_scale=ansatz_scale).fit(X_cal, y_cal)
 
 
+def _group_conformal_head(model: Any, *, group_fn: Any = None, X_cal: Any = None, y_cal: Any = None,
+                          level: float = 0.9, min_group: int = 10, **kwargs: Any) -> MeanStdHead:
+    """``GroupConformalHead`` calibrated on ``(X_cal, y_cal)``; ``group_fn`` maps a batch to one label per row."""
+    from pinneapple_analysis.uncertainty.conformal_groups import GroupConformalHead
+    if group_fn is None:
+        raise ValueError("method='conformal_groups' needs group_fn= (X -> one group label per row)")
+    if X_cal is None or y_cal is None:
+        raise ValueError("method='conformal_groups' needs X_cal= and y_cal= (a split per group to calibrate on)")
+    return GroupConformalHead(model=model, group_fn=group_fn, level=level, min_group=min_group,
+                              **kwargs).calibrate(X_cal, y_cal)
+
+
 def build_head(method: str, **kwargs: Any) -> MeanStdHead:
     """Build the head of ``method`` (``"ensemble"``, ``"mc_dropout"``, ``"conformal"``, ``"gp"``, ``"laplace"``,
     ``"residual"``) with ``kwargs`` (``members=``, ``model=``, ``gp=``, ``n_samples=``, ``level=``, ``X_cal=``,
@@ -338,6 +351,8 @@ def build_head(method: str, **kwargs: Any) -> MeanStdHead:
         return MCDropoutHead(**kwargs)
     if method == "conformal":
         return ConformalHead(**kwargs)
+    if method == "conformal_groups":
+        return _group_conformal_head(**kwargs)
     if method == "gp":
         return GPHead(**kwargs)
     if method == "laplace":
@@ -371,7 +386,7 @@ def mean_std(model: Any, X: Any, method: str = "mc_dropout", **kwargs: Any) -> t
         h = GPHead(gp=kwargs.pop("gp", model), **kwargs)
     elif method == "mc_dropout":
         h = MCDropoutHead(model=model, **kwargs)
-    elif method in ("laplace", "residual"):
+    elif method in ("laplace", "residual", "conformal_groups"):
         h = build_head(method, model=model, **kwargs)
     else:
         raise ValueError(f"unknown uncertainty method {method!r}; use one of {sorted(METHODS)}")

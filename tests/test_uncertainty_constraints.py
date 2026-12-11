@@ -298,3 +298,55 @@ def test_the_constraint_split_chooses_only_the_weight_not_the_quantile():
     assert with_constraint.q == pytest.approx(plain.q)       # the boundary split did not enter the quantile
     assert with_constraint.boundary_weight > 0.0             # ... but it did choose the weight: those points are far
     assert with_constraint.n_fit_points == X.shape[0]        # and it did not count them as calibration points
+
+
+# --------------------------------------------------------------------------- conditional coverage
+def test_mondrian_conformal_covers_a_region_the_constant_width_misses():
+    """The marginal interval can hit its level overall and miss a region entirely; one quantile per group fixes
+    that, and the per-group audit is what proves it."""
+    from pinneapple_analysis.uncertainty.conformal import conformal_quantile
+    from pinneapple_analysis.uncertainty.conformal_groups import GroupConformalHead
+
+    rng = np.random.default_rng(0)
+    n = 4000
+    X = rng.random((n, 1))
+    edge = (np.abs(X[:, 0] - 0.5) > 0.4)
+    # small error everywhere, six times larger near the walls: neither group may end up with a zero width, which
+    # would make the comparison an artefact of exact arithmetic
+    y = np.sin(2 * np.pi * X[:, 0]) + 0.05 * rng.normal(size=n) + edge.astype(float) * 0.4 * rng.normal(size=n)
+    predict = lambda Z: np.sin(2 * np.pi * np.asarray(Z).reshape(-1))  # noqa: E731
+    X_cal, y_cal, X_te, y_te = X[:2000], y[:2000], X[2000:], y[2000:]
+
+    q = conformal_quantile(np.abs(y_cal - predict(X_cal)), 0.1)
+    half = np.full(len(y_te), q)
+    covered = np.abs(y_te - predict(X_te)) <= half
+    edge_te = np.abs(X_te[:, 0] - 0.5) > 0.4
+    marginal = float(covered.mean())
+    boundary = float(covered[edge_te].mean())
+    assert marginal > 0.85                      # the constant width reaches the level overall
+    assert boundary < 0.7                       # and misses the region with the larger error
+
+    head = GroupConformalHead(model=predict, group_fn=lambda Z: np.abs(np.asarray(Z).reshape(-1) - 0.5) > 0.4,
+                              level=0.9).calibrate(X_cal, y_cal)
+    by_group = head.coverage_by_group(X_te, y_te)
+    assert all(abs(g["coverage"] - 0.9) <= 0.05 for g in by_group.values())
+    assert by_group["False"]["mean_width"] < by_group["True"]["mean_width"]   # and it pays where it has to
+    assert set(head.quantiles_) == {"False", "True"}
+
+
+def test_a_group_the_calibration_never_saw_falls_back_and_says_so():
+    from pinneapple_analysis.uncertainty.conformal_groups import GroupConformalHead
+
+    X = np.linspace(0.0, 1.0, 200)[:, None]
+    y = np.sin(2 * np.pi * X[:, 0])
+    predict = lambda Z: np.sin(2 * np.pi * np.asarray(Z).reshape(-1))  # noqa: E731
+    group = lambda Z: np.asarray(Z).reshape(-1) > 0.5  # noqa: E731
+    head = GroupConformalHead(model=predict, group_fn=group, level=0.9).calibrate(X, y)
+    assert set(head.quantiles_) == {"False", "True"}
+    # a head calibrated on one half of the domain has a quantile for one group only
+    unseen = GroupConformalHead(model=predict, group_fn=group, level=0.9).calibrate(X[:100], y[:100])
+    assert set(unseen.quantiles_) == {"False"}
+    mean, low, high = unseen.intervals(X[150:155])            # every one of these is in the unseen group
+    assert np.all(high - low == pytest.approx(2 * unseen.pooled_))    # the pooled width, not an invented one
+    assert any("not present" in why for why in unseen.fell_back.values())
+    assert unseen.coverage_by_group(X[150:155], y[150:155])["True"]["conditional"] is False

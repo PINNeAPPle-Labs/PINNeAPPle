@@ -16,6 +16,7 @@ method                          retrains  what it needs
 ``conformal_residual``          no        the PDE residual as the local scale, conformally calibrated
 ``conformal_constraint``        no        the same scale, told where the constraint is: ``|u - g|`` where a datum
                                           is imposed, and the ansatz factor where a hard model takes over
+``conformal_regions``           no        Mondrian conformal: one quantile for the interior and one for the boundary
 ``ensemble_3`` / ``ensemble_5`` yes       3 or 5 independently trained members -- the cost axis
 ==============================  ========  ==============================================================
 
@@ -61,7 +62,7 @@ from pinneapple_analysis.uncertainty.conformal import conformal_quantile
 from pinneapple_analysis.uncertainty.tolerance import wilson_interval
 
 DEFAULT_METHODS = ("laplace_last_layer", "laplace_diagonal", "mc_dropout", "conformal", "conformal_residual",
-                   "conformal_constraint", "ensemble_3", "ensemble_5")
+                   "conformal_constraint", "conformal_regions", "ensemble_3", "ensemble_5")
 
 METHOD_LABELS = {
     "laplace_last_layer": "Laplace (last layer)",
@@ -70,6 +71,7 @@ METHOD_LABELS = {
     "conformal": "split conformal",
     "conformal_residual": "conformal on residual",
     "conformal_constraint": "conformal on residual + constraint",
+    "conformal_regions": "conformal by region",
     "ensemble_3": "ensemble of 3",
     "ensemble_5": "ensemble of 5",
 }
@@ -408,6 +410,17 @@ class _ResidualFitted(Fitted):
 
 
 @dataclass
+class _GroupConformalFitted(Fitted):
+    name: str
+    head: Any
+
+    def mean_half(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        mean, lower, upper = self.head.intervals(X)
+        return (np.asarray(mean, dtype=np.float64).reshape(-1),
+                np.asarray(upper - mean, dtype=np.float64).reshape(-1))
+
+
+@dataclass
 class _EnsembleFitted(Fitted):
     name: str
     members: list[Any]
@@ -477,6 +490,19 @@ def _fit_estimator(method: str, trained: TrainedModel, case: ManufacturedCase, X
             ansatz_scale=(lambda X: case.distance(np.asarray(X))) if trained.constraint == "hard" else None,
         ).fit(X_cal, y_cal, X_constraint=X_cal_boundary, y_constraint=y_bnd_cal)
         return _ResidualFitted(method, head)
+
+    if method == "conformal_regions":
+        # The claim "0.90 everywhere" is what a marginal interval cannot make: this one calibrates a quantile per
+        # region, on the interior split plus the boundary split, and pays for it in width.
+        from pinneapple_analysis.uncertainty.conformal_groups import GroupConformalHead
+        Xr, yr = X_cal, y_cal
+        if X_cal_boundary is not None and len(X_cal_boundary):
+            Xr = np.vstack([X_cal, X_cal_boundary])
+            yr = np.concatenate([np.asarray(y_cal, dtype=np.float64).reshape(-1),
+                                 np.asarray(case.exact(X_cal_boundary), dtype=np.float64).reshape(-1)])
+        head = GroupConformalHead(model=trained.model, group_fn=lambda X: case.on_boundary(np.asarray(X)),
+                                  level=1.0 - cfg.alpha).calibrate(Xr, yr)
+        return _GroupConformalFitted(method, head)
 
     if method.startswith("ensemble_"):
         if not ensemble:

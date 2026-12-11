@@ -14,6 +14,8 @@ method                          retrains  what it needs
                                           dropout, so this is MC dropout proper, not a post-hoc hook)
 ``conformal``                   no        absolute residuals on the calibration split (constant width)
 ``conformal_residual``          no        the PDE residual as the local scale, conformally calibrated
+``conformal_constraint``        no        the same scale, told where the constraint is: ``|u - g|`` where a datum
+                                          is imposed, and the ansatz factor where a hard model takes over
 ``ensemble_3`` / ``ensemble_5`` yes       3 or 5 independently trained members -- the cost axis
 ==============================  ========  ==============================================================
 
@@ -59,7 +61,7 @@ from pinneapple_analysis.uncertainty.conformal import conformal_quantile
 from pinneapple_analysis.uncertainty.tolerance import wilson_interval
 
 DEFAULT_METHODS = ("laplace_last_layer", "laplace_diagonal", "mc_dropout", "conformal", "conformal_residual",
-                   "ensemble_3", "ensemble_5")
+                   "conformal_constraint", "ensemble_3", "ensemble_5")
 
 METHOD_LABELS = {
     "laplace_last_layer": "Laplace (last layer)",
@@ -67,6 +69,7 @@ METHOD_LABELS = {
     "mc_dropout": "MC dropout",
     "conformal": "split conformal",
     "conformal_residual": "conformal on residual",
+    "conformal_constraint": "conformal on residual + constraint",
     "ensemble_3": "ensemble of 3",
     "ensemble_5": "ensemble of 5",
 }
@@ -127,6 +130,17 @@ class ManufacturedCase:
             pts[i, ax] = lo[ax] if side == 0 else hi[ax]
         return pts
 
+    def on_boundary(self, X: np.ndarray, tol: float = 1e-9) -> np.ndarray:
+        """Which rows of ``X`` lie on the boundary of the box, where the Dirichlet data are imposed.
+
+        The constraint-aware residual scale needs to know where a constraint exists at all: ``|u - g|`` is a
+        meaningful number only on the boundary, and zero everywhere else by definition rather than by measurement.
+        """
+        Xa = np.asarray(X, dtype=np.float64)
+        lo = np.array([self.bounds[c][0] for c in self.coords])[None, :]
+        hi = np.array([self.bounds[c][1] for c in self.coords])[None, :]
+        return np.any((np.abs(Xa - lo) <= tol) | (np.abs(Xa - hi) <= tol), axis=1)
+
 
 def poisson_1d_lift() -> ManufacturedCase:
     """``u(x) = sin(pi x) + x/2`` on ``[0, 1]``: ``u(0) = 0``, ``u(1) = 1/2`` -- a non-homogeneous Dirichlet lift."""
@@ -184,6 +198,10 @@ class BenchmarkConfig:
     mc_samples: int = 64
     alpha: float = 0.1               # the interval every method is asked for (90 %)
     n_cal: int = 256                 # calibration split shared by every method
+    #: Extra boundary points handed to the *constraint-aware* residual scale and to nothing else. ``|u - g|`` exists
+    #: only where a constraint is imposed, so a calibration split drawn from the interior alone cannot calibrate the
+    #: term at all; the other methods are given no constraint data, because they have no way to use it.
+    n_boundary_cal: int = 128
     n_test: int = 1200               # interior test points, never seen by training or calibration
     n_boundary: int = 400            # boundary test points
     seed: int = 0
@@ -319,6 +337,23 @@ def _residual_magnitude(residual: Callable[[np.ndarray], np.ndarray], X: np.ndar
     return np.sqrt(np.sum(r ** 2, axis=1))
 
 
+def _violation_fn(trained: Any, case: ManufacturedCase) -> Callable[[np.ndarray], np.ndarray]:
+    """``|u(x) - g(x)|`` where the Dirichlet datum is imposed, and zero elsewhere.
+
+    ``g`` is the boundary value the problem *asks for* -- a known datum, not the exact solution -- so the term is
+    computable in any application where the constraint is. Off the boundary there is no constraint and the number
+    would be meaningless, which is why the mask multiplies it rather than the caller filtering rows: the scale is
+    defined for any batch, interior and boundary mixed.
+    """
+    def violation(X: np.ndarray) -> np.ndarray:
+        Xa = np.asarray(X, dtype=np.float64)
+        u = np.asarray(trained.predict(Xa), dtype=np.float64).reshape(-1)
+        g = np.asarray(case.lift(Xa), dtype=np.float64).reshape(-1)
+        return np.abs(u - g) * case.on_boundary(Xa)
+
+    return violation
+
+
 # --------------------------------------------------------------------------- the estimators
 class Fitted:
     """A calibrated estimator: a name, and ``mean_half(X)`` returning the point estimate and the 90 % half-width."""
@@ -383,7 +418,8 @@ class _EnsembleFitted(Fitted):
 
 
 def _fit_estimator(method: str, trained: TrainedModel, case: ManufacturedCase, X_cal: np.ndarray,
-                   y_cal: np.ndarray, cfg: BenchmarkConfig, ensemble: list[TrainedModel] | None = None) -> Fitted:
+                   y_cal: np.ndarray, cfg: BenchmarkConfig, ensemble: list[TrainedModel] | None = None,
+                   X_cal_boundary: np.ndarray | None = None) -> Fitted:
     """Fit one estimator (never retraining anything): returns it, and the caller times the call."""
     from pinneapple_analysis.uncertainty.laplace import (
         LaplaceConfig,
@@ -426,6 +462,20 @@ def _fit_estimator(method: str, trained: TrainedModel, case: ManufacturedCase, X
     if method == "conformal_residual":
         head = ResidualScaleHead(predict=trained.predict, residual_fn=trained.residual,
                                  config=ResidualScaleConfig(alpha=cfg.alpha)).fit(X_cal, y_cal)
+        return _ResidualFitted(method, head)
+
+    if method == "conformal_constraint":
+        # The scale knows about the constraint: the violation of the datum where a constraint is imposed, and, when
+        # the model carries a hard ansatz, the distance function that says where the network is still responsible for
+        # the equation. The boundary split chooses ``w_bc`` and nothing else -- the conformal quantile stays on the
+        # same interior split every other method gets, so the guarantee is about the same population.
+        y_bnd_cal = None if X_cal_boundary is None else np.asarray(case.exact(X_cal_boundary), dtype=np.float64)
+        head = ResidualScaleHead(
+            predict=trained.predict, residual_fn=trained.residual,
+            config=ResidualScaleConfig(alpha=cfg.alpha),
+            violation_fn=_violation_fn(trained, case),
+            ansatz_scale=(lambda X: case.distance(np.asarray(X))) if trained.constraint == "hard" else None,
+        ).fit(X_cal, y_cal, X_constraint=X_cal_boundary, y_constraint=y_bnd_cal)
         return _ResidualFitted(method, head)
 
     if method.startswith("ensemble_"):
@@ -658,6 +708,8 @@ def run_benchmark(case: str | ManufacturedCase = "poisson_2d_sine",
     y_test = manufactured.exact(X_test).reshape(-1)
     X_bnd = manufactured.sample_boundary(cfg.n_boundary, rng)
     y_bnd = manufactured.exact(X_bnd).reshape(-1)
+    # boundary points the constraint-aware scale is calibrated on -- drawn once, disjoint from the test set by the rng
+    X_cal_bnd = manufactured.sample_boundary(cfg.n_boundary_cal, rng) if cfg.n_boundary_cal > 0 else None
     x_col = manufactured.sample_interior(cfg.n_collocation, rng)
     x_bc = manufactured.sample_boundary(512, rng)
     y_bc = manufactured.lift(x_bc)
@@ -691,7 +743,8 @@ def run_benchmark(case: str | ManufacturedCase = "poisson_2d_sine",
                     f"trained in {members[-1].train_time_s:.1f}s")
 
             t0 = time.perf_counter()
-            est = _fit_estimator(method, base, manufactured, X_cal, y_cal, cfg, ensemble=members[:needs])
+            est = _fit_estimator(method, base, manufactured, X_cal, y_cal, cfg, ensemble=members[:needs],
+                                 X_cal_boundary=X_cal_bnd)
             fit_s = time.perf_counter() - t0
             if method.startswith("ensemble_"):
                 used = members[:needs]

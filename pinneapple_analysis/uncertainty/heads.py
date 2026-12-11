@@ -303,11 +303,13 @@ def _laplace_head(model: Any, *, X_cal: Any = None, y_cal: Any = None, level: fl
 
 def _residual_head(model: Any, *, residual_fn: Any = None, X_cal: Any = None, y_cal: Any = None,
                    alpha: float | None = None, level: float | None = None, floor_ratio: float = 1e-2,
-                   **kwargs: Any) -> MeanStdHead:
+                   violation_fn: Any = None, ansatz_scale: Any = None, **kwargs: Any) -> MeanStdHead:
     """``ResidualScaleHead`` over the point predictor ``model``, calibrated on ``(X_cal, y_cal)``.
 
     The head's own level is ``1 - alpha``, so ``level=`` (the argument every other head takes) is accepted and
     turned into ``alpha``; giving both and having them disagree is an error rather than a silent preference.
+    ``violation_fn=`` (``X -> |u - g|``) and ``ansatz_scale=`` (``X -> a(x)``, the distance function of a hard ansatz)
+    are what make the scale aware of the constraint.
     """
     from pinneapple_analysis.uncertainty.physics_residual import (
         ResidualScaleConfig,
@@ -322,7 +324,8 @@ def _residual_head(model: Any, *, residual_fn: Any = None, X_cal: Any = None, y_
             raise ValueError(f"level={level} and alpha={alpha} disagree: the head's level is 1 - alpha")
         alpha = 1.0 - float(level)
     cfg = ResidualScaleConfig(alpha=0.1 if alpha is None else float(alpha), floor_ratio=floor_ratio, **kwargs)
-    return ResidualScaleHead(predict=_predictor(model), residual_fn=residual_fn, config=cfg).fit(X_cal, y_cal)
+    return ResidualScaleHead(predict=_predictor(model), residual_fn=residual_fn, config=cfg,
+                             violation_fn=violation_fn, ansatz_scale=ansatz_scale).fit(X_cal, y_cal)
 
 
 def build_head(method: str, **kwargs: Any) -> MeanStdHead:

@@ -222,3 +222,79 @@ def test_the_new_heads_are_buildable_and_the_framework_takes_them():
     assert fw.fitted["laplace"]["scope"] == "last_layer"
     assert fw.fitted["laplace"]["output_scale"] is False
     assert np.all(fw.predict(X[60:]).std > 0)
+
+
+# --------------------------------------------------------------------------- the constraint-aware scale
+def test_boundary_weight_is_the_smallest_that_reaches_the_level():
+    """``select_boundary_weight`` picks coverage, not width: with an interior quantile that under-covers a boundary
+    whose error is proportional to the violation, the chosen ``w_bc`` must reach the level, and the one before it on
+    the grid must not."""
+    from pinneapple_analysis.uncertainty.physics_residual import select_boundary_weight
+
+    rng = np.random.default_rng(0)
+    n = 200
+    residual = 1.0 + 0.1 * rng.random(n)                     # the equation residual: flat, uninformative
+    violation = rng.random(n)                                # |u - g|: informative
+    error = 0.5 * violation                                  # the error follows the violation exactly
+    q0 = 0.2                                                 # what the interior split calibrated
+    w, cov = select_boundary_weight(residual, violation, error, q=q0, alpha=0.1, floor=0.01)
+    assert cov >= 0.9
+    # a smaller weight on the same scale leaves the level short
+    _, cov_small = select_boundary_weight(residual, violation, error, q=q0, alpha=0.1, floor=0.01,
+                                          grid=(0.0,))
+    assert cov_small < 0.9 < cov
+    # a violation that is identically zero cannot inform anything, so nothing is added
+    w_zero, _ = select_boundary_weight(residual, np.zeros(n), error, q=q0, alpha=0.1, floor=0.01)
+    assert w_zero == 0.0
+
+
+def test_ansatz_scale_collapses_the_interval_where_the_constraint_acts():
+    """Where a hard ansatz pins the value the network is not responsible for the equation, so the scale must vanish
+    there -- and the interval must still cover, because the model is right there by construction."""
+    from pinneapple_analysis.uncertainty.physics_residual import ResidualScaleHead
+
+    x = np.linspace(0.0, 1.0, 41)[:, None]
+    distance = lambda X: 4.0 * np.asarray(X).reshape(-1, 1) * (1.0 - np.asarray(X).reshape(-1, 1))  # noqa: E731
+
+    def exact(X):
+        return (np.sin(np.pi * np.asarray(X).reshape(-1)) + 0.5 * np.asarray(X).reshape(-1))[:, None]
+
+    # the equation residual is *largest* at the walls, which is the artefact the term exists for
+    residual = lambda X: (1.0 + 3.0 * (1.0 - distance(X).reshape(-1)))[:, None]  # noqa: E731
+    # a model that is exact on the boundary and wrong in the interior, in the same shape as the residual
+    def predict(X):
+        return exact(X).reshape(-1) + 0.05 * (1.0 - distance(X).reshape(-1))
+
+    plain = ResidualScaleHead(predict=predict, residual_fn=residual).fit(x, exact(x))
+    aware = ResidualScaleHead(predict=predict, residual_fn=residual, ansatz_scale=distance).fit(x, exact(x))
+
+    bnd = np.array([[0.0], [1.0]])
+    interior = np.array([[0.5]])
+    plain_ratio = plain.scale(bnd).mean() / plain.scale(interior).mean()
+    aware_ratio = aware.scale(bnd).mean() / aware.scale(interior).mean()
+    assert plain_ratio > 0.9                     # the residual alone says "as uncertain at the wall as in the middle"
+    assert aware_ratio < 0.05                    # the ansatz factor says "not responsible there"
+    assert aware.coverage(x, exact(x)) >= 0.9    # and the interval still covers, because the model is right there
+    assert aware.to_dict()["uses_ansatz_scale"] is True
+    assert plain.to_dict()["uses_ansatz_scale"] is False
+
+
+def test_the_constraint_split_chooses_only_the_weight_not_the_quantile():
+    """Extra boundary points may choose ``w_bc``; they must not move the conformal quantile, which is what the
+    marginal guarantee is about."""
+    from pinneapple_analysis.uncertainty.physics_residual import ResidualScaleHead
+
+    rng = np.random.default_rng(1)
+    X = rng.random((300, 1))
+    y = np.sin(2 * np.pi * X[:, 0])[:, None]
+    residual = lambda Z: np.abs(np.cos(2 * np.pi * np.asarray(Z).reshape(len(Z), -1)))  # noqa: E731
+    violation = lambda Z: (np.abs(np.asarray(Z).reshape(-1)) < 1e-12).astype(float) * 0.4  # noqa: E731
+    predict = lambda Z: np.sin(2 * np.pi * np.asarray(Z).reshape(-1)) + 0.05  # noqa: E731  a model with an error
+
+    plain = ResidualScaleHead(predict=predict, residual_fn=residual).fit(X, y)
+    with_constraint = ResidualScaleHead(predict=predict, residual_fn=residual, violation_fn=violation).fit(
+        X, y, X_constraint=np.zeros((20, 1)), y_constraint=np.full((20, 1), 3.0))
+    assert plain.q > 0
+    assert with_constraint.q == pytest.approx(plain.q)       # the boundary split did not enter the quantile
+    assert with_constraint.boundary_weight > 0.0             # ... but it did choose the weight: those points are far
+    assert with_constraint.n_fit_points == X.shape[0]        # and it did not count them as calibration points

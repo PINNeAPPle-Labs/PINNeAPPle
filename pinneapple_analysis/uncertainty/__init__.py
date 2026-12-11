@@ -171,6 +171,7 @@ from pinneapple_analysis.uncertainty.physics_residual import (
     ResidualScaleHead,
     residual_magnitude,
     residual_scale_study,
+    select_boundary_weight,
 )
 from pinneapple_analysis.uncertainty.prediction import (
     GuardedPredictor,
@@ -299,6 +300,7 @@ __all__ = [
     "ResidualScaleHead",
     "residual_magnitude",
     "residual_scale_study",
+    "select_boundary_weight",
     # The comparative benchmark of the estimators above, on a hard and a soft constraint
     "BenchmarkConfig",
     "BenchmarkResult",

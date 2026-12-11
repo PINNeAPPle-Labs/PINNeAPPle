@@ -113,6 +113,13 @@ class ManufacturedCase:
     distance: Callable[[np.ndarray], np.ndarray]
     lift: Callable[[np.ndarray], np.ndarray]
     description: str = ""
+    #: Optional geometry beyond a box: a predicate that says which points are in the domain, and a sampler of its
+    #: boundary. Without them the domain is ``bounds`` and its boundary the faces of that box.
+    inside: Callable[[np.ndarray], Any] | None = None
+    boundary_sampler: Callable[[int, np.random.Generator], np.ndarray] | None = None
+    #: Which points are on the boundary, when neither the box faces nor the distance field can say it: a curved
+    #: boundary sampled on the *true* geometry sits a sagitta away from the polyline the distance was measured on.
+    boundary_test: Callable[[np.ndarray], Any] | None = None
 
     @property
     def dim(self) -> int:
@@ -121,10 +128,24 @@ class ManufacturedCase:
     def sample_interior(self, n: int, rng: np.random.Generator) -> np.ndarray:
         lo = np.array([self.bounds[c][0] for c in self.coords])
         hi = np.array([self.bounds[c][1] for c in self.coords])
-        return lo + (hi - lo) * rng.random((n, self.dim))
+        if self.inside is None:
+            return lo + (hi - lo) * rng.random((n, self.dim))
+        kept: list[np.ndarray] = []
+        have = 0
+        for _ in range(10_000):                       # rejection sampling; a domain that never fills is a bug
+            draw = lo + (hi - lo) * rng.random((4 * n, self.dim))
+            good = draw[np.asarray(self.inside(draw), dtype=bool)]
+            if good.size:
+                kept.append(good)
+                have += good.shape[0]
+            if have >= n:
+                return np.vstack(kept)[:n]
+        raise RuntimeError(f"{self.name}: could not sample {n} interior points inside the domain")
 
     def sample_boundary(self, n: int, rng: np.random.Generator) -> np.ndarray:
-        """Points on the boundary of the box, one face per row, spread evenly over the faces."""
+        """Points on the boundary, spread over its parts."""
+        if self.boundary_sampler is not None:
+            return np.asarray(self.boundary_sampler(n, rng), dtype=np.float64)
         lo = np.array([self.bounds[c][0] for c in self.coords])
         hi = np.array([self.bounds[c][1] for c in self.coords])
         faces = [(ax, side) for ax in range(self.dim) for side in (0, 1)]
@@ -143,6 +164,13 @@ class ManufacturedCase:
         meaningful number only on the boundary, and zero everywhere else by definition rather than by measurement.
         """
         Xa = np.asarray(X, dtype=np.float64)
+        if self.boundary_test is not None:
+            return np.asarray(self.boundary_test(Xa), dtype=bool).reshape(-1)
+        if self.boundary_sampler is not None:
+            # a curved boundary is not a face of a box: "on it" means the distance the case itself reports is zero
+            d = np.abs(np.asarray(self.distance(Xa), dtype=np.float64).reshape(-1))
+            scale = float(np.max(d)) if d.size else 1.0
+            return d <= tol * max(scale, 1.0)
         lo = np.array([self.bounds[c][0] for c in self.coords])[None, :]
         hi = np.array([self.bounds[c][1] for c in self.coords])[None, :]
         return np.any((np.abs(Xa - lo) <= tol) | (np.abs(Xa - hi) <= tol), axis=1)
@@ -188,7 +216,96 @@ def poisson_2d_sine() -> ManufacturedCase:
     )
 
 
-CASES = {"poisson_1d_lift": poisson_1d_lift, "poisson_2d_sine": poisson_2d_sine}
+
+def annulus_radial(n_faces: int = 128) -> ManufacturedCase:
+    """Poisson on an annulus: an exact answer on a boundary that is **not** a face of a box.
+
+    The two circles are the point. On the rectangle every distance function in this module is a formula and the hard
+    ansatz gets its exactness for free; here the distance to the boundary is measured on a polygonal approximation of
+    the circles, so it carries an error of its own -- the sagitta ``R(1 - cos(pi/n))``, ``3.0e-4`` at ``n = 128`` for
+    the unit circle -- and that error enters the ansatz ``u = a(x) net(x) + c(x)`` because ``a`` multiplies the
+    network. ``n_faces`` is the resolution of that distance field.
+
+    The solution is ``u = C (r - a)^3 (b - r)^3``, and the exponents are not decoration. A hard ansatz produces
+    ``u = a(x) net(x)``, so near the wall the network has to supply ``u / a``, and where ``a`` vanishes the only way
+    that stays bounded is for ``u`` to vanish at least as fast. The *residual* then has to vanish there too, or
+    ``net`` must grow like ``1/a`` to cancel it: with ``u`` vanishing cubically, both ``u'`` and ``u''`` vanish at
+    the circles and ``lap u = u'' + u'/r`` does with them. Two easier-looking choices were measured and rejected --
+    ``u = log(r/a)`` (harmonic, non-homogeneous) needs a lift whose own Laplacian the network cancels through ``a``,
+    and ``u = (r - a)(b - r)`` has a residual of ``-16 + 6/r``, which does not vanish at the wall. Both stall at a
+    relative error above 1.0 with an *exact* distance, which is how the cause was separated from the geometry.
+    """
+    a, b = 0.5, 1.0
+    th = np.linspace(0.0, 2.0 * np.pi, n_faces, endpoint=False)
+    inner = np.stack([a * np.cos(th), a * np.sin(th)], axis=1)
+    outer = np.stack([b * np.cos(th), b * np.sin(th)], axis=1)
+    starts = np.concatenate([inner, outer], axis=0)
+    ends = np.concatenate([np.roll(inner, -1, axis=0), np.roll(outer, -1, axis=0)], axis=0)
+    scale = 2.0 / (b - a)                       # the true distance peaks at (b - a)/2, so the ansatz factor peaks at 1
+
+    # u = C (r - a)^3 (b - r)^3, with C chosen so the field peaks at 1; the Laplacian comes from the same polynomial
+    poly = (np.poly1d([1.0, -a]) ** 3) * (np.poly1d([-1.0, b]) ** 3)
+    grid = np.linspace(a, b, 20001)
+    constant = 1.0 / float(np.max(poly(grid)))
+    poly = constant * poly
+    first, second = poly.deriv(), poly.deriv(2)
+
+    def radius(X: Any) -> Any:
+        import torch
+        if isinstance(X, torch.Tensor):
+            return torch.sqrt(X[:, 0:1] ** 2 + X[:, 1:2] ** 2)
+        Xa = np.asarray(X, dtype=np.float64)
+        return np.sqrt(Xa[:, 0:1] ** 2 + Xa[:, 1:2] ** 2)
+
+    def distance(X: Any) -> Any:
+        """Distance to the sampled boundary, from the polyline the mesh actually is -- in torch and in NumPy, with
+        the tensor's graph kept, because the residual differentiates the ansatz twice through this."""
+        import torch
+        if isinstance(X, torch.Tensor):
+            P = X[:, 0:2]
+            A = torch.as_tensor(starts, dtype=P.dtype)
+            B = torch.as_tensor(ends, dtype=P.dtype)
+            AB = B - A
+            AP = P[:, None, :] - A[None, :, :]
+            t = torch.clamp(torch.sum(AP * AB[None], dim=2) / torch.sum(AB * AB, dim=1)[None], 0.0, 1.0)
+            proj = A[None] + t[:, :, None] * AB[None]
+            d = torch.sqrt(torch.sum((P[:, None, :] - proj) ** 2, dim=2))
+            return scale * torch.min(d, dim=1, keepdim=True).values
+        P = np.asarray(X, dtype=np.float64)[:, 0:2]
+        AB = ends - starts
+        AP = P[:, None, :] - starts[None, :, :]
+        t = np.clip(np.sum(AP * AB[None], axis=2) / np.sum(AB * AB, axis=1)[None], 0.0, 1.0)
+        proj = starts[None] + t[:, :, None] * AB[None]
+        d = np.sqrt(np.sum((P[:, None, :] - proj) ** 2, axis=2))
+        return (scale * np.min(d, axis=1))[:, None]
+
+    def boundary(n: int, rng: np.random.Generator) -> np.ndarray:
+        angle = 2.0 * np.pi * rng.random(n)
+        r = np.where(rng.random(n) < 0.5, a, b)
+        return np.stack([r * np.cos(angle), r * np.sin(angle)], axis=1)
+
+    def radial(X: np.ndarray) -> np.ndarray:
+        return np.asarray(radius(X), dtype=np.float64).reshape(-1)
+
+    return ManufacturedCase(
+        name="annulus_radial",
+        coords=("x", "y"),
+        bounds={"x": (-b, b), "y": (-b, b)},
+        exact=lambda X: poly(radial(X))[:, None],
+        source=lambda X, ctx=None: (second(radial(np.asarray(X))) + first(radial(np.asarray(X))) /
+                                    np.maximum(radial(np.asarray(X)), 1e-12))[:, None],
+        distance=distance,
+        lift=lambda X: X[:, 0:1] * 0.0,      # zeros that stay tensors (and keep the graph) on the torch path
+        description=f"2-D Poisson on an annulus a={a}, b={b}: exact u = C(r-a)^3(b-r)^3, homogeneous Dirichlet on "
+                    f"both circles, distance measured on a {n_faces}-segment polyline per circle",
+        inside=lambda X: (radial(X) >= a) & (radial(X) <= b),
+        boundary_sampler=boundary,
+        boundary_test=lambda X: np.minimum(np.abs(radial(X) - a), np.abs(b - radial(X))) <= 1e-9,
+    )
+
+
+CASES = {"poisson_1d_lift": poisson_1d_lift, "poisson_2d_sine": poisson_2d_sine,
+         "annulus_radial": annulus_radial}
 
 
 # --------------------------------------------------------------------------- configuration

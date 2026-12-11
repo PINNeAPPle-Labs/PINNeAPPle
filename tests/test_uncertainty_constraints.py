@@ -381,3 +381,41 @@ def test_kfac_keeps_correlations_the_diagonal_drops():
     assert not np.allclose(a, b, rtol=1e-3)
     assert kfac.fit_record.scope == "kron"
     assert "Kronecker" in scope_cost(LaplaceConfig(scope="kron"), n_features=8, n_parameters=100)["matrix"]
+
+
+# --------------------------------------------------------------------------- a boundary that is not a box
+def test_the_annulus_distance_is_numerical_and_its_error_reaches_the_ansatz():
+    """The case exists to measure the geometry's own error: the distance is read off a polyline, so it is low by the
+    sagitta, and the hard ansatz -- which multiplies the network by that distance -- inherits it."""
+    from pinneapple_analysis.uncertainty.constrained_benchmark import annulus_radial
+
+    case = annulus_radial(n_faces=64)
+    rng = np.random.default_rng(0)
+    X = case.sample_interior(400, rng)
+    r = np.sqrt((X ** 2).sum(axis=1))
+    analytic = 4.0 * np.minimum(np.abs(r - 0.5), np.abs(1.0 - r))          # the true distance, scaled like the case
+    error = np.max(np.abs(case.distance(X).reshape(-1) - analytic))
+    assert 1e-4 < error < 1e-2, error                                      # it is not exact, and it is not noise
+    # the exact answer is machine-precision on the boundary, so any violation the model shows there is its own
+    boundary = case.sample_boundary(200, rng)
+    assert np.abs(case.exact(boundary)).max() < 1e-10
+    assert np.all(case.on_boundary(boundary)) and not np.any(case.on_boundary(X[:50]))
+    # a finer mesh shrinks the error quadratically
+    fine = annulus_radial(n_faces=256)
+    fine_error = np.max(np.abs(fine.distance(X).reshape(-1) - analytic))
+    assert fine_error < error / 8.0
+
+
+def test_the_annulus_distance_keeps_the_graph_for_second_derivatives():
+    """The residual differentiates the ansatz twice through the distance: a distance built with NumPy on a detached
+    array would silently train a different equation (the mistake this benchmark was already caught by once)."""
+    from pinneapple_analysis.uncertainty.constrained_benchmark import annulus_radial
+
+    case = annulus_radial(n_faces=32)
+    x = torch.tensor([[0.6, 0.1], [0.9, 0.0]], requires_grad=True)
+    d = case.distance(x)
+    assert d.shape == (2, 1)
+    g = torch.autograd.grad(d.sum(), x, create_graph=True)[0]
+    assert g.abs().sum() > 0                                             # it depends on x ...
+    g2 = torch.autograd.grad(g.sum(), x)[0]                              # ... and can be differentiated again
+    assert torch.all(torch.isfinite(g2))

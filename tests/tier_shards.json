@@ -1119,6 +1119,7 @@
     "tests/test_trust_fault_campaign.py",
     "tests/test_twin3d_lod.py",
     "tests/test_twin3d_simready.py",
+    "tests/test_twin3d_simready_package.py",
     "tests/test_twin3d_simready_pipeline.py",
     "tests/test_unstructured_fv_conservation.py",
     "tests/test_uq_interval_admission.py",

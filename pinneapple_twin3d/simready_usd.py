@@ -207,7 +207,9 @@ def visual_geometry_guard(*paths: str | Path) -> None:
 
 def _provenance(usd_path: Path) -> dict:
     """The ``pinneapple_provenance.json`` the catalog download writes next to the package, if present."""
-    for parent in [usd_path.parent, *usd_path.parents]:
+    for depth, parent in enumerate([usd_path.parent, *usd_path.parents]):
+        if depth > 3:  # the package root is at most a few levels above the layer, never the whole file system
+            break
         candidate = parent / "pinneapple_provenance.json"
         if candidate.is_file():
             try:
@@ -329,9 +331,12 @@ def physics_geometry_source(destination: str | Path, *, artifact: str | Path | N
         raise VisualGeometryError(
             f"{prim} is not a collider of the source stage (colliders: {colliders or 'none'}); a visual prim never "
             "becomes collision or CAE geometry")
+    if not colliders:
+        raise ValueError("the source stage declares no UsdPhysics.CollisionAPI prim: this asset has no "
+                         "physics-authoritative geometry, and the visual mesh is not a substitute for one")
     if prim is None and len(colliders) > 1:
         raise ValueError(f"the asset has {len(colliders)} colliders {colliders}; name one with prim=")
-    return {"source_usd": str(source), "prim": prim or (colliders[0] if colliders else None),
+    return {"source_usd": str(source), "prim": prim or colliders[0],
             "collision_prims": colliders, "geometry_role": VISUAL_ONLY,
             "source_sha256": report.get("source_sha256"),
             "source_unchanged": _sha256(source) == report.get("source_sha256"),

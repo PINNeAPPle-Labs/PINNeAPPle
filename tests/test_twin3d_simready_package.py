@@ -532,6 +532,14 @@ def test_an_asset_specific_licence_is_carried_through(tmp_path):
     assert "CC-BY-NC-4.0" in report["license"]["attribution"]
 
 
+def test_an_asset_without_colliders_has_no_physics_geometry(tmp_path):
+    root = build_package(tmp_path / "VisualOnly", with_physics=False)
+    report = export_simready_twin(root / "asset.usda", tmp_path / "visual", with_viewer=False)
+    assert report["physics_authoritative"]["collision_prims"] == []
+    with pytest.raises(ValueError, match="no physics-authoritative geometry"):
+        physics_geometry_source(tmp_path / "visual")
+
+
 # -- gated online tests (never run by default) -----------------------------
 ONLINE = os.environ.get("PINNEAPPLE_SIMREADY_ONLINE") == "1"
 REVISION = os.environ.get("PINNEAPPLE_SIMREADY_REVISION", "")

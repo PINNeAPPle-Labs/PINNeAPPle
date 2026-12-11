@@ -1,4 +1,3 @@
-from __future__ import annotations
 """XtFC - eXtreme Theory of Functional Connections for PINNs.
 
 Uses the `tfc` Python library (pip install tfc) when available to build
@@ -21,9 +20,12 @@ References
 - TFC library: https://github.com/leakec/tfc
 """
 
+from __future__ import annotations
+
 import warnings
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -152,7 +154,7 @@ class TFCConstrainedExpression:
         x0: float = 0.0,
         xf: float = 1.0,
         basis: str = "CP",
-    ) -> "TFCConstrainedExpression":
+    ) -> TFCConstrainedExpression:
         """
         Build a 1D TFC object.
 
@@ -178,7 +180,7 @@ class TFCConstrainedExpression:
         x0: Sequence[float],
         xf: Sequence[float],
         basis: str = "CP",
-    ) -> "TFCConstrainedExpression":
+    ) -> TFCConstrainedExpression:
         """
         Build a nD Universal TFC object.
 
@@ -208,7 +210,7 @@ class XTFCConfig:
     rf_dim: int = 2048
     # Activation of the random features for rf_kind="random_linear" (None = tanh). rf_kind="rff" uses the fixed
     # Fourier features [cos(Wx+b), sin(Wx+b)] and takes no activation: passing one there raises ValueError.
-    activation: Optional[str] = None
+    activation: str | None = None
     freeze_random: bool = True
 
     # Random feature options
@@ -219,7 +221,7 @@ class XTFCConfig:
 
     # Head options
     head_bias: bool = True
-    clamp_B: Optional[Tuple[float, float]] = None
+    clamp_B: tuple[float, float] | None = None
     eps_B: float = 0.0
 
     # Regularization
@@ -232,8 +234,8 @@ class XTFCConfig:
     tfc_deg: int = 10              # TFC basis degree
     tfc_nC: int = 2                # number of constraints
     tfc_basis: str = "CP"          # "CP" | "LeP" | "FS"
-    tfc_x0: Optional[List[float]] = None   # domain lower bounds (None = auto)
-    tfc_xf: Optional[List[float]] = None   # domain upper bounds (None = auto)
+    tfc_x0: list[float] | None = None   # domain lower bounds (None = auto)
+    tfc_xf: list[float] | None = None   # domain upper bounds (None = auto)
 
     broadcast_B: bool = True
 
@@ -276,13 +278,13 @@ class XTFC(PINNBase):
         in_dim: int,
         out_dim: int,
         rf_dim: int = 2048,
-        activation: Optional[str] = None,
+        activation: str | None = None,
         freeze_random: bool = True,
-        g_fn: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
-        B_fn: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
-        tfc_ce: Optional[TFCConstrainedExpression] = None,
+        g_fn: Callable[[torch.Tensor], torch.Tensor] | None = None,
+        B_fn: Callable[[torch.Tensor], torch.Tensor] | None = None,
+        tfc_ce: TFCConstrainedExpression | None = None,
         *,
-        config: Optional[XTFCConfig] = None,
+        config: XTFCConfig | None = None,
     ):
         super().__init__()
 
@@ -400,7 +402,7 @@ class XTFC(PINNBase):
                 nn.init.zeros_(self.b)
 
     @torch.no_grad()
-    def reset_random_features(self, seed: Optional[int] = None) -> None:
+    def reset_random_features(self, seed: int | None = None) -> None:
         if seed is not None:
             g = torch.Generator(device=self.W.device)
             g.manual_seed(int(seed))
@@ -443,8 +445,8 @@ class XTFC(PINNBase):
         H = self._rf(x)  # (N, F)
         HT = H.t()
         A = HT @ H
-        I = torch.eye(A.shape[0], device=A.device, dtype=A.dtype)
-        Beta = torch.linalg.solve(A + l2 * I, HT @ y_target)  # (F, out_dim)
+        identity = torch.eye(A.shape[0], device=A.device, dtype=A.dtype)
+        Beta = torch.linalg.solve(A + l2 * identity, HT @ y_target)  # (F, out_dim)
         self.head.weight.copy_(Beta.t())
         if self.head.bias is not None:
             self.head.bias.zero_()
@@ -537,8 +539,8 @@ class XTFC(PINNBase):
         self,
         x: torch.Tensor,
         *,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
         return_parts: bool = False,
     ) -> PINNOutput:
         """
@@ -549,7 +551,7 @@ class XTFC(PINNBase):
         y = self.forward_tensor(x)
 
         z = torch.zeros((), device=y.device, dtype=y.dtype)
-        losses: Dict[str, torch.Tensor] = {"total": z}
+        losses: dict[str, torch.Tensor] = {"total": z}
 
         # L2 regularization on head / random weights
         reg = z
@@ -568,7 +570,7 @@ class XTFC(PINNBase):
                 "physics", z
             )
 
-        extras: Dict[str, Any] = {
+        extras: dict[str, Any] = {
             "tfc_mode": self._tfc_ran,                  # what this forward actually ran
             "tfc_attached": self.tfc_ce is not None,
             "tfc_available": _TFC_AVAILABLE,
@@ -600,8 +602,8 @@ class XTFCFactoryModel(nn.Module):
     def __init__(
         self,
         xtfc: XTFC,
-        inverse_params_names: Optional[List[str]] = None,
-        initial_guesses: Optional[Dict[str, float]] = None,
+        inverse_params_names: list[str] | None = None,
+        initial_guesses: dict[str, float] | None = None,
         dtype: torch.dtype = torch.float32,
     ):
         super().__init__()
@@ -631,16 +633,16 @@ def build_xtfc(
     out_dim: int,
     *,
     rf_dim: int = 2048,
-    activation: Optional[str] = None,
+    activation: str | None = None,
     freeze_random: bool = True,
-    g_fn: Optional[Callable] = None,
-    B_fn: Optional[Callable] = None,
+    g_fn: Callable | None = None,
+    B_fn: Callable | None = None,
     use_tfc: bool = True,
     tfc_n: int = 100,
     tfc_deg: int = 10,
     tfc_nC: int = 2,
-    tfc_x0: Optional[List[float]] = None,
-    tfc_xf: Optional[List[float]] = None,
+    tfc_x0: list[float] | None = None,
+    tfc_xf: list[float] | None = None,
     tfc_basis: str = "CP",
 ) -> XTFC:
     """

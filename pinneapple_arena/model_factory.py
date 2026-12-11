@@ -13,11 +13,11 @@ All 80+ model keys registered in ModelRegistry are supported:
 """
 from __future__ import annotations
 
-import torch.nn as nn
 from typing import Any
 
-from .config import ModelConfig, NetworkConfig
+import torch.nn as nn
 
+from .config import ModelConfig, NetworkConfig
 
 # ── lightweight fallback MLP ───────────────────────────────────────────────────
 

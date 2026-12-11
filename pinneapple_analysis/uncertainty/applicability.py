@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -174,9 +175,9 @@ class ApplicabilityDomain:
                 "bounds_source": self.bounds_source, "hull": self.hull_equations is not None,
                 "distance_units": "standard deviations of the reference inputs"}
 
-    def save(self, path: str) -> str:
-        """Write the envelope to ``path`` (JSON: the configuration, the range and the reference inputs it was fitted
-        on), so it can be stored next to the trained model; :meth:`load` rebuilds an identical gate from it."""
+    def to_full_dict(self) -> dict:
+        """The envelope *and* the reference inputs it was fitted on -- what :meth:`save` writes and :meth:`from_dict`
+        needs. Raises for a domain built without one, which could not answer a query after a reload."""
         if self.reference is None:
             raise RuntimeError("this domain carries no reference inputs; fit it with ApplicabilityDomain.fit so it "
                                "can be saved with the model")
@@ -184,21 +185,32 @@ class ApplicabilityDomain:
         d["center"] = self.center.tolist()
         d["scale"] = self.scale.tolist()
         d["reference"] = np.asarray(self.reference, dtype=float).tolist()
+        return d
+
+    def save(self, path: str) -> str:
+        """Write the envelope to ``path`` (JSON: the configuration, the range and the reference inputs it was fitted
+        on), so it can be stored next to the trained model; :meth:`load` rebuilds an identical gate from it."""
+        d = self.to_full_dict()
         with open(path, "w") as f:
             json.dump(d, f, indent=1)
         return path
 
     @classmethod
-    def load(cls, path: str) -> ApplicabilityDomain:
-        """Read back an envelope written by :meth:`save`."""
-        with open(path) as f:
-            d = json.load(f)
+    def from_dict(cls, d: Mapping[str, Any]) -> ApplicabilityDomain:
+        """Rebuild an envelope from :meth:`to_full_dict` (or from a file read by the caller), refitting the k-NN
+        tree, the convex hull and the Mahalanobis test on the reference inputs it carries."""
         X = np.asarray(d["reference"], dtype=float)
         names = list(d["names"])
         if X.ndim != 2 or X.shape[1] != len(names):
-            raise ValueError(f"{path}: reference inputs {X.shape} do not match {len(names)} names")
+            raise ValueError(f"reference inputs {X.shape} do not match {len(names)} names")
         return cls._build(X, names, d["lo"], d["hi"], d["center"], d["scale"], int(d["k"]), float(d["level"]),
-                          float(d["threshold"]), d.get("bounds_source", ""), hull=bool(d.get("hull", True)))
+                          float(d["threshold"]), str(d.get("bounds_source", "")), hull=bool(d.get("hull", True)))
+
+    @classmethod
+    def load(cls, path: str) -> ApplicabilityDomain:
+        """Read back an envelope written by :meth:`save`."""
+        with open(path) as f:
+            return cls.from_dict(json.load(f))
 
 
 def route_cases(status, pred, lower, upper, tolerance: float | None = None,

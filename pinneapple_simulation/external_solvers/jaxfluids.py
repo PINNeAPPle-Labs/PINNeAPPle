@@ -533,15 +533,17 @@ def compare_to_exact(field_data: dict[str, Any], *, problem: RiemannProblem = So
 
 # --------------------------------------------------------------------------- the differentiable path
 def initial_condition(params: Any, x: Any, *, interface: float = 0.5, dtype: Any = None) -> Any:
-    """The primitive vector ``(5, nx)`` of ``[density, u, v, w, pressure]`` from six numbers and a grid.
+    """The primitive vector ``[density, u, v, w, pressure]`` from six numbers and a grid, as ``(5, *x.shape)``.
 
     ``params`` is in :data:`PARAMETERS` order. It is written in JAX so the vector stays differentiable: the gradient
     of a functional of the solution with respect to these six numbers is the whole point of the path, and the stair
-    is a ``where`` rather than a Python branch so ``jax.grad`` can walk through it.
+    is a ``where`` rather than a Python branch so ``jax.grad`` can walk through it. ``dtype`` is left to the JAX
+    configuration by default -- the entry points of this module enable double precision before they get here, so a
+    gradient is not taken of a float32 shadow of the state.
     """
     import jax.numpy as jnp
 
-    values = jnp.asarray(params, dtype=jnp.float64 if dtype is None else dtype)
+    values = jnp.asarray(params) if dtype is None else jnp.asarray(params, dtype=dtype)
     if values.shape != (len(PARAMETERS),):
         raise ValueError(f"expected {len(PARAMETERS)} parameters {PARAMETERS}, got shape {values.shape}")
     grid = jnp.asarray(x)

@@ -306,7 +306,7 @@ def _verify(spec: DesignSpec, design: dict[str, Any]) -> dict[str, Any]:
             "trust": res.trust.decisao, "checks": [asdict(c) for c in res.trust.checks],
             "outputs": {k: res.outputs[k] for k in ("q", "area", "t_hot_out", "v_tube", "dp_tube", "F")
                         if k in res.outputs},
-            "warnings": list(res.warnings)}
+            "warnings": list(res.warnings), "meta": res.meta}
 
 
 def _picks(front: list[dict[str, Any]], n_max: int = 4) -> list[dict[str, Any]]:

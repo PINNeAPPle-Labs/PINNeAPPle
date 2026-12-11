@@ -84,6 +84,8 @@ def test_the_picks_are_re_solved_by_the_preset_and_match_what_was_recorded(desig
         v = p["verification"]
         assert v["decision"] == "OK" and v["trust"] == "APPROVED"
         assert not v["warnings"], v["warnings"]
+        # provenance travels with the verified design: versions, hardware and the date of that run
+        assert v["meta"]["versions"]["numpy"] and v["meta"]["hardware"]["cpu"] and v["meta"]["date_utc"]
         # the preset re-solves to the same numbers the search recorded: the front is reproducible, not predicted
         for k, value in v["outputs"].items():
             assert value == pytest.approx(p["outputs"][k], rel=1e-12), k

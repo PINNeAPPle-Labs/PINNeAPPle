@@ -89,6 +89,8 @@ def test_the_winner_is_re_solved_by_the_preset_with_its_checks(study):
     names = {c["name"] for c in v["checks"]}
     assert any("epsilon-NTU" in n for n in names) and any("Kern range" in n for n in names)
     assert not v["warnings"], v["warnings"]
+    # provenance travels with the verified number: versions, hardware and the date of that run
+    assert v["meta"]["versions"]["numpy"] and v["meta"]["hardware"]["cpu"] and v["meta"]["date_utc"]
 
 
 def test_the_uncertainty_statement_is_measured_not_asserted(study):

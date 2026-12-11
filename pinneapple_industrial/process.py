@@ -347,9 +347,10 @@ class ProcessResult:
     """One process-optimisation study: the numbers, the constraints behind them, and what they do not say.
 
     ``baseline`` and ``optimum`` are operating points measured by the same model under the same conditions;
-    ``verification`` is the preset's own run of the winner (its outputs, its decision and its trust report), so the
-    optimised result is the one the trusted model re-solved. ``status`` is ``"ok"`` or ``"rejected"``; a rejected
-    study carries the measured reason in ``reasons`` and no gain.
+    ``verification`` is the preset's own run of the winner (its outputs, its decision, its trust report and the
+    provenance of that run: versions, hardware and date), so the optimised result is the one the trusted model
+    re-solved. ``status`` is ``"ok"`` or ``"rejected"``; a rejected study carries the measured reason in ``reasons``
+    and no gain.
     """
     spec: ProcessSpec
     label: str
@@ -524,13 +525,13 @@ def optimize_process(spec: ProcessSpec | None = None) -> ProcessResult:
 
 
 def _verify(spec: ProcessSpec, flow: float) -> dict[str, Any]:
-    """Re-run the winner through the preset itself: its outputs, its decision and its trust report."""
+    """Re-run the winner through the preset itself: its outputs, its decision, its trust report and its provenance."""
     preset, _ = _load(spec.model)
     res = preset.run(m_cold=float(flow), t_cold_in=spec.envelope.t_cold_in_c, t_hot_target=spec.t_hot_target_c)
     return {"flow_kg_s": float(flow), "decision": res.decision["verdict"], "reasons": list(res.decision["reasons"]),
             "trust": res.trust.decisao, "checks": [asdict(c) for c in res.trust.checks],
             "outputs": {k: v for k, v in res.outputs.items() if isinstance(v, (int, float))},
-            "warnings": list(res.warnings), "fidelity": res.fidelity}
+            "warnings": list(res.warnings), "fidelity": res.fidelity, "meta": res.meta}
 
 
 def _optimum_flow(spec: ProcessSpec, *, t_cold_in_c: float | None = None, fouling: float = 1.0) -> dict[str, Any]:

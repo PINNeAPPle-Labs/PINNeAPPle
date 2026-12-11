@@ -39,7 +39,7 @@
  },
  "dataset": {
   "experiment": "car_lbm",
-  "root": "/Users/yanbarros/Documents/GitHub/wt/issues-dec10/geo637",
+  "root": "lab/runs/car_lbm",
   "n_runs": 76,
   "n_dropped": 0,
   "dropped": [],
@@ -2908,7 +2908,7 @@
    }
   }
  },
- "seconds": 115.3,
+ "seconds": 59.12,
  "environment": {
   "numpy": "2.4.2"
  }

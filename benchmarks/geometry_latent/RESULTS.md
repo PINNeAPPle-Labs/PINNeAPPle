@@ -3,7 +3,7 @@
 Regenerate with one command; every number below is a field of the file it writes.
 
 ```bash
-python -m benchmarks.geometry_latent.run          # about 2 minutes on one CPU
+python -m benchmarks.geometry_latent.run          # about 1-2 minutes on one CPU
 python -m benchmarks.geometry_latent.run --quick  # the test budget, well under a minute
 ```
 
@@ -16,7 +16,9 @@ python -m benchmarks.geometry_latent.run --quick  # the test budget, well under 
 | the latent score against code length | `ood_code_length_sensitivity` |
 | the samples, the ranges, what was dropped | `dataset` (from `lab/runs/car_lbm/*/inputs/design.json` and `metrics.json`) |
 
-The last full run wrote `"seconds": 115.3` with numpy 2.4.2, Python 3.14.6, one core of an Apple-silicon laptop.
+The last full run wrote `"seconds": 59.1` (repeat runs on the same machine have taken 59 s to 115 s, so treat
+that field as the cost of the machine at the time) with numpy 2.4.2, Python 3.14.6, one core of an Apple-silicon
+laptop.
 The OOD half needs `trimesh` (the executable guardrail's curvature proxy), i.e. `pip install "pinneapple[cfd]"`;
 the drag half does not.
 

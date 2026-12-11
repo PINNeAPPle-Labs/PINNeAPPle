@@ -168,6 +168,19 @@ geometry_ood_guardrail
     (not copied) from NVIDIA PhysicsNeMo's experimental geometry guardrail
     -- see the module's own docstring for the full design and its
     documented scope decision (diagonal Mahalanobis, not a full GMM/PCE).
+
+latent_geometry_ood
+    The same question as ``geometry_ood_guardrail``, asked from the other
+    side of the same coin: a body's signed-distance field is compressed to
+    a low-dimensional shape code (``pinneapple_design.geometry.shape_code``)
+    and its full-covariance Mahalanobis distance (or a KDE) under the
+    reference codes gives the p-value
+    (``LatentGeometryOODGuardrail.fit()``/``.query()``), with the same
+    ``warn_p``/``reject_p`` thresholds and the same result fields, so a
+    caller can use either. ``compare_ood_scores`` scores both on the same
+    reference meshes/fields, held-out bodies and foreign family, so the two
+    AUCs come with their uncertainty and a paired difference. Measured on
+    two families: see ``docs/guides/geometry_latent_codes.md``.
 """
 from __future__ import annotations
 
@@ -250,6 +263,13 @@ from pinneapple_analysis.verification.knowledge_graph import (
     find_presets_for_phenomenon,
     find_verified_equations,
     graph_stats,
+)
+from pinneapple_analysis.verification.latent_geometry_ood import (
+    LatentGeometryOODGuardrail,
+    LatentOODResult,
+    auroc_with_ci,
+    compare_ood_scores,
+    outline_views,
 )
 from pinneapple_analysis.verification.mesh_intelligence import (
     MeshQualityReport,
@@ -437,4 +457,10 @@ __all__ = [
     "GeometryOODResult",
     "GeometryOODGuardrail",
     "default_reference_meshes",
+    # latent shape density: the same geometry-OOD question from a shape code (#637)
+    "LatentGeometryOODGuardrail",
+    "LatentOODResult",
+    "outline_views",
+    "compare_ood_scores",
+    "auroc_with_ci",
 ]

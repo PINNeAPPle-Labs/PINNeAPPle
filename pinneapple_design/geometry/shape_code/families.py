@@ -41,7 +41,7 @@ __all__ = [
     "AIRFOIL_CHORD_LINE_Y",
     "CarLbmDataset",
     "car_lbm_dataset",
-    "CAR_LBM_ROOT",
+    "car_lbm_root",
     "car_outline",
     "car_silhouettes",
     "airfoil_outline",
@@ -73,8 +73,18 @@ AIRFOIL_CHORD_LINE_Y = 0.20
 BLUFF_BODY_RANGES = {"exponent": (2.0, 6.0), "top": (0.34, 0.42), "clearance": (0.04, 0.12)}
 
 
-def _repo_root_with_runs() -> str:
-    """The repository root, found by walking up from this file until ``lab/runs/car_lbm`` exists."""
+def car_lbm_root() -> str:
+    """The repository root holding ``lab/runs/car_lbm``, found by walking up from this file.
+
+    Resolved on first use and not at import: a wheel installed with ``pip`` has no ``lab/`` directory, and
+    raising at import time would take the whole ``pinneapple_analysis`` import path down with it. The error,
+    when the runs really are missing, belongs to the call that needed them.
+
+    Raises
+    ------
+    FileNotFoundError
+        If no ``lab/runs/car_lbm`` directory is found above this module.
+    """
     here = os.path.dirname(os.path.abspath(__file__))
     root = here
     while True:
@@ -87,10 +97,6 @@ def _repo_root_with_runs() -> str:
                 f"{here}: the car measurements live in the repository checkout, not in the installed wheel"
             )
         root = parent
-
-
-#: Repository root holding the runs, resolved at import time (``lab/runs/car_lbm``).
-CAR_LBM_ROOT = _repo_root_with_runs()
 
 
 # ---------------------------------------------------------------------------
@@ -291,7 +297,7 @@ def car_lbm_dataset(root: str | None = None) -> CarLbmDataset:
     Parameters
     ----------
     root : str, optional
-        Repository root; defaults to :data:`CAR_LBM_ROOT`, resolved from this file's location.
+        Repository root; defaults to what :func:`car_lbm_root` resolves from this file's location.
 
     Returns
     -------
@@ -304,7 +310,7 @@ def car_lbm_dataset(root: str | None = None) -> CarLbmDataset:
     ValueError
         If no run is usable, or if two runs record the same design (a duplicated run would be counted twice).
     """
-    root = os.path.abspath(root or CAR_LBM_ROOT)
+    root = os.path.abspath(root or car_lbm_root())
     pattern = os.path.join(root, "lab", "runs", "car_lbm", "*")
     run_dirs = sorted(d for d in glob.glob(pattern) if os.path.isdir(d))
     if not run_dirs:

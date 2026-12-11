@@ -151,7 +151,9 @@ def run(quick: bool = False) -> dict:
 
     comparison = {
         "protocol": protocol,
-        "dataset": data.to_dict(),
+        "dataset": {**data.to_dict(),
+                    # the runs' own directory, relative to the checkout: the absolute path would name this machine
+                    "root": os.path.relpath(os.path.join(data.root, "lab", "runs", "car_lbm"), ROOT)},
         "target": {"name": "Cd", "unit": "-", "how_measured": "momentum exchange, 2-D LBM D2Q9 Smagorinsky LES, "
                                                                "moving road, Re 500, 8000 steps (car_lbm)"},
         "drag_surrogate": surf,

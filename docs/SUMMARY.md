@@ -97,6 +97,7 @@
 * [Backlog: this repository, by scope](backlog.md)
 * Guides
     * [Solve a problem: describe, solve twice, compare](guides/solve_a_problem.md)
+    * [The geometry-token operator: one latent per shape, read by queries that never meet](guides/geotokens.md)
     * [Rendering without a display: xvfb, OSMesa, EGL and a container](guides/headless_rendering.md)
     * [Choosing a method: PINN, operator, graph network or solver](guides/choosing_a_method.md)
     * [One house theme for every 2-D figure](guides/house_theme.md)

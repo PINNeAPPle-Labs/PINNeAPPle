@@ -164,12 +164,10 @@ class GalerkinRow(_RowBase):
         self.in_channels = 3 + extra_dim + 1
         self.gno = GalerkinNeuralOperator(in_dim=self.in_channels, out_dim=out_dim, basis_dim=basis_dim)
         # the basis net is a LazyLinear: materialise it here, before the trainer builds its optimizer, so that no
-        # parameter is created after the optimizer already captured the list. The basis is an orthonormalised QR of
-        # the projected coordinates, so it has rank min(N, basis_dim) — the dummy forward needs at least basis_dim
-        # nodes or the coefficient operator is built for a width the basis can never reach.
+        # parameter is created after the optimizer already captured the list — a parameter that appears afterwards is
+        # one the optimizer never steps.
         with torch.no_grad():
-            n = max(int(basis_dim), 16)
-            self.gno(torch.zeros(1, n, self.in_channels), coords=torch.zeros(1, n, 3))
+            self.gno(torch.zeros(1, 8, self.in_channels), coords=torch.zeros(1, 8, 3))
 
     def forward(self, x, *, part=None, part_id=None, thickness=None, extra=None, time=None, mask=None, **_):
         feat = self._node_features(x, thickness, extra)

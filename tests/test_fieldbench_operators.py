@@ -114,4 +114,4 @@ def test_the_geotokens_row_learns_a_learnable_field():
         loss.backward()
         optimizer.step()
         first = float(loss.detach()) if first is None else first
-    assert float(loss) < first / 10, f"the row did not learn ({first:.4f} -> {float(loss):.4f})"
+    assert float(loss.detach()) < first / 10, f"the row did not learn ({first:.4f} -> {float(loss.detach()):.4f})"

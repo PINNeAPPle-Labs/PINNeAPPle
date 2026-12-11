@@ -97,7 +97,13 @@ class GalerkinNeuralOperator(NeuralOperatorBase):
         # QR per batch element
         Qs = []
         for b in range(Phi_w.shape[0]):
-            Q, _ = torch.linalg.qr(Phi_w[b], mode="reduced")  # (N,r)
+            Q, _ = torch.linalg.qr(Phi_w[b], mode="reduced")  # (N,r) with r = min(N, basis_dim)
+            if Q.shape[1] < self.basis_dim:
+                # a cloud with fewer nodes than the basis has functions: the reduced QR gives N columns while the
+                # coefficient operator is built for basis_dim. Zero-padding the directions the projection cannot reach
+                # keeps it exact -- their coefficients are zero -- instead of failing on a reshape that names a width
+                # the basis can never have.
+                Q = torch.nn.functional.pad(Q, (0, self.basis_dim - Q.shape[1]))
             Qs.append(Q)
         return torch.stack(Qs, dim=0)  # (B,N,r)
 

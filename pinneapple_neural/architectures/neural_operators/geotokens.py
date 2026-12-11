@@ -55,24 +55,35 @@ __all__ = ["GeometryTokenOperator", "ModulatedPositionalEncoding", "GeometryToke
 
 # ----------------------------------------------------------------------------------------------------- positional
 class ModulatedPositionalEncoding(nn.Module):
-    """Sinusoidal features whose per-axis gain and bias are predicted from the operating condition.
+    """Fourier features of the coordinates, bands opened up along each axis, gain and bias predicted per band.
 
-    ``MPE(x, 2i) = sin(gamma_2i(x) * x / 10000^(2i/d) + beta_2i(x))``, with ``(gamma, beta) = MLP(xi)`` and one
-    ``(gamma, beta)`` pair per axis, so the same frequency band can be weighted differently along ``x``, ``y`` and
-    ``z``. The rationale is the paper's: a smooth flow region varies only at low frequency, and a condition that
-    sharpens the field (a Mach number, an angle of attack) should be able to move the bands rather than only scale a
-    feature. Without a condition the modulation is the identity (``gamma = 1``, ``beta = 0``) and this is the plain
-    Fourier encoding the rest of the library uses.
+    ``MPE(x, 2i) = sin(gamma_2i(x) * x / wavelength_i + beta_2i(x))``, with ``(gamma, beta) = MLP(xi)`` shared over
+    the band axis and one ``(gamma, beta)`` pair per coordinate axis, so the same band can be weighted differently
+    along ``x``, ``y`` and ``z``. The rationale is the paper's: a smooth flow region varies only at low frequency, and
+    a condition that sharpens the field (a Mach number, an angle of attack) should be able to move the bands rather
+    than only scale a feature. Without a condition the modulation is the identity (``gamma = 1``, ``beta = 0``) and this
+    is the plain Fourier encoding.
 
-    The ablation is small but consistent in the paper (2–3 % on both datasets), so it is kept as a flag rather than
-    baked in: ``modulated=False`` gives the unmodulated encoding, and the benchmark can measure the difference here.
+    **The wavelengths go from one period across the domain down to ``1/max_frequency`` of it**, which is the opposite
+    of the transformer's sequence positional encoding (``1/10000**i``, i.e. a *decaying* frequency). That form is built
+    for an integer position that runs to thousands; applied to a coordinate normalised to the unit box it leaves every
+    band below the first almost constant — measured here: of the bands, only the first two varied across a case at all
+    and the rest were numerically 1.0, which is a low-rank feature matrix that no head can invert. A field needs the
+    bands that *resolve* structure, so they are opened upwards from one period, and the number of periods is the knob.
+
+    ``max_frequency`` is the top band, in periods across the normalised domain: 16 resolves about 6 % of the extent,
+    which is the scale of a boundary layer at the resolution these benchmarks use. It is a constructor argument because
+    a field with finer structure than that needs more bands, and asking for them is cheaper than guessing.
     """
 
-    def __init__(self, dim: int = 96, n_params: int = 0, *, modulated: bool = True, base: float = 10000.0):
+    def __init__(self, dim: int = 96, n_params: int = 0, *, modulated: bool = True, max_frequency: float = 16.0):
         super().__init__()
         if dim < 6:
             raise ValueError(f"dim must be at least 6 to carry two bands per axis, got {dim}")
+        if max_frequency < 1.0:
+            raise ValueError(f"max_frequency must be at least 1 (one period across the domain), got {max_frequency}")
         self.dim = int(dim)
+        self.max_frequency = float(max_frequency)
         # the three axes share the width as evenly as it divides; no constraint that it divides by three
         self.axis_widths = [dim // 3 + (1 if i < dim % 3 else 0) for i in range(3)]
         self.n_params = int(n_params)
@@ -80,17 +91,21 @@ class ModulatedPositionalEncoding(nn.Module):
         max_width = max(self.axis_widths)
         inv = torch.ones(3, max_width)
         for i, w in enumerate(self.axis_widths):
-            inv[i, :w] = torch.exp(-math.log(base) * torch.arange(w, dtype=torch.float32) / w)
+            if w > 1:
+                inv[i, :w] = 2.0 * math.pi * torch.exp(
+                    torch.linspace(0.0, math.log(self.max_frequency), w, dtype=torch.float32))
         self.register_buffer("inv_freq", inv, persistent=False)
         self.to_modulation = (nn.Sequential(nn.Linear(self.n_params, 2 * dim), nn.SiLU(),
                                             nn.Linear(2 * dim, 2 * 3 * max_width))
                               if self.modulated else None)
         if self.to_modulation is not None:
-            # start as the identity modulation (gain 1, bias 0). A gain drawn from the default initialiser sits near
-            # zero, and `sin(x * 0 + b)` is the same vector for every point — the encoding would erase the coordinate
-            # it exists to carry, and the whole model would answer one constant field. The 1 is added to the gain half
-            # of the last layer's output at every forward, so the zero-init is the identity and not a switch.
-            nn.init.zeros_(self.to_modulation[-1].weight)
+            # start *near* the identity: gain 1 + a hundredth, bias a hundredth. The 1 is added to the gain at every
+            # forward, so what this initialiser controls is the deviation from the plain encoding — and a deviation
+            # drawn from the default initialiser (which is not small for a Lu-adjacent stack) is not small enough:
+            # `sin(x * 0.02 + b)` is nearly the same vector for every point, the encoding erases the coordinate it
+            # exists to carry, and the model answers one constant field. A hundredth keeps the bands intact while
+            # leaving the condition a live gradient from the first step instead of a symmetry to be broken.
+            nn.init.normal_(self.to_modulation[-1].weight, std=1e-2)
             nn.init.zeros_(self.to_modulation[-1].bias)
 
     def forward(self, coords: torch.Tensor, params: torch.Tensor | None = None) -> torch.Tensor:
@@ -168,8 +183,10 @@ class _ConditionedMLP(nn.Module):
         self.drop = nn.Dropout(dropout)
         self.to_modulation = nn.Linear(n_params, 2 * hidden) if n_params > 0 else None
         if self.to_modulation is not None:
-            nn.init.zeros_(self.to_modulation.weight)
-            nn.init.zeros_(self.to_modulation.bias)          # start as the identity modulation, not as noise
+            # the same rule as the positional encoding's modulation: a hundredth of a deviation from the identity, so
+            # the condition is a live gradient from the first step instead of a symmetry to be broken
+            nn.init.normal_(self.to_modulation.weight, std=1e-2)
+            nn.init.zeros_(self.to_modulation.bias)
 
     def forward(self, h: torch.Tensor, params: torch.Tensor | None = None) -> torch.Tensor:
         x = self.w1(self.norm(h))
@@ -349,7 +366,8 @@ class GeometryTokenOperator(NeuralOperatorBase):
     def __init__(self, in_dim: int = 3, out_dim: int = 1, dim: int = 96, blocks: int = 4, heads: int = 4,
                  latent_tokens: int = 128, sample_points: int = 512, n_params: int = 0, *,
                  node_features: int = 0, ratio: float = 2.0, dropout: float = 0.0, scaffold: str = "voxel",
-                 share_blocks: bool = True, modulated_encoding: bool = True, seed: int | None = None):
+                 share_blocks: bool = True, modulated_encoding: bool = True, max_frequency: float = 16.0,
+                 seed: int | None = None):
         super().__init__()
         if scaffold not in ("voxel", "random"):
             raise ValueError("scaffold must be 'voxel' or 'random'")
@@ -366,7 +384,8 @@ class GeometryTokenOperator(NeuralOperatorBase):
         self.share_blocks = bool(share_blocks)
         self.seed = seed
 
-        self.encoding = ModulatedPositionalEncoding(self.dim, self.n_params, modulated=modulated_encoding)
+        self.encoding = ModulatedPositionalEncoding(self.dim, self.n_params, modulated=modulated_encoding,
+                                                    max_frequency=max_frequency)
         self.node_projection = nn.Linear(node_features, self.dim) if node_features else None
         self.encoder = nn.ModuleList([
             GeometryTokenBlock(self.dim, heads, self.n_params, ratio=ratio, dropout=dropout,

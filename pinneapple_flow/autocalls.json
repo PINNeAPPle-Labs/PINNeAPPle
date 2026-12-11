@@ -9381,6 +9381,7 @@
   "pinneapple_physics.weather": "no public functions: constants and re-exports only",
   "pinneapple_simulation.accelerated_foam": "no form-callable function: 2 with argument takes an object (LduSystem); 2 with an I/O, server or setup entry point; 1 with argument takes an object (_empty)",
   "pinneapple_simulation.multibody": "no form-callable function: 4 with argument takes an object (_empty)",
+  "pinneapple_simulation.numerical_solvers.chip_process": "no single-entry function: the families call dopant_profile and layered_thermal_stress with their own geometry, so the probe has no case to build (the reference numbers live in tests/test_chip_process.py)",
   "pinneapple_systems.component_modeling": "no form-callable function: 4 with argument takes an object (Any); 2 with an I/O, server or setup entry point; 1 with evaluates text, runs processes or touches files; 1 with argument takes an object (Module)",
   "pinneapple_systems.cosimulation": "no public functions: its API is classes (AnalyticalNode, BlackBoxNode, CoSimEngine, CoSimGraph, CoSimLoss and 14 more) that Python code builds and composes",
   "pinneapple_tools.aero_coefficients": "no form-callable function: 3 with argument takes an object (ndarray)",

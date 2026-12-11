@@ -157,8 +157,10 @@ VERDICTS: dict[str, tuple[str, str, str, str]] = {
     "pp_cantilever": ("reduzida", "CalculiX 3-D com a seção real", "≈ 30 s/projeto", "trocar: o cisalhamento some na viga"),
     # --- correlações e normas ----------------------------------------------------------------------------------
     "pp_fatigue": ("empírica", "CalculiX com plasticidade cíclica e dano", "5 min a 1 h/projeto", "trocar o espectro, não o campo"),
-    "pp_chippackaging": ("empírica", "CalculiX 3-D com viscoplasticidade do solder", "2 a 20 min/projeto", "trocar"),
-    "pp_semiconductor": ("empírica", "difusão 2-D com D(C) e as janelas do processo", "1 a 10 min/projeto", "trocar"),
+    "pp_chippackaging": ("numérica", "CalculiX 3-D com viscoplasticidade do solder", "0,7 s/projeto (FEM plano 2-D aqui)",
+                         "acrescentar ciclagem térmica e fluência"),
+    "pp_semiconductor": ("numérica", "difusão 2-D com D(C) e o dano de implantação", "0,2 s/projeto (difusão 2-D aqui)",
+                         "acrescentar o dano, o clustering e a superfície que se move"),
     "pp_hotrolling": ("empírica", "OpenFOAM/Forge 3-D com atrito e σ(T,ε̇)", "5 a 40 min/projeto", "trocar"),
     "pp_carcrash": ("empírica", "CalculiX explícito ou LS-DYNA do rail", "10 min a 2 h/projeto", "trocar"),
     "pp_windfarm": ("empírica", "CFD do parque (SOWFA/OpenFOAM) ou PyWake com dado", "10 min a 1 h/projeto",

@@ -220,7 +220,34 @@ Registrados porque cada um mudou uma conclusão, e porque os três são armadilh
    último bit de um float; a cobertura no contorno do modelo duro saía `0.477` em vez de `1.000`. A comparação agora
    tem uma tolerância de `1e-9` da escala do campo, documentada em `_measure`.
 
-## 4. Limitações (o que este benchmark não mostra)
+## 4. Onde isso vive na biblioteca
+
+Nada aqui é código de exemplo. Os dois estimadores novos são módulos de `pinneapple_analysis.uncertainty` e
+satisfazem o contrato `MeanStdHead` (`mean_std`, `intervals`, `coverage`) — o mesmo dos heads de ensemble, MC dropout,
+conformal e processo gaussiano —, então entram em `build_head` e no `UQFramework` que já existia, sem uma segunda
+interface:
+
+| método | classe | o que precisa além do modelo |
+|---|---|---|
+| `"laplace"` | `LaplaceHead` sobre `LaplaceUQ` | `X_cal=`, `y_cal=`; opcionais `scope=`, `prior_precision=`, `output_scale=` |
+| `"residual"` | `ResidualScaleHead` | `residual_fn=`, `X_cal=`, `y_cal=`; opcionais `alpha=`/`level=`, `floor_ratio=` |
+
+```python
+from pinneapple_analysis.uncertainty import UQFramework
+
+fw = UQFramework.fit(model, method="laplace", X_cal=X_cal, y_cal=y_cal,
+                     scope="last_layer",
+                     output_scale=case.distance)     # o ansatz duro, quando houver
+print(fw.assess(X_test, y_test).render())        # cobertura, ECE, custo, veredito
+```
+
+O `output_scale=` é o §2 em forma de API: é ele que faz a largura sumir onde a restrição dura fixa o valor. O
+framework registra com o que a largura foi ajustada em `fw.fitted["laplace"]` (`scope`, `noise_variance`,
+`prior_precision`, `output_scale`) e `fw.fitted["residual"]` (`q`, `floor`, `alpha`), para que o registro de uma
+medição diga o que foi calibrado. O benchmark em si (`run_benchmark`) é o que compara os métodos; o framework é o que
+leva um deles para produção.
+
+## 5. Limitações (o que este benchmark não mostra)
 
 * **Um caso por face de uma caixa.** Os dois problemas são Poisson em um retângulo; a restrição dura é um ansatz de
   função de distância, que existe porque o contorno é analítico. Uma geometria real (STL, malha) exigiria uma função
@@ -235,7 +262,7 @@ Registrados porque cada um mudou uma conclusão, e porque os três são armadilh
 * **A cobertura é marginal.** É o que o conformal garante; cobertura por região é reportada à parte (contorno), e
   uma garantia condicional ao ponto não é oferecida por nenhum dos métodos.
 
-## 5. Próximos passos nomeados
+## 6. Próximos passos nomeados
 
 1. **Um resíduo que saiba da restrição.** O estimador por resíduo é o único que localiza o erro e o único que
    aponta para o lado errado no caso duro, porque usa só o resíduo da equação. A escala natural é

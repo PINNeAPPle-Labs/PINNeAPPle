@@ -1206,6 +1206,22 @@
   "returned": "list",
   "seconds": 0.0
  },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:poisson_1d_lift": {
+  "code_hash": "1fc5ca24f3596590",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-11",
+  "returned": "ManufacturedCase",
+  "seconds": 29.93
+ },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:poisson_2d_sine": {
+  "code_hash": "ab26ad0f5339e465",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-11",
+  "returned": "ManufacturedCase",
+  "seconds": 0.0
+ },
  "pinneapple_analysis.uncertainty.residual_bound:ResidualErrorCalibrator": {
   "code_hash": "44e3f8056d520fc4",
   "inputs": {},

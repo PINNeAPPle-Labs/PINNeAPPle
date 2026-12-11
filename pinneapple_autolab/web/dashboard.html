@@ -76,6 +76,7 @@ img.fig { width: 100%; border-radius: 6px; border: 1px solid var(--line); }
   </div>
 </header>
 <main>
+  <div id="warn" style="display:none;grid-column:1/-1;border:1px solid var(--line);border-left:4px solid #c9a227;border-radius:8px;padding:10px 12px;font-size:13px"></div>
   <section id="geo"><h2>Geometry <span class="sub" id="geo-sub"></span></h2><div id="geo-view"></div><div id="geo-body"></div></section>
   <section id="phy"><h2>Physics <span class="sub" id="phy-sub"></span></h2><div id="phy-body"></div></section>
   <section id="mod"><h2>Models <span class="sub" id="mod-sub"></span></h2><div id="mod-body"></div></section>
@@ -166,8 +167,65 @@ function designTabs() {
   if (!exists(design)) design = exists("best") ? "best" : "baseline";
   return `<span class="tabs">${Object.keys(names).map((d) => `<button data-d="${d}" class="${d === design ? "on" : ""}" ${exists(d) ? "" : 'disabled title="not simulated yet" style="opacity:.35"'}>${names[d]}${exists(d) ? "" : " (not yet)"}</button>`).join("")}</span>`;
 }
+// A gallery of a study's own figures, keyed by CFG.figures; absent keys are skipped, never a broken image.
+function simpleGallery(keys, labels) {
+  const ks = (keys || []).filter((k) => CFG.figures && CFG.figures[k]);
+  if (!ks.length) return `<div class="empty">no figure in this area</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:14px">` +
+    ks.map((k) => `<figure style="margin:0"><img class="fig" data-zoom="${esc(k)}" src="${CFG.figures[k]}" ` +
+      `alt="${esc(k)}" style="width:100%;cursor:zoom-in">` +
+      `<figcaption style="opacity:.7;font-size:12px;margin-top:4px">${esc((labels || {})[k] || k)}</figcaption></figure>`).join("") +
+    `</div>`;
+}
+function zoomOverlay(src) {
+  let d = document.getElementById("zoom");
+  if (!d) {
+    d = document.createElement("div");
+    d.id = "zoom";
+    d.style.cssText = "position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out";
+    d.onclick = () => d.remove();
+    d.innerHTML = `<img style="max-width:96vw;max-height:94vh" >`;
+    document.body.appendChild(d);
+  }
+  d.querySelector("img").src = src;
+}
+function wireZoom(root) {
+  (root || document).querySelectorAll("[data-zoom]").forEach((im) => { im.onclick = () => zoomOverlay(im.src); });
+}
+// The study's own indicators for the selected run: CFG.outputs = [{key, label, unit}].
+function simpleTable(r) {
+  const outs = CFG.outputs || [];
+  if (!outs.length || !r) return "";
+  return `<table style="margin-top:10px"><tr><th>quantity</th><th>value</th><th>unit</th></tr>` +
+    outs.map((o) => `<tr><td>${esc(o.label)}</td><td>${fmt((r.outputs || {})[o.key])}</td><td>${esc(o.unit || "")}</td></tr>`).join("") +
+    `</table>`;
+}
+// The template cannot draw a study whose outputs it does not know: say it, rather than a grid of dashes.
+function renderWarning() {
+  const el = document.getElementById("warn");
+  if (!el) return;
+  if (!CFG.warning) { el.innerHTML = ""; el.style.display = "none"; return; }
+  el.style.display = "block";
+  el.innerHTML = `<strong>Note.</strong> ${esc(CFG.warning)}`;
+}
 function renderGeometry() {
   const host = document.getElementById("geo-body"), view = document.getElementById("geo-view");
+  if (CFG.views) {      // a study that is not an aerodynamic campaign: its own figures and its own indicators
+    const vis = Object.keys(CFG.viewers || {});
+    const opts = [...vis, "figures"];
+    if (!opts.includes(geoView)) geoView = opts[0];
+    const rotulo = (o) => (o === "figures" ? "figures" : "3-D · " + o.replace(/^v4-/, ""));
+    const tabs = opts.length > 1 ? `<span class="tabs">` +
+      opts.map((o) => `<button data-g="${esc(o)}" class="${o === geoView ? "on" : ""}">${esc(rotulo(o))}</button>`).join("") + `</span>` : "";
+    view.innerHTML = tabs + (geoView === "figures"
+      ? simpleGallery(CFG.views.geo, CFG.views.labels)
+      : `<iframe src="${esc(CFG.viewers[geoView])}" title="3-D"></iframe>`);
+    view.querySelectorAll("[data-g]").forEach((bt) => (bt.onclick = () => { geoView = bt.dataset.g; renderAll(); }));
+    wireZoom(view);
+    document.getElementById("geo-sub").textContent = (CFG.views.geo_sub) || "geometry of the case";
+    host.innerHTML = simpleTable(selRun());
+    return;
+  }
   const names = Object.keys(CFG.viewers || {}).filter((n) => exists(n));
   const r = selRun(), b = baseline(), best = bestRun();
   const vars = r ? Object.keys(r.params) : [];
@@ -216,6 +274,12 @@ function parallel(vars) {
 // ---------------------------------------------------------------- physics
 function renderPhysics() {
   const host = document.getElementById("phy-body");
+  if (CFG.views) {      // a study's own fields, not drag / downforce / balance
+    host.innerHTML = simpleGallery(CFG.views.phy, CFG.views.labels);
+    wireZoom(host);
+    document.getElementById("phy-sub").textContent = (CFG.views.phy_sub) || "solved fields";
+    return;
+  }
   const r = selRun(), b = baseline();
   if (!r) { host.innerHTML = `<div class="empty">no simulation finished yet${S.status?.running ? " — " + esc(S.status.running.id) + " is running" : ""}</div>`; return; }
   if (!r.ok) { host.innerHTML = `<div class="empty" style="color:${css("--fail")}">${esc(r.id)} failed: ${esc(r.message)}<br><span class="muted">no outputs: a failed run is not evidence</span></div>`; return; }
@@ -397,7 +461,7 @@ function card(c) {
 
 // ---------------------------------------------------------------- wiring
 function wire() { document.querySelectorAll("[data-id]").forEach((el) => (el.onclick = (e) => { e.stopPropagation(); select(el.dataset.id); })); }
-function renderAll() { renderHeader(); renderGeometry(); renderPhysics(); renderModels(); renderDecisions(); wire(); }
+function renderAll() { renderHeader(); renderWarning(); renderGeometry(); renderPhysics(); renderModels(); renderDecisions(); wire(); }
 async function poll() {
   try { const r = await fetch("state.json", { cache: "no-store" }); if (r.ok) { S = await r.json(); renderAll(); } } catch (e) { /* static page */ }
 }

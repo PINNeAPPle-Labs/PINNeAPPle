@@ -617,9 +617,17 @@ REASONS: dict[str, str] = {
         "trainer primitive consumes live PyTorch parameters and a Python loss callback; neither is a "
         "Flow form value"
     ),
+    "pinneapple_neural.trainer.surrogate_fabric": (
+        "a table-fitting pipeline (fit every candidate family on one seeded split, score, choose one per target, "
+        "store the interval and the validity envelope); run from the apps and the command line, not a single form call"
+    ),
     "pinneapple_physics.axisymmetric": (
         "axisymmetric residuals operate on a differentiable model and coordinates, as training "
         "components rather than a standalone solve"
+    ),
+    "pinneapple_physics.closed_form.crush": (
+        "the Abramowicz-Jones closed-form reference (mean crushing force and the curve around it), consumed by the "
+        "crash-surrogate example and the crash studies rather than by a node of its own"
     ),
     "pinneapple_physics.closed_form.analyses": (
         "the declarations of the analyses the library ships; each one is a node of its own, generated from its card "

@@ -1,4 +1,4 @@
-# External solvers: one interface, eight backends, and what is out of scope
+# External solvers: one interface, ten backends, and what is out of scope
 
 OpenFOAM, CalculiX, ANSYS Fluent, FEniCSx and MATLAB arrived in this library one at a time, each with its own case
 layout, its own health check, its own log parsing and its own idea of what "finished" means. Adding the fourth solver
@@ -41,7 +41,7 @@ print(solver.wait().explain())               # converged / diverged / failed, wi
 sample = solver.results().to_upd()           # the neutral scientific schema, provenance included
 ```
 
-## The eight backends
+## The ten backends
 
 | key | wraps | needs |
 |---|---|---|
@@ -53,6 +53,8 @@ sample = solver.results().to_upd()           # the neutral scientific schema, pr
 | `solid-fem` | `numerical_solvers.solid_fem` | nothing: it solves in this process (8-node hexahedra with incompatible modes, the element Abaqus calls C3D8I) |
 | `mbdyn` | `external_solvers.mbdyn` (the `.mbd` writer and the `.mov` reader) | `mbdyn` on `PATH` **or a whole command line** in `PINNEAPPLE_MBDYN` -- a rigid-body solver with no package for macOS, conda-forge or Ubuntu 24.04 normally lives in a VM or a container, and a command is what such a solver can be pointed at; it takes a `SolverCase.pendulum` and judges the period against `T = 4 sqrt(L/g) K(sin(theta0/2))` (see below) |
 | `su2` | `external_solvers.su2` (the `.cfg` writer and the `history.csv` reader) | the `SU2_CFD` binary -- `$SU2_RUN`, `PATH`, or `~/su2/bin` from the official release (there is no conda package for macOS); it takes a `SolverCase.compressible_airfoil` and a `.su2` mesh, and the lift is judged against `Cl = 2*pi*alfa/sqrt(1-M^2)` |
+| `elmer` | `external_solvers.elmer` (the `.sif` writer, the Elmer-format mesh writer and the `SaveLine` reader) | the `ElmerSolver` binary -- `$ELMER_HOME/bin`, `PATH`, or `/opt/elmer/bin`, or a whole command line in `PINNEAPPLE_ELMER` (the container route); it takes a `SolverCase.conduction` or a `SolverCase.plane_cantilever` and writes the mesh itself, so no `ElmerGrid` is needed. **Not run here** -- see the evaluation below |
+| `moose` | `external_solvers.moose` (the block-syntax `.i` writer and the `CSV` reader) | a MOOSE app (`moose-opt`, or any `<app>-opt` through `PINNEAPPLE_MOOSE`); it takes a `SolverCase.conduction`, writes framework-only objects, and reads the postprocessors back. **Not run here** -- see the evaluation below |
 
 The same neutral case goes through more than one backend: a 1 x 0.1 x 0.1 m steel cantilever under a 1 kN tip load
 returns **0.9937** of the Timoshenko tip deflection through CalculiX (C3D20R) and **0.9894** through the in-process
@@ -66,8 +68,8 @@ closed form stops describing the flow (M above 0,7 or a large angle).
 
 ## MBDyn: a solver outside the filesystem, and a reference that is not the textbook one
 
-The eighth backend is the first one that is not about fields: `SolverCase.pendulum` gives a multibody solver a length,
-a mass, gravity and a release angle, and the answer read back is a **trajectory**, not a grid.
+MBDyn is the backend that is not about fields: `SolverCase.pendulum` gives a multibody solver a length, a mass,
+gravity and a release angle, and the answer read back is a **trajectory**, not a grid.
 
 The closed form is the interesting part. The textbook `2*pi*sqrt(L/g)` is the **zero-amplitude limit**; at five
 degrees the exact period, `T = 4 sqrt(L/g) K(sin(theta0/2))`, is **0,048 % longer**. That is the same order as the
@@ -109,7 +111,7 @@ the run finished.
 
 ## Code_Aster: the one that is a platform, not a program
 
-The ninth backend is not written, and this section is why, so that the next person does not spend a day finding out.
+Code_Aster is not written, and this section is why, so that the next person does not spend a day finding out.
 Code_Aster is EDF's finite-element solver (GPL, the reference code of the French nuclear industry) and its value is
 not mesh size: it is the **behaviour-law catalogue** -- creep, damage, thermal fatigue, reinforced concrete -- validated
 against tests and against RCC-M. Where the contract asks for linear elasticity or steady conduction, CalculiX already
@@ -274,7 +276,7 @@ register_solver(ComsolBackend)
 ```
 
 Until then `get_solver("comsol")` raises `KeyError` naming the backends that do exist, and `check_all()` reports those
-eight -- no silent absence.
+ten -- no silent absence.
 
 ## Writing a backend
 
@@ -283,3 +285,137 @@ once, in `ExternalSolver`): `_requirements`, `prepare`, `_start`, `_classify` an
 `converged_markers` / `divergence_markers` that feed `classify_run`. The workflow step surface
 (`pinneapple_core.workflows.adapters`) asks the same contract for its availability verdict, so a workflow step and the
 library cannot disagree about whether a solver is installed.
+
+## Abaqus, ANSYS, SU2, Elmer and MOOSE: what exists, what was measured, and what is missing
+
+PINNeAPPle#73 asked for connectors for five more solvers. Two of them are backends of the contract now (`elmer`,
+`moose`); the other three were already partly in the repository, each for a different reason, and the honest answer is
+different for each. Everything below carries its evidence -- a file, a command, or a measurement with its date -- so
+that the next person does not have to guess which claims were run and which were read.
+
+| solver | what exists today | what was measured, and where | what is still missing |
+|---|---|---|---|
+| SU2 | `external_solvers/su2.py` (`.cfg` writer, `history.csv` reader) and the `su2` backend | **it runs on this machine**: `[ok] SU2_CFD: ~/su2/bin/SU2_CFD`, `v8.6.0 'Harrier'` from `check_all()`; lift within 7,5 % of thin-airfoil theory (below) | nothing to make it a connector. The gap is the theory's, not the backend's |
+| Abaqus | `cfd_formats/abaqus_reader.py`: a `.inp` reader (open keyword format, parsed directly) and an `.odb` **bridge** through Abaqus's own Python | the `.inp` path is exercised by `tests/test_cfd_format_readers.py`; the `.odb` path cannot be, here: **no Abaqus** | a licence, and then the `.inp` *writer* a backend would need. The `.odb` has no public specification, so there is no reader to write |
+| ANSYS | `ansys/journal_builder.py`, `ansys/runner.py` and the `ansys-fluent` backend | `check_all()` today: `[missing] fluent`, `[missing] ANSYS licence` -- two of three requirements | a licence: the journal and the launcher are written and the verdict is honest, but nothing has run |
+| Elmer | `external_solvers/elmer.py` (`.sif` writer for conduction and elasticity, Elmer-format mesh writer, `SaveLine` reader) and the `elmer` backend | the writers and the reader, by `tests/test_solver_contract_elmer.py`; **the solver never ran here** (no binary, no Docker daemon) | one run. The conduction case is judged by `conduction_profile`, the elasticity case by the beam -- and the 2-D hypothesis has to be read off that run |
+| MOOSE | `external_solvers/moose.py` (block-syntax `.i` writer, `CSV` reader) and the `moose` backend | the writer, the reader and the closed-form extremes, by `tests/test_solver_contract_moose.py`; **the app never ran here** (MOOSE is not distributed as a binary) | one run. It can only answer with postprocessors, so a field needs Exodus, which this repository does not read |
+
+### SU2: the one that runs, and the number it produces
+
+`pinneapple_simulation/external_solvers/su2.py` writes the `.cfg` an Euler case is (free-stream Mach, angle of attack,
+the marker names of the user's mesh) and reads `history.csv` back by **column name**, because `HISTORY_OUTPUT` changes
+the order. Measured on 01/12/2026 on the NACA 0012 inviscid mesh of the `su2code/TestCases` repository (5 233 points,
+10 216 elements) at M 0,5 and 2 degrees:
+
+| | |
+|---|---|
+| `CL` through SU2 | **0,27235** |
+| `Cl = 2*pi*alfa/sqrt(1-M^2)` (thin symmetric profile, Prandtl-Glauert) | **0,2533** |
+| error | **7,5 %**, and the theory is a *lower* bound because it ignores thickness |
+| `CD` | **0,0014** -- numerical entropy production: an Euler solution has no drag in 2-D |
+
+The band (15 %) and the range in which the closed form describes the flow (M below 0,7, small angle) are declared in
+`su2.thin_airfoil_cl`, not tuned: a 40 % error above M 0,7 would be the model's, not the solver's.
+`tests/test_solver_contract_su2.py::test_the_euler_case_reproduces_thin_airfoil_lift` is the whole case and it runs
+wherever the binary and the mesh exist -- on this machine it does.
+
+### Abaqus: the `.inp` is a format we can read, the `.odb` is not
+
+Two different problems, and the module says so in its own docstring:
+
+* **`.inp`** is a plain, publicly documented text keyword format (`*NODE`, `*ELEMENT`, materials, steps).
+  `read_abaqus_inp_mesh` parses it directly and `tests/test_cfd_format_readers.py` exercises it with a fixture. There is
+  no Abaqus needed for this half, and there is no Abaqus here.
+* **`.odb`** is a proprietary binary with **no public specification**: the only thing that can read it correctly is
+  Abaqus's own interpreter with its `odbAccess` module. `export_odb_fields` therefore shell-launches
+  `abaqus python _abaqus_odb_export_script.py '<json args>'`, which runs *inside* that interpreter (an external process,
+  never imported by this library) and writes JSON that the caller turns into `.npz`. Without a licensed installation
+  there is nothing to run, so there is no backend: `solver_names()` has no `abaqus` in it.
+
+What a backend would need, in order: the licence, an `.inp` **writer** for a neutral `SolverCase` (the reader exists;
+the writer does not -- `calculix.inp.write_inp` writes a CalculiX deck, which is a different product's file), and then
+the same `results()` path through the `.odb` bridge. The first two are a day; the third is why the `.odb` half is a
+bridge and not a parser.
+
+### ANSYS: written, and the whole question is a licence
+
+`ansys/journal_builder.py` turns a `FluentCaseConfig` into a journal and `ansys/runner.py` launches
+`fluent <precision> -g -i run.jou`; the `ansys-fluent` backend wraps both and puts the licence **inside the environment
+verdict** instead of letting it fail at start. Measured on this machine today:
+
+```
+[missing] fluent: ANSYS Fluent executable 'fluent' was not found on PATH ...
+[?] Fluent version: read from the launcher's banner when it runs
+[missing] ANSYS licence: no ANSYSLMD_LICENSE_FILE or LM_LICENSE_FILE in the environment
+```
+
+So: two of three requirements missing, the version requirement honestly unverified, and no run to report. This is the
+same verdict as Elmer and MOOSE and for a reason this repository cannot fix -- a licence -- which is exactly the case
+the contract's `check_environment` was built for.
+
+### Elmer: written, with the syntax declared, and not run here
+
+`external_solvers/elmer.py` writes two cases from the neutral description -- steady heat conduction
+(`-div(k grad T) = source`, two prescribed temperatures) and linear elasticity (`Youngs Modulus`, `Poisson Ratio`, a
+clamped side and the uniform load as the body force `q/h`) -- and writes the **mesh** in Elmer's own format
+(`mesh.header`, `mesh.nodes`, `mesh.elements`, `mesh.boundary`, `mesh.names`), so no `ElmerGrid` stands between the case
+and the solve and the body/boundary numbering is ours to state. The result comes back from the `SaveLine` solver's
+`.dat` dump, and the conduction case's profile is measured against `conduction_profile` in `results()` itself
+(`erro_max`, `erro_pct`).
+
+What is measured and what is declared:
+
+| | source |
+|---|---|
+| the block structure (`Header` / `Simulation` / `Body` / `Equation` / `Solver` / `Boundary Condition`), `ALL DONE` as the end marker | the Studio's case, which inherited the structure from Elmer's own `fem/tests/mgdyn2D_steady_wire`; `ALL DONE` was **measured** on the run below |
+| the mesh file format (404 = quad, 202 = line), the `SaveLine` column order (three integers, `x y z`, then the fields), `Procedure = "SaveData" "SaveLine"` | **measured** on Elmer 26.2 in the `openeuler/elmer` image on 30/11/2026 by this project's Studio (`pinneapple-studio`, `app/gemeo/elmer.py`, recorded in `benchmarks/lpm_fila.py` item 8) |
+| `HeatSolve`/`HeatSolver`, `Heat Conductivity`, `Heat Source`, `Temperature`; `StressSolve`/`StressSolver`, `Youngs Modulus`, `Poisson Ratio`, `Stress Bodyforce 1`, `Displacement 1` | Elmer's own documentation of those keywords -- **not** confirmed against a run here |
+
+Why it was not run, measured on 10/12/2026:
+
+* `brew search elmer` on this Mac finds only `elm`; on the Ubuntu 24.04 VM that runs OPM Flow (`limactl list`: `opm
+  Running`, with `flow` at `/usr/bin/flow`), `apt-cache policy elmer elmerfem` finds no candidate and `apt-cache search
+  elmer` returns a Perl module;
+* `limactl shell opm -- command -v ElmerSolver docker moose-opt` prints nothing;
+* on the Mac `docker info` exits 1 -- the CLI is installed, the daemon is not reachable.
+
+So the container route is the one the verdict names, and the fix carries the image and the path inside it:
+
+```
+docker run --rm -v <workdir>:/case -w /case openeuler/elmer /opt/elmer/bin/ElmerSolver case.sif
+```
+
+`PINNEAPPLE_ELMER` takes that whole line (with `{workdir}` replaced by the run directory), so the container is reached
+*through* the contract rather than around it, and `check_environment()` reports it as the executable it found.
+`tests/test_solver_contract_elmer.py` exercises the writer, the reader and the pipeline with a stub solver, and its
+docstring says in plain words that the stub measures the reader and not a solver; the real run is a separate test,
+skipped where the binary is absent -- which is here.
+
+### MOOSE: written, and narrower than Elmer by construction
+
+`external_solvers/moose.py` writes the block-syntax input of the same conduction case using **framework objects only**
+-- `Diffusion` with the material property `coef`, `BodyForce` for the source, `DirichletBC`, `NodalExtremeValue`,
+`GeneratedMesh`, `CSV` with an explicit `file_base` -- so a build without the `heat_conduction` module can run it, and
+the CSV name does not depend on what the app would have chosen by itself. The reader takes the CSV by **column name**
+and refuses a header that does not match the data.
+
+It is narrower than Elmer in one way that matters: the CSV carries **postprocessors, not fields**, so `results()`
+reports `T_min`/`T_max` and the closed-form extremes beside them (`conduction_extremes`, with `erro_T_min` /
+`erro_T_max`) and no field. A field from MOOSE is an Exodus file, which this repository does not read -- and does not
+pretend to. It also declares **no end marker**, because none was measured here: a run is judged by the MATLAB rule, exit
+0 *and* the CSV the case declares, written.
+
+Why it was not run, measured on 10/12/2026: `brew search moose` finds no formula (only `morse`, `goose`, `moor`, `moon`),
+and `apt-cache search moose` on Ubuntu 24.04 finds Perl's `Moose` -- a different project with a confusingly similar name
+-- and nothing else. MOOSE is not distributed as a binary at all: it is the framework, built from source with libMesh
+and PETSc, and an app on top of it. `PINNEAPPLE_MOOSE` therefore takes the app's command line, which is what a build tree
+can actually be pointed at.
+
+### What the next run has to settle
+
+For both new backends the first machine with the binary settles the same three things, in this order: does the case
+start at all (a wrong keyword is a run that stops, and its log says which line); does the conduction profile land on
+`conduction_profile` (`erro_pct` is in `results()` already); and, for Elmer's elasticity case, does the deflection match
+the beam -- which also says which 2-D hypothesis the solver took, and is why that case ships without a reference number
+instead of with a guessed one.

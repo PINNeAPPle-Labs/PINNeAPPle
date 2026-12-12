@@ -13,9 +13,9 @@ newton_physics — NVIDIA Newton rigid-body solvers (XPBD, Featherstone, MuJoCo-
 pict      — PICT (tum-pbs), a differentiable multi-block PISO solver on CUDA: cavity case, runner, Ghia checks
 
 contract  — one interface every external solver is reached through (``check_environment``, ``prepare``, ``run``,
-            ``status``, ``results``, ``cancel``) and ``backends``: the six implementations of it (OpenFOAM, CalculiX,
-            FEniCSx, ANSYS Fluent, MATLAB, and the in-process hexahedral FEM), so a solver is added by writing one class
-            instead of reading the previous one's case layout. See :mod:`.contract`.
+            ``status``, ``results``, ``cancel``) and ``backends``: the ten implementations of it (OpenFOAM, CalculiX,
+            FEniCSx, ANSYS Fluent, MATLAB, the in-process hexahedral FEM, MBDyn, SU2, Elmer and MOOSE), so a solver is
+            added by writing one class instead of reading the previous one's case layout. See :mod:`.contract`.
 
 All subpackages use lazy / optional imports so that the base package remains
 importable even when a specific external tool is not installed.
@@ -143,12 +143,8 @@ try:
         load_model,
         make_data,
         mujoco_version,
-        has_batch as mujoco_has_batch,
-        has_mjx as mujoco_has_mjx,
-        summary as mujoco_summary,
         trajectories_to_upd,
         trajectory_to_upd,
-        validate as validate_mujoco,
     )
     from .mujoco import (
         has_batch as mujoco_has_batch,
@@ -222,9 +218,11 @@ from .backends import (
     BACKENDS,
     AnsysFluentBackend,
     CalculiXBackend,
+    ElmerBackend,
     FEniCSxBackend,
     MatlabBackend,
     MBDynBackend,
+    MooseBackend,
     OpenFOAMBackend,
     SolidFEMBackend,
     SU2Backend,
@@ -273,7 +271,7 @@ __all__ = [
     "ExternalSolver", "SolverError", "SolverUnavailable", "CaseUnsupported", "RunUnusable", "classify_run",
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
-    "MBDynBackend", "SU2Backend",
+    "MBDynBackend", "SU2Backend", "ElmerBackend", "MooseBackend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

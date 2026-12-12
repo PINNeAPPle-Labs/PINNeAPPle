@@ -135,6 +135,7 @@
     * [Quality pipeline for LLM-generated artifacts](guides/pinneapple_llm_quality_pipeline.md)
     * [Pre-trained models and datasets (pp.zoo)](guides/model_zoo.md)
     * [The model library: tiers, groups and fine-tuning](guides/model_library.md)
+    * [Fine-tuning on 5 % of the data: the recipe and the claim it allows](guides/finetune_recipe.md)
     * [Models and datasets: one card per item](MODELS_AND_DATASETS.md)
     * [Zoo catalogue](guides/zoo_catalogue.md)
     * [A model that flies: the residual in the graph, and the hertz it costs](guides/embedded_inference.md)

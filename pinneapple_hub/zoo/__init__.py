@@ -12,6 +12,8 @@ reference, validate (physics checks + validity range), benchmark and fine-tune w
     print(pp.zoo.catalogue())                           # every model and dataset: metrics, size, Hub link
     print(pp.zoo.anchors.catalogue())                   # the same models as a named family, one per problem
     res = pp.zoo.finetune("airfoil_cst_rans_mlp", (X_new, Y_new), save_to="my_airfoil")  # refused if worse
+    r = pp.zoo.finetune_recipe("airfoil_cst_rans_mlp")  # 5 % of its data, vs the shipped model and a from-scratch one
+    r.claim()                                           # refused when the defined error was not reached
 
 Only models that passed the zoo's gate ship (see ``_catalog.py`` and ``docs/dev/model_dataset_inventory.md``).
 Weights and datasets are listed in ``manifest.json`` with SHA-256 and versions; small files are bundled, the rest is
@@ -52,9 +54,10 @@ from ._models import (
 )
 
 __all__ = ["list", "groups", "tiers", "info", "load", "versions", "predict", "evaluate", "validate", "benchmark",
-           "finetune", "status",
+           "finetune", "finetune_recipe", "status",
            "catalogue", "export_onnx", "onnx_parity", "query_checks", "check_spec", "export_web",
            "load_dir", "datasets", "anchors", "ZooModel", "FinetuneResult", "FinetuneRejectedError",
+           "Recipe", "RecipeResult", "FinetuneClaimError",
            "OutOfRangeWarning", "SupersededModelWarning",
            "ZooError", "ArtifactNotPublishedError", "ArtifactUnavailableError", "ChecksumMismatchError", "cache_dir"]
 
@@ -432,3 +435,9 @@ def benchmark(name: ModelRef, *, budget_s: float = 60.0, seeds: int = 1, baselin
     from ._bench import run_benchmark
     return run_benchmark(_model(name), budget_s=budget_s, seeds=seeds, baselines=baselines, out_dir=out_dir,
                          force=force, log=log, **kwargs)
+
+
+# ------------------------------------------------------------------------------ the small-data fine-tuning recipe
+# Imported at the bottom: the recipe needs ``load`` from this module (lazily, at call time) and names three public
+# classes, so the import lives after them. It pulls in no torch of its own, so the package's import cost is unchanged.
+from .recipe import FinetuneClaimError, Recipe, RecipeResult, finetune_recipe  # noqa: E402

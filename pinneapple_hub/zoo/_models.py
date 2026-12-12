@@ -11,6 +11,7 @@ import json
 import math
 import warnings
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -85,6 +86,14 @@ class ZooModel:
     def train_outputs(self, Xn) -> Any:  # pragma: no cover
         """Network output for normalised inputs (torch); same layout as ``train_targets``."""
         raise NotImplementedError
+
+    def readout(self) -> list[Any]:
+        """The modules a frozen-trunk fine-tune trains: by default the last ``nn.Linear`` of a depth-first walk of
+        the network, which is the output layer of a feed-forward net. A family with more than one head (an ensemble)
+        overrides this to return one module per head."""
+        import torch
+        linear = [mod for mod in self.module.modules() if isinstance(mod, torch.nn.Linear)]
+        return linear[-1:] or [self.module]
 
     # ------------------------------------------------------------------ inputs
     def as_array(self, inputs: Mapping[str, ArrayLike] | np.ndarray | Sequence) -> np.ndarray:
@@ -255,6 +264,11 @@ class AirfoilMLP(ZooModel):
 
     def train_outputs(self, Xn):
         return self.module(Xn)                                     # (K, n, 3): every member is trained
+
+    def readout(self):
+        # one head per ensemble member: freezing the trunk of an ensemble freezes every member's trunk
+        nets = getattr(self.module, "nets", None)
+        return [n[-1] for n in nets] if nets is not None else super().readout()
 
     def physics_checks(self):
         from pinneapple_analysis.trust.trust_report import checagem_booleana, checagem_erro_relativo
@@ -650,7 +664,11 @@ def load_dir(directory: str | Path) -> ZooModel:
     card = ModelCard.load(str(d / "model_card.json"))
     state = torch.load(d / "weights.pt", map_location="cpu", weights_only=True)
     cls = adapter_class(config["adapter"])
-    return cls(card.name, card, config, state, {})
+    m = cls(card.name, card, config, state, {})
+    # a fine-tuned copy records the base it came from in its lineage ("<name> v<version>"), which is the only place
+    # that survives a save: reload it so the copy still says what it is a fine-tune of
+    m.finetuned_from = str((card.data_lineage or {}).get("finetuned_from", "")).partition(" v")[0] or None
+    return m
 
 
 class SupersededModelWarning(UserWarning):
@@ -681,30 +699,112 @@ def copy_model(m: ZooModel) -> ZooModel:
 def fit(m: ZooModel, X: np.ndarray, Y: np.ndarray, *, epochs: int = 300, lr: float = 1e-4, batch: int = 256,
         weight_decay: float = 0.0, seed: int = 0, progress: Callable[[int, float], None] | None = None) -> list[float]:
     """Adam on the model's own normalised targets (NaN targets are masked); returns the loss per epoch."""
+    return fit_early_stopping(m, X, Y, epochs=epochs, lr=lr, batch=batch, weight_decay=weight_decay, seed=seed,
+                              progress=progress).train
+
+
+@dataclass
+class FitHistory:
+    """What a training run did: the loss per epoch, the best validation epoch, and whether it stopped early."""
+
+    train: list[float] = field(default_factory=list)          # mean training loss per epoch
+    val: list[float] = field(default_factory=list)            # validation loss per epoch (empty without a validation)
+    best_epoch: int = -1                                      # 0-based epoch of the best validation loss, -1 if none
+    best_val: float = float("nan")
+    epochs_run: int = 0
+    stopped_early: bool = False
+    restored_best: bool = False                               # the weights of the best epoch were put back
+
+    def to_dict(self) -> dict[str, Any]:
+        """Summary (not the whole curve) -- what a model card records about the run."""
+        return {"epochs": self.epochs_run, "best_epoch": self.best_epoch, "best_val": _opt(self.best_val),
+                "loss_first": _opt(self.train[0] if self.train else None),
+                "loss_last": _opt(self.train[-1] if self.train else None),
+                "stopped_early": self.stopped_early, "restored_best": self.restored_best}
+
+
+def _opt(v: float | None) -> float | None:
+    return None if v is None else float(v)
+
+
+def _batch_loss(m: ZooModel, Xn, T, mask, idx):
+    """Masked MSE of one batch. A 3-D output is an ensemble's ``(K, n, out)`` stack, so the sum is divided by the
+    number of members as well: an ensemble's mean-over-members loss and a single net's loss are then the same kind
+    of number, which is what makes a fine-tune and a from-scratch run comparable on it."""
+    out = m.train_outputs(Xn[idx])
+    err = (out - T[idx]) ** 2 * mask[idx]
+    return err.sum() / (mask[idx].sum() * (out.shape[0] if out.dim() == 3 else 1)).clamp(min=1)
+
+
+def _full_loss(m: ZooModel, Xn, T, mask) -> float:
+    """The loss over a whole set, in eval mode (no dropout or batchnorm statistics move)."""
+    import torch
+    was_training = m.module.training
+    m.module.eval()
+    with torch.no_grad():
+        v = float(_batch_loss(m, Xn, T, mask, torch.arange(len(Xn))))
+    m.module.train(was_training)
+    return v
+
+
+def fit_early_stopping(m: ZooModel, X: np.ndarray, Y: np.ndarray, *, val=None, epochs: int = 300, lr: float = 1e-4,
+                       batch: int = 256, weight_decay: float = 0.0, seed: int = 0, patience: int = 0,
+                       min_delta: float = 0.0, params: Sequence[Any] | None = None,
+                       progress: Callable[[int, float], None] | None = None) -> FitHistory:
+    """Adam on the model's own normalised targets (NaN targets are masked), with optional early stopping.
+
+    ``val``: an ``(inputs, outputs)`` pair whose loss is measured after every epoch; with ``patience > 0`` the run
+    stops once it has not improved by more than ``min_delta`` for that many epochs, and the weights of the best epoch
+    are restored. ``params``: the parameters to optimise (default: all of them), which is how a frozen-trunk fine-tune
+    trains only its readout. The loss is the same masked MSE :func:`fit` minimises, in the model's normalised target
+    space, so a validation loss and a training loss are the same number of the same kind."""
     import torch
     torch.manual_seed(seed)
     Xn = torch.as_tensor(m.train_inputs(np.asarray(X, float)), dtype=torch.float32)
     T = torch.as_tensor(m.train_targets(np.asarray(Y, float)), dtype=torch.float32)
     mask = torch.isfinite(T)
     T = torch.nan_to_num(T)
-    opt = torch.optim.Adam(m.module.parameters(), lr=lr, weight_decay=weight_decay)
+    opt = torch.optim.Adam(list(m.module.parameters()) if params is None else list(params), lr=lr,
+                           weight_decay=weight_decay)
     g = torch.Generator().manual_seed(seed)
-    hist = []
+    hist = FitHistory()
+    use_val = val is not None and patience > 0
+    if use_val:
+        Xv = torch.as_tensor(m.train_inputs(np.asarray(val[0], float)), dtype=torch.float32)
+        Tv = torch.as_tensor(m.train_targets(np.asarray(val[1], float)), dtype=torch.float32)
+        val_mask = torch.isfinite(Tv)
+        Tv = torch.nan_to_num(Tv)
+    best, stale = float("inf"), 0
+    best_state = None
     m.module.train()
     for ep in range(epochs):
         perm = torch.randperm(len(Xn), generator=g)
         tot = 0.0
         for i in range(0, len(Xn), batch):
             idx = perm[i:i + batch]
-            out = m.train_outputs(Xn[idx])
-            err = (out - T[idx]) ** 2 * mask[idx]
-            loss = err.sum() / (mask[idx].sum() * (out.shape[0] if out.dim() == 3 else 1)).clamp(min=1)
+            loss = _batch_loss(m, Xn, T, mask, idx)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
             tot += float(loss.detach()) * len(idx)
-        hist.append(tot / len(Xn))
+        hist.train.append(tot / len(Xn))
+        hist.epochs_run = ep + 1
         if progress:
-            progress(ep, hist[-1])
+            progress(ep, hist.train[-1])
+        if not use_val:
+            continue
+        v = _full_loss(m, Xv, Tv, val_mask)
+        hist.val.append(v)
+        if v < best - min_delta:
+            best, hist.best_epoch, hist.best_val, stale = v, ep, v, 0
+            best_state = copy.deepcopy(m.module.state_dict())
+        else:
+            stale += 1
+            if stale >= patience:
+                hist.stopped_early = True
+                break
+    if best_state is not None:
+        m.module.load_state_dict(best_state)
+        hist.restored_best = True
     m.module.eval()
     return hist

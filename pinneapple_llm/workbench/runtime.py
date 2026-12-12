@@ -97,7 +97,12 @@ class Session:
                  settings: SessionSettings | None = None, on_event: Callable[[dict], None] | None = None,
                  agents: dict[str, Agent] | None = None, common: str | None = None,
                  history: list[dict] | None = None, on_model_call: Callable[[dict], None] | None = None,
-                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True):
+                 hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None, engineering_permissions=('read', 'run'), external_backend_opt_in=False, on_audit=None):
+        from pinneapple_veriphysics.policy import load_policy, GradePolicy
+        self.grade_policy = GradePolicy.from_dict(load_policy(grade_policy).to_dict())
+        self.engineering_permissions = frozenset(engineering_permissions)
+        self.external_backend_opt_in = bool(external_backend_opt_in)
+        self.on_audit = on_audit or (lambda event: None)
         self.backend, self.settings = backend, settings or SessionSettings()
         self.on_event = on_event or (lambda e: None)
         loaded, loaded_common = load_agents(workspace)
@@ -148,12 +153,18 @@ class Session:
         return bool(self._wait("approval_request", {"tool": tool, "args": args}))
 
     def _emit(self, event: dict) -> None:
+        from pinneapple_llm.agents.privacy import audit_event
+        self.on_audit(audit_event(event))
         self.on_event(event)
 
     # -- the loop ------------------------------------------------------------------------------------------------
     def send(self, text: str) -> str:
         """Run one user turn with the lead; returns its final reply."""
         self._cancel.clear()
+        self._engineering_verdicts = []
+        from pinneapple_llm.agents.access import backend_allowed
+        if any(a.extra.get("spec") is not None for a in self.agents.values()) and not backend_allowed(self.backend, self.external_backend_opt_in):
+            return "NOT VERIFIED: external backend not opted in for this workspace."
         self.turn_id = uuid.uuid4().hex[:12]
         if not self.history:
             self.history.append({"role": "system", "content": self._system(self.agents["lead"], depth=0)})
@@ -192,12 +203,53 @@ class Session:
         specs = self._specs(agent, depth)
         names = {s["function"]["name"] for s in specs}
         run_id = uuid.uuid4().hex[:12]
+        from pinneapple_llm.agents.evidence import collect_checks, verification_status, native_decisions
+        from pinneapple_llm.agents.domain_checks import DOMAIN_REQUIREMENTS
+        spec = agent.extra.get("spec")
+        from pinneapple_llm.agents.access import permitted, backend_allowed
+        if spec is not None and not backend_allowed(self.backend, self.external_backend_opt_in):
+            self._engineering_verdicts.append({"agent": agent.name, "status": "NOT VERIFIED", "reason": "external backend not opted in"})
+            return "NOT VERIFIED: external backend not opted in."
+        from pinneapple_llm.agents.numeric import measured_numbers, unsupported_numbers
+        from pinneapple_llm.agents.artifacts import ArtifactRegistry
+        from pinneapple_llm.agents.numeric import TRUSTED
+        artifacts = ArtifactRegistry()
+        measured = set()
+        recorded = {}
+        decisions = []
+        owned_jobs = set()
         for _ in range(self.settings.max_steps):
             if self._cancel.is_set():
                 raise Cancelled()
             self._compact(messages, agent)
             reply = self._chat(messages, specs, agent, depth, run_id)
             if not reply.tool_calls:
+                if spec is not None:
+                    from pinneapple_veriphysics.policy import decide
+                    required = set(DOMAIN_REQUIREMENTS.get(spec.domain, ())) | set(spec.checks_required) | set(self.grade_policy.required)
+                    verdict = verification_status(required, recorded)
+                    policy_status, reasons = decide([{"code": code, "status": recorded.get(code, "unknown") if recorded.get(code) in ("pass", "fail") else "inconclusive"} for code in sorted(required)], self.grade_policy)
+                    verdict["policy"] = self.grade_policy.name
+                    verdict["policy_reasons"] = reasons
+                    if policy_status == "REJECT":
+                        verdict["status"] = "REJECT"
+                    elif policy_status == "REVIEW" and verdict["status"] == "CHECKS PASSED":
+                        verdict["status"] = "REVIEW"
+                    if "REJECT" in decisions:
+                        verdict["status"] = "REJECT"
+                    elif "REVIEW" in decisions and verdict["status"] != "REJECT":
+                        verdict["status"] = "REVIEW"
+                    if verdict["status"] == "CHECKS PASSED" and unsupported_numbers(reply.content, measured):
+                        verdict["status"] = "NOT VERIFIED"
+                        verdict["reason"] = "Unsupported numerical claims"
+                    self._engineering_verdicts.append({"agent": agent.name, **verdict})
+                    if verdict["status"] != "CHECKS PASSED":
+                        reply.content = verdict["status"] + ": " + json.dumps(verdict, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
+                if depth == 0:
+                    blocked = [v for v in self._engineering_verdicts if v["status"] != "CHECKS PASSED"]
+                    if blocked:
+                        status = "REJECT" if any(v["status"] == "REJECT" for v in blocked) else "REVIEW" if any(v["status"] == "REVIEW" for v in blocked) else "NOT VERIFIED"
+                        reply.content = status + ": " + json.dumps(blocked, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
                 messages.append({"role": "assistant", "content": reply.content})
                 self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": reply.content})
                 return reply.content
@@ -209,10 +261,48 @@ class Session:
             for call in reply.tool_calls:
                 self._emit({"type": "tool_call", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "args": call.arguments})
-                ok, result = self._run_tool(call.name, call.arguments, names, depth)
+                if spec is not None and not permitted(call.name, spec.permissions, self.engineering_permissions):
+                    ok, result = False, 'DENIED: engineering permission tier'
+                elif call.name == 'engineering_diagnostic' and call.name in names:
+                    try:
+                        args = call.arguments['arguments']
+                        if set(args) != {'digest', 'code', 'fields'}:
+                            raise ValueError('invalid diagnostic arguments')
+                        result = json.dumps(artifacts.diagnostic(**args, tolerances=self.grade_policy.extra.get('engineering_tolerances', {})))
+                        ok = True
+                    except (ValueError, TypeError, KeyError, IndexError) as exc:
+                        ok, result = False, f'ERROR: {exc}'
+                elif call.name == 'engineering_job' and call.arguments.get('arguments', {}).get('job_id') not in owned_jobs:
+                    ok, result = False, 'DENIED: job not created by this agent run'
+                else:
+                    ok, result = self._run_tool(call.name, call.arguments, names, depth)
+                if ok and call.name in {'engineering_solve', 'engineering_benchmark'}:
+                    try:
+                        job_id = json.loads(result).get('job_id')
+                        if isinstance(job_id, str):
+                            owned_jobs.add(job_id)
+                    except (ValueError, TypeError, AttributeError):
+                        pass
+                if spec is not None and ok:
+                    decisions.extend(native_decisions(call.name, result))
+                    measured.update(measured_numbers(call.name, result))
+                    for code, status in collect_checks(call.name, result).items():
+                        # Inline fields and references are caller supplied, not independent evidence.
+                        if call.name == 'engineering_verify' and status == 'pass':
+                            status = 'unknown'
+                        previous = recorded.get(code)
+                        recorded[code] = "fail" if "fail" in (previous, status) else status if previous in (None, status) else "unknown"
+                if ok and call.name in TRUSTED:
+                    try:
+                        digest = artifacts.record(call.name, result)
+                        result = json.dumps({"artifact_sha256": digest, "result": json.loads(result)})
+                    except (ValueError, TypeError):
+                        pass
                 self._emit({"type": "tool_result", "agent": agent.name, "depth": depth, "id": call.id,
                             "tool": call.name, "ok": ok, "result": result})
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": result})
+        if spec is not None:
+            self._engineering_verdicts.append({"agent": agent.name, "status": "NOT VERIFIED", "reason": "step limit"})
         note = f"(stopped after {self.settings.max_steps} steps without a final answer)"
         self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": note})
         return note
@@ -232,11 +322,9 @@ class Session:
             self.usage[k] += int(reply.usage.get(k) or 0)
         self.on_model_call({
             "turn_id": self.turn_id, "run_id": run_id, "agent": agent.name, "model": self.backend.model,
-            "messages": snapshot, "tools": specs, "seconds": round(dt, 3),
+            "messages": [], "tools": [], "seconds": round(dt, 3),
             "prompt_tokens": reply.usage.get("prompt_tokens"), "completion_tokens": reply.usage.get("completion_tokens"),
-            "reply": {"role": "assistant", "content": reply.content, "tool_calls": [
-                {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": json.dumps(c.arguments)}}
-                for c in reply.tool_calls]}})
+            "reply": {"role": "assistant", "content": "[redacted]", "tool_calls": []}})
         return reply
 
     def _run_tool(self, name: str, args: dict, allowed: set, depth: int) -> tuple[bool, str]:

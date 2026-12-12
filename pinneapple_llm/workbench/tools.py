@@ -94,6 +94,11 @@ class Workspace:
 
     # -- dispatch ------------------------------------------------------------------------------------------------
     def call(self, name: str, args: dict) -> str:
+        from pinneapple_llm.agents.adapters import OPERATIONS, dispatch
+        if name in OPERATIONS:
+            if not self.approve(name, args):
+                raise ToolError("engineering operation not approved")
+            return _clip(dispatch(name, args["arguments"]))
         fn = getattr(self, f"t_{name}", None)
         if name in ("web_search", "fetch_url") and not self.web:
             raise ToolError("internet access is off for this session")
@@ -352,3 +357,7 @@ TOOL_SPECS = {
                     "PUT/DELETE, optional JSON body. Writes need the user's approval.",
                     {"path": _S, "method": _S, "body": {"type": "object"}}, ["path"]),
 }
+
+
+from pinneapple_llm.agents.adapters import tool_specs as _engineering_specs
+TOOL_SPECS.update(_engineering_specs())

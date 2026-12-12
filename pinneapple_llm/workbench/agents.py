@@ -51,7 +51,8 @@ def load_agents(workspace: str | Path | None = None, user_dir: Path | None = USE
     dirs = [BUILTIN_DIR] + ([user_dir] if user_dir else [])
     if workspace:
         dirs.append(Path(workspace) / ".pinneapple" / "agents")
-    agents, common = {}, ""
+    from pinneapple_llm.agents.registry import workbench_agents
+    agents, common = workbench_agents(), ""
     for d in dirs:
         if not d or not d.is_dir():
             continue

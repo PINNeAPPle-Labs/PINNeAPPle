@@ -1,0 +1,807 @@
+{
+ "note": "Sources for the 100 studies tracked in PINNeAPPle-Labs/PINNeAPPle issue #3150. Round 5 titles were resolved against https://docs.nvidia.com/physicsnemo/latest/physicsnemo/research.html (91 rows parsed 2026-12-03).",
+ "studies": [
+  {
+   "index": 1,
+   "round": 1,
+   "slug": "hot_rolling_width_spread",
+   "title": "Hot rolling width spread",
+   "link": "https://doi.org/10.1007/s42243-026-01851-y",
+   "note": "closed access"
+  },
+  {
+   "index": 2,
+   "round": 1,
+   "slug": "steel_billet_reheating_3d",
+   "title": "Steel billet reheating 3D temperature",
+   "link": "https://doi.org/10.1016/j.icheatmasstransfer.2026.112154",
+   "note": "closed access"
+  },
+  {
+   "index": 3,
+   "round": 1,
+   "slug": "nitropinn_steel_nitrogen",
+   "title": "NitroPINN steel nitrogen",
+   "link": "https://doi.org/10.3390/app16125731",
+   "note": ""
+  },
+  {
+   "index": 4,
+   "round": 1,
+   "slug": "steel_strip_rolling_generative",
+   "title": "Steel strip rolling generative regression",
+   "link": "https://doi.org/10.1016/j.eswa.2025.127713",
+   "note": "closed access"
+  },
+  {
+   "index": 5,
+   "round": 1,
+   "slug": "hxpinn_heat_exchanger",
+   "title": "HxPINN heat exchanger",
+   "link": "https://doi.org/10.1080/10407790.2024.2325648",
+   "note": "closed access: no full text, audit blocked"
+  },
+  {
+   "index": 6,
+   "round": 1,
+   "slug": "hx_experimental_cfd_surrogate",
+   "title": "Heat exchanger experimental/CFD surrogate",
+   "link": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6298528",
+   "note": ""
+  },
+  {
+   "index": 7,
+   "round": 1,
+   "slug": "transient_pipe_unsteady_friction",
+   "title": "Transient pipe flow with unsteady friction",
+   "link": "https://doi.org/10.1016/j.watres.2025.123779",
+   "note": "closed access"
+  },
+  {
+   "index": 8,
+   "round": 1,
+   "slug": "pipe_network_pressure_reconstruction",
+   "title": "Pipe network pressure reconstruction",
+   "link": "https://doi.org/10.1016/j.watres.2024.121648",
+   "note": "benchmarks/industrial/ye_pipe_pinn",
+   "status": "in_progress",
+   "data_availability": "on request (paper's data statement); reference regenerated with MOC here"
+  },
+  {
+   "index": 9,
+   "round": 1,
+   "slug": "cracked_pvc_pipeline_failure",
+   "title": "Cracked PVC pipeline failure pressure",
+   "link": "https://doi.org/10.1016/j.engfailanal.2025.109896",
+   "note": ""
+  },
+  {
+   "index": 10,
+   "round": 1,
+   "slug": "turbine_cascade_multiphysics",
+   "title": "Turbine cascade multiphysics",
+   "link": "https://doi.org/10.1016/j.ast.2024.109709",
+   "note": ""
+  },
+  {
+   "index": 11,
+   "round": 1,
+   "slug": "compressor_flow_3d",
+   "title": "3D compressor flow",
+   "link": "https://doi.org/10.3390/math13152396",
+   "note": ""
+  },
+  {
+   "index": 12,
+   "round": 1,
+   "slug": "robotic_welding",
+   "title": "Robotic welding",
+   "link": "https://www.nature.com/articles/s41467-025-60164-y",
+   "note": ""
+  },
+  {
+   "index": 13,
+   "round": 1,
+   "slug": "keyhole_laser_welding",
+   "title": "Keyhole laser welding",
+   "link": "https://doi.org/10.1016/j.procir.2026.05.173",
+   "note": ""
+  },
+  {
+   "index": 14,
+   "round": 1,
+   "slug": "directed_energy_deposition",
+   "title": "Directed energy deposition",
+   "link": "https://doi.org/10.1007/s40430-026-06409-3",
+   "note": ""
+  },
+  {
+   "index": 15,
+   "round": 1,
+   "slug": "wind_farm_flow_prediction",
+   "title": "Wind farm flow prediction",
+   "link": "https://zenodo.org/records/15809637",
+   "note": ""
+  },
+  {
+   "index": 16,
+   "round": 1,
+   "slug": "wind_wake_constraint_hierarchy",
+   "title": "Wind wake constraint hierarchy",
+   "link": "https://doi.org/10.1016/j.apenergy.2026.128236",
+   "note": ""
+  },
+  {
+   "index": 17,
+   "round": 1,
+   "slug": "wind_turbine_power_evidential",
+   "title": "Wind turbine power and evidential uncertainty",
+   "link": "https://www.sciencedirect.com/science/article/pii/S0952197625033627",
+   "note": "publisher page refuses automated clients; resolve by hand"
+  },
+  {
+   "index": 18,
+   "round": 1,
+   "slug": "drivaernet_pp",
+   "title": "DrivAerNet++",
+   "link": "https://arxiv.org/abs/2406.09624",
+   "note": "restricted licence: no commercial use without permission"
+  },
+  {
+   "index": 19,
+   "round": 2,
+   "slug": "semiconductor_thermal_control",
+   "title": "Semiconductor precision thermal control (Physics-CNN-LSTM)",
+   "link": "https://doi.org/10.3390/mi17030287",
+   "note": ""
+  },
+  {
+   "index": 20,
+   "round": 2,
+   "slug": "metal_am_insitu_temperature",
+   "title": "Metal AM in-situ 2D temperature fields",
+   "link": "https://doi.org/10.1016/j.engappai.2025.110636",
+   "note": ""
+  },
+  {
+   "index": 21,
+   "round": 2,
+   "slug": "laser_melting_reality_augmented",
+   "title": "Laser melting reality-augmented adaptive PIML",
+   "link": "https://doi.org/10.1016/j.jmapro.2024.06.010",
+   "note": ""
+  },
+  {
+   "index": 22,
+   "round": 2,
+   "slug": "thermochemical_storage_twin",
+   "title": "Thermochemical heat storage digital twin",
+   "link": "https://doi.org/10.1016/j.est.2025.118686",
+   "note": ""
+  },
+  {
+   "index": 23,
+   "round": 2,
+   "slug": "electrochemical_micromachining",
+   "title": "Electrochemical micro-machining",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13187055/",
+   "note": ""
+  },
+  {
+   "index": 24,
+   "round": 2,
+   "slug": "zhu_am_bench_2018",
+   "title": "Metal AM temperature and melt pool fluid dynamics (NIST AM-Bench 2018)",
+   "link": "https://doi.org/10.1007/s00466-020-01952-9",
+   "note": ""
+  },
+  {
+   "index": 25,
+   "round": 2,
+   "slug": "liquid_composite_moulding",
+   "title": "Liquid composite moulding and permeability",
+   "link": "https://doi.org/10.1016/j.compositesa.2025.108857",
+   "note": ""
+  },
+  {
+   "index": 26,
+   "round": 2,
+   "slug": "copper_lpbf_density",
+   "title": "Copper laser powder bed fusion relative density",
+   "link": "https://doi.org/10.1108/RPJ-08-2024-0343",
+   "note": ""
+  },
+  {
+   "index": 27,
+   "round": 2,
+   "slug": "pem_fuel_cell_channel",
+   "title": "PEM fuel cell channel optimization",
+   "link": "https://doi.org/10.1016/j.apenergy.2026.127478",
+   "note": ""
+  },
+  {
+   "index": 28,
+   "round": 2,
+   "slug": "borehole_thermal_storage",
+   "title": "Large-scale borehole thermal energy storage",
+   "link": "https://doi.org/10.1016/j.energy.2024.134344",
+   "note": ""
+  },
+  {
+   "index": 29,
+   "round": 3,
+   "slug": "hiliftaeroml",
+   "title": "HiLiftAeroML — NASA CRM-HL high-lift aircraft",
+   "link": "https://arxiv.org/abs/2605.19565",
+   "note": ""
+  },
+  {
+   "index": 30,
+   "round": 3,
+   "slug": "drivaerml",
+   "title": "DrivAerML — high-fidelity road-car CFD",
+   "link": "https://arxiv.org/abs/2408.11969",
+   "note": ""
+  },
+  {
+   "index": 31,
+   "round": 3,
+   "slug": "windsorml",
+   "title": "WindsorML — automotive bluff-body aerodynamics",
+   "link": "https://arxiv.org/abs/2407.19320",
+   "note": ""
+  },
+  {
+   "index": 32,
+   "round": 3,
+   "slug": "ahmedml",
+   "title": "AhmedML — 500 parametric bluff-body cases",
+   "link": "https://arxiv.org/abs/2407.20801",
+   "note": ""
+  },
+  {
+   "index": 33,
+   "round": 3,
+   "slug": "domino",
+   "title": "DoMINO — scalable geometry-aware neural operator",
+   "link": "https://arxiv.org/abs/2501.13350",
+   "note": ""
+  },
+  {
+   "index": 34,
+   "round": 3,
+   "slug": "automotive_ai_benchmark",
+   "title": "Automotive AI benchmarking framework",
+   "link": "https://arxiv.org/abs/2507.10747",
+   "note": ""
+  },
+  {
+   "index": 35,
+   "round": 3,
+   "slug": "mario_neural_fields",
+   "title": "MARIO neural fields — AirfRANS and NASA CRM",
+   "link": "https://www.sciencedirect.com/science/article/pii/S0045793025003895",
+   "note": ""
+  },
+  {
+   "index": 36,
+   "round": 3,
+   "slug": "neural_fields_aircraft",
+   "title": "Neural fields for rapid aircraft aerodynamics",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/39462076/",
+   "note": ""
+  },
+  {
+   "index": 37,
+   "round": 3,
+   "slug": "tokamak_magnetic_control",
+   "title": "Tokamak plasma magnetic control (DeepMind/EPFL)",
+   "link": "https://doi.org/10.1038/s41586-021-04301-9",
+   "note": "simulation only"
+  },
+  {
+   "index": 38,
+   "round": 3,
+   "slug": "tokamak_divertor_surrogate",
+   "title": "Tokamak divertor parametric thermal surrogate",
+   "link": "https://doi.org/10.1016/j.anucene.2025.111960",
+   "note": ""
+  },
+  {
+   "index": 39,
+   "round": 3,
+   "slug": "jet_emission_reconstruction",
+   "title": "JET time-resolved emission reconstruction",
+   "link": "https://doi.org/10.1088/1741-4326/adb3bc",
+   "note": ""
+  },
+  {
+   "index": 40,
+   "round": 3,
+   "slug": "battery_runaway_deeponet",
+   "title": "Battery thermal runaway prognosis (PI latent ensemble DeepONet)",
+   "link": "https://doi.org/10.1016/j.etran.2026.100575",
+   "note": ""
+  },
+  {
+   "index": 41,
+   "round": 3,
+   "slug": "battery_internal_temperature",
+   "title": "Battery internal temperature edge deployment",
+   "link": "https://www.mdpi.com/2313-0105/12/6/189",
+   "note": ""
+  },
+  {
+   "index": 42,
+   "round": 3,
+   "slug": "railway_bridge_fatigue",
+   "title": "In-service steel railway bridge fatigue early warning",
+   "link": "https://doi.org/10.1093/iti/liag010",
+   "note": ""
+  },
+  {
+   "index": 43,
+   "round": 3,
+   "slug": "bridge_pier_seismic",
+   "title": "Reinforced concrete bridge pier seismic damage identification",
+   "link": "https://doi.org/10.1155/2024/5532909",
+   "note": ""
+  },
+  {
+   "index": 44,
+   "round": 4,
+   "slug": "carcrashnet",
+   "title": "CarCrashNet",
+   "link": "https://arxiv.org/abs/2605.07098",
+   "note": ""
+  },
+  {
+   "index": 45,
+   "round": 4,
+   "slug": "shift_crash",
+   "title": "SHIFT-Crash",
+   "link": "https://huggingface.co/datasets/luminary-shift/SHIFT-Crash",
+   "note": ""
+  },
+  {
+   "index": 46,
+   "round": 4,
+   "slug": "cooldata",
+   "title": "CoolData — 3D electronics cooling CFD",
+   "link": "https://cooldata.readthedocs.io/en/latest/",
+   "note": ""
+  },
+  {
+   "index": 47,
+   "round": 4,
+   "slug": "benchanxplore",
+   "title": "BenchAnXplore — transient aneurysm hemodynamics",
+   "link": "https://www.nature.com/articles/s41746-026-02404-z",
+   "note": ""
+  },
+  {
+   "index": 48,
+   "round": 4,
+   "slug": "vascular_geometry_dataset",
+   "title": "Patient-specific vascular geometry dataset",
+   "link": "https://www.nature.com/articles/s41597-024-04056-8",
+   "note": ""
+  },
+  {
+   "index": 49,
+   "round": 4,
+   "slug": "curl_hu_coldplate",
+   "title": "Dual-chip cold plate POD-NN",
+   "link": "https://doi.org/10.5061/dryad.k0p2ngfp5",
+   "note": ""
+  },
+  {
+   "index": 50,
+   "round": 4,
+   "slug": "underbody_panel_impact",
+   "title": "Automotive underbody panel impact",
+   "link": "https://huggingface.co/datasets/structmeshdata/underbody-impact-data",
+   "note": ""
+  },
+  {
+   "index": 51,
+   "round": 5,
+   "slug": "fno_melt_pool",
+   "title": "FNO melt-pool prediction in laser processing",
+   "link": "https://doi.org/10.1007/s10845-026-02917-0",
+   "note": ""
+  },
+  {
+   "index": 52,
+   "round": 5,
+   "slug": "cast_metal_heat_treatment",
+   "title": "Digital twin heat treatment of cast metals",
+   "link": "https://openalex.org/W7165272645",
+   "note": ""
+  },
+  {
+   "index": 53,
+   "round": 5,
+   "slug": "sco2_brayton_control",
+   "title": "Supercritical CO2 Brayton cycle control for steel waste heat",
+   "link": "https://doi.org/10.5281/zenodo.18716200",
+   "note": ""
+  },
+  {
+   "index": 54,
+   "round": 5,
+   "slug": "datacenter_fusion_intelligence",
+   "title": "Fusion Intelligence for Digital Twinning AI Data Centers",
+   "link": "https://arxiv.org/abs/2505.19409",
+   "note": ""
+  },
+  {
+   "index": 55,
+   "round": 5,
+   "slug": "fin_heat_sink_pinn",
+   "title": "Fin-embedded heat sink PINN optimization",
+   "link": "https://doi.org/10.2139/ssrn.6072494",
+   "note": ""
+  },
+  {
+   "index": 56,
+   "round": 5,
+   "slug": "ferroelectric_nand",
+   "title": "Ferroelectric vertical NAND retention surrogate",
+   "link": "https://arxiv.org/abs/2603.06881",
+   "note": ""
+  },
+  {
+   "index": 57,
+   "round": 5,
+   "slug": "virtual_foundry_graphnet",
+   "title": "Virtual Foundry GraphNet for metal sintering",
+   "link": "https://arxiv.org/abs/2404.11753",
+   "note": ""
+  },
+  {
+   "index": 58,
+   "round": 5,
+   "slug": "latticegraphnet",
+   "title": "LatticeGraphNet for lattice structures",
+   "link": "https://arxiv.org/abs/2402.01045",
+   "note": ""
+  },
+  {
+   "index": 59,
+   "round": 5,
+   "slug": "fischer_tropsch",
+   "title": "Fischer-Tropsch microkinetic surrogate",
+   "link": "https://arxiv.org/abs/2503.22304",
+   "note": ""
+  },
+  {
+   "index": 60,
+   "round": 5,
+   "slug": "muvacas_pressure_control",
+   "title": "Autonomous pressure control in MuVacAS",
+   "link": "https://arxiv.org/abs/2512.15521",
+   "note": ""
+  },
+  {
+   "index": 61,
+   "round": 5,
+   "slug": "gm_suv_aero",
+   "title": "GM mid-sized SUV aerodynamics surrogate",
+   "link": "https://doi.org/10.4271/2026-01-0600",
+   "note": ""
+  },
+  {
+   "index": 62,
+   "round": 5,
+   "slug": "crash_mesh_gnn_attention",
+   "title": "Crash assessment with mesh GNN and physics-aware attention",
+   "link": "https://arxiv.org/abs/2605.11784",
+   "note": ""
+  },
+  {
+   "index": 63,
+   "round": 5,
+   "slug": "crash_low_rank_attention",
+   "title": "High-fidelity industrial crash dynamics with low-rank attention",
+   "link": "https://arxiv.org/abs/2605.27758",
+   "note": ""
+  },
+  {
+   "index": 64,
+   "round": 5,
+   "slug": "hood_panel_generative",
+   "title": "KPI-conditioned generative design of automotive hood panels",
+   "link": "https://arxiv.org/abs/2608.22457",
+   "note": ""
+  },
+  {
+   "index": 65,
+   "round": 5,
+   "slug": "cycling_aero",
+   "title": "Athlete aerodynamics for cycling",
+   "link": "https://doi.org/10.21203/rs.3.rs-8917995/v1",
+   "note": ""
+  },
+  {
+   "index": 66,
+   "round": 5,
+   "slug": "two_element_airfoil",
+   "title": "Two-element airfoil optimization",
+   "link": "https://doi.org/10.2514/1.C038303",
+   "note": ""
+  },
+  {
+   "index": 67,
+   "round": 5,
+   "slug": "wheel_rail_pinn_3d",
+   "title": "3D wheel-rail interface PINN",
+   "link": "https://doi.org/10.1007/978-3-032-18771-0_96",
+   "note": ""
+  },
+  {
+   "index": 68,
+   "round": 5,
+   "slug": "transient_cfd_init",
+   "title": "Accelerating transient CFD through ML flow initialization",
+   "link": "https://arxiv.org/abs/2503.15766",
+   "note": ""
+  },
+  {
+   "index": 69,
+   "round": 5,
+   "slug": "multifidelity_gnn",
+   "title": "Multifidelity GNN for mesh PDE surrogates",
+   "link": "https://doi.org/10.1111/mice.13312",
+   "note": ""
+  },
+  {
+   "index": 70,
+   "round": 5,
+   "slug": "geotransolver",
+   "title": "GeoTransolver",
+   "link": "https://arxiv.org/abs/2512.20399",
+   "note": ""
+  },
+  {
+   "index": 71,
+   "round": 5,
+   "slug": "reservoir_forward_modeling",
+   "title": "AI accelerated forward modeling for reservoir management",
+   "link": "https://doi.org/10.2523/iptc-25130-ms",
+   "note": ""
+  },
+  {
+   "index": 72,
+   "round": 5,
+   "slug": "norne_neural_operator",
+   "title": "Sequential physics-constrained neural operator for Norne",
+   "link": "https://arxiv.org/abs/2605.28909",
+   "note": ""
+  },
+  {
+   "index": 73,
+   "round": 5,
+   "slug": "subsurface_derivative_informed",
+   "title": "Reduced-order derivative-informed neural operator for subsurface flow",
+   "link": "https://arxiv.org/abs/2509.13620",
+   "note": ""
+  },
+  {
+   "index": 74,
+   "round": 5,
+   "slug": "co2_storage_fno",
+   "title": "FNO surrogates for CO2 storage in realistic geologies",
+   "link": "https://arxiv.org/abs/2503.11031",
+   "note": ""
+  },
+  {
+   "index": 75,
+   "round": 5,
+   "slug": "multiphase_deeponet",
+   "title": "Hybrid DeepONet for multiphase porous flow",
+   "link": "https://arxiv.org/abs/2511.02962",
+   "note": ""
+  },
+  {
+   "index": 76,
+   "round": 5,
+   "slug": "norne_history_matching",
+   "title": "Norne history matching with generative priors",
+   "link": "https://arxiv.org/abs/2406.00889",
+   "note": ""
+  },
+  {
+   "index": 77,
+   "round": 5,
+   "slug": "globaltomo",
+   "title": "GlobalTomo seismic wavefield modeling and FWI",
+   "link": "https://arxiv.org/abs/2406.18202",
+   "note": ""
+  },
+  {
+   "index": 78,
+   "round": 5,
+   "slug": "marchenko_eikonal_pinn",
+   "title": "PINN Eikonal solution for Marchenko first arrivals",
+   "link": "https://doi.org/10.3997/2214-4609.2024101506",
+   "note": ""
+  },
+  {
+   "index": 79,
+   "round": 5,
+   "slug": "flood_gnn_multimesh",
+   "title": "Operational GNN multimesh flood forecasting",
+   "link": "https://arxiv.org/abs/2604.02876",
+   "note": ""
+  },
+  {
+   "index": 80,
+   "round": 5,
+   "slug": "glacier_flow_pinn",
+   "title": "PINNs for glacier flow",
+   "link": "https://doi.org/10.5194/egusphere-egu24-12564",
+   "note": ""
+  },
+  {
+   "index": 81,
+   "round": 5,
+   "slug": "thrombectomy_emulation",
+   "title": "Fast step-by-step emulation of mechanical thrombectomy",
+   "link": "https://arxiv.org/abs/2606.00892",
+   "note": ""
+  },
+  {
+   "index": 82,
+   "round": 5,
+   "slug": "imc_pinn_fe_lv",
+   "title": "IMC-PINN-FE patient-specific left ventricular modeling",
+   "link": "https://arxiv.org/abs/2506.20696",
+   "note": ""
+  },
+  {
+   "index": 83,
+   "round": 5,
+   "slug": "respiratory_airflow_pinn",
+   "title": "PINN simulation and validation of 3D upper respiratory airflow",
+   "link": "https://doi.org/10.3390/fluids10120306",
+   "note": ""
+  },
+  {
+   "index": 84,
+   "round": 5,
+   "slug": "pennes_bioheat_pinn",
+   "title": "Pennes bioheat equation PINN architecture comparison",
+   "link": "https://doi.org/10.1109/embc58623.2025.11251556",
+   "note": ""
+  },
+  {
+   "index": 85,
+   "round": 5,
+   "slug": "acoustic_wave_pinn",
+   "title": "Physics-informed neural networks for acoustic wave propagation",
+   "link": "https://doi.org/10.17048/fmfai.2025.174",
+   "note": ""
+  },
+  {
+   "index": 86,
+   "round": 5,
+   "slug": "beam_spectroscopy_ai",
+   "title": "Reconstructive AI spectroscopy of charged particle beams",
+   "link": "https://arxiv.org/abs/2608.11628",
+   "note": ""
+  },
+  {
+   "index": 87,
+   "round": 5,
+   "slug": "fusion_plant_ml_workflows",
+   "title": "Automated ML workflows for fusion power plant design",
+   "link": "https://doi.org/10.4203/ccc.8.1.1",
+   "note": ""
+  },
+  {
+   "index": 88,
+   "round": 5,
+   "slug": "hybrid_fno_lbm",
+   "title": "Hybrid FNO-Lattice Boltzmann method",
+   "link": "https://arxiv.org/abs/2604.27158",
+   "note": ""
+  },
+  {
+   "index": 89,
+   "round": 5,
+   "slug": "shallow_water_pinn",
+   "title": "PINNs for augmented shallow water equations with topography",
+   "link": "https://doi.org/10.1029/2023WR036589",
+   "note": ""
+  },
+  {
+   "index": 90,
+   "round": 5,
+   "slug": "sundarbans_ecosystem_pinn",
+   "title": "PINNs for coastal ecosystem dynamics in Sundarbans",
+   "link": "https://doi.org/10.1016/j.ecoinf.2025.103302",
+   "note": ""
+  },
+  {
+   "index": 91,
+   "round": 5,
+   "slug": "neural_cae_uncertainty",
+   "title": "Predictive uncertainty for neural CAE surrogates",
+   "link": "https://arxiv.org/abs/2609.25430",
+   "note": ""
+  },
+  {
+   "index": 92,
+   "round": 5,
+   "slug": "crash_uncertainty_mc_dropout",
+   "title": "Crash surrogate uncertainty: MC dropout vs deep ensembles",
+   "link": "https://arxiv.org/abs/2607.18294",
+   "note": ""
+  },
+  {
+   "index": 93,
+   "round": 5,
+   "slug": "classical_cfd_vs_surrogates",
+   "title": "Classical CFD vs neural surrogates on a single consumer GPU",
+   "link": "https://doi.org/10.5281/zenodo.21944610",
+   "note": ""
+  },
+  {
+   "index": 94,
+   "round": 5,
+   "slug": "pnp_pinn_benchmark",
+   "title": "Stiff Poisson-Nernst-Planck PINN architecture benchmark",
+   "link": "https://arxiv.org/abs/2606.04125",
+   "note": ""
+  },
+  {
+   "index": 95,
+   "round": 5,
+   "slug": "exact_dirichlet_pinn",
+   "title": "Automated exact Dirichlet boundary PINNs for solid mechanics",
+   "link": "https://doi.org/10.1016/j.engstruct.2025.119884",
+   "note": ""
+  },
+  {
+   "index": 96,
+   "round": 5,
+   "slug": "meshgraphnet_generalization",
+   "title": "MeshGraphNet generalization to unseen geometries",
+   "link": "https://arxiv.org/abs/2408.06101",
+   "note": ""
+  },
+  {
+   "index": 97,
+   "round": 5,
+   "slug": "parametric_pinn_turbulent",
+   "title": "Parametric PINNs for internal and external turbulent flows",
+   "link": "https://arxiv.org/abs/2410.18917",
+   "note": ""
+  },
+  {
+   "index": 98,
+   "round": 5,
+   "slug": "pinn_vortex_shedding_limits",
+   "title": "Predictive limitations of PINNs in vortex shedding",
+   "link": "https://arxiv.org/abs/2306.00230",
+   "note": ""
+  },
+  {
+   "index": 99,
+   "round": 5,
+   "slug": "pdebench",
+   "title": "PDEBench",
+   "link": "https://arxiv.org/abs/2210.07182",
+   "note": ""
+  },
+  {
+   "index": 100,
+   "round": 5,
+   "slug": "airfrans",
+   "title": "AirfRANS",
+   "link": "https://arxiv.org/abs/2212.07564",
+   "note": ""
+  }
+ ]
+}

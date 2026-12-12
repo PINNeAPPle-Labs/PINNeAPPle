@@ -83,6 +83,11 @@ class ArenaResult:
     hardware: dict[str, Any]
     wall_s: float
     notes: list[str] = field(default_factory=list)
+    #: ``{method: [fitted model per seed]}`` for the training set every regime shares, present only when the caller
+    #: asked with ``keep_models=True``. The models are the objects a caller needs to score the way it wants (its own
+    #: physics gates, its own question); they are deliberately absent from :meth:`to_dict`, because a torch module is
+    #: not a measurement and a stored report has to be JSON.
+    fitted: dict[str, list[Any]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {"problem": self.problem, "protocol": self.protocol, "regimes": self.regimes, "methods": self.methods,
@@ -195,10 +200,13 @@ def run_regime_arena(data: SurrogateData, *, methods: Sequence[str] | str = "aut
                      constraints: Sequence[str] | None = None,
                      baselines: Mapping[str, Callable[[np.ndarray, np.ndarray], np.ndarray]] | None = None,
                      options: Mapping[str, Mapping[str, Any]] | None = None, threads: int = 1,
+                     keep_models: bool = False,
                      log: Callable[[str], None] | None = None) -> ArenaResult:
     """See the module docstring. ``extrapolation``: the shift split for the extrapolation regime
     (``data.meta['shift']`` or ``"edge"`` by default; see ``splits.make_splits``); ``constraints`` default to
-    ``data.meta['constraints']``; ``pde`` to ``data.meta['pde']``."""
+    ``data.meta['constraints']``; ``pde`` to ``data.meta['pde']``. ``keep_models`` returns the fitted model of every
+    method and seed for the shared training set in :attr:`ArenaResult.fitted`, so a caller can score them on its own
+    question and its own physics gates instead of only on the arena's metrics."""
     import torch
     t_start = time.perf_counter()
     log = log or (lambda s: None)
@@ -263,6 +271,7 @@ def run_regime_arena(data: SurrogateData, *, methods: Sequence[str] | str = "aut
                              P is not None)
         mids = list(CANDIDATES) if methods == "auto" else list(methods)
         rows = []
+        kept: dict[str, list[Any]] = {}
         for mid in CANDIDATES:
             c = CANDIDATES[mid]
             row = {"id": mid, "title": c.title, "family": c.family, "iterative": c.iterative,
@@ -288,6 +297,8 @@ def run_regime_arena(data: SurrogateData, *, methods: Sequence[str] | str = "aut
                     except Exception as e:
                         failures.append({"seed": seed, "train_set": tk, "error": f"{type(e).__name__}: {e}"})
                         continue
+                    if keep_models and tk == "base":
+                        kept.setdefault(mid, []).append(fitted)
                     for r in active:
                         if trains[r] != tk or not len(evals[r]):
                             continue
@@ -378,7 +389,7 @@ def run_regime_arena(data: SurrogateData, *, methods: Sequence[str] | str = "aut
             protocol=protocol, regimes=reg_rows, methods=rows, rankings=rankings, overall=overall,
             baselines=bl_rows, audit=_audit(data, base.train, np.concatenate([base.test, base.shift]), constraints),
             created=datetime.now(timezone.utc).isoformat(timespec="seconds"), hardware=hardware_record(),
-            wall_s=time.perf_counter() - t_start, notes=notes)
+            wall_s=time.perf_counter() - t_start, notes=notes, fitted=kept)
         return result
     finally:
         if blas is not None:                                # first: it captured the pools after torch's change

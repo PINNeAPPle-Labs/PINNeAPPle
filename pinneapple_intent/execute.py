@@ -27,7 +27,13 @@ from pinneapple_analysis.trust.trust_report import (
     TrustReport,
 )
 
-from .contract import READY, RUN_SCHEMA_ID, StudyContract
+from .contract import (
+    MODE_PHYSICS_AI,
+    READY,
+    RUN_SCHEMA_ID,
+    SURROGATE_RESPONSE_SURFACE,
+    StudyContract,
+)
 from .family import (
     ANALYTIC,
     CONVERGENCE,
@@ -216,8 +222,8 @@ def _markdown(run: StudyRun) -> str:
     family = get_family(run.family)
     contract = run.contract
     lines = [f"# {family.title}", "",
-             f"**Contract** `{contract.id}` · mode `{contract.mode}` · family `{contract.family}` · "
-             f"decision **{run.decision}**", ""]
+             f"**Contract** `{contract.id}` · mode `{contract.mode}`{_kind_text(contract)} · "
+             f"family `{contract.family}` · decision **{run.decision}**", ""]
     lines += ["## What was asked", "", f"> {contract.provenance.text}", ""]
     lines += ["## Quantity of interest", ""]
     value = run.qoi
@@ -248,6 +254,12 @@ def _markdown(run: StudyRun) -> str:
     if failures:
         lines += ["", "### What failed, and what it means", ""]
         lines += [f"- **{c.get('name')}**: {c.get('detail', '')}" for c in failures]
+    for name, measurement in run.measurements.items():
+        if measurement.ran and measurement.table:
+            lines += ["", f"## {measurement.table_caption or f'the {name} table'}", ""]
+            lines += _table_markdown(measurement.table)
+            if measurement.notes:
+                lines += [""] + [f"- {note}" for note in measurement.notes]
     lines += ["", "## What this study does not cover", ""] + [f"- {lim}" for lim in contract.limitations]
     if contract.references:
         lines += ["", "## References", ""] + [f"- {ref}" for ref in contract.references]
@@ -269,6 +281,21 @@ def _best_rung(run: StudyRun) -> str:
     return "no"
 
 
+def _kind_text(contract: StudyContract) -> str:
+    """The surrogate kind, shown only where it means something: a ``simulation`` study trains no surrogate."""
+    if contract.mode != MODE_PHYSICS_AI or contract.surrogate_kind == SURROGATE_RESPONSE_SURFACE:
+        return ""
+    return f" · surrogate `{contract.surrogate_kind}`"
+
+
+def _table_markdown(rows: list[dict[str, Any]]) -> list[str]:
+    """A rung's own table (the equal-budget comparison) as Markdown, columns in the order the rung gave them."""
+    columns = list(rows[0])
+    lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
+    lines += ["| " + " | ".join(str(row.get(column, "")) for column in columns) + " |" for row in rows]
+    return lines
+
+
 def _provenance_text(quantity) -> str:
     if quantity.provenance == "stated" and quantity.quote:
         return f'stated in the request: "{quantity.quote}"'
@@ -287,15 +314,21 @@ def _write(path: str, text: str) -> str:
 
 
 def study(text: str, *, out_dir: str | None = None, answers: dict[str, Any] | None = None,
-          family: str | StudyFamily | None = None, mode: str = "simulation", llm: Any = None, seed: int = 0,
+          family: str | StudyFamily | None = None, mode: str = "simulation",
+          surrogate_kind: str = "response_surface", llm: Any = None, seed: int = 0,
           rungs: tuple[str, ...] | None = None, progress: Callable[[str], None] | None = None):
     """A sentence in, a run out: ``compile_study`` and ``run_study`` in one call.
+
+    ``surrogate_kind`` chooses what the ``physics_ai`` surrogate rung trains: ``response_surface`` (the cheap
+    default, a regression on one swept input) or ``field`` (a model of the solution field, compared at equal budget
+    against the alternatives and held to the physics gates).
 
     Returns the :class:`StudyRun` when the request compiled, or the contract carrying its questions (status
     ``needs_clarification``) or the refusal, so a caller always gets an object that says what happened and why.
     """
     from .compile import compile_study
-    contract = compile_study(text, answers=answers, family=family, mode=mode, llm=llm, seed=seed)
+    contract = compile_study(text, answers=answers, family=family, mode=mode, surrogate_kind=surrogate_kind, llm=llm,
+                             seed=seed)
     if isinstance(contract, StudyContract) and contract.status != READY:
         return contract
     if not isinstance(contract, StudyContract):

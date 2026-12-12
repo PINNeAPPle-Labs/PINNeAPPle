@@ -54,6 +54,14 @@ NEEDS_CLARIFICATION = "needs_clarification"
 OUT_OF_SCOPE = "out_of_scope"
 STATUSES = (READY, NEEDS_CLARIFICATION, OUT_OF_SCOPE)
 
+# What the surrogate rung trains on, in ``physics_ai`` mode. ``response_surface`` is the cheap default: a scalar
+# regression on one swept input, scored on the designs held out of its fit. ``field`` trains a model of the solution
+# field itself, compares it with the alternatives at equal budget, and is held to the physics gates on its
+# prediction -- so a field model that is close in L2 and breaks the equation is not reported as the answer.
+SURROGATE_RESPONSE_SURFACE = "response_surface"
+SURROGATE_FIELD = "field"
+SURROGATE_KINDS = (SURROGATE_RESPONSE_SURFACE, SURROGATE_FIELD)
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -111,6 +119,9 @@ class Rung:
     #: inglês — o que não pode acontecer é a tela inventar uma tradução para o nome de um método que ela não conhece.
     label_pt: str = ""
     method_pt: str = ""
+    #: which kind of surrogate this rung trains (``SURROGATE_KINDS``); empty on every rung that is not the surrogate.
+    #: It is part of the rung and not of the runner, so the ladder a contract carries says what it will train.
+    surrogate_kind: str = ""
 
     def availability(self) -> tuple[bool, str]:
         import importlib.util
@@ -126,7 +137,8 @@ class Rung:
     def to_dict(self) -> dict[str, Any]:
         ok, why = self.availability()
         return {"name": self.name, "label": self.label, "method": self.method,
-                "label_pt": self.label_pt, "method_pt": self.method_pt, "available": ok, "reason": why}
+                "label_pt": self.label_pt, "method_pt": self.method_pt, "surrogate_kind": self.surrogate_kind,
+                "available": ok, "reason": why}
 
 
 @dataclass
@@ -140,6 +152,7 @@ class StudyContract:
     """
     family: str
     mode: str = MODE_SIMULATION
+    surrogate_kind: str = SURROGATE_RESPONSE_SURFACE
     objective: str = ""
     title: str = ""
     domain: str = ""
@@ -209,6 +222,19 @@ class StudyContract:
             raise ValueError(f"unknown mode {mode!r}; known: {list(MODES)}")
         return StudyContract(**{**self.__dict__, "mode": mode})
 
+    def with_surrogate_kind(self, kind: str) -> StudyContract:
+        """The same contract asking the surrogate rung for ``kind`` (``SURROGATE_KINDS``), ladder included.
+
+        The ladder keeps the rungs it already had, so a contract compiled in ``simulation`` mode does not gain the
+        surrogate rung by being asked which kind of surrogate it would train.
+        """
+        if kind not in SURROGATE_KINDS:
+            raise ValueError(f"unknown surrogate kind {kind!r}; known: {list(SURROGATE_KINDS)}")
+        from .family import get_family
+        wanted = set(self.rung_names)
+        ladder = tuple(r for r in get_family(self.family).ladder(kind) if not wanted or r.name in wanted)
+        return StudyContract(**{**self.__dict__, "surrogate_kind": kind, "ladder": ladder or self.ladder})
+
     # ------------------------------------------------------------------ documents
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -224,7 +250,8 @@ class StudyContract:
             "limitations": list(self.limitations),
             "references": list(self.references),
             "quantities": {k: v.to_dict() for k, v in self.values.items()},
-            "workflow": {"ladder": [r.to_dict() for r in self.ladder], "validation": list(self.validation)},
+            "workflow": {"ladder": [r.to_dict() for r in self.ladder], "validation": list(self.validation),
+                         "surrogate_kind": self.surrogate_kind},
             "questions": [q.to_dict() for q in self.questions],
             "issues": list(self.issues),
             "unsupported": list(self.unsupported),
@@ -252,7 +279,9 @@ class StudyContract:
         prov = doc.get("provenance") or {}
         values = {k: Quantity(**v) for k, v in (doc.get("quantities") or {}).items()}
         return cls(
-            family=doc["family"], mode=doc.get("mode", MODE_SIMULATION), objective=doc.get("objective", ""),
+            family=doc["family"], mode=doc.get("mode", MODE_SIMULATION),
+            surrogate_kind=workflow.get("surrogate_kind", SURROGATE_RESPONSE_SURFACE),
+            objective=doc.get("objective", ""),
             title=doc.get("title", ""), domain=doc.get("domain", ""),
             equations=tuple(physics.get("equations") or ()), assumptions=tuple(physics.get("assumptions") or ()),
             limitations=tuple(doc.get("limitations") or ()), references=tuple(doc.get("references") or ()),
@@ -260,7 +289,8 @@ class StudyContract:
             ladder=tuple(Rung(name=r["name"], label=r["label"], method=r["method"],
                               modules=tuple(r.get("modules") or ()),
                               executables=tuple(r.get("executables") or ()),
-                              label_pt=r.get("label_pt", ""), method_pt=r.get("method_pt", ""))
+                              label_pt=r.get("label_pt", ""), method_pt=r.get("method_pt", ""),
+                              surrogate_kind=r.get("surrogate_kind", ""))
                          for r in workflow.get("ladder") or ()),
             validation=tuple(workflow.get("validation") or ()),
             questions=[Question(**q) for q in doc.get("questions") or ()],
@@ -310,6 +340,7 @@ def _split_answer(slot: Slot, raw: Any) -> tuple[Any, str]:
 __all__ = [
     "SCHEMA_ID", "RUN_SCHEMA_ID", "MODES", "EXECUTABLE_MODES", "MODE_SIMULATION", "MODE_PHYSICS_AI", "MODE_SCIENCE",
     "READY", "NEEDS_CLARIFICATION", "OUT_OF_SCOPE", "STATUSES",
+    "SURROGATE_RESPONSE_SURFACE", "SURROGATE_FIELD", "SURROGATE_KINDS",
     "Provenance", "Rung", "StudyContract",
     "Quantity", "Slot", "Question", "SpecError", "STATED", "ANSWERED", "DEFAULTED", "MISSING", "DERIVED",
     "canonical", "digest",

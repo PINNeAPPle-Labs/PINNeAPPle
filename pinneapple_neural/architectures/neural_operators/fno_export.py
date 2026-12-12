@@ -29,9 +29,9 @@ import numpy as np
 import torch
 from torch import nn
 
-from .fno import _SpectralConv, _SpectralConv2d
+from .fno import _SpectralConv, _SpectralConv2d, _SpectralConv3d
 
-__all__ = ["RealSpectralConv1d", "RealSpectralConv2d", "to_exportable", "export_onnx", "spatial_shape"]
+__all__ = ["RealSpectralConv1d", "RealSpectralConv2d", "RealSpectralConv3d", "to_exportable", "export_onnx", "spatial_shape"]
 
 
 class _Plain(nn.Module):
@@ -61,7 +61,7 @@ class RealSpectralConv1d(nn.Module):
         self.L, self.out_c = int(L), conv.out_c
         k = np.arange(m)
         theta = 2 * np.pi * np.outer(np.arange(L), k) / L          # (L, m)
-        c = np.where(k == int(L) // 2, 1.0, 2.0)
+        c = np.where((L % 2 == 0) & (k == L // 2), 1.0, 2.0)
         c[0] = 1.0                                                  # the DC column is never doubled
         f32 = torch.float32
         for name, v in (("C", np.cos(theta)), ("S", np.sin(theta)), ("c", c)):
@@ -115,6 +115,39 @@ class RealSpectralConv2d(nn.Module):
         return y / (self.H * self.W)
 
 
+class RealSpectralConv3d(nn.Module):
+    """Separable real DFT on the retained 3D modes."""
+    def __init__(self, conv, D, H, W):
+        super().__init__()
+        m,n,k = min(conv.modes1,D//2), min(conv.modes2,H//2), min(conv.modes3,W//2+1)
+        if min(m,n,k) < 1:
+            raise ValueError("3D export requires nonempty retained modes")
+        self.volume = D*H*W
+        for label, size, modes in (("d",D,np.r_[0:m,D-m:D]),("h",H,np.r_[0:n,H-n:H]),("w",W,np.arange(k))):
+            theta = 2*np.pi*np.outer(np.arange(size),modes)/size
+            self.register_buffer("C"+label, torch.tensor(np.cos(theta),dtype=torch.float32))
+            self.register_buffer("S"+label, torch.tensor(np.sin(theta),dtype=torch.float32))
+        w = [getattr(conv,"weights"+str(i)).detach()[:,:,:m,:n,:k] for i in range(1,5)]
+        weights = torch.cat([torch.cat([w[0],w[2]],dim=3),torch.cat([w[1],w[3]],dim=3)],dim=2)
+        self.register_buffer("Wr",weights.real.contiguous())
+        self.register_buffer("Wi",weights.imag.contiguous())
+        self.register_buffer("c",torch.tensor(np.where((np.arange(k)==0)|((W%2==0)&(np.arange(k)==W//2)),1.,2.),dtype=torch.float32))
+
+    def forward(self,x):
+        r,i = x@self.Cw, -(x@self.Sw)
+        r,i = self.Ch.T@r+self.Sh.T@i, self.Ch.T@i-self.Sh.T@r
+        r,i = r.transpose(-3,-2),i.transpose(-3,-2)
+        r,i = self.Cd.T@r+self.Sd.T@i, self.Cd.T@i-self.Sd.T@r
+        r,i = r.transpose(-3,-2),i.transpose(-3,-2)
+        r,i = (torch.einsum("bidhw,iodhw->bodhw",r,self.Wr)-torch.einsum("bidhw,iodhw->bodhw",i,self.Wi),
+               torch.einsum("bidhw,iodhw->bodhw",r,self.Wi)+torch.einsum("bidhw,iodhw->bodhw",i,self.Wr))
+        r,i = r.transpose(-3,-2),i.transpose(-3,-2)
+        r,i = self.Cd@r-self.Sd@i,self.Cd@i+self.Sd@r
+        r,i = r.transpose(-3,-2),i.transpose(-3,-2)
+        r,i = self.Ch@r-self.Sh@i,self.Ch@i+self.Sh@r
+        return ((r*self.c)@self.Cw.T-(i*self.c)@self.Sw.T)/self.volume
+
+
 def to_exportable(model: nn.Module, grid: tuple[int, ...]) -> nn.Module:
     """A copy of ``model`` with every spectral convolution in real arithmetic for ``grid`` -- ``(L,)`` for the 1-D
     layer, ``(H, W)`` for the 2-D one, both including the model's padding."""
@@ -123,7 +156,9 @@ def to_exportable(model: nn.Module, grid: tuple[int, ...]) -> nn.Module:
 
     def swap(mod: nn.Module):
         for name, child in mod.named_children():
-            if isinstance(child, _SpectralConv2d):
+            if isinstance(child, _SpectralConv3d):
+                setattr(mod, name, RealSpectralConv3d(child, *grid[-3:]))
+            elif isinstance(child, _SpectralConv2d):
                 setattr(mod, name, RealSpectralConv2d(child, *grid[-2:]))
             elif isinstance(child, _SpectralConv):
                 setattr(mod, name, RealSpectralConv1d(child, grid[-1]))
@@ -138,7 +173,9 @@ def spatial_shape(model: nn.Module, example: torch.Tensor) -> tuple[int, ...] | 
     when the model has no spectral convolution -- which is the case for a pointwise surrogate."""
     ndim = 0
     for module in model.modules():
-        if isinstance(module, _SpectralConv2d):
+        if isinstance(module, _SpectralConv3d):
+            ndim = max(ndim, 3)
+        elif isinstance(module, _SpectralConv2d):
             ndim = max(ndim, 2)
         elif isinstance(module, _SpectralConv):
             ndim = max(ndim, 1)

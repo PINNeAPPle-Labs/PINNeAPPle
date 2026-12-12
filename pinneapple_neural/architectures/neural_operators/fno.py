@@ -121,6 +121,7 @@ class FourierNeuralOperator(NeuralOperatorBase):
         *,
         use_grid: bool = False,
         padding: int | Sequence[int] = 0,
+        projection_hidden: int | None = None,
     ):
         super().__init__()
         self.use_grid = bool(use_grid)
@@ -132,7 +133,8 @@ class FourierNeuralOperator(NeuralOperatorBase):
         self.convs = nn.ModuleList([_SpectralConv(int(width), int(width), int(modes)) for _ in range(int(layers))])
         self.ws = nn.ModuleList([nn.Conv1d(int(width), int(width), kernel_size=1) for _ in range(int(layers))])
 
-        self.out_proj = nn.Conv1d(int(width), int(out_channels), kernel_size=1)
+        self.out_proj = nn.Conv1d(int(width), int(out_channels), kernel_size=1) if projection_hidden is None else nn.Sequential(
+            nn.Conv1d(int(width), projection_hidden, 1), nn.GELU(), nn.Conv1d(projection_hidden, int(out_channels), 1))
 
     @staticmethod
     def _make_grid_1d(u: torch.Tensor) -> torch.Tensor:
@@ -309,6 +311,7 @@ class FNO2d(NeuralOperatorBase):
         decoder_hidden: int | None = None,
         decoder_activation: str = "silu",
         spectral_init: str = "normal",
+        projection_hidden: int | None = None,
     ):
         super().__init__()
         self.use_grid = bool(use_grid)
@@ -333,6 +336,10 @@ class FNO2d(NeuralOperatorBase):
             nn.Conv2d(int(width), int(width), kernel_size=1)
             for _ in range(int(layers))
         ])
+        if projection_hidden is not None:
+            if decoder_hidden is not None:
+                raise ValueError("choose projection_hidden or decoder_hidden")
+            decoder_hidden, decoder_activation = projection_hidden, "gelu"
         if decoder_hidden is None:
             self.out_proj = nn.Conv2d(int(width), int(out_channels), kernel_size=1)
         else:
@@ -469,6 +476,7 @@ class FNO3d(NeuralOperatorBase):
         *,
         use_grid: bool = True,
         padding: int | Sequence[int] = 0,
+        projection_hidden: int | None = None,
     ):
         super().__init__()
         self.use_grid = bool(use_grid)
@@ -485,7 +493,8 @@ class FNO3d(NeuralOperatorBase):
             nn.Conv3d(int(width), int(width), kernel_size=1)
             for _ in range(int(layers))
         ])
-        self.out_proj = nn.Conv3d(int(width), int(out_channels), kernel_size=1)
+        self.out_proj = nn.Conv3d(int(width), int(out_channels), kernel_size=1) if projection_hidden is None else nn.Sequential(
+            nn.Conv3d(int(width), projection_hidden, 1), nn.GELU(), nn.Conv3d(projection_hidden, int(out_channels), 1))
 
     @staticmethod
     def _make_grid_3d(u: torch.Tensor) -> torch.Tensor:

@@ -621,6 +621,14 @@
   },
   "source": "tests/test_trust_report.py:29"
  },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:poisson_1d_lift": {
+  "inputs": {},
+  "source": "a factory with no arguments; tests/test_uncertainty_constraints.py:test_benchmark_end_to_end_on_a_tiny_budget runs the case it returns"
+ },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:poisson_2d_sine": {
+  "inputs": {},
+  "source": "a factory with no arguments; the 2-D case of the same benchmark (examples/constraint_uncertainty/run.py --case poisson_2d_sine)"
+ },
  "pinneapple_analysis.uncertainty.conformal_study:min_calibration_size": {
   "inputs": {
    "alpha": 0.1

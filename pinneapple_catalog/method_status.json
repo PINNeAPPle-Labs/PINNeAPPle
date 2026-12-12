@@ -3043,6 +3043,37 @@
    ],
    "status": "validated"
   },
+  "T24": {
+   "other_tests": [
+    "PINNeAPPle/tests/test_fokasnets.py::test_neural_models_train_and_complete"
+   ],
+   "reference_tests": [
+    "PINNeAPPle/tests/test_fokasnets.py::test_lifted_laplacian_follows_the_chain_rule_of_eq_79",
+    "PINNeAPPle/tests/test_fokasnets.py::test_lifted_normal_derivative_is_the_gated_correction"
+   ],
+   "status": "validated"
+  },
+  "T25": {
+   "other_tests": [
+    "PINNeAPPle/tests/pinneapple_neural/test_pinn_architectures_core_contracts.py::test_pielm_ridge_fit_solves_the_normal_equations",
+    "PINNeAPPle/tests/test_app_model_benchmarking.py::test_run_and_poll",
+    "PINNeAPPle/tests/test_pielm_elm_routing.py::test_a_trainable_architecture_still_trains",
+    "PINNeAPPle/tests/test_xtfc_general.py::test_rows_mode_is_the_elm_baseline_and_misses_constraints_slightly"
+   ],
+   "reference_tests": [
+    "PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_is_refused_by_the_gradient_training_path_and_the_error_names_the_fix",
+    "PINNeAPPle/tests/test_pielm_elm_routing.py::test_pielm_proper_is_the_rows_mode_and_recovers_a_polynomial_exactly"
+   ],
+   "status": "validated"
+  },
+  "T26": {
+   "other_tests": [
+    "PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_has_nothing_for_gradient_descent_to_move",
+    "PINNeAPPle/tests/test_pielm_elm_routing.py::test_elm_ridge_readout_solves_its_normal_equations"
+   ],
+   "reference_tests": [],
+   "status": "tested"
+  },
   "T3": {
    "other_tests": [
     "PINNeAPPle/tests/pinneapple_neural/test_trainer_more_core_contracts.py::test_causal_weights_follow_their_definition"

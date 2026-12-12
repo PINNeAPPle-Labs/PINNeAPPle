@@ -68,12 +68,33 @@ Unified interface
     Single entry-point for all methods.  Supported *method* values:
     ``"mc_dropout"``, ``"ensemble"``, ``"aleatoric"``, ``"decompose"``.
 
+Post-hoc posteriors and physics-based scales (no retraining, no extra models)
+----------------------------------------------------------------------------
+``LaplaceUQ`` / ``LaplaceConfig`` / ``select_prior_precision``
+    A Laplace posterior over a trained network's weights: a dense last-layer inverse (the last-layer Bayesian
+    inference of Snoek et al. 2015 and Kristiadi et al. 2020) or a diagonal Fisher over every weight. ``output_scale``
+    folds a hard-constraint ansatz into the design, so the width vanishes exactly where the constraint is imposed
+    (``laplace``).
+``ResidualScaleHead`` / ``residual_magnitude``
+    The PINN's own PDE residual as the local scale of its error, calibrated split-conformally, with the floor that
+    keeps the scale finite where the residual vanishes (``physics_residual``).
+``run_benchmark`` / ``BenchmarkConfig``
+    The comparative benchmark behind those two: a manufactured problem, a soft and a hard constraint, seven
+    estimators on one calibration and one test split, scored on cost, latency, coverage, calibration, PDE residual
+    and boundary violation (``constrained_benchmark``, and ``docs/dev/UQ_RESTRICOES.md`` for the measured numbers).
+
 ``MeanStdHead`` / ``build_head`` / ``mean_std``
     One contract for the four estimates -- deep ensemble, MC dropout, split conformal, Gaussian process: ``(mean,
     std)`` and ``intervals(X)`` as NumPy arrays, whatever estimate is behind it (``heads``).
 ``VarianceScaling`` / ``TemperatureScaling`` / ``recalibrate``
     One-parameter recalibration of a width that misses its nominal coverage, fitted on a held-out set
     (``recalibration``).
+``UQFramework`` / ``UQAssessment`` / ``UQAcceptance``
+    The one object that composes all of the above for one model: fit a method on a calibration split, predict with
+    the interval and the domain flag, measure coverage, calibration, cost and the domain gate on a held-out split,
+    propagate the inputs with the model's own calibrated width inside the margin, and decide -- accept or reject
+    against the criteria the caller states (``framework``). ``assess_uncertainty`` is fit-and-assess in one call.
+
 ``GuardedPredictor`` / ``Prediction``
     The one ``predict()`` contract: value, uncertainty and the in/out-of-domain flag from an applicability
     envelope, refusing or calling an attached solver for the cases outside it, with one audit record per fallback
@@ -104,11 +125,27 @@ from pinneapple_analysis.uncertainty.applicability import (
 from pinneapple_analysis.uncertainty.calibration import CalibrationMetrics
 from pinneapple_analysis.uncertainty.conformal import ConformalPredictor
 from pinneapple_analysis.uncertainty.conformal_study import ConformalStudy, conformal_study
+from pinneapple_analysis.uncertainty.constrained_benchmark import (
+    BenchmarkConfig,
+    BenchmarkResult,
+    BenchmarkRow,
+    ManufacturedCase,
+    plot_benchmark,
+    run_benchmark,
+)
 from pinneapple_analysis.uncertainty.core import UQResult, uq_predict
 from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
 from pinneapple_analysis.uncertainty.drift import DriftReport, DriftThresholds, assess_drift
 from pinneapple_analysis.uncertainty.ensemble import EnsembleConfig, EnsembleUQ
+from pinneapple_analysis.uncertainty.framework import (
+    AleatoricMeanStdHead,
+    UQAcceptance,
+    UQAssessment,
+    UQFramework,
+    UQPrediction,
+    assess_uncertainty,
+)
 from pinneapple_analysis.uncertainty.heads import (
     METHODS,
     ConformalHead,
@@ -119,8 +156,22 @@ from pinneapple_analysis.uncertainty.heads import (
     build_head,
     mean_std,
 )
+from pinneapple_analysis.uncertainty.laplace import (
+    LaplaceConfig,
+    LaplaceFit,
+    LaplaceHead,
+    LaplaceUQ,
+    last_linear_layer,
+    select_prior_precision,
+)
 from pinneapple_analysis.uncertainty.mc_dropout import MCDropout, MCDropoutConfig, MCDropoutWrapper
 from pinneapple_analysis.uncertainty.pce import PCEResult, polynomial_chaos
+from pinneapple_analysis.uncertainty.physics_residual import (
+    ResidualScaleConfig,
+    ResidualScaleHead,
+    residual_magnitude,
+    residual_scale_study,
+)
 from pinneapple_analysis.uncertainty.prediction import (
     GuardedPredictor,
     OutsideEnvelope,
@@ -236,4 +287,30 @@ __all__ = [
     "route_cases",
     "routing_summary",
     "uncertainty_study",
+    # Laplace / last-layer Bayesian inference over a trained network (no retraining)
+    "LaplaceConfig",
+    "LaplaceFit",
+    "LaplaceHead",
+    "LaplaceUQ",
+    "last_linear_layer",
+    "select_prior_precision",
+    # Uncertainty read off the physics residual, conformally calibrated
+    "ResidualScaleConfig",
+    "ResidualScaleHead",
+    "residual_magnitude",
+    "residual_scale_study",
+    # The comparative benchmark of the estimators above, on a hard and a soft constraint
+    "BenchmarkConfig",
+    "BenchmarkResult",
+    "BenchmarkRow",
+    "ManufacturedCase",
+    "run_benchmark",
+    "plot_benchmark",
+    # The one framework: fit, predict, measure, gate, propagate, decide
+    "UQFramework",
+    "UQAcceptance",
+    "UQAssessment",
+    "UQPrediction",
+    "AleatoricMeanStdHead",
+    "assess_uncertainty",
 ]

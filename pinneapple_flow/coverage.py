@@ -545,6 +545,13 @@ REASONS: dict[str, str] = {
                                           "itself is the 'pinn' method node (and pp.solve), which is what this "
                                           "backend calls; what it adds is the choice of engine, the artifact and "
                                           "the provenance, which the node already carries",
+    "pinneapple_neural.residual_engines": "the MLP and its derivatives written once over two autodiff engines: a node "
+                                          "runs a *method* (a residual, a loss, a step), and this is the leaf "
+                                          "arithmetic those methods are made of -- choosing it is what "
+                                          "pinneapple_neural.problem_backends already exposes as a parameter",
+    "pinneapple_neural.backend_parity": "the check that two engines compute the same loss, gradients and field from "
+                                        "one parameter tree: it produces a verdict about arithmetic, not a physics "
+                                        "result, so it is a gate on the nodes rather than a node of its own",
     # The CalculiX run files, and the three modules the merges of 2026-11-25 put into api/core.json without a node:
     # what a verification reads *after* a solve, and what a study carries around one. A node is a step that produces
     # a result; these decide whether the result may be believed, and the solve itself is the node.
@@ -617,9 +624,17 @@ REASONS: dict[str, str] = {
         "trainer primitive consumes live PyTorch parameters and a Python loss callback; neither is a "
         "Flow form value"
     ),
+    "pinneapple_neural.trainer.surrogate_fabric": (
+        "a table-fitting pipeline (fit every candidate family on one seeded split, score, choose one per target, "
+        "store the interval and the validity envelope); run from the apps and the command line, not a single form call"
+    ),
     "pinneapple_physics.axisymmetric": (
         "axisymmetric residuals operate on a differentiable model and coordinates, as training "
         "components rather than a standalone solve"
+    ),
+    "pinneapple_physics.closed_form.crush": (
+        "the Abramowicz-Jones closed-form reference (mean crushing force and the curve around it), consumed by the "
+        "crash-surrogate example and the crash studies rather than by a node of its own"
     ),
     "pinneapple_physics.closed_form.analyses": (
         "the declarations of the analyses the library ships; each one is a node of its own, generated from its card "

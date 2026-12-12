@@ -31,8 +31,9 @@ Add your own with ``@register_method("name", kind="classical")``; the function r
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any
 
 import numpy as np
 
@@ -53,20 +54,20 @@ class Solution:
     method: str
     predict_fn: Callable[[np.ndarray], np.ndarray]
     wall_time_s: float
-    history: Dict[str, Any] = field(default_factory=dict)
-    info: Dict[str, Any] = field(default_factory=dict)
+    history: dict[str, Any] = field(default_factory=dict)
+    info: dict[str, Any] = field(default_factory=dict)
     model: Any = None
-    grid: Optional[Dict[str, np.ndarray]] = None  # coordinate axes of a grid solution, in problem.coords order
+    grid: dict[str, np.ndarray] | None = None  # coordinate axes of a grid solution, in problem.coords order
     kind: str = "custom"  # classical | neural | analytic | external | reference | custom
 
-    def metadata(self) -> Dict[str, Any]:
+    def metadata(self) -> dict[str, Any]:
         """The same keys for every backend: what was solved, by which method, how long it took, and the
         backend's own details under ``info``."""
         return {"problem": self.problem.name, "fingerprint": self.problem.fingerprint(), "method": self.method,
                 "kind": self.kind, "wall_time_s": self.wall_time_s, "fields": list(self.problem.fields),
                 "coords": list(self.problem.coords), "on_grid": self.grid is not None, "info": dict(self.info)}
 
-    def to_experiment(self, path: str, *, title: Optional[str] = None, register: bool = False, lab: Any = None):
+    def to_experiment(self, path: str, *, title: str | None = None, register: bool = False, lab: Any = None):
         """Save the result as an experiment manifest (``path``: a folder or an ``experiment.json``) and, with
         ``register=True``, import it into the Lab for curation. Returns the manifest path."""
         from pinneapple_lab.capture import register_manifest
@@ -91,7 +92,7 @@ class Solution:
                                f"({x.shape[0]}, {len(self.problem.fields)}) for fields {self.problem.fields}")
         return y
 
-    def grid_points(self) -> Optional[np.ndarray]:
+    def grid_points(self) -> np.ndarray | None:
         """All grid points ``(N, dim)`` of a grid solution, else ``None``."""
         if not self.grid:
             return None
@@ -105,7 +106,7 @@ class Solution:
 
 
 # --------------------------------------------------------------------------- problems
-def as_problem(problem: Union[PhysicalProblem, Any, str], **preset_kwargs: Any) -> PhysicalProblem:
+def as_problem(problem: PhysicalProblem | Any | str, **preset_kwargs: Any) -> PhysicalProblem:
     """``PhysicalProblem`` from a ``PhysicalProblem``, a PDE ``ProblemSpec`` or a preset name."""
     if isinstance(problem, PhysicalProblem):
         if preset_kwargs:
@@ -120,8 +121,8 @@ def as_problem(problem: Union[PhysicalProblem, Any, str], **preset_kwargs: Any) 
 
 
 # --------------------------------------------------------------------------- methods
-_METHODS: Dict[str, Callable[..., Solution]] = {}
-_KINDS: Dict[str, str] = {}
+_METHODS: dict[str, Callable[..., Solution]] = {}
+_KINDS: dict[str, str] = {}
 
 
 def register_method(name: str, kind: str = "custom"):
@@ -136,14 +137,14 @@ def register_method(name: str, kind: str = "custom"):
     return deco
 
 
-def list_methods(kind: Optional[str] = None) -> List[str]:
+def list_methods(kind: str | None = None) -> list[str]:
     """Registered method names, optionally only those of one ``kind``."""
     return sorted(n for n in _METHODS if kind is None or _KINDS[n] == kind)
 
 
-def list_kinds() -> Dict[str, List[str]]:
+def list_kinds() -> dict[str, list[str]]:
     """Methods grouped by kind."""
-    out: Dict[str, List[str]] = {}
+    out: dict[str, list[str]] = {}
     for n in sorted(_METHODS):
         out.setdefault(_KINDS[n], []).append(n)
     return out
@@ -159,7 +160,7 @@ def _warn_unused(method: str, unknown: Mapping[str, Any]) -> None:
 
 
 @register_method("exact", kind="analytic")
-def _exact(problem: PhysicalProblem, *, fn: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+def _exact(problem: PhysicalProblem, *, fn: Callable[[np.ndarray], np.ndarray] | None = None,
            **unknown: Any) -> Solution:
     _warn_unused("exact", unknown)
     if fn is None:
@@ -168,7 +169,7 @@ def _exact(problem: PhysicalProblem, *, fn: Optional[Callable[[np.ndarray], np.n
 
 
 # Closed-form solutions: (name, matcher(problem) -> bool, factory(problem) -> fn(X) -> (N, F)).
-_ANALYTIC: List[tuple] = []
+_ANALYTIC: list[tuple] = []
 
 
 def register_analytic(name: str, matcher: Callable[[PhysicalProblem], bool]):
@@ -179,11 +180,11 @@ def register_analytic(name: str, matcher: Callable[[PhysicalProblem], bool]):
     return deco
 
 
-def list_analytic() -> List[str]:
+def list_analytic() -> list[str]:
     return [n for n, _, _ in _ANALYTIC]
 
 
-def analytic_for(problem: Union[PhysicalProblem, Any, str]) -> Optional[str]:
+def analytic_for(problem: PhysicalProblem | Any | str) -> str | None:
     """Name of the closed-form solution this library knows for ``problem``, or ``None``.
 
     Lets a caller answer "can I get an exact answer before training anything?" without catching an
@@ -242,7 +243,7 @@ def _analytic(problem: PhysicalProblem, **unknown: Any) -> Solution:
 
 
 @register_method("reference", kind="classical")
-def _reference(problem: PhysicalProblem, *, solver_config: Optional[Mapping[str, Any]] = None, seed: int = 0,
+def _reference(problem: PhysicalProblem, *, solver_config: Mapping[str, Any] | None = None, seed: int = 0,
                **unknown: Any) -> Solution:
     _warn_unused("reference", unknown)
     from pinneapple_simulation.numerical_solvers.problem_runner import _run_reference_solver
@@ -260,7 +261,7 @@ def _reference(problem: PhysicalProblem, *, solver_config: Optional[Mapping[str,
 
 
 def _grid_solution(problem: PhysicalProblem, ref: Mapping[str, Any], solver_name: str, method: str, elapsed: float,
-                   info: Dict[str, Any], kind: str) -> Solution:
+                   info: dict[str, Any], kind: str) -> Solution:
     """``Solution`` from a dict ``{"coords": {name: axis}, field: array}`` of a solver that returns grid fields."""
     from scipy.interpolate import RegularGridInterpolator
 
@@ -293,15 +294,16 @@ def _grid_solution(problem: PhysicalProblem, ref: Mapping[str, Any], solver_name
 
 
 @register_method("pinn", kind="neural")
-def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidden_dim: Optional[int] = None,
-          n_layers: Optional[int] = None, epochs: int = 2000, lr: float = 1e-3, n_collocation: int = 2048,
-          seed: int = 0, device: str = "cpu", weights=None, ctx: Optional[Mapping[str, Any]] = None,
+def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidden_dim: int | None = None,
+          n_layers: int | None = None, epochs: int = 2000, lr: float = 1e-3, n_collocation: int = 2048,
+          seed: int = 0, device: str = "cpu", weights=None, ctx: Mapping[str, Any] | None = None,
           cache_derivatives: bool = False, **unknown: Any) -> Solution:
     """A registry architecture of ``hidden_dim`` x ``n_layers`` (default 64 x 4) trained with ``solve_pde``.
 
     An unknown option raises ``TypeError``, and an explicit size the architecture cannot take (``n_layers`` for the
     single-layer ``elm``, both for ``rbf``, ...) warns: a silently ignored option trains a different model from the
-    one asked for."""
+    one asked for. An architecture with no trainable parameter at build time (``elm``, whose readout only ``fit()``
+    writes) raises ``NotSupported`` instead of running an Adam loop over nothing and returning the zero field."""
     import torch
 
     import pinneapple_neural.architectures  # noqa: F401  (registers the model zoo)
@@ -316,7 +318,7 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
     # the preset declares a canonical box or cylinder that the tags map onto unambiguously. That is
     # the preset's own geometry (pde_environment/presets/tag_geometry.py), not one invented here: when
     # there is no fixture the call still raises TagConditionsUnresolved with its instructions.
-    geometry: Dict[str, Any] = {}
+    geometry: dict[str, Any] = {}
     try:
         from .pde_environment.presets.tag_geometry import default_geometry, default_geometry_report
 
@@ -334,10 +336,28 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
         import warnings
         warnings.warn(f"architecture '{architecture}' does not take {ignored}: they are ignored and it builds its own "
                       f"size", UserWarning, stacklevel=3)
+    # A closed-form architecture freezes its readout (``elm`` freezes every parameter, including ``W_out``, which
+    # only ``fit()`` writes). Adam over an empty parameter list is a no-op, so this path used to return the zero
+    # field with a loss history that looked like a run that had converged to u = 0: the exact failure the
+    # ``architecture is not gradient-trained`` guard below exists to refuse. Measured before the guard: ``u`` was
+    # 0.000e+00 everywhere on ``burgers_1d``, at any epoch count.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    if not trainable:
+        from pinneapple_core.errors import NotSupported
+
+        raise NotSupported(
+            f"architecture '{architecture}' has no trainable parameter before fit(): gradient descent cannot "
+            f"change it, so the solution would be identically zero with a loss curve that looks like a run",
+            fix="use a gradient-trained architecture ('modified_mlp', 'siren', 'vanilla_pinn', ...); for a "
+                "closed-form readout use the path that actually fits it -- "
+                "pinneapple_simulation.numerical_solvers.xtfc_general.solve_xtfc(..., constraints='rows') for a "
+                "physics-informed least-squares solve, or pinneapple_arena.pointwise (CLOSED_FORM) for a "
+                "supervised one",
+            docs="docs/guides/pinn_validation.md")
     t0 = time.perf_counter()
     # The fixture brings its own ctx (the tag masks); a caller's ctx must not drop it, and the two
     # must not arrive as two keyword arguments.
-    call_ctx: Optional[Dict[str, Any]] = None
+    call_ctx: dict[str, Any] | None = None
     if ctx or "ctx" in geometry:
         call_ctx = dict(geometry.pop("ctx", {}) or {})
         call_ctx.update(dict(ctx or {}))
@@ -368,7 +388,7 @@ _PINN_OPTIONS = ("architecture", "hidden_dim", "n_layers", "epochs", "lr", "n_co
 
 
 @register_method("fem", kind="classical")
-def _fem(problem: PhysicalProblem, *, n: Union[int, Sequence[int], None] = None, ctx: Optional[Mapping[str, Any]] = None,
+def _fem(problem: PhysicalProblem, *, n: int | Sequence[int] | None = None, ctx: Mapping[str, Any] | None = None,
          max_dofs: int = 6000, **unknown: Any) -> Solution:
     """P1 finite elements for ``laplace(u) = f`` on a box with Dirichlet conditions (``poisson`` / ``laplace``).
 
@@ -441,7 +461,7 @@ def _fem(problem: PhysicalProblem, *, n: Union[int, Sequence[int], None] = None,
 
 
 @register_method("external", kind="external")
-def _external(problem: PhysicalProblem, *, runner: Optional[Callable[[PhysicalProblem], Mapping[str, Any]]] = None,
+def _external(problem: PhysicalProblem, *, runner: Callable[[PhysicalProblem], Mapping[str, Any]] | None = None,
               name: str = "external", **unknown: Any) -> Solution:
     """Any code that solves the problem and returns grid fields: ``runner(problem) -> {"coords": {coord: axis},
     field: array}``, arrays indexed in the order of ``coords``. Use it to put OpenFOAM, FEniCS, a legacy code or a
@@ -458,8 +478,8 @@ def _external(problem: PhysicalProblem, *, runner: Optional[Callable[[PhysicalPr
 
 
 # --------------------------------------------------------------------------- solve
-def solve(problem: Union[PhysicalProblem, Any, str], method: Union[str, Callable[..., Solution]] = "pinn", *,
-          preset_kwargs: Optional[Mapping[str, Any]] = None, **options: Any) -> Solution:
+def solve(problem: PhysicalProblem | Any | str, method: str | Callable[..., Solution] = "pinn", *,
+          preset_kwargs: Mapping[str, Any] | None = None, **options: Any) -> Solution:
     """Solve ``problem`` with ``method`` (a registered name or a callable ``(problem, **options) -> Solution``).
 
     Raises ``MethodNotAvailable`` when the method cannot handle the problem, and ``ValueError`` when
@@ -489,16 +509,16 @@ class Comparison:
     problem: PhysicalProblem
     reference: str
     n_points: int
-    rows: List[Dict[str, Any]]
+    rows: list[dict[str, Any]]
 
-    def best(self, metric: str = "relative_l2") -> Optional[str]:
+    def best(self, metric: str = "relative_l2") -> str | None:
         """Method with the lowest mean (over fields) value of ``metric`` among the methods that ran."""
         scored = [(np.nanmean(list(r["metrics"][metric].values())), r["method"]) for r in self.rows
                   if r["status"] == "ok" and metric in r["metrics"]]
         scored = [s for s in scored if np.isfinite(s[0])]
         return min(scored)[1] if scored else None
 
-    def to_experiment(self, path: str, *, title: Optional[str] = None, register: bool = False, lab: Any = None):
+    def to_experiment(self, path: str, *, title: str | None = None, register: bool = False, lab: Any = None):
         """Save the comparison as an experiment manifest (every metric of every method that ran, against the stated
         reference) and, with ``register=True``, import it into the Lab. Returns the manifest path."""
         from pinneapple_lab.capture import register_manifest
@@ -508,7 +528,7 @@ class Comparison:
             register_manifest(out, lab)
         return out
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {"problem": self.problem.name, "fingerprint": self.problem.fingerprint(), "reference": self.reference,
                 "n_points": self.n_points, "rows": self.rows}
 
@@ -529,7 +549,7 @@ class Comparison:
         return "\n".join(lines)
 
 
-def _timed_predict(sol: "Solution", points: np.ndarray):
+def _timed_predict(sol: Solution, points: np.ndarray):
     """Prediction at ``points`` and the best-of-3 wall time of one predict call (s)."""
     import time as _time
     pred, best = None, float("inf")
@@ -540,12 +560,12 @@ def _timed_predict(sol: "Solution", points: np.ndarray):
     return pred, best
 
 
-def compare(problem: Union[PhysicalProblem, Any, str],
-            methods: Sequence[Union[str, Callable[..., Solution], Solution]], *,
-            reference: Union[str, Solution] = "reference", options: Optional[Mapping[str, Mapping[str, Any]]] = None,
-            points: Optional[np.ndarray] = None, n_points: int = 4096, seed: int = 0,
+def compare(problem: PhysicalProblem | Any | str,
+            methods: Sequence[str | Callable[..., Solution] | Solution], *,
+            reference: str | Solution = "reference", options: Mapping[str, Mapping[str, Any]] | None = None,
+            points: np.ndarray | None = None, n_points: int = 4096, seed: int = 0,
             metric_names: Sequence[str] = ("relative_l2", "rmse", "max_abs"),
-            preset_kwargs: Optional[Mapping[str, Any]] = None) -> Comparison:
+            preset_kwargs: Mapping[str, Any] | None = None) -> Comparison:
     """Solve or reuse each method and score it against ``reference`` at the same points.
 
     Points: ``points`` if given; else up to ``n_points`` points of the reference grid (when the reference is a grid
@@ -570,7 +590,7 @@ def compare(problem: Union[PhysicalProblem, Any, str],
             points = lo + (hi - lo) * rng.random((n_points, len(prob.coords)))
     points = np.asarray(points, dtype=np.float64)
     truth = ref_sol.predict(points)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     method_names: dict[str, int] = {}
     for m in methods:
         name = m.method if isinstance(m, Solution) else m if isinstance(m, str) else getattr(m, "__name__", "custom")

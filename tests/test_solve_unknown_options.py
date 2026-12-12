@@ -15,9 +15,11 @@ def test_pinn_rejects_an_unknown_option():
 
 
 def test_pinn_warns_on_a_size_the_architecture_cannot_take():
-    # elm has a single hidden layer: an explicit n_layers is ignored, and that is said
+    # pielm has a single hidden layer: an explicit n_layers is ignored, and that is said before it trains.
+    # (`elm` used to be the example here; it is now refused outright -- every one of its parameters is frozen, so
+    # gradient descent could not train it and the run returned the zero field. See test_pielm_elm_routing.py.)
     with pytest.warns(UserWarning, match="n_layers"):
-        pp.solve("burgers_1d", "pinn", architecture="elm", n_layers=3, epochs=1, n_collocation=64)
+        pp.solve("burgers_1d", "pinn", architecture="pielm", n_layers=3, epochs=1, n_collocation=64)
 
 
 def test_pinn_honours_the_size_of_vanilla_pinn():

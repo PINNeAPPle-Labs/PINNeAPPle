@@ -1,7 +1,21 @@
-from __future__ import annotations
-"""Physics-informed extreme learning machine for fast PINN training."""
+"""Physics-informed extreme learning machine for fast PINN training.
 
-from typing import Dict, List, Optional, Callable, Any, Tuple
+Two things share the name PIELM, and they are not the same method:
+
+* the class here -- a one-hidden-layer network with frozen random weights and a readout (``Beta``) that
+  :meth:`PIELM.fit_ridge` writes in closed form from **data**. When it is trained as a PINN (``pp.solve(...,
+  "pinn", architecture="pielm")``) the readout is updated by gradient descent on the physics loss instead, because
+  that path has no target values to fit; that is a one-layer ELM network, not the closed-form solve;
+* the published PIELM (Dwivedi & Srinivasan, arXiv:1907.03507, Neurocomputing 391 (2020) 96-118) -- constraints and
+  residual rows assembled and solved by least squares -- which lives in
+  :func:`pinneapple_simulation.numerical_solvers.xtfc_general.solve_xtfc` with ``constraints="rows"``. That is the
+  implementation the reproduction numbers in ``examples/reproductions/deflorio2024`` come from.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -56,13 +70,13 @@ class PIELM(PINNBase):
 
         if N >= Hdim:
             A = H.t() @ H
-            I = torch.eye(Hdim, device=A.device, dtype=A.dtype)
+            identity = torch.eye(Hdim, device=A.device, dtype=A.dtype)
             rhs = H.t() @ Y
-            Beta = torch.linalg.solve(A + float(l2) * I, rhs)
+            Beta = torch.linalg.solve(A + float(l2) * identity, rhs)
         else:
             G = H @ H.t()
-            I = torch.eye(N, device=G.device, dtype=G.dtype)
-            tmp = torch.linalg.solve(G + float(l2) * I, Y)
+            identity = torch.eye(N, device=G.device, dtype=G.dtype)
+            tmp = torch.linalg.solve(G + float(l2) * identity, Y)
             Beta = H.t() @ tmp
 
         self.Beta.copy_(Beta)
@@ -71,18 +85,18 @@ class PIELM(PINNBase):
         self,
         x: torch.Tensor,
         *,
-        y_true: Optional[torch.Tensor] = None,
+        y_true: torch.Tensor | None = None,
         data_weight: float = 1.0,
         physics_weight: float = 1.0,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
         data_reduction: str = "mean",
     ) -> PINNOutput:
         h = self.hidden(x)
         y = h @ self.Beta
 
         device = y.device
-        losses: Dict[str, torch.Tensor] = {}
+        losses: dict[str, torch.Tensor] = {}
         total = torch.tensor(0.0, device=device)
 
         if y_true is not None:
@@ -108,8 +122,8 @@ class PIELMFactoryAdapter(nn.Module):
         self,
         pielm: PIELM,
         *,
-        inverse_params_names: Optional[List[str]] = None,
-        initial_guesses: Optional[Dict[str, float]] = None,
+        inverse_params_names: list[str] | None = None,
+        initial_guesses: dict[str, float] | None = None,
         dtype: torch.dtype = torch.float32,
     ):
         super().__init__()
@@ -132,7 +146,7 @@ class PIELMFactoryAdapter(nn.Module):
     @torch.no_grad()
     def fit_ridge_from_inputs(
         self,
-        inputs: Tuple[torch.Tensor, ...],
+        inputs: tuple[torch.Tensor, ...],
         y: torch.Tensor,
         l2: float = 1e-6,
     ) -> None:

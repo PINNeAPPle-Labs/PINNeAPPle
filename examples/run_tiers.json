@@ -79,6 +79,7 @@
   "examples/autolab_aero_agent": "takes longer than 12 s (agent_mission.py): too slow for the ci tier",
   "examples/autolab_digital_twin": "takes longer than 12 s (twin_knows_when_wrong.py): too slow for the ci tier",
   "examples/autolab_rover": "takes longer than 12 s (rover_learns_planet.py): too slow for the ci tier",
+  "examples/backends": "takes longer than 12 s (01_one_problem_two_engines.py): about 70 s of JAX training and one-off compilation, and it needs jax, which the ci tier does not install; the parity check and the two fits are the point of the example and neither is meaningful inside 12 s",
   "examples/base_workflows": "no script: the folder declares an example but has no .py to run",
   "examples/benchmark": "fails when run: concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.",
   "examples/benchmark_suite": "imports a name this repository does not have yet (01_quickstart_native.py, 04_custom_task_poisson_bundle.py, 04_digital_twin_flow.py, 05_surrogate_deeponet_multifield.py, 07_end_to_end_genetic_sdf_fdm_sweep.py, 08_hyperparameter_sweep_parallel.py, 09_full_pipeline_yaml.py, 12_physics_benchmark_suite.py, 13_transfer_meta_benchmark.py); listed in scripts/example_imports_baseline.txt",

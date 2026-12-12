@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
-
 
 # ---------------------------------------------------------------------------
 # Hard BC via distance-function ansatz
@@ -73,18 +73,7 @@ class HardBC:
         -------
         (N, F) tensor satisfying the BC on the boundary.
         """
-        phi = self.distance_fn(x)          # (N, 1) or (N,)
-        if phi.ndim == 1:
-            phi = phi[:, None]
-        g = self.bc_value_fn(x)            # (N, F) or (N, 1) or scalar
-        net_out = model(x)
-        if net_out.ndim == 1:
-            net_out = net_out[:, None]
-        if isinstance(g, (int, float)):
-            g = torch.full_like(net_out, float(g))
-        elif g.ndim == 1:
-            g = g[:, None]
-        return phi * net_out + g
+        return _ansatz(model, self.distance_fn, self.bc_value_fn, x)
 
     def wrap_model(self, model: nn.Module) -> nn.Module:
         """Return a new Module whose forward() applies the hard BC ansatz.
@@ -103,6 +92,54 @@ class HardBC:
         return _HardBCModel(model, self.distance_fn, self.bc_value_fn)
 
 
+def _unwrap(out: Any) -> torch.Tensor:
+    """The tensor inside whatever ``model(x)`` returned.
+
+    Every family in ``pinneapple_neural.architectures`` declares its own output dataclass (``ModelOutput``,
+    ``PINNOutput``, ...) carrying the prediction as ``.y``; a plain tensor passes through. Without this the ansatz
+    below did arithmetic on the dataclass and raised ``AttributeError: 'ModelOutput' object has no attribute
+    'ndim'``, so ``HardBC.wrap_model(ModelRegistry.build(...))`` -- the models this library actually trains --
+    could not be used at all.
+    """
+    y = getattr(out, "y", out)
+    if not isinstance(y, torch.Tensor):
+        raise TypeError(f"HardBC expects a tensor or an object with .y; got {type(out).__name__}")
+    return y
+
+
+def _rewrap(original: Any, y: torch.Tensor) -> Any:
+    """Put ``y`` back into the output object ``original`` was (a tensor stays a tensor).
+
+    A dataclass output (``ModelOutput``/``PINNOutput``) is rebuilt with the same ``losses``/``extras`` so a caller
+    that reads them after a hard-BC forward pass is not handed a bare tensor.
+    """
+    if isinstance(original, torch.Tensor):
+        return y
+    try:
+        import dataclasses
+        return dataclasses.replace(original, y=y)
+    except (TypeError, ValueError):  # pragma: no cover -- an output type that is not a dataclass
+        return y
+
+
+def _ansatz(model: nn.Module, distance_fn: Callable[[torch.Tensor], torch.Tensor],
+            bc_value_fn: Callable[[torch.Tensor], torch.Tensor], x: torch.Tensor) -> Any:
+    """``u(x) = phi(x) * net(x) + g(x)``, keeping the model's own output type."""
+    phi = distance_fn(x)               # (N, 1) or (N,)
+    if phi.ndim == 1:
+        phi = phi[:, None]
+    g = bc_value_fn(x)                 # (N, F) or (N, 1) or scalar
+    raw = model(x)
+    net_out = _unwrap(raw)
+    if net_out.ndim == 1:
+        net_out = net_out[:, None]
+    if isinstance(g, (int, float)):
+        g = torch.full_like(net_out, float(g))
+    elif g.ndim == 1:
+        g = g[:, None]
+    return _rewrap(raw, phi * net_out + g)
+
+
 class _HardBCModel(nn.Module):
     """Internal wrapper that enforces a HardBC by construction."""
 
@@ -118,18 +155,7 @@ class _HardBCModel(nn.Module):
         self.bc_value_fn = bc_value_fn
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        phi = self.distance_fn(x)
-        if phi.ndim == 1:
-            phi = phi[:, None]
-        g = self.bc_value_fn(x)
-        net_out = self.base(x)
-        if net_out.ndim == 1:
-            net_out = net_out[:, None]
-        if isinstance(g, (int, float)):
-            g = torch.full_like(net_out, float(g))
-        elif g.ndim == 1:
-            g = g[:, None]
-        return phi * net_out + g
+        return _ansatz(self.base, self.distance_fn, self.bc_value_fn, x)
 
 
 # ---------------------------------------------------------------------------

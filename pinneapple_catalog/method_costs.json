@@ -3250,6 +3250,21 @@
       "reason": "MultiAdam keeps per-term moments inside the training step, so its cost is a fraction of the backward pass T1 measures",
       "status": "unmeasured"
     },
+    "T24": {
+      "blocker": "not_a_single_operation",
+      "reason": "FokasNets completes the boundary data through the Global Relation inside every training step: the cost is a boundary quadrature over the Fourier modes, not a function of the sample count a probe would sweep",
+      "status": "unmeasured"
+    },
+    "T25": {
+      "blocker": "not_a_single_operation",
+      "reason": "PIELM's closed-form solve is one least-squares problem over (collocation points x hidden units): two size axes, so a probe that swept one of them would report the other as the exponent",
+      "status": "unmeasured"
+    },
+    "T26": {
+      "blocker": "not_a_single_operation",
+      "reason": "the ELM readout is one ridge regression over (training rows x hidden units); the time is set by both and by the lstsq driver, so no single size axis describes it",
+      "status": "unmeasured"
+    },
     "T3": {
       "blocker": "needs_input",
       "reason": "causal training schedules the collocation points of a trainer run; it is a policy inside T1's loop",

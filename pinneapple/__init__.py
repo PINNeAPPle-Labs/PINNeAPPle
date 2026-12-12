@@ -722,6 +722,7 @@ import importlib as _importlib  # noqa: E402
 _SUBMODULES = {
     # core
     "env":        "pinneapple_physics.pde_environment",
+    "physics":    "pinneapple_physics.composable",
     "inverse":    "pinneapple_analysis.inverse_problems",
     # surrogate in the loop: pp.optimize.loop(space, surrogate, solver, budget=N) (#297)
     "optimize":   "pinneapple_analysis.surrogate_loop",

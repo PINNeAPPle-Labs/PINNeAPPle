@@ -1,0 +1,15 @@
+{
+  "id": "chordiq-drone-twin",
+  "status": "experimental",
+  "api": {
+    "manifest": "/manifest",
+    "simulation": "/simulate",
+    "verification": "/verification"
+  },
+  "coordinate_system": "Z up, quaternion xyzw",
+  "assets": {
+    "cad": "artifacts/cad/drone.glb",
+    "trajectory": "artifacts/trajectory.json"
+  },
+  "integration": "Standalone adapter; native Studio registration pending"
+}

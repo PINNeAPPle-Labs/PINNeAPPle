@@ -25,10 +25,10 @@ import json
 import os
 import socketserver
 import threading
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
-__all__ = ["live_state", "build_dashboard", "serve", "capture", "record_replay"]
+__all__ = ["live_state", "build_dashboard", "serve", "capture", "record_replay", "TEMPLATE_OUTPUTS"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -93,19 +93,60 @@ def _embed(obj: Any) -> str:
     return json.dumps(obj, separators=(",", ":"), default=float).replace("</", "<\\/")
 
 
+#: The outputs the page falls back to when a study declares none: the design-space template of an aerodynamic
+#: campaign. Mirrors ``OUT`` in ``web/dashboard.html``; the two are checked against each other by the tests.
+TEMPLATE_OUTPUTS = ("drag_N", "downforce_N", "balance_front")
+
+
+def _template_warning(st: Mapping[str, Any], views: Mapping[str, Any] | None,
+                      outputs: Sequence[Mapping[str, Any]] | None) -> str:
+    """The sentence the page shows when a study's own outputs match nothing the template draws.
+
+    A study that declares ``views`` or ``outputs`` is already showing its own page, and one whose ledger has no run
+    yet has nothing to mislabel. Otherwise, if the runs recorded outputs and none of them is a template key
+    (``TEMPLATE_OUTPUTS``), the Geometry and Physics areas would be a grid of dashes: that is said out loud instead.
+    """
+    if views or outputs:
+        return ""
+    keys: list[str] = []
+    for run in (st.get("ledger") or {}).get("runs", []):
+        for k in (run.get("outputs") or {}):
+            if k not in keys:
+                keys.append(k)
+    if not keys or set(keys) & set(TEMPLATE_OUTPUTS):
+        return ""
+    shown = ", ".join(keys[:6]) + (" ..." if len(keys) > 6 else "")
+    return (f"This study records {shown}, and none of them is one of the template's outputs "
+            f"({', '.join(TEMPLATE_OUTPUTS)}): the Geometry and Physics areas below are the design-space template of "
+            f"an aerodynamic campaign and will stay empty. Pass views={{...}} and outputs=[...] to build_dashboard "
+            f"to show this study's own figures and indicators.")
+
+
 def build_dashboard(folder: str, out_dir: str, *, scenes: Mapping[str, Any] | None = None, title: str = "",
                     state: Mapping[str, Any] | None = None, live: bool = False, replay: bool = False,
-                    figures: Mapping[str, str] | None = None, figure_runs: Mapping[str, str] | None = None) -> str:
+                    figures: Mapping[str, str] | None = None, figure_runs: Mapping[str, str] | None = None,
+                    views: Mapping[str, Any] | None = None,
+                    viewer_paths: Mapping[str, str] | None = None,
+                    outputs: Sequence[Mapping[str, Any]] | None = None) -> str:
     """Write ``out_dir/index.html``: the dashboard with the current state embedded (``live=True``: it also polls
     ``state.json`` next to it, see :func:`serve`; ``replay=True``: a slider and a play button step through the
     recorded events, every number the recorded one). ``scenes``: name -> studio Scene (e.g. "baseline", "best"),
     each written as a self-contained 3-D viewer ``viewer_<name>.html`` shown in the Geometry area; ``figures``:
     name -> PNG embedded in the Models area (e.g. the surface-Cp triptych); ``figure_runs``: figure name -> the run
-    it shows (a replay shows a figure only once its run exists)."""
+    it shows (a replay shows a figure only once its run exists).
+
+    A study that is not an aerodynamic campaign declares its own page through ``views`` and ``outputs``:
+    ``views={"geo": [figure names], "phy": [...], "labels": {figure: caption}, "geo_sub": ..., "phy_sub": ...}``
+    turns the Geometry and Physics areas into a gallery of that study's own figures (a tab per 3-D viewer too, in
+    ``viewer_paths``: name -> an HTML file already written by the caller), and ``outputs=[{"key", "label", "unit"}]``
+    is the table of that study's own indicators shown under the geometry. Without ``views`` the page is the
+    design-space template (drag, downforce, front balance); when the ledger's runs record none of those keys either,
+    the page carries a visible warning saying so instead of a grid of dashes.
+    """
     from pinneapple_tools.visualization.studio.web import web_viewer
     os.makedirs(out_dir, exist_ok=True)
     st = dict(state or live_state(folder, out_dir, tail=100000 if replay else 120))
-    viewers = {}
+    viewers = dict(viewer_paths or {})     # viewers the caller already wrote (e.g. a time series)
     for name, sc in (scenes or {}).items():
         web_viewer(sc, out_dir, single_file=True, filename=f"viewer_{name}.html")
         viewers[name] = f"viewer_{name}.html"
@@ -121,8 +162,15 @@ def build_dashboard(folder: str, out_dir: str, *, scenes: Mapping[str, Any] | No
     if not designs["baseline"]:
         designs["baseline"] = next((r["id"] for r in (st.get("ledger") or {}).get("runs", []) if r.get("purpose") == "baseline"), None)
     cfg = {"title": title or "PINNeAPPle Autonomous Physics Lab", "viewers": viewers, "figures": imgs, "live": live,
+           # a study that is not an optimisation campaign declares its own views and indicators; without them the
+           # page falls back to the design-space template (car, drag / downforce)
+           "views": dict(views) if views else None,
+           "outputs": list(outputs) if outputs else None,
            "replay": replay, "designs": designs,   # renders and viewers belong to these runs; shown once they exist
            "figure_runs": dict(figure_runs or {})}
+    warn = _template_warning(st, views, outputs)
+    if warn:
+        cfg["warning"] = warn
     m = summ.get("mission") or {}
     if m.get("constraints_absolute"):
         cfg["limits"] = {c["name"]: [c["lower"], c["upper"]] for c in m["constraints_absolute"]}

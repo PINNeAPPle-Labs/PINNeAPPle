@@ -35,7 +35,8 @@ import numpy as np
 from . import foam
 from .reference import GHIA_U, GHIA_V, Profile
 
-__all__ = ["CavityRun", "write_case", "run", "sample", "study", "profile_error", "MESHES"]
+__all__ = ["CavityRun", "write_case", "run", "sample", "sample_from_fields", "cell_lattice", "study",
+           "profile_error", "MESHES"]
 
 #: The ladder: ``n`` cells per side, so a refinement ratio of 2 between successive meshes.
 MESHES = (32, 64, 128)
@@ -193,7 +194,7 @@ def run(case: str, reynolds: float, n: int = 64, *, timeout: float = 3600.0) -> 
 
 
 # ---------------------------------------------------------------------------------------------- the measured profile
-def _lattice(C: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def cell_lattice(C: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(unique x, unique y, values on that lattice) from cell centres and one cell-centred field.
 
     The cases here are structured hex meshes, so the cell centres form a product grid; the field is placed on it by
@@ -216,6 +217,17 @@ def sample(case: str, reynolds: float, *,
            stations: dict[str, Sequence[float]] | None = None) -> dict[str, np.ndarray]:
     """``u`` along ``x = 0.5`` and ``v`` along ``y = 0.5``, interpolated to Ghia's stations.
 
+    Reads the case with :func:`~pinneapple_simulation.cfd_validation.foam.cells` and hands the fields to
+    :func:`sample_from_fields`, which is the same measurement on fields a caller already has (a pipeline that has
+    just read them, or a bundle being re-scored).
+    """
+    return sample_from_fields(foam.cells(case), reynolds, stations=stations)
+
+
+def sample_from_fields(data: dict[str, np.ndarray], reynolds: float, *,
+                       stations: dict[str, Sequence[float]] | None = None) -> dict[str, np.ndarray]:
+    """``u`` along ``x = 0.5`` and ``v`` along ``y = 0.5`` from fields already read, at Ghia's stations.
+
     Returns ``{"y", "u", "x", "v"}``: the station coordinates and the measured values at them. Bi-linear: the field is
     interpolated to the centreline from the two neighbouring columns (or rows) and then to the station, so the answer
     is a property of the solution rather than of where the cells happen to fall.
@@ -226,14 +238,13 @@ def sample(case: str, reynolds: float, *,
     the published column nearest ``reynolds`` are used, and a ``reynolds`` no column has is a :class:`KeyError` — the
     case is then only readable at stations the caller names, which is what the argument is for.
     """
-    data = foam.cells(case)
     for need in ("C", "U"):
         if need not in data:
-            raise KeyError(f"{case}: field {need} missing (run with writeCellCentres, as :func:`run` does)")
+            raise KeyError(f"field {need} missing (run with writeCellCentres, as :func:`run` does)")
     C = np.asarray(data["C"], dtype=float)
     U = np.asarray(data["U"], dtype=float)
-    x, y, gu = _lattice(C, U[:, 0])
-    _, _, gv = _lattice(C, U[:, 1])
+    x, y, gu = cell_lattice(C, U[:, 0])
+    _, _, gv = cell_lattice(C, U[:, 1])
     given = stations or {}
     ref_u: Profile | None = GHIA_U.get(int(round(reynolds)))
     ref_v: Profile | None = GHIA_V.get(int(round(reynolds)))
@@ -247,7 +258,7 @@ def sample(case: str, reynolds: float, *,
         x_stations = np.asarray(given.get("x", ref_v.points), dtype=float)
 
     if not x[0] <= 0.5 <= x[-1] or not y[0] <= 0.5 <= y[-1]:
-        raise ValueError(f"{case}: the lattice {x[0]}..{x[-1]} x {y[0]}..{y[-1]} does not contain both centrelines")
+        raise ValueError(f"the lattice {x[0]}..{x[-1]} x {y[0]}..{y[-1]} does not contain both centrelines")
     # column by column: u(x = 0.5) at every y, then to the stations the table publishes
     j = np.searchsorted(x, 0.5)
     j = min(max(j, 1), len(x) - 1)

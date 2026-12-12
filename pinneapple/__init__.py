@@ -736,8 +736,6 @@ _SUBMODULES = {
     "pinn":      "pinneapple_physics.pinn_solver",
     # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
     "fokasnets": "pinneapple_physics.fokasnets",
-    # the physics library under a plain name: pa.physics.MassSpringDamper, pa.physics.ChainSystem, ...
-    "physics":     "pinneapple_physics",
     # structural dynamics alone: pa.structure.MassSpringDamper (one DOF) and ChainSystem (n DOF)
     "structure":   "pinneapple_physics.mechanical",
     "dt":        "pinneapple_systems.digital_twin",

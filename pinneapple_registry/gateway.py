@@ -42,7 +42,7 @@ import numpy as np
 
 from .model_store import ModelStore, _check_publishable
 
-__all__ = ["ModelGateway", "OOD_POLICIES", "KINDS", "ood_verdict"]
+__all__ = ["ModelGateway", "OOD_POLICIES", "KINDS", "ood_verdict", "validate_name", "validate_remote_uri"]
 
 OOD_POLICIES = ("warn", "refuse")
 KINDS = ("pinneapple.surrogate", "pinneapple.zoo", "onnx", "remote")
@@ -57,6 +57,26 @@ def ood_verdict(flag: dict[str, Any], policy: str = "warn") -> str:
     if not flag.get("ood"):
         return "in range"
     return "refuse" if policy == "refuse" else "warn"
+
+
+def validate_name(name: str) -> str:
+    """Validate a public model identifier before filesystem access."""
+    if not isinstance(name, str) or not name or not all(
+        c.isalnum() or c in "-_." for c in name
+    ) or name.startswith(("_", ".")):
+        raise ValueError("invalid model name")
+    return name
+
+
+def validate_remote_uri(uri: str, allow_hosts: Sequence[str]) -> None:
+    """Require explicit host authorization before outbound requests."""
+    from urllib.parse import urlsplit
+    parsed = urlsplit(uri)
+    allowed = {host.lower().rstrip(".") for host in allow_hosts}
+    if (parsed.scheme not in ("http", "https") or not parsed.hostname
+            or parsed.username is not None or parsed.password is not None
+            or parsed.hostname.lower().rstrip(".") not in allowed):
+        raise PermissionError("remote model host is not authorized")
 
 
 def _now() -> str:
@@ -119,11 +139,12 @@ def _zoo_assess(zm, names: Sequence[str], bounds: Mapping[str, Sequence[float]])
 
 
 class ModelGateway(ModelStore):
-    def __init__(self, root: str, *, cache_size: int = 8, applicability=None):
+    def __init__(self, root: str, *, cache_size: int = 8, applicability=None, allow_hosts: Sequence[str] = ()):
         super().__init__(root)
         self._cache: OrderedDict[tuple[str, str], _Predictor] = OrderedDict()
         self._cache_size = int(cache_size)
         self._applicability = applicability
+        self._allow_hosts = tuple(allow_hosts)
         self._lock = threading.Lock()
         self.log_path = os.path.join(root, "_runs.jsonl")
 
@@ -141,19 +162,25 @@ class ModelGateway(ModelStore):
 
     def publish(self, name: str, model: Any = None, *, kind: str = "pinneapple.surrogate", ood_policy: str = "warn",
                 stage: str = "production", description: str = "", source: str = "", override_reason: str | None = None,
-                spec: Mapping[str, Any] | None = None) -> str:
+                spec: Mapping[str, Any] | None = None, allow_hosts: Sequence[str] | None = None,
+                trusted_checkpoint: bool = False) -> str:
         """Publish a new version of ``name`` and make it ``latest``; returns the version.
 
         ``model``: a ``SurrogateModel`` or the directory it was saved to (kind ``pinneapple.surrogate``); a zoo model
         name (``pinneapple.zoo``); the path of an ``.onnx`` file (``onnx``, with ``spec`` = ``{"inputs": [...],
         "outputs": [...], "validity_bounds": {input: [lo, hi]}}``). A version whose trust decision is REJECT is not
         published to staging or production without ``override_reason``."""
-        if not name or not all(c.isalnum() or c in "-_." for c in name) or name.startswith(("_", ".")):
-            raise ValueError("model names use letters, digits, '-', '_' and '.', and do not start with '_' or '.'")
+        validate_name(name)
         if kind not in KINDS:
             raise ValueError(f"kind must be one of {KINDS}")
         if ood_policy not in OOD_POLICIES:
             raise ValueError(f"ood_policy must be one of {OOD_POLICIES}")
+        if kind == "remote":
+            validate_remote_uri(str(model), self._allow_hosts if allow_hosts is None else allow_hosts)
+        if kind == "pinneapple.surrogate":
+            from pinneapple_analysis.surrogate import SurrogateModel
+            if not isinstance(model, SurrogateModel) and not trusted_checkpoint:
+                raise PermissionError("serialized surrogate requires explicitly trusted provenance")
         version = self._new_version(name)
         vdir = self._version_dir(name, version)
         os.makedirs(vdir)
@@ -176,7 +203,15 @@ class ModelGateway(ModelStore):
     def _materialise(self, kind: str, model: Any, vdir: str, spec) -> dict[str, Any]:
         if kind == "pinneapple.surrogate":
             from pinneapple_analysis.surrogate import SurrogateModel
-            sm = model if isinstance(model, SurrogateModel) else SurrogateModel.load(model)
+            if isinstance(model, SurrogateModel):
+                sm = model
+            else:
+                from pathlib import Path
+                from pinneapple_security import scan_checkpoint
+                report = scan_checkpoint(str(Path(model) / "model.pkl"))
+                if not report.safe:
+                    raise PermissionError("checkpoint failed static security inspection")
+                sm = SurrogateModel.load(model)
             sm.save(os.path.join(vdir, "model"))
             card = sm.card
             trust = card.get("trust") or {}
@@ -215,7 +250,7 @@ class ModelGateway(ModelStore):
             from .gateway_client import GatewayClient
             spec = dict(spec or {})
             base, rname, rversion = _split_uri(str(model))
-            d = GatewayClient(base, timeout=float(spec.get("timeout", 30))).describe(rname, rversion)
+            d = GatewayClient(base, timeout=float(spec.get("timeout", 30)), allow_redirects=False).describe(rname, rversion)
             bounds = spec.get("validity_bounds") or d.get("validity_bounds") or {}
             missing = [n for n in d["inputs"] if n not in bounds]
             if missing:
@@ -228,8 +263,21 @@ class ModelGateway(ModelStore):
                     "title": d.get("title", ""), "remote_ood_policy": d.get("ood_policy")}
         raise ValueError(kind)
 
+    def publish_surrogate_zip(self, raw: bytes, name: str, *, trusted_checkpoint: bool = False, **kwargs) -> str:
+        """Extract a bounded archive; only explicitly trusted checkpoints may be loaded."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from .archive_security import extract_surrogate
+
+        validate_name(name)
+        with TemporaryDirectory() as tmp:
+            model = extract_surrogate(raw, Path(tmp) / "model")
+            return self.publish(name, model, kind="pinneapple.surrogate",
+                                trusted_checkpoint=trusted_checkpoint, **kwargs)
+
     def publish_ref(self, ref: Any, *, name: str | None = None, ood_policy: str = "warn",
-                    stage: str = "production", override_reason: str | None = None) -> str:
+                    stage: str = "production", override_reason: str | None = None,
+                    allow_hosts: Sequence[str] | None = None) -> str:
         """Publish from a ``ModelRef`` (object or dict): ``zoo:<name>`` -> a zoo model, an http(s) gateway URI ->
         a remote model whose validity bounds are the ref's input ranges. File URIs are refused here (a pickled
         surrogate must come from a directory you produced: use ``publish``)."""
@@ -246,7 +294,7 @@ class ModelGateway(ModelStore):
             bounds = {v["name"]: [v["low"], v["high"]] for v in r.get("inputs", [])
                       if v.get("low") is not None and v.get("high") is not None}
             v = self.publish(name, uri, kind="remote", ood_policy=ood_policy, stage="development", source=src,
-                             spec={"validity_bounds": bounds or None})
+                             spec={"validity_bounds": bounds or None}, allow_hosts=allow_hosts)
             meta = self.metadata(name, v)
             if trust in ("APPROVED", "REVIEW", "REJECT"):
                 meta["trust"] = trust
@@ -306,7 +354,7 @@ class ModelGateway(ModelStore):
             from .gateway_client import GatewayClient
             rm = meta["remote"]
             key = os.environ.get(rm["api_key_env"]) if rm.get("api_key_env") else None
-            client = GatewayClient(rm["base"], api_key=key)
+            client = GatewayClient(rm["base"], api_key=key, allow_redirects=False)
 
             def run(X, client=client, rm=rm, ins=meta["inputs"]):
                 rows = [dict(zip(ins, map(float, r), strict=True)) for r in X]
@@ -455,6 +503,30 @@ class ModelGateway(ModelStore):
                               "inputs": meta.get("inputs"), "outputs": meta.get("outputs"),
                               "validity_bounds": meta.get("validity_bounds"), "metrics": meta.get("metrics"),
                               "sha256": meta.get("model_sha256"), "trust": meta.get("trust")}}
+
+    def model_ref(self, name: str, version: str | None = None, *, base_url: str = ""):
+        """Return the shared typed contract without inventing held-out metrics."""
+        from math import isfinite
+        from urllib.parse import quote
+        from pinneapple_data.contracts import ModelRef, Variable, Provenance
+
+        v = self.resolve(name, version)
+        meta = self.metadata(name, v)
+        bounds = meta.get("validity_bounds") or {}
+        inputs = [Variable(name=n, low=bounds[n][0], high=bounds[n][1])
+                  if n in bounds else Variable(name=n) for n in meta["inputs"]]
+        metrics = {k: float(x) for k, x in (meta.get("metrics") or {}).items()
+                   if k.startswith("test_") and isinstance(x, (int, float))
+                   and not isinstance(x, bool) and isfinite(x)}
+        trust = meta.get("trust")
+        uri = (base_url.rstrip("/") + "/v1/models/" + quote(name, safe="")
+               + "/versions/" + quote(v, safe="")) if base_url else os.path.join(self._version_dir(name, v))
+        return ModelRef(name=name, version=v, uri=uri, inputs=inputs,
+                        outputs=[Variable(name=n) for n in meta["outputs"]],
+                        sha256=meta.get("model_sha256"), metrics=metrics, metrics_split="test",
+                        trust_decision=trust if trust in ("APPROVED", "REVIEW", "REJECT") else "UNCHECKED",
+                        provenance=Provenance(source=meta.get("source") or "", app="model_gateway",
+                                              created=meta.get("created_at") or _now()))
 
     def export(self, name: str, version: str | None, fmt: str, path: str) -> str:
         """TorchScript / ONNX of a surrogate built on PyTorch; the published ONNX file of an ``onnx`` model."""

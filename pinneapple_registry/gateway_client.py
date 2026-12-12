@@ -28,10 +28,16 @@ class GatewayError(RuntimeError):
         self.status, self.message = status, message
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise GatewayError(code, "remote gateway redirects are disabled")
+
+
 class GatewayClient:
     def __init__(self, base_url: str, *, api_key: str | None = None, timeout: float = 30.0,
-                 headers: dict[str, str] | None = None):
+                 headers: dict[str, str] | None = None, allow_redirects: bool = True):
         self.base = base_url.rstrip("/")
+        self._open = urllib.request.urlopen if allow_redirects else urllib.request.build_opener(_NoRedirect()).open
         self.timeout = float(timeout)
         self.headers = {"accept": "application/json", **(headers or {})}
         if api_key:
@@ -46,7 +52,7 @@ class GatewayClient:
             headers["content-type"] = "application/json"
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (caller-chosen URL)
+            with self._open(req, timeout=self.timeout) as r:  # noqa: S310 (caller-chosen URL)
                 return json.loads(r.read() or b"null")
         except urllib.error.HTTPError as e:
             raw = e.read()

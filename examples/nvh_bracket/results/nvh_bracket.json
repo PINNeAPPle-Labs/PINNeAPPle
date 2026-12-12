@@ -1,0 +1,1204 @@
+{
+ "n_doe": 48,
+ "n_solved": 48,
+ "smoke": false,
+ "variables": {
+  "thickness": [
+   0.002,
+   0.005,
+   "m",
+   "plate thickness"
+  ],
+  "width": [
+   0.02,
+   0.04,
+   "m",
+   "plate width (across the bending direction)"
+  ],
+  "rib_height": [
+   0.0005,
+   0.006,
+   "m",
+   "height of the rib standing on the root half of the plate"
+  ]
+ },
+ "band_hz": [
+  100.0,
+  1200.0
+ ],
+ "damping_zeta": 0.02,
+ "doe_coverage": {
+  "n": 48,
+  "dim": 3,
+  "ideal_spacing": 0.27516060407455223,
+  "discrepancy": 0.003926490735626679,
+  "min_distance": 0.11134737584620451,
+  "mean_nn_distance": 0.17498098907363638,
+  "fill_distance": 0.4418607431853325,
+  "projection_1d": {
+   "thickness": 1.0,
+   "width": 1.0,
+   "rib_height": 1.0
+  },
+  "projection_2d": {
+   "thickness|width": 0.7222222222222222,
+   "thickness|rib_height": 0.7777777777777778,
+   "width|rib_height": 0.75
+  },
+  "projection_2d_mean": 0.75,
+  "projection_2d_worst": {
+   "pair": "thickness|width",
+   "filled": 0.7222222222222222
+  },
+  "projection_2d_bins": 6
+ },
+ "doe_random_reference": {
+  "discrepancy": 0.014111927749649983,
+  "min_distance": 0.049380395726217136,
+  "fill_distance": 0.4421715396012416
+ },
+ "split": {
+  "val": 5,
+  "test": 5,
+  "train": 25,
+  "extrapolation": 13
+ },
+ "measured": {
+  "peak_freq_hz": [
+   259.6092471726701,
+   897.54233059557
+  ],
+  "peak_amp_m_per_N": [
+   3.5915931330648795e-05,
+   0.0006800990559947293
+  ],
+  "band_integral_m_per_N_hz": [
+   0.005116409932618351,
+   0.04375112419333681
+  ],
+  "frf_db": [
+   -140.23785109393575,
+   -63.35937498332699
+  ]
+ },
+ "measured_range": {
+  "peak_freq_hz": [
+   259.6092471726701,
+   897.54233059557
+  ],
+  "peak_amp_m_per_N": [
+   3.5915931330648795e-05,
+   0.0006800990559947293
+  ],
+  "band_integral_m_per_N_hz": [
+   0.005116409932618351,
+   0.04375112419333681
+  ],
+  "frf_db": [
+   -140.23785109393575,
+   -63.35937498332699
+  ]
+ },
+ "seconds_per_design": 0.9308407544382741,
+ "curve_peak_rel_error": {
+  "test": 0.03521449938178687,
+  "extrapolation": 0.06301341016353568
+ },
+ "protocol": {
+  "k_folds": 5,
+  "alpha": 0.1,
+  "budget_s": 30.0,
+  "seed": 0,
+  "n_fit": 30,
+  "n_test": 5,
+  "n_extrapolation": 13,
+  "rule": "Eligible: every physics check on the family's predictions passes. Among the eligible families, the lowest cross-validated relative RMSE of the target wins; families within 5 % of the best CV error are tied and the one with the narrower cross-conformal 90 % interval wins. The test and extrapolation splits never enter the choice."
+ },
+ "board": [
+  {
+   "target": "peak_freq_hz",
+   "family": "gp",
+   "cv_rmse": 2.405262821891728,
+   "cv_rel_rmse": 0.01413447430720656,
+   "cv_coverage90_raw": 0.8666666666666667,
+   "cv_half_width90": 2.0870801500541445,
+   "scale": 170.16995252985024,
+   "fit_s": 0.2763688330014702,
+   "cv_s": 2.0501147079921793,
+   "q": 2.400972167696112,
+   "infer_s": 0.0006636250182054937,
+   "test_n": 5,
+   "test_rmse": 2.3754220861496727,
+   "test_max_abs": 5.29391097985291,
+   "test_rel_rmse": 0.013959115877011189,
+   "test_coverage90_conformal": 0.8,
+   "test_coverage90_raw": 0.8,
+   "test_half_width90": 1.6032229813853154,
+   "test_r2": 0.9992055990054322,
+   "test_pred": [
+    451.8993775975657,
+    391.01368758033965,
+    509.39314430443085,
+    644.1501179559393,
+    522.2439743279646
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 0.7822851216259252,
+   "extrapolation_max_abs": 1.5164263314093205,
+   "extrapolation_rel_rmse": 0.00459708138831796,
+   "extrapolation_coverage90_conformal": 1.0,
+   "extrapolation_coverage90_raw": 1.0,
+   "extrapolation_half_width90": 7.355678244458701,
+   "extrapolation_r2": 0.9999651657094416,
+   "extrapolation_pred": [
+    787.9214999134286,
+    596.9352087896577,
+    649.3942858225307,
+    772.0297066225958,
+    700.3510206588694,
+    539.9831293620001,
+    874.1932705446836,
+    481.69681774119425,
+    856.3789303402152,
+    820.0177832773007,
+    888.9472162762347,
+    798.8098020772427,
+    897.9552179656129
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "peak_freq_hz",
+   "family": "mlp_ensemble",
+   "cv_rmse": 7.6509557287029075,
+   "cv_rel_rmse": 0.044960673814378724,
+   "cv_coverage90_raw": 0.7666666666666667,
+   "cv_half_width90": 7.410311758538922,
+   "scale": 170.16995252985024,
+   "fit_s": 0.6127614590222947,
+   "cv_s": 3.025224834011169,
+   "q": 2.257110516856681,
+   "infer_s": 0.001284583006054163,
+   "test_n": 5,
+   "test_rmse": 7.832967509848895,
+   "test_max_abs": 17.034408107391698,
+   "test_rel_rmse": 0.046030262060952745,
+   "test_coverage90_conformal": 1.0,
+   "test_coverage90_raw": 0.6,
+   "test_half_width90": 7.635609541242663,
+   "test_r2": 0.991362046749897,
+   "test_pred": [
+    449.0445171698246,
+    390.591411974504,
+    521.1336414319696,
+    644.5664563819456,
+    519.7421752873067
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 5.024038322165,
+   "extrapolation_max_abs": 9.495726082809483,
+   "extrapolation_rel_rmse": 0.02952365119384817,
+   "extrapolation_coverage90_conformal": 1.0,
+   "extrapolation_coverage90_raw": 1.0,
+   "extrapolation_half_width90": 18.53858186398062,
+   "extrapolation_r2": 0.9985632450037094,
+   "extrapolation_pred": [
+    786.8995912769414,
+    603.9460007050237,
+    649.8424018937764,
+    771.2395649652228,
+    703.384031061112,
+    544.4166886578671,
+    868.4888891751261,
+    483.00225363429263,
+    852.3793960054896,
+    815.8070296631251,
+    878.6070885926686,
+    797.6212441236264,
+    888.1138102477096
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "peak_freq_hz",
+   "family": "quadratic",
+   "cv_rmse": 8.294319621659325,
+   "cv_rel_rmse": 0.04874138764423985,
+   "cv_coverage90_raw": 0.7,
+   "cv_half_width90": 12.039880421388101,
+   "scale": 170.16995252985024,
+   "fit_s": 0.0001018750190269202,
+   "cv_s": 0.0016172909818124026,
+   "q": 2.7171137820215034,
+   "infer_s": 2.8999987989664078e-05,
+   "test_n": 5,
+   "test_rmse": 7.003526379717385,
+   "test_max_abs": 10.49657521811099,
+   "test_rel_rmse": 0.04115606942117978,
+   "test_coverage90_conformal": 1.0,
+   "test_coverage90_raw": 0.6,
+   "test_half_width90": 12.91161207194861,
+   "test_r2": 0.993094553950386,
+   "test_pred": [
+    446.21685019270365,
+    399.91799440625533,
+    514.5958085426889,
+    648.5797870321528,
+    521.237393079159
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 14.056825349735224,
+   "extrapolation_max_abs": 29.032098275244834,
+   "extrapolation_rel_rmse": 0.08260462637943944,
+   "extrapolation_coverage90_conformal": 0.6153846153846154,
+   "extrapolation_coverage90_raw": 0.5384615384615384,
+   "extrapolation_half_width90": 12.91161207194861,
+   "extrapolation_r2": 0.9887526210682694,
+   "extrapolation_pred": [
+    791.34022396115,
+    624.945123296831,
+    646.7553545194808,
+    772.6724893363526,
+    708.6560575949202,
+    546.014321213377,
+    887.4344425293662,
+    475.1864840207628,
+    854.9682491344219,
+    840.4401060131096,
+    913.3231483005593,
+    796.2851951741724,
+    912.6848930046466
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "peak_amp_m_per_N",
+   "family": "gp",
+   "cv_rmse": 1.873922587438822e-05,
+   "cv_rel_rmse": 0.12385208493291167,
+   "cv_coverage90_raw": 0.8666666666666667,
+   "cv_half_width90": 2.385698337020408e-05,
+   "scale": 0.00015130327345348206,
+   "fit_s": 0.4913336250174325,
+   "cv_s": 1.0620098330255132,
+   "q": 2.270683055741526,
+   "infer_s": 0.0006539589958265424,
+   "test_n": 5,
+   "test_rmse": 9.86207422411762e-06,
+   "test_max_abs": 1.6600751889932664e-05,
+   "test_rel_rmse": 0.06518083845125597,
+   "test_coverage90_conformal": 1.0,
+   "test_coverage90_raw": 0.8,
+   "test_half_width90": 1.835662100087439e-05,
+   "test_r2": 0.9872383843553696,
+   "test_pred": [
+    0.00022062453910112647,
+    0.00040171189140662475,
+    0.000235560540534932,
+    0.00011167786753591098,
+    0.00022384451867957505
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 4.117283276539035e-06,
+   "extrapolation_max_abs": 8.26994418590215e-06,
+   "extrapolation_rel_rmse": 0.027212122927432147,
+   "extrapolation_coverage90_conformal": 1.0,
+   "extrapolation_coverage90_raw": 1.0,
+   "extrapolation_half_width90": 7.93559884287379e-05,
+   "extrapolation_r2": 0.9556911005563596,
+   "extrapolation_pred": [
+    5.462301772581586e-05,
+    8.414440232352944e-05,
+    5.169455774916339e-05,
+    4.3421900277554304e-05,
+    5.74496527502013e-05,
+    7.8749787972411e-05,
+    4.024907036055637e-05,
+    8.676496883046907e-05,
+    3.846894240576353e-05,
+    5.376305968190126e-05,
+    4.654916798998326e-05,
+    4.4658692097146105e-05,
+    4.3657604696726345e-05
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "peak_amp_m_per_N",
+   "family": "mlp_ensemble",
+   "cv_rmse": 2.5957546372429402e-05,
+   "cv_rel_rmse": 0.17155971434028494,
+   "cv_coverage90_raw": 0.8666666666666667,
+   "cv_half_width90": 2.046087503550663e-05,
+   "scale": 0.00015130327345348206,
+   "fit_s": 0.49695125001017004,
+   "cv_s": 6.418644624995068,
+   "q": 1.914963239542228,
+   "infer_s": 0.0015422499855048954,
+   "test_n": 5,
+   "test_rmse": 1.8912956624832945e-05,
+   "test_max_abs": 4.1581828893102655e-05,
+   "test_rel_rmse": 0.1250003135632601,
+   "test_coverage90_conformal": 0.8,
+   "test_coverage90_raw": 0.8,
+   "test_half_width90": 2.4298924466420198e-05,
+   "test_r2": 0.9530659555994645,
+   "test_pred": [
+    0.00021704414104113207,
+    0.00038718785309811157,
+    0.00020807915695283908,
+    0.00011418188249661331,
+    0.0002148061050435553
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 9.802625329522393e-06,
+   "extrapolation_max_abs": 1.4401808356471685e-05,
+   "extrapolation_rel_rmse": 0.06478792630045901,
+   "extrapolation_coverage90_conformal": 0.8461538461538461,
+   "extrapolation_coverage90_raw": 0.8461538461538461,
+   "extrapolation_half_width90": 1.856914853011404e-05,
+   "extrapolation_r2": 0.7488378027893416,
+   "extrapolation_pred": [
+    5.2746886041320066e-05,
+    8.493019869173014e-05,
+    3.680400554293851e-05,
+    2.3486770542715824e-05,
+    5.138256773522185e-05,
+    7.812480128081694e-05,
+    2.390746872470958e-05,
+    8.58171453303105e-05,
+    2.5607585058506627e-05,
+    4.653074960262796e-05,
+    3.502144097036205e-05,
+    3.983867031400213e-05,
+    3.3427257836592216e-05
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "peak_amp_m_per_N",
+   "family": "quadratic",
+   "cv_rmse": 2.9098920562019467e-05,
+   "cv_rel_rmse": 0.19232181761728956,
+   "cv_coverage90_raw": 0.8333333333333334,
+   "cv_half_width90": 3.745112456663366e-05,
+   "scale": 0.00015130327345348206,
+   "fit_s": 6.737498915754259e-05,
+   "cv_s": 0.0017513750062789768,
+   "q": 1.7892649444922184,
+   "infer_s": 2.5832996470853686e-05,
+   "test_n": 5,
+   "test_rmse": 2.843018831618819e-05,
+   "test_max_abs": 4.735073454688077e-05,
+   "test_rel_rmse": 0.18790200414883293,
+   "test_coverage90_conformal": 0.8,
+   "test_coverage90_raw": 0.6,
+   "test_half_width90": 3.80112515784641e-05,
+   "test_r2": 0.8939456224091765,
+   "test_pred": [
+    0.00023059548860371852,
+    0.00043246187406357285,
+    0.00023343155326413148,
+    0.00010002786144058958,
+    0.0002565798444169369
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 6.591479511754665e-05,
+   "extrapolation_max_abs": 0.00010915103256303969,
+   "extrapolation_rel_rmse": 0.435646854248742,
+   "extrapolation_coverage90_conformal": 0.46153846153846156,
+   "extrapolation_coverage90_raw": 0.46153846153846156,
+   "extrapolation_half_width90": 3.8011251578464115e-05,
+   "extrapolation_r2": -10.356258755935084,
+   "extrapolation_pred": [
+    5.985251147392549e-05,
+    0.00010470858905604874,
+    0.00013569724854520888,
+    0.00014623066476996478,
+    7.00537258532506e-05,
+    9.527838628584008e-05,
+    0.00014442636311794025,
+    0.00011768942539952315,
+    0.00011702894530128054,
+    0.0001025556611932881,
+    0.00014108072273489084,
+    7.114534156434939e-05,
+    0.00012595471905217995
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "band_integral_m_per_N_hz",
+   "family": "gp",
+   "cv_rmse": 0.0010134113217507366,
+   "cv_rel_rmse": 0.11422119249445636,
+   "cv_coverage90_raw": 0.8333333333333334,
+   "cv_half_width90": 0.0018551565534798552,
+   "scale": 0.008872358094141958,
+   "fit_s": 0.22580308298347518,
+   "cv_s": 0.927045000018552,
+   "q": 3.8780632858652453,
+   "infer_s": 0.0006588750111404806,
+   "test_n": 5,
+   "test_rmse": 0.0005641070019993725,
+   "test_max_abs": 0.0010003616549553035,
+   "test_rel_rmse": 0.06358027888570326,
+   "test_coverage90_conformal": 1.0,
+   "test_coverage90_raw": 0.8,
+   "test_half_width90": 0.0014617468929624601,
+   "test_r2": 0.9900159796465703,
+   "test_pred": [
+    0.01923800833358256,
+    0.031203896051961697,
+    0.02268165214791379,
+    0.013124131268084416,
+    0.021673320292932466
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 0.0001848007471128262,
+   "extrapolation_max_abs": 0.0003452741118931228,
+   "extrapolation_rel_rmse": 0.020828819706323876,
+   "extrapolation_coverage90_conformal": 1.0,
+   "extrapolation_coverage90_raw": 1.0,
+   "extrapolation_half_width90": 0.006986679868414887,
+   "extrapolation_r2": 0.9827690274682874,
+   "extrapolation_pred": [
+    0.007816829252068261,
+    0.009755581767757412,
+    0.005907901884310713,
+    0.005461684044511474,
+    0.007210005456367446,
+    0.008373638429847377,
+    0.00617793493409538,
+    0.008536265519761506,
+    0.0056392490987863236,
+    0.008124443009860989,
+    0.007725766360866963,
+    0.006339262046195981,
+    0.007279064254147058
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "band_integral_m_per_N_hz",
+   "family": "mlp_ensemble",
+   "cv_rmse": 0.00143967771928085,
+   "cv_rel_rmse": 0.16226551092785674,
+   "cv_coverage90_raw": 0.9,
+   "cv_half_width90": 0.0010279728640066486,
+   "scale": 0.008872358094141958,
+   "fit_s": 0.7684547500102781,
+   "cv_s": 4.067929959011963,
+   "q": 1.6563871632603882,
+   "infer_s": 0.0007551250164397061,
+   "test_n": 5,
+   "test_rmse": 0.0012953320786559949,
+   "test_max_abs": 0.0028619773673170326,
+   "test_rel_rmse": 0.145996370402503,
+   "test_coverage90_conformal": 0.8,
+   "test_coverage90_raw": 0.8,
+   "test_half_width90": 0.001198082275713124,
+   "test_r2": 0.9473565044930808,
+   "test_pred": [
+    0.01905517343676367,
+    0.03022810825306509,
+    0.02082003643555206,
+    0.013044249480588816,
+    0.021252957779254105
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 0.0002745561741808673,
+   "extrapolation_max_abs": 0.00047702814390388707,
+   "extrapolation_rel_rmse": 0.030945118678443004,
+   "extrapolation_coverage90_conformal": 0.8461538461538461,
+   "extrapolation_coverage90_raw": 0.8461538461538461,
+   "extrapolation_half_width90": 0.0009341480466609979,
+   "extrapolation_r2": 0.9619666330269334,
+   "extrapolation_pred": [
+    0.007753642409259351,
+    0.01008365834427891,
+    0.005958839789022672,
+    0.005169366071297167,
+    0.007273169820249578,
+    0.008869600247277374,
+    0.005747222038936808,
+    0.009027084589148766,
+    0.005252421085874414,
+    0.007829811540052425,
+    0.007153678231606951,
+    0.006183056182838995,
+    0.006804114530222984
+   ],
+   "physics_passed": true
+  },
+  {
+   "target": "band_integral_m_per_N_hz",
+   "family": "quadratic",
+   "cv_rmse": 0.001193065207013361,
+   "cv_rel_rmse": 0.1344699114208534,
+   "cv_coverage90_raw": 0.9,
+   "cv_half_width90": 0.0016090700834293602,
+   "scale": 0.008872358094141958,
+   "fit_s": 7.245899178087711e-05,
+   "cv_s": 0.0028238340164534748,
+   "q": 1.8043631333110002,
+   "infer_s": 2.4457986000925303e-05,
+   "test_n": 5,
+   "test_rmse": 0.0011885411463807337,
+   "test_max_abs": 0.0016767630329763902,
+   "test_rel_rmse": 0.13396000632182295,
+   "test_coverage90_conformal": 0.8,
+   "test_coverage90_raw": 0.6,
+   "test_half_width90": 0.0016198190950896074,
+   "test_r2": 0.955678860326198,
+   "test_pred": [
+    0.019568285021917986,
+    0.03194034842393574,
+    0.022005250769892702,
+    0.012675398254340275,
+    0.02285627645070811
+   ],
+   "extrapolation_n": 13,
+   "extrapolation_rmse": 0.003033729667968762,
+   "extrapolation_max_abs": 0.005421580639906479,
+   "extrapolation_rel_rmse": 0.3419304806883082,
+   "extrapolation_coverage90_conformal": 0.38461538461538464,
+   "extrapolation_coverage90_raw": 0.38461538461538464,
+   "extrapolation_half_width90": 0.0016198190950896076,
+   "extrapolation_r2": -3.6436138968437177,
+   "extrapolation_pred": [
+    0.007913105223675401,
+    0.011072437197613721,
+    0.010600330763204283,
+    0.01053799057252483,
+    0.007965057817923699,
+    0.009473001830887284,
+    0.010507160654538064,
+    0.01022614233658193,
+    0.008791376301004988,
+    0.010113204716738836,
+    0.011392017157427492,
+    0.007339818424597952,
+    0.010301016473662189
+   ],
+   "physics_passed": false
+  },
+  {
+   "target": "frf_db",
+   "family": "pod_gp",
+   "cv_rel_l2": 0.028496452599703792,
+   "cv_rmse": 3.196419685196599,
+   "cv_half_width90": 4.58714682164222,
+   "fit_s": 1.5636049169988837,
+   "cv_s": 5.2968958339770325,
+   "q": 1.8332088923832237,
+   "infer_s": 0.0039051659987308085,
+   "test_n": 5,
+   "test_rel_l2_mean": 0.018828671308643862,
+   "test_rel_l2_max": 0.025543754283752024,
+   "test_rmse": 2.012042853990966,
+   "test_max_abs": 10.832724687581319,
+   "test_coverage90_conformal": 0.9181364392678869,
+   "test_coverage90_raw": 0.9011647254575708,
+   "test_pred": null,
+   "extrapolation_n": 13,
+   "extrapolation_rel_l2_mean": 0.027729433313862555,
+   "extrapolation_rel_l2_max": 0.04721015394435224,
+   "extrapolation_rmse": 3.1879819504469933,
+   "extrapolation_max_abs": 14.669772817395028,
+   "extrapolation_coverage90_conformal": 0.9375399974401638,
+   "extrapolation_coverage90_raw": 0.9237168821195444,
+   "extrapolation_pred": null,
+   "physics_passed": true
+  },
+  {
+   "target": "frf_db",
+   "family": "pod_mlp",
+   "cv_rel_l2": 0.036832380920268463,
+   "cv_rmse": 4.208576162905942,
+   "cv_half_width90": 6.206164323428836,
+   "fit_s": 14.381130207999377,
+   "cv_s": 74.71308187497198,
+   "q": 1.843217113334106,
+   "infer_s": 0.011219208012335002,
+   "test_n": 5,
+   "test_rel_l2_mean": 0.027808459788571587,
+   "test_rel_l2_max": 0.04255254988234626,
+   "test_rmse": 2.97733404522894,
+   "test_max_abs": 16.133542227615266,
+   "test_coverage90_conformal": 0.9660565723793677,
+   "test_coverage90_raw": 0.9517470881863561,
+   "test_pred": null,
+   "extrapolation_n": 13,
+   "extrapolation_rel_l2_mean": 0.03877489001133587,
+   "extrapolation_rel_l2_max": 0.05319536470101592,
+   "extrapolation_rmse": 4.318827419947245,
+   "extrapolation_max_abs": 16.97445899064455,
+   "extrapolation_coverage90_conformal": 0.9331882759503392,
+   "extrapolation_coverage90_raw": 0.9057980289261487,
+   "extrapolation_pred": null,
+   "physics_passed": true
+  },
+  {
+   "target": "frf_db",
+   "family": "pod_rbf",
+   "cv_rel_l2": 0.03447045339485697,
+   "cv_rmse": 4.008254121380944,
+   "cv_half_width90": 5.703386829824416,
+   "fit_s": 0.004274166014511138,
+   "cv_s": 0.02066629202454351,
+   "q": 1.38463557630938,
+   "infer_s": 8.987498586066067e-05,
+   "test_n": 5,
+   "test_rel_l2_mean": 0.02523521180282997,
+   "test_rel_l2_max": 0.04811244971824358,
+   "test_rmse": 2.850554375019303,
+   "test_max_abs": 18.616785230869183,
+   "test_coverage90_conformal": 0.9424292845257903,
+   "test_coverage90_raw": 0.9577371048252912,
+   "test_pred": null,
+   "extrapolation_n": 13,
+   "extrapolation_rel_l2_mean": 0.036623316321812954,
+   "extrapolation_rel_l2_max": 0.056482327801259974,
+   "extrapolation_rmse": 4.126922691567996,
+   "extrapolation_max_abs": 22.18699653547924,
+   "extrapolation_coverage90_conformal": 0.8386023294509152,
+   "extrapolation_coverage90_raw": 0.8844233969025982,
+   "extrapolation_pred": null,
+   "physics_passed": true
+  }
+ ],
+ "physics": {
+  "peak_freq_hz/gp": [
+   {
+    "name": "peak_freq_hz_inside_band",
+    "passed": true,
+    "value": 231.31188892303493,
+    "limit": 100.0,
+    "reason": "predicted peak_freq_hz inside the excitation band (100.0, 1200.0) Hz"
+   },
+   {
+    "name": "peak_freq_hz_rises_with_thickness",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample where peak_freq_hz rises when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "peak_freq_hz_in_measured_band",
+    "passed": true,
+    "value": 347.2638999610851,
+    "limit": 637.9330834228999,
+    "reason": "predicted peak_freq_hz within the campaign's range [259.6, 897.5] widened by 50 %"
+   }
+  ],
+  "peak_freq_hz/mlp_ensemble": [
+   {
+    "name": "peak_freq_hz_inside_band",
+    "passed": true,
+    "value": 235.45124126039462,
+    "limit": 100.0,
+    "reason": "predicted peak_freq_hz inside the excitation band (100.0, 1200.0) Hz"
+   },
+   {
+    "name": "peak_freq_hz_rises_with_thickness",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample where peak_freq_hz rises when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "peak_freq_hz_in_measured_band",
+    "passed": true,
+    "value": 343.1245476237254,
+    "limit": 637.9330834228999,
+    "reason": "predicted peak_freq_hz within the campaign's range [259.6, 897.5] widened by 50 %"
+   }
+  ],
+  "peak_freq_hz/quadratic": [
+   {
+    "name": "peak_freq_hz_inside_band",
+    "passed": true,
+    "value": 227.97574350212898,
+    "limit": 100.0,
+    "reason": "predicted peak_freq_hz inside the excitation band (100.0, 1200.0) Hz"
+   },
+   {
+    "name": "peak_freq_hz_rises_with_thickness",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample where peak_freq_hz rises when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "peak_freq_hz_in_measured_band",
+    "passed": true,
+    "value": 350.60004538199104,
+    "limit": 637.9330834228999,
+    "reason": "predicted peak_freq_hz within the campaign's range [259.6, 897.5] widened by 50 %"
+   }
+  ],
+  "peak_amp_m_per_N/gp": [
+   {
+    "name": "peak_amp_m_per_N_positive",
+    "passed": true,
+    "value": 3.3694804932565933e-05,
+    "limit": 0.0,
+    "reason": "min predicted peak_amp_m_per_N"
+   },
+   {
+    "name": "peak_amp_m_per_N_in_measured_band",
+    "passed": true,
+    "value": 0.0003243126887301231,
+    "limit": 0.0006441831246640806,
+    "reason": "predicted peak_amp_m_per_N within the campaign's range [3.592e-05, 0.0006801] widened by 50 %"
+   }
+  ],
+  "peak_amp_m_per_N/mlp_ensemble": [
+   {
+    "name": "peak_amp_m_per_N_positive",
+    "passed": true,
+    "value": 9.47800403162855e-06,
+    "limit": 0.0,
+    "reason": "min predicted peak_amp_m_per_N"
+   },
+   {
+    "name": "peak_amp_m_per_N_in_measured_band",
+    "passed": true,
+    "value": 0.0003485294896310605,
+    "limit": 0.0006441831246640806,
+    "reason": "predicted peak_amp_m_per_N within the campaign's range [3.592e-05, 0.0006801] widened by 50 %"
+   }
+  ],
+  "peak_amp_m_per_N/quadratic": [
+   {
+    "name": "peak_amp_m_per_N_positive",
+    "passed": true,
+    "value": 4.425256549700626e-05,
+    "limit": 0.0,
+    "reason": "min predicted peak_amp_m_per_N"
+   },
+   {
+    "name": "peak_amp_m_per_N_in_measured_band",
+    "passed": true,
+    "value": 0.0003137549281656828,
+    "limit": 0.0006441831246640806,
+    "reason": "predicted peak_amp_m_per_N within the campaign's range [3.592e-05, 0.0006801] widened by 50 %"
+   }
+  ],
+  "band_integral_m_per_N_hz/gp": [
+   {
+    "name": "band_integral_m_per_N_hz_positive",
+    "passed": true,
+    "value": 0.00475905263700593,
+    "limit": 0.0,
+    "reason": "min predicted band_integral_m_per_N_hz"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_falls_with_thickness",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample where band_integral_m_per_N_hz falls when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_in_measured_band",
+    "passed": true,
+    "value": 0.01967471442597165,
+    "limit": 0.038634714260718454,
+    "reason": "predicted band_integral_m_per_N_hz within the campaign's range [0.005116, 0.04375] widened by 50 %"
+   }
+  ],
+  "band_integral_m_per_N_hz/mlp_ensemble": [
+   {
+    "name": "band_integral_m_per_N_hz_positive",
+    "passed": true,
+    "value": 0.00404136025592337,
+    "limit": 0.0,
+    "reason": "min predicted band_integral_m_per_N_hz"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_falls_with_thickness",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample where band_integral_m_per_N_hz falls when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_in_measured_band",
+    "passed": true,
+    "value": 0.02039240680705421,
+    "limit": 0.038634714260718454,
+    "reason": "predicted band_integral_m_per_N_hz within the campaign's range [0.005116, 0.04375] widened by 50 %"
+   }
+  ],
+  "band_integral_m_per_N_hz/quadratic": [
+   {
+    "name": "band_integral_m_per_N_hz_positive",
+    "passed": true,
+    "value": 0.007008807445046419,
+    "limit": 0.0,
+    "reason": "min predicted band_integral_m_per_N_hz"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_falls_with_thickness",
+    "passed": false,
+    "value": 0.70703125,
+    "limit": 0.9,
+    "reason": "share of the sample where band_integral_m_per_N_hz falls when thickness rises by 5 % of its range"
+   },
+   {
+    "name": "band_integral_m_per_N_hz_in_measured_band",
+    "passed": true,
+    "value": 0.01742495961793116,
+    "limit": 0.038634714260718454,
+    "reason": "predicted band_integral_m_per_N_hz within the campaign's range [0.005116, 0.04375] widened by 50 %"
+   }
+  ],
+  "frf_db/pod_gp": [
+   {
+    "name": "frf_db_peak_inside_band",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample whose predicted curve peaks strictly inside the band"
+   },
+   {
+    "name": "frf_db_below_measured_level",
+    "passed": true,
+    "value": -64.14314630318968,
+    "limit": -47.98367976120524,
+    "reason": "largest predicted level against the campaign's largest, plus 20 % of its dynamic range"
+   }
+  ],
+  "frf_db/pod_mlp": [
+   {
+    "name": "frf_db_peak_inside_band",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample whose predicted curve peaks strictly inside the band"
+   },
+   {
+    "name": "frf_db_below_measured_level",
+    "passed": true,
+    "value": -60.88895180646178,
+    "limit": -47.98367976120524,
+    "reason": "largest predicted level against the campaign's largest, plus 20 % of its dynamic range"
+   }
+  ],
+  "frf_db/pod_rbf": [
+   {
+    "name": "frf_db_peak_inside_band",
+    "passed": true,
+    "value": 1.0,
+    "limit": 0.9,
+    "reason": "share of the sample whose predicted curve peaks strictly inside the band"
+   },
+   {
+    "name": "frf_db_below_measured_level",
+    "passed": true,
+    "value": -61.16922790942537,
+    "limit": -47.98367976120524,
+    "reason": "largest predicted level against the campaign's largest, plus 20 % of its dynamic range"
+   }
+  ]
+ },
+ "selection": {
+  "rule": "Eligible: every physics check on the family's predictions passes. Among the eligible families, the lowest cross-validated relative RMSE of the target wins; families within 5 % of the best CV error are tied and the one with the narrower cross-conformal 90 % interval wins. The test and extrapolation splits never enter the choice.",
+  "choice": {
+   "peak_freq_hz": "gp",
+   "peak_amp_m_per_N": "gp",
+   "band_integral_m_per_N_hz": "gp",
+   "frf_db": "pod_gp"
+  },
+  "reasons": {
+   "peak_freq_hz": "eligible ['gp', 'mlp_ensemble', 'quadratic']; CV cv_rel_rmse gp 0.0141, mlp_ensemble 0.0450, quadratic 0.0487",
+   "peak_amp_m_per_N": "eligible ['gp', 'mlp_ensemble', 'quadratic']; CV cv_rel_rmse gp 0.1239, mlp_ensemble 0.1716, quadratic 0.1923",
+   "band_integral_m_per_N_hz": "eligible ['gp', 'mlp_ensemble']; CV cv_rel_rmse gp 0.1142, mlp_ensemble 0.1623",
+   "frf_db": "eligible ['pod_gp', 'pod_mlp', 'pod_rbf']; CV cv_rel_l2 pod_gp 0.0285, pod_rbf 0.0345, pod_mlp 0.0368"
+  }
+ },
+ "certification": {
+  "peak_freq_hz": {
+   "target": "peak_freq_hz",
+   "family": "gp",
+   "decision": "APPROVED",
+   "score": 1.0,
+   "reasons": [],
+   "checks": [
+    {
+     "name": "peak_freq_hz_inside_band",
+     "status": "supports",
+     "critical": true,
+     "value": 231.31188892303493,
+     "limit": 100.0,
+     "reason": "predicted peak_freq_hz inside the excitation band (100.0, 1200.0) Hz"
+    },
+    {
+     "name": "peak_freq_hz_rises_with_thickness",
+     "status": "supports",
+     "critical": true,
+     "value": 1.0,
+     "limit": 0.9,
+     "reason": "share of the sample where peak_freq_hz rises when thickness rises by 5 % of its range"
+    },
+    {
+     "name": "peak_freq_hz_in_measured_band",
+     "status": "supports",
+     "critical": true,
+     "value": 347.2638999610851,
+     "limit": 637.9330834228999,
+     "reason": "predicted peak_freq_hz within the campaign's range [259.6, 897.5] widened by 50 %"
+    },
+    {
+     "name": "test_r2",
+     "status": "supports",
+     "critical": true,
+     "value": 0.9992055990054322,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the test designs"
+    },
+    {
+     "name": "test_coverage90",
+     "status": "supports",
+     "critical": true,
+     "value": 0.8,
+     "limit": 0.6316718427000252,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    },
+    {
+     "name": "extrapolation_r2",
+     "status": "supports",
+     "critical": false,
+     "value": 0.9999651657094416,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the extrapolation designs"
+    },
+    {
+     "name": "extrapolation_coverage90",
+     "status": "supports",
+     "critical": false,
+     "value": 1.0,
+     "limit": 0.7335899411324313,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    }
+   ],
+   "ledger_status": {
+    "peak_freq_hz_inside_band": "passed",
+    "peak_freq_hz_rises_with_thickness": "passed",
+    "peak_freq_hz_in_measured_band": "passed",
+    "test_r2": "passed",
+    "test_coverage90": "passed",
+    "extrapolation_r2": "passed",
+    "extrapolation_coverage90": "passed"
+   }
+  },
+  "peak_amp_m_per_N": {
+   "target": "peak_amp_m_per_N",
+   "family": "gp",
+   "decision": "APPROVED",
+   "score": 1.0,
+   "reasons": [],
+   "checks": [
+    {
+     "name": "peak_amp_m_per_N_positive",
+     "status": "supports",
+     "critical": true,
+     "value": 3.3694804932565933e-05,
+     "limit": 0.0,
+     "reason": "min predicted peak_amp_m_per_N"
+    },
+    {
+     "name": "peak_amp_m_per_N_in_measured_band",
+     "status": "supports",
+     "critical": true,
+     "value": 0.0003243126887301231,
+     "limit": 0.0006441831246640806,
+     "reason": "predicted peak_amp_m_per_N within the campaign's range [3.592e-05, 0.0006801] widened by 50 %"
+    },
+    {
+     "name": "test_r2",
+     "status": "supports",
+     "critical": true,
+     "value": 0.9872383843553696,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the test designs"
+    },
+    {
+     "name": "test_coverage90",
+     "status": "supports",
+     "critical": true,
+     "value": 1.0,
+     "limit": 0.6316718427000252,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    },
+    {
+     "name": "extrapolation_r2",
+     "status": "supports",
+     "critical": false,
+     "value": 0.9556911005563596,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the extrapolation designs"
+    },
+    {
+     "name": "extrapolation_coverage90",
+     "status": "supports",
+     "critical": false,
+     "value": 1.0,
+     "limit": 0.7335899411324313,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    }
+   ],
+   "ledger_status": {
+    "peak_amp_m_per_N_positive": "passed",
+    "peak_amp_m_per_N_in_measured_band": "passed",
+    "test_r2": "passed",
+    "test_coverage90": "passed",
+    "extrapolation_r2": "passed",
+    "extrapolation_coverage90": "passed"
+   }
+  },
+  "band_integral_m_per_N_hz": {
+   "target": "band_integral_m_per_N_hz",
+   "family": "gp",
+   "decision": "APPROVED",
+   "score": 1.0,
+   "reasons": [],
+   "checks": [
+    {
+     "name": "band_integral_m_per_N_hz_positive",
+     "status": "supports",
+     "critical": true,
+     "value": 0.00475905263700593,
+     "limit": 0.0,
+     "reason": "min predicted band_integral_m_per_N_hz"
+    },
+    {
+     "name": "band_integral_m_per_N_hz_falls_with_thickness",
+     "status": "supports",
+     "critical": true,
+     "value": 1.0,
+     "limit": 0.9,
+     "reason": "share of the sample where band_integral_m_per_N_hz falls when thickness rises by 5 % of its range"
+    },
+    {
+     "name": "band_integral_m_per_N_hz_in_measured_band",
+     "status": "supports",
+     "critical": true,
+     "value": 0.01967471442597165,
+     "limit": 0.038634714260718454,
+     "reason": "predicted band_integral_m_per_N_hz within the campaign's range [0.005116, 0.04375] widened by 50 %"
+    },
+    {
+     "name": "test_r2",
+     "status": "supports",
+     "critical": true,
+     "value": 0.9900159796465703,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the test designs"
+    },
+    {
+     "name": "test_coverage90",
+     "status": "supports",
+     "critical": true,
+     "value": 1.0,
+     "limit": 0.6316718427000252,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    },
+    {
+     "name": "extrapolation_r2",
+     "status": "supports",
+     "critical": false,
+     "value": 0.9827690274682874,
+     "limit": 0.9,
+     "reason": "R^2 of the surrogate on the extrapolation designs"
+    },
+    {
+     "name": "extrapolation_coverage90",
+     "status": "supports",
+     "critical": false,
+     "value": 1.0,
+     "limit": 0.7335899411324313,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    }
+   ],
+   "ledger_status": {
+    "band_integral_m_per_N_hz_positive": "passed",
+    "band_integral_m_per_N_hz_falls_with_thickness": "passed",
+    "band_integral_m_per_N_hz_in_measured_band": "passed",
+    "test_r2": "passed",
+    "test_coverage90": "passed",
+    "extrapolation_r2": "passed",
+    "extrapolation_coverage90": "passed"
+   }
+  },
+  "frf_db": {
+   "target": "frf_db",
+   "family": "pod_gp",
+   "decision": "APPROVED",
+   "score": 1.0,
+   "reasons": [],
+   "checks": [
+    {
+     "name": "frf_db_peak_inside_band",
+     "status": "supports",
+     "critical": true,
+     "value": 1.0,
+     "limit": 0.9,
+     "reason": "share of the sample whose predicted curve peaks strictly inside the band"
+    },
+    {
+     "name": "frf_db_below_measured_level",
+     "status": "supports",
+     "critical": true,
+     "value": -64.14314630318968,
+     "limit": -47.98367976120524,
+     "reason": "largest predicted level against the campaign's largest, plus 20 % of its dynamic range"
+    },
+    {
+     "name": "test_rel_l2",
+     "status": "supports",
+     "critical": true,
+     "value": 0.018828671308643862,
+     "limit": 0.15,
+     "reason": "mean relative L2 of the predicted curve on the test designs"
+    },
+    {
+     "name": "test_coverage90",
+     "status": "supports",
+     "critical": true,
+     "value": 0.9181364392678869,
+     "limit": 0.6316718427000252,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    },
+    {
+     "name": "extrapolation_rel_l2",
+     "status": "supports",
+     "critical": false,
+     "value": 0.027729433313862555,
+     "limit": 0.15,
+     "reason": "mean relative L2 of the predicted curve on the extrapolation designs"
+    },
+    {
+     "name": "extrapolation_coverage90",
+     "status": "supports",
+     "critical": false,
+     "value": 0.9375399974401638,
+     "limit": 0.7335899411324313,
+     "reason": "share of the designs inside the conformal 90 % interval (binomial 2-sigma floor)"
+    }
+   ],
+   "ledger_status": {
+    "frf_db_peak_inside_band": "passed",
+    "frf_db_below_measured_level": "passed",
+    "test_rel_l2": "passed",
+    "test_coverage90": "passed",
+    "extrapolation_rel_l2": "passed",
+    "extrapolation_coverage90": "passed"
+   }
+  }
+ },
+ "seconds": 118.2555783749849,
+ "date": "2026-12-11"
+}

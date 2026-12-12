@@ -1,0 +1,345 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "examples/nvh_bracket",
+ "title": "An NVH bracket family: sweep, frequency-response surrogate, and what it is worth",
+ "description": "",
+ "domain": "structural mechanics",
+ "methods": [
+  "Hexahedral FEM (modal, shift-invert)",
+  "Modal superposition with Rayleigh damping",
+  "Gaussian process / MLP ensemble / POD-RBF surrogates"
+ ],
+ "modules": [
+  "pinneapple_simulation.numerical_solvers.nvh_bracket",
+  "pinneapple_simulation.numerical_solvers.modal_fem",
+  "pinneapple_autolab.study"
+ ],
+ "params": {
+  "n_doe": 48,
+  "field": "frf_db",
+  "holdout_thickness_m": 0.0042,
+  "band_hz": [
+   100.0,
+   1200.0
+  ],
+  "zeta": 0.02,
+  "smoke": false
+ },
+ "scripts": [
+  "run.py"
+ ],
+ "metrics": [
+  {
+   "name": "peak_freq_hz_rel_rmse_test",
+   "value": 0.013959115877011189,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the test designs, against the modal FE solve that produced the whole dataset; 5 designs"
+  },
+  {
+   "name": "peak_freq_hz_rel_rmse_extrapolation",
+   "value": 0.00459708138831796,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the extrapolation designs, against the modal FE solve that produced the whole dataset; 13 designs"
+  },
+  {
+   "name": "peak_amp_m_per_N_rel_rmse_test",
+   "value": 0.06518083845125597,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the test designs, against the modal FE solve that produced the whole dataset; 5 designs"
+  },
+  {
+   "name": "peak_amp_m_per_N_rel_rmse_extrapolation",
+   "value": 0.027212122927432147,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the extrapolation designs, against the modal FE solve that produced the whole dataset; 13 designs"
+  },
+  {
+   "name": "band_integral_m_per_N_hz_rel_rmse_test",
+   "value": 0.06358027888570326,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the test designs, against the modal FE solve that produced the whole dataset; 5 designs"
+  },
+  {
+   "name": "band_integral_m_per_N_hz_rel_rmse_extrapolation",
+   "value": 0.020828819706323876,
+   "unit": "",
+   "how": "relative RMSE of the gp surrogate on the extrapolation designs, against the modal FE solve that produced the whole dataset; 13 designs"
+  },
+  {
+   "name": "frf_db_rel_l2_test",
+   "value": 0.018828671308643862,
+   "unit": "",
+   "how": "mean over the test designs of ||predicted curve - measured curve|| / ||measured||, on the 601-point frequency grid (5 designs, pod_gp)"
+  },
+  {
+   "name": "frf_db_rmse_test",
+   "value": 2.012042853990966,
+   "unit": "dB",
+   "how": "RMSE of the predicted 20 log10|H| curve on the test designs, whole band"
+  },
+  {
+   "name": "frf_db_rel_l2_extrapolation",
+   "value": 0.027729433313862555,
+   "unit": "",
+   "how": "mean over the extrapolation designs of ||predicted curve - measured curve|| / ||measured||, on the 601-point frequency grid (13 designs, pod_gp)"
+  },
+  {
+   "name": "frf_db_rmse_extrapolation",
+   "value": 3.1879819504469933,
+   "unit": "dB",
+   "how": "RMSE of the predicted 20 log10|H| curve on the extrapolation designs, whole band"
+  },
+  {
+   "name": "frf_db_curve_peak_rel_error_test",
+   "value": 0.03521449938178687,
+   "unit": "",
+   "how": "mean over the test designs of |the frequency where the predicted curve is largest - the same frequency on the solver's curve| / that frequency; a surrogate of the curve has to place the resonance, not only predict it"
+  },
+  {
+   "name": "frf_db_curve_peak_rel_error_extrapolation",
+   "value": 0.06301341016353568,
+   "unit": "",
+   "how": "mean over the extrapolation designs of |the frequency where the predicted curve is largest - the same frequency on the solver's curve| / that frequency; a surrogate of the curve has to place the resonance, not only predict it"
+  },
+  {
+   "name": "designs_solved",
+   "value": 48.0,
+   "unit": "",
+   "how": "designs of the space-filling plan whose modal solve returned a response curve"
+  },
+  {
+   "name": "seconds_per_design",
+   "value": 0.9308407544382741,
+   "unit": "s",
+   "how": "mean wall time of one design: mesh, modes by shift-invert, 601-point FRF (one core)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "peak_freq_hz: APPROVED on gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "{\"checks\": []}",
+   "kind": "sanity"
+  },
+  {
+   "name": "peak_amp_m_per_N: APPROVED on gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "{\"checks\": []}",
+   "kind": "sanity"
+  },
+  {
+   "name": "band_integral_m_per_N_hz: APPROVED on gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "{\"checks\": []}",
+   "kind": "sanity"
+  },
+  {
+   "name": "frf_db: APPROVED on pod_gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "{\"checks\": []}",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_freq_hz/gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_freq_hz/mlp_ensemble",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_freq_hz/quadratic",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_amp_m_per_N/gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_amp_m_per_N/mlp_ensemble",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: peak_amp_m_per_N/quadratic",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: band_integral_m_per_N_hz/gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: band_integral_m_per_N_hz/mlp_ensemble",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: band_integral_m_per_N_hz/quadratic",
+   "passed": false,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[\"band_integral_m_per_N_hz_falls_with_thickness\"]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: frf_db/pod_gp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: frf_db/pod_mlp",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  },
+  {
+   "name": "physics checks: frf_db/pod_rbf",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "[]",
+   "kind": "sanity"
+  }
+ ],
+ "files": {
+  "figures": [
+   "results/nvh_bracket.png"
+  ],
+  "videos": [],
+  "viewers": [],
+  "data": [
+   "results/nvh_bracket.json",
+   "results/nvh_bracket.ledger.json"
+  ]
+ },
+ "links": {
+  "guide": "docs/guides/nvh.md",
+  "script": "examples/nvh_bracket/run.py"
+ },
+ "references": [
+  "Blevins, Formulas for Natural Frequency and Mode Shape (1979), table 8-1",
+  "Chopra, Dynamics of Structures, 4th ed. (2012), sec. 11.4 and 13.4"
+ ],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "cb98ccfdd",
+  "created": "2026-12-11T14:57:33Z",
+  "seconds": 119.6,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "cinema": {},
+ "quality": {}
+}

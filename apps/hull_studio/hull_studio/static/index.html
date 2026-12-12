@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PINNeAPPle Hull Studio</title>
+  <link rel="stylesheet" href="/shared/app.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Hull Studio</h1>
+  <p class="lede">Descreva o casco e a condição. A conversa monta o caso, executa os fluxos e devolve o campo de
+    pressão, o atrito, o padrão de ondas, o parecer do VeriPhysics -- e o que falta para o número valer.</p>
+  <span class="badge" id="mode">carregando…</span>
+</header>
+<main class="split">
+  <section class="card chat">
+    <h2>Conversa</h2>
+    <div id="transcript" class="transcript" aria-live="polite"></div>
+    <form id="say" class="say">
+      <input id="msg" type="text" autocomplete="off" placeholder="ex.: casco Wigley a Fr 0,27, quero ver a onda"
+             aria-label="mensagem">
+      <button id="send" type="submit">Enviar</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <p class="meta" id="slots"></p>
+  </section>
+
+  <section class="card view">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-pane="pane-3d" type="button">3-D</button>
+      <button class="tab" data-pane="pane-report" type="button">Relatório</button>
+      <button class="tab" data-pane="pane-parecer" type="button">Parecer</button>
+      <button class="tab" data-pane="pane-next" type="button">Próximos passos</button>
+    </div>
+    <div id="pane-3d" class="pane active">
+      <div id="empty3d" class="empty">
+        <p>A visão 3-D aparece aqui quando houver um resultado: o casco com Cp e Cf, e a superfície livre em cima.</p>
+      </div>
+      <iframe id="scene" title="visão 3-D" hidden></iframe>
+    </div>
+    <div id="pane-report" class="pane">
+      <div class="empty"><p>O relatório da execução (figuras, tabelas e o que foi medido) abre aqui.</p></div>
+      <iframe id="report" title="relatório" hidden></iframe>
+    </div>
+    <div id="pane-parecer" class="pane">
+      <div class="empty"><p>O parecer do VeriPhysics: o que a evidência sustenta, e o que não sustenta.</p></div>
+      <iframe id="parecer" title="parecer" hidden></iframe>
+    </div>
+    <div id="pane-next" class="pane">
+      <div class="empty"><p>Os próximos passos, com o porquê e o custo de cada um.</p></div>
+      <div id="next" hidden></div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

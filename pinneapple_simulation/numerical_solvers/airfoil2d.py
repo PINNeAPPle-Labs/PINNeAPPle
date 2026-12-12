@@ -39,6 +39,8 @@ __all__ = [
     "solver_summary", "read_history", "read_coefficients", "read_probes",
 ]
 
+from .external_flow import foam_bashrc  # noqa: E402  (one place decides where OpenFOAM is)
+
 FOAM_BASHRC = os.environ.get("FOAM_BASHRC", "/usr/share/openfoam/etc/bashrc")
 HDR = ("FoamFile\n{\n    version 2.0;\n    format ascii;\n    class %s;\n    object %s;\n}\n")
 
@@ -400,13 +402,13 @@ relaxationFactors
 
 def foam_available() -> bool:
     """Whether a shell that sources ``FOAM_BASHRC`` finds the solver and the mesh checker."""
-    r = subprocess.run(["bash", "-lc", f'source "{FOAM_BASHRC}" >/dev/null 2>&1; command -v simpleFoam checkMesh'],
+    r = subprocess.run(["bash", "-lc", f'source "{foam_bashrc()}" >/dev/null 2>&1; command -v simpleFoam checkMesh'],
                        capture_output=True, text=True)
     return r.returncode == 0
 
 
 def _sh(cmd: str, cwd: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["bash", "-lc", f'source "{FOAM_BASHRC}" >/dev/null 2>&1; cd "{cwd}" && {cmd}'],
+    return subprocess.run(["bash", "-lc", f'source "{foam_bashrc()}" >/dev/null 2>&1; cd "{cwd}" && {cmd}'],
                           capture_output=True, text=True)
 
 

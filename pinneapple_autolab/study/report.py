@@ -5,7 +5,8 @@ data) and, through :mod:`pinneapple_veriphysics.evidence_package`, a zip with ev
     pkg = evidence_package("Ahmed body", ["results/dataset/ahmed_body.json", "results/benchmark_table.csv"], "results/evidence.zip")
 
 A section is ``{"title", "text"?, "table"?: {"columns": [...], "rows": [[...]]}, "figures"?: [path, ...],
-"decision"?: "APPROVED" | "REVIEW" | "REJECT"}``. Numbers come from the study's JSON files; the report adds none.
+"decision"?: "APPROVED" | "REVIEW" | "REJECT", "html"?: "<...>"}``. The ``html`` block is inserted as given -- it is
+how a viewer (an iframe onto a scene page) gets into the report, and it is the caller's markup, not escaped. Numbers come from the study's JSON files; the report adds none.
 """
 from __future__ import annotations
 
@@ -64,6 +65,8 @@ def write_report(title: str, sections: Sequence[Mapping[str, Any]], out: str, *,
             parts.append("<table><thead><tr>" + "".join(f"<th>{_h.escape(c)}</th>" for c in t["columns"])
                          + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{_cell(v)}</td>" for v in r)
                                                             + "</tr>" for r in t["rows"]) + "</tbody></table>")
+        if s.get("html"):
+            parts.append(str(s["html"]))
         figs = s.get("figures") or []
         if figs:
             parts.append("<div class=figs>")

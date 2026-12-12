@@ -195,6 +195,7 @@
     "tests/test_app_heatsink_inverse_ai.py",
     "tests/test_app_helio_tfc.py",
     "tests/test_app_helpers.py",
+    "tests/test_app_hull_studio.py",
     "tests/test_app_helpers_in_library.py",
     "tests/test_app_identifiability_lab.py",
     "tests/test_app_inverse_studio.py",

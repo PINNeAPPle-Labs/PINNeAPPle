@@ -16,6 +16,18 @@ O estudo de refino (``estudo_de_refino``) monta as três malhas que alimentam o 
     [m["nome"] for m in detectar() if m["disponivel"]]
     plano = estudo_de_refino(caso_base, niveis=(0, 1, 2))     # 3 malhas, razão 2, para o GCI
 
+Três módulos fecham o ciclo entre "a malha foi gerada" e "a malha serve" (issue #2024), em inglês como o resto da
+camada nova:
+
+- :mod:`.quality` — o **portão**: ``MeshQualityGate`` recebe um relatório (``report_from_gmsh``,
+  ``report_from_checkmesh``, ``report_from_mesh``) e devolve ``pass`` / ``review`` / ``fail`` com um achado por métrica;
+  ``gate.require(...)`` levanta ``MeshQualityError`` em ``fail``. Os limites saem de ``pinneapple_data.cae.quality
+  .METRICS`` — não há tabela nova de limiares;
+- :mod:`.convergence` — a **independência de malha**: ``mesh_independence`` classifica a família (convergiu, oscilou,
+  fora da faixa assintótica) e diz se o GCI cabe na tolerância da grandeza, reusando o GCI de ``mesh_adequacy``;
+- :mod:`.manifest` — o **manifesto**: SHA-256 de cada entrada e saída, parâmetros, decisão do portão e proveniência,
+  com versão de esquema e ``verify_manifest`` que confere os bytes depois.
+
 Os caminhos de CAD → malha continuam nos módulos que já existiam: ``pinneapple_design.fitmesh`` (gmsh/snappy a partir
 de um CAD paramétrico) e ``pinneapple_simulation.pipelines.freecad_openfoam`` (caso pronto a partir de STL). Este pacote
 é a camada de baixo — dicionários e detecção — usada por eles e disponível para quem quer montar a malha à mão.
@@ -26,13 +38,43 @@ import shutil
 from pathlib import Path
 
 from .blockmesh import Caixa, dict_blockmesh
+from .convergence import CLASSIFICATIONS, mesh_independence
+from .manifest import (
+    MANIFEST_VERSION,
+    build_manifest,
+    file_record,
+    load_manifest,
+    manifest_digest,
+    verify_manifest,
+    write_manifest,
+)
+from .quality import (
+    DEFAULT_LIMITS,
+    Decision,
+    Finding,
+    Limit,
+    MeshQualityError,
+    MeshQualityGate,
+    physical_groups,
+    report_from_checkmesh,
+    report_from_gmsh,
+    report_from_mesh,
+)
 from .refine import RefinoCaixa, aplicar_refino, dict_refinemesh, dict_toposet
 from .registry import CATALOGO, FerramentaMalha, bashrc_padrao, detectar, disponiveis, tem
 from .snappy import Geometria, Refino, SnappyConfig
 
 __all__ = ["Caixa", "dict_blockmesh", "Geometria", "Refino", "SnappyConfig", "FerramentaMalha", "CATALOGO",
            "RefinoCaixa", "dict_toposet", "dict_refinemesh", "aplicar_refino",
-           "detectar", "disponiveis", "tem", "bashrc_padrao", "estudo_de_refino", "nivel_para_resolver"]
+           "detectar", "disponiveis", "tem", "bashrc_padrao", "estudo_de_refino", "nivel_para_resolver",
+           # quality gate (#2024)
+           "DEFAULT_LIMITS", "Decision", "Finding", "Limit", "MeshQualityError", "MeshQualityGate", "physical_groups",
+           "report_from_checkmesh", "report_from_gmsh", "report_from_mesh",
+           # mesh independence (#2024)
+           "CLASSIFICATIONS", "mesh_independence",
+           # manifest (#2024)
+           "MANIFEST_VERSION", "build_manifest", "file_record", "load_manifest", "manifest_digest", "verify_manifest",
+           "write_manifest"]
 
 
 def nivel_para_resolver(delta_x_fundo: float, delta_x_alvo: float) -> int:

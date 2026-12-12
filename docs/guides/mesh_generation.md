@@ -13,6 +13,10 @@ out = generate_mesh("cylinder", [0.5, 1.0], h=0.08,
 out["element_counts"], out["sicn_min"], out["volume"]     # {'tetra': 6678, 'wedge': 6066}, 0.017, 0.7810 m3
 ```
 
+> The numbers above come from the gmsh named in *Measured*, not from the pip wheel. On gmsh 4.15.2 (pip, macOS) this
+> exact call can end in the layer-overlap `ValueError` described under *Limits*; `first_layer: 0.005` meshes it there
+> (7113 tetrahedra + 5934 wedges, SICN min 0.067).
+
 ![Half cut of the cylinder mesh: three prism layers at the walls, tetrahedra inside, coloured by SICN](img/mesh_generation_cylinder.png)
 
 More pictures are in `docs/assets/mesh/`: a box, a sphere, local refinement, 2-D meshes with wall layers, an STL
@@ -155,4 +159,192 @@ These numbers come from the Debian gmsh used for development. The tests also pas
 - **STL refinement.** `refine` on an STL works only with a boundary layer, because without one the existing
   `mesh_from_surface` meshes it and takes no size field. For local refinement, use STEP / IGES.
 - **Linear elements only.** Elements are first order.
-- **No named boundary groups.** The `.msh` has no physical groups for inlet, wall and so on.
+- **No named boundary groups.** `generate_mesh` writes no physical groups for inlet, wall and so on. The gate below
+  reads them when something else (or a later step) has written them, and can require them.
+
+## The quality gate
+
+The mesher says what it measured; the gate says whether it is good enough, and refuses when it is not.
+`pinneapple_simulation.meshing.MeshQualityGate` takes a *report* — one shape, whichever mesher produced it — and
+returns a `Decision` with one `Finding` per metric: the value, the thresholds it was compared with, and the verdict.
+
+```python
+from pinneapple_design.geometry.mesh.generate import generate_mesh
+from pinneapple_simulation.meshing import MeshQualityGate, report_from_gmsh
+
+out = generate_mesh("cylinder", [0.5, 2.0], h=0.2, out_dir="mesh")      # 1053 elements
+decision = MeshQualityGate().check(report_from_gmsh(out))
+decision.verdict                 # 'pass'
+print(decision.explain())
+# pass: 2 metric(s) inside the limits
+#   [pass] Edge ratio [edge_ratio] = 2.55533  (review > 20)
+#   [pass] Element quality (minSICN) [element_quality] = 0.306145  (review < 0.1, fail < 0)
+```
+
+| verdict | what it means | what to do |
+|---|---|---|
+| `pass` | every metric was measured and every one is inside its threshold | run the case |
+| `review` | nothing failed, but something is inside the warning band — or a metric a `pass` needs was never measured | read the findings; `require()` does **not** raise |
+| `fail` | at least one metric is outside its threshold, or a required boundary tag is missing | `require()` raises `MeshQualityError` carrying every finding |
+
+`require()` is the line a pipeline puts before the solver: it never raises on a `review` (a review is a question for
+a person, not a refusal) and always raises on a `fail`. An **empty report is a `review`, never a `pass`** — "nobody
+measured it" is not "it is fine", the same rule `mesh_adequacy.verificar` applies with `ok = None`.
+
+A real mesh that comes out at `review` is the boundary-layer cylinder, and it is review for a reason:
+
+```python
+out = generate_mesh("cylinder", [0.5, 2.0], h=0.2,
+                    boundary_layer={"first_layer": 0.01, "n_layers": 3})   # 1093 tetra + 1734 wedges
+MeshQualityGate().check(report_from_gmsh(out)).verdict      # 'review'
+# [review] Edge ratio [edge_ratio] = 30.3251  (review > 20)          -- 10 mm prisms next to 200 mm tetrahedra
+# [review] Element quality (minSICN) [element_quality] = 0.0622991  (review < 0.1, fail < 0)  -- thin prisms at the rim
+```
+
+That is a correct mesh for a boundary layer and a bad one for a finite-element solve; the gate does not decide which
+case it is, it says both things and leaves the judgement where it belongs.
+
+### A real fail
+
+The gate is not there for a mesh someone had to corrupt by hand. On gmsh 4.15.2 this call leaves one element with a
+negative `minSICN` in a mesh of 7026 tetrahedra and 3956 wedges, and the gate refuses the mesh gmsh itself was happy
+with:
+
+```python
+out = generate_mesh("cylinder", [0.5, 1.0], h=0.08,
+                    boundary_layer={"first_layer": 0.01, "n_layers": 2, "growth": 1.2})
+decision = MeshQualityGate().check(report_from_gmsh(out))
+decision.verdict                     # 'fail'
+decision.explain()
+# fail: 1 of 2 metric(s) outside the limit
+#   [fail] Element quality (minSICN) [element_quality] = -0.00179462  (review < 0.1, fail < 0)
+MeshQualityGate().require(report_from_gmsh(out))     # raises MeshQualityError
+```
+
+A negative `minSICN` is an element with the wrong sign: no solver gets a usable answer from it, and nothing else in the
+tool reports it as an error — `generate_mesh` returns it successfully.
+
+### Where the limits come from
+
+The thresholds are not new numbers. They are `pinneapple_data.cae.quality.METRICS`, the table that already states
+each threshold *and its source*: non-orthogonality 70 / 85° and skewness 4 / 20 from OpenFOAM `checkMesh`, element
+skewness 0.9 / 0.98 from the ANSYS meshing guideline, scaled Jacobian 0.2 / 0 from the Verdict library, edge ratio 20
+from the common FEA guideline. Two entries are added because that table has nothing for them: gmsh's `minSICN`, whose
+threshold is `generate.SICN_WARN` — the same number `generate_mesh` already uses — and checkMesh's failed-check count.
+A gate with its own opinion of what "good" is would be worse than no gate: it would let the library disagree with
+itself in two places.
+
+`MeshQualityGate(limits={...})` overrides one entry at a time and keeps the rest, and `MeshQualityGate.from_snappy(cfg)`
+derives the non-orthogonality and skewness limits **from the `snappyHexMeshDict` the mesh will be built with**, so a
+mesh snappy would refuse to write cannot pass the gate afterwards.
+
+### Reports: one per route
+
+| builder | input | what it can measure |
+|---|---|---|
+| `report_from_gmsh(out)` | the dict `generate_mesh` returns | `element_quality` (minSICN), `edge_ratio`; plus the physical groups of the `.msh` as boundary tags |
+| `report_from_checkmesh(log)` | a `checkMesh` log, text or path | non-orthogonality, skewness, aspect ratio, patches, checkMesh's own `Failed N mesh checks` |
+| `report_from_mesh(points, cells)` | elements in memory, `{"tetra": ...}` | scaled Jacobian, element skewness, edge ratio, and the watertightness of a volume mesh's boundary or of a shell |
+
+`report_from_checkmesh` keeps checkMesh's verdict instead of overruling it: the three maxima can be inside the gate's
+limits while a check the gate does not model failed, and that mesh is still a `fail`.
+
+```python
+from pinneapple_simulation.meshing import Geometria, SnappyConfig, report_from_checkmesh
+
+gate = MeshQualityGate.from_snappy(SnappyConfig(geometrias=[Geometria("canal", "canal.stl")]))
+decision = gate.require(report_from_checkmesh("caso/log.checkMesh"))   # raises on what snappy would not accept
+decision.verdict, decision.mesher                                      # 'pass', 'openfoam-checkmesh'
+```
+
+`report_from_mesh` is the one for a mesh that is not on disk yet, and the only one that can answer the watertight
+question for a volume mesh: every boundary face has to belong to a closed, manifold surface, so one missing triangle is
+a hole the solver leaks through, and it is reported as a `fail` and not as a bad ratio.
+
+`require_tags=("wall", "inlet")` turns boundary tags into a condition: the tags are OpenFOAM patch names (from the
+checkMesh patch table) or gmsh physical groups (from the `.msh`, read by `physical_groups`); a case that names a patch
+the mesh does not have does not start, and the gate says which name is missing.
+
+## Mesh independence: is the answer still moving?
+
+A clean mesh can still be too coarse for the number it is being used to report. Three meshes are the minimum, and
+`mesh_independence` takes the values, classifies what the family did, and states the fine-mesh GCI against **the
+tolerance of this quantity** — 5 % is a convention, not a rule.
+
+```python
+from pinneapple_simulation.meshing import mesh_independence
+
+study = mesh_independence([
+    {"name": "coarse", "cells": 8_000,   "value": 7.62},
+    {"name": "medium", "cells": 64_000,  "value": 7.20},
+    {"name": "fine",   "cells": 512_000, "value": 7.05},
+], tolerance=0.02)
+study["classification"]   # 'converged'
+study["p"], study["gci"]  # 1.485, 0.0148   -- observed order, fine-mesh GCI
+study["recommended"]      # {'name': 'medium', 'cells': 64000, 'error': 0.0093, ...}
+```
+
+| classification | what the family did |
+|---|---|
+| `converged` | monotonic, and the fine-mesh GCI is inside the tolerance |
+| `not_converged` | monotonic, but the fine mesh is still outside it: refine once more, or quote the GCI with the number |
+| `oscillatory` | the values go up and down: the GCI formula does not apply, and neither does the fine-mesh value |
+| `no_asymptotic_range` | the observed order is not positive: the extrapolated value means nothing |
+| `indistinguishable` | the two finest meshes agree to within rounding: nothing is left to converge |
+
+The calculation is `pinneapple_analysis.validation.mesh_adequacy.indice_convergencia` — the module this package's own
+documentation already pointed the refinement study at — so the meshing path is a consumer of the library's GCI and not
+another copy of it. What this adds is the hierarchy (representative
+size per mesh, the refinement ratios, each level's relative error against the extrapolated value), the tolerance, and
+`recommended`: the **coarsest** mesh whose error is inside it, which is the mesh to run the campaign on.
+
+The ratios come from the plan when there is one, so a study is reproducible from the case it was made from:
+
+```python
+from pinneapple_simulation.meshing import estudo_de_refino
+
+plan = estudo_de_refino("caso", niveis=(0, 1, 2), destino="familia")   # three cases, 2x apart; not yet run
+plan["razoes"]                                                        # [2.0, 2.0]
+study = mesh_independence([{"name": "malha_0", "cells": 1_000, "value": 7.62},
+                           {"name": "malha_1", "cells": 8_000, "value": 7.20},
+                           {"name": "malha_2", "cells": 64_000, "value": 7.05}],
+                          tolerance=0.05, razoes=plan["razoes"])
+study["classification"], study["gci"]                                 # 'converged', ...
+```
+
+## The manifest: every byte, hashed
+
+A mesh is an artifact, and the question asked of it a year later is "is this the mesh the number came from?".
+`build_manifest` answers it with SHA-256 over every input and every output, plus the parameters, the gate's decision,
+the refinement hierarchy and a complete `pinneapple_data.provenance` record — the same minimal record every other
+artifact in the library carries.
+
+```python
+from pinneapple_simulation.meshing import build_manifest, verify_manifest, write_manifest
+
+out = generate_mesh("box.step", h=0.1, out_dir="mesh_out")
+report = report_from_gmsh(out)
+manifest = build_manifest("unit-box", mesher="gmsh",
+                          inputs=["box.step"], outputs=[out["files"]["msh"]],
+                          parameters={"geometry": "box.step", "h": 0.1},
+                          report=report, decision=MeshQualityGate().check(report))
+write_manifest(manifest, "mesh_out/mesh.manifest.json")
+
+manifest["manifest_version"]              # 1
+manifest["inputs"][0]["sha256"]           # 'sha256:...' of box.step
+manifest["provenance"]["mesh"]            # {'cells': ..., 'sha256': ...}
+verify_manifest(manifest)                 # [] -- every file is still the one that was hashed
+```
+
+The manifest is versioned (`manifest_version`), and so is its content: `verify_manifest` reports a manifest from a
+newer version instead of half-reading it, reports a file that is gone or changed since it was hashed, and reports a
+manifest whose own `digest` — the SHA-256 of its canonical bytes — no longer matches its body, which is how an edited
+manifest is caught.
+
+## Interface
+
+The API is the interface: there is no `pinneapple mesh` subcommand to keep in step with three signatures. `gmsh` is
+needed for `generate_mesh` and for `report_from_gmsh` on a fresh mesh; OpenFOAM (`checkMesh`) is needed to produce the
+log that `report_from_checkmesh` reads, but not to read it — the parser is tested on logs committed as fixtures. The
+tests are `tests/test_mesh_quality_gate.py`, and the three `checkMesh` logs under `tests/fixtures/mesh/` are real
+OpenFOAM v2606 output from a case built with this package's own `Caixa` and `dict_blockmesh`.

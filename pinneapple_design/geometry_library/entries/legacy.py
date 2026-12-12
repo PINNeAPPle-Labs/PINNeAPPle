@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..core import FRAME_VEHICLE, GeometrySpec, Param, Source, register
+from ..core import FRAME_VEHICLE, Constraint, GeometrySpec, Param, Source, register
 from ._adapt import bodies_from_items, close_sheets, drop_degenerate
 
 AIRBUS_AC = ("Airbus (2023). A320 Aircraft Characteristics - Airport and Maintenance Planning, Rev. 41, section 2-2 "
@@ -145,6 +145,12 @@ register(GeometrySpec(
 
 
 # ============================================================================================ formula car
+def _flap_opens_the_slot(wing_aoa, flap_aoa):
+    """The flap hangs off the main plane's trailing edge (``FormulaCar._front_wing`` / ``_rear_wing``): at less
+    deflection than the plane it closes the slot instead of opening it."""
+    return flap_aoa > wing_aoa
+
+
 def _f1(p, res):
     from pinneapple_design.geometry.vehicles3d import FormulaCar
     car = FormulaCar(wheelbase=p["wheelbase"], ride_height=p["ride_height"], front_wing_aoa=p["front_wing_aoa"],
@@ -192,6 +198,13 @@ register(GeometrySpec(
                     estimate=True)],
     physics=["ground-effect aerodynamics (downforce, floor and diffuser)", "wake / dirty-air studies for following",
              "DRS open / closed drag delta", "tyre-wake interaction"],
+    constraints=[
+        Constraint("front_flap_opens_the_slot", ("front_wing_aoa", "front_flap_aoa"), _flap_opens_the_slot,
+                   "the front flap must be more deflected than the main plane it hangs from, or it closes the slot "
+                   "instead of opening it"),
+        Constraint("rear_flap_opens_the_slot", ("rear_wing_aoa", "rear_flap_aoa"), _flap_opens_the_slot,
+                   "the rear flap must be more deflected than the main plane it hangs from"),
+    ],
     materials=_vehicle_materials, tags=("motorsport", "ground effect"), camera={"azimuth": 230.0, "elevation": 20.0},
     max_triangles={"light": 26000, "fine": 400000},
     legacy="pinneapple_design.geometry.vehicles3d.FormulaCar",

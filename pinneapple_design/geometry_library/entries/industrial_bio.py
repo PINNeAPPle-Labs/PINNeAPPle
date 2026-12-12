@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from .. import kit, meshops
-from ..core import Body, GeometrySpec, Param, Source, register
+from ..core import Body, Constraint, GeometrySpec, Param, Source, register
 
 
 # ============================================================================================ shared helpers
@@ -121,6 +121,20 @@ def _pin_fin_build(p, res):
     return bodies
 
 
+# ============================================================================================ 1. pin-fin heat sink
+
+def _pins_clear_the_pitch(pin_diameter, pin_aspect, pin_shape, pitch):
+    """Pins sit on a square grid of ``pitch``; the footprint across x is the diameter, or ``pin_aspect`` times it for
+    an elliptic pin (the builder clamps that axis at 0.9 pitch, which is the merge it is avoiding)."""
+    major = pin_diameter * (pin_aspect if pin_shape == "elliptic" else 1.0)
+    return max(pin_diameter, major) < pitch
+
+
+def _source_pad_under_the_base(source_size, base_length, base_width):
+    """The copper pad is drawn centred under the base plate; it must not stick out of it."""
+    return source_size <= min(base_length, base_width)
+
+
 register(GeometrySpec(
     name="pin_fin_heatsink", title="Pin-fin heat sink", category="thermal",
     description=("Electronics pin-fin heat sink: a 60 x 60 x 5 mm aluminium base plate carrying an in-line (or "
@@ -153,6 +167,14 @@ register(GeometrySpec(
     physics=["conjugate heat transfer (pins + base, heat source)", "forced convection and pressure drop across "
              "pin arrays (inline vs staggered)", "flow bypass and fin-efficiency studies",
              "thermal design optimisation (pin diameter / pitch / height)"],
+    constraints=[
+        Constraint("pins_clear_the_pitch", ("pin_diameter", "pin_aspect", "pin_shape", "pitch"),
+                   _pins_clear_the_pitch,
+                   "the pin footprint across the pitch (the diameter, times pin_aspect for an elliptic pin) must stay "
+                   "below the pitch, or neighbouring pins touch and merge into one body"),
+        Constraint("source_pad_under_the_base", ("source_size", "base_length", "base_width"),
+                   _source_pad_under_the_base, "the heat-source pad must fit under the base plate"),
+    ],
     materials={"heatsink_al": {"color": [0.80, 0.81, 0.83], "metallic": 1.0, "roughness": 0.32},
                "heater_copper": {"color": [0.85, 0.50, 0.32], "metallic": 1.0, "roughness": 0.3}},
     tags=("electronics cooling", "pin fin", "heat sink"),
@@ -300,6 +322,18 @@ def _impeller_build(p, res):
     return bodies
 
 
+# ============================================================================================ 2. centrifugal impeller
+
+def _eye_inside_the_outlet(eye_diameter, outlet_diameter):
+    """The eye is the front shroud's inner diameter: it has to leave a shroud annulus inside the outlet diameter."""
+    return eye_diameter < outlet_diameter
+
+
+def _keyway_fits_the_bore(keyway_width, keyway_depth, bore_diameter):
+    """A DIN 6885 keyway is cut into the bore: the width has to stay inside the bore, the depth inside the hub."""
+    return keyway_width < bore_diameter and keyway_depth < 0.5 * bore_diameter
+
+
 register(GeometrySpec(
     name="centrifugal_impeller", title="Closed centrifugal pump impeller", category="turbomachinery",
     description=("Closed (shrouded) centrifugal pump impeller of the ERCOFTAC test-case size: D2 = 420 mm, 7 "
@@ -334,6 +368,13 @@ register(GeometrySpec(
     physics=["pump performance (head, efficiency) with frozen-rotor / sliding-mesh CFD",
              "impeller-diffuser interaction and unsteady blade loading", "cavitation at the blade leading edge",
              "rotordynamic and structural (FEA) analysis of the impeller"],
+    constraints=[
+        Constraint("eye_inside_the_outlet", ("eye_diameter", "outlet_diameter"), _eye_inside_the_outlet,
+                   "the suction eye must stay smaller than the outlet diameter, or the front shroud has no annulus "
+                   "left to close the impeller"),
+        Constraint("keyway_fits_the_bore", ("keyway_width", "keyway_depth", "bore_diameter"), _keyway_fits_the_bore,
+                   "the keyway must stay inside the bore (width below the bore diameter, depth below half of it)"),
+    ],
     materials={"cast_bronze": {"color": [0.72, 0.53, 0.33], "metallic": 1.0, "roughness": 0.38},
                "cast_bronze_blade": {"color": [0.78, 0.60, 0.38], "metallic": 1.0, "roughness": 0.32}},
     tags=("pump", "impeller", "turbomachinery", "ERCOFTAC"),
@@ -347,6 +388,15 @@ MELBOURNE = ("Melbourne, W.H. (1980). Comparison of measurements on the CAARC st
              "https://doi.org/10.1016/0167-6105(80)90023-9")
 
 _FACADES = ["facade_concrete", "facade_brick", "facade_beige", "facade_dark", "facade_white"]
+
+#: the surroundings sit on this street grid [m]
+CITY_PITCH = 55.0
+
+
+def _ground_disc_covers_the_block(ground_radius, width, depth):
+    """The urban block is laid out on a ``CITY_PITCH`` square grid and the lots beyond the disc are dropped, so the
+    disc has to reach at least one lot out from the tower's half diagonal."""
+    return ground_radius >= 0.5 * math.hypot(width, depth) + CITY_PITCH
 
 
 def _caarc_build(p, res):
@@ -385,7 +435,7 @@ def _caarc_build(p, res):
     Rg = p["ground_radius"]
     if p["surroundings"]:
         rng = np.random.default_rng(p["seed"])
-        pitch = 55.0
+        pitch = CITY_PITCH
         nlot = int(Rg // pitch) + 1
         clear = 0.5 * math.hypot(B, D) + 35.0
         city = []
@@ -462,6 +512,12 @@ register(GeometrySpec(
     physics=["mean and fluctuating wind pressures on a tall building (CAARC benchmark)",
              "along / across-wind base moments and vortex shedding", "LES of the atmospheric boundary layer with "
              "urban roughness", "pedestrian-level wind comfort around the tower"],
+    constraints=[
+        Constraint("ground_disc_covers_the_block", ("ground_radius", "width", "depth"),
+                   _ground_disc_covers_the_block,
+                   "the turntable disc must carry at least one 55 m lot of surroundings around the tower (lots "
+                   "beyond the disc are dropped, so a smaller disc silently gives an isolated building)"),
+    ],
     materials={"glass_curtain": {"color": [0.10, 0.16, 0.22], "metallic": 0.3, "roughness": 0.06, "clearcoat": 1.0},
                "glass_window": {"color": [0.08, 0.11, 0.15], "metallic": 0.2, "roughness": 0.08, "clearcoat": 1.0},
                "facade_panel": {"color": [0.80, 0.80, 0.78], "metallic": 0.1, "roughness": 0.5},

@@ -2,8 +2,9 @@
 
 A library entry is a :class:`GeometrySpec`: a builder ``fn(p, res) -> list[Body]`` (``p`` the physical parameters
 with defaults filled in, ``res`` a resolution multiplier set by the level of detail), the documented parameters with
-ranges, the documented overall dimensions, the reference frame, the sources of the real-world numbers and the
-intended physics uses. Entries register themselves on import (``entries/``).
+ranges, the documented relations between parameters (:class:`Constraint`), the documented overall dimensions, the
+reference frame, the sources of the real-world numbers and the intended physics uses. Entries register themselves on
+import (``entries/``).
 """
 from __future__ import annotations
 
@@ -61,6 +62,76 @@ class Param:
         return d
 
 
+def _show(value: Any) -> str:
+    """One parameter value as a reader expects it: a number with six significant digits, anything else as ``repr``."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return repr(value)
+    return f"{value:.6g}"
+
+
+@dataclass(frozen=True)
+class Constraint:
+    """A relation between two or more parameters that a single :class:`Param` range cannot express.
+
+    ``params`` names the parameters the relation reads (so :func:`info` can list them and :func:`register` can refuse a
+    typo); ``check`` is called with their values **in that order** and returns ``True`` when the combination is
+    admissible; ``doc`` says what the entry promises and why, and is the first half of the error message. A callable
+    defined at module level (or :func:`operator.lt` and friends) keeps the constraint picklable, so a study can ship
+    the specs to worker processes:
+
+        Constraint("rib_thinner_than_the_plate", ("rib_thickness", "plate_thickness"), operator.lt,
+                   "the rib must be thinner than the plate it stands on")
+
+    ``build`` evaluates every constraint of the entry before the builder runs (see
+    :meth:`GeometrySpec.check_constraints`), so a violated combination never reaches the geometry kernel.
+    """
+    name: str
+    params: tuple[str, ...]
+    check: Callable[..., bool]
+    doc: str = ""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "params", tuple(self.params))         # accept a list from a caller
+        if not isinstance(self.name, str) or not self.name.isidentifier():
+            raise ValueError(f"constraint name {self.name!r} must be a Python identifier")
+        if not self.params:
+            raise ValueError(f"constraint '{self.name}': name the parameters it reads (params=...)")
+        if not all(isinstance(k, str) and k for k in self.params):
+            raise ValueError(f"constraint '{self.name}': params must be parameter names, got {self.params!r}")
+        if not callable(self.check):
+            raise TypeError(f"constraint '{self.name}': check must be callable (values -> bool)")
+        if not self.doc.strip():
+            raise ValueError(f"constraint '{self.name}': say what the relation is and why it matters (doc=...)")
+
+    def values(self, params: dict[str, Any]) -> tuple[Any, ...]:
+        """The values this constraint reads, in the order ``check`` takes them."""
+        missing = [k for k in self.params if k not in params]
+        if missing:
+            raise KeyError(f"constraint '{self.name}' reads {missing}, which are not in the parameter dictionary")
+        return tuple(params[k] for k in self.params)
+
+    def satisfied(self, params: dict[str, Any]) -> bool:
+        return bool(self.check(*self.values(params)))
+
+    def describe(self, params: dict[str, Any], units: dict[str, str] | None = None) -> str:
+        """``pin_diameter=0.003 m, pitch=0.002 m``: the parameters and the values the caller passed."""
+        units = units or {}
+        out = []
+        for k in self.params:
+            unit = units.get(k, "")
+            out.append(f"{k}={_show(params[k])}" + (f" {unit}" if unit and not isinstance(params[k], bool) else ""))
+        return ", ".join(out)
+
+    def violation(self, params: dict[str, Any], units: dict[str, str] | None = None) -> str | None:
+        """``None`` when the relation holds; otherwise one sentence: what the entry promises, and what it got."""
+        if self.satisfied(params):
+            return None
+        return f"{self.doc.strip()} (got {self.describe(params, units)})"
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "params": list(self.params), "doc": self.doc}
+
+
 @dataclass(frozen=True)
 class Source:
     """Where a real-world number comes from. ``estimate=True`` flags a value chosen by eye or by engineering
@@ -110,6 +181,7 @@ class GeometrySpec:
     frame: str
     sources: Sequence[Source]
     physics: Sequence[str]
+    constraints: Sequence[Constraint] = ()                  # relations the single-parameter ranges cannot express
     materials: Any = field(default_factory=dict)          # dict, or a callable returning one (lazy imports)
     tags: Sequence[str] = ()
     camera: dict[str, float] = field(default_factory=dict)  # thumbnail view: azimuth, elevation (deg)
@@ -124,6 +196,8 @@ class GeometrySpec:
         return {p.name: p.default for p in self.params}
 
     def resolve(self, overrides: dict[str, Any]) -> dict[str, Any]:
+        """The defaults with ``overrides`` checked: each value against its own range, then the relations between
+        parameters. Raises before the builder sees anything."""
         known = {p.name: p for p in self.params}
         bad = sorted(set(overrides) - set(known))
         if bad:
@@ -131,7 +205,28 @@ class GeometrySpec:
         out = self.defaults()
         for k, v in overrides.items():
             out[k] = known[k].check(v)
+        return self.check_constraints(out)
+
+    def units(self) -> dict[str, str]:
+        return {p.name: p.unit for p in self.params if p.unit and p.unit != "-"}
+
+    def violations(self, params: dict[str, Any]) -> list[str]:
+        """Every documented relation the parameter dictionary breaks, one sentence each (empty when all hold)."""
+        units = self.units()
+        out = []
+        for c in self.constraints:
+            msg = c.violation(params, units)
+            if msg:
+                out.append(f"{self.name}: constraint '{c.name}' violated: {msg}")
         return out
+
+    def check_constraints(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Raise ``ValueError`` (naming the constraint, the parameters and their values) when a relation is broken;
+        otherwise return ``params``."""
+        bad = self.violations(params)
+        if bad:
+            raise ValueError("; ".join(bad))
+        return dict(params)
 
     def info(self) -> dict[str, Any]:
         return {
@@ -139,6 +234,7 @@ class GeometrySpec:
             "units": "m", "frame": self.frame,
             "dimensions": {k: {"value_m": v[0], "tolerance": v[1]} for k, v in self.dimensions.items()},
             "parameters": [p.as_dict() for p in self.params],
+            "constraints": [c.as_dict() for c in self.constraints],
             "sources": [{"what": s.what, "ref": s.ref, "estimate": s.estimate} for s in self.sources],
             "estimates": [s.what for s in self.sources if s.estimate],
             "physics": list(self.physics), "tags": list(self.tags),
@@ -156,6 +252,22 @@ def register(spec: GeometrySpec) -> GeometrySpec:
     for s in spec.dimensions:
         if s not in ("length_x", "width_y", "height_z"):
             raise ValueError(f"{spec.name}: dimension keys are length_x, width_y, height_z (got {s})")
+    # the documented relations must be about this entry's parameters, and the defaults must respect them: an entry
+    # whose own defaults are inadmissible is a bug in the entry, caught at import instead of at a caller's build()
+    known = {p.name for p in spec.params}
+    seen: set[str] = set()
+    for c in spec.constraints:
+        if not isinstance(c, Constraint):
+            raise TypeError(f"{spec.name}: constraints are Constraint objects (got {type(c).__name__})")
+        if c.name in seen:
+            raise ValueError(f"{spec.name}: constraint '{c.name}' appears twice")
+        seen.add(c.name)
+        unknown = [k for k in c.params if k not in known]
+        if unknown:
+            raise ValueError(f"{spec.name}: constraint '{c.name}' reads unknown parameter(s) {unknown}")
+    bad = spec.violations(spec.defaults())
+    if bad:
+        raise ValueError(f"{spec.name}: the default parameters break a documented constraint: {bad[0]}")
     REGISTRY[spec.name] = spec
     return spec
 
@@ -202,6 +314,17 @@ class Geometry:
     def bounds(self) -> tuple[np.ndarray, np.ndarray]:
         V = np.vstack([b.vertices for b in self.bodies])
         return V.min(0), V.max(0)
+
+    def digest(self) -> str:
+        """16 hex characters over the quantised vertices and the faces of every body, in body order: the *geometry*,
+        where ``params_hash`` is only the recipe. Two builds from the same parameters and level of detail give the
+        same digest, in one process or in another (``build`` snaps the vertices to :data:`QUANTUM` for exactly this)."""
+        h = hashlib.sha256()
+        for b in self.bodies:
+            h.update(b.name.encode())
+            h.update(np.ascontiguousarray(b.vertices, dtype=np.float64).tobytes())
+            h.update(np.ascontiguousarray(b.faces, dtype=np.int64).tobytes())
+        return h.hexdigest()[:16]
 
     def dimensions(self) -> dict[str, float]:
         lo, hi = self.bounds()
@@ -274,11 +397,12 @@ class Geometry:
 
 def build(name: str, lod: str = "light", **params) -> Geometry:
     """Build a library geometry. ``lod`` = "light" (the committed files) or "fine" (Hub files); every other keyword
-    is a physical parameter (see :func:`info`). The defaults reproduce the stored files."""
+    is a physical parameter (see :func:`info`). The defaults reproduce the stored files. The parameters are checked
+    against their ranges and against the documented relations of the entry before any geometry is generated."""
     spec = get_spec(name)
     if lod not in LODS:
         raise ValueError(f"lod must be one of {sorted(LODS)}")
-    p = spec.resolve(params)
+    p = spec.resolve(params)                                   # ranges, then the cross-parameter constraints
     bodies = spec.builder(dict(p), LODS[lod])
     for b in bodies:
         if len(np.unique(b.faces)) < len(b.vertices):          # drop unreferenced vertices (unused cap centres)
@@ -316,5 +440,5 @@ def summary_table() -> str:
     return "\n".join(rows)
 
 
-__all__ = ["Param", "Source", "Body", "GeometrySpec", "Geometry", "register", "build", "names", "info", "get_spec",
-           "LODS", "FRAME_VEHICLE", "params_hash", "summary_table"]
+__all__ = ["Param", "Constraint", "Source", "Body", "GeometrySpec", "Geometry", "register", "build", "names", "info",
+           "get_spec", "LODS", "FRAME_VEHICLE", "params_hash", "summary_table"]

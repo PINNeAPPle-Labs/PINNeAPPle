@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from .. import kit
-from ..core import FRAME_VEHICLE, Body, GeometrySpec, Param, Source, register
+from ..core import FRAME_VEHICLE, Body, Constraint, GeometrySpec, Param, Source, register
 
 
 # ============================================================================================ shared helpers
@@ -720,6 +720,12 @@ DRONE_MATERIALS = {
 }
 
 
+def _rotors_do_not_intersect(arm_diagonal, prop_diameter):
+    """Rotor centres sit on the four arms, ``arm_diagonal / sqrt(2)`` apart from neighbour to neighbour (the arms are
+    at 45 deg to the axes), so two disks of ``prop_diameter`` only clear if the diameter stays below that distance."""
+    return prop_diameter <= arm_diagonal / math.sqrt(2.0)
+
+
 def _quad(p, res):
     bodies = []
     D = p["arm_diagonal"]
@@ -874,6 +880,11 @@ register(GeometrySpec(
                     estimate=True)],
     physics=["multirotor aerodynamics (rotor-rotor and rotor-frame interaction, hover / forward flight)",
              "propeller noise", "ground effect and downwash", "flight-dynamics / control surrogates"],
+    constraints=[
+        Constraint("rotors_do_not_intersect", ("arm_diagonal", "prop_diameter"), _rotors_do_not_intersect,
+                   "neighbouring propellers must clear each other: the arm diagonal divided by sqrt(2) is the "
+                   "distance between two neighbouring motors, and it has to stay above the propeller diameter"),
+    ],
     materials=DRONE_MATERIALS, tags=("drone", "multirotor", "UAV", "propeller"),
     camera={"azimuth": 215.0, "elevation": 25.0},
 ))

@@ -169,6 +169,14 @@ famílias. O nosso backbone é a pesquisa pública de 2017–2024 (atenção pon
 ensembles) implementada por nós, medida numa família analítica e em dez espaços de projeto. Estamos na mesma linhagem
 metodológica, um ciclo de arquitetura atrás.
 
+**Atualização (2026-12): esse ciclo foi fechado do nosso lado.** O artigo de referência do SMART é público
+(arXiv:2601.18707) e as quatro ideias dele estão reimplementadas de forma independente em
+`pinneapple_neural/architectures/neural_operators/geotokens.py`, como linha `geotokens` da tabela de arquiteturas do
+benchmark de campos. Nada do código de referência deles foi lido ou usado — o que se reusa é a ideia publicada, e o
+que é nosso (o scaffold por voxel, a abertura das bandas do encoding posicional, a inicialização FiLM, o resíduo nos
+blocos) está medido em `benchmarks/geotokens_study.py` e documentado em `docs/guides/geotokens.md`. A distância que
+resta em arquitetura não é mais "um ciclo": é a escala de dado da §4.1 e o solver da §4.2, que continuam sendo deles.
+
 ### 4.4 Transferência de aprendizado
 
 Eles **partem de um modelo pré-treinado** (SHIFT) e fazem fine-tune com o dado do cliente. Nós treinamos **do zero** em

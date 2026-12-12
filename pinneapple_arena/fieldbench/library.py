@@ -67,6 +67,17 @@ NATIVE_META: dict[str, dict[str, str]] = {
                  "paper": "Wang et al. (2019) — Dynamic Graph CNN, TOG 38(5)"},
     "part_pointnet": {"best_for": "datasets whose points carry semantic parts (a car body, a heat shield)",
                       "paper": "Qi et al. (2017) — PointNet, CVPR 2017"},
+    "geotokens": {"best_for": "raw geometries as point clouds, answerable at any resolution; the mesh-free row",
+                  "paper": "this repository's implementation of the principles published for Luminary-SMART "
+                           "(Hagnberger & Niepert, arXiv:2601.18707): a coarse scaffold of the cloud as the latent, "
+                           "re-sampled every block, read by query-independent decoders"},
+    "fno": {"best_for": "fields on a regular axis; here it runs on the cloud linearised by a Morton curve",
+            "paper": "Li et al. (2021) — Fourier Neural Operator, ICLR 2021, arXiv:2010.08895"},
+    "gno": {"best_for": "a global learned basis and an operator on its coefficients; cheap and smooth",
+            "paper": "a Galerkin/POD projection operator (not the graph-kernel GNO of Li et al. 2020 — see the row's "
+                     "note); the graph family on this table is edgeconv"},
+    "deeponet": {"best_for": "a fixed-width input function and many query points; here the branch reads a descriptor",
+                 "paper": "Lu et al. (2021) — DeepONet, Nature Machine Intelligence 3, arXiv:1910.03193"},
     "crash_solver": {"best_for": "structural / transient fields organised by parts with interfaces",
                      "paper": "the hierarchical design of the crash benchmark in this repository"},
 }

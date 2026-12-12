@@ -197,10 +197,14 @@ def test_every_spec_builds_and_is_registered_with_a_family():
     names = {s["name"] for s in specs}
     assert {"transolver", "transolver_lite", "pointnet", "pointnet_wide", "edgeconv", "part_pointnet",
             "crash_solver"} <= names
+    # the operator families a field study is normally asked about, and the row this repository implemented from the
+    # published SMART principles: each is a bridge to a real library operator, and its note says what the bridge costs
+    assert {"geotokens", "fno", "gno", "deeponet"} <= names
     for spec in specs:
         model = spec["build"]()
         assert sum(p.numel() for p in model.parameters()) > 0
-        assert spec["family"] in ("operator", "point", "point+part", "hierarchical")
+        assert spec["family"] in ("operator", "point", "point+part", "hierarchical", "geometry-token", "spectral",
+                                  "galerkin", "branch-trunk")
 
 
 # --------------------------------------------------------------------------------------------- shapes and padding
@@ -349,3 +353,29 @@ def test_the_target_is_standardised_with_the_statistics_the_prediction_undoes():
     expected = (raw - torch.from_numpy(mean).view(1, 1, 1, -1)) / torch.from_numpy(std).view(1, 1, 1, -1)
     assert torch.allclose(batch["y"][valid], expected[valid], atol=1e-6)
     assert float(batch["y"].std()) > 0.5                        # O(1) targets, not 1e-3 ones
+
+
+def test_a_row_is_the_same_every_time_whatever_the_process_did_before_it():
+    """The initial weights are drawn when the model is built, so the seed has to be set before the build.
+
+    The trainer seeds before it trains, which is too late: the model already exists. The symptom is quiet — the same
+    configuration scored in two places of one session came out 20 % apart, and the ablation table could not be read
+    against the comparison it was written to explain.
+    """
+    from pinneapple_arena.fieldbench.library import resolve
+    from pinneapple_arena.fieldbench.protocol import run_benchmark
+
+    points = np.random.default_rng(0).random((12, 8, 3)).astype(np.float32)
+    samples = [FieldSample(id=f"s{i}", points=points[i],
+                           values=np.sin(points[i][:, :1] * 3.0).astype(np.float32),
+                           extra=np.full((8, 1), float(i), np.float32)) for i in range(12)]
+    dataset = FieldDataset(name="tiny", samples=samples,
+                           splits={"train": [f"s{i}" for i in range(8)], "val": ["s8", "s9"],
+                                   "test": ["s10", "s11"]})
+    spec = resolve(["pointnet"], out_dim=1, extra_dim=1)[0]
+
+    def score(seed_before: int) -> float:
+        np.random.seed(seed_before)                     # a different RNG history before the row runs
+        return run_benchmark([spec], dataset, epochs=1, seed=0, device="cpu")["scores"][0].rel_l2
+
+    assert score(1) == score(977)

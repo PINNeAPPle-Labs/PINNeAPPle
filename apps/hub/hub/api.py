@@ -136,6 +136,12 @@ def home():
     return {"featured": feat, "categories": cats, "tasks": tasks, "domains": idx["facets"]["domain"]}
 
 
+@app.get("/api/industrial-workflows")
+def industrial_workflows(q: str = ""):
+    from pinneapple_flow.industrial_catalog import catalog, recommend
+    return recommend(q[:6000]) if q.strip() else catalog()
+
+
 @app.get("/api/search")
 def search(q: str = "", kind: str | None = None, domain: str | None = None, quality: str | None = None,
            subkind: str | None = None, category: str | None = None, limit: int = Query(60, ge=1, le=500), offset: int = Query(0, ge=0)):

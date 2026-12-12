@@ -23,9 +23,10 @@ export interface FlowDoc {
   nodes: FlowNodeDoc[]; edges: FlowEdgeDoc[]; meta: Record<string, any>;
 }
 
+export interface IndustrialWorkflow { id: string; title: string; description: string; example: string | null; validation: string; domains: string[]; matched?: string[] }
 export interface Proposal { title: string; rationale: string; flow: FlowDoc; planner: string; repairs?: string[] }
 export interface PlanResult {
-  planner: string; proposals: Proposal[]; warnings: string[]; detected: Record<string, any>; fallback_from?: string;
+  industrial_workflows?: IndustrialWorkflow[]; planner: string; proposals: Proposal[]; warnings: string[]; detected: Record<string, any>; fallback_from?: string;
 }
 
 export type Status = "idle" | "queued" | "running" | "done" | "degraded" | "not_run" | "failed" | "cached" | "cancelled";

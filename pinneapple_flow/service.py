@@ -75,6 +75,10 @@ class FlowService:
                 self.store.set_pref(user, f"palette.{k}", seen[:n])
         return self.palette_prefs(user)
 
+    def industrial_workflows(self, query=""):
+        from .industrial_catalog import catalog, recommend
+        return recommend(query[:6000]) if query.strip() else catalog()
+
     def schema(self) -> dict[str, Any]:
         return flow_json_schema()
 

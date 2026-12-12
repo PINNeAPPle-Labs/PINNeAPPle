@@ -34,7 +34,9 @@ def plan(text: str, *, backend: str = "auto", provider: str = "", model: str = "
             model, base_url, api_key = model or s.llm_model, base_url or s.llm_base_url, api_key or s.llm_api_key
         else:
             backend = "heuristic"
+    from ..industrial_catalog import recommend
     heur = plan_heuristic(text, max_proposals=n)
+    heur["industrial_workflows"] = recommend(text)
     for p in heur["proposals"]:
         p["planner"] = "heuristic"
         p["flow"]["meta"]["planner"] = "heuristic"
@@ -53,4 +55,5 @@ def plan(text: str, *, backend: str = "auto", provider: str = "", model: str = "
     for p in res["proposals"]:
         p["flow"]["meta"]["prompt"] = text
     res["detected"] = {"llm": res.get("detected"), "heuristic": heur["detected"]}
+    res["industrial_workflows"] = heur["industrial_workflows"]
     return res

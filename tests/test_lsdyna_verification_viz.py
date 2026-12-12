@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
-from pinneapple_veriphysics.lsdyna import verify_crash
+
 from pinneapple_simulation.external_solvers.lsdyna_viz import export_crash_vtk
+from pinneapple_veriphysics.lsdyna import verify_crash
 
 
 def test_missing_checks_never_admit():

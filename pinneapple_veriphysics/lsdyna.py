@@ -1,6 +1,7 @@
 """Experimental crash checks; internal consistency is not independent validation."""
 import numpy as np
-from .check_record import CheckResult, CheckReport
+
+from .check_record import CheckReport, CheckResult
 from .ledger import EvidenceLedger, sha256_json
 
 

@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
+
 from pinneapple_simulation.external_solvers.lsdyna import check_trajectory, run_case
+
 
 def test_deformed_coordinates():
     x = np.zeros((2, 3))
@@ -63,12 +65,12 @@ def test_invalid_units(tmp_path):
 
 
 def test_lsdyna_registry(tmp_path):
-    from pinneapple_simulation.external_solvers import get_solver, LSDynaBackend
+    from pinneapple_simulation.external_solvers import LSDynaBackend, get_solver
     assert isinstance(get_solver("lsdyna", workdir=tmp_path), LSDynaBackend)
 
 
 def test_lsdyna_prepare_staged_deck(tmp_path):
-    from pinneapple_simulation.external_solvers import get_solver, SolverCase
+    from pinneapple_simulation.external_solvers import SolverCase, get_solver
     deck = tmp_path / "case.k"
     deck.write_text("*KEYWORD\n*END\n")
     solver = get_solver("lsdyna", workdir=tmp_path)
@@ -76,7 +78,7 @@ def test_lsdyna_prepare_staged_deck(tmp_path):
 
 
 def test_lsdyna_reject_stale_run(tmp_path):
-    from pinneapple_simulation.external_solvers import get_solver, SolverCase, CaseUnsupported
+    from pinneapple_simulation.external_solvers import CaseUnsupported, SolverCase, get_solver
     deck = tmp_path / "case.k"
     deck.write_text("*KEYWORD\n*END\n")
     (tmp_path / "d3plot01").touch()
@@ -92,7 +94,7 @@ def test_lsdyna_reject_stale_run(tmp_path):
     ("Normal termination", 1, "failed"),
 ])
 def test_lsdyna_contract_status(tmp_path, log, code, expected):
-    from pinneapple_simulation.external_solvers import get_solver, RunHandle
+    from pinneapple_simulation.external_solvers import RunHandle, get_solver
     solver = get_solver("lsdyna", workdir=tmp_path)
     solver.log_path.write_text(log)
     (tmp_path / "d3plot").write_bytes(b"fixture")

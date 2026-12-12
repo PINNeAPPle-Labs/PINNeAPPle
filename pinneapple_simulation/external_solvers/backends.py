@@ -1416,7 +1416,7 @@ def _is_number(s: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------- registry
-from .lsdyna import LSDynaBackend
+from .lsdyna import LSDynaBackend  # noqa: E402
 
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,

@@ -1,7 +1,9 @@
 """Export native crash trajectories as time-dependent VTK meshes."""
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 import numpy as np
+
 from .lsdyna import check_trajectory
 
 
@@ -29,7 +31,7 @@ def export_crash_vtk(time, coordinates, displacement, cells, destination, *,
         raise ValueError("Invalid point field shape")
     for vs in cf.values():
         if len(vs) != len(blocks) or any(v.shape[:2] != (len(t), len(c))
-                                        for v, (_, c) in zip(vs, blocks)):
+                                        for v, (_, c) in zip(vs, blocks, strict=True)):
             raise ValueError("Invalid cell field shape")
     dest = Path(destination)
     dest.mkdir(parents=True, exist_ok=False)
@@ -52,7 +54,7 @@ def export_d3plot_shells(source: str, destination: str) -> str:
     Reject mixed solid/beam/thick-shell models rather than silently dropping
     them. Triangular shells encoded with repeated final node are preserved.
     """
-    from lasso.dyna import D3plot, ArrayType
+    from lasso.dyna import ArrayType, D3plot
     arrays = D3plot(source).arrays
     for key in ("element_solid_node_indexes", "element_beam_node_indexes",
                 "element_tshell_node_indexes"):

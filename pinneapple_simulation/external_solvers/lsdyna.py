@@ -1,11 +1,12 @@
 """Experimental LS-DYNA interoperability; no solver binaries distributed."""
-from pathlib import Path
-import subprocess
-import math
-from numbers import Integral, Real
-import shutil
 import hashlib
 import json
+import math
+import shutil
+import subprocess
+from numbers import Integral, Real
+from pathlib import Path
+
 import numpy as np
 
 
@@ -84,9 +85,19 @@ def export_dataset(path, destination, *, units):
     return dest
 
 
-from .contract import (ExternalSolver, Requirement, EXECUTABLE, LICENCE, VERSION,
-                       OPAQUE, CaseUnsupported, SolverError, RunHandle,
-                       SolverResults, classify_run)
+from .contract import (  # noqa: E402
+    EXECUTABLE,
+    LICENCE,
+    OPAQUE,
+    VERSION,
+    CaseUnsupported,
+    ExternalSolver,
+    Requirement,
+    RunHandle,
+    SolverError,
+    SolverResults,
+    classify_run,
+)
 
 
 class LSDynaBackend(ExternalSolver):
@@ -154,7 +165,8 @@ class LSDynaBackend(ExternalSolver):
 
 def d3plot_to_upd(path, *, units):
     """Import native transient mesh data without casting IDs or remeshing."""
-    from lasso.dyna import D3plot, ArrayType
+    from lasso.dyna import ArrayType, D3plot
+
     from pinneapple_data.physical_sample import PhysicalSample
     if not isinstance(units, dict) or not all(
         isinstance(units.get(k), str) and units[k].strip()

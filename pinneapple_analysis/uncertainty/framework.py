@@ -464,7 +464,7 @@ class UQFramework:
             head = ConformalHead(model=model, level=level, **head_kwargs).calibrate(X_cal, y_cal)
         elif method == "gp":
             head = GPHead(gp=head_kwargs.pop("gp", model), level=level, **head_kwargs)
-        elif method in ("laplace", "residual"):
+        elif method in ("laplace", "residual", "conformal_groups"):
             # both are fitted on the calibration split, so it goes to the builder; "laplace" takes scope=,
             # prior_precision= and output_scale=, "residual" takes residual_fn= and alpha=
             head = build_head(method, model=model, level=level, X_cal=X_cal, y_cal=y_cal, **head_kwargs)

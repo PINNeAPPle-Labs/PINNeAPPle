@@ -1206,6 +1206,14 @@
   "returned": "list",
   "seconds": 0.0
  },
+ "pinneapple_analysis.uncertainty.constrained_benchmark:annulus_radial": {
+  "code_hash": "340d01d5a45c1aa5",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-11",
+  "returned": "ManufacturedCase",
+  "seconds": 26.22
+ },
  "pinneapple_analysis.uncertainty.constrained_benchmark:poisson_1d_lift": {
   "code_hash": "1fc5ca24f3596590",
   "inputs": {},

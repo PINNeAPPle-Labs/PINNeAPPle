@@ -1,0 +1,12 @@
+{
+ "code_hash": "8246430a55b10aa0",
+ "figures": [],
+ "id": "example:examples/structural_dynamics",
+ "ok": true,
+ "recorded": "2026-12-10",
+ "seconds": 1.57,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Structural dynamics: the mass-spring-damper, its references, and the two inverse problems | structural mechanics | curated\norder_rk4 4.013 \norder_newmark 2.002 \nresidual_rk4 1.776e-16 \nreference_relative_l2_newmark 4.322e-05 \nstiffness_relative_std 0.000224",
+ "timed_out": false
+}

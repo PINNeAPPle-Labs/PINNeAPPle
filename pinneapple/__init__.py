@@ -736,6 +736,8 @@ _SUBMODULES = {
     "pinn":      "pinneapple_physics.pinn_solver",
     # FokasNets: a lifted PINN whose missing boundary data are completed from the Global Relation (arXiv:2611.33549)
     "fokasnets": "pinneapple_physics.fokasnets",
+    # structural dynamics alone: pa.structure.MassSpringDamper (one DOF) and ChainSystem (n DOF)
+    "structure":   "pinneapple_physics.mechanical",
     "dt":        "pinneapple_systems.digital_twin",
     "arena":     "pinneapple_arena",
     # the surrogate factory: pp.surrogates.SurrogateFactory(...).data(...).architectures(...).run()

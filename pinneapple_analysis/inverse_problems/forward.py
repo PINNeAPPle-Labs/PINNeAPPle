@@ -19,6 +19,7 @@ and a model with ``sensitivities`` (e.g. a discretised PDE with forward/adjoint 
 """
 from __future__ import annotations
 
+import hashlib
 import inspect
 import math
 from collections.abc import Callable, Mapping, Sequence
@@ -173,6 +174,23 @@ class Observations:
                 raise ValueError("all input columns must have the same length")
             return lens.pop()
         return len(np.atleast_1d(self.values)) if self.values is not None else len(np.atleast_1d(self.sigma))
+
+    @property
+    def content_hash(self) -> str:
+        """SHA-256 over the arrays: the identity an evidence record pins a measurement set to.
+
+        Taken over the bytes and not over ``repr``, because a truncated repr of a large array is the same for two
+        different datasets -- and the staleness of everything fitted to this data rests on this hash being its content.
+        """
+        digest = hashlib.sha256()
+        for name in sorted(self.inputs):
+            digest.update(name.encode("utf-8"))
+            digest.update(np.ascontiguousarray(self.inputs[name], dtype=np.float64).tobytes())
+        for column in (self.values, self.sigma):
+            digest.update(b"-" if column is None else
+                          np.ascontiguousarray(np.asarray(column, dtype=np.float64)).tobytes())
+        digest.update("|".join(str(x) for x in self.observable).encode("utf-8"))
+        return digest.hexdigest()
 
     @property
     def has_values(self) -> bool:

@@ -90,3 +90,12 @@ def test_finetune_guards_the_original_held_out_sample(model):
     again = zoo.load(NAME)
     before = again.evaluate_splits(("heldout",))["heldout/relative_l2"]
     assert before == pytest.approx(model.evaluate_splits(("heldout",))["heldout/relative_l2"], rel=1e-9)
+
+
+def test_finetune_takes_the_shipped_dataset_file_as_it_is():
+    """The sample ships with its split in every key (``heldout__params``): a caller who points ``finetune`` at
+    ``pp.datasets``' own file must not have to rename anything first."""
+    from pinneapple_hub.zoo import _artifacts as art
+    path = art.ASSETS / "datasets" / f"{NAME}_heldout" / "data.npz"
+    res = zoo.finetune(NAME, path, epochs=2, lr=1e-5, freeze_geometry=True)
+    assert isinstance(res.accepted, bool) and set(res.before) == set(res.after)

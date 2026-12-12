@@ -127,6 +127,7 @@
     * [Surrogates from simulation results: study, regime arena, gateway](guides/surrogates_arena_gateway.md)
     * [A surrogate conditioned on the geometry, and the error on a body it never saw](guides/geometry_conditioned_surrogate.md)
     * [Which geometry surrogate, and what it costs](guides/geometry_surrogate_families.md)
+    * [A shape code, and its density as a geometry OOD score](guides/geometry_latent_codes.md)
     * [Bringing your own simulations: a dataset description, an architecture table, a filed experiment](guides/open_surrogate_experiments.md)
     * [MuJoCo 4.0: trajectories, checks and the robot backend](guides/mujoco.md)
     * [A wind farm from public SCADA: power curves and analytical wakes](guides/wind_power.md)

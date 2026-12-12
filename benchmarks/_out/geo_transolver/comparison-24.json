@@ -1,0 +1,679 @@
+{
+  "schema": "pinneapple.geo_transolver_comparison/1",
+  "protocol": {
+    "designs": 24,
+    "mesh": [
+      36,
+      14,
+      1
+    ],
+    "split": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "seed": 0,
+    "epochs": 60,
+    "patience": 20,
+    "batch_size": 1,
+    "lr": 0.001,
+    "widths": {
+      "geo_transolver": 64,
+      "transolver": 56,
+      "meshgraphnet": 64
+    },
+    "depth": 4,
+    "heads": 8,
+    "slices": 32,
+    "budget_seconds": 30.0,
+    "equal_parameter_tolerance": 0.03,
+    "radius_multipliers": [
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "ablation_epochs": 24
+  },
+  "data": {
+    "name": "notched-coupon-cantilever",
+    "coupons": 24,
+    "splits": {
+      "train": 14,
+      "val": 5,
+      "test": 5
+    },
+    "nodes_per_coupon": [
+      914,
+      950,
+      918,
+      914,
+      840,
+      918,
+      914,
+      918,
+      876,
+      942,
+      830,
+      934,
+      956,
+      876,
+      990,
+      956,
+      886,
+      900,
+      872,
+      854,
+      934,
+      980,
+      838,
+      870
+    ],
+    "field": "nodal displacement (ux, uy, uz), metres",
+    "solver": "pinneapple_simulation.numerical_solvers.solid_fem.SolidFEM (C3D8I), linear elastic",
+    "source": "benchmarks/geo_transolver/dataset.py (generated, linear elastic)"
+  },
+  "tables": {
+    "equal_time": {
+      "records": [
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.2062022145229927,
+          "r2": 0.9429706182994652,
+          "mae": 8.340589505212836e-06,
+          "rmse": 1.5660824542947384e-05,
+          "ci95": [
+            0.16369787975070646,
+            0.23862151651161634
+          ],
+          "percentiles": {
+            "median_relative": 0.34405592663453355,
+            "p50": 2.6127381715923548e-06,
+            "p90": 2.8284186555538327e-05,
+            "p95": 3.9845834180596285e-05,
+            "p99": 5.764302477473393e-05
+          },
+          "seconds": 31.714027583017014,
+          "train_seconds": 31.117724875017302,
+          "epochs_run": 25,
+          "budget_hit": true,
+          "epoch_seconds": 1.244708995000692,
+          "latency_ms": 31.71685840352438,
+          "peak_rss_mb": 774.609375,
+          "diagnostics": {
+            "radius": 0.04017326608300209,
+            "scale_mix": [
+              0.5033220052719116,
+              0.4966779947280884
+            ],
+            "ball_mean_neighbours": [
+              5.760919570922852,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo_transolver"
+        },
+        {
+          "name": "transolver",
+          "family": "operator",
+          "notes": "physics-attention slices over the whole point set (Wu et al., ICML 2024)",
+          "params": 102447,
+          "rel_l2": 0.25208726601924186,
+          "r2": 0.8838637026475682,
+          "mae": 1.1103966980484846e-05,
+          "rmse": 2.234854636893199e-05,
+          "ci95": [
+            0.14707194287517783,
+            0.3887539899372835
+          ],
+          "percentiles": {
+            "median_relative": 0.4190168056553285,
+            "p50": 2.2973076454491093e-06,
+            "p90": 3.3490749046904966e-05,
+            "p95": 4.7436149543500505e-05,
+            "p99": 0.0001002651042654179
+          },
+          "seconds": 14.095067542017205,
+          "train_seconds": 13.498163749987725,
+          "epochs_run": 48,
+          "budget_hit": false,
+          "epoch_seconds": 0.2812117447914109,
+          "latency_ms": 5.850524996640161,
+          "peak_rss_mb": 545.046875,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "transolver"
+        },
+        {
+          "name": "meshgraphnet",
+          "family": "graph",
+          "notes": "encoder-process-decoder GNN over a radius graph built from the coordinates (Pfaff et al., ICLR 2021)",
+          "params": 167939,
+          "rel_l2": 0.22287020411698558,
+          "r2": 0.9346404845300278,
+          "mae": 9.115781517863243e-06,
+          "rmse": 1.6765623317075963e-05,
+          "ci95": [
+            0.16421726919861235,
+            0.276110791137755
+          ],
+          "percentiles": {
+            "median_relative": 0.3406929533053705,
+            "p50": 2.676617441466078e-06,
+            "p90": 3.094618477916811e-05,
+            "p95": 3.730332900886424e-05,
+            "p99": 6.591640340047888e-05
+          },
+          "seconds": 31.13475408402155,
+          "train_seconds": 30.598481207998702,
+          "epochs_run": 39,
+          "budget_hit": true,
+          "epoch_seconds": 0.784576441230736,
+          "latency_ms": 21.052058198256418,
+          "peak_rss_mb": 796.640625,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "meshgraphnet"
+        }
+      ],
+      "markdown": "| row | params | s/epoch | epochs | peak RSS (MB) | Rel L2 | 95% CI | R\u00b2 | latency (ms) |\n|---|---|---|---|---|---|---|---|---|\n| geo_transolver | 294,187 | 1.245 | 25 | 775 | **0.2062** | \u00b10.0375 | 0.9430 | 31.7 |\n| meshgraphnet | 167,939 | 0.785 | 39 | 797 | **0.2229** | \u00b10.0559 | 0.9346 | 21.1 |\n| transolver | 102,447 | 0.281 | 48 | 545 | **0.2521** | \u00b10.1208 | 0.8839 | 5.9 |",
+      "equal": "training clock: 30.0 s per row"
+    },
+    "equal_params": {
+      "records": [
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.23524103090570253,
+          "r2": 0.9084637820256504,
+          "mae": 1.025020253007213e-05,
+          "rmse": 1.9840918569767748e-05,
+          "ci95": [
+            0.1377130595755785,
+            0.30331056084992214
+          ],
+          "percentiles": {
+            "median_relative": 0.3715124965263326,
+            "p50": 1.957957493914364e-06,
+            "p90": 3.414953243918717e-05,
+            "p95": 4.7742276365170255e-05,
+            "p99": 7.69131729612127e-05
+          },
+          "seconds": 63.79580958301085,
+          "train_seconds": 63.227681041986216,
+          "epochs_run": 54,
+          "budget_hit": false,
+          "epoch_seconds": 1.170882982259004,
+          "latency_ms": 33.93110000179149,
+          "peak_rss_mb": 797.90625,
+          "diagnostics": {
+            "radius": 0.04017326608300209,
+            "scale_mix": [
+              0.5042879581451416,
+              0.4957121014595032
+            ],
+            "ball_mean_neighbours": [
+              5.760919570922852,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo_transolver (w64)"
+        },
+        {
+          "name": "transolver",
+          "family": "operator",
+          "notes": "physics-attention slices over the whole point set (Wu et al., ICML 2024)",
+          "params": 295267,
+          "rel_l2": 0.24117321365042726,
+          "r2": 0.9073958618993334,
+          "mae": 1.1030497077950462e-05,
+          "rmse": 1.9956321384760757e-05,
+          "ci95": [
+            0.1415743634013672,
+            0.31114306098179106
+          ],
+          "percentiles": {
+            "median_relative": 0.41347866481663864,
+            "p50": 2.0648456029448425e-06,
+            "p90": 3.5613265936262906e-05,
+            "p95": 4.3820964492624626e-05,
+            "p99": 7.328534411499277e-05
+          },
+          "seconds": 25.228588041994954,
+          "train_seconds": 24.531321332993684,
+          "epochs_run": 58,
+          "budget_hit": false,
+          "epoch_seconds": 0.422953816086098,
+          "latency_ms": 21.178566600428894,
+          "peak_rss_mb": 539.96875,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "transolver (w96)"
+        },
+        {
+          "name": "meshgraphnet",
+          "family": "graph",
+          "notes": "encoder-process-decoder GNN over a radius graph built from the coordinates (Pfaff et al., ICLR 2021)",
+          "params": 315395,
+          "rel_l2": 0.24354563720464464,
+          "r2": 0.9161805373853985,
+          "mae": 1.0475474236839732e-05,
+          "rmse": 1.8986185882229453e-05,
+          "ci95": [
+            0.1669327548946887,
+            0.3180934859498099
+          ],
+          "percentiles": {
+            "median_relative": 0.4473899410178311,
+            "p50": 4.231600769344368e-06,
+            "p90": 3.18752572638914e-05,
+            "p95": 4.3946969526587054e-05,
+            "p99": 7.533857933594845e-05
+          },
+          "seconds": 64.72056141699431,
+          "train_seconds": 63.832713959011016,
+          "epochs_run": 60,
+          "budget_hit": false,
+          "epoch_seconds": 1.063878565983517,
+          "latency_ms": 33.11318340129219,
+          "peak_rss_mb": 846.765625,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "meshgraphnet (w88)"
+        }
+      ],
+      "markdown": "| row | params | s/epoch | epochs | peak RSS (MB) | Rel L2 | 95% CI | R\u00b2 | latency (ms) |\n|---|---|---|---|---|---|---|---|---|\n| geo_transolver (w64) | 294,187 | 1.171 | 54 | 798 | **0.2352** | \u00b10.0828 | 0.9085 | 33.9 |\n| transolver (w96) | 295,267 | 0.423 | 58 | 540 | **0.2412** | \u00b10.0848 | 0.9074 | 21.2 |\n| meshgraphnet (w88) | 315,395 | 1.064 | 60 | 847 | **0.2435** | \u00b10.0756 | 0.9162 | 33.1 |",
+      "equal": "parameters: 294,187 (widths {'geo_transolver': 64, 'transolver': 96, 'meshgraphnet': 88}), 60 epochs",
+      "widths": {
+        "target_params": 294187,
+        "widths": {
+          "geo_transolver": 64,
+          "transolver": 96,
+          "meshgraphnet": 88
+        }
+      }
+    },
+    "ablation": {
+      "records": [
+        {
+          "name": "transolver",
+          "family": "operator",
+          "notes": "physics-attention slices over the whole point set (Wu et al., ICML 2024)",
+          "params": 102447,
+          "rel_l2": 0.2599840474772025,
+          "r2": 0.890887183853512,
+          "mae": 1.1258079398481397e-05,
+          "rmse": 2.1662230605946248e-05,
+          "ci95": [
+            0.1967373989880187,
+            0.3630177885107575
+          ],
+          "percentiles": {
+            "median_relative": 0.4894029628608501,
+            "p50": 4.101129434275208e-06,
+            "p90": 3.257072967244312e-05,
+            "p95": 4.735030233860016e-05,
+            "p99": 9.290955131291412e-05
+          },
+          "seconds": 8.255685332987923,
+          "train_seconds": 7.678697791998275,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.3199457413332614,
+          "latency_ms": 5.281974998069927,
+          "peak_rss_mb": 519.296875,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "transolver (no geometry)"
+        },
+        {
+          "name": "meshgraphnet",
+          "family": "graph",
+          "notes": "encoder-process-decoder GNN over a radius graph built from the coordinates (Pfaff et al., ICLR 2021)",
+          "params": 167939,
+          "rel_l2": 0.2732214956554202,
+          "r2": 0.9020172202665514,
+          "mae": 1.1457778306106166e-05,
+          "rmse": 2.0527694247851263e-05,
+          "ci95": [
+            0.19855986582910648,
+            0.34092003023052186
+          ],
+          "percentiles": {
+            "median_relative": 0.48452597687941057,
+            "p50": 4.6150098569341935e-06,
+            "p90": 3.3904660085681826e-05,
+            "p95": 4.5177002903074026e-05,
+            "p99": 8.109258487820625e-05
+          },
+          "seconds": 18.769016083009774,
+          "train_seconds": 18.23103491598158,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.7596264548325659,
+          "latency_ms": 20.3591167984996,
+          "peak_rss_mb": 759.265625,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "meshgraphnet (graph baseline)"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.18508334444480581,
+          "r2": 0.950203132618873,
+          "mae": 7.79616932053965e-06,
+          "rmse": 1.4634109621099523e-05,
+          "ci95": [
+            0.14614555763887674,
+            0.22405004737855289
+          ],
+          "percentiles": {
+            "median_relative": 0.3098539972623535,
+            "p50": 2.470357458150829e-06,
+            "p90": 2.388247594353743e-05,
+            "p95": 3.176581230945885e-05,
+            "p99": 6.042926906957291e-05
+          },
+          "seconds": 28.95149133299128,
+          "train_seconds": 28.36656954101636,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 1.1819403975423484,
+          "latency_ms": 28.871491603786126,
+          "peak_rss_mb": 781.953125,
+          "diagnostics": {
+            "radius": 0.04017326608300209,
+            "scale_mix": [
+              0.5023863315582275,
+              0.49761366844177246
+            ],
+            "ball_mean_neighbours": [
+              5.760919570922852,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, 2 scales, radius 1x auto (0.0402)"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0, 2.0), geo=off",
+          "params": 133027,
+          "rel_l2": 0.19279237503368932,
+          "r2": 0.938827516015146,
+          "mae": 8.223365184503804e-06,
+          "rmse": 1.621971991106366e-05,
+          "ci95": [
+            0.12135254308375043,
+            0.26423220698362815
+          ],
+          "percentiles": {
+            "median_relative": 0.34505071962180583,
+            "p50": 2.103925453411648e-06,
+            "p90": 2.5856861611828208e-05,
+            "p95": 3.413778904359788e-05,
+            "p99": 7.186974835349247e-05
+          },
+          "seconds": 7.485128083993914,
+          "train_seconds": 6.938309458986623,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.28909622745777597,
+          "latency_ms": 5.8116916043218225,
+          "peak_rss_mb": 544.046875,
+          "diagnostics": {},
+          "device": "cpu",
+          "label": "geo, geometry path off"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0,), geo=on",
+          "params": 242467,
+          "rel_l2": 0.18075009621949087,
+          "r2": 0.949474102118341,
+          "mae": 7.594175747241541e-06,
+          "rmse": 1.474084271840666e-05,
+          "ci95": [
+            0.12258586404174468,
+            0.2331966450155937
+          ],
+          "percentiles": {
+            "median_relative": 0.3028447554279206,
+            "p50": 1.926252934936201e-06,
+            "p90": 2.4456072424072772e-05,
+            "p95": 3.466662019491196e-05,
+            "p99": 6.077120269765146e-05
+          },
+          "seconds": 21.714145584002836,
+          "train_seconds": 21.167560292000417,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.8819816788333507,
+          "latency_ms": 22.73491660016589,
+          "peak_rss_mb": 749.40625,
+          "diagnostics": {
+            "radius": 0.04017326608300209,
+            "scale_mix": [
+              1.0
+            ],
+            "ball_mean_neighbours": [
+              5.760919570922852
+            ],
+            "ball_empty_fraction": [
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, single scale"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.020086633507162333, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.19241663324294023,
+          "r2": 0.9460312536681771,
+          "mae": 8.107254632277402e-06,
+          "rmse": 1.5234789476699096e-05,
+          "ci95": [
+            0.13687862105930368,
+            0.23945204627009695
+          ],
+          "percentiles": {
+            "median_relative": 0.3157459000582806,
+            "p50": 2.4175278667826205e-06,
+            "p90": 2.6475459890207276e-05,
+            "p95": 3.4155367757193744e-05,
+            "p99": 5.976919055683538e-05
+          },
+          "seconds": 27.64640045800479,
+          "train_seconds": 26.83564537501661,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 1.1181518906256922,
+          "latency_ms": 25.18301680102013,
+          "peak_rss_mb": 762.3125,
+          "diagnostics": {
+            "radius": 0.020086633041501045,
+            "scale_mix": [
+              0.5030410289764404,
+              0.49695903062820435
+            ],
+            "ball_mean_neighbours": [
+              1.0,
+              5.760919570922852
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, radius 0.5x auto (0.0201)"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.040173267014324665, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.18508334444480581,
+          "r2": 0.950203132618873,
+          "mae": 7.79616932053965e-06,
+          "rmse": 1.4634109621099523e-05,
+          "ci95": [
+            0.14379451201694052,
+            0.22405004737855289
+          ],
+          "percentiles": {
+            "median_relative": 0.3098539972623535,
+            "p50": 2.470357458150829e-06,
+            "p90": 2.388247594353743e-05,
+            "p95": 3.176581230945885e-05,
+            "p99": 6.042926906957291e-05
+          },
+          "seconds": 16.56832779198885,
+          "train_seconds": 16.09717870800523,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.670715779500218,
+          "latency_ms": 16.54357500374317,
+          "peak_rss_mb": 746.203125,
+          "diagnostics": {
+            "radius": 0.04017326608300209,
+            "scale_mix": [
+              0.5023863315582275,
+              0.49761366844177246
+            ],
+            "ball_mean_neighbours": [
+              5.760919570922852,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, radius 1x auto (0.0402)"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.08034653402864933, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.17787267804199003,
+          "r2": 0.9549542675282675,
+          "mae": 7.4604078796505315e-06,
+          "rmse": 1.3918489911948072e-05,
+          "ci95": [
+            0.14140452856027216,
+            0.21300288883230106
+          ],
+          "percentiles": {
+            "median_relative": 0.2938896853435673,
+            "p50": 2.2399342469725525e-06,
+            "p90": 2.3071548639563844e-05,
+            "p95": 3.123917485936545e-05,
+            "p99": 5.54589023522567e-05
+          },
+          "seconds": 16.946984667010838,
+          "train_seconds": 16.60577850000118,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.6919074375000491,
+          "latency_ms": 18.92494999920018,
+          "peak_rss_mb": 825.265625,
+          "diagnostics": {
+            "radius": 0.08034653216600418,
+            "scale_mix": [
+              0.5027041435241699,
+              0.4972958564758301
+            ],
+            "ball_mean_neighbours": [
+              16.0,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, radius 2x auto (0.0803)"
+        },
+        {
+          "name": "geo_transolver",
+          "family": "operator",
+          "notes": "geometry-aware slice attention: physics tokens + ball-query membership, radius=0.16069306805729866, scales=(1.0, 2.0), geo=on",
+          "params": 294187,
+          "rel_l2": 0.23717371330735584,
+          "r2": 0.9133909757153128,
+          "mae": 1.0099453751502419e-05,
+          "rmse": 1.9299535892181168e-05,
+          "ci95": [
+            0.16150947133639487,
+            0.3128379552783168
+          ],
+          "percentiles": {
+            "median_relative": 0.4137423534007659,
+            "p50": 2.64382288150955e-06,
+            "p90": 3.184601155226119e-05,
+            "p95": 4.4673784941551276e-05,
+            "p99": 7.796520003466867e-05
+          },
+          "seconds": 18.759629084001062,
+          "train_seconds": 18.367591540998546,
+          "epochs_run": 24,
+          "budget_hit": false,
+          "epoch_seconds": 0.7653163142082727,
+          "latency_ms": 20.262925000861287,
+          "peak_rss_mb": 783.734375,
+          "diagnostics": {
+            "radius": 0.16069306433200836,
+            "scale_mix": [
+              0.502627968788147,
+              0.497372031211853
+            ],
+            "ball_mean_neighbours": [
+              16.0,
+              16.0
+            ],
+            "ball_empty_fraction": [
+              0.0,
+              0.0
+            ]
+          },
+          "device": "cpu",
+          "label": "geo, radius 4x auto (0.1607)"
+        }
+      ],
+      "markdown": "| row | params | s/epoch | epochs | peak RSS (MB) | Rel L2 | 95% CI | R\u00b2 | latency (ms) |\n|---|---|---|---|---|---|---|---|---|\n| geo, radius 2x auto (0.0803) | 294,187 | 0.692 | 24 | 825 | **0.1779** | \u00b10.0358 | 0.9550 | 18.9 |\n| geo, single scale | 242,467 | 0.882 | 24 | 749 | **0.1808** | \u00b10.0553 | 0.9495 | 22.7 |\n| geo, 2 scales, radius 1x auto (0.0402) | 294,187 | 1.182 | 24 | 782 | **0.1851** | \u00b10.0390 | 0.9502 | 28.9 |\n| geo, radius 1x auto (0.0402) | 294,187 | 0.671 | 24 | 746 | **0.1851** | \u00b10.0401 | 0.9502 | 16.5 |\n| geo, radius 0.5x auto (0.0201) | 294,187 | 1.118 | 24 | 762 | **0.1924** | \u00b10.0513 | 0.9460 | 25.2 |\n| geo, geometry path off | 133,027 | 0.289 | 24 | 544 | **0.1928** | \u00b10.0714 | 0.9388 | 5.8 |\n| geo, radius 4x auto (0.1607) | 294,187 | 0.765 | 24 | 784 | **0.2372** | \u00b10.0757 | 0.9134 | 20.3 |\n| transolver (no geometry) | 102,447 | 0.320 | 24 | 519 | **0.2600** | \u00b10.0831 | 0.8909 | 5.3 |\n| meshgraphnet (graph baseline) | 167,939 | 0.760 | 24 | 759 | **0.2732** | \u00b10.0712 | 0.9020 | 20.4 |",
+      "equal": "24 epochs, seed 0"
+    }
+  },
+  "wall_seconds": 461.8158102919988
+}

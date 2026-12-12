@@ -10,6 +10,8 @@ leaderboard never has to be trusted about it:
 * ``geotransolver`` — **physicsnemo**: their GeoTransolver, geometry-aware queries.
 * ``transolver_lite`` — **pinneapple**: the small slice-attention variant kept for reproduction studies.
 * ``transolver_large`` — **pinneapple**: the width the vehicle-aerodynamics benchmark reports (paper scale only).
+* ``geo_transolver`` — **pinneapple**: the geometry-aware Transolver of #1501 (clean-room, ball-query slicing). The
+  bare name ``geotransolver`` stays the PhysicsNeMo row above, so a reader of a leaderboard can tell the two apart.
 * ``pointnet``, ``pointnet_wide``, ``edgeconv`` — **pinneapple**: point baselines (Qi 2017, Wang 2019).
 * ``part_pointnet`` — **pinneapple**: PointNet with a learned embedding per semantic part.
 * ``crash_solver`` — **pinneapple**: per-part attention, part tokens, interface messages.
@@ -59,6 +61,10 @@ NATIVE_META: dict[str, dict[str, str]] = {
                         "paper": "Wu et al. (2024) — Transolver, ICML 2024, arXiv:2402.02366"},
     "transolver_large": {"best_for": "the width the vehicle-aerodynamics benchmark reports (needs a GPU)",
                          "paper": "Wu et al. (2024) — Transolver, ICML 2024, arXiv:2402.02366"},
+    "geo_transolver": {"best_for": "fields whose local geometry decides the answer — a corner, a contact patch, a "
+                                   "shell step — where a global slice assignment has nothing local to lean on",
+                       "paper": "Wu et al. (2024) — Transolver, ICML 2024, arXiv:2402.02366, with the "
+                                "geometry-aware slicing of GeoTransolver (clean-room, this repository, #1501)"},
     "pointnet": {"best_for": "point clouds where global context matters more than locality",
                  "paper": "Qi et al. (2017) — PointNet, CVPR 2017"},
     "pointnet_wide": {"best_for": "the wide point baseline; the stand-in for the PointNetLarge row",

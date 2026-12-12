@@ -1,5 +1,4 @@
 """Registry and catalog for neural operator model family."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,6 +11,7 @@ from .chebyshev import (
 )
 from .deeponet import DeepONet
 from .fno import FNO2d, FNO3d, FourierNeuralOperator
+from .geo_transolver import GeoTransolver
 from .geotokens import GeometryTokenOperator
 from .gno import GalerkinNeuralOperator
 from .ms_deeponet import MultiScaleDeepONet
@@ -46,6 +46,12 @@ _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     # Luminary-SMART; see the module docstring for what is derived and what is ours)
     "geotokens": GeometryTokenOperator,
     "geometry_token_operator": GeometryTokenOperator,
+
+    # Geometry-aware Transolver (clean-room, this repository). The bare name "geotransolver" belongs to the
+    # PhysicsNeMo bridge row of the field benchmark, so ours carries the native suffix and the descriptive alias.
+    "geo_transolver": GeoTransolver,
+    "geotransolver_native": GeoTransolver,
+    "geometry_aware_transolver": GeoTransolver,
 
     # Chebyshev-basis operators (arXiv:2602.01737) and the Hadamard branch/trunk
     # variant used for multiphase flow (arXiv:2511.02962).
@@ -105,6 +111,14 @@ def register_into_global() -> None:
 
         if key in ("transolver_native", "physics_attention_transolver", "transolver_lite"):
             caps.update({"input_kind": "point_cloud", "expects": ["point_features"]})
+            return caps
+
+        if key in ("geo_transolver", "geotransolver_native", "geometry_aware_transolver"):
+            # coordinates first (the ball query runs on them), then the node features; no connectivity is needed
+            # because the neighbourhood is the radius graph over the coordinates, and a padded batch is read
+            # through the mask instead of through the padding's coordinates
+            caps.update({"input_kind": "point_cloud_geometry",
+                         "expects": ["point_features", "coordinates_first", "mask_optional"]})
             return caps
 
         if key in ("cpno", "chebyshev_polynomial_neural_operator"):

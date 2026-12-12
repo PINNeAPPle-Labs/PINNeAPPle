@@ -8,6 +8,7 @@ from .chebyshev import (
     chebyshev_features,
 )
 from .fno import FNO2d, FourierNeuralOperator, MLPFNOSurrogate
+from .geo_transolver import GeometricSliceAttention, GeoTransolver, ball_query, suggest_radius
 from .geotokens import GeometryTokenOperator, ModulatedPositionalEncoding
 from .registry import NeuralOperatorCatalog
 from .transolver import PhysicsAttention, Transolver, TransolverLite
@@ -48,6 +49,10 @@ __all__ = [
     "PhysicsAttention",
     "GeometryTokenOperator",
     "ModulatedPositionalEncoding",
+    "GeoTransolver",
+    "GeometricSliceAttention",
+    "ball_query",
+    "suggest_radius",
     "ChebyshevPolynomialNeuralOperator",
     "ChebyshevBranchOperator",
     "HadamardDeepONet",

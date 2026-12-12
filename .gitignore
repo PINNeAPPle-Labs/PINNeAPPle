@@ -165,3 +165,8 @@ pnemo_shift_*/
 
 # the JAX-Fluids benchmark: the runs, the frames they write and the JSON they record
 benchmarks/jaxfluids/_out/
+
+# benchmarks/geo_transolver: the coupon cache and the per-row records are regenerable, the comparison report is not
+benchmarks/_out/geo_transolver/*.npz
+benchmarks/_out/geo_transolver/row-*.json
+benchmarks/_out/geo_transolver/record-*.json

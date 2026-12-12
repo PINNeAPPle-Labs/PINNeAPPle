@@ -245,6 +245,15 @@ jax_cfd = [
   "jax-cfd>=0.2.0",
 ]
 
+# JAX-Fluids, the differentiable compressible solver (pinneapple_simulation.external_solvers.jaxfluids).
+# It is NOT on PyPI -- `pip install jaxfluids` resolves nothing -- so this extra points at the git repository, and it
+# is GPL-3.0: the bridge calls it as an optional install and never copies, vendors or redistributes it. Pinned to the
+# version and the commit the reader, the case schema and `_feed_forward` were measured against (0.2.1, b9774a1);
+# tests/test_jaxfluids_bridge.py is the re-check point, not a free upgrade.
+jaxfluids = [
+  "jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1",
+]
+
 # FEniCS / DOLFINx (axisymmetric FEM, rotary couplings, etc.)
 fenics = [
   "fenics-dolfinx>=0.7.0",

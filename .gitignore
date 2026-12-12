@@ -162,3 +162,6 @@ examples/embedded_flight/probe/
 # DoMINO/PhysicsNeMo training and shift runs written by pinneapple_data.ashton.physicsnemo_trust
 pnemo_train_*/
 pnemo_shift_*/
+
+# the JAX-Fluids benchmark: the runs, the frames they write and the JSON they record
+benchmarks/jaxfluids/_out/

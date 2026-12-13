@@ -478,17 +478,45 @@ def _external(problem: PhysicalProblem, *, runner: Callable[[PhysicalProblem], M
 
 
 # --------------------------------------------------------------------------- solve
+def _preflight(prob: PhysicalProblem) -> None:
+    """The two passes that can be settled before anything expensive starts.
+
+    ``validate`` asks whether the problem object is complete; these ask whether the *specification* is
+    solvable as written — does it contradict itself, and does anything determine each field. Both are
+    cheap, both are already available, and neither was being called from here, so a case that could not be
+    solved still reached a compiler and failed there instead of here.
+    """
+    from .pde_environment.consistency import require_consistent
+    from .pde_environment.identifiability import require_identifiable
+
+    try:
+        spec = prob.to_pde_spec()
+    except Exception:  # noqa: BLE001 - a problem with no spec has nothing for these passes to read
+        return
+    if spec is None:
+        return
+    require_consistent(spec)
+    require_identifiable(spec)
+
+
 def solve(problem: PhysicalProblem | Any | str, method: str | Callable[..., Solution] = "pinn", *,
-          preset_kwargs: Mapping[str, Any] | None = None, **options: Any) -> Solution:
+          preset_kwargs: Mapping[str, Any] | None = None, preflight: bool = True,
+          **options: Any) -> Solution:
     """Solve ``problem`` with ``method`` (a registered name or a callable ``(problem, **options) -> Solution``).
 
     Raises ``MethodNotAvailable`` when the method cannot handle the problem, and ``ValueError`` when
     ``problem.validate()`` finds inconsistencies (a broken problem is never solved silently).
+
+    ``preflight`` (default true) also runs the two specification passes — consistency and identifiability —
+    before dispatching. Passing ``preflight=False`` is for the case where the caller has already run them
+    or is deliberately solving a specification it knows to be incomplete.
     """
     prob = as_problem(problem, **dict(preset_kwargs or {}))
     issues = prob.validate()
     if issues:
         raise ValueError(f"problem '{prob.name}' is not consistent:\n  - " + "\n  - ".join(issues))
+    if preflight:
+        _preflight(prob)
     if callable(method):
         fn, name = method, getattr(method, "__name__", "custom")
     else:

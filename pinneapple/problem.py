@@ -63,6 +63,12 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         check,
         require_consistent,
     )
+    from pinneapple_physics.pde_environment.identifiability import (
+        Identifiability,
+        UnderDetermined,
+        analyse,
+        require_identifiable,
+    )
 
 __all__ = [
     "Axis",
@@ -83,6 +89,11 @@ __all__ = [
     "require_consistent",
     "Finding",
     "InconsistentProblem",
+    # and the second pre-flight pass: does anything actually determine each field?
+    "analyse",
+    "require_identifiable",
+    "Identifiability",
+    "UnderDetermined",
 ]
 
 _EXPORTS = {name: ("pinneapple_core.ontology", name) for name in __all__[:13]}
@@ -91,6 +102,10 @@ _EXPORTS.update({
     "require_consistent": ("pinneapple_physics.pde_environment.consistency", "require_consistent"),
     "Finding": ("pinneapple_physics.pde_environment.consistency", "Finding"),
     "InconsistentProblem": ("pinneapple_physics.pde_environment.consistency", "InconsistentProblem"),
+    "Identifiability": ("pinneapple_physics.pde_environment.identifiability", "Identifiability"),
+    "UnderDetermined": ("pinneapple_physics.pde_environment.identifiability", "UnderDetermined"),
+    "analyse": ("pinneapple_physics.pde_environment.identifiability", "analyse"),
+    "require_identifiable": ("pinneapple_physics.pde_environment.identifiability", "require_identifiable"),
 })
 
 

@@ -8,6 +8,13 @@ from .conditions import (
     RobinBC,
 )
 from .consistency import Finding, InconsistentProblem, check, require_consistent
+from .identifiability import (
+    Component,
+    Identifiability,
+    UnderDetermined,
+    analyse,
+    require_identifiable,
+)
 from .presets.academics import burgers_1d_default, laplace_2d_default, poisson_2d_default
 from .presets.cfd import (
     channel_flow_3d,
@@ -62,6 +69,11 @@ from .turbulence_presets import (
 )
 
 __all__ = [
+    "Component",
+    "Identifiability",
+    "UnderDetermined",
+    "analyse",
+    "require_identifiable",
     "PDETermSpec",
     "ProblemSpec",
     "ScaleSpec",

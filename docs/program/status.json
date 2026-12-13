@@ -824,7 +824,7 @@
     {
       "id": "21",
       "title": "Uncertainty calibration and propagation",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "20"
       ],
@@ -844,14 +844,33 @@
           "criterion": "Correlated sources are not assumed independent",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "Combined standard uncertainty uc and expanded U with its coverage factor k, GUM-style",
+          "verified": true,
+          "evidence": "pinneapple_analysis/uncertainty/gum.py; tests/test_uncertainty_budget.py: the root-sum-of-squares rule against a hand-computed 3-4-5, the normal quantile against scipy to 1e-6, and the Student-t factor against scipy for dof 1/2/5/10/20"
+        },
+        {
+          "criterion": "Correlated sources are not assumed independent",
+          "verified": true,
+          "evidence": "tests/test_uncertainty_budget.py::test_a_correlated_budget_is_refused_rather_than_understated -- combined(correlated=True) raises instead of dropping the covariance terms, which would understate uc"
         }
       ],
       "remaining": [
-        "uc/U API",
-        "Correlation handling"
+        "No Monte Carlo propagation of correlated sources: the refusal is correct but the alternative is not implemented",
+        "The budget is not yet attached to a model's prediction interval"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_analysis.uncertainty.gum: combined standard uncertainty, coverage factor (normal or Student-t by degrees of freedom) and expanded uncertainty, with the budget table a report shows"
+      ],
+      "tests": {
+        "executed": 29,
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "22",

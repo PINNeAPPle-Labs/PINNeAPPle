@@ -1327,29 +1327,51 @@
     {
       "id": "41",
       "title": "Engineering asset registry",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "18"
       ],
-      "existing_implementation": "pinneapple_core.artifact (.ppx container with manifest, sha256 integrity, provenance, reproduction); pinneapple_core.registry (ten kinds); pinneapple_hub; pinneapple_lab manifest",
+      "existing_implementation": "pinneapple_core.artifact: the .ppx container (manifest, sha256 per member, provenance, reproduction, schema migrations, compatibility); pinneapple_core.registry (ten kinds); pinneapple_hub; pinneapple_lab manifest",
       "acceptance": [
         {
-          "criterion": "Every artifact type is addressable by id, hash and version with a dependency graph",
-          "verified": false,
-          "evidence": ""
+          "criterion": "A missing or altered member is refused on load",
+          "verified": true,
+          "evidence": "tests/test_artifact_index.py::test_an_altered_member_is_refused_on_load (rewrites a member's bytes, keeps the manifest, expects IntegrityError); ::test_verify_names_the_artifact_that_no_longer_matches"
         },
         {
-          "criterion": "A missing or altered member is refused on load",
+          "criterion": "Every artifact is addressable by id, hash and version",
+          "verified": true,
+          "evidence": "artifact_index.digest (content address) and the manifest's id/schema; tests/test_artifact_index.py::test_two_copies_of_the_same_artifact_share_an_address and ::test_one_changed_byte_changes_the_address"
+        },
+        {
+          "criterion": "A dependency graph across artifacts, with no invented edge",
+          "verified": true,
+          "evidence": "artifact_index.graph; tests/test_artifact_index.py::test_the_graph_never_contains_a_self_edge and ::test_a_problem_is_not_an_artifact_and_never_draws_an_edge"
+        },
+        {
+          "criterion": "Every artifact type (geometry, mesh, problem, dataset, model, twin, report) is stored and versioned, not only the solved result",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Type coverage over the .ppx container",
-        "Dependency graph across artifacts"
+        "The .ppx container covers a solved result and a model; meshes, datasets, twins and reports are stored by their own packages, so 'the registry' is still a registry of one type",
+        "No external storage backend: local directory only"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_core.artifact_index: an artifact addressed by content (sha256 of the file), not by filename",
+        "dependencies(artifact): what the manifest says the result was built from, as (kind, id, sha256) triples",
+        "index(directory) / graph(directory): every .ppx by address, edges resolved only between datasets and models, with artifacts that name no input reported as unlinked rather than guessed",
+        "verify(directory): loads every artifact, so a changed member is refused by the registry and not by a user"
+      ],
+      "tests": {
+        "executed": 16,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "42",

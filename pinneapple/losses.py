@@ -35,6 +35,8 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         combine,
         conservation,
         energy,
+        initial,
+        interface,
         inverse,
         list_strategies,
         pde,
@@ -47,6 +49,8 @@ __all__ = [
     # the terms, from pinneapple_core.loss
     "pde",
     "boundary",
+    "initial",
+    "interface",
     "conservation",
     "energy",
     "symmetry",
@@ -63,8 +67,8 @@ __all__ = [
 ]
 
 _EXPORTS = {name: ("pinneapple_core.loss", name) for name in
-            ("pde", "boundary", "conservation", "energy", "symmetry", "supervised", "inverse",
-             "combine", "Balancer", "list_strategies")}
+            ("pde", "boundary", "initial", "interface", "conservation", "energy", "symmetry", "supervised",
+             "inverse", "combine", "Balancer", "list_strategies")}
 _EXPORTS["LossTracker"] = ("pinneapple_core.loss_tracking", "LossTracker")
 _EXPORTS["TermRecord"] = ("pinneapple_core.loss_tracking", "TermRecord")
 

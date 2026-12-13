@@ -156,3 +156,108 @@ def test_an_unknown_attribute_raises_rather_than_resolving():
 def test_the_namespace_advertises_everything_it_exports():
     for name in pp.losses.__all__:
         assert getattr(pp.losses, name) is not None, name
+
+
+# -- the initial condition and the interface, as terms of their own ----------
+def test_the_initial_condition_is_a_term_of_its_own():
+    import torch
+
+    from pinneapple_core.loss import initial
+
+    pred = torch.tensor([1.0, 2.0])
+    assert float(initial(pred, 0.0)) == pytest.approx(2.5)
+
+
+def test_a_first_order_initial_condition_is_on_the_rate():
+    import torch
+
+    from pinneapple_core.loss import initial
+
+    dt = torch.tensor([0.5, 0.0])
+    assert float(initial(torch.zeros(2), 0.0, order=1, dt=dt)) == pytest.approx(0.125)
+
+
+def test_a_first_order_initial_condition_without_the_rate_is_refused():
+    import torch
+
+    from pinneapple_core.loss import initial
+
+    with pytest.raises(ValueError, match="needs dt"):
+        initial(torch.zeros(2), order=1)
+
+
+def test_an_unknown_initial_condition_order_is_refused():
+    import torch
+
+    from pinneapple_core.loss import initial
+
+    with pytest.raises(ValueError, match="order must be 0"):
+        initial(torch.zeros(2), order=2)
+
+
+def test_the_interface_continuity_term_is_the_jump():
+    import torch
+
+    from pinneapple_core.loss import interface
+
+    left, right = torch.tensor([1.0, 2.0]), torch.tensor([1.0, 2.5])
+    assert float(interface(left, right)) == pytest.approx(0.125)
+
+
+def test_the_interface_flux_term_conserves_the_normal_flux():
+    import torch
+
+    from pinneapple_core.loss import interface
+
+    left, right = torch.tensor([1.0, 2.0]), torch.tensor([1.0, 2.5])
+    # k_left / k_right = 2, so the flux condition is left_normal - 2 * right_normal
+    assert float(interface(left, right, kind="flux", flux_ratio=2.0, left_normal=left, right_normal=right)) == pytest.approx(5.0)
+
+
+def test_a_flux_interface_without_the_normal_derivatives_is_refused():
+    import torch
+
+    from pinneapple_core.loss import interface
+
+    with pytest.raises(ValueError, match="normal derivatives"):
+        interface(torch.zeros(2), torch.zeros(2), kind="flux")
+
+
+def test_a_non_positive_flux_ratio_is_refused():
+    import torch
+
+    from pinneapple_core.loss import interface
+
+    with pytest.raises(ValueError, match="must be positive"):
+        interface(torch.zeros(2), torch.zeros(2), kind="flux", flux_ratio=0.0,
+                  left_normal=torch.zeros(2), right_normal=torch.zeros(2))
+
+
+def test_an_unknown_interface_kind_is_refused():
+    import torch
+
+    from pinneapple_core.loss import interface
+
+    with pytest.raises(ValueError, match="kind must be"):
+        interface(torch.zeros(2), torch.zeros(2), kind="magic")
+
+
+def test_the_two_new_terms_are_reachable_from_the_namespace():
+    import pinneapple as pp
+
+    assert pp.losses.initial is not None
+    assert pp.losses.interface is not None
+    assert "initial" in pp.losses.__all__ and "interface" in pp.losses.__all__
+
+
+def test_a_balancer_can_weight_the_initial_condition_apart_from_the_boundary():
+    """The reason they are separate terms: a balancer that cannot tell them apart cannot weight them apart."""
+    import torch
+
+    from pinneapple_core.loss import Balancer, boundary, initial
+
+    pred = torch.tensor([1.0, 2.0])
+    terms = {"bc": boundary(pred, 0.0), "ic": initial(pred, 0.0)}
+    balanced = Balancer(strategy="fixed", names=["bc", "ic"], weights={"bc": 1.0, "ic": 10.0})
+    total = balanced(terms)
+    assert float(total) == pytest.approx(2.5 + 10.0 * 2.5)

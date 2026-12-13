@@ -68,6 +68,27 @@ def explain(**constraints):
     """What matched, or which constraint removed everything."""
     return _capabilities.explain(**constraints)
 
+
+def cost(name):
+    """Parameters, memory and time for one architecture, measured on the instance the probe builds."""
+    from pinneapple_neural.architectures.costs import measure
+
+    return measure(name)
+
+
+def costs():
+    """Every registered architecture with its measured cost, sorted by parameter count."""
+    from pinneapple_neural.architectures.costs import table
+
+    return table()
+
+
+def cost_summary():
+    """How many architectures have a measured cost, and the span of the ones that do."""
+    from pinneapple_neural.architectures.costs import summary
+
+    return summary()
+
 catalog = ModelCatalog
 
 __all__ = [
@@ -78,4 +99,5 @@ __all__ = [
     "pinns", "neural_operators", "graphnn",
     "register_all", "registry", "catalog",
     "capabilities", "find", "explain",
+    "cost", "costs", "cost_summary",
 ]

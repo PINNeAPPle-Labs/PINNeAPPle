@@ -468,6 +468,18 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
     return table.get(kind)
 
 
+def synthetic(name: str) -> tuple[Representation, dict[str, Any], dict[str, Any]] | None:
+    """The representation, constructor kwargs and batch a probe would use for ``name``.
+
+    Public because the cost measurement needs exactly the same instance the probe builds: two tables that
+    drifted apart would measure one model and report another.
+    """
+    from pinneapple_neural.architectures.capabilities import capabilities
+
+    cap = capabilities().get(name)
+    return None if cap is None else _synthetic(cap.input_kind)
+
+
 def probe(name: str) -> dict[str, Any]:
     """Build ``name`` and run one forward pass on a synthetic batch of its own declared kind.
 

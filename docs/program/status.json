@@ -523,7 +523,7 @@
     {
       "id": "13",
       "title": "Architecture capability registry",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "08"
       ],
@@ -541,29 +541,29 @@
         },
         {
           "criterion": "An incompatible architecture is refused rather than silently transformed",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_neural/architectures/capabilities.py::compatible (the registry-level answer, with the reason and the alternatives) and pinneapple_neural/surrogate_interface.py::Surrogate.build, which raises IncompatibleRepresentation instead of reshaping the input. tests/test_surrogate_interface.py::test_a_model_that_takes_a_graph_is_refused_a_grid_and_the_reason_names_both, ::test_building_an_incompatible_model_raises_with_the_alternatives_in_the_message"
         },
         {
           "criterion": "Computational limits (parameter count, memory, cost) recorded per architecture",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_neural/architectures/costs.py: measure() builds the same instance the probe builds and records parameters, bytes_inference, bytes_training (four copies a step holds), seconds_build and seconds_forward; table()/summary() over all 108. 68 measured, 40 reported with the reason and no numbers. tests/test_architecture_costs.py::test_a_measurable_architecture_reports_its_parameter_count, ::test_the_memory_figures_follow_from_the_parameter_count, ::test_an_architecture_that_cannot_be_built_is_reported_with_the_reason, ::test_the_table_puts_the_measured_first_and_sorts_them_by_size"
         }
       ],
       "remaining": [
-        "The refusal path at build time: find() narrows the search, but building an architecture on an incompatible input is still the pipeline's problem",
-        "Cost and size per architecture: pinneapple_catalog.costs has measured costs for methods, not per architecture"
+        "40 of 108 architectures have no measured cost because a generic constructor cannot reach them (the registry records no canonical constructor); the gap is named per architecture in costs.table()"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pinneapple_neural.architectures.capabilities: the two facts the registry does not spell out -- the dimensionality and the geometry a model accepts -- derived from input_kind by an explicit table",
         "pp.models.capabilities() / find() / explain(): a filtered search that never relaxes a constraint, and a sentence naming which constraint emptied the set",
-        "A ratchet test: a new input_kind that is not classified fails the suite rather than dropping out of every search"
+        "A ratchet test: a new input_kind that is not classified fails the suite rather than dropping out of every search",
+        "pinneapple_neural.architectures.costs: parameters, inference and training memory, build time and forward time per architecture, measured on the probe's own instance; an architecture that cannot be built is reported with the reason and no numbers"
       ],
       "tests": {
-        "executed": 24,
-        "passed": 24,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }

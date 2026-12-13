@@ -188,7 +188,8 @@ def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, cons
 def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic",
                  image=None, ranges=None, n_geometries=1, output_dir="dxf_runs",
                  seed=42, expected_bbox=None, transport=None, reference=None, constraints=None, mode="dxf", sandbox_image=None, photo_bounds_mm=None,
-                 density_kg_m3=None, mesh_size_mm=5):
+                 density_kg_m3=None, mesh_size_mm=5, rectify=False, drawing_aspect_ratio=None,
+                 extract_cotas=False, pde=None):
     """One request per sampled variant; preserve failures and raw output.
     expected_bbox: optional callable(params)->(width_mm,height_mm), independent of LLM.
     transport: injectable callable for offline tests, same signature as request_model.
@@ -199,12 +200,22 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
     rows = sample_ranges(ranges or {},n_geometries,seed)
     root = Path(output_dir)/uuid4().hex
     root.mkdir(parents=True,exist_ok=False)
+    if image and rectify:
+        from .cad_drawing import rectify_image
+        info = rectify_image(image, root/"rectified.png", aspect_ratio=drawing_aspect_ratio)
+        image = info["path"]
+        (root/"rectification.json").write_text(json.dumps(info))
+    dimensions = []
+    if image and extract_cotas:
+        from .cad_drawing import extract_dimensions
+        dimensions = extract_dimensions(image)
+        (root/"dimension_candidates.json").write_text(json.dumps(dimensions))
     results = []
     for i,params in enumerate(rows):
         stem = root/f"geometry_{i:04d}"
         row = {"index":i,"parameters":params,"model":model,"provider":provider}
         try:
-            prompt = json.dumps({"requirements":requirements,"parameters_mm_or_declared":params},
+            prompt = json.dumps({"requirements":requirements,"parameters_mm_or_declared":params,"unconfirmed_dimension_candidates":dimensions},
                                 ensure_ascii=False,allow_nan=False)
             raw = (transport or request_model)(prompt,api_key=api_key,base_url=base_url,
                                                model=model,provider=provider,image=image, **({} if mode=="dxf" else {"system": ("Return a complete Python CadQuery script only. Export the solid to /tmp/result.step. Use mm." if mode=="python_sandbox" else SOLID_PROMPT + (" Return Python source as one literal assignment recipe = {...}, no imports or calls." if mode=="python" else " Return the recipe as JSON."))}))
@@ -224,6 +235,12 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
                 from .cad_3d_quality import evaluate_step
                 row["quality"] = evaluate_step(path,constraints=constraints(params) if callable(constraints) else constraints,
                     density_kg_m3=density_kg_m3,mesh_size_mm=mesh_size_mm,mesh_path=stem.with_suffix(".msh"))
+                if pde is not None:
+                    from .cad_pde import conduction_gate
+                    mesh = stem.with_suffix(".msh")
+                    if mesh.exists() and row["quality"]["decision"] != "REJECT":
+                        row["pde_quality"] = conduction_gate(mesh, **pde)
+                        if row["pde_quality"]["decision"] == "REJECT": row["quality"]["decision"] = "REJECT"
                 row["step"] = str(path)
                 row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             else:

@@ -248,7 +248,7 @@
     {
       "id": "06",
       "title": "Unified Solver API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "04",
         "05"
@@ -262,25 +262,23 @@
         },
         {
           "criterion": "Cancellation, timeout and checkpointing exercised by a test",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_physics/execution.py (Token, Control.check/save, run -> Outcome with status completed/cancelled/timed_out/failed and the checkpoints); pp.solvers.run. tests/test_execution_control.py::test_a_token_cancelled_during_the_run_keeps_the_checkpoints_it_had, ::test_a_run_that_uses_its_budget_is_timed_out_not_failed, ::test_a_resumed_run_is_handed_the_last_checkpoint_of_the_previous_one, ::test_a_loop_that_never_polls_is_not_interrupted_and_that_is_the_contract"
         }
       ],
       "remaining": [
-        "Cancellation, timeout and checkpointing are not part of the contract and are not tested",
-        "The contract is checked, not enforced: no solver inherits from it, so a new method can still ship without it"
+        "The contract is checked, not enforced: no solver inherits from it, so a new method can still ship without it. What exists now is the execution contract (cancel/timeout/checkpoint) and the result contract (predict_fn/problem/method/kind/info), both checked by tests rather than by a base class."
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pinneapple_physics.result_contract: the promise every solver result keeps, stated once and checked, with 'missing' and 'empty' reported as different violations"
+        "pinneapple_physics.result_contract: the promise every solver result keeps, stated once and checked, with 'missing' and 'empty' reported as different violations",
+        "pinneapple_physics.execution: Token/Control/Outcome and run(), so a long solve can be cancelled, budgeted and checkpointed cooperatively, and a stopped run is a result with a status and its checkpoints rather than a lost one"
       ],
-      "tests": {
-        "executed": 26,
-        "passed": 26,
-        "failed": 0,
-        "skipped": 0
-      }
+      "tests": [
+        "tests/test_execution_control.py (17)",
+        "tests/test_result_contract_and_namespaces.py"
+      ]
     },
     {
       "id": "07",

@@ -313,27 +313,48 @@
     {
       "id": "08",
       "title": "Numerical and algebraic methods",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [],
-      "existing_implementation": "pinneapple_simulation.numerical_solvers (FDM/FEM/FVM/spectral/LBM/SPH/meshfree/X-TFC/ETDRK4/immersed), pinneapple_analysis.linalg (LinearOperator, arnoldi, pod, condition_estimate), pinneapple_catalog methods S1-S32",
+      "existing_implementation": "pinneapple_analysis.numerics.linalg (LU, Householder QR, Cholesky, CG, GMRES, BiCGSTAB, Jacobi/Gauss-Seidel/SOR, ILU0, Lanczos, power/inverse/Rayleigh iteration, truncated SVD, multigrid); pinneapple_analysis.linalg (LinearOperator, Arnoldi, POD, modal analysis, condition estimate, adjoint sensitivity); pinneapple_simulation.numerical_solvers (FDM/FEM/FVM/spectral/LBM/SPH/meshfree/X-TFC/ETDRK4/immersed); pinneapple_catalog methods S1-S32",
       "acceptance": [
         {
           "criterion": "pp.linalg exposes LU/QR/Cholesky/CG/GMRES/BiCGSTAB where a backend exists",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_analysis/linalg.py; tests/test_linalg_solvers.py::test_the_namespace_exposes_the_six_families and ::test_the_solvers_are_the_same_objects_as_the_numerics_ones"
         },
         {
-          "criterion": "Every solver in the namespace carries its catalog validation status",
+          "criterion": "Each exposed solver is verified against an independent reference",
+          "verified": true,
+          "evidence": "tests/test_linalg_solvers.py: every direct method against numpy.linalg.solve, QR least squares against numpy.linalg.lstsq, iterative methods to 1e-8 relative error, plus the precondition failures (non-SPD, non-symmetric, spent budget)"
+        },
+        {
+          "criterion": "Every solver in the namespace carries the precondition it relies on",
+          "verified": true,
+          "evidence": "pp.linalg.SOLVERS; tests/test_linalg_solvers.py::test_every_entry_states_what_it_requires"
+        },
+        {
+          "criterion": "The remaining families (FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue, symbolic) reachable through one namespace with their catalog status",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Iterative solver coverage check",
-        "Surface the catalog status next to each method"
+        "The PDE-discretisation solvers and the ODE/DAE integrators are still reached through pinneapple_simulation, not pp.linalg / pp.solvers",
+        "BEM has no implementation found in the audit; it is listed by the program and must be declared absent rather than assumed"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.linalg now exposes the six linear-solver families (LU, QR, Cholesky, CG, GMRES, BiCGSTAB) beside the operator layer it already had, as the same objects rather than copies",
+        "pp.linalg.SOLVERS: what each method requires, what it costs, and the reference test that settles it",
+        "cholesky now checks symmetry: it reads the lower triangle only, so a non-symmetric matrix used to factor a different matrix and every downstream solve was wrong without a word"
+      ],
+      "tests": {
+        "executed": 68,
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "09",

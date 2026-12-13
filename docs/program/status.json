@@ -678,30 +678,50 @@
     {
       "id": "19",
       "title": "Universal external model adapter",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "18"
       ],
-      "existing_implementation": "pp.validate accepts a PyTorch model, ONNX, or callable (AGENTS.md); pinneapple_arena.external runs 95 third-party libraries; pinneapple_hub.verified_card",
+      "existing_implementation": "pinneapple_veriphysics.model_adapter: PhysicsModel protocol with optional jacobian/step, constructors from_callable / from_torch / from_onnx / from_remote / from_stateful / from_study_model, and check_model returning PASS/FAIL/WARNING/NOT RUN with the reason for each NOT RUN",
       "acceptance": [
         {
-          "criterion": "PyTorch, sklearn, ONNX, XGBoost, TF/Keras, JAX and a plain callable each validate without retraining",
+          "criterion": "A model the library did not train is validated without retraining",
+          "verified": true,
+          "evidence": "tests/test_model_access.py::test_a_check_that_cannot_run_is_not_run_and_never_pass and ::test_the_report_does_not_claim_the_model_is_correct, over a plain callable"
+        },
+        {
+          "criterion": "A capability descriptor drives which checks run, and an unsupported check is NOT RUN rather than PASS",
+          "verified": true,
+          "evidence": "pinneapple_veriphysics/access.py; tests/test_model_access.py::test_the_enabled_set_follows_from_the_access, ::test_enabled_names_the_checks_the_adapter_actually_reports, ::test_a_check_that_cannot_run_is_not_run_and_never_pass"
+        },
+        {
+          "criterion": "PyTorch, sklearn, ONNX, XGBoost, TF/Keras, JAX and a plain callable each validate",
           "verified": false,
           "evidence": ""
         },
         {
-          "criterion": "A capability descriptor drives which checks run, and an unsupported check is NOT RUN rather than PASS",
+          "criterion": "Unsafe deserialization of an external model artifact is refused or isolated",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Object-oriented API vs callable",
-        "Capability descriptor",
-        "NOT RUN propagation"
+        "sklearn and XGBoost are covered only as callables (their .predict can be passed), and TensorFlow/Keras, JAX and FMU have no constructor at all -- the program names all of them, so this is a gap and not a wording difference",
+        "Loading an untrusted model artifact (ONNX, pickled torch state) is not policed: pinneapple_security exists but is not wired here"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_veriphysics.access: the capability descriptor for an external model -- predictions, analytic vs finite-difference gradients, state, units -- with architecture, training data and governing equations declared not reachable rather than unknown",
+        "enabled(model): which of the adapter's checks this model can attempt at all",
+        "describe(model): the sentence a reviewer pastes, naming each absent access and why"
+      ],
+      "tests": {
+        "executed": 16,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "20",

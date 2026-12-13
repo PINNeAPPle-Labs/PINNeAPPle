@@ -74,6 +74,18 @@ class Capability:
         return "unknown" not in (self.dimensions, self.geometry)
 
 
+def _dimension_matches(want: str, have: str) -> bool:
+    """``want`` is one dimension; ``have`` is a model's declared set, possibly ``any``.
+
+    ``"any"`` has to match everything, and a plain substring test does not: ``"1d" in "any"`` is False, so
+    every model that declared ``any`` was silently excluded from every filtered search.
+    """
+    tokens = have.split("/")
+    if any(token == "any" or token.startswith("any+") for token in tokens):
+        return True
+    return want in tokens
+
+
 def _registry():
     from pinneapple_neural.architectures import ModelRegistry
 
@@ -117,7 +129,7 @@ def find(
     """Registered models that satisfy every given constraint, sorted. No constraint is ever relaxed."""
     matches = []
     for name, cap in capabilities().items():
-        if dimensions is not None and dimensions not in cap.dimensions:
+        if dimensions is not None and not _dimension_matches(dimensions, cap.dimensions):
             continue
         if geometry is not None and cap.geometry != geometry:
             continue

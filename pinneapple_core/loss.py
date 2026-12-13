@@ -27,13 +27,14 @@ and ``"curriculum"`` (weights ramped over the first steps). Causal training of t
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from typing import Any
 
 import torch
 from torch import Tensor
 
-__all__ = ["pde", "boundary", "conservation", "energy", "symmetry", "supervised", "inverse", "causal_weights",
-           "combine", "Balancer", "list_strategies"]
+__all__ = ["pde", "boundary", "initial", "interface", "conservation", "energy", "symmetry", "supervised",
+           "inverse", "causal_weights", "combine", "Balancer", "list_strategies"]
 
 
 # -- terms -------------------------------------------------------------------
@@ -46,8 +47,8 @@ def causal_weights(residual: Tensor, t: Tensor, n_chunks: int = 32, epsilon: flo
     return sched.compute_weights(t.reshape(-1), residual.detach()).to(residual.device, residual.dtype)
 
 
-def pde(residual: Tensor, *, weights: Optional[Tensor] = None, t: Optional[Tensor] = None,
-        causal_epsilon: Optional[float] = None, n_chunks: int = 32) -> Tensor:
+def pde(residual: Tensor, *, weights: Tensor | None = None, t: Tensor | None = None,
+        causal_epsilon: float | None = None, n_chunks: int = 32) -> Tensor:
     """Mean squared residual. ``weights`` (one per point) gives a weighted mean ``sum(w r^2) / sum(w)``;
     ``t`` with ``causal_epsilon`` computes causal weights from the residual itself."""
     r2 = residual.pow(2)
@@ -65,9 +66,63 @@ def pde(residual: Tensor, *, weights: Optional[Tensor] = None, t: Optional[Tenso
     return (w * r2).sum() / (w.sum() + 1e-12)
 
 
-def boundary(pred: Tensor, target: Union[Tensor, float] = 0.0) -> Tensor:
+def boundary(pred: Tensor, target: Tensor | float = 0.0) -> Tensor:
     """Mean squared mismatch with the prescribed boundary or initial values."""
     return (pred - target).pow(2).mean()
+
+
+def initial(pred: Tensor, target: Tensor | float = 0.0, *, order: int = 0,
+            dt: Tensor | None = None) -> Tensor:
+    """The initial condition, as a term of its own rather than a boundary with a different name.
+
+    It is the same arithmetic and a different statement: a boundary condition holds on a surface for all time,
+    an initial condition holds on the whole domain at one instant. Folding one into the other means a balancer
+    cannot weight them apart, and the two are not equally hard to satisfy — the initial condition is one
+    surface of the space-time domain and the boundary is the rest of it.
+
+    ``order=1`` enforces a prescribed initial *rate* (``du/dt(0) = target``), which needs ``dt``: the time
+    derivative of ``pred`` at the initial points. A first-order condition without it is refused rather than
+    silently reduced to a value condition.
+    """
+    if order == 0:
+        return (pred - target).pow(2).mean()
+    if order == 1:
+        if dt is None:
+            raise ValueError(
+                "a first-order initial condition is on the rate, so it needs dt: the time derivative of the "
+                "prediction at the initial points"
+            )
+        return (dt - target).pow(2).mean()
+    raise ValueError(f"order must be 0 (value) or 1 (rate); got {order}")
+
+
+def interface(left: Tensor, right: Tensor, *, kind: str = "continuity", flux_ratio: float = 1.0,
+              left_normal: Tensor | None = None, right_normal: Tensor | None = None) -> Tensor:
+    """The jump condition across the surface where two subdomains meet.
+
+    ``continuity``
+        the field agrees: ``left - right`` is zero. This is the monolithic-solve interface.
+    ``flux``
+        the normal flux is conserved and the fields may jump: ``left_normal - flux_ratio * right_normal`` is
+        zero, with ``flux_ratio`` the conductivity ratio ``k_left / k_right``. A conjugate heat transfer case
+        is this one, and it is the case that a ``continuity`` term silently gets wrong.
+
+    The two sides are evaluated at the *same* points, one from each subdomain, so the caller samples the
+    interface once and evaluates both networks there. A ``flux`` condition without both normal derivatives is
+    refused: reducing it to a value condition would impose continuity where the physics has a jump.
+    """
+    if kind == "continuity":
+        return (left - right).pow(2).mean()
+    if kind == "flux":
+        if left_normal is None or right_normal is None:
+            raise ValueError(
+                "a flux interface condition is on the normal derivatives; pass left_normal and right_normal "
+                "(sampled at the same interface points) or use kind='continuity'"
+            )
+        if not flux_ratio > 0:
+            raise ValueError(f"flux_ratio is k_left / k_right and must be positive; got {flux_ratio}")
+        return (left_normal - flux_ratio * right_normal).pow(2).mean()
+    raise ValueError(f"kind must be 'continuity' or 'flux'; got {kind!r}")
 
 
 def supervised(pred: Tensor, target: Tensor, kind: str = "mse", *, delta: float = 1.0) -> Tensor:
@@ -84,7 +139,7 @@ def supervised(pred: Tensor, target: Tensor, kind: str = "mse", *, delta: float 
     raise ValueError(f"unknown kind {kind!r}; choose mse, mae, huber or relative_l2")
 
 
-def conservation(quantity: Tensor, target: Union[Tensor, float] = 0.0, scale: Optional[float] = None) -> Tensor:
+def conservation(quantity: Tensor, target: Tensor | float = 0.0, scale: float | None = None) -> Tensor:
     """Squared deviation of a conserved ``quantity`` (total mass, a flux balance, a divergence) from ``target``,
     divided by ``scale`` when the quantity is not O(1)."""
     d = quantity - target
@@ -93,7 +148,7 @@ def conservation(quantity: Tensor, target: Union[Tensor, float] = 0.0, scale: Op
     return d.pow(2).mean()
 
 
-def energy(e: Tensor, reference: Union[Tensor, float, None] = None, mode: str = "conserve") -> Tensor:
+def energy(e: Tensor, reference: Tensor | float | None = None, mode: str = "conserve") -> Tensor:
     """Energy along time, ``e`` of shape ``(T,)`` or ``(T, ...)`` ordered in time.
 
     * ``conserve``: mean squared deviation from ``reference`` (default: the first value).
@@ -111,7 +166,7 @@ def energy(e: Tensor, reference: Union[Tensor, float, None] = None, mode: str = 
 
 
 def symmetry(model: Callable[[Tensor], Tensor], x: Tensor, transform: Callable[[Tensor], Tensor],
-             output_transform: Optional[Callable[[Tensor], Tensor]] = None) -> Tensor:
+             output_transform: Callable[[Tensor], Tensor] | None = None) -> Tensor:
     """Penalty for breaking a symmetry: ``mean((f(T x) - S f(x))^2)``. ``S`` is ``output_transform``
     (identity by default, which is invariance; a rotation of a vector output makes it equivariance)."""
     out = model(x)
@@ -119,8 +174,8 @@ def symmetry(model: Callable[[Tensor], Tensor], x: Tensor, transform: Callable[[
     return (model(transform(x)) - expected).pow(2).mean()
 
 
-def inverse(pred: Tensor, observed: Tensor, params: Optional[Union[Tensor, Iterable[Tensor]]] = None,
-            prior: Union[Tensor, float, None] = None, reg: float = 0.0) -> Tensor:
+def inverse(pred: Tensor, observed: Tensor, params: Tensor | Iterable[Tensor] | None = None,
+            prior: Tensor | float | None = None, reg: float = 0.0) -> Tensor:
     """Misfit to the observations plus ``reg * mean((params - prior)^2)`` on the unknown parameters (prior 0 by default)."""
     loss = (pred - observed).pow(2).mean()
     if params is not None and reg:
@@ -131,7 +186,7 @@ def inverse(pred: Tensor, observed: Tensor, params: Optional[Union[Tensor, Itera
 
 
 # -- combining ---------------------------------------------------------------
-def combine(terms: Mapping[str, Tensor], weights: Optional[Mapping[str, float]] = None) -> Tensor:
+def combine(terms: Mapping[str, Tensor], weights: Mapping[str, float] | None = None) -> Tensor:
     """Weighted sum of named terms (weight 1 where not given). Weights for terms that are absent raise
     ``KeyError``: a misspelt name must not silently drop a loss term."""
     weights = dict(weights or {})
@@ -152,7 +207,7 @@ _SCHEDULER_STRATEGIES = ("fixed", "self_adaptive", "gradnorm", "loss_ratio", "nt
                          "augmented_lagrangian", "inverse_dirichlet", "lr_annealing", "pcgrad", "joint_adaptive", "auto")
 
 
-def list_strategies() -> List[str]:
+def list_strategies() -> list[str]:
     return sorted(_SCHEDULER_STRATEGIES + ("curriculum",))
 
 
@@ -171,9 +226,9 @@ class Balancer:
         options: forwarded to the strategy's configuration (``alpha``, ``lr``, ``clip_min``, ``clip_max``, ``tau``, ...).
     """
 
-    def __init__(self, strategy: str = "fixed", names: Optional[Sequence[str]] = None, model: Optional[torch.nn.Module] = None,
-                 weights: Optional[Mapping[str, float]] = None, update_every: int = 100, *,
-                 schedule: Optional[Mapping[str, Tuple[float, float]]] = None, steps: int = 1000, shape: str = "linear",
+    def __init__(self, strategy: str = "fixed", names: Sequence[str] | None = None, model: torch.nn.Module | None = None,
+                 weights: Mapping[str, float] | None = None, update_every: int = 100, *,
+                 schedule: Mapping[str, tuple[float, float]] | None = None, steps: int = 1000, shape: str = "linear",
                  **options: Any) -> None:
         if strategy not in list_strategies():
             raise ValueError(f"unknown strategy {strategy!r}; choose from {list_strategies()}")
@@ -191,9 +246,9 @@ class Balancer:
             raise KeyError(f"weights for unknown terms {sorted(unknown)}; names are {self.names}")
         self._base = base
         self._step = 0
-        self._last: Dict[str, float] = dict(base)
+        self._last: dict[str, float] = dict(base)
         self._sched = None
-        self._history: Dict[str, List[float]] = {n: [] for n in self.names}
+        self._history: dict[str, list[float]] = {n: [] for n in self.names}
         if strategy == "curriculum":
             self.schedule = {k: (float(a), float(b)) for k, (a, b) in (schedule or {}).items()}
             bad = set(self.schedule) - set(self.names)
@@ -203,7 +258,10 @@ class Balancer:
                 raise ValueError("shape must be 'linear' or 'cosine'")
             self.steps, self.shape = max(int(steps), 1), shape
         else:
-            from pinneapple_neural.trainer.weight_scheduler import WeightScheduler, WeightSchedulerConfig
+            from pinneapple_neural.trainer.weight_scheduler import (
+                WeightScheduler,
+                WeightSchedulerConfig,
+            )
 
             fields = set(WeightSchedulerConfig.__dataclass_fields__)
             cfg = WeightSchedulerConfig(method=strategy, initial_weights=dict(base), update_every=update_every,
@@ -213,7 +271,7 @@ class Balancer:
                     setattr(cfg, k, v)  # strategy-specific knobs the config reads with getattr (tau, rho, ...)
             self._sched = WeightScheduler(model, self.names, cfg)
 
-    def _curriculum_weights(self, step: int) -> Dict[str, float]:
+    def _curriculum_weights(self, step: int) -> dict[str, float]:
         frac = min(step / self.steps, 1.0)
         if self.shape == "cosine":
             frac = 0.5 * (1.0 - math.cos(math.pi * frac))
@@ -222,8 +280,8 @@ class Balancer:
             w[k] = a + (b - a) * frac
         return w
 
-    def __call__(self, terms: Mapping[str, Tensor], step: Optional[int] = None,
-                 optimizer: Optional[torch.optim.Optimizer] = None) -> Tensor:
+    def __call__(self, terms: Mapping[str, Tensor], step: int | None = None,
+                 optimizer: torch.optim.Optimizer | None = None) -> Tensor:
         if set(terms) != set(self.names):
             raise KeyError(f"terms {sorted(terms)} do not match the balancer's names {sorted(self.names)}")
         s = self._step if step is None else step
@@ -237,7 +295,7 @@ class Balancer:
         return total
 
     @property
-    def weights(self) -> Dict[str, float]:
+    def weights(self) -> dict[str, float]:
         """The weights applied at the last call (the starting weights before any call)."""
         if self._sched is not None:
             current = {k: float(v) for k, v in self._sched.current_weights().items()}
@@ -245,20 +303,20 @@ class Balancer:
                 return current
         return dict(self._last)
 
-    def history(self) -> Dict[str, List[float]]:
+    def history(self) -> dict[str, list[float]]:
         """Weight applied to each term at every call (where the strategy records it)."""
         if self._sched is not None:
             return dict(self._sched.weight_history())
         return {k: list(v) for k, v in self._history.items()}
 
-    def weight_parameters(self) -> List[torch.nn.Parameter]:
+    def weight_parameters(self) -> list[torch.nn.Parameter]:
         """Learnable weights (``self_adaptive``): optimise them by gradient *ascent*, see the example. Empty otherwise."""
         if self._sched is not None and self._sched.has_weight_optimizer:
             return list(self._sched.weight_params())
         return []
 
     @staticmethod
-    def strategies() -> List[str]:
+    def strategies() -> list[str]:
         return list_strategies()
 
     def __repr__(self) -> str:

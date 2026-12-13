@@ -36,21 +36,27 @@ RESOLVES = (
     "linalg",
     # surrogate in the loop with a verification budget (#297)
     "optimize",
+    # the unified namespaces: the region, the shape with named boundaries, its discretisation and
+    # the declarative specification of the case (docs/program/ROADMAP.md, phases 02-05)
+    "domain",
+    "geometry",
+    "mesh",
+    "problem",
+    # these three were added to the namespace after this test was written and without it, so the
+    # target map said "missing" for a name that had been resolving for months
+    "physics",
+    "surrogate",
+    "analysis",
 )
 
 # Namespaces in the target map that do not exist yet. Each is a line of the
 # migration, not an omission: the test fails the day one is added, so the
 # document and the code change in the same pull request.
 NOT_YET = (
-    "physics",
     "nn",
     "optim",
     "sparse",
-    "geometry",
-    "mesh",
     "solver",
-    "surrogate",
-    "analysis",
     "workflows",
 )
 

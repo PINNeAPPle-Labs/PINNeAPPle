@@ -74,6 +74,23 @@ per-directory or `--continue-on-collection-errors` run, and no phase may claim a
 `(file, rule)` in `docs/dev/lint_debt.json`, with `scripts/lint_debt.py --check` as the ratchet. New
 code must not add to it.
 
+**Two guards were already broken, and both had stopped reporting.** `tests/test_public_namespace.py`
+— the test that is supposed to fail the day a namespace is added, so the target map and the code
+move together — was **failing on `origin/main`**: `pp.physics`, `pp.surrogate` and `pp.analysis` had
+been resolving for months while `docs/architecture/public_namespace.md` still called them missing. It
+is fixed in the same change that added the four new namespaces. Separately,
+`scripts/check_generated.py --skip-docs` reports **GENERATED FAIL, 4 of 5 steps**: the Hub index, the
+Flow coverage, the examples-as-flows and the Studio coverage gates are all red before any of this
+work, and the Studio step alone names over 2 100 public symbols with no smoke run or stated reason.
+That is a backlog, not a regression — but it means "the generated gate passes" cannot be a criterion
+for any phase until it is dealt with.
+
+**A mandatory test that skips is not a passing test.** PR #3547's DXF tests skip on a bare
+interpreter because `ezdxf` is not in the dependency floor; with it on the path, 4 of 4 pass and a
+fifth in the CAD quality file does too. A suite that reads green because the dependency is absent is
+exactly what phase 18's blocking rule has to prevent, so the status file records the skip as a
+blocked leg, not a pass.
+
 ## The dependency graph
 
 Solid arrows are hard dependencies: the phase cannot be verified before the one it points at.

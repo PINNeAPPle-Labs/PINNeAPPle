@@ -750,6 +750,13 @@ _SUBMODULES = {
     # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
     "pipeline":  "pinneapple.pipeline",
     "surrogate": "pinneapple.surrogate",
+    # the unified namespaces, each a door onto one implementation rather than a second one
+    # (docs/program/ROADMAP.md): the region a problem is posed on, the shape whose boundary is
+    # named, the discretisation of it, and the declarative specification of the case
+    "domain":    "pinneapple.domain",
+    "geometry":  "pinneapple.geometry",
+    "mesh":      "pinneapple.mesh",
+    "problem":   "pinneapple.problem",
     # the estimator contract: any classical/neural model behind fit/predict/save/load (#1950-#1953)
     "estimators": "pinneapple_estimators",
     # quantum
@@ -1066,6 +1073,9 @@ __all__ = [
     # Lazy submodule aliases (core)
     "env", "models", "train", "solvers", "data", "geom",
     "inference", "pinn", "dt", "arena", "design_opt",
+    # The unified namespaces of the 44-phase program: the region, the shape with named
+    # boundaries, the discretisation, and the declarative specification of a case
+    "domain", "geometry", "mesh", "problem",
     # Lazy submodule aliases (advanced)
     "uq", "transfer", "meta", "validate", "export",
     # linear algebra (#202) and the conditioning layer (#206)

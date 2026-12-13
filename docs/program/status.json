@@ -13,7 +13,9 @@
     "full_suite_collection": "blocked by 3 pre-existing errors: tests/test_axisymmetric.py and tests/pinneapple_veriphysics/test_evidence_graph.py (duplicate module basenames, import file mismatch) and tests/test_physics_dashboard_contracts.py (ImportError). The suite must be collected with --continue-on-collection-errors until those are fixed.",
     "validated_methods": "129 validated / 84 tested without a reference / 6 untested (docs/validation_status.md, scan of 2026-11-20)",
     "lint_debt": "21339 findings in 1781 files, recorded per (file, rule) in docs/dev/lint_debt.json; the gate is scripts/lint_debt.py --check",
-    "local_gate": "scripts/local_gate.sh (ruff on the diff, pytest on touched test files, structural checks, changelog.d fragment); GitHub Actions is not used for this work"
+    "local_gate": "scripts/local_gate.sh (ruff on the diff, pytest on touched test files, structural checks, changelog.d fragment); GitHub Actions is not used for this work",
+    "public_namespace_test": "tests/test_public_namespace.py failed on origin/main with 3 failures (physics, surrogate, analysis); fixed in this branch",
+    "generated_gate": "python3.11 scripts/check_generated.py --skip-docs -> GENERATED FAIL, 4 of 5 steps: hub index, flow coverage, examples-as-flows and Studio coverage. Pre-existing; the Studio step alone reports over 2100 symbols with no smoke run or stated reason"
   },
   "phases": [
     {
@@ -24,7 +26,8 @@
       "existing_implementation": "docs/dev/AUDIT_REPORT.md, docs/dev/LIBRARY_CONSOLIDATION.md, docs/architecture/package_layers.md, docs/architecture/public_namespace.md, pinneapple_catalog (method inventory with references and validation status), scripts/build_method_status.py",
       "new_functionality": [
         "scripts/program_status.py: the 44-phase status file as a machine-checked artifact (schema, dependency DAG with cycle detection, status-vs-criteria consistency)",
-        "docs/program/: this roadmap, the capability inventory and the dependency graph"
+        "docs/program/: this roadmap, the capability inventory and the dependency graph",
+        "Fixed tests/test_public_namespace.py, which had been failing on origin/main and so had stopped guarding the map"
       ],
       "acceptance": [
         {
@@ -46,84 +49,222 @@
           "criterion": "Duplication register consolidated against docs/dev/LIBRARY_CONSOLIDATION.md",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "The public-namespace pinning test is green (it was red on origin/main: pp.physics, pp.surrogate and pp.analysis resolved while the target map called them missing)",
+          "verified": true,
+          "evidence": "python3.11 -m pytest tests/test_public_namespace.py -q -> 27 passed, 0 failed (before the fix: 3 failed)"
         }
       ],
       "remaining": [
         "Capability inventory per phase",
         "Duplication register",
-        "Fix the 3 full-suite collection errors so the suite runs in one command"
+        "Fix the 3 full-suite collection errors so the suite runs in one command",
+        "the three collection errors are still open"
       ],
       "blockers": [],
-      "next_actions": ["Publish the roadmap and the master tracking issue"],
-      "tests": {"executed": 40, "passed": 40, "failed": 0, "skipped": 0}
+      "next_actions": [
+        "Publish the roadmap and the master tracking issue"
+      ],
+      "tests": {
+        "executed": 40,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "02",
       "title": "Unified Domain API",
       "status": "in_progress",
-      "dependencies": ["01"],
+      "dependencies": [
+        "01"
+      ],
       "existing_implementation": "pinneapple_core.domain.Domain, pinneapple_core.geometry.Geometry, pinneapple_core.ontology (Domain/Axis/Geometry/Field/Parameter with units, extra=forbid), pinneapple_design.geometry (SDF/CSG, PhysicsDomain2D/3D), pinneapple_core.field (Field, Grid, PointCloud, FunctionField)",
       "acceptance": [
-        {"criterion": "pp.domain exists and exposes the one Domain concept rather than a fourth definition", "verified": false, "evidence": ""},
-        {"criterion": "Named regions, boundaries, interfaces and coordinate systems reachable from the namespace", "verified": false, "evidence": ""}
+        {
+          "criterion": "pp.domain exists and binds the one Domain concept rather than adding a fourth definition",
+          "verified": true,
+          "evidence": "pinneapple/domain.py; tests/test_unified_namespaces.py::test_domain_is_the_core_region asserts pp.domain.Domain is pinneapple_core.domain.Domain"
+        },
+        {
+          "criterion": "Named boundary parts are reachable from the namespace, so a boundary condition can name a tag",
+          "verified": true,
+          "evidence": "tests/test_unified_namespaces.py::test_geometry_is_the_core_shape_with_named_boundaries (Geometry.tag over left/right/interior points)"
+        },
+        {
+          "criterion": "Interfaces and coordinate systems are declared in the namespace",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Facade over pinneapple_core.ontology + domain", "Prove one domain object feeds problem, mesh and sampling"],
+      "remaining": [
+        "Interfaces (an interface between two subdomains) and coordinate systems",
+        "Prove one domain object feeds problem, mesh and sampling in a single slice"
+      ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.domain and pp.geometry: lazy doors onto pinneapple_core (identity asserted, so isinstance holds across the two paths)"
+      ],
+      "tests": {
+        "executed": 54,
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "03",
       "title": "Unified Geometry API (CAD)",
       "status": "in_progress",
-      "dependencies": ["02"],
+      "dependencies": [
+        "02"
+      ],
       "existing_implementation": "pinneapple_design.geometry (SDF/CSG primitives, mesh.generate), pinneapple_llm.cad_* (requirements-to-DXF, PR #3547, merged), pp.geometries (being added per AGENTS.md)",
       "acceptance": [
-        {"criterion": "PR #3547 verified by running its tests and example in this session", "verified": false, "evidence": ""},
-        {"criterion": "STEP and DXF roundtrip integrity measured, not assumed", "verified": false, "evidence": ""}
+        {
+          "criterion": "PR #3547 verified by running its tests and its example in this session",
+          "verified": true,
+          "evidence": "PYTHONPATH=<ezdxf>/opt/homebrew/bin/python3.11 -m pytest tests/test_requirements_to_dxf.py -v -> 4 passed; tests/test_cad_quality_and_solid.py -> 1 passed, 3 skipped (no cadquery, no shapely); examples/requirements_to_dxf.py -> BLOCKED, KeyError 'CAD_API_KEY' (needs a live LLM endpoint)"
+        },
+        {
+          "criterion": "The ezdxf-dependent tests are shown to pass rather than silently skip",
+          "verified": true,
+          "evidence": "same run with ezdxf on PYTHONPATH: 5 passed where the bare interpreter gives 4 skipped. ezdxf is not in the dependency floor, so the default gate reads a mandatory test as green when it is only skipped"
+        },
+        {
+          "criterion": "STEP roundtrip integrity measured, not assumed",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "DXF geometric validity (contours closed, dimensions consistent) checked independently of the generator",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Verification of PR #3547", "Assembly/interference and constraint solving"],
-      "blockers": ["ezdxf is not installed in the interpreter used for the gate"],
-      "next_actions": []
+      "remaining": [
+        "STEP/IGES roundtrip integrity",
+        "Independent contour and drawing-fidelity checks (the PR declares them NOT RUN)",
+        "Tessellation accuracy, negative-volume lofts, assembly interference, coupled constraints"
+      ],
+      "blockers": [
+        "cadquery and shapely are not installed: 3 of the 4 CAD quality tests skip",
+        "The multimodal LLM leg needs a live endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL); no call was made"
+      ],
+      "next_actions": [],
+      "new_functionality": [],
+      "tests": {
+        "executed": 8,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 3
+      }
     },
     {
       "id": "04",
       "title": "Unified Mesh API",
       "status": "in_progress",
-      "dependencies": ["02", "03"],
+      "dependencies": [
+        "02",
+        "03"
+      ],
       "existing_implementation": "pinneapple_design.geometry.mesh.generate.generate_mesh (gmsh; triangles, tetrahedra, prism boundary layers, local refinement, SICN and gamma quality, .msh/.vtu/glTF); pinneapple_core.mesh.Mesh (simplex 1D/2D/3D with exact P1 operators); pinneapple_data.cae.bundle_from_mesh; mesher_3d.mesh_from_surface",
       "acceptance": [
-        {"criterion": "pp.mesh exposes generation, import, quality and conversion through one entry point", "verified": false, "evidence": ""},
-        {"criterion": "Mesh quality metrics verified against a known-bad mesh", "verified": false, "evidence": ""}
+        {
+          "criterion": "pp.mesh exposes the mesh container and the mesher, and they are the implementations that exist",
+          "verified": true,
+          "evidence": "tests/test_unified_namespaces.py::test_mesh_is_the_core_container_and_the_mesher_is_the_one_that_writes_files (identity of Mesh and generate_mesh, and an exact P1 interpolation on a 1-D mesh)"
+        },
+        {
+          "criterion": "Mesh import/conversion (VTU, CGNS, EXODUS) reachable through the same namespace",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Mesh quality metrics verified against a known-bad mesh",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["1D line and quadrilateral/six-node coverage check", "Adaptive refinement", "Backend registry (gmsh/tetgen/meshio)"],
+      "remaining": [
+        "1D line and quadrilateral/six-node coverage check",
+        "Adaptive refinement",
+        "Backend registry (gmsh/tetgen/meshio)"
+      ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.mesh: the container and the gmsh mesher under one namespace"
+      ],
+      "tests": {
+        "executed": 54,
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "05",
       "title": "Unified Problem Specification",
       "status": "in_progress",
-      "dependencies": ["02"],
+      "dependencies": [
+        "02"
+      ],
       "existing_implementation": "pp.PhysicalProblem + ProblemBuilder + presets (#27 closed, 'Unified PhysicalProblem'); pinneapple_core.ontology.PhysicalSystem; pinneapple_physics.symbolic_pde.text.parse_system (safe expression parsing)",
       "acceptance": [
-        {"criterion": "pp.problem accepts equations, materials, BC/IC, sources and QoIs at 0D/1D/2D/3D", "verified": false, "evidence": ""},
-        {"criterion": "Incomplete or inconsistent specification is rejected before execution", "verified": false, "evidence": ""}
+        {
+          "criterion": "pp.problem exposes the thirteen ontology models, with a unit required on every quantity",
+          "verified": true,
+          "evidence": "tests/test_unified_namespaces.py::test_problem_is_the_ontology and ::test_a_material_property_without_a_unit_is_refused (a property with no unit is a ValidationError)"
+        },
+        {
+          "criterion": "Incomplete or inconsistent specification is rejected before execution",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Facade", "Pre-execution validator with a failure-mode test"],
+      "remaining": [
+        "A before-execution consistency check (well-formed but unsolvable) and its failure-mode test"
+      ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.problem: the ontology as a namespace, spec side separated from the meshable region"
+      ],
+      "tests": {
+        "executed": 54,
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "06",
       "title": "Unified Solver API",
       "status": "in_progress",
-      "dependencies": ["04", "05"],
+      "dependencies": [
+        "04",
+        "05"
+      ],
       "existing_implementation": "pp.solve(problem, method) with pinn/fem/analytic/reference/exact/external; pp.list_methods(); pp.compare; pinneapple_core.registry kind='solver'",
       "acceptance": [
-        {"criterion": "One result contract (fields, logs, convergence history, metadata, failure states) across classical, neural and external methods", "verified": false, "evidence": ""},
-        {"criterion": "Cancellation, timeout and checkpointing exercised by a test", "verified": false, "evidence": ""}
+        {
+          "criterion": "One result contract (fields, logs, convergence history, metadata, failure states) across classical, neural and external methods",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Cancellation, timeout and checkpointing exercised by a test",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Result contract", "Lifecycle controls"],
+      "remaining": [
+        "Result contract",
+        "Lifecycle controls"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -131,14 +272,29 @@
       "id": "07",
       "title": "OpenFOAM, FEniCSx and CalculiX end to end",
       "status": "in_progress",
-      "dependencies": ["06"],
+      "dependencies": [
+        "06"
+      ],
       "existing_implementation": "pinneapple_simulation.external_solvers.*; freecad_openfoam pipeline; crash_fem; calculated catalog S24 'external solvers validated'",
       "acceptance": [
-        {"criterion": "A geometry-to-mesh-to-simulation run completes for each of the three backends and is recorded with its output", "verified": false, "evidence": ""},
-        {"criterion": "A missing backend is reported BLOCKED, never mocked as a simulation", "verified": false, "evidence": ""}
+        {
+          "criterion": "A geometry-to-mesh-to-simulation run completes for each of the three backends and is recorded with its output",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A missing backend is reported BLOCKED, never mocked as a simulation",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Backend availability probe", "FEniCSx adapter"],
-      "blockers": ["OpenFOAM/CalculiX/FEniCSx are not installed in the gate interpreter"],
+      "remaining": [
+        "Backend availability probe",
+        "FEniCSx adapter"
+      ],
+      "blockers": [
+        "OpenFOAM/CalculiX/FEniCSx are not installed in the gate interpreter"
+      ],
       "next_actions": []
     },
     {
@@ -148,10 +304,21 @@
       "dependencies": [],
       "existing_implementation": "pinneapple_simulation.numerical_solvers (FDM/FEM/FVM/spectral/LBM/SPH/meshfree/X-TFC/ETDRK4/immersed), pinneapple_analysis.linalg (LinearOperator, arnoldi, pod, condition_estimate), pinneapple_catalog methods S1-S32",
       "acceptance": [
-        {"criterion": "pp.linalg exposes LU/QR/Cholesky/CG/GMRES/BiCGSTAB where a backend exists", "verified": false, "evidence": ""},
-        {"criterion": "Every solver in the namespace carries its catalog validation status", "verified": false, "evidence": ""}
+        {
+          "criterion": "pp.linalg exposes LU/QR/Cholesky/CG/GMRES/BiCGSTAB where a backend exists",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Every solver in the namespace carries its catalog validation status",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Iterative solver coverage check", "Surface the catalog status next to each method"],
+      "remaining": [
+        "Iterative solver coverage check",
+        "Surface the catalog status next to each method"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -159,13 +326,28 @@
       "id": "09",
       "title": "Automatic solver selection",
       "status": "in_progress",
-      "dependencies": ["06", "08", "13"],
+      "dependencies": [
+        "06",
+        "08",
+        "13"
+      ],
       "existing_implementation": "pinneapple_analysis.verification.tool_recommendation.TOOL_CATALOG (ranked against a ProblemSpec); pp.recommend(); pinneapple_advisor; pinneapple_core.ontology capability checks",
       "acceptance": [
-        {"criterion": "Ranked candidates with an explicit rationale and a refusal for an under-specified problem", "verified": false, "evidence": ""},
-        {"criterion": "Selection constrained by measured backend availability", "verified": false, "evidence": ""}
+        {
+          "criterion": "Ranked candidates with an explicit rationale and a refusal for an under-specified problem",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Selection constrained by measured backend availability",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Unify TOOL_CATALOG with the capability registry", "Refusal path"],
+      "remaining": [
+        "Unify TOOL_CATALOG with the capability registry",
+        "Refusal path"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -173,13 +355,27 @@
       "id": "10",
       "title": "Unified Dataset API",
       "status": "in_progress",
-      "dependencies": ["05", "06"],
+      "dependencies": [
+        "05",
+        "06"
+      ],
       "existing_implementation": "pinneapple_data.schema.PhysicsDataBundle + run_gates (units, node/cell location, licence, SHA-256 per input); pinneapple_data.cae; pinneapple_data.datasets catalog; pinneapple_data.graph",
       "acceptance": [
-        {"criterion": "pp.dataset reads every claimed format through one schema and refuses a bundle without provenance", "verified": false, "evidence": ""},
-        {"criterion": "Variable-mesh and multi-geometry datasets carry geometry identity", "verified": false, "evidence": ""}
+        {
+          "criterion": "pp.dataset reads every claimed format through one schema and refuses a bundle without provenance",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Variable-mesh and multi-geometry datasets carry geometry identity",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Format coverage check (HDF5, Zarr, NetCDF, Parquet, XLSX, VTU)", "Facade"],
+      "remaining": [
+        "Format coverage check (HDF5, Zarr, NetCDF, Parquet, XLSX, VTU)",
+        "Facade"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -187,12 +383,22 @@
       "id": "11",
       "title": "Parametric simulation factory",
       "status": "in_progress",
-      "dependencies": ["07", "10"],
+      "dependencies": [
+        "07",
+        "10"
+      ],
       "existing_implementation": "pinneapple_autolab.factory.run_factory (DOE -> solver -> StudyDataset -> QC); pinneapple_autolab.study.campaign.plan_doe; FreeCAD/OpenFOAM Sweep with resume",
       "acceptance": [
-        {"criterion": "A campaign runs N samples in parallel, survives a failed case and records per-sample provenance", "verified": false, "evidence": ""}
+        {
+          "criterion": "A campaign runs N samples in parallel, survives a failed case and records per-sample provenance",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Failure-recovery evidence", "Budget accounting"],
+      "remaining": [
+        "Failure-recovery evidence",
+        "Budget accounting"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -200,13 +406,27 @@
       "id": "12",
       "title": "Unified Surrogate API",
       "status": "in_progress",
-      "dependencies": ["10", "13"],
+      "dependencies": [
+        "10",
+        "13"
+      ],
       "existing_implementation": "pp.surrogate (pinneapple.surrogate); pp.pipeline.SurrogatePipeline (problem->data->model->verification->export); pinneapple_design.surrogate_inverse; pinneapple_arena.fieldbench",
       "acceptance": [
-        {"criterion": "train/predict/save/load/evaluate/export reachable through one interface for every registered architecture", "verified": false, "evidence": ""},
-        {"criterion": "An architecture incompatible with the input representation is refused, not silently transformed", "verified": false, "evidence": ""}
+        {
+          "criterion": "train/predict/save/load/evaluate/export reachable through one interface for every registered architecture",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "An architecture incompatible with the input representation is refused, not silently transformed",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Interface audit across families", "Compatibility refusal"],
+      "remaining": [
+        "Interface audit across families",
+        "Compatibility refusal"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -214,13 +434,26 @@
       "id": "13",
       "title": "Architecture capability registry",
       "status": "in_progress",
-      "dependencies": ["08"],
+      "dependencies": [
+        "08"
+      ],
       "existing_implementation": "pinneapple_neural.architectures ModelRegistry (vanilla_pinn, SIREN, ModifiedMLP, HashGridMLP, MeshGraphNet, AFNO, ...); pinneapple_core.registry kind='model'; pinneapple_models shim",
       "acceptance": [
-        {"criterion": "Every registered architecture declares dimension, input/output representation and geometry handling", "verified": false, "evidence": ""},
-        {"criterion": "The registry is discoverable as a table (not only as code)", "verified": false, "evidence": ""}
+        {
+          "criterion": "Every registered architecture declares dimension, input/output representation and geometry handling",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "The registry is discoverable as a table (not only as code)",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Capability descriptors per architecture", "Discovery output"],
+      "remaining": [
+        "Capability descriptors per architecture",
+        "Discovery output"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -228,13 +461,28 @@
       "id": "14",
       "title": "Multi-architecture benchmark",
       "status": "in_progress",
-      "dependencies": ["12", "13", "18"],
+      "dependencies": [
+        "12",
+        "13",
+        "18"
+      ],
       "existing_implementation": "pinneapple_arena (pointwise, fieldbench, bundle_bench); pinneapple_tools.benchmark_suite; pp.compare with equal budgets; benchmarks/",
       "acceptance": [
-        {"criterion": "One experiment trains several architectures at an equal budget with multiple seeds and emits a reproducible leaderboard", "verified": false, "evidence": ""},
-        {"criterion": "Leaderboard records runtime, latency and memory beside accuracy", "verified": false, "evidence": ""}
+        {
+          "criterion": "One experiment trains several architectures at an equal budget with multiple seeds and emits a reproducible leaderboard",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Leaderboard records runtime, latency and memory beside accuracy",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Cost columns", "Reproducibility receipt"],
+      "remaining": [
+        "Cost columns",
+        "Reproducibility receipt"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -242,13 +490,28 @@
       "id": "15",
       "title": "AutoSurrogate and HPO",
       "status": "in_progress",
-      "dependencies": ["13", "14", "17"],
+      "dependencies": [
+        "13",
+        "14",
+        "17"
+      ],
       "existing_implementation": "pinneapple_tools.hpo_experiments; scripts/benchmark_bayesopt.py; pinneapple_autolab.study.benchmark.Board.select",
       "acceptance": [
-        {"criterion": "Compatibility filtering precedes the search, and the test set stays out of it", "verified": false, "evidence": ""},
-        {"criterion": "The winner is reported as best observed within the budget, never as globally optimal", "verified": false, "evidence": ""}
+        {
+          "criterion": "Compatibility filtering precedes the search, and the test set stays out of it",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "The winner is reported as best observed within the budget, never as globally optimal",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Budget/limit handling", "Leak test"],
+      "remaining": [
+        "Budget/limit handling",
+        "Leak test"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -256,13 +519,27 @@
       "id": "16",
       "title": "Loss factory",
       "status": "in_progress",
-      "dependencies": ["05", "13"],
+      "dependencies": [
+        "05",
+        "13"
+      ],
       "existing_implementation": "pinneapple_physics loss compiler; pinneapple_neural.trainer weight balancers (GradNorm, SoftAdapt, ReLoBRaLo, NTK, self-adaptive) per catalog T-entries",
       "acceptance": [
-        {"criterion": "Data/PDE/BC/IC/conservation/interface losses and fixed/adaptive weighting reachable from one place", "verified": false, "evidence": ""},
-        {"criterion": "Per-loss magnitude, weight and gradient contribution are recorded for a run", "verified": false, "evidence": ""}
+        {
+          "criterion": "Data/PDE/BC/IC/conservation/interface losses and fixed/adaptive weighting reachable from one place",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Per-loss magnitude, weight and gradient contribution are recorded for a run",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Facade pp.losses", "Weight/gradient trace"],
+      "remaining": [
+        "Facade pp.losses",
+        "Weight/gradient trace"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -270,13 +547,26 @@
       "id": "17",
       "title": "Data splitting and generalization",
       "status": "in_progress",
-      "dependencies": ["10"],
+      "dependencies": [
+        "10"
+      ],
       "existing_implementation": "pinneapple_data.split_artifact; pinneapple_arena.fieldbench (named splits, hold_out_category); pinneapple_autolab.study.dataset.region_split; pinneapple_simulation.pipelines.airfrans split_by_design",
       "acceptance": [
-        {"criterion": "Geometry, group, temporal, parameter and fidelity splits exist with a leakage test each", "verified": false, "evidence": ""},
-        {"criterion": "Normalisation is fitted on training data only, proven by a test", "verified": false, "evidence": ""}
+        {
+          "criterion": "Geometry, group, temporal, parameter and fidelity splits exist with a leakage test each",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Normalisation is fitted on training data only, proven by a test",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Split inventory", "Leakage tests"],
+      "remaining": [
+        "Split inventory",
+        "Leakage tests"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -284,14 +574,33 @@
       "id": "18",
       "title": "VeriPhysics end to end",
       "status": "in_progress",
-      "dependencies": ["05", "06"],
+      "dependencies": [
+        "05",
+        "06"
+      ],
       "existing_implementation": "pinneapple_veriphysics (validation_case, dossier, surrogate_gates, validated_domain, maturity, evidence_graph, evidence_package); pp.validate; pp.trust_card; pinneapple_analysis.trust.TrustReport",
       "acceptance": [
-        {"criterion": "Explicit PASS/REJECT/INCOMPLETE/NOT RUN/ERROR vocabulary with a mandatory-unexecuted check blocking approval", "verified": false, "evidence": ""},
-        {"criterion": "A gate exists per pipeline stage: geometry, mesh, problem, solver, dataset, surrogate, inverse, UQ, multiphysics, twin, deployment", "verified": false, "evidence": ""},
-        {"criterion": "Numerical verification, model validation and application acceptance are separable", "verified": false, "evidence": ""}
+        {
+          "criterion": "Explicit PASS/REJECT/INCOMPLETE/NOT RUN/ERROR vocabulary with a mandatory-unexecuted check blocking approval",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A gate exists per pipeline stage: geometry, mesh, problem, solver, dataset, surrogate, inverse, UQ, multiphysics, twin, deployment",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Numerical verification, model validation and application acceptance are separable",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Verdict vocabulary audit", "Gate-per-stage coverage", "Blocking rule test"],
+      "remaining": [
+        "Verdict vocabulary audit",
+        "Gate-per-stage coverage",
+        "Blocking rule test"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -299,13 +608,27 @@
       "id": "19",
       "title": "Universal external model adapter",
       "status": "in_progress",
-      "dependencies": ["18"],
+      "dependencies": [
+        "18"
+      ],
       "existing_implementation": "pp.validate accepts a PyTorch model, ONNX, or callable (AGENTS.md); pinneapple_arena.external runs 95 third-party libraries; pinneapple_hub.verified_card",
       "acceptance": [
-        {"criterion": "PyTorch, sklearn, ONNX, XGBoost, TF/Keras, JAX and a plain callable each validate without retraining", "verified": false, "evidence": ""},
-        {"criterion": "A capability descriptor drives which checks run, and an unsupported check is NOT RUN rather than PASS", "verified": false, "evidence": ""}
+        {
+          "criterion": "PyTorch, sklearn, ONNX, XGBoost, TF/Keras, JAX and a plain callable each validate without retraining",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A capability descriptor drives which checks run, and an unsupported check is NOT RUN rather than PASS",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Object-oriented API vs callable", "Capability descriptor", "NOT RUN propagation"],
+      "remaining": [
+        "Object-oriented API vs callable",
+        "Capability descriptor",
+        "NOT RUN propagation"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -313,13 +636,27 @@
       "id": "20",
       "title": "Uncertainty quantification engine",
       "status": "in_progress",
-      "dependencies": ["12", "18"],
+      "dependencies": [
+        "12",
+        "18"
+      ],
       "existing_implementation": "pp.uncertainty; pinneapple_analysis.uncertainty (margin, tolerance propagation); pinneapple_estimators; pinneapple_arena.bundle_uq; cross-conformal intervals in pinneapple_autolab.study",
       "acceptance": [
-        {"criterion": "Aleatoric and epistemic uncertainty are separated and labelled", "verified": false, "evidence": ""},
-        {"criterion": "Monte Carlo, QMC, bootstrap, ensembles, MC dropout, conformal, GP, quantile and PCE each reachable where a backend exists", "verified": false, "evidence": ""}
+        {
+          "criterion": "Aleatoric and epistemic uncertainty are separated and labelled",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Monte Carlo, QMC, bootstrap, ensembles, MC dropout, conformal, GP, quantile and PCE each reachable where a backend exists",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Method inventory by evidence", "Aleatoric/epistemic contract"],
+      "remaining": [
+        "Method inventory by evidence",
+        "Aleatoric/epistemic contract"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -327,14 +664,31 @@
       "id": "21",
       "title": "Uncertainty calibration and propagation",
       "status": "in_progress",
-      "dependencies": ["20"],
+      "dependencies": [
+        "20"
+      ],
       "existing_implementation": "pinneapple.surrogate_artifacts; pinneapple.calibration_artifact; coverage measured in airfoil_study.calibration_metrics; pinneapple_analysis.uncertainty.tolerance.propagate; docs/dev/UQ_RESTRICOES.md",
       "acceptance": [
-        {"criterion": "Empirical coverage and interval width reported for a calibrated model", "verified": false, "evidence": ""},
-        {"criterion": "Combined standard uncertainty uc and expanded U with its coverage factor k, GUM-style", "verified": false, "evidence": ""},
-        {"criterion": "Correlated sources are not assumed independent", "verified": false, "evidence": ""}
+        {
+          "criterion": "Empirical coverage and interval width reported for a calibrated model",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Combined standard uncertainty uc and expanded U with its coverage factor k, GUM-style",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Correlated sources are not assumed independent",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["uc/U API", "Correlation handling"],
+      "remaining": [
+        "uc/U API",
+        "Correlation handling"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -342,13 +696,28 @@
       "id": "22",
       "title": "Unified inverse API",
       "status": "in_progress",
-      "dependencies": ["06", "12", "18"],
+      "dependencies": [
+        "06",
+        "12",
+        "18"
+      ],
       "existing_implementation": "pp.inverse; pinneapple_analysis.inverse_problems (EKI, identifiability, amortized MDN, sbinn, binn, discovery); pinneapple_design.surrogate_inverse",
       "acceptance": [
-        {"criterion": "One inverse entry point over a solver, a PINN, a surrogate, an external model and a plain function", "verified": false, "evidence": ""},
-        {"criterion": "Observations, unknowns, priors, bounds and measurement uncertainty are explicit inputs", "verified": false, "evidence": ""}
+        {
+          "criterion": "One inverse entry point over a solver, a PINN, a surrogate, an external model and a plain function",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Observations, unknowns, priors, bounds and measurement uncertainty are explicit inputs",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Forward-model adapters", "Observation contract"],
+      "remaining": [
+        "Forward-model adapters",
+        "Observation contract"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -356,13 +725,26 @@
       "id": "23",
       "title": "Automatic inverse method selection",
       "status": "in_progress",
-      "dependencies": ["22"],
+      "dependencies": [
+        "22"
+      ],
       "existing_implementation": "pinneapple_analysis.inverse_problems.identifiability.analyze_identifiability; EKI; scripts/identifiability_recovery.py",
       "acceptance": [
-        {"criterion": "Identifiability is assessed before a unique solution is claimed", "verified": false, "evidence": ""},
-        {"criterion": "Method choice returns a rationale and refuses an underdetermined problem", "verified": false, "evidence": ""}
+        {
+          "criterion": "Identifiability is assessed before a unique solution is claimed",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Method choice returns a rationale and refuses an underdetermined problem",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Method capability table", "Refusal path"],
+      "remaining": [
+        "Method capability table",
+        "Refusal path"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -370,13 +752,27 @@
       "id": "24",
       "title": "Inverse design and optimization",
       "status": "in_progress",
-      "dependencies": ["23", "35"],
+      "dependencies": [
+        "23",
+        "35"
+      ],
       "existing_implementation": "pp.design(text, answers=...); pinneapple_design.intent; pinneapple_design.design_optimizer (adjoint shape optimization); surrogate_inverse (five worked cases with verification card); NSGA-II in pinneapple_simulation.electromagnetics.machines.motor3d",
       "acceptance": [
-        {"criterion": "A selected design is revalidated against an independent reference, not the surrogate that proposed it", "verified": false, "evidence": ""},
-        {"criterion": "Manufacturing constraints participate in feasibility", "verified": false, "evidence": ""}
+        {
+          "criterion": "A selected design is revalidated against an independent reference, not the surrogate that proposed it",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Manufacturing constraints participate in feasibility",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Revalidation path", "Constraint contract"],
+      "remaining": [
+        "Revalidation path",
+        "Constraint contract"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -384,13 +780,28 @@
       "id": "25",
       "title": "Unified Digital Twin API",
       "status": "in_progress",
-      "dependencies": ["12", "20", "22"],
+      "dependencies": [
+        "12",
+        "20",
+        "22"
+      ],
       "existing_implementation": "pp.dt / pinneapple_systems.digital_twin; pinneapple_systems.digital_twin.pipe_loop (process vs sensor vs out-of-domain confusion matrix); pinneapple_autolab.twin; apps/predictive_twin",
       "acceptance": [
-        {"criterion": "create/update/predict/simulate/visualize/validate/save/load on one twin object", "verified": false, "evidence": ""},
-        {"criterion": "A twin without CAD and without a neural network is a supported case", "verified": false, "evidence": ""}
+        {
+          "criterion": "create/update/predict/simulate/visualize/validate/save/load on one twin object",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A twin without CAD and without a neural network is a supported case",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Operation inventory per twin class", "Non-CAD/non-NN path"],
+      "remaining": [
+        "Operation inventory per twin class",
+        "Non-CAD/non-NN path"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -398,14 +809,31 @@
       "id": "26",
       "title": "Data assimilation and sensor integration",
       "status": "in_progress",
-      "dependencies": ["25"],
+      "dependencies": [
+        "25"
+      ],
       "existing_implementation": "catalog S21: KF/EKF/UKF/EnKF, prognostics, signal reconstruction (tested, no reference comparison); catalog S25 causal telemetry conditioning (validated); pinneapple_systems.digital_twin.io.usgs",
       "acceptance": [
-        {"criterion": "A state-estimation filter is compared against a reference, not only exercised", "verified": false, "evidence": ""},
-        {"criterion": "Missing data, drift and timestamp alignment are handled explicitly", "verified": false, "evidence": ""},
-        {"criterion": "MQTT/OPC-UA ingestion exists or is declared absent", "verified": false, "evidence": ""}
+        {
+          "criterion": "A state-estimation filter is compared against a reference, not only exercised",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Missing data, drift and timestamp alignment are handled explicitly",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "MQTT/OPC-UA ingestion exists or is declared absent",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Reference test for a filter", "Protocol coverage decision"],
+      "remaining": [
+        "Reference test for a filter",
+        "Protocol coverage decision"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -413,13 +841,27 @@
       "id": "27",
       "title": "Hierarchical and multiphysics twins",
       "status": "in_progress",
-      "dependencies": ["25", "33"],
+      "dependencies": [
+        "25",
+        "33"
+      ],
       "existing_implementation": "pinneapple_systems.cosimulation (graph + engine, algebraic loops by Tarjan SCC); pinneapple_systems.process_components (1D process components); pinneapple_simulation.multiphysics",
       "acceptance": [
-        {"criterion": "Components compose through typed ports and preserve per-component validation evidence", "verified": false, "evidence": ""},
-        {"criterion": "Multi-rate coupling runs with a conservation check", "verified": false, "evidence": ""}
+        {
+          "criterion": "Components compose through typed ports and preserve per-component validation evidence",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Multi-rate coupling runs with a conservation check",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Port typing", "Provenance through composition"],
+      "remaining": [
+        "Port typing",
+        "Provenance through composition"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -427,13 +869,27 @@
       "id": "28",
       "title": "Unified visualization API",
       "status": "in_progress",
-      "dependencies": ["04", "10"],
+      "dependencies": [
+        "04",
+        "10"
+      ],
       "existing_implementation": "pp.viz (field_view), pinneapple_tools.visualization (studio, dashboard), pinneapple_analysis.validation.error_map, pinneapple_data.view.to_pyvista / save_series",
       "acceptance": [
-        {"criterion": "One entry point renders scalar, vector and tensor fields, 1D to 3D, with a temporal trajectory", "verified": false, "evidence": ""},
-        {"criterion": "An exported artifact is checked to contain the data, not a placeholder", "verified": false, "evidence": ""}
+        {
+          "criterion": "One entry point renders scalar, vector and tensor fields, 1D to 3D, with a temporal trajectory",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "An exported artifact is checked to contain the data, not a placeholder",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Backend matrix", "Artifact content check"],
+      "remaining": [
+        "Backend matrix",
+        "Artifact content check"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -441,27 +897,56 @@
       "id": "29",
       "title": "Blender and Three.js integration",
       "status": "in_progress",
-      "dependencies": ["28"],
+      "dependencies": [
+        "28"
+      ],
       "existing_implementation": "pinneapple_blender; pinneapple_twin3d; pinneapple_tools.nvidia.diagram; Flow Studio web viewer; /shared/fieldview3d.js",
       "acceptance": [
-        {"criterion": "Generated HTML opens in a browser and shows the real field", "verified": false, "evidence": ""},
-        {"criterion": "GLTF/GLB and MP4 exports are verified non-degenerate", "verified": false, "evidence": ""}
+        {
+          "criterion": "Generated HTML opens in a browser and shows the real field",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "GLTF/GLB and MP4 exports are verified non-degenerate",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Browser verification", "Export verification"],
-      "blockers": ["No browser automation run in this session"],
+      "remaining": [
+        "Browser verification",
+        "Export verification"
+      ],
+      "blockers": [
+        "No browser automation run in this session"
+      ],
       "next_actions": []
     },
     {
       "id": "30",
       "title": "Automated report engine",
       "status": "in_progress",
-      "dependencies": ["18", "28"],
+      "dependencies": [
+        "18",
+        "28"
+      ],
       "existing_implementation": "pinneapple_autolab.study.report.write_report; pinneapple_veriphysics.dossier.ValidationDossier.write (HTML); pp.reporting.paperkit; pinneapple_reason.write_report; PDF reports in docs/reports/",
       "acceptance": [
-        {"criterion": "PDF, HTML, Markdown and JSON produced from one source with real metrics and provenance", "verified": false, "evidence": ""},
-        {"criterion": "Narrative generation cannot alter recorded evidence", "verified": false, "evidence": ""}
+        {
+          "criterion": "PDF, HTML, Markdown and JSON produced from one source with real metrics and provenance",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Narrative generation cannot alter recorded evidence",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Format coverage", "Evidence-immutability rule"],
+      "remaining": [
+        "Format coverage",
+        "Evidence-immutability rule"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -469,13 +954,27 @@
       "id": "31",
       "title": "Model registry and inference API",
       "status": "in_progress",
-      "dependencies": ["12", "18"],
+      "dependencies": [
+        "12",
+        "18"
+      ],
       "existing_implementation": "pp.zoo (list/load/validate, SHA-256 checked weights); pinneapple_hub.verified_card.certify_model; pinneapple.surrogate_artifacts; pinneapple_core.artifact .ppx",
       "acceptance": [
-        {"criterion": "A model records architecture, weights, preprocessing, schema, training config, dataset reference and validation evidence", "verified": false, "evidence": ""},
-        {"criterion": "Loading an untrusted artifact is refused or isolated", "verified": false, "evidence": ""}
+        {
+          "criterion": "A model records architecture, weights, preprocessing, schema, training config, dataset reference and validation evidence",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Loading an untrusted artifact is refused or isolated",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Card schema completeness", "Unsafe-load policy"],
+      "remaining": [
+        "Card schema completeness",
+        "Unsafe-load policy"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -483,13 +982,30 @@
       "id": "32",
       "title": "PINNeAPPle Studio integration",
       "status": "in_progress",
-      "dependencies": ["06", "12", "18", "28", "30"],
+      "dependencies": [
+        "06",
+        "12",
+        "18",
+        "28",
+        "30"
+      ],
       "existing_implementation": "pinneapple_studio (catalog, search, gallery, runner, api.router); apps/flow_studio; apps/hub; pinneapple_flow",
       "acceptance": [
-        {"criterion": "Studio consumes library APIs and duplicates no computation", "verified": false, "evidence": ""},
-        {"criterion": "A visual pipeline edits and runs without a notebook", "verified": false, "evidence": ""}
+        {
+          "criterion": "Studio consumes library APIs and duplicates no computation",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A visual pipeline edits and runs without a notebook",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Duplication audit of the apps", "Pipeline editor verification"],
+      "remaining": [
+        "Duplication audit of the apps",
+        "Pipeline editor verification"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -497,13 +1013,27 @@
       "id": "33",
       "title": "Multiphysics coupling engine",
       "status": "in_progress",
-      "dependencies": ["06", "07"],
+      "dependencies": [
+        "06",
+        "07"
+      ],
       "existing_implementation": "pinneapple_systems.cosimulation; pinneapple_simulation.multiphysics.schema; FSI/CHT case in examples; preCICE/FMI evaluated in pinneapple_catalog.stages",
       "acceptance": [
-        {"criterion": "Conservative field transfer verified on a non-matching interface", "verified": false, "evidence": ""},
-        {"criterion": "Interface residual and coupling convergence are reported", "verified": false, "evidence": ""}
+        {
+          "criterion": "Conservative field transfer verified on a non-matching interface",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Interface residual and coupling convergence are reported",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Transfer conservation test", "Convergence reporting"],
+      "remaining": [
+        "Transfer conservation test",
+        "Convergence reporting"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -511,13 +1041,26 @@
       "id": "34",
       "title": "Engineering knowledge engine",
       "status": "in_progress",
-      "dependencies": ["05"],
+      "dependencies": [
+        "05"
+      ],
       "existing_implementation": "pinneapple_catalog (methods with references, resources with licence gates, stages); pinneapple_science.atlas; pinneapple_presets (industrial cases with sourced defaults); pp.closed_form; MATERIALS in pinneapple_physics.closed_form",
       "acceptance": [
-        {"criterion": "Materials carry units, source and validity range, and the namespace refuses an unsourced property", "verified": false, "evidence": ""},
-        {"criterion": "pp.materials and pp.equations exist as namespaces over the catalog", "verified": false, "evidence": ""}
+        {
+          "criterion": "Materials carry units, source and validity range, and the namespace refuses an unsourced property",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "pp.materials and pp.equations exist as namespaces over the catalog",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Materials with provenance", "Namespace"],
+      "remaining": [
+        "Materials with provenance",
+        "Namespace"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -525,13 +1068,28 @@
       "id": "35",
       "title": "Design space exploration",
       "status": "in_progress",
-      "dependencies": ["11", "12", "20"],
+      "dependencies": [
+        "11",
+        "12",
+        "20"
+      ],
       "existing_implementation": "pinneapple_analysis.design_study; pinneapple_autolab.study.extras (sobol_on_surrogate, pareto_on_surrogate, acquire); NSGA-II in motor3d; pinneapple_design.design_optimizer",
       "acceptance": [
-        {"criterion": "DOE, sensitivity, Pareto front and feasibility classification in one study object", "verified": false, "evidence": ""},
-        {"criterion": "The Pareto front is verified against a simulator on a sample of its members", "verified": false, "evidence": ""}
+        {
+          "criterion": "DOE, sensitivity, Pareto front and feasibility classification in one study object",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "The Pareto front is verified against a simulator on a sample of its members",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Study object consolidation", "Front verification"],
+      "remaining": [
+        "Study object consolidation",
+        "Front verification"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -539,13 +1097,28 @@
       "id": "36",
       "title": "Active learning and multi-fidelity",
       "status": "in_progress",
-      "dependencies": ["11", "20", "35"],
+      "dependencies": [
+        "11",
+        "20",
+        "35"
+      ],
       "existing_implementation": "pinneapple_data.adaptive_sampling; residual-based active learning; pinneapple_autolab.choose_next (cost-aware acquisition); multi-fidelity in pinneapple_analysis",
       "acceptance": [
-        {"criterion": "Uncertainty, error, residual and diversity acquisition selectable with a budget and a stopping rule", "verified": false, "evidence": ""},
-        {"criterion": "The evaluation set stays outside the loop, proven by a test", "verified": false, "evidence": ""}
+        {
+          "criterion": "Uncertainty, error, residual and diversity acquisition selectable with a budget and a stopping rule",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "The evaluation set stays outside the loop, proven by a test",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Acquisition inventory", "Loop-leak test"],
+      "remaining": [
+        "Acquisition inventory",
+        "Loop-leak test"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -553,13 +1126,27 @@
       "id": "37",
       "title": "Workflow orchestration",
       "status": "in_progress",
-      "dependencies": ["06", "11"],
+      "dependencies": [
+        "06",
+        "11"
+      ],
       "existing_implementation": "pinneapple_flow (schema, node catalog, planner, runtime, store); pinneapple_core.workflows (DAG, executors, run events); pinneapple_orchestration",
       "acceptance": [
-        {"criterion": "Typed IO, caching, checkpointing, retry and cancellation exercised by a test", "verified": false, "evidence": ""},
-        {"criterion": "A workflow is versioned and reproducible from its record", "verified": false, "evidence": ""}
+        {
+          "criterion": "Typed IO, caching, checkpointing, retry and cancellation exercised by a test",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A workflow is versioned and reproducible from its record",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Feature matrix", "Reproduction test"],
+      "remaining": [
+        "Feature matrix",
+        "Reproduction test"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -567,13 +1154,26 @@
       "id": "38",
       "title": "Distributed computing",
       "status": "in_progress",
-      "dependencies": ["37"],
+      "dependencies": [
+        "37"
+      ],
       "existing_implementation": "pinneapple_core.distributed; pinneapple_tools.compute_backends (PyTorch/JAX, Warp); DDPPINNTrainer; BatchRunner/MJX; Docker images",
       "acceptance": [
-        {"criterion": "One compute abstraction covers local CPU/GPU and at least one remote backend", "verified": false, "evidence": ""},
-        {"criterion": "An unavailable backend is declared, never silently downgraded", "verified": false, "evidence": ""}
+        {
+          "criterion": "One compute abstraction covers local CPU/GPU and at least one remote backend",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "An unavailable backend is declared, never silently downgraded",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Backend abstraction", "Resource limits"],
+      "remaining": [
+        "Backend abstraction",
+        "Resource limits"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -581,13 +1181,27 @@
       "id": "39",
       "title": "Continual learning and model lifecycle",
       "status": "in_progress",
-      "dependencies": ["12", "31"],
+      "dependencies": [
+        "12",
+        "31"
+      ],
       "existing_implementation": "pinneapple_adaptation (transfer and meta-learning); pinneapple_analysis drift (pp.assess_drift); pinneapple_veriphysics ModelVersion",
       "acceptance": [
-        {"criterion": "Drift detection and forgetting assessment with a measured criterion", "verified": false, "evidence": ""},
-        {"criterion": "Replacement of an approved model requires revalidation", "verified": false, "evidence": ""}
+        {
+          "criterion": "Drift detection and forgetting assessment with a measured criterion",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Replacement of an approved model requires revalidation",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Forgetting metric", "Promotion policy"],
+      "remaining": [
+        "Forgetting metric",
+        "Promotion policy"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -595,13 +1209,27 @@
       "id": "40",
       "title": "Deployment and serving",
       "status": "in_progress",
-      "dependencies": ["31", "39"],
+      "dependencies": [
+        "31",
+        "39"
+      ],
       "existing_implementation": "pinneapple service; pinneapple_mcp server; REST serving in the engineering API (separate repository); ONNX export (pinneapple_tools.model_export)",
       "acceptance": [
-        {"criterion": "Input schema and operating domain validated at the boundary", "verified": false, "evidence": ""},
-        {"criterion": "Abstention and fallback to a physical solver implemented and exercised", "verified": false, "evidence": ""}
+        {
+          "criterion": "Input schema and operating domain validated at the boundary",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Abstention and fallback to a physical solver implemented and exercised",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Boundary validation", "Abstention path"],
+      "remaining": [
+        "Boundary validation",
+        "Abstention path"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -609,13 +1237,26 @@
       "id": "41",
       "title": "Engineering asset registry",
       "status": "in_progress",
-      "dependencies": ["18"],
+      "dependencies": [
+        "18"
+      ],
       "existing_implementation": "pinneapple_core.artifact (.ppx container with manifest, sha256 integrity, provenance, reproduction); pinneapple_core.registry (ten kinds); pinneapple_hub; pinneapple_lab manifest",
       "acceptance": [
-        {"criterion": "Every artifact type is addressable by id, hash and version with a dependency graph", "verified": false, "evidence": ""},
-        {"criterion": "A missing or altered member is refused on load", "verified": false, "evidence": ""}
+        {
+          "criterion": "Every artifact type is addressable by id, hash and version with a dependency graph",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "A missing or altered member is refused on load",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Type coverage over the .ppx container", "Dependency graph across artifacts"],
+      "remaining": [
+        "Type coverage over the .ppx container",
+        "Dependency graph across artifacts"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -623,13 +1264,28 @@
       "id": "42",
       "title": "Engineering component library",
       "status": "in_progress",
-      "dependencies": ["04", "05", "34"],
+      "dependencies": [
+        "04",
+        "05",
+        "34"
+      ],
       "existing_implementation": "pinneapple_systems.process_components (pipe network, transient pipe, heat exchanger, valve, reaction, polytropic path, compressor map — catalog S22); pinneapple_presets industrial cases; pp.presets",
       "acceptance": [
-        {"criterion": "A component bundles geometry, parameters, equations, ports and compatible solvers", "verified": false, "evidence": ""},
-        {"criterion": "Each component is validated independently of the system it is placed in", "verified": false, "evidence": ""}
+        {
+          "criterion": "A component bundles geometry, parameters, equations, ports and compatible solvers",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Each component is validated independently of the system it is placed in",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Component contract", "Per-component validation"],
+      "remaining": [
+        "Component contract",
+        "Per-component validation"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -637,13 +1293,27 @@
       "id": "43",
       "title": "Experimental validation and metrology",
       "status": "in_progress",
-      "dependencies": ["18", "21"],
+      "dependencies": [
+        "18",
+        "21"
+      ],
       "existing_implementation": "pinneapple_veriphysics.validation_case (MeasurementEvidence, ReferenceComparison); airfrans published-value comparison; TEAM problem 7 measured benchmark; validation_status distinguishes reference agreement from experimental",
       "acceptance": [
-        {"criterion": "Instrument metadata, calibration and repeatability recorded with the measurement", "verified": false, "evidence": ""},
-        {"criterion": "Numerical reference agreement is never reported as experimental validation", "verified": false, "evidence": ""}
+        {
+          "criterion": "Instrument metadata, calibration and repeatability recorded with the measurement",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Numerical reference agreement is never reported as experimental validation",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Metrology schema", "Separation rule test"],
+      "remaining": [
+        "Metrology schema",
+        "Separation rule test"
+      ],
       "blockers": [],
       "next_actions": []
     },
@@ -651,13 +1321,27 @@
       "id": "44",
       "title": "Scientific discovery",
       "status": "in_progress",
-      "dependencies": ["10", "22"],
+      "dependencies": [
+        "10",
+        "22"
+      ],
       "existing_implementation": "pinneapple_analysis.inverse_problems (discovery, missing_term, symbolic_distillation, gp_symbolic); SINDy per ROADMAP.md; pp.science; pinneapple_futures",
       "acceptance": [
-        {"criterion": "A discovered equation is validated against independent data and dimensional consistency", "verified": false, "evidence": ""},
-        {"criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point", "verified": false, "evidence": ""}
+        {
+          "criterion": "A discovered equation is validated against independent data and dimensional consistency",
+          "verified": false,
+          "evidence": ""
+        },
+        {
+          "criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point",
+          "verified": false,
+          "evidence": ""
+        }
       ],
-      "remaining": ["Entry point", "Independent validation of a discovery"],
+      "remaining": [
+        "Entry point",
+        "Independent validation of a discovery"
+      ],
       "blockers": [],
       "next_actions": []
     }

@@ -219,7 +219,27 @@ from .symbolic_distillation import (
 
 __version__ = "0.1.0"
 
+from .selection import (
+    KINDS,
+    Selection,
+    Unidentifiable,
+    build,
+    check,
+    forward,
+    select,
+    solve_auto,
+)
+
 __all__ = [
+    # Getting a problem into the solver, and choosing the method with a reason
+    "Selection",
+    "Unidentifiable",
+    "build",
+    "check",
+    "forward",
+    "select",
+    "solve_auto",
+    "KINDS",
     # Noise models
     "DataMisfitBase",
     "GaussianMisfit",

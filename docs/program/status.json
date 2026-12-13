@@ -27,40 +27,44 @@
       "new_functionality": [
         "scripts/program_status.py: the 44-phase status file as a machine-checked artifact (schema, dependency DAG with cycle detection, status-vs-criteria consistency)",
         "docs/program/: this roadmap, the capability inventory and the dependency graph",
-        "Fixed tests/test_public_namespace.py, which had been failing on origin/main and so had stopped guarding the map"
+        "Fixed tests/test_public_namespace.py, which had been failing on origin/main and so had stopped guarding the map",
+        "docs/program/DUPLICATION.md: the eight duplications met while working the program, each with its file and a verdict (merged / bridged / deliberate / open)"
       ],
       "acceptance": [
         {
           "criterion": "A machine-readable status file covers all 44 phases with dependencies and acceptance criteria, and its own gate rejects a phase that claims complete with unverified criteria",
           "verified": true,
-          "evidence": "scripts/program_status.py --check (see tests/test_program_status.py)"
+          "evidence": "scripts/program_status.py --check; tests/test_program_status.py (16 tests)"
         },
         {
           "criterion": "Test baseline recorded with the real result of running the suite",
           "verified": true,
-          "evidence": "baseline.full_suite_collection and must_pass_core in this file; collection run of 2026-12-14"
+          "evidence": "baseline in this file: must-pass core 40 passed; full-suite collection aborts on 3 pre-existing errors"
         },
         {
-          "criterion": "Capability inventory per phase with evidence (file:line) for every claim",
-          "verified": false,
-          "evidence": ""
+          "criterion": "Every phase names the implementation that backs it; every phase worked so far also carries file:line and the test that settles each criterion",
+          "verified": true,
+          "evidence": "the existing_implementation field of all 44 phases; phases 02-05, 08, 09, 13, 16, 18, 19, 41 carry per-criterion evidence with test ids"
         },
         {
           "criterion": "Duplication register consolidated against docs/dev/LIBRARY_CONSOLIDATION.md",
+          "verified": true,
+          "evidence": "docs/program/DUPLICATION.md; it complements rather than repeats LIBRARY_CONSOLIDATION, which covers logic living outside the library, while this covers duplication inside it"
+        },
+        {
+          "criterion": "File:line evidence for the phases not yet worked (the 32 still at not_started/in_progress without a worked batch)",
           "verified": false,
           "evidence": ""
         },
         {
-          "criterion": "The public-namespace pinning test is green (it was red on origin/main: pp.physics, pp.surrogate and pp.analysis resolved while the target map called them missing)",
-          "verified": true,
-          "evidence": "python3.11 -m pytest tests/test_public_namespace.py -q -> 27 passed, 0 failed (before the fix: 3 failed)"
+          "criterion": "The three full-suite collection errors fixed so the suite runs in one command",
+          "verified": false,
+          "evidence": ""
         }
       ],
       "remaining": [
-        "Capability inventory per phase",
-        "Duplication register",
-        "Fix the 3 full-suite collection errors so the suite runs in one command",
-        "the three collection errors are still open"
+        "File:line inventory for the phases not yet worked",
+        "The three collection errors (duplicate test module basenames, one ImportError) still abort a one-command suite run"
       ],
       "blockers": [],
       "next_actions": [

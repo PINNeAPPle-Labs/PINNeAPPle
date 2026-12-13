@@ -573,30 +573,46 @@
     {
       "id": "16",
       "title": "Loss factory",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "05",
         "13"
       ],
-      "existing_implementation": "pinneapple_physics loss compiler; pinneapple_neural.trainer weight balancers (GradNorm, SoftAdapt, ReLoBRaLo, NTK, self-adaptive) per catalog T-entries",
+      "existing_implementation": "pinneapple_core.loss: pde/boundary/conservation/energy/symmetry/supervised/inverse/combine, the Balancer protocol and list_strategies; pinneapple_neural.trainer: GradNormBalancer, SoftAdapt, ReLoBRaLo, NTKWeightBalancer, LossRatioBalancer, SelfAdaptiveWeights, AutoBalancer, CombinedLoss",
       "acceptance": [
         {
           "criterion": "Data/PDE/BC/IC/conservation/interface losses and fixed/adaptive weighting reachable from one place",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple/losses.py; tests/test_losses.py::test_the_terms_are_the_core_ones and ::test_every_balancer_that_exists_is_discoverable (7 schemes)"
         },
         {
           "criterion": "Per-loss magnitude, weight and gradient contribution are recorded for a run",
+          "verified": true,
+          "evidence": "pinneapple_core/loss_tracking.py; tests/test_losses.py::test_the_gradient_norm_is_measured_against_the_parameters, ::test_the_summary_reports_the_weight_drift_from_first_to_last_step, ::test_a_negligible_term_is_flagged_in_the_summary"
+        },
+        {
+          "criterion": "Interface loss and initial-condition loss are first-class terms, not folded into boundary",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Facade pp.losses",
-        "Weight/gradient trace"
+        "There is no interface loss term and no initial-condition term of its own: an IC goes through boundary(), and a multi-domain interface has no term at all",
+        "The tracker is not yet wired into Trainer's loop: it exists and is tested, but a run does not produce one by default"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.losses: the terms and the weighting schemes under the name a user types, as the same objects",
+        "pp.losses.balancers() / balancer(name): the seven schemes discoverable by name, with an unknown name listing what exists",
+        "pinneapple_core.loss_tracking.LossTracker: per term and per step, the value, the weight in force and the measured gradient norm, with weight drift and a negligible-term flag"
+      ],
+      "tests": {
+        "executed": 19,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "17",

@@ -671,7 +671,7 @@
     {
       "id": "17",
       "title": "Data splitting and generalization",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "10"
       ],
@@ -686,14 +686,33 @@
           "criterion": "Normalisation is fitted on training data only, proven by a test",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "Geometry, group, temporal and parameter splits exist with a leakage test each",
+          "verified": true,
+          "evidence": "pinneapple_data/leakage.py (complementa pinneapple_data/splits.py, que continua sendo o SplitSpec); tests/test_splits.py::test_a_split_on_a_key_leaves_no_key_on_both_sides, ::test_the_split_puts_whole_groups_on_one_side, ::test_audit_all_reports_every_key_that_leaks, ::test_a_random_split_is_refused_rather_than_assumed"
+        },
+        {
+          "criterion": "Normalisation is fitted on training data only, proven by a test",
+          "verified": true,
+          "evidence": "tests/test_splits.py::test_the_normaliser_is_fitted_on_the_training_rows_only (the mean fitted on training differs from the mean fitted on everything)"
         }
       ],
       "remaining": [
-        "Split inventory",
-        "Leakage tests"
+        "Group K-Fold and leave-one-geometry-out are not implemented; the split is a single hold-out",
+        "Out-of-distribution evaluation and the fidelity split are not covered"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_data.splits: a split by the key that makes samples related, an audit that names the leaked keys, and a normaliser fitted on the training rows only"
+      ],
+      "tests": {
+        "executed": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "18",

@@ -888,7 +888,7 @@
     {
       "id": "22",
       "title": "Unified inverse API",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "12",
@@ -898,26 +898,32 @@
       "acceptance": [
         {
           "criterion": "One inverse entry point over a solver, a PINN, a surrogate, an external model and a plain function",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_analysis/inverse_problems/selection.py: forward() adapts a plain function, a solver result (predict_fn), a trained model (predict) and a saved file (.ptc/.onnx) into the ForwardModel that studio.InverseProblem already takes; build() assembles the problem and solve_auto() runs it. tests/test_inverse_selection.py::test_a_plain_function_becomes_a_forward_model, ::test_something_with_predict_is_treated_as_a_trained_model, ::test_something_with_predict_fn_is_treated_as_a_solver_result, ::test_the_package_already_had_a_front_door_and_this_module_does_not_replace_it"
         },
         {
           "criterion": "Observations, unknowns, priors, bounds and measurement uncertainty are explicit inputs",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "selection.check(): the five inputs are named fields of studio.InverseProblem (observations, parameters with their bounds, prior_std/smoothness) and Observations.sigma, and the check refuses a problem that leaves one of them defaulted. tests/test_inverse_selection.py::test_observations_without_values_are_reported, ::test_a_non_positive_measurement_uncertainty_is_reported, ::test_a_problem_with_no_free_parameter_is_reported, ::test_an_empty_parameter_range_is_reported"
         }
       ],
-      "remaining": [
-        "Forward-model adapters",
-        "Observation contract"
-      ],
+      "remaining": [],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_analysis.inverse_problems.selection: forward() adapters for the five things a caller has, build() to assemble the problem, and check() naming which of the five inputs is missing"
+      ],
+      "tests": {
+        "executed": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "23",
       "title": "Automatic inverse method selection",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "22"
       ],
@@ -925,21 +931,27 @@
       "acceptance": [
         {
           "criterion": "Identifiability is assessed before a unique solution is claimed",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "selection.select() runs analyze_identifiability (structural rank, profile and posterior off) BEFORE choosing a method, and refuses when any parameter is not identifiable. tests/test_inverse_selection.py::test_an_unidentifiable_problem_is_refused_and_the_reason_names_the_parameters (a*b*x: rank 1 of 2), ::test_solve_auto_raises_rather_than_returning_a_number_for_an_unidentifiable_problem"
         },
         {
           "criterion": "Method choice returns a rationale and refuses an underdetermined problem",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "selection.Selection carries method + rationale + the identifiability report; select() refuses an underdetermined problem (more unknowns than measurements) unless the caller passes allow_regularised=True, in which case the rationale says the prior decides. tests/test_inverse_selection.py::test_a_cheap_differentiable_problem_gets_least_squares_with_a_reason, ::test_more_unknowns_than_measurements_is_refused_by_default, ::test_the_regularised_route_is_available_when_the_caller_asks_for_it"
         }
       ],
-      "remaining": [
-        "Method capability table",
-        "Refusal path"
-      ],
+      "remaining": [],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "select(): the method chosen with a rationale and the identifiability report attached, refusing an unidentifiable or underdetermined problem instead of returning a number nobody should quote"
+      ],
+      "tests": {
+        "executed": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "24",

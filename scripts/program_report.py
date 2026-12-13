@@ -12,7 +12,13 @@ report that can disagree with the file it summarises is worse than no report.
 
     python scripts/program_report.py                       # docs/program/status.pdf
     python scripts/program_report.py --out ~/Downloads/x.pdf
+    python scripts/program_report.py --publish ../PINNeAPPle-Labs.github.io
     python scripts/program_report.py --json                # the same numbers on stdout
+
+``--publish`` copies the same PDF to ``<site>/programa/status.pdf``, which is the URL to open from a phone.
+That directory is deliberately outside the site's report library and disallowed in ``robots.txt``: the
+program's status is an internal audit, not a client deliverable, and a link that is easy to reach is not the
+same thing as a page that should be indexed.
 
 Exit codes: 0 written, 1 the status file is not valid, 2 reportlab or paperkit is missing.
 """
@@ -144,6 +150,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--status", type=Path, default=STATUS)
     parser.add_argument("--json", action="store_true", help="print the numbers instead of writing the PDF")
+    parser.add_argument(
+        "--publish", type=Path, default=None,
+        help="also copy the PDF to <site>/programa/status.pdf, the URL to open from anywhere",
+    )
     args = parser.parse_args(argv)
 
     document = load(args.status)
@@ -166,6 +176,14 @@ def main(argv: list[str] | None = None) -> int:
 
     written = render(document, args.out)
     print(f"wrote {written}")
+
+    if args.publish is not None:
+        import shutil
+
+        target = args.publish / "programa" / "status.pdf"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(written, target)
+        print(f"published {target}")
     return 0
 
 

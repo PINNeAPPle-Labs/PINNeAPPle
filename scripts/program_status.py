@@ -189,6 +189,20 @@ def check(document: dict) -> list[Problem]:
                 problems.append(Problem(
                     f"{pid}: criterion {criterion.get('criterion')!r} is verified without evidence"))
 
+        # ``tests`` is a count, not a list of file names: the report sums it, and a list silently became
+        # zero there while the file still validated. The schema is checked here so it cannot happen twice.
+        stats = phase.get("tests")
+        if stats is not None:
+            if not isinstance(stats, dict):
+                problems.append(Problem(
+                    f"{pid}: tests must be a dict of counts, not a {type(stats).__name__}"))
+            else:
+                missing = {"executed", "passed"} - set(stats)
+                if missing:
+                    problems.append(Problem(f"{pid}: tests is missing {', '.join(sorted(missing))}"))
+                elif int(stats["passed"]) > int(stats["executed"]):
+                    problems.append(Problem(f"{pid}: tests passed more than were executed"))
+
         if phase.get("blockers") and status not in ("blocked", "in_progress", "partially_complete"):
             problems.append(Problem(
                 f"{pid}: has blockers recorded but status is {status!r}"))

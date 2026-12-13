@@ -110,10 +110,12 @@
         "pinneapple_core.coordinate_systems.CoordinateSystem: the three orthogonal frames, conversions both ways, and the scale factors a differential operator needs (a function of the point, not a constant)",
         "pinneapple_core.interfaces.Interface + check: the surface between two subdomains, the fields exchanged and the condition that closes them, refusing the three ways an interface becomes a silent no-op"
       ],
-      "tests": [
-        "tests/test_domain_frames.py (29)",
-        "tests/test_unified_namespaces.py"
-      ]
+      "tests": {
+        "executed": 46,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "03",
@@ -275,10 +277,12 @@
         "pinneapple_physics.result_contract: the promise every solver result keeps, stated once and checked, with 'missing' and 'empty' reported as different violations",
         "pinneapple_physics.execution: Token/Control/Outcome and run(), so a long solve can be cancelled, budgeted and checkpointed cooperatively, and a stopped run is a result with a status and its checkpoints rather than a lost one"
       ],
-      "tests": [
-        "tests/test_execution_control.py (17)",
-        "tests/test_result_contract_and_namespaces.py"
-      ]
+      "tests": {
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "07",
@@ -508,9 +512,12 @@
         "pinneapple_neural.surrogate_interface: Representation + compatible/alternatives + Surrogate with the six verbs (build, train, predict, evaluate, save, load, export), refusing a representation the model cannot take instead of reshaping the input",
         "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)"
       ],
-      "tests": [
-        "tests/test_surrogate_interface.py (30)"
-      ]
+      "tests": {
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "13",
@@ -1191,10 +1198,12 @@
         "pinneapple_tools.reporting.evidence_bound: the record (Claim/Evidence) kept apart from the prose (Narrative), with check/require refusing a narrative that states a number the record does not have or claims a result no claim supports, and render writing the table from the record",
         "pinneapple_tools.reporting.docx.Docx: a .docx writer with no dependency (three OOXML parts in a zip), naming what it does not produce"
       ],
-      "tests": [
-        "tests/test_evidence_bound_report.py (30)",
-        "tests/test_result_contract_and_namespaces.py"
-      ]
+      "tests": {
+        "executed": 46,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "31",

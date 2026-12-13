@@ -174,3 +174,31 @@ def test_cli_check_exits_one_on_a_broken_file(tmp_path, capsys):
     broken.write_text(json.dumps(document), encoding="utf-8")
     assert program_status.main(["--path", str(broken), "--check"]) == 1
     assert "STATUS INVALID" in capsys.readouterr().out
+
+
+def test_a_tests_field_that_is_a_list_is_refused_because_the_report_sums_it():
+    # a list of file names validated fine and summed to zero in the PDF, so the schema is checked here
+    document = _document()
+    document["phases"][0]["tests"] = ["tests/test_x.py (3)"]
+    problems = program_status.check(document)
+    assert any("must be a dict of counts" in str(p) for p in problems)
+
+
+def test_a_tests_field_without_its_counts_is_refused():
+    document = _document()
+    document["phases"][0]["tests"] = {"executed": 3}
+    problems = program_status.check(document)
+    assert any("missing passed" in str(p) for p in problems)
+
+
+def test_a_tests_field_that_passed_more_than_it_executed_is_refused():
+    document = _document()
+    document["phases"][0]["tests"] = {"executed": 3, "passed": 5}
+    problems = program_status.check(document)
+    assert any("passed more than were executed" in str(p) for p in problems)
+
+
+def test_a_well_formed_tests_field_is_accepted():
+    document = _document()
+    document["phases"][0]["tests"] = {"executed": 5, "passed": 5, "failed": 0, "skipped": 0}
+    assert not [p for p in program_status.check(document) if "tests" in str(p)]

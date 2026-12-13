@@ -109,8 +109,19 @@ def test_the_dataset_namespace_reports_formats_it_measured():
 
 def test_the_report_namespace_reports_the_writers_that_exist():
     found = pp.report.formats()
-    assert found["pdf"]["available"] is True
-    assert found["docx"]["available"] is False
+    assert set(found) == {"pdf", "html", "markdown", "json", "docx"}
+    assert all(info["available"] for info in found.values()), (
+        "every named format has a writer now; a format that stops having one must be reported "
+        "unavailable rather than dropped from the table"
+    )
+
+
+def test_a_format_whose_package_is_missing_is_reported_unavailable_not_hidden(monkeypatch):
+    from pinneapple import report
+
+    monkeypatch.setitem(report._FORMATS, "pdf", ("no_such_package_anywhere", "x:y"))
+    assert report.formats()["pdf"]["available"] is False
+    assert "not installed" in report.formats()["pdf"]["reason"]
 
 
 def test_every_available_format_names_a_writer():

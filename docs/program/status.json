@@ -1162,7 +1162,7 @@
     {
       "id": "30",
       "title": "Automated report engine",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "18",
         "28"
@@ -1176,30 +1176,27 @@
         },
         {
           "criterion": "Narrative generation cannot alter recorded evidence",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/reporting/evidence_bound.py (Claim/Evidence/Narrative, check/require/render); pp.report.check_narrative and pp.report.render_report. tests/test_evidence_bound_report.py::test_a_narrative_that_states_a_number_the_record_does_not_have_is_refused, ::test_an_approval_word_with_no_passing_claim_is_refused, ::test_render_refuses_a_narrative_that_disagrees_with_the_record, ::test_render_writes_the_record_from_the_record (the table is generated from the record, not the prose)"
         },
         {
           "criterion": "DOCX output",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/reporting/docx.py (OOXML written as a zip, no dependency); pp.report.Docx; pp.report.formats()['docx']['available'] is now True. tests/test_evidence_bound_report.py::test_a_docx_is_a_zip_with_the_three_parts_word_needs, ::test_the_text_of_a_docx_reads_back, ::test_xml_special_characters_are_escaped_so_word_opens_the_file"
         }
       ],
-      "remaining": [
-        "DOCX has no writer in this checkout",
-        "The rule that a generated narrative may not alter evidence is not enforced anywhere"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.report: the three writers the library has (paperkit PDF, autolab study report, veriphysics dossier) under one namespace, with formats() measuring which of PDF/HTML/Markdown/JSON/DOCX can be written here"
+        "pp.report: the three writers the library has (paperkit PDF, autolab study report, veriphysics dossier) under one namespace, with formats() measuring which of PDF/HTML/Markdown/JSON/DOCX can be written here",
+        "pinneapple_tools.reporting.evidence_bound: the record (Claim/Evidence) kept apart from the prose (Narrative), with check/require refusing a narrative that states a number the record does not have or claims a result no claim supports, and render writing the table from the record",
+        "pinneapple_tools.reporting.docx.Docx: a .docx writer with no dependency (three OOXML parts in a zip), naming what it does not produce"
       ],
-      "tests": {
-        "executed": 26,
-        "passed": 26,
-        "failed": 0,
-        "skipped": 0
-      }
+      "tests": [
+        "tests/test_evidence_bound_report.py (30)",
+        "tests/test_result_contract_and_namespaces.py"
+      ]
     },
     {
       "id": "31",

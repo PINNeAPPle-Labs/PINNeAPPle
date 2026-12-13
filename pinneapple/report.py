@@ -14,9 +14,20 @@ would be a promise the first user discovers is false.
     paper.section("Results"); paper.p("..."); paper.build("out.pdf")
 
 Which writer to use is a real choice and this module does not hide it: ``Paper`` is for a document you
-compose, ``write_report`` is for a study whose sections already exist as data, and ``ValidationDossier``
-is for evidence that has to carry its own verdicts. Picking one for the caller would mean guessing
-what the report is for.
+compose, ``write_report`` is for a study whose sections already exist as data, ``Docx`` is for the format
+a reader asked for, and ``ValidationDossier`` is for evidence that has to carry its own verdicts. Picking
+one for the caller would mean guessing what the report is for.
+
+The rule that a generated narrative may not alter recorded evidence is enforced here rather than stated:
+
+    evidence = pp.report.Evidence({"mae": pp.report.Claim("mae", 0.043, unit="K", source="run-17",
+                                                           verdict="pass")})
+    narrative = pp.report.Narrative("The model reached an MAE of 0.043 K.", cites=("mae",))
+    pp.report.render_report(narrative, evidence)      # the record is rendered from the record
+    pp.report.check_narrative(narrative, evidence)    # [] -- every number in the prose is in the record
+
+A narrative that states 0.031, or claims a result no claim supports, is refused by
+``render_report`` before anything is written.
 """
 from __future__ import annotations
 
@@ -26,12 +37,22 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_autolab.study.report import write_report
+    from pinneapple_tools.reporting.docx import Docx
+    from pinneapple_tools.reporting.evidence_bound import Claim, Evidence, Narrative
+    from pinneapple_tools.reporting.evidence_bound import check as check_narrative
+    from pinneapple_tools.reporting.evidence_bound import render as render_report
     from pinneapple_tools.reporting.paperkit import Paper
 
-__all__ = ["Paper", "write_report", "formats", "writers"]
+__all__ = ["Docx", "Evidence", "Narrative", "Paper", "Claim", "check_narrative", "formats", "render_report", "write_report", "writers"]
 
 _EXPORTS = {
+    "Claim": ("pinneapple_tools.reporting.evidence_bound", "Claim"),
+    "Docx": ("pinneapple_tools.reporting.docx", "Docx"),
+    "Evidence": ("pinneapple_tools.reporting.evidence_bound", "Evidence"),
+    "Narrative": ("pinneapple_tools.reporting.evidence_bound", "Narrative"),
     "Paper": ("pinneapple_tools.reporting.paperkit", "Paper"),
+    "check_narrative": ("pinneapple_tools.reporting.evidence_bound", "check"),
+    "render_report": ("pinneapple_tools.reporting.evidence_bound", "render"),
     "write_report": ("pinneapple_autolab.study.report", "write_report"),
 }
 
@@ -41,7 +62,7 @@ _FORMATS: dict[str, tuple[str, str]] = {
     "html": ("", "pinneapple_veriphysics.dossier:ValidationDossier"),
     "markdown": ("", "pinneapple_autolab.study.report:write_report"),
     "json": ("", "pinneapple_core.jsonable:to_jsonable"),
-    "docx": ("python-docx", ""),  # named by the program; no writer exists here
+    "docx": ("", "pinneapple_tools.reporting.docx:Docx"),
 }
 
 

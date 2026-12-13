@@ -763,6 +763,18 @@ _SUBMODULES = {
     "dataset":   "pinneapple.dataset",
     # one report from one source, in the formats this build can write
     "report":    "pinneapple.report",
+    # the remaining unified namespaces, each a door onto one implementation
+    "twin":         "pinneapple.twin",
+    "visualize":    "pinneapple.visualize",
+    "compute":      "pinneapple.compute",
+    "deploy":       "pinneapple.deploy",
+    "discover":     "pinneapple.discover",
+    "components":   "pinneapple.components",
+    "multiphysics": "pinneapple.multiphysics",
+    "training":     "pinneapple.training",
+    "equations":    "pinneapple.equations",
+    "materials":    "pinneapple.materials",
+
     # the estimator contract: any classical/neural model behind fit/predict/save/load (#1950-#1953)
     "estimators": "pinneapple_estimators",
     # quantum
@@ -1082,6 +1094,8 @@ __all__ = [
     # The unified namespaces of the 44-phase program: the region, the shape with named
     # boundaries, the discretisation, and the declarative specification of a case
     "domain", "geometry", "mesh", "problem", "losses", "dataset", "report",
+    "twin", "visualize", "compute", "deploy", "discover", "components",
+    "multiphysics", "training", "equations", "materials",
     # Lazy submodule aliases (advanced)
     "uq", "transfer", "meta", "validate", "export",
     # linear algebra (#202) and the conditioning layer (#206)

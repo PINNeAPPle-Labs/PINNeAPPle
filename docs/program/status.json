@@ -219,24 +219,14 @@
       "existing_implementation": "pp.PhysicalProblem + ProblemBuilder + presets (#27); pinneapple_core.ontology (13 concepts, units, extra=forbid); pinneapple_physics.symbolic_pde.text.parse_system (safe expression parsing)",
       "acceptance": [
         {
-          "criterion": "pp.problem exposes the thirteen ontology models, with a unit required on every quantity",
-          "verified": true,
-          "evidence": "tests/test_unified_namespaces.py::test_problem_is_the_ontology and ::test_a_material_property_without_a_unit_is_refused"
-        },
-        {
-          "criterion": "A self-contradictory specification is refused before execution, with every finding in one raise",
-          "verified": true,
-          "evidence": "pinneapple_physics/pde_environment/consistency.py; tests/test_problem_consistency.py::test_require_consistent_raises_and_carries_every_finding and 11 more error-path tests, one per rule"
-        },
-        {
-          "criterion": "The rules do not reject a case the library itself publishes",
-          "verified": true,
-          "evidence": "tests/test_problem_consistency.py::test_every_shipped_preset_passes -> 76 presets, 0 errors (it found three wrong rules: dim counts spatial dimensions, a coupled system closes a variable without a per-variable condition, and a Neumann target may be a flux symbol such as q_heat/h/T_ref)"
-        },
-        {
           "criterion": "Under-determination decided properly (rank/identifiability of the constrained system)",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.equations exposes the symbolic PDE compiler and its boundary conditions",
+          "verified": true,
+          "evidence": "pinneapple/equations.py; tests/test_namespace_facades.py::test_the_equation_compiler_is_the_symbolic_one"
         }
       ],
       "remaining": [
@@ -248,11 +238,12 @@
       "new_functionality": [
         "pinneapple_physics.pde_environment.consistency: check / require_consistent / InconsistentProblem, a before-execution pass over the spec that refuses a self-contradictory case and only flags the suspicious",
         "pp.problem.check and pp.problem.require_consistent, so the check lives where the specification is",
-        "pp.problem: the ontology as a namespace, with the spec side separated from the meshable region"
+        "pp.problem: the ontology as a namespace, with the spec side separated from the meshable region",
+        "pp.equations: the symbolic equation compiler as a namespace"
       ],
       "tests": {
-        "executed": 50,
-        "passed": 50,
+        "executed": 53,
+        "passed": 53,
         "failed": 0,
         "skipped": 0
       }
@@ -488,7 +479,7 @@
     {
       "id": "12",
       "title": "Unified Surrogate API",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "10",
         "13"
@@ -504,14 +495,28 @@
           "criterion": "An architecture incompatible with the input representation is refused, not silently transformed",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.training exposes the trainer and its configuration as the package's own objects",
+          "verified": true,
+          "evidence": "pinneapple/training.py; tests/test_namespace_facades.py::test_the_trainer_is_the_trainer"
         }
       ],
       "remaining": [
-        "Interface audit across families",
-        "Compatibility refusal"
+        "The train/predict/save/load/evaluate/export interface is not audited across every registered architecture",
+        "An architecture incompatible with the input representation is not refused at build time"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.training: the training loop and its policy under the name a user types"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "13",
@@ -935,7 +940,7 @@
     {
       "id": "25",
       "title": "Unified Digital Twin API",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "12",
         "20",
@@ -952,14 +957,28 @@
           "criterion": "A twin without CAD and without a neural network is a supported case",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.twin exposes the runtime twin, its monitor and its alert, as the same objects",
+          "verified": true,
+          "evidence": "pinneapple/twin.py; tests/test_namespace_facades.py::test_the_twin_is_the_runtime_class"
         }
       ],
       "remaining": [
-        "Operation inventory per twin class",
-        "Non-CAD/non-NN path"
+        "create/update/predict/simulate/visualize/validate/save/load are not audited per twin class",
+        "A twin without CAD and without a neural network is supported by the pipe-loop twin, but no test asserts that path through the namespace"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.twin: the digital-twin runtime under the name a user types"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "26",
@@ -996,7 +1015,7 @@
     {
       "id": "27",
       "title": "Hierarchical and multiphysics twins",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "25",
         "33"
@@ -1012,19 +1031,33 @@
           "criterion": "Multi-rate coupling runs with a conservation check",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.multiphysics exposes the declared couplings and cases",
+          "verified": true,
+          "evidence": "pinneapple/multiphysics.py; tests/test_namespace_facades.py::test_the_coupling_is_the_multiphysics_one"
         }
       ],
       "remaining": [
-        "Port typing",
-        "Provenance through composition"
+        "No conservation test at a non-matching interface",
+        "Multi-rate coupling is not exercised"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.multiphysics: the declared couplings and cases"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "28",
       "title": "Unified visualization API",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "04",
         "10"
@@ -1040,14 +1073,28 @@
           "criterion": "An exported artifact is checked to contain the data, not a placeholder",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.visualize exposes field comparison, solution comparison and animation, with can_render answering for this installation",
+          "verified": true,
+          "evidence": "pinneapple/visualize.py; tests/test_namespace_facades.py::test_the_renderer_is_the_visualization_one"
         }
       ],
       "remaining": [
-        "Backend matrix",
-        "Artifact content check"
+        "No test asserts that an exported artifact contains the data rather than a placeholder",
+        "The backend matrix (matplotlib / plotly / vtk / pyvista) is not measured per render"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.visualize: the renderers a result needs, bound from pinneapple_tools.visualization"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "29",
@@ -1210,7 +1257,7 @@
     {
       "id": "34",
       "title": "Engineering knowledge engine",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "05"
       ],
@@ -1225,14 +1272,28 @@
           "criterion": "pp.materials and pp.equations exist as namespaces over the catalog",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.materials exposes the ontology material, and the refusal of a property without a unit survives the binding",
+          "verified": true,
+          "evidence": "pinneapple/materials.py; tests/test_namespace_facades.py::test_a_material_without_a_unit_is_still_refused_through_the_namespace"
         }
       ],
       "remaining": [
-        "Materials with provenance",
-        "Namespace"
+        "No materials library with sources and validity ranges: the closed-form tables carry their own numbers (DUPLICATION.md #4)",
+        "Dimensionless numbers and engineering correlations have no namespace"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.materials and pp.equations: the ontology material and the symbolic equation compiler as namespaces"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "35",
@@ -1323,7 +1384,7 @@
     {
       "id": "38",
       "title": "Distributed computing",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "37"
       ],
@@ -1338,14 +1399,28 @@
           "criterion": "An unavailable backend is declared, never silently downgraded",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.compute exposes the backend switch, and a backend is chosen explicitly rather than downgraded",
+          "verified": true,
+          "evidence": "pinneapple/compute.py; tests/test_namespace_facades.py::test_the_compute_namespace_does_not_pretend_a_backend_is_installed"
         }
       ],
       "remaining": [
-        "Backend abstraction",
-        "Resource limits"
+        "No single compute abstraction over local CPU/GPU and a remote backend",
+        "Resource limits and cost awareness are not part of the namespace"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.compute: the backend switch under one namespace"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "39",
@@ -1378,7 +1453,7 @@
     {
       "id": "40",
       "title": "Deployment and serving",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "31",
         "39"
@@ -1394,14 +1469,28 @@
           "criterion": "Abstention and fallback to a physical solver implemented and exercised",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.deploy exposes the ONNX and TorchScript exporters",
+          "verified": true,
+          "evidence": "pinneapple/deploy.py; tests/test_namespace_facades.py::test_the_exporters_are_the_model_export_ones"
         }
       ],
       "remaining": [
-        "Boundary validation",
-        "Abstention path"
+        "Input schema and operating domain are not validated at the serving boundary",
+        "Abstention and controlled fallback to a physical solver are not implemented"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.deploy: the model exporters, with the serving stack explicitly not claimed"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "41",
@@ -1455,7 +1544,7 @@
     {
       "id": "42",
       "title": "Engineering component library",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "04",
         "05",
@@ -1472,14 +1561,28 @@
           "criterion": "Each component is validated independently of the system it is placed in",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.components exposes the 1-D process components with their specification, result and envelope error",
+          "verified": true,
+          "evidence": "pinneapple/components.py; tests/test_namespace_facades.py::test_the_component_spec_is_the_process_components_one"
         }
       ],
       "remaining": [
-        "Component contract",
-        "Per-component validation"
+        "A component does not yet bundle geometry, ports and compatible solvers in one object",
+        "No test validates a component independently of the system it is placed in"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.components: the process-component library under one namespace"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "43",
@@ -1512,7 +1615,7 @@
     {
       "id": "44",
       "title": "Scientific discovery",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "10",
         "22"
@@ -1528,14 +1631,28 @@
           "criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "pp.discover exposes the discovery machinery, treated as an inverse problem with its identifiability",
+          "verified": true,
+          "evidence": "pinneapple/discover.py; tests/test_namespace_facades.py::test_the_discovery_engine_is_the_inverse_problems_one"
         }
       ],
       "remaining": [
-        "Entry point",
-        "Independent validation of a discovery"
+        "No test validates a discovered equation against independent data and dimensional consistency",
+        "SINDy and PDE-FIND are not exposed by name"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.discover: candidate library, EKI, symbolic distillation and the equation report"
+      ],
+      "tests": {
+        "executed": 53,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      }
     }
   ]
 }

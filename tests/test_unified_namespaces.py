@@ -119,3 +119,14 @@ def test_the_namespace_advertises_everything_it_exports(namespace):
     module = getattr(pp, namespace)
     for name in module.__all__:
         assert getattr(module, name) is not None, f"{namespace}.{name}"
+
+
+def test_the_pre_flight_check_is_reachable_from_the_problem_namespace():
+    """The spec is the thing that goes wrong, so the check belongs where the spec is."""
+    from pinneapple_physics.pde_environment.spec import PDETermSpec, ProblemSpec
+
+    spec = ProblemSpec(name="broken", dim=3, coords=("x", "y"), fields=("u",),
+                       pde=PDETermSpec(kind="poisson", fields=("u",), coords=("x", "y")))
+    assert "dim-vs-coords" in {f.code for f in pp.problem.check(spec)}
+    with pytest.raises(pp.problem.InconsistentProblem):
+        pp.problem.require_consistent(spec)

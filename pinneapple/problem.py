@@ -24,10 +24,13 @@ domain does not declare is refused there and not three stages later.
         materials=[Material(name="steel", properties={"k": 45.0}, units={"k": "W/(m*K)"})],
     )
 
-A **before-execution** check that refuses an incomplete or inconsistent specification is the other
-half of this phase and is not built yet: today the ontology refuses a malformed *record*, not a
-case that is well-formed and unsolvable (no boundary condition, an unconstrained field). That gap
-is tracked in ``docs/program/status.json`` (phase 05) and is deliberately not papered over here.
+A **before-execution** check is here too. ``pp.problem.check(spec)`` returns every reason a case is
+not solvable as written, and ``pp.problem.require_consistent(spec)`` raises unless there is none:
+a field the PDE solves for with no condition, a condition attached to a field that does not exist,
+an initial condition with no time axis, a domain bound on an axis that is not a coordinate, an
+interface that does not name exactly two fields. It refuses the contradictions and only *flags* the
+suspicious — a coupled system legitimately closes a variable without a condition per unknown, and
+`ProblemSpec` has no way to say "this field is derived", so those are warnings and never block.
 
 The word "domain" appears in this module as the axes-with-units record of a system. The region you
 mesh is ``pp.domain.Domain``; the two are different objects on purpose, and mixing them up is the
@@ -54,6 +57,12 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         PhysicalSystem,
         Solver,
     )
+    from pinneapple_physics.pde_environment.consistency import (
+        Finding,
+        InconsistentProblem,
+        check,
+        require_consistent,
+    )
 
 __all__ = [
     "Axis",
@@ -69,9 +78,20 @@ __all__ = [
     "Observation",
     "Solver",
     "PhysicalSystem",
+    # the pre-flight check: is this case solvable as written?
+    "check",
+    "require_consistent",
+    "Finding",
+    "InconsistentProblem",
 ]
 
-_EXPORTS = {name: ("pinneapple_core.ontology", name) for name in __all__}
+_EXPORTS = {name: ("pinneapple_core.ontology", name) for name in __all__[:13]}
+_EXPORTS.update({
+    "check": ("pinneapple_physics.pde_environment.consistency", "check"),
+    "require_consistent": ("pinneapple_physics.pde_environment.consistency", "require_consistent"),
+    "Finding": ("pinneapple_physics.pde_environment.consistency", "Finding"),
+    "InconsistentProblem": ("pinneapple_physics.pde_environment.consistency", "InconsistentProblem"),
+})
 
 
 def __getattr__(name: str) -> Any:

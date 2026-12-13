@@ -208,34 +208,47 @@
     {
       "id": "05",
       "title": "Unified Problem Specification",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "02"
       ],
-      "existing_implementation": "pp.PhysicalProblem + ProblemBuilder + presets (#27 closed, 'Unified PhysicalProblem'); pinneapple_core.ontology.PhysicalSystem; pinneapple_physics.symbolic_pde.text.parse_system (safe expression parsing)",
+      "existing_implementation": "pp.PhysicalProblem + ProblemBuilder + presets (#27); pinneapple_core.ontology (13 concepts, units, extra=forbid); pinneapple_physics.symbolic_pde.text.parse_system (safe expression parsing)",
       "acceptance": [
         {
           "criterion": "pp.problem exposes the thirteen ontology models, with a unit required on every quantity",
           "verified": true,
-          "evidence": "tests/test_unified_namespaces.py::test_problem_is_the_ontology and ::test_a_material_property_without_a_unit_is_refused (a property with no unit is a ValidationError)"
+          "evidence": "tests/test_unified_namespaces.py::test_problem_is_the_ontology and ::test_a_material_property_without_a_unit_is_refused"
         },
         {
-          "criterion": "Incomplete or inconsistent specification is rejected before execution",
+          "criterion": "A self-contradictory specification is refused before execution, with every finding in one raise",
+          "verified": true,
+          "evidence": "pinneapple_physics/pde_environment/consistency.py; tests/test_problem_consistency.py::test_require_consistent_raises_and_carries_every_finding and 11 more error-path tests, one per rule"
+        },
+        {
+          "criterion": "The rules do not reject a case the library itself publishes",
+          "verified": true,
+          "evidence": "tests/test_problem_consistency.py::test_every_shipped_preset_passes -> 76 presets, 0 errors (it found three wrong rules: dim counts spatial dimensions, a coupled system closes a variable without a per-variable condition, and a Neumann target may be a flux symbol such as q_heat/h/T_ref)"
+        },
+        {
+          "criterion": "Under-determination decided properly (rank/identifiability of the constrained system)",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "A before-execution consistency check (well-formed but unsolvable) and its failure-mode test"
+        "A rank/identifiability check: a field the PDE solves for with no condition is currently a warning, because 17 shipped presets close the variable through the system",
+        "Feeding the check into pp.solve as a default precondition (it is available, not yet enforced)"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.problem: the ontology as a namespace, spec side separated from the meshable region"
+        "pinneapple_physics.pde_environment.consistency: check / require_consistent / InconsistentProblem, a before-execution pass over the spec that refuses a self-contradictory case and only flags the suspicious",
+        "pp.problem.check and pp.problem.require_consistent, so the check lives where the specification is",
+        "pp.problem: the ontology as a namespace, with the spec side separated from the meshable region"
       ],
       "tests": {
-        "executed": 54,
-        "passed": 54,
+        "executed": 50,
+        "passed": 50,
         "failed": 0,
         "skipped": 0
       }

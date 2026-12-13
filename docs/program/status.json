@@ -80,7 +80,7 @@
     {
       "id": "02",
       "title": "Unified Domain API",
-      "status": "in_progress",
+      "status": "complete",
       "dependencies": [
         "01"
       ],
@@ -98,25 +98,22 @@
         },
         {
           "criterion": "Interfaces and coordinate systems are declared in the namespace",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core/coordinate_systems.py (cartesian/cylindrical/spherical, to/from_cartesian, scale_factors, jacobian_determinant) and pinneapple_core/interfaces.py (Interface, check); pp.domain exposes both. tests/test_domain_frames.py::test_the_cylindrical_scale_factors_are_one_r_one, ::test_a_roundtrip_through_cartesian_returns_the_point, ::test_an_interface_joining_a_subdomain_to_itself_is_refused, ::test_check_reports_two_conditions_for_one_field_on_one_surface"
         }
       ],
-      "remaining": [
-        "Interfaces (an interface between two subdomains) and coordinate systems",
-        "Prove one domain object feeds problem, mesh and sampling in a single slice"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.domain and pp.geometry: lazy doors onto pinneapple_core (identity asserted, so isinstance holds across the two paths)"
+        "pp.domain and pp.geometry: lazy doors onto pinneapple_core (identity asserted, so isinstance holds across the two paths)",
+        "pinneapple_core.coordinate_systems.CoordinateSystem: the three orthogonal frames, conversions both ways, and the scale factors a differential operator needs (a function of the point, not a constant)",
+        "pinneapple_core.interfaces.Interface + check: the surface between two subdomains, the fields exchanged and the condition that closes them, refusing the three ways an interface becomes a silent no-op"
       ],
-      "tests": {
-        "executed": 54,
-        "passed": 54,
-        "failed": 0,
-        "skipped": 0
-      }
+      "tests": [
+        "tests/test_domain_frames.py (29)",
+        "tests/test_unified_namespaces.py"
+      ]
     },
     {
       "id": "03",

@@ -153,7 +153,7 @@ def build_dxf(obj):
         else: raise ValueError("unsupported entity: "+str(t))
     return doc
 
-def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, constraints=None):
+def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, constraints=None, photo=None, photo_bounds_mm=None):
     import ezdxf
     from ezdxf import bbox
     from pinneapple_veriphysics.check_record import CheckResult, CheckReport
@@ -176,6 +176,10 @@ def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, cons
     from .cad_quality import gates
     checks.extend(gates(path, reference=reference, constraints=constraints, tolerance=tolerance_mm,
                         mesh_path=Path(path).with_suffix(".mesh.json")))
+    if photo is not None and photo_bounds_mm is not None:
+        from .cad_photo import photo_gates
+        checks.extend(photo_gates(path,photo,bounds_mm=photo_bounds_mm))
+        checks = [c for c in checks if not (c.name=="drawing_fidelity" and c.status=="not run")]
     report = CheckReport.of("DXF geometry evidence",checks,subject=str(path)).to_dict()
     report["decision"] = "REJECT" if any(c.status=="fail" for c in checks) else (
         "INCOMPLETE" if any(c.status=="not run" for c in checks) else "PASS")
@@ -183,13 +187,15 @@ def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, cons
 
 def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic",
                  image=None, ranges=None, n_geometries=1, output_dir="dxf_runs",
-                 seed=42, expected_bbox=None, transport=None, reference=None, constraints=None, mode="dxf"):
+                 seed=42, expected_bbox=None, transport=None, reference=None, constraints=None, mode="dxf", sandbox_image=None, photo_bounds_mm=None,
+                 density_kg_m3=None, mesh_size_mm=5):
     """One request per sampled variant; preserve failures and raw output.
     expected_bbox: optional callable(params)->(width_mm,height_mm), independent of LLM.
     transport: injectable callable for offline tests, same signature as request_model.
     """
     from uuid import uuid4
-    if mode not in ("dxf","brep","python"): raise ValueError("invalid mode")
+    if mode not in ("dxf","brep","python","python_sandbox"): raise ValueError("invalid mode")
+    if mode=="python_sandbox" and not sandbox_image: raise ValueError("sandbox_image required")
     rows = sample_ranges(ranges or {},n_geometries,seed)
     root = Path(output_dir)/uuid4().hex
     root.mkdir(parents=True,exist_ok=False)
@@ -201,14 +207,23 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
             prompt = json.dumps({"requirements":requirements,"parameters_mm_or_declared":params},
                                 ensure_ascii=False,allow_nan=False)
             raw = (transport or request_model)(prompt,api_key=api_key,base_url=base_url,
-                                               model=model,provider=provider,image=image, **({} if mode=="dxf" else {"system": SOLID_PROMPT + (" Return Python source as one literal assignment recipe = {...}, no imports or calls." if mode=="python" else " Return the recipe as JSON.")}))
+                                               model=model,provider=provider,image=image, **({} if mode=="dxf" else {"system": ("Return a complete Python CadQuery script only. Export the solid to /tmp/result.step. Use mm." if mode=="python_sandbox" else SOLID_PROMPT + (" Return Python source as one literal assignment recipe = {...}, no imports or calls." if mode=="python" else " Return the recipe as JSON."))}))
             stem.with_suffix(".raw.txt").write_text(raw,encoding="utf-8")
             if mode != "dxf":
                 from .cad_solid import parse_python, build_step
                 source = re.sub(r"^```(?:python)?\\s*|\\s*```$", "", raw.strip()) if mode=="python" else raw
-                recipe = parse_python(source) if mode=="python" else parse_output(raw)
                 path = stem.with_suffix(".step")
-                row["quality"] = build_step(recipe,path)
+                if mode=="python_sandbox":
+                    from .cad_sandbox import run_script
+                    source = re.sub(r"^```(?:python)?\\s*|\\s*```$", "", raw.strip())
+                    stem.with_suffix(".py").write_text(source,encoding="utf-8")
+                    run_script(source,path,image=sandbox_image)
+                else:
+                    recipe = parse_python(source) if mode=="python" else parse_output(raw)
+                    row["build_quality"] = build_step(recipe,path)
+                from .cad_3d_quality import evaluate_step
+                row["quality"] = evaluate_step(path,constraints=constraints(params) if callable(constraints) else constraints,
+                    density_kg_m3=density_kg_m3,mesh_size_mm=mesh_size_mm,mesh_path=stem.with_suffix(".msh"))
                 row["step"] = str(path)
                 row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             else:
@@ -219,7 +234,7 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
                 doc.saveas(path)
                 row["dxf"] = str(path)
                 row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-                row["quality"] = evaluate(path,expected_bbox(params) if expected_bbox else None, reference=reference, constraints=constraints(params) if callable(constraints) else constraints)
+                row["quality"] = evaluate(path,expected_bbox(params) if expected_bbox else None, reference=reference, constraints=constraints(params) if callable(constraints) else constraints, photo=image, photo_bounds_mm=photo_bounds_mm)
         except Exception as exc:
             row["error_type"] = type(exc).__name__
             row["decision"] = "ERROR"

@@ -182,9 +182,16 @@ def check(document: dict) -> list[Problem]:
             problems.append(Problem(
                 f"{pid}: claims {status} but has {verified} verified criteria -- record it as in_progress"))
 
+        seen_criteria: set[str] = set()
         for criterion in phase.get("acceptance", []):
             if not criterion.get("criterion"):
                 problems.append(Problem(f"{pid}: an acceptance criterion has no text"))
+            elif criterion["criterion"] in seen_criteria:
+                # a duplicated criterion inflates the denominator and lets a phase look further along than
+                # it is; phase 21 carried two of them, one verified and one not
+                problems.append(Problem(f"{pid}: acceptance criterion recorded twice: {criterion['criterion']!r}"))
+            else:
+                seen_criteria.add(criterion["criterion"])
             if criterion.get("verified") and not criterion.get("evidence"):
                 problems.append(Problem(
                     f"{pid}: criterion {criterion.get('criterion')!r} is verified without evidence"))

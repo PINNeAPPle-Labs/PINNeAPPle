@@ -169,3 +169,99 @@ def test_applying_the_normaliser_does_not_change_the_rows_it_was_given():
     rows = [{"x": 1.0}]
     apply_normalizer(rows, fit_normalizer(rows, fields=["x"]))
     assert rows[0]["x"] == 1.0
+
+
+# -- the splits a single hold-out cannot express ------------------------------
+def _grouped_rows(groups=("a", "b", "c", "d", "e"), per=3):
+    return [{"geometry_id": group, "i": index} for group in groups for index in range(per)]
+
+
+def test_a_group_kfold_keeps_every_group_whole_in_every_fold():
+    from pinneapple_data.leakage import group_kfold
+
+    rows = _grouped_rows()
+    folds = group_kfold(rows, by="geometry_id", k=5)
+    assert len(folds) == 5
+    for train, test in folds:
+        assert audit(train, test, by="geometry_id") == []
+
+
+def test_a_group_kfold_covers_every_row_exactly_once():
+    from pinneapple_data.leakage import group_kfold
+
+    rows = _grouped_rows()
+    seen = [row["i"] for _, test in group_kfold(rows, by="geometry_id", k=5) for row in test]
+    assert len(seen) == len(rows)
+    assert sorted(row["i"] for row in rows) == sorted(seen)
+
+
+def test_a_group_kfold_refuses_more_folds_than_groups():
+    from pinneapple_data.leakage import group_kfold
+
+    with pytest.raises(ValueError, match="cannot fill"):
+        group_kfold(_grouped_rows(groups=("a", "b")), by="geometry_id", k=5)
+
+
+def test_a_group_kfold_refuses_fewer_than_two_folds():
+    from pinneapple_data.leakage import group_kfold
+
+    with pytest.raises(ValueError, match="at least two folds"):
+        group_kfold(_grouped_rows(), by="geometry_id", k=1)
+
+
+def test_leave_one_group_out_holds_out_exactly_one_group_at_a_time():
+    from pinneapple_data.leakage import leave_one_group_out
+
+    splits = leave_one_group_out(_grouped_rows(), by="geometry_id")
+    assert len(splits) == 5
+    for train, test in splits:
+        assert len({row["geometry_id"] for row in test}) == 1
+        assert audit(train, test, by="geometry_id") == []
+
+
+def test_leave_one_group_out_refuses_a_dataset_with_one_group():
+    from pinneapple_data.leakage import leave_one_group_out
+
+    with pytest.raises(ValueError, match="at least two groups"):
+        leave_one_group_out(_grouped_rows(groups=("a",)), by="geometry_id")
+
+
+def test_a_fidelity_split_trains_on_the_cheap_levels_and_tests_on_the_expensive_one():
+    from pinneapple_data.leakage import fidelity_split
+
+    rows = [{"fidelity": level, "i": index} for level in (1, 2, 10) for index in range(2)]
+    train, test = fidelity_split(rows)
+    assert {row["fidelity"] for row in train} == {1, 2}
+    assert {row["fidelity"] for row in test} == {10}, "10 is the highest level, not the string that sorts last"
+
+
+def test_a_fidelity_split_can_name_the_levels_that_train():
+    from pinneapple_data.leakage import fidelity_split
+
+    rows = [{"fidelity": level, "i": index} for level in ("low", "mid", "high") for index in range(2)]
+    train, test = fidelity_split(rows, train_levels=("low",))
+    assert {row["fidelity"] for row in train} == {"low"}
+    assert {row["fidelity"] for row in test} == {"mid", "high"}
+
+
+def test_a_fidelity_split_refuses_a_single_level_dataset():
+    from pinneapple_data.leakage import fidelity_split
+
+    with pytest.raises(ValueError, match="at least two levels"):
+        fidelity_split([{"fidelity": 1, "i": 0}])
+
+
+def test_a_fidelity_split_refuses_to_train_on_every_level():
+    from pinneapple_data.leakage import fidelity_split
+
+    rows = [{"fidelity": level, "i": 0} for level in (1, 2)]
+    with pytest.raises(ValueError, match="test set would be empty"):
+        fidelity_split(rows, train_levels=(1, 2))
+
+
+def test_a_fidelity_split_refuses_a_level_the_rows_do_not_have():
+    from pinneapple_data.leakage import fidelity_split
+
+    rows = [{"fidelity": level, "i": 0} for level in (1, 2)]
+    with pytest.raises(ValueError, match="do not have"):
+        fidelity_split(rows, train_levels=(1, 7))

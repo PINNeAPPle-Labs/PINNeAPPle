@@ -214,7 +214,46 @@ from pinneapple_analysis.uncertainty.tolerance import (
     wilson_interval,
 )
 
+from .calibration_report import (
+    LEVELS,
+    CalibrationReport,
+    LevelReport,
+    compare,
+    report,
+)
+from .inventory import (
+    INVENTORY,
+    KINDS,
+    MEANING,
+    Estimate,
+    Method,
+    available,
+    by_kind,
+    combine,
+    inventory,
+    resolve,
+    unavailable,
+)
+
 __all__ = [
+    # Coverage and width reported together, for a calibrated model
+    "CalibrationReport",
+    "LevelReport",
+    "LEVELS",
+    "compare",
+    "report",
+    # The inventory: every method, what it measures, and whether it is reachable here
+    "Estimate",
+    "KINDS",
+    "MEANING",
+    "Method",
+    "INVENTORY",
+    "available",
+    "by_kind",
+    "combine",
+    "inventory",
+    "resolve",
+    "unavailable",
     # Core types and unified interface
     "UQResult",
     "uq_predict",

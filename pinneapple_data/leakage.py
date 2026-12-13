@@ -123,3 +123,97 @@ def apply_normalizer(rows: Sequence[dict], stats: dict[str, dict[str, float]]) -
                 scaled[field] = (float(row[field]) - stat["mean"]) / stat["std"]
         out.append(scaled)
     return out
+
+
+# -- the splits a single hold-out cannot express ------------------------------
+def group_kfold(rows: Sequence[Any], *, by: str, k: int = 5) -> list[tuple[list, list]]:
+    """``k`` folds that keep every group whole, so no fold shares a geometry with its training set.
+
+    A plain K-fold over grouped data leaks in every fold at once, which is worse than a leaking hold-out
+    because the error bars look tight. The folds are assigned round-robin over the shuffled groups, so the
+    sizes stay within one group of each other.
+    """
+    if k < 2:
+        raise ValueError(f"a K-fold needs at least two folds; got {k}")
+    groups = _grouped(rows, by)
+    keys = sorted(groups, key=str)
+    if len(keys) < k:
+        raise ValueError(
+            f"{len(keys)} group(s) cannot fill {k} folds; the fold would be empty and its score undefined"
+        )
+    random.Random(0).shuffle(keys)
+    folds: list[list] = [[] for _ in range(k)]
+    for position, key in enumerate(keys):
+        folds[position % k].extend(groups[key])
+    out = []
+    for held in folds:
+        test_keys = {_key_of(row, by) for row in held}
+        train = [row for key in keys if key not in test_keys for row in groups[key]]
+        out.append((train, held))
+    return out
+
+
+def leave_one_group_out(rows: Sequence[Any], *, by: str) -> list[tuple[list, list]]:
+    """One split per group: train on everything else, test on that group alone.
+
+    This is the honest evaluation for a surrogate that will meet a shape it has never seen, and it is the
+    only split that answers "how does it do on a new geometry" rather than "on a new sample of a known one".
+    """
+    groups = _grouped(rows, by)
+    keys = sorted(groups, key=str)
+    if len(keys) < 2:
+        raise ValueError(
+            f"leave-one-group-out needs at least two groups; there is {len(keys)}. With one there is nothing "
+            "to hold out that the model has not seen."
+        )
+    return [
+        ([row for key in keys if key != held for row in groups[key]], list(groups[held]))
+        for held in keys
+    ]
+
+
+def fidelity_split(
+    rows: Sequence[Any], *, by: str = "fidelity", train_levels: Sequence[Any] | None = None
+) -> tuple[list, list]:
+    """Train on the cheap levels and test on the expensive ones.
+
+    A multi-fidelity dataset is the one case where the *test* set is deliberately not like the training set:
+    the whole point is to predict the high-fidelity answer from low-fidelity runs. ``train_levels`` names
+    which levels train; by default every level but the highest does, and the highest is the test set, because
+    that is the ordering a fidelity ladder encodes.
+    """
+    groups = _grouped(rows, by)
+    levels = sorted(groups, key=_level_order)
+    if len(levels) < 2:
+        raise ValueError(
+            f"a fidelity split needs at least two levels; the rows carry {levels or 'none'}. One level is a "
+            "single-fidelity dataset, and splitting it by fidelity would test on the training distribution."
+        )
+    if train_levels is None:
+        train_levels = levels[:-1]
+    wanted = set(train_levels)
+    unknown = wanted - set(levels)
+    if unknown:
+        raise ValueError(f"train_levels names {sorted(unknown)}, which the rows do not have ({levels})")
+    if wanted == set(levels):
+        raise ValueError(
+            "train_levels covers every level, so the test set would be empty; leave the highest out"
+        )
+    train = [row for level in levels if level in wanted for row in groups[level]]
+    test = [row for level in levels if level not in wanted for row in groups[level]]
+    return train, test
+
+
+def _grouped(rows: Sequence[Any], by: str) -> dict[Any, list]:
+    groups: dict[Any, list] = {}
+    for row in rows:
+        groups.setdefault(_key_of(row, by), []).append(row)
+    return groups
+
+
+def _level_order(value: Any) -> tuple[int, Any]:
+    """Sort levels numerically when they are numbers and by name otherwise, so "10" does not precede "9"."""
+    try:
+        return (0, float(value))
+    except (TypeError, ValueError):
+        return (1, str(value))

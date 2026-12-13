@@ -202,3 +202,14 @@ def test_a_well_formed_tests_field_is_accepted():
     document = _document()
     document["phases"][0]["tests"] = {"executed": 5, "passed": 5, "failed": 0, "skipped": 0}
     assert not [p for p in program_status.check(document) if "tests" in str(p)]
+
+
+def test_a_duplicated_acceptance_criterion_is_refused():
+    # a duplicate inflates the denominator and lets a phase look further along than it is
+    document = _document()
+    document["phases"][0]["acceptance"] = [
+        {"criterion": "done", "verified": True, "evidence": "tests/test_x.py::test_y"},
+        {"criterion": "done", "verified": False, "evidence": ""},
+    ]
+    problems = program_status.check(document)
+    assert any("recorded twice" in str(p) for p in problems)

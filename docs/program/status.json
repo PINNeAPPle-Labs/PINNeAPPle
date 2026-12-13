@@ -359,31 +359,52 @@
     {
       "id": "09",
       "title": "Automatic solver selection",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "06",
         "08",
         "13"
       ],
-      "existing_implementation": "pinneapple_analysis.verification.tool_recommendation.TOOL_CATALOG (ranked against a ProblemSpec); pp.recommend(); pinneapple_advisor; pinneapple_core.ontology capability checks",
+      "existing_implementation": "pinneapple_analysis.verification.solver_orchestration.select_solver_family (ranked against the documented scope of each family, with caveats and fallbacks) and list_available_solver_families; pp.recommend(); pinneapple_advisor; pinneapple_catalog.stages.TOOL_CATALOG",
       "acceptance": [
         {
           "criterion": "Ranked candidates with an explicit rationale and a refusal for an under-specified problem",
+          "verified": true,
+          "evidence": "pinneapple_physics/solver_selection.py; tests/test_solver_selection.py::test_a_specification_that_contradicts_itself_is_refused, ::test_the_refusal_names_every_reason, ::test_a_solvable_problem_gets_a_choice_and_a_reason"
+        },
+        {
+          "criterion": "Selection constrained by measured backend availability",
+          "verified": true,
+          "evidence": "select().available(); tests/test_solver_selection.py::test_available_measures_rather_than_assumes, ::test_a_binary_that_is_not_on_the_path_is_false (PATH emptied), ::test_what_is_absent_is_reported_beside_the_choice"
+        },
+        {
+          "criterion": "Compatibility filtering precedes the choice: a family whose requirement the spec does not meet is never offered",
           "verified": false,
           "evidence": ""
         },
         {
-          "criterion": "Selection constrained by measured backend availability",
+          "criterion": "Selection constrained by verified benchmark evidence, not only by documented scope",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Unify TOOL_CATALOG with the capability registry",
-        "Refusal path"
+        "Ranking is by documented scope, which the orchestrator itself says is not accuracy: the catalog's validated-method status is not consulted, so a family with no reference test can still be chosen first",
+        "No constraint fit: a family is offered when its docstring covers the PDE, not when the backends it would need (periodic BCs, a mesh, a transient scheme) are satisfied by the spec"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_physics.solver_selection.select: refuses an inconsistent specification before it ranks, naming every reason, so a confident answer is never produced for a question that cannot be solved",
+        "available(): a measured probe of this machine -- solver binaries on PATH, importable meshing/FEM packages, and the library's own families -- instead of an assumption",
+        "Selection: the choice, its candidates, the orchestrator's caveats preserved, and what is absent"
+      ],
+      "tests": {
+        "executed": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "10",

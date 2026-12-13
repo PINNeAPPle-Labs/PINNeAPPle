@@ -6,9 +6,13 @@ importing ``from pinneapple_solvers.*`` continues to work.
 All new code should import directly from
 ``pinneapple_simulation.numerical_solvers``.
 """
-from pinneapple_simulation.numerical_solvers.base     import SolverBase, SolverOutput
+# Stopping a long run on purpose. A solver that cannot be stopped owns the machine until it finishes or is
+# killed, and one that is killed leaves nothing behind; ``run`` gives the loop a place to poll and the caller
+# a status plus the checkpoints, so a cancelled run is a result rather than a lost one.
+from pinneapple_physics.execution import STATUSES, Cancelled, Control, Outcome, TimedOut, Token, run
+from pinneapple_simulation.numerical_solvers.base import SolverBase, SolverOutput
+from pinneapple_simulation.numerical_solvers.fdm import FDMSolver
 from pinneapple_simulation.numerical_solvers.registry import SolverRegistry
-from pinneapple_simulation.numerical_solvers.fdm      import FDMSolver
 
 try:
     from pinneapple_simulation.numerical_solvers.fem import FEMSolver
@@ -57,4 +61,5 @@ __all__ = [
     "LBMSolver", "SpectralSolver", "SPHSolver",
     "FFTSolver",
     "registry",
+    "STATUSES", "Cancelled", "Control", "Outcome", "TimedOut", "Token", "run",
 ]

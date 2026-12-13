@@ -210,10 +210,24 @@ def cholesky(A: np.ndarray) -> np.ndarray:
     non-positive pivot under the square root means the matrix is not positive definite, which is reported
     as ``ValueError`` instead of returning a complex factor.
 
-    Limitation: symmetry is assumed, not checked -- pass a symmetric matrix, or symmetrise it first.
+    Symmetry is checked, not assumed. The factorisation only reads the lower triangle, so a
+    non-symmetric matrix used to come back as a factor of a *different* matrix -- the one obtained by
+    mirroring the lower triangle -- and every downstream solve was wrong without a word. That is the
+    quiet failure this library refuses, so an asymmetric ``A`` is a ``ValueError`` naming the entry
+    that differs most.
     """
     M = _as_matrix(A)
     n = M.shape[0]
+    if M.ndim != 2 or M.shape[0] != M.shape[1]:
+        raise ValueError(f"Cholesky needs a square matrix; got shape {M.shape}")
+    asymmetry = np.abs(M - M.T)
+    if float(asymmetry.max()) > 1e-8 + 1e-6 * float(np.abs(M).max()):
+        i, j = np.unravel_index(int(np.argmax(asymmetry)), asymmetry.shape)
+        raise ValueError(
+            f"not symmetric: A[{i}, {j}] = {M[i, j]:.6g} but A[{j}, {i}] = {M[j, i]:.6g}. Cholesky reads "
+            f"the lower triangle only, so a non-symmetric matrix would factor a different matrix; "
+            f"symmetrise it first (e.g. 0.5 * (A + A.T)) if that was the intent"
+        )
     L = np.zeros((n, n))
     for i in range(n):
         for j in range(i + 1):

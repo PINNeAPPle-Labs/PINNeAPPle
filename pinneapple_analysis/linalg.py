@@ -82,7 +82,80 @@ __all__ = [
     "condition_number",
     "modal_analysis",
     "pod",
+    # the linear solvers, re-exported so ``pp.linalg`` is the one place a linear system is solved
+    "IterativeResult",
+    "LUFactorization",
+    "SOLVERS",
+    "bicgstab",
+    "cholesky",
+    "cholesky_solve",
+    "conjugate_gradient",
+    "gmres",
+    "householder_qr",
+    "lu_factor",
+    "lu_solve",
 ]
+
+
+# --------------------------------------------------------------------------- the linear solvers
+# ``pinneapple_analysis.numerics.linalg`` (#1061) holds the implementations. They are re-exported here
+# because a user looking for "how do I solve Ax = b" types ``pp.linalg``, and finding only operators and
+# POD there is how the layer above ends up reimplementing a Cholesky. Same objects, not copies.
+from .numerics.linalg import (  # noqa: E402 - the block above is the module's public surface
+    IterativeResult,
+    LUFactorization,
+    bicgstab,
+    cholesky,
+    cholesky_solve,
+    conjugate_gradient,
+    gmres,
+    householder_qr,
+    lu_factor,
+    lu_solve,
+)
+
+#: Which solver to reach for, and what it requires. A table and not a dispatcher: choosing a solver is
+#: a question about the matrix (is it symmetric positive definite? is it accessible only as a matvec?),
+#: and that question has to be answered by the caller or by an explicit capability check, not guessed.
+#: Each entry states the precondition the method relies on and the reference test that settles it.
+SOLVERS: dict[str, dict[str, str]] = {
+    "lu": {
+        "entry": "lu_factor / lu_solve",
+        "requires": "square, nonsingular; no symmetry needed",
+        "cost": "O(n^3) factorisation, O(n^2) per right-hand side",
+        "reference_test": "tests/test_linalg_solvers.py::test_lu_matches_a_reference_solve",
+    },
+    "qr": {
+        "entry": "householder_qr",
+        "requires": "any shape; the least-squares answer for a tall matrix",
+        "cost": "O(m n^2)",
+        "reference_test": "tests/test_linalg_solvers.py::test_qr_least_squares_matches_numpy",
+    },
+    "cholesky": {
+        "entry": "cholesky / cholesky_solve",
+        "requires": "symmetric positive definite -- refused otherwise, not silently patched",
+        "cost": "O(n^3 / 3), half of LU",
+        "reference_test": "tests/test_linalg_solvers.py::test_cholesky_matches_a_reference_solve",
+    },
+    "cg": {
+        "entry": "conjugate_gradient",
+        "requires": "symmetric positive definite; converges in exact arithmetic in <= n steps",
+        "cost": "O(nnz) per iteration",
+        "reference_test": "tests/test_linalg_solvers.py::test_conjugate_gradient_matches_a_reference_solve",
+    },
+    "gmres": {
+        "entry": "gmres",
+        "requires": "square, nonsingular, any structure",
+        "cost": "G rows of storage per iteration for restart G",
+        "reference_test": "tests/test_linalg_solvers.py::test_gmres_matches_a_reference_solve",
+    },
+    "bicgstab": {
+        "entry": "bicgstab",
+        "requires": "square, nonsingular; cheaper per iteration than GMRES but may break down",
+        "cost": "O(nnz) per iteration, constant storage",
+        "reference_test": "tests/test_linalg_solvers.py::test_bicgstab_matches_a_reference_solve",
+    },
+}
 
 
 # --------------------------------------------------------------------------- the operator

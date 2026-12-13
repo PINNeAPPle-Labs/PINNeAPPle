@@ -7,6 +7,14 @@ from .conditions import (
     NeumannBC,
     RobinBC,
 )
+from .consistency import Finding, InconsistentProblem, check, require_consistent
+from .identifiability import (
+    Component,
+    Identifiability,
+    UnderDetermined,
+    analyse,
+    require_identifiable,
+)
 from .presets.academics import burgers_1d_default, laplace_2d_default, poisson_2d_default
 from .presets.cfd import (
     channel_flow_3d,
@@ -61,6 +69,11 @@ from .turbulence_presets import (
 )
 
 __all__ = [
+    "Component",
+    "Identifiability",
+    "UnderDetermined",
+    "analyse",
+    "require_identifiable",
     "PDETermSpec",
     "ProblemSpec",
     "ScaleSpec",
@@ -86,6 +99,10 @@ __all__ = [
     "wave_ultrasound_3d_default",
     "reaction_diffusion_2d_default",
     "ProblemBuilder",
+    "check",
+    "require_consistent",
+    "Finding",
+    "InconsistentProblem",
     "get_preset",
     "list_presets",
     "register_preset",

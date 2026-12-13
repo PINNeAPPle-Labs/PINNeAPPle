@@ -70,7 +70,7 @@ def benchmark(config, *, architectures, workflow=None, seeds=(0, 1, 2), budget_s
 
 def load(destination, *, device="cpu", raw=False):
     """Restore an inference handle; raw=True returns network, normalizer, metadata."""
-    from .surrogate_artifacts import load_spatial, LoadedSpatialModel
+    from .surrogate_artifacts import LoadedSpatialModel, load_spatial
     network, normalizer, metadata = load_spatial(destination, device=device)
     if raw:
         return network, normalizer, metadata
@@ -98,3 +98,50 @@ def experiment(data, **kwargs):
     """Compare architectures on explicitly configured user case datasets."""
     from .surrogate_experiment import run
     return run(data, **kwargs)
+
+
+# -- one interface over every registered architecture -------------------------
+# The six verbs (build, train, predict, evaluate, save, load, export) live in
+# ``pinneapple_neural.surrogate_interface``; what this namespace adds is the refusal that has to come
+# first -- a model whose declared geometry is not the data's is refused rather than fed a reshaped input.
+
+def representation(dimensions, geometry, fields=()):
+    """What the data is, in the terms a model's capability is written in."""
+    from pinneapple_neural.surrogate_interface import Representation
+    return Representation(dimensions=dimensions, geometry=geometry, fields=tuple(fields))
+
+
+def compatible(name, representation):
+    """Whether ``name`` can take this representation, and the sentence that says why not."""
+    from pinneapple_neural.surrogate_interface import compatible as _compatible
+    return _compatible(name, representation)
+
+
+def alternatives(representation):
+    """Registered architectures that do take this representation, so a refusal names a way forward."""
+    from pinneapple_neural.surrogate_interface import alternatives as _alternatives
+    return _alternatives(representation)
+
+
+def build(name, *, representation, **kwargs):
+    """Instantiate a registered architecture for this representation, or refuse with the reason."""
+    from pinneapple_neural.surrogate_interface import Surrogate
+    return Surrogate.build(name, representation=representation, **kwargs)
+
+
+def restore(path):
+    """Rebuild a saved surrogate, refusing a checkpoint that lost its representation."""
+    from pinneapple_neural.surrogate_interface import Surrogate
+    return Surrogate.load(path)
+
+
+def audit():
+    """Which registered architectures the interface actually reaches, measured by probing each one."""
+    from pinneapple_neural.surrogate_interface import audit as _audit
+    return _audit()
+
+
+def probe(name):
+    """Build one architecture and run a synthetic batch of its declared kind through it."""
+    from pinneapple_neural.surrogate_interface import probe as _probe
+    return _probe(name)

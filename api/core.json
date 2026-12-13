@@ -2300,7 +2300,7 @@
     }
    },
    "mesh_from_sdf_3d": "def(sdf_fn, bounds_min, bounds_max, *, resolution=64, mesh_size=0.0, clean=True, volume=True)",
-   "mesh_from_surface": "def(surface, *, mesh_size=0.0, mesh_size_boundary=0.0, boundary_layer=False, bl_thickness=0.0, bl_n_layers=3, optimize=True, algorithm_3d=4, feature_angle=40.0)",
+   "mesh_from_surface": "def(surface, *, mesh_size=0.0, mesh_size_boundary=0.0, boundary_layer=False, bl_thickness=0.0, bl_n_layers=3, optimize=True, algorithm_3d=4, feature_angle=40.0, gmsh_timeout=120.0, tetgen_timeout=120.0)",
    "sample_physics_points": "def(mesh, *, n_interior=10000, n_boundary=2000, n_near_wall=0, near_wall_thickness=0.0, curvature_refinement=False, seed=42)",
    "surface_from_pointcloud": "def(points, *, normals=None, method='poisson', depth=8, alpha=0.0, density_quantile=0.05)"
   },
@@ -2309,17 +2309,23 @@
    "ChebyshevPolynomialNeuralOperator": "from .chebyshev import ChebyshevPolynomialNeuralOperator",
    "FNO2d": "from .fno import FNO2d",
    "FourierNeuralOperator": "from .fno import FourierNeuralOperator",
+   "GeoTransolver": "from .geo_transolver import GeoTransolver",
+   "GeometricSliceAttention": "from .geo_transolver import GeometricSliceAttention",
+   "GeometryTokenOperator": "from .geotokens import GeometryTokenOperator",
    "HadamardDeepONet": "from .chebyshev import HadamardDeepONet",
    "MLPFNOSurrogate": "from .fno import MLPFNOSurrogate",
    "ModulatedPolynomialLayer": "from .chebyshev import ModulatedPolynomialLayer",
+   "ModulatedPositionalEncoding": "from .geotokens import ModulatedPositionalEncoding",
    "NeuralOperatorBase": "from .base import NeuralOperatorBase",
    "NeuralOperatorCatalog": "from .registry import NeuralOperatorCatalog",
    "OperatorOutput": "from .base import OperatorOutput",
    "PhysicsAttention": "from .transolver import PhysicsAttention",
    "Transolver": "from .transolver import Transolver",
    "TransolverLite": "from .transolver import TransolverLite",
+   "ball_query": "from .geo_transolver import ball_query",
    "chebyshev_basis": "from .chebyshev import chebyshev_basis",
-   "chebyshev_features": "from .chebyshev import chebyshev_features"
+   "chebyshev_features": "from .chebyshev import chebyshev_features",
+   "suggest_radius": "from .geo_transolver import suggest_radius"
   },
   "pinneapple_neural.architectures.neural_operators.base": {
    "NeuralOperatorBase": {
@@ -2394,7 +2400,7 @@
      "NeuralOperatorBase"
     ],
     "methods": {
-     "__init__": "(in_channels, out_channels, width=32, modes1=12, modes2=12, layers=4, *, use_grid=True, padding=0, lift_hidden=None, final_activation=True, decoder_hidden=None, decoder_activation='silu', spectral_init='normal')",
+     "__init__": "(in_channels, out_channels, width=32, modes1=12, modes2=12, layers=4, *, use_grid=True, padding=0, lift_hidden=None, final_activation=True, decoder_hidden=None, decoder_activation='silu', spectral_init='normal', projection_hidden=None)",
      "forward": "(u, *, y_true=None, return_loss=False)"
     }
    },
@@ -2403,7 +2409,7 @@
      "NeuralOperatorBase"
     ],
     "methods": {
-     "__init__": "(in_channels, out_channels, width=32, modes1=8, modes2=8, modes3=8, layers=4, *, use_grid=True, padding=0)",
+     "__init__": "(in_channels, out_channels, width=32, modes1=8, modes2=8, modes3=8, layers=4, *, use_grid=True, padding=0, projection_hidden=None)",
      "forward": "(u, *, y_true=None, return_loss=False)"
     }
    },
@@ -2412,7 +2418,7 @@
      "NeuralOperatorBase"
     ],
     "methods": {
-     "__init__": "(in_channels, out_channels, width=64, modes=16, layers=4, *, use_grid=False, padding=0)",
+     "__init__": "(in_channels, out_channels, width=64, modes=16, layers=4, *, use_grid=False, padding=0, projection_hidden=None)",
      "forward": "(u, *, y_true=None, return_loss=False)"
     }
    },
@@ -2445,9 +2451,99 @@
      "forward": "(x)"
     }
    },
+   "RealSpectralConv3d": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(conv, D, H, W)",
+     "forward": "(x)"
+    }
+   },
    "export_onnx": "def(model, example, path, *, grid=None, opset=17, atol=0.0001)",
    "spatial_shape": "def(model, example)",
    "to_exportable": "def(model, grid)"
+  },
+  "pinneapple_neural.architectures.neural_operators.geo_transolver": {
+   "BallGeometryEncoder": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(dim, scales=(1.0,), multi_scale=True, hidden=None)",
+     "scale_mix": "()",
+     "forward": "(gathered, moments, counts)"
+    }
+   },
+   "BallNeighbourhood": {
+    "class": [],
+    "methods": {
+     "counts": "()",
+     "gather": "(features)"
+    }
+   },
+   "GeoTransolver": {
+    "class": [
+     "NeuralOperatorBase"
+    ],
+    "methods": {
+     "__init__": "(in_dim, out_dim, dim=128, depth=4, heads=8, slices=32, mlp_ratio=2, dropout=0.0, *, radius=0.1, scales=(1.0, 2.0), max_neighbours=16, chunk_size=512, use_geometry=True, use_multi_scale=True, pos_dim=3, measure_cost=False)",
+     "geometry_balls": "(pos, radius=None, mask=None, *, measure=False)",
+     "forward": "(x, *, positions=None, radius=None, mask=None, part_ids=None, y_true=None, return_loss=False)"
+    }
+   },
+   "GeoTransolverBlock": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(dim, heads, slices, mlp_ratio=2, dropout=0.0, *, use_geometry=True, use_multi_scale=True, scales=(1.0, 2.0))",
+     "forward": "(x, balls, moments, mask=None, *, measure_cost=False)"
+    }
+   },
+   "GeometricSliceAttention": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(dim, heads=8, slices=32, *, dropout=0.0, use_geometry=True, use_multi_scale=True, scales=(1.0, 2.0))",
+     "forward": "(x, balls, gathered, moments, counts, mask=None, *, measure_cost=False)"
+    }
+   },
+   "ball_query": "def(centers, points, radius, *, max_neighbours=16, chunk_size=512, valid=None)",
+   "suggest_radius": "def(pos, mask=None, *, neighbours=6, sample=256, chunk_size=128)"
+  },
+  "pinneapple_neural.architectures.neural_operators.geotokens": {
+   "GeometryTokenBlock": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(dim, heads, n_params, *, ratio=2.0, dropout=0.0, final=False)",
+     "forward": "(latent, cloud, cloud_mask, params)"
+    }
+   },
+   "GeometryTokenOperator": {
+    "class": [
+     "NeuralOperatorBase"
+    ],
+    "methods": {
+     "__init__": "(in_dim=3, out_dim=1, dim=96, blocks=4, heads=4, latent_tokens=128, sample_points=512, n_params=0, *, node_features=0, ratio=2.0, dropout=0.0, scaffold='voxel', share_blocks=True, modulated_encoding=True, max_frequency=16.0, seed=None)",
+     "encode": "(cloud, *, params=None, mask=None, features=None)",
+     "decode": "(coords, published, *, params=None, features=None, query_mask=None)",
+     "forward": "(coords, *, geometry=None, params=None, mask=None, query_mask=None, features=None, geometry_features=None, **_)"
+    }
+   },
+   "ModulatedPositionalEncoding": {
+    "class": [
+     "nn.Module"
+    ],
+    "methods": {
+     "__init__": "(dim=96, n_params=0, *, modulated=True, max_frequency=16.0)",
+     "forward": "(coords, params=None)"
+    }
+   },
+   "voxel_scaffold": "def(coords, mask, k, generator=None)"
   },
   "pinneapple_neural.architectures.neural_operators.gno": {
    "GalerkinNeuralOperator": {
@@ -3867,7 +3963,7 @@
     "class": [],
     "methods": {}
    },
-   "build_loss": "def(*, problem_spec, model_capabilities=None, weights=None, supervised_kind='mse', physics_loss_fn=None)"
+   "build_loss": "def(*, problem_spec, model_capabilities=None, weights=None, supervised_kind='mse', physics_loss_fn=None, physics_loss_signature=None)"
   },
   "pinneapple_neural.trainer.metrics": {
    "MAE": {
@@ -4507,10 +4603,14 @@
    "turbulent_flat_plate_cf": "def(reynolds)"
   },
   "pinneapple_physics.pde_environment": {
+   "Component": "from .identifiability import Component",
    "ConditionSpec": "from .conditions import ConditionSpec",
    "DataConstraint": "from .conditions import DataConstraint",
    "DirichletBC": "from .conditions import DirichletBC",
    "DynamicSmagorinskyResiduals": "from .turbulence_presets import DynamicSmagorinskyResiduals",
+   "Finding": "from .consistency import Finding",
+   "Identifiability": "from .identifiability import Identifiability",
+   "InconsistentProblem": "from .consistency import InconsistentProblem",
    "InitialCondition": "from .conditions import InitialCondition",
    "KOmegaSSTResiduals": "from .turbulence_presets import KOmegaSSTResiduals",
    "NeumannBC": "from .conditions import NeumannBC",
@@ -4523,10 +4623,13 @@
    "ScaleSpec": "from .scales import ScaleSpec",
    "SmagorinskyResiduals": "from .turbulence_presets import SmagorinskyResiduals",
    "SpalartAllmarasResiduals": "from .turbulence_presets import SpalartAllmarasResiduals",
+   "UnderDetermined": "from .identifiability import UnderDetermined",
    "WALEResiduals": "from .turbulence_presets import WALEResiduals",
+   "analyse": "from .identifiability import analyse",
    "apply_stencil": "from .turbulence_presets import apply_stencil",
    "burgers_1d_default": "from .presets.academics import burgers_1d_default",
    "channel_flow_3d": "from .presets.cfd import channel_flow_3d",
+   "check": "from .consistency import check",
    "darcy_pressure_only_3d_default": "from .presets.industry import darcy_pressure_only_3d_default",
    "filter_stencil": "from .turbulence_presets import filter_stencil",
    "get_pde_family": "from .capabilities import get_pde_family",
@@ -4545,6 +4648,8 @@
    "poisson_2d_default": "from .presets.academics import poisson_2d_default",
    "reaction_diffusion_2d_default": "from .presets.industry import reaction_diffusion_2d_default",
    "register_preset": "from .presets.registry import register_preset",
+   "require_consistent": "from .consistency import require_consistent",
+   "require_identifiable": "from .identifiability import require_identifiable",
    "steady_heat_conduction_3d_default": "from .presets.industry import steady_heat_conduction_3d_default",
    "suggest_problem_spec": "from .capabilities import suggest_problem_spec",
    "transient_heat_3d_default": "from .presets.industry import transient_heat_3d_default",
@@ -4606,6 +4711,50 @@
    "InterfaceBC": "def(name, fields, selector_type='all', selector=None, value_fn=None, weight=1.0, k_a=1.0, k_b=1.0)",
    "NeumannBC": "def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0, order=1, deriv_coord=None, traction_map=None, normal_stress_field=None, thermal_bc=None)",
    "RobinBC": "def(name, fields=None, selector_type='all', selector=None, value_fn=None, weight=1.0)"
+  },
+  "pinneapple_physics.pde_environment.consistency": {
+   "Finding": {
+    "class": [],
+    "methods": {
+     "is_error": "()"
+    }
+   },
+   "InconsistentProblem": {
+    "class": [
+     "ValueError"
+    ],
+    "methods": {
+     "__init__": "(findings, name='')"
+    }
+   },
+   "check": "def(spec)",
+   "require_consistent": "def(spec, *, allow_warnings=True)"
+  },
+  "pinneapple_physics.pde_environment.identifiability": {
+   "Component": {
+    "class": [],
+    "methods": {
+     "determined": "()",
+     "reason": "()"
+    }
+   },
+   "Identifiability": {
+    "class": [],
+    "methods": {
+     "well_posed": "()",
+     "describe": "()"
+    }
+   },
+   "UnderDetermined": {
+    "class": [
+     "ValueError"
+    ],
+    "methods": {
+     "__init__": "(report)"
+    }
+   },
+   "analyse": "def(spec)",
+   "require_identifiable": "def(spec)"
   },
   "pinneapple_physics.pde_environment.presets": {
    "TerramechanicsResiduals": "from .terramechanics import TerramechanicsResiduals",
@@ -5209,7 +5358,7 @@
    "list_methods": "def(kind=None)",
    "register_analytic": "def(name, matcher)",
    "register_method": "def(name, kind='custom')",
-   "solve": "def(problem, method='pinn', *, preset_kwargs=None, **options)"
+   "solve": "def(problem, method='pinn', *, preset_kwargs=None, preflight=True, **options)"
   },
   "pinneapple_presets": {
    "Output": "from .core import Output",

@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_data import DatasetInfo, DatasetRegistry, PhysicalSample
+    from pinneapple_data.geometry_identity import GeometryIdentity, VariableMeshDataset
     from pinneapple_data.schema import AxisSpec, Field, PhysicsDataBundle, run_gates
 
 __all__ = [
@@ -39,6 +40,9 @@ __all__ = [
     "Field",
     "AxisSpec",
     "formats",
+    # a dataset whose samples do not share one shape: the geometry is a property of the sample
+    "GeometryIdentity",
+    "VariableMeshDataset",
 ]
 
 _EXPORTS = {
@@ -49,6 +53,8 @@ _EXPORTS = {
     "PhysicalSample": ("pinneapple_data", "PhysicalSample"),
     "Field": ("pinneapple_data.schema", "Field"),
     "AxisSpec": ("pinneapple_data.schema", "AxisSpec"),
+    "GeometryIdentity": ("pinneapple_data.geometry_identity", "GeometryIdentity"),
+    "VariableMeshDataset": ("pinneapple_data.geometry_identity", "VariableMeshDataset"),
 }
 
 #: format -> the importable package that reads it, or ``""`` when the core dependencies already can.

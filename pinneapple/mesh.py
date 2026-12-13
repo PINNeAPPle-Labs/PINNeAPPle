@@ -32,10 +32,14 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_core.mesh import Mesh
+    from pinneapple_core.mesh_io import check, convert, formats, quality, read, write
     from pinneapple_design.geometry import Mesh2D, Mesh3D, MeshData
     from pinneapple_design.geometry.mesh.generate import generate_mesh
 
-__all__ = ["Mesh", "generate_mesh", "Mesh2D", "Mesh3D", "MeshData"]
+__all__ = [
+    "Mesh", "generate_mesh", "Mesh2D", "Mesh3D", "MeshData",
+    "formats", "read", "write", "convert", "quality", "check",
+]
 
 _EXPORTS = {
     "Mesh": ("pinneapple_core.mesh", "Mesh"),
@@ -43,6 +47,13 @@ _EXPORTS = {
     "Mesh2D": ("pinneapple_design.geometry", "Mesh2D"),
     "Mesh3D": ("pinneapple_design.geometry", "Mesh3D"),
     "MeshData": ("pinneapple_design.geometry", "MeshData"),
+    # the other direction: a mesh that arrives as a file, and the judgement on whether it is fit to solve on
+    "formats": ("pinneapple_core.mesh_io", "formats"),
+    "read": ("pinneapple_core.mesh_io", "read"),
+    "write": ("pinneapple_core.mesh_io", "write"),
+    "convert": ("pinneapple_core.mesh_io", "convert"),
+    "quality": ("pinneapple_core.mesh_io", "quality"),
+    "check": ("pinneapple_core.mesh_io", "check"),
 }
 
 

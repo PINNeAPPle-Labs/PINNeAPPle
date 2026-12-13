@@ -168,7 +168,7 @@
     {
       "id": "04",
       "title": "Unified Mesh API",
-      "status": "in_progress",
+      "status": "complete",
       "dependencies": [
         "02",
         "03"
@@ -182,28 +182,28 @@
         },
         {
           "criterion": "Mesh import/conversion (VTU, CGNS, EXODUS) reachable through the same namespace",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core/mesh_io.py (read/write/convert over meshio, formats() measured with importlib); pp.mesh.read/write/convert. tests/test_mesh_io.py::test_a_mesh_survives_a_roundtrip_through_a_volume_format (vtu, vtk, msh), ::test_a_mesh_converts_between_two_formats, ::test_a_surface_in_space_stays_a_surface, ::test_a_planar_mesh_read_back_is_still_a_mesh_not_a_surface"
         },
         {
           "criterion": "Mesh quality metrics verified against a known-bad mesh",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core/mesh_io.py::quality / check, computed from the connectivity so they hold for meshes this library did not make. tests/test_mesh_io.py::test_a_known_bad_mesh_is_reported_degenerate (a sliver triangle: measure 5e-15, aspect 1.6e15, 1 degenerate cell), ::test_the_check_names_the_degenerate_cell, ::test_a_tetrahedron_has_the_volume_its_coordinates_say"
         }
       ],
       "remaining": [
-        "1D line and quadrilateral/six-node coverage check",
-        "Adaptive refinement",
-        "Backend registry (gmsh/tetgen/meshio)"
+        "1D line and quadrilateral/six-node coverage: the quality metrics know line, triangle, quad, tetra and hexahedron; a six-node triangle is not measured as a quadratic element",
+        "Adaptive refinement and a backend registry (gmsh/tetgen/meshio) are still open"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.mesh: the container and the gmsh mesher under one namespace"
+        "pp.mesh: the container and the gmsh mesher under one namespace",
+        "pinneapple_core.mesh_io: read/write/convert over nine formats with availability measured, and quality/check computed from the connectivity so an imported mesh is judged as strictly as a generated one"
       ],
       "tests": {
-        "executed": 54,
-        "passed": 54,
+        "executed": 26,
+        "passed": 26,
         "failed": 0,
         "skipped": 0
       }
@@ -413,7 +413,7 @@
     {
       "id": "10",
       "title": "Unified Dataset API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05",
         "06"
@@ -432,23 +432,23 @@
         },
         {
           "criterion": "Variable-mesh and multi-geometry datasets carry geometry identity",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_data/geometry_identity.py (GeometryIdentity with a rounded coordinate digest, VariableMeshDataset with geometry_ids/groups/subset/check); pp.dataset exposes both. tests/test_geometry_identity.py::test_one_name_over_two_shapes_is_reported, ::test_one_shape_under_two_names_is_reported, ::test_the_geometry_ids_are_the_split_key_the_leakage_audit_wants (composes with pinneapple_data.leakage.split and leaves no geometry on both sides), ::test_a_re_export_of_the_same_shape_digests_the_same_way"
         }
       ],
       "remaining": [
-        "Variable-mesh and multi-geometry identity inside the bundle",
-        "netcdf has no reader in this environment"
+        "netcdf has no reader in this environment (netCDF4 is not installed); formats() reports it unavailable rather than hiding it"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pp.dataset: the bundle, the seven gates, the registry and the sample under the name a user types",
-        "pp.dataset.formats(): which of the eleven named formats this installation can read, measured with importlib rather than declared"
+        "pp.dataset.formats(): which of the eleven named formats this installation can read, measured with importlib rather than declared",
+        "pinneapple_data.geometry_identity: the geometry as a property of the sample, with a digest that survives a re-export, so a variable-mesh dataset carries its identity and the split key comes from the data"
       ],
       "tests": {
-        "executed": 26,
-        "passed": 26,
+        "executed": 25,
+        "passed": 25,
         "failed": 0,
         "skipped": 0
       }

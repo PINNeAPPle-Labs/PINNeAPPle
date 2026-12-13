@@ -467,29 +467,50 @@
     {
       "id": "13",
       "title": "Architecture capability registry",
-      "status": "in_progress",
+      "status": "partially_complete",
       "dependencies": [
         "08"
       ],
-      "existing_implementation": "pinneapple_neural.architectures ModelRegistry (vanilla_pinn, SIREN, ModifiedMLP, HashGridMLP, MeshGraphNet, AFNO, ...); pinneapple_core.registry kind='model'; pinneapple_models shim",
+      "existing_implementation": "pinneapple_neural.architectures.ModelRegistry: 108 models in 15 families, each with family, input_kind, expects, predicts and supports_physics_loss; pinneapple_core.registry kind='model'; pinneapple_models shim",
       "acceptance": [
         {
-          "criterion": "Every registered architecture declares dimension, input/output representation and geometry handling",
+          "criterion": "Every registered architecture declares the dimension and geometry it accepts",
+          "verified": true,
+          "evidence": "pinneapple_neural/architectures/capabilities.py; tests/test_model_capabilities.py::test_every_registered_input_kind_is_classified and ::test_every_capability_is_classified (108 models, 15 input kinds, 0 unclassified)"
+        },
+        {
+          "criterion": "The registry is discoverable as a table, not only as code",
+          "verified": true,
+          "evidence": "capabilities.table() and pp.models.capabilities(); tests/test_model_capabilities.py::test_table_has_one_row_per_model_with_every_column"
+        },
+        {
+          "criterion": "An incompatible architecture is refused rather than silently transformed",
           "verified": false,
           "evidence": ""
         },
         {
-          "criterion": "The registry is discoverable as a table (not only as code)",
+          "criterion": "Computational limits (parameter count, memory, cost) recorded per architecture",
           "verified": false,
           "evidence": ""
         }
       ],
       "remaining": [
-        "Capability descriptors per architecture",
-        "Discovery output"
+        "The refusal path at build time: find() narrows the search, but building an architecture on an incompatible input is still the pipeline's problem",
+        "Cost and size per architecture: pinneapple_catalog.costs has measured costs for methods, not per architecture"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_neural.architectures.capabilities: the two facts the registry does not spell out -- the dimensionality and the geometry a model accepts -- derived from input_kind by an explicit table",
+        "pp.models.capabilities() / find() / explain(): a filtered search that never relaxes a constraint, and a sentence naming which constraint emptied the set",
+        "A ratchet test: a new input_kind that is not classified fails the suite rather than dropping out of every search"
+      ],
+      "tests": {
+        "executed": 24,
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "14",

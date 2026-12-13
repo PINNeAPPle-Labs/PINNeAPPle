@@ -7,18 +7,20 @@ All new code should import directly from ``pinneapple_neural.architectures``.
 """
 from pinneapple_neural.architectures import (
     BaseModel,
-    ModelRegistry,
     ModelCatalog,
+    ModelRegistry,
 )
+from pinneapple_neural.architectures import capabilities as _capabilities
+from pinneapple_neural.architectures.graphnn.base import GraphBatch, GraphOutput
+from pinneapple_neural.architectures.graphnn.mesh_graph_net import MeshGraphNet
+from pinneapple_neural.architectures.modified_mlp import ModifiedMLP
+from pinneapple_neural.architectures.neural_operators.deeponet import DeepONet
+from pinneapple_neural.architectures.neural_operators.fno import FNO2d, FourierNeuralOperator
 
 # Top-level convenience re-exports
-from pinneapple_neural.architectures.pinns.vanilla   import VanillaPINN
-from pinneapple_neural.architectures.siren           import SIREN
-from pinneapple_neural.architectures.modified_mlp    import ModifiedMLP
-from pinneapple_neural.architectures.neural_operators.fno      import FourierNeuralOperator, FNO2d
-from pinneapple_neural.architectures.neural_operators.deeponet import DeepONet
-from pinneapple_neural.architectures.graphnn.mesh_graph_net    import MeshGraphNet
-from pinneapple_neural.architectures.graphnn.base              import GraphBatch, GraphOutput
+from pinneapple_neural.architectures.pinns.vanilla import VanillaPINN
+from pinneapple_neural.architectures.siren import SIREN
+
 
 # Sub-namespace aliases used by legacy examples
 class _PINNsNamespace:
@@ -51,6 +53,21 @@ except Exception:
 def registry():
     return ModelRegistry
 
+
+def capabilities():
+    """Every registered architecture with the dimension and geometry it accepts (see the module)."""
+    return _capabilities.capabilities()
+
+
+def find(**constraints):
+    """Registered models satisfying every constraint; no constraint is relaxed."""
+    return _capabilities.find(**constraints)
+
+
+def explain(**constraints):
+    """What matched, or which constraint removed everything."""
+    return _capabilities.explain(**constraints)
+
 catalog = ModelCatalog
 
 __all__ = [
@@ -60,4 +77,5 @@ __all__ = [
     "MeshGraphNet", "GraphBatch", "GraphOutput",
     "pinns", "neural_operators", "graphnn",
     "register_all", "registry", "catalog",
+    "capabilities", "find", "explain",
 ]

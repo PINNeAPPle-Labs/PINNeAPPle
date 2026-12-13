@@ -2,7 +2,7 @@
   "schema": "pinneapple.program-status/1",
   "updated": "2026-12-14",
   "program": "Unified computational engineering and Physics AI platform (44 phases)",
-  "note": "Progress is verified acceptance criteria over recorded criteria, never lines of code and never the existence of a class. A criterion is verified only with evidence that settles it: a test id, a measured benchmark artifact, or a command with its output. 'Tested' is not 'validated' (AGENTS.md); 'pinneapple_catalog' decides that word, not this file.",
+  "note": "Progress is verified acceptance criteria over recorded criteria, never lines of code and never the existence of a class. A criterion is verified only with evidence that settles it: a test id, a measured benchmark artifact, or a command with its output. 'Tested' is not 'validated' (AGENTS.md); 'pinneapple_catalog' decides that word, not this file. A phase is not_started until something has been verified in it: the existing_implementation field records the audit, which is not the same as the work.",
   "baseline": {
     "commit": "954621438",
     "packages": 51,
@@ -260,7 +260,7 @@
     {
       "id": "06",
       "title": "Unified Solver API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "04",
         "05"
@@ -288,7 +288,7 @@
     {
       "id": "07",
       "title": "OpenFOAM, FEniCSx and CalculiX end to end",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [
         "06"
       ],
@@ -413,7 +413,7 @@
     {
       "id": "10",
       "title": "Unified Dataset API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "05",
         "06"
@@ -441,7 +441,7 @@
     {
       "id": "11",
       "title": "Parametric simulation factory",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "07",
         "10"
@@ -464,7 +464,7 @@
     {
       "id": "12",
       "title": "Unified Surrogate API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "10",
         "13"
@@ -540,7 +540,7 @@
     {
       "id": "14",
       "title": "Multi-architecture benchmark",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "12",
         "13",
@@ -569,7 +569,7 @@
     {
       "id": "15",
       "title": "AutoSurrogate and HPO",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "13",
         "14",
@@ -642,7 +642,7 @@
     {
       "id": "17",
       "title": "Data splitting and generalization",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "10"
       ],
@@ -767,7 +767,7 @@
     {
       "id": "20",
       "title": "Uncertainty quantification engine",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "12",
         "18"
@@ -795,7 +795,7 @@
     {
       "id": "21",
       "title": "Uncertainty calibration and propagation",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "20"
       ],
@@ -827,7 +827,7 @@
     {
       "id": "22",
       "title": "Unified inverse API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "06",
         "12",
@@ -856,7 +856,7 @@
     {
       "id": "23",
       "title": "Automatic inverse method selection",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "22"
       ],
@@ -883,7 +883,7 @@
     {
       "id": "24",
       "title": "Inverse design and optimization",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "23",
         "35"
@@ -911,7 +911,7 @@
     {
       "id": "25",
       "title": "Unified Digital Twin API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "12",
         "20",
@@ -940,7 +940,7 @@
     {
       "id": "26",
       "title": "Data assimilation and sensor integration",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "25"
       ],
@@ -972,7 +972,7 @@
     {
       "id": "27",
       "title": "Hierarchical and multiphysics twins",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "25",
         "33"
@@ -1000,7 +1000,7 @@
     {
       "id": "28",
       "title": "Unified visualization API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "04",
         "10"
@@ -1028,7 +1028,7 @@
     {
       "id": "29",
       "title": "Blender and Three.js integration",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [
         "28"
       ],
@@ -1057,7 +1057,7 @@
     {
       "id": "30",
       "title": "Automated report engine",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "18",
         "28"
@@ -1085,7 +1085,7 @@
     {
       "id": "31",
       "title": "Model registry and inference API",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "12",
         "18"
@@ -1113,7 +1113,7 @@
     {
       "id": "32",
       "title": "PINNeAPPle Studio integration",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "06",
         "12",
@@ -1144,7 +1144,7 @@
     {
       "id": "33",
       "title": "Multiphysics coupling engine",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "06",
         "07"
@@ -1172,7 +1172,7 @@
     {
       "id": "34",
       "title": "Engineering knowledge engine",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "05"
       ],
@@ -1199,7 +1199,7 @@
     {
       "id": "35",
       "title": "Design space exploration",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "11",
         "12",
@@ -1228,7 +1228,7 @@
     {
       "id": "36",
       "title": "Active learning and multi-fidelity",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "11",
         "20",
@@ -1257,7 +1257,7 @@
     {
       "id": "37",
       "title": "Workflow orchestration",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "06",
         "11"
@@ -1285,7 +1285,7 @@
     {
       "id": "38",
       "title": "Distributed computing",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "37"
       ],
@@ -1312,7 +1312,7 @@
     {
       "id": "39",
       "title": "Continual learning and model lifecycle",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "12",
         "31"
@@ -1340,7 +1340,7 @@
     {
       "id": "40",
       "title": "Deployment and serving",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "31",
         "39"
@@ -1417,7 +1417,7 @@
     {
       "id": "42",
       "title": "Engineering component library",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "04",
         "05",
@@ -1446,7 +1446,7 @@
     {
       "id": "43",
       "title": "Experimental validation and metrology",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "18",
         "21"
@@ -1474,7 +1474,7 @@
     {
       "id": "44",
       "title": "Scientific discovery",
-      "status": "in_progress",
+      "status": "not_started",
       "dependencies": [
         "10",
         "22"

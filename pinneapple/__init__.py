@@ -759,6 +759,10 @@ _SUBMODULES = {
     "problem":   "pinneapple.problem",
     # the terms a physics loss is made of, the balancers that weight them, and the per-term record
     "losses":    "pinneapple.losses",
+    # a physics dataset as one schema, and which formats this build can read
+    "dataset":   "pinneapple.dataset",
+    # one report from one source, in the formats this build can write
+    "report":    "pinneapple.report",
     # the estimator contract: any classical/neural model behind fit/predict/save/load (#1950-#1953)
     "estimators": "pinneapple_estimators",
     # quantum
@@ -1077,7 +1081,7 @@ __all__ = [
     "inference", "pinn", "dt", "arena", "design_opt",
     # The unified namespaces of the 44-phase program: the region, the shape with named
     # boundaries, the discretisation, and the declarative specification of a case
-    "domain", "geometry", "mesh", "problem", "losses",
+    "domain", "geometry", "mesh", "problem", "losses", "dataset", "report",
     # Lazy submodule aliases (advanced)
     "uq", "transfer", "meta", "validate", "export",
     # linear algebra (#202) and the conditioning layer (#206)

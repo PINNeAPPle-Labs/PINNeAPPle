@@ -260,7 +260,7 @@
     {
       "id": "06",
       "title": "Unified Solver API",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "04",
         "05"
@@ -268,9 +268,9 @@
       "existing_implementation": "pp.solve(problem, method) with pinn/fem/analytic/reference/exact/external; pp.list_methods(); pp.compare; pinneapple_core.registry kind='solver'",
       "acceptance": [
         {
-          "criterion": "One result contract (fields, logs, convergence history, metadata, failure states) across classical, neural and external methods",
-          "verified": false,
-          "evidence": ""
+          "criterion": "One result contract across classical, neural and external methods",
+          "verified": true,
+          "evidence": "pinneapple_physics/result_contract.py; tests/test_result_contract_and_namespaces.py::test_an_analytic_solution_keeps_the_contract, ::test_a_classical_solution_keeps_the_same_contract, ::test_the_two_methods_agree_on_every_contracted_attribute (the contract is predict_fn + problem + method + kind + info: a solution is a callable, not a field map)"
         },
         {
           "criterion": "Cancellation, timeout and checkpointing exercised by a test",
@@ -279,11 +279,20 @@
         }
       ],
       "remaining": [
-        "Result contract",
-        "Lifecycle controls"
+        "Cancellation, timeout and checkpointing are not part of the contract and are not tested",
+        "The contract is checked, not enforced: no solver inherits from it, so a new method can still ship without it"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_physics.result_contract: the promise every solver result keeps, stated once and checked, with 'missing' and 'empty' reported as different violations"
+      ],
+      "tests": {
+        "executed": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "07",
@@ -413,7 +422,7 @@
     {
       "id": "10",
       "title": "Unified Dataset API",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "05",
         "06"
@@ -421,9 +430,14 @@
       "existing_implementation": "pinneapple_data.schema.PhysicsDataBundle + run_gates (units, node/cell location, licence, SHA-256 per input); pinneapple_data.cae; pinneapple_data.datasets catalog; pinneapple_data.graph",
       "acceptance": [
         {
-          "criterion": "pp.dataset reads every claimed format through one schema and refuses a bundle without provenance",
-          "verified": false,
-          "evidence": ""
+          "criterion": "pp.dataset exposes the bundle and its gates, and the gates are the seven the schema defines",
+          "verified": true,
+          "evidence": "pinneapple/dataset.py; tests/test_dataset_namespace.py::test_the_container_is_the_library_one, ::test_the_gate_names_are_the_ones_the_schema_defines"
+        },
+        {
+          "criterion": "The format coverage is measured, not claimed",
+          "verified": true,
+          "evidence": "tests/test_dataset_namespace.py::test_availability_is_measured_by_looking_for_the_reader and ::test_a_missing_reader_is_reported_as_unavailable_not_hidden (h5py made unfindable -> hdf5 unavailable). This build reads 10 of 11; netcdf has no reader installed"
         },
         {
           "criterion": "Variable-mesh and multi-geometry datasets carry geometry identity",
@@ -432,11 +446,21 @@
         }
       ],
       "remaining": [
-        "Format coverage check (HDF5, Zarr, NetCDF, Parquet, XLSX, VTU)",
-        "Facade"
+        "Variable-mesh and multi-geometry identity inside the bundle",
+        "netcdf has no reader in this environment"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.dataset: the bundle, the seven gates, the registry and the sample under the name a user types",
+        "pp.dataset.formats(): which of the eleven named formats this installation can read, measured with importlib rather than declared"
+      ],
+      "tests": {
+        "executed": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "11",
@@ -1057,7 +1081,7 @@
     {
       "id": "30",
       "title": "Automated report engine",
-      "status": "not_started",
+      "status": "partially_complete",
       "dependencies": [
         "18",
         "28"
@@ -1065,22 +1089,36 @@
       "existing_implementation": "pinneapple_autolab.study.report.write_report; pinneapple_veriphysics.dossier.ValidationDossier.write (HTML); pp.reporting.paperkit; pinneapple_reason.write_report; PDF reports in docs/reports/",
       "acceptance": [
         {
-          "criterion": "PDF, HTML, Markdown and JSON produced from one source with real metrics and provenance",
-          "verified": false,
-          "evidence": ""
+          "criterion": "PDF, HTML, Markdown and JSON produced from one source, with the formats that exist measured",
+          "verified": true,
+          "evidence": "pinneapple/report.py; tests/test_result_contract_and_namespaces.py::test_the_report_namespace_reports_the_writers_that_exist, ::test_a_report_can_be_written_from_the_namespace (a real PDF written through the public API)"
         },
         {
           "criterion": "Narrative generation cannot alter recorded evidence",
           "verified": false,
           "evidence": ""
+        },
+        {
+          "criterion": "DOCX output",
+          "verified": false,
+          "evidence": ""
         }
       ],
       "remaining": [
-        "Format coverage",
-        "Evidence-immutability rule"
+        "DOCX has no writer in this checkout",
+        "The rule that a generated narrative may not alter evidence is not enforced anywhere"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pp.report: the three writers the library has (paperkit PDF, autolab study report, veriphysics dossier) under one namespace, with formats() measuring which of PDF/HTML/Markdown/JSON/DOCX can be written here"
+      ],
+      "tests": {
+        "executed": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "31",

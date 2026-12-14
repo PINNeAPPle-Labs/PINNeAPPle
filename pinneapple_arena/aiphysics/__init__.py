@@ -14,7 +14,12 @@ This package holds the three things that are checkable before an upload:
                one model, an excluded directory, an architecture the export layout does not accept -- and a
                deterministic ``.tar.gz`` writer;
 ``plugin``     a scaffold that writes ``submission.json`` and the plugin with this benchmark's names already in
-               place, leaving only the loader to the submitter.
+               place, leaving only the loader to the submitter;
+``mixingtank`` the one problem the platform routes through the plugin layout: the training export read as arrays, a
+               POD-ROM registered on its (proportion, time) grid, the guards the instruction file asks of a POD-ROM,
+               and the platform's two published metrics;
+``watch``      the six published pages re-read against the registry and against ``contract_snapshot.json``, so the
+               transcription cannot go stale without saying so.
 
     from pinneapple_arena.aiphysics import BENCHMARKS, check_archive, write_scaffold
 

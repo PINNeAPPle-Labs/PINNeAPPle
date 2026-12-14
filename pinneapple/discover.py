@@ -4,6 +4,10 @@
 inversion, symbolic distillation, a Gaussian-process symbolic fit, missing-term detection. The point of
 the namespace is that discovery is an *inverse problem* and is treated as one: a discovered equation
 without its identifiability and its residual is a curve fit with a story attached.
+
+``sindy`` and ``pde_find`` are here by name because that is what they are asked for by: sparse regression over a
+library of candidates, with a held-out measurement of whether the equation predicts data it never saw, and a
+dimensional check of whether the terms that survived can possibly be added together.
 """
 from __future__ import annotations
 
@@ -18,7 +22,14 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         EnsembleKalmanInversion,
         EquationReport,
     )
-__all__ = ["EnsembleKalmanInversion", "CandidateLibrary", "DistillationConfig", "EquationReport", "AmbiguityResult"]
+    from pinneapple_analysis.inverse_problems.discovery import (
+        DiscoveredEquation,
+        Term,
+        pde_find,
+        sindy,
+    )
+__all__ = ["EnsembleKalmanInversion", "CandidateLibrary", "DistillationConfig", "EquationReport",
+           "AmbiguityResult", "Term", "DiscoveredEquation", "sindy", "pde_find"]
 
 _EXPORTS = {
     "EnsembleKalmanInversion": ("pinneapple_analysis.inverse_problems", "EnsembleKalmanInversion"),
@@ -26,6 +37,11 @@ _EXPORTS = {
     "DistillationConfig": ("pinneapple_analysis.inverse_problems", "DistillationConfig"),
     "EquationReport": ("pinneapple_analysis.inverse_problems", "EquationReport"),
     "AmbiguityResult": ("pinneapple_analysis.inverse_problems", "AmbiguityResult"),
+    # SINDy and PDE-FIND by name: sparse discovery with a held-out measurement and a dimensional check
+    "Term": ("pinneapple_analysis.inverse_problems.discovery", "Term"),
+    "DiscoveredEquation": ("pinneapple_analysis.inverse_problems.discovery", "DiscoveredEquation"),
+    "sindy": ("pinneapple_analysis.inverse_problems.discovery", "sindy"),
+    "pde_find": ("pinneapple_analysis.inverse_problems.discovery", "pde_find"),
 }
 
 

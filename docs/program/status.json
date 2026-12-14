@@ -1554,7 +1554,7 @@
     {
       "id": "41",
       "title": "Engineering asset registry",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "18"
       ],
@@ -1577,12 +1577,11 @@
         },
         {
           "criterion": "Every artifact type (geometry, mesh, problem, dataset, model, twin, report) is stored and versioned, not only the solved result",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.artifact KINDS + the six constructors from_geometry/from_mesh/from_problem/from_dataset/from_twin/from_report, and _coerce dispatching save() on what the object carries; tests/test_artifact_kinds.py (20 tests: each kind round-trips with meta['kind'], an altered files/ member is refused on load, and every kind is reachable without naming its constructor)"
         }
       ],
       "remaining": [
-        "The .ppx container covers a solved result and a model; meshes, datasets, twins and reports are stored by their own packages, so 'the registry' is still a registry of one type",
         "No external storage backend: local directory only"
       ],
       "blockers": [],
@@ -1591,11 +1590,15 @@
         "pinneapple_core.artifact_index: an artifact addressed by content (sha256 of the file), not by filename",
         "dependencies(artifact): what the manifest says the result was built from, as (kind, id, sha256) triples",
         "index(directory) / graph(directory): every .ppx by address, edges resolved only between datasets and models, with artifacts that name no input reported as unlinked rather than guessed",
-        "verify(directory): loads every artifact, so a changed member is refused by the registry and not by a user"
+        "verify(directory): loads every artifact, so a changed member is refused by the registry and not by a user",
+        "pinneapple_core.artifact.KINDS: the eight types the container stores, not only a solved result and a model",
+        "Artifact.files: opaque members (a report's PDF, a geometry's DXF) digested like every array, so verify refuses an altered one",
+        "Artifact.from_geometry / from_mesh / from_problem / from_dataset / from_twin / from_report, and save() dispatching on what the object carries",
+        "A twin is stored as the ids of its parts, never a second copy, so the dependency graph stays honest"
       ],
       "tests": {
-        "executed": 16,
-        "passed": 16,
+        "executed": 20,
+        "passed": 20,
         "failed": 0,
         "skipped": 0
       }

@@ -49,7 +49,8 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 _MEASUREMENTS = (
     "volume (mm3, every component)", "area (mm2)", "bbox_x / bbox_y / bbox_z (mm, the whole build)",
     "n_parts", "n_solids", "n_interferences",
-    "<component>_volume, <component>_bbox_x/_bbox_y/_bbox_z, <component>_n_solids",
+    "<component>_volume, <component>_bbox_x/_bbox_y/_bbox_z (the component's own size), <component>_n_solids",
+    "<component>_x_min/_x_max/_y_min/_y_max/_z_min/_z_max (mm, where the component sits in the build)",
 )
 
 
@@ -77,7 +78,11 @@ request (a length, a diameter, an envelope). Only add one you can justify from t
 constraint that only restates a parameter, and do not write "volume > 0" (the gate always checks the solid).
 4. Placement: box and sphere are centred on the origin; cylinder, tube, cone, prism, cone and loft stand on z = 0 \
 and rise along +z; a sweep follows its path. When one component has to sit on another, use "mate" and name the \
-component -- never guess its coordinates. Repetition is a pattern operation, never a list of copies.
+component -- never guess its coordinates. A mate only seats a component on the axis of the one it names, so when \
+the request says where a feature sits (a branch at 650 mm, a port on the side, a lip at the top) place it with \
+"translate" and add a constraint on where it landed: "<component>_z_min >= 610", "<component>_x_max <= -140". \
+The gate then checks the placement instead of trusting it; without such a constraint a misplaced component is \
+still approved. Repetition is a pattern operation, never a list of copies.
 5. Give ranges (low/high) only to parameters the request implies a family for -- a series of lengths, a set of \
 diameters. A range must contain the value. Without a range a parameter never moves in a variant.
 

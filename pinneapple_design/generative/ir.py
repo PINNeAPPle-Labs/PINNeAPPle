@@ -43,12 +43,17 @@ __all__ = [
 ]
 
 #: the measurements every build reports; a constraint may use these and the per-component ones
-#: (``<component>_volume``, ``<component>_bbox_x``, ...) -- nothing else, so a typo is caught here and not at the gate
+#: (``<component>_volume``, ``<component>_bbox_x``, ``<component>_z_min``, ...) -- nothing else, so a typo is caught
+#: here and not at the gate. ``bbox_*`` is a size and ``*_min``/``*_max`` is a position, which is what a request
+#: stating where a feature sits has to be checked against.
 MEASUREMENT_NAMES: tuple[str, ...] = (
     "volume", "area", "bbox_x", "bbox_y", "bbox_z",
     "n_parts", "n_solids", "n_interferences",
 )
-_COMPONENT_MEASUREMENTS: tuple[str, ...] = ("volume", "bbox_x", "bbox_y", "bbox_z", "n_solids")
+_COMPONENT_MEASUREMENTS: tuple[str, ...] = (
+    "volume", "bbox_x", "bbox_y", "bbox_z", "n_solids",
+    "x_min", "x_max", "y_min", "y_max", "z_min", "z_max",
+)
 
 _MAX_DEPTH = 8
 _MAX_NODES = 256

@@ -339,7 +339,8 @@ class Artifact:
         """An artifact around a trained model. ``init_kwargs`` are the arguments that rebuild it around the saved
         weights; without them the weights are still stored, but nothing can rebuild the model from the file alone."""
         art = cls(
-            meta={"id": getattr(problem, "name", None), "title": title or type(model).__name__, "created_at": _now()},
+            meta={"id": getattr(problem, "name", None), "title": title or type(model).__name__, "created_at": _now(),
+                  "kind": "model"},
             problem=to_jsonable(problem.to_dict()) if hasattr(problem, "to_dict") else {},
             units=dict(units if units is not None else getattr(problem, "units", {}) or {}),
             solver={"method": "model", "kind": getattr(model, "kind", "neural"), "wall_time_s": None},
@@ -508,17 +509,35 @@ class Artifact:
         return rng.uniform(lo, hi, size=(samples, len(coords)))
 
     # -- model --------------------------------------------------------------
-    def build_model(self) -> Any:
-        """The model, rebuilt from the class and keyword arguments recorded in the file and loaded with the weights."""
+    def build_model(self, *, allow: Sequence[str] | None = None) -> Any:
+        """The model, rebuilt from the class and keyword arguments recorded in the file and loaded with the weights.
+
+        The weights are safe to unpickle (``weights_only=True``), but a file also names the **class to build** and the
+        arguments to build it with, and instantiating whatever a file names is code execution by another route. The
+        rebuild is therefore confined to :data:`pinneapple_core.model_card.REBUILD_PACKAGES` -- this library's own
+        modules and ``torch.nn`` -- and a file naming anything else is refused by name. ``allow`` widens the policy
+        for a caller who has decided to trust a particular file; it is not a default.
+        """
+        from pinneapple_core.model_card import REBUILD_PACKAGES, require_rebuildable
+
         if self.model_state is None:
             raise ArtifactError("this artifact carries no model weights")
         if not self.model_build or ":" not in str(self.model_build.get("class", "")):
             raise ArtifactError("no recipe to rebuild the model: it was saved without init_kwargs")
         module_name, _, class_name = self.model_build["class"].partition(":")
+        require_rebuildable(module_name, class_name,
+                            allow=tuple(allow) if allow is not None else REBUILD_PACKAGES)
         module = importlib.import_module(module_name)
         model = getattr(module, class_name)(**dict(self.model_build.get("init_kwargs") or {}))
         model.load_state_dict(self.model_state)
         return model.eval()
+
+    def card(self) -> Any:
+        """What this file can say about itself: the seven sections of a :class:`~pinneapple_core.model_card.ModelCard`."""
+        from pinneapple_core.model_card import card_from_artifact
+
+        return card_from_artifact(self)
+
 
     def predict(self, x: Any) -> np.ndarray:
         """Run the carried model on ``x`` (numpy in, numpy out)."""
@@ -780,8 +799,20 @@ def load(path: str | os.PathLike[str], *, verify: bool = True, strict: bool = Tr
     if manifest.get("model"):
         import torch
 
-        model_state = torch.load(io.BytesIO(members[manifest["model"]["member"]]), weights_only=True)
-        model_state = model_state if isinstance(model_state, Mapping) else model_state.state_dict()
+        member = manifest["model"]["member"]
+        # ``weights_only=True`` is the guard against a state dict that executes code; what it returns, though, is not
+        # guaranteed to be a state dict at all -- a crafted member can unpickle to a plain value. Saying so here keeps
+        # the failure at the boundary of the file, with the reason, instead of an AttributeError from further in.
+        model_state = torch.load(io.BytesIO(members[member]), weights_only=True)
+        if not isinstance(model_state, Mapping):
+            if not hasattr(model_state, "state_dict"):
+                raise IntegrityError(f"{member} does not hold a state dict: it unpickled to "
+                                     f"{type(model_state).__name__}, and nothing can be rebuilt from that")
+            model_state = model_state.state_dict()
+        not_tensors = [str(name) for name, value in model_state.items() if not hasattr(value, "numel")]
+        if not_tensors:
+            raise IntegrityError(f"{member} carries {len(not_tensors)} entr(y/ies) that are not tensors "
+                                 f"({', '.join(not_tensors[:4])}): a state dict is weights, not values")
     art = Artifact(
         meta={k: manifest[k] for k in ("id", "title", "description", "created_at", "tags", "references", "kind",
                                        "geometry_kind") if k in manifest},

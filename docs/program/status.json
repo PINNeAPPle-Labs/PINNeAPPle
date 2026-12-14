@@ -1249,7 +1249,7 @@
     {
       "id": "31",
       "title": "Model registry and inference API",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "12",
         "18"
@@ -1258,21 +1258,32 @@
       "acceptance": [
         {
           "criterion": "A model records architecture, weights, preprocessing, schema, training config, dataset reference and validation evidence",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.model_card.ModelCard: SECTIONS names the seven (architecture, weights, preprocessing, schema, training, dataset, validation) and card_from_artifact fills each from what the file actually carries, inventing nothing; check() gives the verdict plus why each missing section matters. Artifact.card(). tests/test_model_card.py::test_a_card_has_exactly_the_seven_sections_a_reader_asks_for, ::test_the_card_a_file_supports_is_filled_from_the_file_and_nothing_else (no validation is invented), ::test_a_missing_section_says_what_a_reader_cannot_do_without_it, ::test_the_card_counts_the_weights_it_carries"
         },
         {
           "criterion": "Loading an untrusted artifact is refused or isolated",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "three layers, each tested: the member digest refuses a file edited after it was written; torch.load(weights_only=True) refuses a state dict that is not tensors; and build_model is confined to REBUILD_PACKAGES (this library's modules and torch.nn), so a file naming os:system is refused by name. tests/test_model_card.py::test_a_member_replaced_after_the_file_was_written_is_refused_on_integrity, ::test_a_state_dict_that_is_not_tensors_is_refused_even_with_a_matching_manifest, ::test_an_artifact_naming_a_class_outside_the_policy_is_refused, ::test_the_policy_matches_a_package_and_not_a_prefix_of_one, ::test_the_policy_can_be_widened_deliberately_and_only_then"
         }
       ],
       "remaining": [
-        "Card schema completeness",
-        "Unsafe-load policy"
+        "The card records what the file carries; a file written without validation evidence still reads 'incomplete', which is the intended answer rather than a gap in this phase"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_core.model_card: SECTIONS, ModelCard, card_from_artifact, missing/check with the reason each missing section matters, and the VERDICTS a card can reach",
+        "REBUILD_PACKAGES + require_rebuildable: a stored model may only be rebuilt from this library's modules and torch.nn, because a file names the class to instantiate and building whatever a file names is code execution",
+        "Artifact.build_model(allow=...) confines the rebuild; Artifact.card() returns the seven-section record",
+        "load refuses a member whose digest changed, a state dict that is not tensors, and a manifest entry that is not a digest record"
+      ],
+      "tests": {
+        "executed": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "32",

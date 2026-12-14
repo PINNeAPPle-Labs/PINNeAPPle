@@ -340,7 +340,7 @@ def _even_indices(store: str, case_id: str, count: int) -> np.ndarray:
     return np.unique(np.linspace(0, size - 1, num=min(count, size)).astype(int))
 
 
-def _loss(model: BoundaryOperator, batch: dict[str, Any]) -> torch.Tensor:
+def _loss(model: BoundaryOperator, batch: dict[str, Any], parts: dict[str, float] | None = None) -> torch.Tensor:
     heads = model(batch["tokens"], batch["query"], batch["prior"], batch["first"], batch["second"],
                   batch["freestream"], batch["points"], heads=True)
     error = ((heads["prediction"] - batch["target"]) ** 2).mean(dim=1) * batch["weight"]
@@ -353,7 +353,12 @@ def _loss(model: BoundaryOperator, batch: dict[str, Any]) -> torch.Tensor:
         truth = batch["slope"][on_wall]
         predicted = heads["slope"][on_wall]
         floor = torch.linalg.vector_norm(truth, dim=1).median().clamp_min(1e-6)
-        total = total + weight * (((predicted - truth) / floor) ** 2).sum(dim=1).mean()
+        term = (((predicted - truth) / floor) ** 2).sum(dim=1).mean()
+        total = total + weight * term
+        if parts is not None:
+            parts["slope"] = float(term.detach())
+    if parts is not None:
+        parts["data"] = float((error.sum() / batch["weight"].sum()).detach())
     return total
 
 
@@ -393,7 +398,7 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
     for epoch in range(1, spec.epochs + 1):
         model.train()
         order = rng.permutation(len(train_ids))
-        running, stepped = 0.0, 0
+        running, stepped, parts_totals = 0.0, 0, {}
         optimizer.zero_grad(set_to_none=True)
         for position, index in enumerate(order, 1):
             case_id = train_ids[index]
@@ -409,9 +414,12 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
                     features = data["features"]
                 take = sample_indices(features, spec.points_per_case, rng, spec.wall_fraction)
                 batch = case_tensors(store, case_id, spec, indices=take, device=device)
-            loss = _loss(model, batch) / spec.cases_per_step
+            running_parts: dict[str, float] = {}
+            loss = _loss(model, batch, running_parts) / spec.cases_per_step
             loss.backward()
             running += float(loss.detach()) * spec.cases_per_step
+            for key, value in running_parts.items():
+                parts_totals[key] = parts_totals.get(key, 0.0) + value
             if position % spec.cases_per_step == 0 or position == len(order):
                 if spec.grad_clip:
                     torch.nn.utils.clip_grad_norm_(model.parameters(), spec.grad_clip)
@@ -423,7 +431,8 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
         with torch.no_grad():
             values = [float(_loss(model, batch)) for batch in validation]
         record = {"epoch": epoch, "train": running / max(len(order), 1),
-                  "val": float(np.mean(values)) if values else float("nan"), "steps": stepped}
+                  "val": float(np.mean(values)) if values else float("nan"), "steps": stepped,
+                  **{f"train_{key}": value / max(len(order), 1) for key, value in parts_totals.items()}}
         history.append(record)
         if progress:
             progress(epoch, spec.epochs, record["train"], record["val"])

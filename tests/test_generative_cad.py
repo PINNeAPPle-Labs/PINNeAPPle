@@ -340,6 +340,20 @@ def test_the_model_is_asked_once_and_the_approved_part_is_what_was_built():
     assert "APPROVED" in result.summary()
 
 
+def test_the_answer_gets_room_for_a_whole_specification():
+    """Regression: the provider layer's 1024-token default cut a real answer off after its parameters, and the
+    validator refused it as "neither part nor components" -- a wrong reason for a truncated reply."""
+    seen: dict = {}
+
+    class Recording(LLMAssist):
+        def ask(self, prompt, system="", module="unknown", **kw):
+            seen.update(kw)
+            return TUBE
+
+    generate_part("a pipe", llm=Recording(), max_tokens=4096)
+    assert seen["max_tokens"] == 4096
+
+
 def test_a_refused_specification_is_repaired_and_both_attempts_are_kept():
     broken = {"parameters": {"od": 60}, "part": {"op": "cylinder", "diameter": "od", "height": "length"}}
     llm = scripted(broken, TUBE)

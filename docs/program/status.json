@@ -1763,30 +1763,43 @@
     {
       "id": "43",
       "title": "Experimental validation and metrology",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "18",
         "21"
       ],
-      "existing_implementation": "pinneapple_veriphysics.validation_case (MeasurementEvidence, ReferenceComparison); airfrans published-value comparison; TEAM problem 7 measured benchmark; validation_status distinguishes reference agreement from experimental",
+      "existing_implementation": "pinneapple_veriphysics.validation_case (MeasurementEvidence, ReferenceComparison); airfrans published-value comparison; TEAM problem 7 measured benchmark; validation_status distinguishes reference agreement from experimental; pinneapple_systems.process_components.experimental_validation.compare_measurements (a residual test with no instrument)",
       "acceptance": [
         {
           "criterion": "Instrument metadata, calibration and repeatability recorded with the measurement",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_veriphysics/metrology.py: Instrument (model, serial, range, unit, resolution, calibration), Calibration (points, date, reference standard, certificate, derived slope/offset/residual scatter, and corrected()), Repeatability (n repeats, std, and the standard uncertainty of the mean s/sqrt(n)), and Measurement, which refuses a reading outside the instrument's range and whose record() writes the value, the corrected value, the uncertainty and the whole instrument next to it. record() refuses a bare number: a value with no instrument behind it has nothing to repeat. tests/test_metrology.py 11 tests: ::test_a_stored_measurement_keeps_its_instrument_calibration_and_repeatability, ::test_a_number_without_an_instrument_is_not_stored, ::test_a_reading_outside_the_instruments_range_is_refused, ::test_the_uncertainty_is_the_repeatability_or_the_resolution (s/sqrt(n), and the rectangular half-width when only the resolution is known), ::test_the_calibration_says_what_it_corrects_and_how_well_it_fits."
         },
         {
           "criterion": "Numerical reference agreement is never reported as experimental validation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "SOURCES names the three claims -- experimental, numerical_reference, analytical -- and classify() decides from the evidence rather than from a label: instrument-backed measurements are experimental, a second discretisation or a bare residual is numerical, a closed form is analytical. require_experimental() raises MislabeledEvidence for a claim labelled experimental that carries no measurements, and for one whose instruments have no serial or no calibration points -- the case that happens when a report is assembled from a directory of plots. tests/test_metrology.py::test_the_source_is_decided_by_the_evidence_not_by_the_label, ::test_a_numerical_agreement_passes_through_and_an_experiment_without_measurements_does_not, ::test_a_measurement_without_a_serial_or_a_calibration_cannot_be_experimental, and ::test_a_comparison_against_measurements_is_experimental_and_carries_its_instruments (the comparison against four calibrated measurements passes the rule because it is one)."
         }
       ],
       "remaining": [
-        "Metrology schema",
-        "Separation rule test"
+        "An uncertainty budget (resolution, calibration, repeatability and drift combined) is not assembled: the three contributions are carried separately",
+        "No instrument registry persists a fleet of instruments across sessions; each measurement carries its own copy"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "metrology.Instrument/Calibration/Repeatability/Measurement: the metadata a measurement needs to be one",
+        "record(): the value, the corrected value, the uncertainty and the instrument, written together",
+        "SOURCES + classify(): experimental / numerical_reference / analytical decided from the evidence",
+        "require_experimental(): a numerical agreement relabelled as an experiment raises instead of being reported",
+        "compare(): predictions against measurements, normalised by each measurement's own uncertainty"
+      ],
+      "tests": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "44",

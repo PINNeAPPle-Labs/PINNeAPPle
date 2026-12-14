@@ -382,3 +382,102 @@ def test_a_run_that_does_not_conserve_mass_is_rejected():
                                     ugs.spec())
     verdict, reasons = row_verdict(checks)
     assert verdict == "rejected" and any("mass-balance" in r for r in reasons)
+
+
+# ---------------------------------------------------------------------------------------------- the campaign
+class FlakySim(Simulator):
+    """A solver that fails on the designs it is told to fail on, and records how many ran at once."""
+
+    name, fidelity, outputs = "flaky", "reference", ("dp", "er")
+
+    def __init__(self, fail_on=(), delay: float = 0.0):
+        import threading
+
+        self.fail_on = set(fail_on)
+        self.delay = float(delay)
+        self._lock = threading.Lock()
+        self.live = 0
+        self.peak = 0
+        self.seen: list[float] = []
+
+    def run(self, params, workdir):
+        import time
+
+        with self._lock:
+            self.live += 1
+            self.peak = max(self.peak, self.live)
+            self.seen.append(float(params["diameter"]))
+        try:
+            if self.delay:
+                time.sleep(self.delay)
+            if float(params["diameter"]) in self.fail_on:
+                raise RuntimeError("the solver fell over on this design")
+            return SimOutcome({"dp": 900.0 * float(params["bend_ratio"]) / float(params["diameter"]),
+                               "er": 0.1 * float(params["bend_ratio"])}, ok=True, cost_s=self.delay)
+        finally:
+            with self._lock:
+                self.live -= 1
+
+
+def test_a_campaign_survives_a_case_that_fails(tmp_path):
+    """One bad design is a rejected row with its reason, not the end of the campaign."""
+    spec = bend_spec(n_doe=4)
+    baseline = float(spec.base.baseline["diameter"])
+    run = run_factory(spec, FlakySim(fail_on={baseline}), out=str(tmp_path / "ds"), workers=1)
+    assert run.rows, "the campaign produced no rows at all"
+    failed = [r for r in run.rows if not r.accepted]
+    assert failed and any("fell over" in r.message for r in failed)
+    assert run.accepted, "a single failed design took the whole campaign down"
+    assert run.status in ("done", "inconclusive", "refused")
+
+
+def test_the_rows_keep_the_order_the_doe_planned_them_in(tmp_path):
+    """A dataset whose row order depends on which case finished first is a dataset nobody can compare."""
+    spec = bend_spec(n_doe=6)
+    serial = run_factory(spec, FlakySim(delay=0.0), out=str(tmp_path / "a"), workers=1)
+    parallel = run_factory(spec, FlakySim(delay=0.02), out=str(tmp_path / "b"), workers=4)
+    assert [r.id for r in parallel.rows] == [r.id for r in serial.rows]
+    assert [r.params for r in parallel.rows] == [r.params for r in serial.rows]
+
+
+def test_more_than_one_design_runs_at_a_time(tmp_path):
+    solver = FlakySim(delay=0.05)
+    run_factory(bend_spec(n_doe=6), solver, out=str(tmp_path / "ds"), workers=4)
+    assert solver.peak > 1, "workers=4 never had two cases in flight"
+
+
+def test_one_worker_never_runs_two_cases_at_once(tmp_path):
+    solver = FlakySim(delay=0.01)
+    run_factory(bend_spec(n_doe=4), solver, out=str(tmp_path / "ds"), workers=1)
+    assert solver.peak == 1
+
+
+def test_the_budget_says_what_was_planned_and_what_was_spent(tmp_path):
+    spec = bend_spec(n_doe=4)
+    run = run_factory(spec, FlakySim(delay=0.01), out=str(tmp_path / "ds"), workers=2)
+    assert run.budget["planned"]["cases"] == len(run.rows)
+    assert run.budget["planned"]["max_evaluations"] == spec.budget.max_evaluations
+    spent = run.budget["spent"]
+    assert spent["cases"] == len(run.rows) == spent["accepted"] + spent["rejected"]
+    assert spent["workers"] == 2
+    assert spent["solver_s"] >= 0.0 and spent["wall_s"] > 0.0
+    assert run.budget["parallel_efficiency"] > 0.0
+
+
+def test_the_budget_travels_into_the_record(tmp_path):
+    run = run_factory(bend_spec(n_doe=3), FlakySim(), out=str(tmp_path / "ds"), workers=1)
+    assert run.to_dict()["budget"] == run.budget
+    assert run.budget["spent"]["workers"] == 1
+
+
+def test_every_row_carries_its_own_provenance(tmp_path):
+    """Per-sample provenance is the point of a campaign: a dataset row that cannot say where it came from is a number."""
+    run = run_factory(bend_spec(n_doe=3), FlakySim(), out=str(tmp_path / "ds"), workers=2)
+    for row in run.rows:
+        if not row.accepted:
+            continue
+        assert row.provenance, f"{row.id} reached the dataset without provenance"
+        assert row.provenance.get("data_hash")
+        assert row.provenance.get("study_id") == run.spec.digest()
+    assert len({r.provenance["data_hash"] for r in run.accepted}) == len(run.accepted), \
+        "two designs share a data hash, so the provenance does not identify the case"

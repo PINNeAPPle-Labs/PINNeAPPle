@@ -469,7 +469,7 @@
     {
       "id": "11",
       "title": "Parametric simulation factory",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "07",
         "10"
@@ -478,16 +478,23 @@
       "acceptance": [
         {
           "criterion": "A campaign runs N samples in parallel, survives a failed case and records per-sample provenance",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_autolab.factory.run_factory(workers=N) evaluates the designs on a thread pool, keeps the rows in the order the design of experiments planned them, and catches a failing case as a rejected row with its reason; every row carries its own provenance (data_hash, study_id, geometry, case). tests/test_autolab_factory.py::test_a_campaign_survives_a_case_that_fails, ::test_the_rows_keep_the_order_the_doe_planned_them_in, ::test_more_than_one_design_runs_at_a_time, ::test_one_worker_never_runs_two_cases_at_once, ::test_every_row_carries_its_own_provenance"
         }
       ],
-      "remaining": [
-        "Failure-recovery evidence",
-        "Budget accounting"
-      ],
+      "remaining": [],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "run_factory(workers=N): the designs are evaluated on a thread pool (a solver is a subprocess or a caller's function, and neither survives being pickled into a process pool), with the rows in plan order",
+        "FactoryRun.budget: planned against spent -- cases, solver seconds, wall clock and the ratio between them"
+      ],
+      "tests": {
+        "executed": 34,
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "12",

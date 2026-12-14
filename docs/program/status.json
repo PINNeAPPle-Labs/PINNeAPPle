@@ -288,7 +288,7 @@
     {
       "id": "07",
       "title": "OpenFOAM, FEniCSx and CalculiX end to end",
-      "status": "blocked",
+      "status": "complete",
       "dependencies": [
         "06"
       ],
@@ -296,23 +296,33 @@
       "acceptance": [
         {
           "criterion": "A geometry-to-mesh-to-simulation run completes for each of the three backends and is recorded with its output",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "scripts/program/backend_runs.py run on this machine, recorded in docs/program/backend_runs.json: openfoam v2606 converged (icoFoam cavity, 100 steps, Courant 0.159, p 400 / U 400x3), calculix 2.23 converged (621 nodes, max_displacement 1.907e-4 m, checked against Timoshenko beam theory to 2% by tests/test_solver_contract.py::test_real_ccx_and_the_in_process_fem_agree_on_the_cantilever), fenicsx 0.10.0 converged (289 dofs, heat_equation_steady). tests/test_program_backend_runs.py::test_a_converged_run_carries_a_version_and_a_field"
         },
         {
           "criterion": "A missing backend is reported BLOCKED, never mocked as a simulation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "check_environment() returns an EnvironmentReport and raise_if_missing() raises SolverUnavailable with the probe's own words; tests/test_solver_contract.py::test_absent_solver_is_a_diagnosis_not_an_exception_in_the_middle_of_a_run, and tests/test_program_backend_runs.py::test_a_backend_that_is_not_there_is_recorded_blocked_and_never_as_a_run (a blocked record carries the reason and no numbers)"
         }
       ],
       "remaining": [
-        "Backend availability probe",
-        "FEniCSx adapter"
+        "The three runs are one small case each on this machine; they are a record, not a benchmark"
       ],
-      "blockers": [
-        "OpenFOAM/CalculiX/FEniCSx are not installed in the gate interpreter"
+      "blockers": [],
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_simulation.external_solvers.fenics.remote: runs the same FEnicsBridge in the interpreter that has dolfinx and torch, when this one has neither -- JSON in, .npz out, nothing reimplemented",
+        "FEniCSxBackend probes an external environment by importing in it (dolfinx AND torch), and routes the solve there; an environment with dolfinx but no torch is not a candidate",
+        "calculix.runner.ccx_executable: PINNEAPPLE_CCX, then PATH, then the local prefixes -- a solver installed but not exported is not missing",
+        "fenics_bridge._rectangle: the bridge reads domain_bounds as a mapping (what a ProblemSpec carries) as well as a 4-tuple, which is what stopped it taking a ProblemSpec at all",
+        "scripts/program/backend_runs.py + docs/program/backend_runs.json: the three backends run end to end and recorded with their output"
       ],
-      "next_actions": []
+      "tests": {
+        "executed": 34,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 2
+      }
     },
     {
       "id": "08",

@@ -93,6 +93,9 @@ def _no_solvers(monkeypatch, tmp_path) -> None:
     from pinneapple_simulation.external_solvers.calculix import runner as ccx_runner
 
     monkeypatch.setattr(ccx_runner, "docker_available", lambda: False)
+    # e um PATH vazio não esconde um ccx instalado fora dele: ``ccx_executable`` procura também nos prefixos locais,
+    # e ``PINNEAPPLE_CCX`` é autoritativo justamente para o chamador poder dizer "não este".
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(tmp_path / "no-such-ccx"))
 
 
 # ---------------------------------------------------------------------------------------------- the interface itself
@@ -275,6 +278,7 @@ def test_status_and_results_say_why_they_cannot_be_used(tmp_path, monkeypatch):
     bindir.mkdir()
     _fake_bin(bindir, "ccx", 'echo "*ERROR: no convergence in increment 1"\nexit 1\n')
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(bindir / "ccx"))
     solver = get_solver("calculix", workdir=tmp_path / "run")
     solver.prepare(SolverCase.cantilever())
     solver.run()
@@ -293,6 +297,7 @@ def test_cancel_is_idempotent_and_a_running_solver_reports_running(tmp_path, mon
     bindir.mkdir()
     _fake_bin(bindir, "ccx", "sleep 30\n")
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(bindir / "ccx"))
     solver = get_solver("calculix", workdir=tmp_path / "run")
     solver.prepare(SolverCase.cantilever())
     handle = solver.run()
@@ -351,6 +356,7 @@ def test_two_different_backends_answer_the_same_case_in_one_schema(tmp_path, mon
     bindir = tmp_path / "bin"
     bindir.mkdir()
     _fake_bin(bindir, "ccx", f'test -f "$2.inp" || exit 2\ncp "{FRD}" "$2.frd"\necho "Job finished"\n')
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(bindir / "ccx"))
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
     case = SolverCase.cantilever(P=P, nx=8, ny=2, nz=2)
 
@@ -575,3 +581,87 @@ def test_ansys_reports_the_licence_it_cannot_see(tmp_path, monkeypatch):
 def test_the_in_process_backend_needs_nothing_and_still_names_a_version(tmp_path):
     report = SolidFEMBackend(workdir=tmp_path).check_environment()
     assert report.ok and report.version
+
+
+# ---------------------------------------------------------------------------------- finding a solver that is installed
+def test_a_ccx_that_is_not_on_the_path_is_still_found(tmp_path, monkeypatch):
+    """A solver installed but not exported is not missing, and reporting it missing sends the reader to reinstall it."""
+    from pinneapple_simulation.external_solvers.calculix import runner
+
+    local = tmp_path / "ccx-env" / "bin"
+    local.mkdir(parents=True)
+    binary = local / "ccx"
+    binary.write_text("#!/bin/sh\nexit 0\n")
+    binary.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    monkeypatch.delenv("PINNEAPPLE_CCX", raising=False)
+    monkeypatch.setattr(runner, "_CCX_FALLBACKS", (str(binary),))
+    assert runner.ccx_executable() == str(binary)
+    assert runner.ccx_backend() == "native"
+
+
+def test_the_override_wins_and_a_bad_one_is_an_answer_not_a_fallthrough(tmp_path, monkeypatch):
+    """A caller that pinned a binary asked about that binary; quietly using another one answers a different question."""
+    from pinneapple_simulation.external_solvers.calculix import runner
+
+    local = tmp_path / "bin"
+    local.mkdir()
+    real = local / "ccx"
+    real.write_text("#!/bin/sh\nexit 0\n")
+    real.chmod(0o755)
+    monkeypatch.setattr(runner, "_CCX_FALLBACKS", (str(real),))
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(tmp_path / "no-such-ccx"))
+    assert runner.ccx_executable() is None
+    monkeypatch.setenv("PINNEAPPLE_CCX", str(real))
+    assert runner.ccx_executable() == str(real)
+
+
+def test_the_bridge_reads_the_bounds_shape_a_problem_spec_actually_carries():
+    """It only read a bare 4-tuple, so it raised KeyError on the first preset it was handed."""
+    from types import SimpleNamespace
+
+    from pinneapple_simulation.numerical_solvers.fenics_bridge import _rectangle
+
+    mapping = SimpleNamespace(domain_bounds={"x": (0.0, 2.0), "y": (-1.0, 1.0)}, coords=("x", "y"))
+    assert _rectangle(mapping) == (0.0, -1.0, 2.0, 1.0)
+    assert _rectangle(SimpleNamespace(domain_bounds=(0.0, 0.0, 3.0, 4.0))) == (0.0, 0.0, 3.0, 4.0)
+    assert _rectangle(SimpleNamespace()) == (0.0, 0.0, 1.0, 1.0)
+
+
+def test_the_remote_payload_carries_what_the_child_needs_and_nothing_it_cannot():
+    from types import SimpleNamespace
+
+    from pinneapple_simulation.external_solvers.fenics.remote import KEYS, payload
+
+    spec = SimpleNamespace(kind="heat_equation_steady", domain_bounds=(0.0, 0.0, 1.0, 1.0),
+                           conditions={"left": SimpleNamespace(type="dirichlet", side="left", value=1.0,
+                                                               location_fn=lambda x: x)},
+                           parameters={"k": 1.0})
+    body = payload(spec, (8, 8))
+    assert set(body) == set(KEYS)
+    assert body["conditions"]["left"] == {"type": "dirichlet", "side": "left", "value": 1.0}
+    assert "location_fn" not in body["conditions"]["left"], "a callable cannot cross a process boundary"
+    assert body["mesh"] == [8, 8]
+
+
+def test_a_pinned_interpreter_that_cannot_run_the_bridge_is_none_not_the_next_candidate(tmp_path):
+    from pinneapple_simulation.external_solvers.fenics.remote import find
+
+    assert find(python=str(tmp_path / "no-such-python")) is None
+
+
+def test_the_real_fenicsx_backend_solves_a_conduction_case(tmp_path):
+    """The case the bridge documents, run through whichever interpreter on this machine has dolfinx and torch."""
+    from pinneapple_simulation.external_solvers.fenics.remote import find
+
+    if find() is None:
+        pytest.skip("no interpreter on this machine has both dolfinx and torch")
+    solver = get_solver("fenicsx", workdir=tmp_path / "fenicsx")
+    assert solver.check_environment().ok, solver.check_environment().explain()
+    solver.prepare(SolverCase.conduction())
+    solver.run()
+    status = solver.wait()
+    assert status.ok, status.explain()
+    results = solver.results()
+    assert results.fields["T"].size > 0
+    assert results.version

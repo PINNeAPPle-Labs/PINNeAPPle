@@ -1,0 +1,135 @@
+{
+  "generated_on": "2026-12-13T22:56:44-03:00",
+  "machine": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.16",
+  "runs": [
+    {
+      "backend": "openfoam",
+      "case": "cavity",
+      "environment": {
+        "ok": true,
+        "version": "v2606",
+        "executable": "blockMesh=/Volumes/OpenFOAM-v2606/platforms/darwin64ClangDPInt32Opt/bin/blockMesh, icoFoam=/Volumes/OpenFOAM-v2606/platforms/darwin64ClangDPInt32Opt/bin/icoFoam",
+        "requirements": [
+          "[ok] blockMesh and icoFoam: blockMesh=/Volumes/OpenFOAM-v2606/platforms/darwin64ClangDPInt32Opt/bin/blockMesh, icoFoam=/Volumes/OpenFOAM-v2606/platforms/darwin64ClangDPInt32Opt/bin/icoFoam",
+          "[ok] OpenFOAM environment: bashrc /Volumes/OpenFOAM-v2606/etc/bashrc",
+          "[ok] OpenFOAM version: v2606",
+          "[ok] OpenFOAM licence: none: OpenFOAM is free software (GPL)"
+        ]
+      },
+      "status": "converged",
+      "state": "converged",
+      "evidence": [
+        "End"
+      ],
+      "version": "v2606",
+      "scalars": {
+        "last_time": 1.0,
+        "steps": 100.0,
+        "courant_max": 0.1586786324
+      },
+      "fields": {
+        "p": [
+          400
+        ],
+        "U": [
+          400,
+          3
+        ]
+      },
+      "units": {},
+      "provenance": {
+        "physics_domain": "cfd",
+        "case_dir": "/var/folders/7s/g0cqkfnx1z52w08y4_1t8ntr0000gn/T/pp-openfoam-pfjmls33/case",
+        "solver": "icoFoam",
+        "time_dir": "1",
+        "status": "converged"
+      },
+      "elapsed_s": 1.06
+    },
+    {
+      "backend": "calculix",
+      "case": "cantilever",
+      "environment": {
+        "ok": true,
+        "version": "2.23",
+        "executable": "/Users/yanbarros/ccx-env/bin/ccx",
+        "requirements": [
+          "[ok] ccx: /Users/yanbarros/ccx-env/bin/ccx",
+          "[ok] CalculiX version: 2.23",
+          "[ok] CalculiX licence: none: CalculiX is free software (GPL); the bundled image carries Debian's calculix-ccx"
+        ]
+      },
+      "status": "converged",
+      "state": "converged",
+      "evidence": [
+        "Job finished"
+      ],
+      "version": "2.23",
+      "scalars": {
+        "nodes": 621.0,
+        "max_displacement": 0.00019074826037675843
+      },
+      "fields": {
+        "U": [
+          621,
+          4
+        ],
+        "S": [
+          621,
+          6
+        ]
+      },
+      "units": {
+        "U": "m",
+        "S": "Pa",
+        "max_displacement": "m"
+      },
+      "provenance": {
+        "physics_domain": "structural",
+        "job": "case",
+        "deck": "/var/folders/7s/g0cqkfnx1z52w08y4_1t8ntr0000gn/T/pp-calculix-4ov7u565/case.inp",
+        "status": "converged"
+      },
+      "elapsed_s": 0.05
+    },
+    {
+      "backend": "fenicsx",
+      "case": "conduction",
+      "environment": {
+        "ok": true,
+        "version": "0.10.0",
+        "executable": null,
+        "requirements": [
+          "[ok] dolfinx (external environment): dolfinx in /opt/homebrew/Caskroom/miniforge/base/envs/pp-fenicsx/bin/python3",
+          "[ok] FEniCS version: 0.10.0",
+          "[ok] FEniCS licence: none: FEniCS is free software (LGPL)"
+        ]
+      },
+      "status": "converged",
+      "state": "converged",
+      "evidence": [
+        "solved:"
+      ],
+      "version": "0.10.0",
+      "scalars": {
+        "dofs": 289.0
+      },
+      "fields": {
+        "T": [
+          289
+        ]
+      },
+      "units": {
+        "T": "K"
+      },
+      "provenance": {
+        "physics_domain": "thermal",
+        "pde": "heat_equation_steady",
+        "physics": "heat_transfer",
+        "status": "converged"
+      },
+      "elapsed_s": 1.98
+    }
+  ]
+}

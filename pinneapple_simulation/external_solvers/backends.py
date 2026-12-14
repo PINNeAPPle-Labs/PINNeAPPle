@@ -266,12 +266,12 @@ class CalculiXBackend(ExternalSolver):
         return self.workdir / f"{self.job}.frd"
 
     def _requirements(self) -> Sequence[Requirement]:
-        from .calculix.runner import IMAGE, ccx_backend
+        from .calculix.runner import IMAGE, ccx_backend, ccx_executable
 
         def ccx() -> tuple[bool, str, str]:
             kind = self.backend_kind or ccx_backend()
             if kind == "native":
-                return True, str(shutil.which("ccx")), ""
+                return True, str(ccx_executable()), ""
             if kind == "docker":
                 return True, f"docker (the bundled image {IMAGE})", ""
             return (False, "CalculiX (ccx) not on PATH and Docker is not available",
@@ -283,7 +283,7 @@ class CalculiXBackend(ExternalSolver):
             unreadable version never counts as missing -- it is reported unverified, and gives no provenance version."""
             kind = self.backend_kind or ccx_backend()
             if kind == "native":
-                p = subprocess.run(["ccx", "-v"], capture_output=True, text=True, timeout=15)
+                p = subprocess.run([ccx_executable() or "ccx", "-v"], capture_output=True, text=True, timeout=15)
                 m = re.search(r"Version\s+([\w.\-]+)", p.stdout + p.stderr)
                 if m:
                     return Requirement(VERSION, "CalculiX version", True, m.group(1))
@@ -562,8 +562,22 @@ class FEniCSxBackend(ExternalSolver):
                 break
         licence = Requirement(LICENCE, "FEniCS licence", True, "none: FEniCS is free software (LGPL)")
         if found is None:
-            return (Requirement(MODULE, "dolfinx (or legacy dolfin)", False,
-                                "neither dolfinx nor dolfin is importable", self.DOLFINX_FIX), licence)
+            # dolfinx is not pip-installable into an arbitrary environment on macOS, so "not importable here" is not
+            # the same answer as "not on this machine": an external conda environment that has both dolfinx and torch
+            # can run the same bridge, and :mod:`.fenics.remote` runs it there. Probed by importing, never by name.
+            from .fenics.remote import find, probe
+
+            external = find()
+            if external is None:
+                return (Requirement(MODULE, "dolfinx (or legacy dolfin)", False,
+                                    "neither dolfinx nor dolfin is importable here, and no environment on this "
+                                    "machine has both dolfinx and torch", self.DOLFINX_FIX), licence)
+            _, said = probe(external)
+            # PROBE prints "OK <dolfinx version> <torch version>": the bridge's version is the first of the two.
+            parts = said.split()
+            version_text = parts[1] if len(parts) > 1 and parts[0] == "OK" else "not read"
+            return (Requirement(MODULE, "dolfinx (external environment)", True, f"dolfinx in {external}"),
+                    Requirement(VERSION, "FEniCS version", True, version_text), licence)
         version = Requirement(VERSION, "FEniCS version", True, found.detail)
         released = _version_tuple(found.detail)
         low, high = self.DOLFINX_RANGE
@@ -619,16 +633,13 @@ class FEniCSxBackend(ExternalSolver):
     def _start(self, timeout: float | None) -> RunHandle:
         import numpy as np
 
-        from ..numerical_solvers.fenics_bridge import FEnicsBridge
-
         try:
-            bridge = FEnicsBridge(mesh_nx=self._mesh_size[0], mesh_ny=self._mesh_size[1],
-                                  solver_backend="dolfinx" if _module_requirement("dolfinx", fix="").ok else "legacy")
-            output = bridge.forward(self._spec)
-            fields = dict(output.extras.get("fields") or {})
+            if _module_requirement("dolfinx", fix="").ok:
+                fields, coordinates, dofs = self._solve_here()
+            else:
+                fields, coordinates, dofs = self._solve_elsewhere(timeout)
             if not fields:
-                raise BackendMissing(f"the FEniCS bridge returned no fields: "
-                                     f"{output.extras.get('error', 'no error reported')}")
+                raise BackendMissing("the FEniCS bridge returned no fields")
             finite = all(np.isfinite(np.asarray(v)).all() for v in fields.values())
         except Exception as exc:                      # noqa: BLE001 - the run's log carries the failure
             self.log_path.write_text(f"the solve raised {type(exc).__name__}: {exc}\n")
@@ -637,14 +648,39 @@ class FEniCSxBackend(ExternalSolver):
                                   version=self._known_version())
             return RunHandle.new(self.name, self.workdir, log_path=self.log_path, status=status)
         self._fields = fields
-        coordinates = output.extras.get("dof_coordinates")
         self._coords = np.asarray(coordinates) if coordinates is not None else np.empty((0, 0))
-        self.log_path.write_text(f"solved: {output.extras.get('dofs')} dofs, kind {self._spec.kind}\n"
+        self.log_path.write_text(f"solved: {dofs} dofs, kind {self._spec.kind}\n"
                                  + ("" if finite else "non-finite values in the solution\n"))
         status = classify_run(backend=self.name, log=self.log_path.read_text(), returncode=0,
                               converged=self.converged_markers, divergence=self.divergence_markers,
                               artefacts={"solution": finite}, elapsed_s=0.0, version=self._known_version())
         return RunHandle.new(self.name, self.workdir, log_path=self.log_path, status=status)
+
+    def _solve_here(self) -> tuple[dict, Any, int]:
+        """The bridge in this interpreter, for the machines where dolfinx is importable here."""
+        from ..numerical_solvers.fenics_bridge import FEnicsBridge
+
+        bridge = FEnicsBridge(mesh_nx=self._mesh_size[0], mesh_ny=self._mesh_size[1], solver_backend="dolfinx")
+        output = bridge.forward(self._spec)
+        fields = dict(output.extras.get("fields") or {})
+        if not fields:
+            raise BackendMissing(f"the FEniCS bridge returned no fields: "
+                                 f"{output.extras.get('error', 'no error reported')}")
+        return fields, output.extras.get("dof_coordinates"), int(output.extras.get("dofs") or 0)
+
+    def _solve_elsewhere(self, timeout: float | None) -> tuple[dict, Any, int]:
+        """The same bridge in the interpreter that has dolfinx, when this one does not.
+
+        The specification is JSON and the answer comes back as ``.npz``: a ``ProblemSpec`` carries callables and is not
+        picklable, while the bridge's own specification is a kind, a rectangle, a parameter dict and conditions that
+        are a type, a side and a value. Nothing about the solve differs -- see :mod:`.fenics.remote`.
+        """
+        from .fenics.remote import run
+
+        answer = run(self._spec, self._mesh_size, timeout=float(timeout or 900.0))
+        if answer["error"]:
+            raise BackendMissing(f"the FEniCS bridge returned no fields: {answer['error']}")
+        return answer["fields"], answer["coords"], answer["dofs"]
 
     def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
         return classify_run(backend=self.name, log=handle.read_log(), returncode=returncode,

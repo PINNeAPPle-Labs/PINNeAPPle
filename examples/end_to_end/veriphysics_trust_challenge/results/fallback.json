@@ -483,7 +483,122 @@
  },
  "case": "/Users/yanbarros/Documents/GitHub/wt-vp-trust/examples/end_to_end/veriphysics_trust_challenge/_runs/cases/verify_C",
  "linter": {
-  "ran": false,
-  "reason": "AttributeError: 'Outcome' object has no attribute 'ok'"
+  "ran": true,
+  "errors": 1,
+  "warnings": 1,
+  "outcomes": [
+   {
+    "rule": "PC001",
+    "passed": true,
+    "severity": "error",
+    "subject": "read",
+    "message": "read fv result examples/end_to_end/veriphysics_trust_challenge/_runs/cases/verify_C"
+   },
+   {
+    "rule": "PC403",
+    "passed": true,
+    "severity": "error",
+    "subject": "U",
+    "message": "U: all values finite"
+   },
+   {
+    "rule": "PC502",
+    "passed": true,
+    "severity": "warning",
+    "subject": "U",
+    "message": "U in m/s"
+   },
+   {
+    "rule": "PC503",
+    "passed": true,
+    "severity": "warning",
+    "subject": "U",
+    "message": "U: magnitudes plausible for m/s"
+   },
+   {
+    "rule": "PC403",
+    "passed": true,
+    "severity": "error",
+    "subject": "k",
+    "message": "k: all values finite"
+   },
+   {
+    "rule": "PC402",
+    "passed": true,
+    "severity": "error",
+    "subject": "k",
+    "message": "k within [0, inf] (non-negative by definition)"
+   },
+   {
+    "rule": "PC403",
+    "passed": true,
+    "severity": "error",
+    "subject": "nut",
+    "message": "nut: all values finite"
+   },
+   {
+    "rule": "PC402",
+    "passed": true,
+    "severity": "error",
+    "subject": "nut",
+    "message": "nut within [0, inf] (non-negative by definition)"
+   },
+   {
+    "rule": "PC403",
+    "passed": true,
+    "severity": "error",
+    "subject": "omega",
+    "message": "omega: all values finite"
+   },
+   {
+    "rule": "PC402",
+    "passed": true,
+    "severity": "error",
+    "subject": "omega",
+    "message": "omega within [0, inf] (non-negative by definition)"
+   },
+   {
+    "rule": "PC403",
+    "passed": true,
+    "severity": "error",
+    "subject": "p",
+    "message": "p: all values finite"
+   },
+   {
+    "rule": "PC502",
+    "passed": true,
+    "severity": "warning",
+    "subject": "p",
+    "message": "p in m2/s2"
+   },
+   {
+    "rule": "PC101",
+    "passed": true,
+    "severity": "error",
+    "subject": "mass",
+    "message": "volume flux through the boundary (from U): net -0.204 is 3.17e-04 of the total 645 (<= 0.001)"
+   },
+   {
+    "rule": "PC203",
+    "passed": false,
+    "severity": "warning",
+    "subject": "U@ground",
+    "message": "U on wall patch 'ground': max |U| = 60 (0.641 of the maximum velocity); declare it under [result.bc.ground] if the wall moves"
+   },
+   {
+    "rule": "PC203",
+    "passed": true,
+    "severity": "warning",
+    "subject": "U@ahmed",
+    "message": "U on wall patch 'ahmed': max |U| = 0 (0 of the maximum velocity)"
+   },
+   {
+    "rule": "PC102",
+    "passed": false,
+    "severity": "error",
+    "subject": "continuity",
+    "message": "divergence (div u = 0): relative RMS 0.0139 > 0.01; largest at cell 46565 (x=0.08785, y=0.1824, z=0.3659)"
+   }
+  ]
  }
 }

@@ -31,7 +31,7 @@ numbers attached.
 | `02_models.py` | builds the dataset, holds the measured slant sweep back, fits **A** and **B**, and measures both by k-fold cross-validation (the evidence the domain is built from) | minutes |
 | `03_reference_quality.py` | re-solves nothing: pairs the local runs with the committed campaign, measures the reference's own reproducibility, and calibrates the thresholds on the **reference's** residual level | minutes |
 | `04_scenarios.py` | the three decisions, and the fault campaign (five perturbations at five intensities) | minutes |
-| `04b_fallback.py` | optional: solves the design model C was asked about, adds the measurement as evidence, decides again | one CFD run |
+| `04b_fallback.py` | optional: solves the design model C was asked about, keeps the case, runs the physics linter on it, adds the measurement as evidence and decides again | one CFD run |
 | `05_visuals.py` | the 2-D figures and the Blender stills, from the same JSON | Blender for the 3-D stills |
 | `06_dashboard.py` | a local page: the three decisions side by side, the check table, and a query box that reruns the inference, the checks and the 3-D scene | — |
 | `07_video.py` | the film (main cut, short cut, 9:16, 1:1, GIF, thumbnail) | ffmpeg |
@@ -107,6 +107,15 @@ anywhere else.
 The comparison is one design, one geometry, one camera. What separates A from B is not how the field looks: both are
 smooth, both are plausible, and their streamlines differ by a few percent. What separates them is what the evidence
 says about them.
+
+**Then the fallback ran** (`04b_fallback.py`). Model C's design had never been measured, so the pipeline asked the
+solver for the number instead of guessing: the case was solved (307 s), sampled on the same lattice and
+put back into the domain. The measurement is CD 0.2716, the model had said 0.2687
+(1.1% off), and the verdict moved from *unverified* to
+**approved** — with the new run as the evidence that let it. The physics linter also ran on the case itself and found
+one warning (the moving road, which is the right boundary condition for this case and undeclared to the linter) and
+one error (the continuity residual of the solver's own field, 1.4 %, above the linter's 1 % default): the reference is
+checked by the same tool the predictions are, and it does not come out perfect either.
 
 ## The decisions the run forced
 

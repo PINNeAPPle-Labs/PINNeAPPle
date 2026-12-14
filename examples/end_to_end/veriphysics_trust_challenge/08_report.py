@@ -97,7 +97,9 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
             before = (fb.get("decision_before") or {}).get("state")
             after = (fb.get("decision_after") or {}).get("state")
             lint = fb.get("linter") or {}
-            lint_txt = (f"{lint.get('errors')} errors and {lint.get('warnings')} warnings"
+            bad = [o for o in lint.get("outcomes", []) if not o.get("passed")]
+            lint_txt = (f"{lint.get('errors')} errors and {lint.get('warnings')} warnings — "
+                        + "; ".join(f"<code>{o['rule']}</code> {o['message']}" for o in bad)
                         if lint.get("ran") else lint.get("reason", "not run"))
             fallback_html = (
                 "<h2>The fallback, executed</h2>"
@@ -253,8 +255,15 @@ def markdown(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
                       ""]
             lint = fb.get("linter") or {}
             if lint.get("ran"):
-                lines += [f"The physics linter ran on the case itself: {lint.get('errors')} errors, "
-                          f"{lint.get('warnings')} warnings.", ""]
+                bad = [o for o in lint.get("outcomes", []) if not o.get("passed")]
+                lines += [f"The physics linter ran on the case itself and found {lint.get('errors')} errors and "
+                          f"{lint.get('warnings')} warnings:", ""]
+                lines += [f"- `{o['rule']}` ({o['severity']}) {o['subject']}: {o['message']}" for o in bad]
+                lines += ["", "Both are properties of the reference as solved, not of the surrogate: the moving road "
+                              "is a wall that moves (declared for this case, undeclared to the linter), and the "
+                              "continuity residual of a 450-iteration steady RANS field is 1.4 %, above the linter's "
+                              "1 % default. A reference nobody can check is not a reference, and this one reports "
+                              "against itself.", ""]
             elif lint:
                 lines += [f"The physics linter did not run on the case: {lint.get('reason', '')}.", ""]
         else:

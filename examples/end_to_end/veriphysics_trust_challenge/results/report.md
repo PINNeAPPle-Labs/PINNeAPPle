@@ -89,7 +89,12 @@ missing evidence for: reference_field, reference_drag, validated_domain
 
 Model C was asked about a design nobody had measured, and the answer came back **UNVERIFIED**. The pipeline asked the solver for the number instead of guessing: the case was solved (307 s of wall clock), sampled on the same lattice, and the contract was asked again with the new evidence in the domain. CD 0.2687 against a measured 0.2716; the verdict became **APPROVED**.
 
-The physics linter did not run on the case: AttributeError: 'Outcome' object has no attribute 'ok'.
+The physics linter ran on the case itself and found 1 errors and 1 warnings:
+
+- `PC203` (warning) U@ground: U on wall patch 'ground': max |U| = 60 (0.641 of the maximum velocity); declare it under [result.bc.ground] if the wall moves
+- `PC102` (error) continuity: divergence (div u = 0): relative RMS 0.0139 > 0.01; largest at cell 46565 (x=0.08785, y=0.1824, z=0.3659)
+
+Both are properties of the reference as solved, not of the surrogate: the moving road is a wall that moves (declared for this case, undeclared to the linter), and the continuity residual of a 450-iteration steady RANS field is 1.4 %, above the linter's 1 % default. A reference nobody can check is not a reference, and this one reports against itself.
 
 ## The reference's own reproducibility
 

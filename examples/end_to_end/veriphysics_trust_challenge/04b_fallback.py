@@ -37,7 +37,8 @@ def _linter(case_dir: str) -> dict:
         from pinneapple_check import run as lint
 
         report = lint([case_dir])
-        outcomes = [{"rule": o.rule, "ok": o.ok, "message": o.message} for o in report.outcomes]
+        outcomes = [{"rule": o.rule, "passed": bool(o.passed), "severity": o.severity,
+                     "subject": o.subject, "message": o.message} for o in report.outcomes]
         return {"ran": True, "errors": len(report.errors), "warnings": len(report.warnings),
                 "outcomes": outcomes}
     except Exception as e:  # noqa: BLE001 - a linter that cannot run is reported, not hidden

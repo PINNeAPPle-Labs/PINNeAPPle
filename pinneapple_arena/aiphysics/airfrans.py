@@ -16,8 +16,11 @@ before anyone models them:
   204.2), which is what an incidence-dependent flow looks like: normalisation has to be per case or per feature, never
   one global constant;
 * the airfoil's name encodes numbers -- ``airFoil2D_SST_36.622_11.319_3.941_5.424_1.0_16.283`` -- and the second one
-  is the angle of attack (checked against ``training.csv`` for the whole split). The meaning of the other five is not
-  published on the platform's pages, so :func:`airfoil_parameters` returns them as a tuple and names nothing.
+  is the angle of attack (checked against ``training.csv`` for the whole split). The meaning of the rest is not
+  published on the platform's pages, so :func:`airfoil_parameters` returns them as a tuple and names nothing;
+* **the number of them is not fixed**: 111 cases carry six values and 89 carry five, the six-value ones adding a
+  ``1.0`` before the last. A model taking them as a fixed-width vector therefore has to pad or drop, and this module
+  does neither -- it returns the two lengths as published instead of inventing a missing value.
 
     from pinneapple_arena.aiphysics.airfrans import read_pack, load_case
 
@@ -149,9 +152,10 @@ class CaseFields:
 def airfoil_parameters(name: str) -> tuple[float, ...]:
     """The numbers the release encodes in an airfoil name, as published, with no meaning attached.
 
-    ``airFoil2D_SST_36.622_11.319_3.941_5.424_1.0_16.283`` -> six floats. The second one is the angle of attack on
-    every case of the scarce split (checked against ``training.csv``); the other five have no published meaning, so
-    nothing here names them.
+    ``airFoil2D_SST_36.622_11.319_3.941_5.424_1.0_16.283`` -> six floats, and a five-value name returns five. The
+    second one is the angle of attack on every case of the scarce split (checked against ``training.csv``); the others
+    have no published meaning, so nothing here names them, and the lengths are not normalised: 111 cases of the split
+    carry six and 89 carry five.
     """
     parts = name.split("_")
     values: list[float] = []

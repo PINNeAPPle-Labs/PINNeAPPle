@@ -67,8 +67,16 @@ def test_airfoil_parameters_returns_the_numbers_and_names_nothing():
     parameters = airfoil_parameters("airFoil2D_SST_36.622_11.319_3.941_5.424_1.0_16.283")
     assert parameters == (36.622, 11.319, 3.941, 5.424, 1.0, 16.283)
     assert parameters[1] == pytest.approx(11.319), "the second value is the angle of attack"
+    assert airfoil_parameters("airFoil2D_SST_58.831_-3.563_2.815_4.916_10.078") == (58.831, -3.563, 2.815, 4.916,
+                                                                                    10.078)
     with pytest.raises(PackError, match="no numeric parameters"):
         airfoil_parameters("airFoil2D_SST")
+
+
+def test_the_parameter_count_is_not_fixed_across_the_split(tmp_path):
+    # the real split has 111 names with six values and 89 with five; the reader keeps the two lengths as published
+    assert len(airfoil_parameters("airFoil2D_SST_36.622_11.319_3.941_5.424_1.0_16.283")) == 6
+    assert len(airfoil_parameters("airFoil2D_SST_58.831_-3.563_2.815_4.916_10.078")) == 5
 
 
 def test_read_pack_indexes_the_split_without_opening_a_mesh(tmp_path):

@@ -311,7 +311,9 @@ def generate_part(requirements: str | Mapping[str, Any], *,
 
 def _run_variants(result: GenerationResult, n: int, *, seed: int, out_dir: Path | None,
                   formats: tuple[str, ...], interference_tolerance: float) -> None:
-    assert result.spec is not None
+    if result.spec is None:                                   # only reached with an approved specification
+        result.variants_skipped = "not generated -- there is no approved specification to vary"
+        return
     try:
         samples = sample_variants(result.spec, n, seed=seed)
     except ValueError as exc:

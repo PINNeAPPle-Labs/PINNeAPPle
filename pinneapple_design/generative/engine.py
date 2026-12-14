@@ -312,11 +312,13 @@ def generate_part(requirements: str | Mapping[str, Any], *,
         return result
 
     result.status = "approved"
-    if out_dir is not None:
-        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
+    # the variants run before the report is written: the report is the record of the run, and a record that does not
+    # list the family it produced is the wrong half of an audit trail
     if variants > 0:
         _run_variants(result, variants, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
                       formats=formats, interference_tolerance=interference_tolerance)
+    if out_dir is not None:
+        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
     return result
 
 
@@ -337,10 +339,10 @@ def generate_variants(spec: GeometrySpec, n: int, *, seed: int = 0, out_dir: str
                                    feedback="" if verdict.approved else verdict.feedback()))
     if not verdict.approved:
         return result
-    if out_dir is not None:
-        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
     _run_variants(result, n, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
                   formats=formats, interference_tolerance=interference_tolerance)
+    if out_dir is not None:
+        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
     return result
 
 

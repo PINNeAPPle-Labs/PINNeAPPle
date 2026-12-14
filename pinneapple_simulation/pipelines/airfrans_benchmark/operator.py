@@ -267,13 +267,13 @@ def write_priors(store: str, case_ids: Sequence[str], spec: OperatorSpec | None 
 
 #: what a training or inference batch carries, in the order :func:`case_tensors` moves it to the device
 BATCH_KEYS = ("tokens", "query", "prior", "points", "first", "second", "freestream", "target", "weight", "slope",
-              "wall")
+              "wall", "has_slope")
 
 #: the keys that are per *node* (everything else in :data:`BATCH_KEYS` is per case or per panel and is never sampled)
 NODE_KEYS = ("query", "prior", "points", "target", "weight", "slope", "wall")
 
 #: the keys that describe the case itself: its boundary, its freestream, its panel endpoints
-CASE_KEYS = ("tokens", "first", "second", "freestream")
+CASE_KEYS = ("tokens", "first", "second", "freestream", "has_slope")
 
 
 def _case_inputs(store: str, case_id: str, spec: OperatorSpec,
@@ -304,13 +304,16 @@ def _case_inputs(store: str, case_id: str, spec: OperatorSpec,
         where[on_wall] += spec.wall_clearance * chord(airfoil) * take[on_wall, 3:5]
     wall = take[:, 5] > 0.5
     slope_truth = np.zeros((len(take), 2), np.float32)
+    has_slope = 0.0
     if spec.wall_store and os.path.exists(os.path.join(spec.wall_store, f"{case_id}.npz")):
         with np.load(os.path.join(spec.wall_store, f"{case_id}.npz")) as wall_data:
             stored = np.asarray(wall_data["slope"], float)
         if len(stored) == len(features):
             slope_truth = stored[indices].astype(np.float32)
+            has_slope = 1.0
     return {"tokens": tokens, "query": point_features(take, airfoil).astype(np.float32), "prior": prior,
             "slope": slope_truth, "wall": wall.astype(np.float32),
+            "has_slope": np.array([has_slope], np.float32),
             "points": where.astype(np.float32),
             "first": first.astype(np.float32), "second": second.astype(np.float32),
             "freestream": (take[0, 6:8] / max(inlet, 1e-6)).astype(np.float32),

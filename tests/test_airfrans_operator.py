@@ -167,3 +167,31 @@ def test_the_prior_sidecar_is_written_once_and_read_back_unchanged(tmp_path):
     direct = panel_prior(features, airfoil, panels=32, wall_clearance=spec.wall_clearance)
     cached = _case_inputs(str(root), names[0], spec)["prior"]
     assert np.allclose(cached, direct, atol=1e-6)
+
+
+def test_the_wall_store_slope_reaches_the_sample_and_supervises_the_readout(tmp_path):
+    """The slope truth is per surface node, in the store's own order, and the loss reads it only on the wall."""
+    from pinneapple_simulation.pipelines.airfrans_benchmark.operator import _case_inputs
+
+    root = tmp_path / "store"
+    root.mkdir()
+    names = _write_store(str(root))
+    wall_store = tmp_path / "wall-store"
+    wall_store.mkdir()
+    for index, name in enumerate(names):
+        with np.load(root / f"{name}.npz") as data:
+            size, wall = len(data["features"]), data["features"][:, 5] > 0.5
+        slope = np.zeros((size, 2))
+        slope[wall] = [1.5e-3 * (index + 1), -0.5e-3 * (index + 1)]
+        np.savez_compressed(wall_store / f"{name}.npz", slope=slope, forces=np.zeros(3))
+    spec = op.OperatorSpec(panels=32, wall_store=str(wall_store), slope_weight=1.0)
+    item = _case_inputs(str(root), names[0], spec)
+    with np.load(root / f"{names[0]}.npz") as data:
+        wall = data["features"][:, 5] > 0.5
+    assert np.allclose(item["slope"][wall], [1.5e-3, -0.5e-3])
+    assert np.allclose(item["slope"][~wall], 0.0)
+    small = op.OperatorSpec(panels=32, hidden=16, heads=2, boundary_layers=1, width=32, depth=1,
+                            points_per_case=128, cases_per_step=1, epochs=2, wall_weight=1.0,
+                            wall_store=str(wall_store), slope_weight=1.0)
+    record = op.train_operator(str(root), names[:2], names[2:], str(tmp_path / "run"), small, device="cpu")
+    assert record["slope_weight"] == 1.0 and np.isfinite(record["final_val_mse"])

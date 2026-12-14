@@ -73,6 +73,8 @@ class OperatorSpec:
     wall_clearance: float = 1e-6
     wall_layer: float = 5e-5
     slope_prior: bool = True
+    slope_weight: float = 0.0
+    wall_store: str = ""
     grad_clip: float = 1.0
     seed: int = 0
 
@@ -180,7 +182,8 @@ class BoundaryOperator(nn.Module):
         self.correction_scale = nn.Parameter(torch.tensor(-4.0))
 
     def forward(self, tokens: torch.Tensor, query: torch.Tensor, prior: torch.Tensor, first: torch.Tensor,
-                second: torch.Tensor, freestream: torch.Tensor, points: torch.Tensor | None = None) -> torch.Tensor:
+                second: torch.Tensor, freestream: torch.Tensor, points: torch.Tensor | None = None,
+                heads: bool = False):
         hidden = self.encoder(self.embed(tokens)[None, :, :])[0]
         strengths = self.strength(hidden)
         where = query[:, :2] if points is None else points
@@ -204,7 +207,8 @@ class BoundaryOperator(nn.Module):
         distance = query[:, 2]
         weight = wall_layer_profile(distance, float(self.spec.wall_layer))[:, None]
         velocity = weight * outer + (1.0 - weight) * slope * distance[:, None]
-        return torch.cat([velocity, pressure + residual[:, 2:3]], dim=1)
+        prediction = torch.cat([velocity, pressure + residual[:, 2:3]], dim=1)
+        return {"prediction": prediction, "slope": slope} if heads else prediction
 
 
 def prior_sidecar(store: str, case_id: str) -> str:
@@ -261,7 +265,8 @@ def write_priors(store: str, case_ids: Sequence[str], spec: OperatorSpec | None 
 
 
 #: what a training or inference batch carries, in the order :func:`case_tensors` moves it to the device
-BATCH_KEYS = ("tokens", "query", "prior", "points", "first", "second", "freestream", "target", "weight")
+BATCH_KEYS = ("tokens", "query", "prior", "points", "first", "second", "freestream", "target", "weight", "slope",
+              "wall")
 
 
 def _case_inputs(store: str, case_id: str, spec: OperatorSpec,
@@ -290,7 +295,15 @@ def _case_inputs(store: str, case_id: str, spec: OperatorSpec,
     on_wall = take[:, 5] > 0.5
     if on_wall.any():
         where[on_wall] += spec.wall_clearance * chord(airfoil) * take[on_wall, 3:5]
+    wall = take[:, 5] > 0.5
+    slope_truth = np.zeros((len(take), 2), np.float32)
+    if spec.wall_store and os.path.exists(os.path.join(spec.wall_store, f"{case_id}.npz")):
+        with np.load(os.path.join(spec.wall_store, f"{case_id}.npz")) as wall_data:
+            stored = np.asarray(wall_data["slope"], float)
+        if len(stored) == len(features):
+            slope_truth = stored[indices].astype(np.float32)
     return {"tokens": tokens, "query": point_features(take, airfoil).astype(np.float32), "prior": prior,
+            "slope": slope_truth, "wall": wall.astype(np.float32),
             "points": where.astype(np.float32),
             "first": first.astype(np.float32), "second": second.astype(np.float32),
             "freestream": (take[0, 6:8] / max(inlet, 1e-6)).astype(np.float32),
@@ -318,10 +331,20 @@ def _even_indices(store: str, case_id: str, count: int) -> np.ndarray:
 
 
 def _loss(model: BoundaryOperator, batch: dict[str, Any]) -> torch.Tensor:
-    prediction = model(batch["tokens"], batch["query"], batch["prior"], batch["first"], batch["second"],
-                       batch["freestream"], batch["points"])
-    error = ((prediction - batch["target"]) ** 2).mean(dim=1) * batch["weight"]
-    return error.sum() / batch["weight"].sum()
+    heads = model(batch["tokens"], batch["query"], batch["prior"], batch["first"], batch["second"],
+                  batch["freestream"], batch["points"], heads=True)
+    error = ((heads["prediction"] - batch["target"]) ** 2).mean(dim=1) * batch["weight"]
+    total = error.sum() / batch["weight"].sum()
+    weight = float(getattr(model.spec, "slope_weight", 0.0))
+    on_wall = batch["wall"] > 0.5
+    if weight and bool(on_wall.any()):
+        # the slope has rms 26 500 and median 6 500 on the release, so a floor on the rms turns this into a
+        # tail-weighted MSE; the per-case median is the only floor of the five measured that keeps improving
+        truth = batch["slope"][on_wall]
+        predicted = heads["slope"][on_wall]
+        floor = torch.linalg.vector_norm(truth, dim=1).median().clamp_min(1e-6)
+        total = total + weight * (((predicted - truth) / floor) ** 2).sum(dim=1).mean()
+    return total
 
 
 def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str], out_dir: str,

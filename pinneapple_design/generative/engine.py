@@ -57,7 +57,9 @@ def system_prompt() -> str:
     """The instructions the model works under, generated from the IR so they cannot describe an operation that
     does not exist (or omit one that does)."""
     return f"""You design a mechanical part for the PINNeAPPle CAD kernel. You never write code, and you never write \
-CAD; you fill in one JSON object, and fifteen checked operations build it.
+CAD; you fill in one JSON object, and the checked operations below build it. Keep that object small: it is an \
+answer, not an essay, and a long answer is cut off by the endpoint before it ends (measured: about 2.8k output \
+tokens on a gateway in front of Claude, thinking included).
 
 OPERATIONS (the only names the kernel accepts, with the only arguments each takes):
 {vocabulary_prompt()}
@@ -68,8 +70,8 @@ Rules, all enforced -- an answer that breaks one is refused with the reason and 
 1. Every dimension is either a number in millimetres or the exact name of a parameter you declare. Never an \
 expression, never a variable you did not declare.
 2. Dimensions that the request leaves open: choose a defensible value, and write the requirement that is missing \
-and the assumption you made in "missing" -- one short sentence each. Do not invent an engineering requirement \
-without saying so there.
+and the assumption you made in "missing" -- one short clause each, at most five lines for the whole answer, no \
+restating of the request. Do not invent an engineering requirement without saying so there.
 3. Constraints are strings over the measurements above that the finished part must satisfy, written from the \
 request (a length, a diameter, an envelope). Only add one you can justify from the requirements. Do not write a \
 constraint that only restates a parameter, and do not write "volume > 0" (the gate always checks the solid).
@@ -79,8 +81,9 @@ component -- never guess its coordinates. Repetition is a pattern operation, nev
 5. Give ranges (low/high) only to parameters the request implies a family for -- a series of lengths, a set of \
 diameters. A range must contain the value. Without a range a parameter never moves in a variant.
 
-Answer with a single JSON object and nothing else, of exactly this shape:
-{{"parameters": {{"name": {{"value": 600, "unit": "mm", "low": 550, "high": 650, "quote": "the words it came from"}}}},
+Answer with a single JSON object and nothing else, of exactly this shape ("quote" is optional and must be a few \
+words, never a sentence copied from the request; leave it out when in doubt):
+{{"parameters": {{"name": {{"value": 600, "unit": "mm", "low": 550, "high": 650, "quote": "600 mm shell"}}}},
   "components": {{"shell": {{"op": "tube", "outer_diameter": "shell_od", "inner_diameter": "shell_id", \
 "height": "shell_length"}}}},
   "constraints": ["bbox_x <= 3200"],
@@ -227,11 +230,23 @@ def _ask(assist, prompt: str, system: str, *, temperature: float | None, max_tok
     dozen parameters and three components does not fit in it. Measured on a gateway in front of Claude, a 1024-token
     cap returned the ``parameters`` object and stopped, which the validator then refused as "neither part nor
     components" -- a refusal that costs an attempt and hides the real cause.
+
+    The answer is asked for as **text**, not through the provider layer's JSON tool, and parsed here. Measured on the
+    same gateway: with the tool offered, the model answered with the ``parameters`` object alone (1633 characters, no
+    tool call at all); asked for the same object in text with the same prompt, it returned the whole specification
+    (1565 characters, three components, five assumptions) and it validated on the first attempt. The tool was adding
+    a loss without adding a check -- the IR is the check, and it runs on whatever comes back.
     """
     try:
-        answer = assist.ask(prompt, system, "pinneapple_design.generative", temperature=temperature,
-                            max_tokens=max_tokens)
-    except Exception as exc:  # noqa: BLE001 -- a transport failure or an unparsable answer: report, do not crash
+        raw = assist.ask_text(prompt, system, "pinneapple_design.generative", temperature=temperature,
+                              max_tokens=max_tokens)
+    except Exception as exc:  # noqa: BLE001 -- a transport failure is a refused attempt, not a crash
+        return None, f"the endpoint did not answer: {type(exc).__name__}: {exc}"
+    from pinneapple_llm.assist import parse_json_object
+
+    try:
+        answer = parse_json_object(raw)
+    except Exception as exc:  # noqa: BLE001 -- an answer that is not JSON is a refusal with a reason
         return None, f"the answer could not be read as JSON: {type(exc).__name__}: {exc}"
     if not isinstance(answer, Mapping):
         return None, f"the answer was not a JSON object (got {type(answer).__name__})"
@@ -250,7 +265,9 @@ def generate_part(requirements: str | Mapping[str, Any], *,
                   out_dir: str | Path | None = None,
                   formats: tuple[str, ...] = ("step", "stl"),
                   temperature: float | None = None,
-                  max_tokens: int = 8192,
+                  max_tokens: int = 20000,
+                  stl_tolerance: float = 0.05,
+                  stl_angular_tolerance: float = 0.1,
                   interference_tolerance: float = 1e-3) -> GenerationResult:
     """Generate a part from requirements: draft, validate, build, gate, repair, then variants.
 
@@ -261,7 +278,15 @@ def generate_part(requirements: str | Mapping[str, Any], *,
     ``variants`` > 0 samples the parameters that carry a range (no further model call) and builds and gates each;
     ``out_dir`` writes ``part_<component>.step``/``.stl``, ``spec.json``, ``measurements.json`` and ``report.json``.
     ``max_tokens`` is the room the answer gets, and it defaults well above the provider layer's 1024: a specification
-    that does not fit comes back cut in half and is refused for the wrong reason.
+    that does not fit comes back cut in half and is refused for the wrong reason. On a model that thinks, this is the
+    budget for the thinking *and* the answer, which is why this is not the provider layer's 1024 -- measured on the
+    gateway: at 8192 the first two attempts of a three-component assembly ran out of room and only the third, shorter
+    repair, came back. It is 20000 and not more because the Anthropic SDK refuses a non-streaming request whose
+    ``max_tokens`` it expects to take over ten minutes (24000 is refused, 20000 passes); streaming would lift that
+    ceiling and is not what this layer does. ``stl_tolerance`` is the density of the STL the run writes: 0.05 mm by
+    default, and ``stl_angular_tolerance`` the angular one. Both are worth raising for a part that has to travel to a
+    browser, and on a swept circular section it is the **angular** one that decides: the eight-turn coil below is
+    15 MB at 0.1 rad and 2 MB at 0.3 rad, with the linear tolerance making no difference at all (measured).
     """
     if max_repair_attempts < 0:
         raise ValueError("max_repair_attempts cannot be negative")
@@ -316,14 +341,17 @@ def generate_part(requirements: str | Mapping[str, Any], *,
     # list the family it produced is the wrong half of an audit trail
     if variants > 0:
         _run_variants(result, variants, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
-                      formats=formats, interference_tolerance=interference_tolerance)
+                      formats=formats, interference_tolerance=interference_tolerance,
+                      stl_tolerance=stl_tolerance, stl_angular_tolerance=stl_angular_tolerance)
     if out_dir is not None:
-        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
+        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part", tolerance=stl_tolerance,
+                                  angular_tolerance=stl_angular_tolerance)
     return result
 
 
 def generate_variants(spec: GeometrySpec, n: int, *, seed: int = 0, out_dir: str | Path | None = None,
-                      formats: tuple[str, ...] = ("step", "stl"),
+                      formats: tuple[str, ...] = ("step", "stl"), stl_tolerance: float = 0.05,
+                      stl_angular_tolerance: float = 0.1,
                       interference_tolerance: float = 1e-3) -> GenerationResult:
     """The family of an **already approved** specification: no model call, the nominal part built and gated again.
 
@@ -340,14 +368,17 @@ def generate_variants(spec: GeometrySpec, n: int, *, seed: int = 0, out_dir: str
     if not verdict.approved:
         return result
     _run_variants(result, n, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
-                  formats=formats, interference_tolerance=interference_tolerance)
+                  formats=formats, interference_tolerance=interference_tolerance, stl_tolerance=stl_tolerance,
+                  stl_angular_tolerance=stl_angular_tolerance)
     if out_dir is not None:
-        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
+        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part", tolerance=stl_tolerance,
+                                  angular_tolerance=stl_angular_tolerance)
     return result
 
 
 def _run_variants(result: GenerationResult, n: int, *, seed: int, out_dir: Path | None,
-                  formats: tuple[str, ...], interference_tolerance: float) -> None:
+                  formats: tuple[str, ...], interference_tolerance: float, stl_tolerance: float = 0.05,
+                  stl_angular_tolerance: float = 0.1) -> None:
     if result.spec is None:                                   # only reached with an approved specification
         result.variants_skipped = "not generated -- there is no approved specification to vary"
         return
@@ -370,15 +401,18 @@ def _run_variants(result: GenerationResult, n: int, *, seed: int, out_dir: Path 
                          volume=build.measurements.get("volume", 0.0), verdict=verdict.to_dict())
         if out_dir is not None and verdict.approved:
             run.artifacts = export_build(build, out_dir / "variants" / f"variant-{index:03d}", formats=formats,
-                                         stem=f"variant-{index:03d}")
+                                         stem=f"variant-{index:03d}", tolerance=stl_tolerance,
+                                         angular_tolerance=stl_angular_tolerance)
         result.variants.append(run)
 
 
-def _write(result: GenerationResult, out: Path, *, formats: tuple[str, ...], stem: str) -> dict[str, str]:
+def _write(result: GenerationResult, out: Path, *, formats: tuple[str, ...], stem: str,
+           tolerance: float = 0.05, angular_tolerance: float = 0.1) -> dict[str, str]:
     out.mkdir(parents=True, exist_ok=True)
     written: dict[str, str] = {}
     assert result.build is not None and result.spec is not None
-    geometry = export_build(result.build, out, formats=formats, stem=stem)
+    geometry = export_build(result.build, out, formats=formats, stem=stem, tolerance=tolerance,
+                            angular_tolerance=angular_tolerance)
     written.update(geometry)
     spec_path = out / "spec.json"
     spec_path.write_text(result.spec.json(), encoding="utf-8")

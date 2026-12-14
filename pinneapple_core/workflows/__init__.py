@@ -50,7 +50,7 @@ from .adapters import (
     get_adapter,
     register_adapter,
 )
-from .dag import Step, Workflow, WorkflowError, fill, workflow_from_cases
+from .dag import TYPES, Step, Workflow, WorkflowError, check_outputs, fill, workflow_from_cases
 from .datasets import dataset_from_run, id_column_of, read_cases
 from .engine import STATES, WorkflowRunner, step_hash
 from .events import EVENT_KINDS, EventStream, OtlpExporter, read_events, to_otlp
@@ -81,7 +81,7 @@ __all__ = [
     "BATCH_PROVIDERS", "register_batch_provider", "EventStream", "EVENT_KINDS", "read_events", "to_otlp",
     "OtlpExporter", "Adapter", "StepContext", "StepFailed", "StepCancelled", "CommandAdapter", "PythonAdapter",
     "OpenFOAMAdapter", "CalculiXAdapter", "ADAPTERS", "register_adapter", "get_adapter", "dataset_from_run",
-    "read_cases", "id_column_of", "TEMPLATES", "Template",
+    "read_cases", "id_column_of", "TEMPLATES", "Template", "TYPES", "check_outputs",
 ]
 
 

@@ -32,7 +32,7 @@ from typing import Any
 
 from ..service.db import LocalDB, transaction
 from .adapters import StepCancelled, StepContext, StepFailed, get_adapter
-from .dag import Step, Workflow
+from .dag import Step, Workflow, check_outputs
 from .events import EventStream, MeteredExecutor, dag_hash, event_file, host_name, tail_of
 from .executors import get_executor
 
@@ -395,7 +395,7 @@ class WorkflowRunner:
                 if not ok:
                     raise StepFailed(why)
                 ctx = StepContext(run_id, step, workdir, executor, upstream, log, should_stop, attempt)
-                outputs = adapter.run(ctx)
+                outputs = check_outputs(step, adapter.run(ctx))   # declared ports, enforced here
                 json.dumps(outputs, default=_jsonable)
             except StepCancelled:
                 now = time.time()

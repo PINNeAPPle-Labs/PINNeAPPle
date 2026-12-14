@@ -20,9 +20,48 @@ from typing import Any
 
 _ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.\-]*$")
 
+#: The types a step may declare for the outputs it produces. Declaring one makes the port a contract:
+#: the runner checks every declared name is present and of that type before the step counts as done,
+#: so a downstream step cannot read a key that quietly changed shape. ``bool`` is excluded from
+#: ``number`` on purpose -- ``True`` is not a measurement.
+TYPES: dict[str, tuple[type, ...]] = {
+    "string": (str,),
+    "number": (int, float),
+    "bool": (bool,),
+    "list": (list, tuple),
+    "dict": (dict,),
+    "file": (str, Path),
+}
+
 
 class WorkflowError(ValueError):
-    """The workflow is not a valid DAG (unknown step, duplicate id, cycle)."""
+    """The workflow is not a valid DAG (unknown step, duplicate id, cycle, undeclared output type)."""
+
+
+def check_outputs(step: Step, outputs: Any) -> dict[str, Any]:
+    """Enforce the outputs a step declared. A step that declares nothing is not checked.
+
+    Returns the outputs unchanged so the caller can chain it. A declared port that is missing or
+    of the wrong type raises: the alternative is a downstream step reading a value that is not
+    there, which fails later and further from the cause.
+    """
+    if not step.produces:
+        return outputs
+    if not isinstance(outputs, dict):
+        raise WorkflowError(f"step {step.id!r} declares outputs {sorted(step.produces)} but returned "
+                            f"{type(outputs).__name__}, not a mapping")
+    problems = []
+    for name, kind in step.produces.items():
+        if name not in outputs:
+            problems.append(f"{name!r} is missing")
+            continue
+        value = outputs[name]
+        allowed = TYPES[kind]
+        if (kind == "number" and isinstance(value, bool)) or not isinstance(value, allowed):
+            problems.append(f"{name!r} is {type(value).__name__}, declared {kind!r}")
+    if problems:
+        raise WorkflowError(f"step {step.id!r} did not honour its declared outputs: " + "; ".join(problems))
+    return outputs
 
 
 @dataclass
@@ -37,6 +76,7 @@ class Step:
     timeout: float | None = None
     inputs: list[str] = field(default_factory=list)          # files whose content enters the step's hash
     group: str = ""                                          # e.g. the case id of a per-case step
+    produces: dict[str, str] = field(default_factory=dict)   # output name -> TYPES key; empty: unchecked
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -79,6 +119,10 @@ class Workflow:
                 raise WorkflowError(f"step {s.id!r} needs unknown steps {missing}")
             if s.retries < 0:
                 raise WorkflowError(f"step {s.id!r}: retries must be >= 0")
+            unknown = sorted({t for t in s.produces.values() if t not in TYPES})
+            if unknown:
+                raise WorkflowError(f"step {s.id!r} declares output types {unknown}; known types are "
+                                    f"{sorted(TYPES)}")
         self.order()
 
     def order(self) -> list[str]:

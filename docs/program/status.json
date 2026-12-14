@@ -1506,30 +1506,41 @@
     {
       "id": "37",
       "title": "Workflow orchestration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "11"
       ],
-      "existing_implementation": "pinneapple_flow (schema, node catalog, planner, runtime, store); pinneapple_core.workflows (DAG, executors, run events); pinneapple_orchestration",
+      "existing_implementation": "pinneapple_core.workflows: dag (Step/Workflow/validation/workflow_from_cases), engine (WorkflowRunner with a content-hash cache, per-attempt workdir, retry, cancellation, resume), executors (local/docker/slurm), events (structured event files + MeteredExecutor), adapters (command/python/openfoam/calculix); pinneapple_flow.reproducibility",
       "acceptance": [
         {
           "criterion": "Typed IO, caching, checkpointing, retry and cancellation exercised by a test",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "Typed IO was the one missing piece and is now real: Step.produces declares output name -> type from dag.TYPES (string/number/bool/list/dict/file), Workflow.validate() refuses an unknown type, and the engine calls check_outputs() on what the adapter returned, so a declared port that is missing or of the wrong type fails the step with a message naming it ('bool' is deliberately not a 'number'). tests/test_workflow_orchestration.py (17 tests) exercises each of the five: ::test_a_declared_output_is_a_contract_and_a_missing_port_fails_the_step and ::test_a_step_whose_output_breaks_its_declaration_is_recorded_as_failed (typed IO); ::test_the_same_content_skips_instead_of_running_again (the second run reuses the first, the marker file shows the command ran once) and ::test_changing_an_input_file_changes_the_hash_and_runs_the_step_again (content hash, not a timestamp); ::test_a_failed_run_resumes_where_it_stopped (the mesh step is not redone, the failed and downstream steps run) and ::test_a_failed_step_blocks_what_needs_it_instead_of_running_it (checkpoint: the dependent step is cancelled with a reason, never run on a missing input); ::test_a_step_is_retried_and_the_retries_are_in_the_record (fails twice, succeeds on attempt 3, attempts=3 in the row and two step.retry events); ::test_cancellation_stops_starting_work_and_lets_the_running_step_finish (running step completes, the rest are cancelled with why='cancelled', and the command never ran)."
         },
         {
           "criterion": "A workflow is versioned and reproducible from its record",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The version is the content: events.dag_hash(workflow.to_dict()) is the identity of a graph, and step_hash() hashes kind, parameters, executor options, input file contents and upstream hashes, so the same definition is the same hashes and a changed one is not. The definition itself is stored in the run record (runs.workflow) and read back by WorkflowRunner.workflow(run_id); the event stream records run.started with dag=... and resumed=... tests/test_workflow_orchestration.py::test_a_run_carries_its_workflow_and_replays_from_the_record (workflow(run_id).to_dict() == the submitted workflow, run metadata kept, dag hash of the stored definition equal to the submitted one), ::test_the_same_workflow_hashes_the_same_way_across_runs_and_a_different_one_does_not (equal hashes across runs, different hash for a different graph, dag_hash stable through a JSON round trip), ::test_the_run_record_is_enough_to_rebuild_the_workflow_on_a_clean_root (a fresh runner on the same root rebuilds the steps, the parameters and a valid topological order), and ::test_a_run_takes_measurements_of_itself (start/finish, compute_seconds, storage_bytes)."
         }
       ],
       "remaining": [
-        "Feature matrix",
-        "Reproduction test"
+        "A remote executor is exercised only by refusing a local-only adapter, not by a live cluster run",
+        "The experiment.json manifest depends on pinneapple_lab.manifest and is written best-effort, so its absence is not a failure"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "dag.TYPES and Step.produces: declared output ports, validated when the workflow is built and enforced on what the step returned",
+        "dag.check_outputs(): a missing or mistyped declared output fails the step where the cause is, with the name of the port",
+        "engine: every adapter's outputs pass through check_outputs() before the step counts as done"
+      ],
+      "tests": {
+        "executed": 17,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "38",

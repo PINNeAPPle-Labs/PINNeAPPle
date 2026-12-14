@@ -36,6 +36,15 @@ from .features import (
 )
 from .identity import CaseIdentity, air_properties, truth_forces, truth_profiles
 from .model import CoordinateNet, WallAwareNet, flat_plate_slope, physics_loss, wall_layer_profile
+from .operator import (
+                    BoundaryOperator,
+                    OperatorSpec,
+                    contour_segments,
+                    predict_operator,
+                    segment_tokens,
+                    source_vortex_velocity,
+                    train_operator,
+)
 from .panel import (
                     PANEL_CHANNELS,
                     airfoil_contour,
@@ -85,4 +94,6 @@ __all__ = ["CampaignSpec", "campaign_from_dict", "run_campaign", "STAGES",
            "OfficialToolchain", "Step", "cross_check_domain_metrics",
            "WallTruthMissing", "wall_case_truth", "write_wall_store", "load_wall_case", "slope_from_wall_shear",
            "curve_coefficients", "curve_projection", "curve_features", "surface_rank",
-           "flat_plate_slope", "clip_wall_gradients"]
+           "flat_plate_slope", "clip_wall_gradients",
+           "OperatorSpec", "BoundaryOperator", "contour_segments", "segment_tokens", "source_vortex_velocity",
+           "train_operator", "predict_operator"]

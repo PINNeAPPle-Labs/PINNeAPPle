@@ -220,10 +220,17 @@ def _assist(llm, *, provider: str, model: str | None, api_key: str | None, base_
                      provider_kwargs={"base_url": resolved} if resolved else None)
 
 
-def _ask(assist, prompt: str, system: str, *, temperature: float | None):
-    """One call, returning ``(answer_or_None, error)``: an unreadable answer is a refused attempt, not a crash."""
+def _ask(assist, prompt: str, system: str, *, temperature: float | None, max_tokens: int | None = None):
+    """One call, returning ``(answer_or_None, error)``: an unreadable answer is a refused attempt, not a crash.
+
+    ``max_tokens`` matters more than it looks: the provider layer's own default is 1024, and a specification with a
+    dozen parameters and three components does not fit in it. Measured on a gateway in front of Claude, a 1024-token
+    cap returned the ``parameters`` object and stopped, which the validator then refused as "neither part nor
+    components" -- a refusal that costs an attempt and hides the real cause.
+    """
     try:
-        answer = assist.ask(prompt, system, "pinneapple_design.generative", temperature=temperature)
+        answer = assist.ask(prompt, system, "pinneapple_design.generative", temperature=temperature,
+                            max_tokens=max_tokens)
     except Exception as exc:  # noqa: BLE001 -- a transport failure or an unparsable answer: report, do not crash
         return None, f"the answer could not be read as JSON: {type(exc).__name__}: {exc}"
     if not isinstance(answer, Mapping):
@@ -243,6 +250,7 @@ def generate_part(requirements: str | Mapping[str, Any], *,
                   out_dir: str | Path | None = None,
                   formats: tuple[str, ...] = ("step", "stl"),
                   temperature: float | None = None,
+                  max_tokens: int = 8192,
                   interference_tolerance: float = 1e-3) -> GenerationResult:
     """Generate a part from requirements: draft, validate, build, gate, repair, then variants.
 
@@ -252,6 +260,8 @@ def generate_part(requirements: str | Mapping[str, Any], *,
 
     ``variants`` > 0 samples the parameters that carry a range (no further model call) and builds and gates each;
     ``out_dir`` writes ``part_<component>.step``/``.stl``, ``spec.json``, ``measurements.json`` and ``report.json``.
+    ``max_tokens`` is the room the answer gets, and it defaults well above the provider layer's 1024: a specification
+    that does not fit comes back cut in half and is refused for the wrong reason.
     """
     if max_repair_attempts < 0:
         raise ValueError("max_repair_attempts cannot be negative")
@@ -260,7 +270,7 @@ def generate_part(requirements: str | Mapping[str, Any], *,
     request = requirements_prompt(requirements)
     result = GenerationResult(status="rejected", requirements=request)
     prompt = request
-    answer, error = _ask(assist, prompt, system, temperature=temperature)
+    answer, error = _ask(assist, prompt, system, temperature=temperature, max_tokens=max_tokens)
 
     spec: GeometrySpec | None = None
     build: Build | None = None
@@ -295,7 +305,7 @@ def generate_part(requirements: str | Mapping[str, Any], *,
         if spec is not None or index > max_repair_attempts:
             break
         prompt = repair_prompt(answer if answer is not None else "(no answer)", attempt.feedback)
-        answer, error = _ask(assist, prompt, system, temperature=temperature)
+        answer, error = _ask(assist, prompt, system, temperature=temperature, max_tokens=max_tokens)
 
     result.spec, result.build, result.verdict = spec, build, verdict
     if spec is None:

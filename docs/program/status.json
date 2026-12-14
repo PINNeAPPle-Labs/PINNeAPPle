@@ -1031,7 +1031,7 @@
     {
       "id": "25",
       "title": "Unified Digital Twin API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "12",
         "20",
@@ -1041,32 +1041,30 @@
       "acceptance": [
         {
           "criterion": "create/update/predict/simulate/visualize/validate/save/load on one twin object",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The two halves of a twin were separate objects: DigitalTwin (a runtime state, fed by sensors) and TwinPackage (calibrated from a record, with a validity envelope). pinneapple_systems/digital_twin/api.py adds Twin, which holds one of each -- and no physics, filter or fit of its own -- and answers every verb by delegating to the half that can, refusing by name when the half is absent. DigitalTwin.feed() gives the update verb a public path (the one its streaming loop takes). tests/test_twin_lifecycle.py 9 tests: ::test_the_eight_verbs_answer_on_one_object runs create, update, predict, simulate, visualize, validate, save and load on one object and asserts each returned something real (a state, a prediction, three process steps with the plant's own arithmetic, a VTU and a PNG on disk, an envelope report, a file that loads back). ::test_a_verb_whose_half_is_absent_refuses_by_name covers all six refusals, and ::test_a_surrogate_is_not_presented_as_a_simulation keeps a fit from answering simulate()."
         },
         {
           "criterion": "A twin without CAD and without a neural network is a supported case",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.twin exposes the runtime twin, its monitor and its alert, as the same objects",
           "verified": true,
-          "evidence": "pinneapple/twin.py; tests/test_namespace_facades.py::test_the_twin_is_the_runtime_class"
+          "evidence": "The model is any callable taking the coordinate array, the process any callable taking the controls, and the package any structure the builder knows: nothing in the lifecycle imports a mesh, a scene or a torch module. tests/test_twin_lifecycle.py::test_a_twin_without_cad_and_without_a_neural_network_is_a_supported_case builds the runtime on a plain function, asserts it has no .parameters (so it is not a network), and runs update, predict (the function's own answer exactly), simulate, visualize and save/load on it. ::test_the_saved_file_is_a_named_format_and_a_foreign_one_is_refused records that the file is named and that a runtime is restored only with its model, because a twin file with code in it is a security problem."
         }
       ],
       "remaining": [
-        "create/update/predict/simulate/visualize/validate/save/load are not audited per twin class",
-        "A twin without CAD and without a neural network is supported by the pipe-loop twin, but no test asserts that path through the namespace"
+        "The pipe-loop and stirred-reactor twins are not driven through Twin yet; the runtime they use takes a model callable, not their process model"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.twin: the digital-twin runtime under the name a user types"
+        "digital_twin.api.Twin: one object holding a runtime twin, a calibrated package and a process model, with the eight verbs",
+        "each verb refuses by name when its half is missing, instead of returning an empty dict that reads like a pass",
+        "DigitalTwin.feed(observation): the update path of the streaming loop, callable directly",
+        "Twin.capabilities(): which of the eight verbs this object can answer, computed from what it holds",
+        "Twin.save/load: both halves in one named file; a runtime's model is code, so it must be passed back on load"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 9,
+        "passed": 9,
         "failed": 0,
         "skipped": 0
       }
@@ -1121,7 +1119,7 @@
     {
       "id": "27",
       "title": "Hierarchical and multiphysics twins",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "25",
         "33"
@@ -1130,32 +1128,30 @@
       "acceptance": [
         {
           "criterion": "Components compose through typed ports and preserve per-component validation evidence",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_simulation/multiphysics/components.py: Port declares name, quantity, unit and direction, and Port.matches() says why two cannot be joined; Component carries its ports, its own step and its evidence; System.check() refuses a quantity or unit mismatch, an out-to-out connection and an input nobody feeds, and records the outputs nobody uses; System.order() steps producers before consumers and refuses a cycle. System.evidence() hands each component's record back untouched and keyed by component, and System.validated() says which components have one -- composition validates nothing. tests/test_multiphysics_components.py 15 tests, including ::test_matching_ports_compose_and_a_quantity_mismatch_is_refused_by_name, ::test_a_unit_mismatch_is_refused_even_when_the_quantity_matches, ::test_each_component_keeps_its_own_validation_record_through_composition and ::test_composing_does_not_overwrite_a_components_evidence."
         },
         {
           "criterion": "Multi-rate coupling runs with a conservation check",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.multiphysics exposes the declared couplings and cases",
           "verified": true,
-          "evidence": "pinneapple/multiphysics.py; tests/test_namespace_facades.py::test_the_coupling_is_the_multiphysics_one"
+          "evidence": "System.run() advances on the smallest component rate and each component steps when its own interval is due; a consumer whose producer has not stepped yet keeps its owed time and waits instead of advancing on a value that is not there, and an input that never arrives is an error rather than an invented state. System.conservation() wraps transfer.check() so an interface is measured (conservation error, constant preservation, linear accuracy) rather than assumed. tests/test_multiphysics_components.py::test_each_component_steps_at_its_own_rate (dt 0.5 against 1.0 over 2 s: 4 calls and 2 calls, measured), ::test_a_consumer_waits_for_a_producer_that_is_slower_than_it, ::test_an_input_that_never_arrives_is_an_error_not_a_state_the_run_invented, and ::test_a_non_matching_interface_conserves_what_it_moves: 3 cells against 6 with no shared interior boundary, conservation error at round-off, the integral checked against hand arithmetic (2+5+1), and a tolerance the transfer cannot meet reported with its numbers instead of rounded away."
         }
       ],
       "remaining": [
-        "No conservation test at a non-matching interface",
-        "Multi-rate coupling is not exercised"
+        "The multi-rate loop advances components one at a time in dependency order, not by sub-cycling with interpolation between their rates"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.multiphysics: the declared couplings and cases"
+        "multiphysics.Port: name, quantity, unit and direction, with matches() saying why two ports cannot be joined",
+        "multiphysics.Component: declared ports, its own step and its own validation evidence, at its own rate",
+        "multiphysics.System: check() over the wiring, order() producers before consumers (refusing a cycle), run() at each component's own rate",
+        "System.evidence()/validated(): each component's record preserved through composition, and what was never validated made visible",
+        "System.conservation(): the interface measured -- conservation, constant preservation and first-order accuracy"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }

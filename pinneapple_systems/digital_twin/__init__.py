@@ -34,6 +34,7 @@ Quick start
 ... print(dt.state.fields["u"].mean())
 """
 
+from .api import VERBS, Twin, TwinIncomplete
 from .assimilation import EnsembleKalmanFilter, ExtendedKalmanFilter
 from .builder import (
     STRUCTURES,
@@ -130,6 +131,8 @@ from .twin import DigitalTwin, DigitalTwinConfig, build_digital_twin
 __all__ = [
     # causal telemetry conditioning
     "ConditionedSample", "PROFILES", "SignalProfile", "StreamingConditioner", "TelemetryConditioner",
+    # the lifecycle on one object: create/update/predict/simulate/visualize/validate/save/load
+    "Twin", "TwinIncomplete", "VERBS",
     # ingestion: grid alignment, provenance of every value, drift, protocol probe
     "Aligned", "Capability", "Drift", "Grid", "Reading",
     "align", "capabilities", "correct_drift", "detect_drift", "ingest", "summarise",

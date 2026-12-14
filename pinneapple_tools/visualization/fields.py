@@ -703,6 +703,18 @@ def _picture(kind: str, axes: dict[str, np.ndarray], X: np.ndarray, values: np.n
     """The figure for a 1-D profile, a 2-D map or a 3-D mid-plane. ``None`` when there is nothing to draw."""
     drawn, label = _magnitude(values, kind)
     caption = title or (f"{label} of {names[0]}" if label else names[0])
+    if not axes:
+        # an explicit point cloud brings no axes of its own. Drawing it against the point index is a real
+        # plot of the values in mesh order -- and the axis says so, so nobody reads it as a spatial profile.
+        if len(drawn) < 2:
+            return None
+        fig, ax = plt.subplots(figsize=(7.2, 4.4))
+        ax.plot(np.arange(len(drawn)), drawn, color="#0081be", lw=1.4)
+        ax.set_xlabel("point index")
+        ax.set_ylabel(f"{caption}{' [' + label + ']' if label else ''}")
+        ax.set_title(caption)
+        ax.grid(alpha=0.25)
+        return fig
     if len(axes) == 1:
         (x_name, x), = axes.items()
         fig, ax = plt.subplots(figsize=(7.2, 4.4))

@@ -145,3 +145,26 @@ def probe(name):
     """Build one architecture and run a synthetic batch of its declared kind through it."""
     from pinneapple_neural.surrogate_interface import probe as _probe
     return _probe(name)
+
+
+# -- choosing one automatically ----------------------------------------------
+# The filter comes first, the test set is not an argument, and the winner is the best observed rather than the
+# best: three things that make an automatic search honest, and the module does all three or it does not run.
+
+def auto(representation, train, validate, *, budget=None, architectures=None, seed=0):
+    """Search the grid on the validation set within the budget, and report the best observed."""
+    from pinneapple_neural.auto_surrogate import search
+    return search(representation, train, validate, budget=budget, architectures=architectures, seed=seed)
+
+
+def screen(representation, architectures=None):
+    """The architectures that can take this representation, and the reason for each one that cannot."""
+    from pinneapple_neural.auto_surrogate import screen as _screen
+    return _screen(representation, architectures)
+
+
+def budget(max_trials=8, max_seconds=None, epochs_per_trial=2, lr=1e-2):
+    """What a search is allowed to spend; whichever limit binds is reported in the result."""
+    from pinneapple_neural.auto_surrogate import Budget
+    return Budget(max_trials=max_trials, max_seconds=max_seconds,
+                  epochs_per_trial=epochs_per_trial, lr=lr)

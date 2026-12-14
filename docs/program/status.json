@@ -571,7 +571,7 @@
     {
       "id": "14",
       "title": "Multi-architecture benchmark",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "12",
         "13",
@@ -581,26 +581,34 @@
       "acceptance": [
         {
           "criterion": "One experiment trains several architectures at an equal budget with multiple seeds and emits a reproducible leaderboard",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_arena.fieldbench.experiment.run_experiment: every architecture on the same data under the same budget_seconds, for every seed in ExperimentSettings.seeds, filing config.json, metrics.json, leaderboard.md and report.md. Verified by running it: three architectures, two seeds each, leaderboard emitted. tests/test_fieldbench_experiment.py::test_an_experiment_files_the_run_of_every_architecture, tests/test_fieldbench_memory.py::test_an_experiment_records_the_cost_of_every_trial"
         },
         {
           "criterion": "Leaderboard records runtime, latency and memory beside accuracy",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_arena/fieldbench/memory.py (rss_bytes, peak_rss_bytes, footprint, Trial) wired into trainer.train_field_model's history and into experiment.aggregate/_table, so the leaderboard carries train (s), latency (ms) and memory (MB) beside Rel L2 and R2. tests/test_fieldbench_memory.py::test_the_table_prints_the_latency_and_the_memory_beside_the_accuracy, ::test_the_aggregate_carries_the_cost_columns, ::test_the_footprint_follows_from_the_parameter_count"
         }
       ],
       "remaining": [
-        "Cost columns",
-        "Reproducibility receipt"
+        "rss_delta_bytes is a lower bound on the peak, not the peak: the allocator does not return memory to the OS, so a trial after a larger one can show a delta near zero. The field is named for what it measures."
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_arena.fieldbench.memory: parameters, training footprint and the measured resident-set change per trial, so the leaderboard ranks accuracy beside cost"
+      ],
+      "tests": {
+        "executed": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "15",
       "title": "AutoSurrogate and HPO",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "13",
         "14",
@@ -610,21 +618,29 @@
       "acceptance": [
         {
           "criterion": "Compatibility filtering precedes the search, and the test set stays out of it",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_neural/auto_surrogate.py: screen() runs before any trial and records the reason for each architecture it removes; search() has no test-set parameter at all, so a search cannot tune against the set the result is quoted on. tests/test_auto_surrogate.py::test_the_filter_keeps_what_fits_and_names_the_reason_for_what_does_not, ::test_the_search_records_what_the_filter_removed, ::test_the_search_has_no_parameter_for_a_test_set"
         },
         {
           "criterion": "The winner is reported as best observed within the budget, never as globally optimal",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "Result.claim prints 'best observed within the budget', the trial count, the time and what stopped the search, and states that the space was not searched exhaustively. tests/test_auto_surrogate.py::test_the_claim_never_says_optimal, ::test_the_claim_names_what_stopped_the_search, ::test_a_search_that_found_nothing_says_so_instead_of_inventing_a_winner"
         }
       ],
       "remaining": [
-        "Budget/limit handling",
-        "Leak test"
+        "The search space is a small explicit grid per input kind, not a continuous space: a search whose space is a guess produces a winner whose margin is a guess too"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_neural.auto_surrogate: screen() then search() on the validation set within a trial/time budget, with the winner reported as the best observed point and the reason the search stopped"
+      ],
+      "tests": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "16",

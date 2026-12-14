@@ -63,7 +63,7 @@ def _checks_table(report: dict) -> str:
 def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
     figs = os.path.join(config.RESULTS, "figures")
     order = ["design_plan.png", "parity_cd.png", "errors_held_out.png", "speed_midplane.png", "wake_vorticity.png",
-             "residual_maps.png", "checks_heatmap.png", "fault_detection.png", "domain_map.png", "comparison_AB.png"]
+             "residual_maps.png", "checks_heatmap.png", "fault_detection.png", "domain_map.png", "comparison_AB.png", "comparison_AB_flow.png"]
     images = {f: _b64(os.path.join(figs, f)) for f in order if os.path.exists(os.path.join(figs, f))}
 
     def card(key: str) -> str:
@@ -89,6 +89,28 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
           </div>
           {_checks_table(d['report'])}
         </section>"""
+
+    fb = load("fallback.json")
+    fallback_html = ""
+    if fb:
+        if fb.get("solved"):
+            before = (fb.get("decision_before") or {}).get("state")
+            after = (fb.get("decision_after") or {}).get("state")
+            lint = fb.get("linter") or {}
+            lint_txt = (f"{lint.get('errors')} errors and {lint.get('warnings')} warnings"
+                        if lint.get("ran") else lint.get("reason", "not run"))
+            fallback_html = (
+                "<h2>The fallback, executed</h2>"
+                f"<p class='sub'>Model C's design had never been measured, so the answer was {before}. The pipeline "
+                f"asked the solver for the number instead of guessing: the case was solved "
+                f"({fb.get('cost_s', float('nan')):.0f} s), sampled on the same lattice, and the contract was asked "
+                f"again with the new evidence in the domain. The measured CD is "
+                f"{fb.get('CD_reference', float('nan')):.4f}, the model said "
+                f"{fb.get('CD_model', float('nan')):.4f}, and the verdict became <b>{after}</b>. "
+                f"The physics linter ran on the case itself: {lint_txt}.</p>")
+        else:
+            fallback_html = ("<h2>The fallback, attempted</h2><p class='sub'>The verifying solve failed and is "
+                             f"reported as such: {fb.get('message', '')}</p>")
 
     fault_rows = "".join(
         f"<tr><td>{k}</td><td class='v'>{v['detection_rate']:.0%}</td><td class='v'>{v['physics_detection_rate']:.0%}</td>"
@@ -147,6 +169,7 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
 <main>
   <h2>The three decisions</h2>
   {''.join(card(k) for k in ('A', 'B', 'C'))}
+  {fallback_html}
 
   <h2>The evidence behind them</h2>
   <div class="grid">{img_html}</div>
@@ -216,6 +239,26 @@ def markdown(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
             lines.append(f"| {k} | {v:.3g} | {'—' if ref is None else f'{ref:.3g}'} | "
                          f"{tol.get('effective', {}).get(k, float('nan')):.3g} |")
         lines.append("")
+    fb = load("fallback.json")
+    if fb:
+        lines += ["## The fallback, executed", ""]
+        if fb.get("solved"):
+            before = (fb.get("decision_before") or {}).get("state")
+            after = (fb.get("decision_after") or {}).get("state")
+            lines += [f"Model C was asked about a design nobody had measured, and the answer came back "
+                      f"**{before}**. The pipeline asked the solver for the number instead of guessing: the case was "
+                      f"solved ({fb.get('cost_s', float('nan')):.0f} s of wall clock), sampled on the same lattice, and "
+                      f"the contract was asked again with the new evidence in the domain. CD {fb.get('CD_model', float('nan')):.4f} "
+                      f"against a measured {fb.get('CD_reference', float('nan')):.4f}; the verdict became **{after}**.",
+                      ""]
+            lint = fb.get("linter") or {}
+            if lint.get("ran"):
+                lines += [f"The physics linter ran on the case itself: {lint.get('errors')} errors, "
+                          f"{lint.get('warnings')} warnings.", ""]
+            elif lint:
+                lines += [f"The physics linter did not run on the case: {lint.get('reason', '')}.", ""]
+        else:
+            lines += [f"The verifying run failed and is reported as such: {fb.get('message', '')}", ""]
     rep = repro.get("summary", {})
     if rep:
         lines += ["## The reference's own reproducibility", "",

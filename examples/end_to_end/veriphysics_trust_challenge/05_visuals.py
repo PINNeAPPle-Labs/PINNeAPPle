@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path[:0] = [HERE, ROOT]
 
+import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from vp_trust import config, figures, models, render3d, volume  # noqa: E402
 from vp_trust.checks import continuity_residual  # noqa: E402
@@ -109,21 +110,32 @@ def main() -> int:
         stills = os.path.join(config.RESULTS, "stills")
         os.makedirs(stills, exist_ok=True)
         big = (1600, 900)
-        # one still per answer, from the same camera: that is what makes the split screen a comparison
+        # one colour scale for every answer: two pictures with two different bars are not a comparison. The scale is
+        # the reference's own range, fixed once and reused for A, B and C.
+        sp_ref = volume.speed(refs["ref"].U)
+        u_inf = float(refs["ref"].params["speed"])
+        speed_range = (0.55 * u_inf, 1.02 * u_inf)   # the band that carries the wake, not 0 to U_inf
+        om_ref = volume.vorticity(lat, refs["ref"].U)
+        vort_scale = float(np.nanpercentile(np.abs(np.asarray(om_ref["wx"], float)), 98)) or 1.0
+        cp_clim = (-1.2, 1.0)
         for key, case in (("reference", refs["ref"]), ("A", cases["A"]), ("B", cases["B"]), ("C", cases["C"])):
-            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big,
+            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big, clim=cp_clim,
                                    title=f"{'reference' if key == 'reference' else 'model ' + key}  -  skin pressure"),
-                     render3d.wake(case, os.path.join(stills, f"{key}_wake.png"), size=big,
+                     render3d.wake(case, os.path.join(stills, f"{key}_wake.png"), size=big, scale=vort_scale,
                                    title=f"{'reference' if key == 'reference' else 'model ' + key}  -  wake plane")]
             if key != "C":                      # C has no reference to be right or wrong against
                 paths.append(render3d.flow(case, os.path.join(stills, f"{key}_flow.png"), size=big,
+                                           speed_range=speed_range,
                                            title=f"{'reference' if key == 'reference' else 'model ' + key}"
                                                  f"  -  steady streamlines"))
             out["stills"] += paths
             print("rendered", key, flush=True)
+        err_scale = max(float(np.nanpercentile(np.abs(volume.speed(c.U) - sp_ref), 98))
+                        for c in (cases["A"], cases["B"])) or 1.0
         for key, case in (("A", cases["A"]), ("B", cases["B"])):
             out["stills"].append(render3d.error_map(case, refs["ref"], os.path.join(stills, f"{key}_error.png"),
-                                                    size=big, title=f"model {key}  -  speed error against the reference"))
+                                                    size=big, scale=err_scale,
+                                                    title=f"model {key}  -  speed error against the reference"))
         out["figures"].append(split_screen(os.path.join(stills, "A_cp.png"), os.path.join(stills, "B_cp.png"),
                                            os.path.join(config.FIGURES, "comparison_AB.png"),
                                            sub="same geometry, same conditions, same camera"))

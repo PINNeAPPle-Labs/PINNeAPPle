@@ -85,6 +85,12 @@ missing evidence for: reference_field, reference_drag, validated_domain
 | pressure_bounds | 0.05 | — | 0.05 |
 | validated_domain | 0.15 | — | 0.15 |
 
+## The fallback, executed
+
+Model C was asked about a design nobody had measured, and the answer came back **UNVERIFIED**. The pipeline asked the solver for the number instead of guessing: the case was solved (307 s of wall clock), sampled on the same lattice, and the contract was asked again with the new evidence in the domain. CD 0.2687 against a measured 0.2716; the verdict became **APPROVED**.
+
+The physics linter did not run on the case: AttributeError: 'Outcome' object has no attribute 'ok'.
+
 ## The reference's own reproducibility
 
 21 designs re-solved here and paired with the committed campaign: CD difference median 0.45%, p95 9.71%; skin Cp relative L2 median 4.75%.

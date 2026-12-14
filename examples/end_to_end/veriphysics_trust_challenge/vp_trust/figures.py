@@ -135,7 +135,7 @@ def field_panels(lat: volume.Lattice, rows: Sequence[tuple[str, Any]], *, kind: 
                              gridspec_kw={"width_ratios": [1.4, 1]}, squeeze=False)
     vmax = 0.0
     arrays = []
-    for case in rows:
+    for _label, case in rows:
         if kind == "speed":
             vals = volume.speed(case.U)
         else:

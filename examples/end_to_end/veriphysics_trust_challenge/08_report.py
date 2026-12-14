@@ -495,6 +495,15 @@ def main() -> int:
         for k, v in faults["summary"].items():
             metrics.append({"name": f"fault_detection_{k}", "value": float(v["detection_rate"]), "unit": "1",
                             "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"})
+    fb = load("fallback.json")
+    if fb and fb.get("solved"):
+        metrics += [{"name": "CD_verify_C_reference", "value": float(fb["CD_reference"]), "unit": "1",
+                     "how": "OpenFOAM run made to verify model C's unverified design, after the fact"},
+                    {"name": "CD_verify_C_model", "value": float(fb["CD_model"]), "unit": "1",
+                     "how": "model A's answer at the design that had no evidence, before the verifying run"},
+                    {"name": "CD_verify_C_relative_error",
+                     "value": abs(float(fb["CD_model"]) - float(fb["CD_reference"])) / abs(float(fb["CD_reference"])),
+                     "unit": "1", "how": "the prediction against the measurement that resolved the unverified case"}]
     if mj.get("test"):
         a = [v["A"]["cd_error"] for v in mj["test"].values()]
         b = [v["B"]["cd_error"] for v in mj["test"].values()]

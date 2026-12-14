@@ -105,6 +105,24 @@
    "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
   },
   {
+   "name": "CD_verify_C_reference",
+   "value": 0.2716475218164906,
+   "unit": "1",
+   "how": "OpenFOAM run made to verify model C's unverified design, after the fact"
+  },
+  {
+   "name": "CD_verify_C_model",
+   "value": 0.26873522733043015,
+   "unit": "1",
+   "how": "model A's answer at the design that had no evidence, before the verifying run"
+  },
+  {
+   "name": "CD_verify_C_relative_error",
+   "value": 0.01072085792127281,
+   "unit": "1",
+   "how": "the prediction against the measurement that resolved the unverified case"
+  },
+  {
    "name": "held_out_cd_error_A_max",
    "value": 0.33448743428915134,
    "unit": "1",
@@ -174,9 +192,9 @@
  "lab": {},
  "provenance": {
   "source": "experiment()",
-  "git": "63b92e2dd",
-  "created": "2026-12-14T21:27:31Z",
-  "seconds": 0.036,
+  "git": "3e0608447",
+  "created": "2026-12-14T21:28:27Z",
+  "seconds": 0.035,
   "error": null,
   "environment": {
    "python": "3.11.16",

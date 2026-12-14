@@ -727,6 +727,9 @@ _SUBMODULES = {
     # surrogate in the loop: pp.optimize.loop(space, surrogate, solver, budget=N) (#297)
     "optimize":   "pinneapple_analysis.surrogate_loop",
     "design_opt": "pinneapple_design.design_optimizer",
+    # requirements in words -> a validated geometry IR -> a real B-rep part, built and gated
+    # (pinneapple_design/generative): the model proposes, the IR refuses, the kernel builds, the gate decides
+    "generative": "pinneapple_design.generative",
     "models":    "pinneapple_models",
     "train":     "pinneapple_train",
     "solvers":   "pinneapple_solvers",
@@ -911,6 +914,8 @@ _LAZY_ATTRS = {
     "catalog": ("pinneapple_core.catalog", "catalog"),
     "compile": ("pinneapple_physics.compile_api", "compile"),
     "design": ("pinneapple_design.intent", "design"),
+    # requirements -> a built and gated CAD part (pp.generative.generate_part keeps the whole result)
+    "generate_part": ("pinneapple_design.generative", "generate_part"),
     # one estimator over EKF / UKF / EnKF / particle, for the sensor -> state -> correction loop (#215)
     "StateEstimator": ("pinneapple_analysis.state_estimation", "StateEstimator"),
     # which simulation to run next: Bayesian optimization with constraints (#102)
@@ -1091,6 +1096,8 @@ __all__ = [
     # Lazy submodule aliases (core)
     "env", "models", "train", "solvers", "data", "geom",
     "inference", "pinn", "dt", "arena", "design_opt",
+    # requirements in words to a built and gated CAD part: pp.generative, pp.generate_part
+    "generative", "generate_part",
     # The unified namespaces of the 44-phase program: the region, the shape with named
     # boundaries, the discretisation, and the declarative specification of a case
     "domain", "geometry", "mesh", "problem", "losses", "dataset", "report",

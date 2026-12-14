@@ -1,0 +1,104 @@
+# Requirements to a CAD part, the model never writes geometry
+
+`pp.generate_part` turns a description into a real B-rep solid: a language model proposes a **geometry IR**, the
+library validates it, the CadQuery/OpenCASCADE kernel builds it, a gate decides whether it may be called generated,
+and a refusal goes back to the model as a repair request. The model chooses *which* operations and *which*
+parameters; it never writes code, and nothing it says reaches the kernel unchecked.
+
+```python
+import pinneapple as pp
+
+result = pp.generate_part(
+    "a pipe 200 mm long, 60 mm outside diameter, 50 mm inside diameter, and a series of lengths from 180 to 260 mm",
+    provider="anthropic", model="claude-opus-5-5",      # or llm=LLMAssist(provider="ollama", model="qwen2.5:3b")
+    variants=10, out_dir="runs/pipe")
+
+print(result.summary())        # APPROVED, volume, envelope, every rejected attempt, missing requirements, variants
+print(result.artifacts)        # part_part.step / .stl, spec.json, measurements.json, report.json
+print(result.verdict.to_dict())  # geometry_valid, watertight, interferences, constraints_satisfied, mesh_ready: None
+print(result.missing)          # what the request did not state and the model had to assume, in its own words
+```
+
+Anthropic-compatible gateways work through `base_url` (or `PINNEAPPLE_LLM_BASE_URL` / `ANTHROPIC_BASE_URL`), which
+is how an internal gateway in front of Claude is used without changing anything else:
+
+```python
+pp.generate_part(requirements, base_url="https://api.infinitemodel.app", model="claude-sonnet-5-5")
+```
+
+## The three stages, each usable alone
+
+| Stage | API | What it decides |
+|---|---|---|
+| IR | `pp.generative.GeometrySpec.from_dict(answer)` | the answer is one of fifteen operations, every dimension is a number or a declared parameter, every constraint reads a measurement a build reports |
+| Build | `pp.generative.compile_spec(spec)` | the kernel builds it and measures volume, area, envelope, solids, interference between components |
+| Gate | `pp.generative.geometry_gate(build, spec)` | valid B-rep, a bounded solid, positive volume, no interference, and the constraints the request stated |
+
+```python
+from pinneapple_design.generative import GeometrySpec, compile_spec, geometry_gate
+
+spec = GeometrySpec.from_dict({
+    "parameters": {"od": {"value": 600, "low": 550, "high": 650}, "wall": {"value": 10}, "l": {"value": 3200}},
+    "part": {"op": "cut", "parts": [
+        {"op": "tube", "outer_diameter": "od",
+         "inner_diameter": "2 * wall", "height": "l"},          # refused: dimensions are numbers or names
+    ]},
+})
+```
+
+That refusal is the design: `"2 * wall"` is not a number and not a declared parameter, so the specification is
+refused with the declared names listed, and the repair prompt carries that sentence back to the model. Derived
+dimensions are declared as parameters with their value and the words they came from.
+
+## What the vocabulary covers
+
+Sketch and solid: `box`, `cylinder`, `tube`, `sphere`, `cone`, `prism`. Booleans: `union`, `cut`, `intersect`.
+Transforms: `translate`, `rotate`. Finishing: `fillet`, `chamfer`. Repetition: `linear_pattern`, `circular_pattern`
+(the tube layout of a shell-and-tube exchanger is one `circular_pattern`, not 148 nodes). Several named components
+make an assembly, and every pair is checked for interference.
+
+Not in the IR today, and not approximated: sweeps and lofts along a path, NURBS surfaces, mates between components,
+and interpretation of a technical drawing. A request that needs one is reported in `missing` rather than silently
+built from primitives.
+
+## Variants without another model call
+
+One call designs the family; `sample_variants` walks it. Each varying parameter's range is split into `n` strata and
+each stratum is visited once (Latin hypercube), deterministically from `seed`, and every variant is built and gated
+by the same code as the nominal part.
+
+```python
+from pinneapple_design.generative import sample_variants, compile_spec, geometry_gate
+
+for parameters in sample_variants(spec, 50, seed=7):
+    build = compile_spec(spec, parameters=parameters)
+    if geometry_gate(build, spec).approved:
+        ...
+```
+
+A variant that breaks a constraint is recorded as rejected and the family keeps going; `result.variants` says which
+ones passed and why the others did not.
+
+## The repair loop
+
+`generate_part(..., max_repair_attempts=2)` accepts three kinds of refusal and sends each back with its own text:
+the IR's numbered problems, the kernel's message, or the gate's failed checks with their measured numbers. Every
+attempt is kept in `result.attempts`, so a rejected specification is visible instead of lost. Nothing is returned as
+generated without an approved verdict.
+
+```python
+result.attempts
+# [Attempt(index=1, role='draft', status='invalid',
+#          feedback="The specification was refused: part: 'length' is not a declared parameter ..."),
+#  Attempt(index=2, role='repair', status='approved')]
+```
+
+## What is measured, and what is not
+
+Volume, area, envelope, number of solids and interference volumes come from the kernel. `mesh_ready` in the
+validation block is `None` on purpose: whether a part meshes is a question for a mesher, and this path has not asked
+one. Export writes a genuine B-rep `STEP` and a triangle-mesh `STL` of the same solid; a STEP imported back and
+measured gives the same volume to 1e-6 relative, which is what `tests/test_generative_cad.py` checks.
+
+Install the kernel with `pip install "pinneapple[cad]"`. Without it the IR, the gate and the variants still import
+and validate; only `compile_spec` refuses, with the install command in the message.

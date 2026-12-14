@@ -395,6 +395,8 @@ worth 9.4. Nothing in this campaign came near, and the families that tried are t
 
 ## Related
 
+- [`fluidsbench_leaderboard_map.md`](fluidsbench_leaderboard_map.md) — the `dec2026-v1` board these entries are ranked on:
+  263 entries over 28 splits, the composites behind the score, and what the leaders run.
 - [`fluidsbench_datasets.md`](fluidsbench_datasets.md) — what each of the other open FluidsBench datasets costs, and
   what this machine can carry.
 - [`fluidsbench.md`](fluidsbench.md) — the adapter: the contract, the support chain, the reductions, the trust decision.

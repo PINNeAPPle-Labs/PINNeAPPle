@@ -1,0 +1,143 @@
+# FluidsBench `dec2026-v1`: what is on the board, and what PINNeAPPle can reproduce here
+
+The release `fluidsbench-dec2026-v1` (official, published 2026-12-11) ranks **263 approved entries across 5 datasets and
+28 splits**. PINNeAPPle has **15 of those entries, all of them AirfRANS**, ranked 20th–32nd in their splits. This page is
+the map of what the board contains, what score means there, and which of the 28 splits can be reproduced on a single
+workstation with the PINNeAPPle AirfRANS pipeline (`pinneapple_simulation.pipelines.airfrans_benchmark`).
+
+Source of every number below: the release feed
+[`leaderboard/rankings.json`](https://fluidsbench.org/assets/data/leaderboard/fluidsbench-dec2026-v1/rankings.json) and the
+per-dataset feeds in
+[`leaderboard/datasets/`](https://github.com/FluidsBench/fluidsbench-submission/tree/fluidsbench-dec2026-v1/leaderboard/datasets),
+read on 2026-12-14. Scoring is read from each dataset's `submission-spec.json` `overall_score_composite` and implemented in
+[`reference/scores.py`](https://github.com/FluidsBench/fluidsbench-submission/blob/fluidsbench-dec2026-v1/reference/scores.py).
+
+## 1. What the score is
+
+Every dataset ranks on `overall_score`, a weighted sum of component scores. Error components are capped, so an error
+above the cap is worth nothing at all:
+
+| component | transform | cap | weight (all datasets except DrivAerNet++) |
+| --- | --- | ---: | ---: |
+| `surface_pressure_rel_l2` | `clip(100·(1 − e/cap), 0, 100)` | 15 % | 0.15 |
+| `surface_wall_shear_rel_l2` | same | 20 % | 0.10 |
+| volume velocity (`flow_domain_` for AirfRANS) | same | 12 % | 0.15 |
+| volume pressure (`flow_domain_` for AirfRANS) | same | 15 % | 0.10 |
+| `cd_r2`, `cl_r2`, `cp_cut_r2`, `velocity_profile_r2` | `100·clip(q, 0, 1)` | — | 0.15 / 0.10 / 0.10 / 0.15–0.25 |
+
+Two exceptions: AirfRANS replaces `cp_cut_r2` with `velocity_profile_r2` at weight **0.25**, and DrivAerNet++ is a single
+component — `overall_score = clip(100 − surface_pressure_rel_l2, 0, 100)` with a 100 % cap.
+
+The sensitivity is what makes the ranking: **one percentage point of error** costs
+
+| metric | points of `overall_score` |
+| --- | ---: |
+| velocity (surface Cp / volume pressure) | 1.250 (1.000 / 0.667) |
+| wall shear | 0.500 |
+
+So a wall-shear error of 37 % and a velocity error of 4 % are not "different metrics"; the first is a capped 10-point
+loss and the second a 5-point loss, which is the whole distance between our best entry and the middle of the board.
+
+## 2. The board
+
+| dataset | split | entries | leader | median | PINNeAPPle | our rank |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| airfrans | `full` | 33 | 99.24 | 97.38 | 75.44 | 24 |
+| airfrans | `scarce` | 28 | 98.27 | 94.11 | 52.53 | 25 |
+| airfrans | `aoa_extrapolation` | 24 | 90.18 | 87.05 | 67.24 | 20 |
+| ahmedml | `full` | 12 | 90.91 | 86.99 | — | — |
+| ahmedml | `geometry` | 6 | 85.45 | 85.00 | — | — |
+| ahmedml | `high_drag` | 6 | 53.36 | 52.80 | — | — |
+| ahmedml | `image_wake` | 6 | 12.07 | 11.06 | — | — |
+| ahmedml | `low_drag` | 6 | 86.65 | 83.38 | — | — |
+| ahmedml | `medium` | 10 | 86.83 | 83.16 | — | — |
+| ahmedml | `scarce` | 10 | 85.40 | 73.44 | — | — |
+| ahmedml | `super_scarce` | 10 | 62.77 | 51.09 | — | — |
+| drivaerml | `full` | 8 | 86.22 | 85.61 | — | — |
+| drivaerml | `geometry` | 5 | 83.36 | 81.79 | — | — |
+| drivaerml | `high_drag` | 5 | 82.82 | 81.85 | — | — |
+| drivaerml | `low_drag` | 5 | 82.96 | 80.42 | — | — |
+| drivaerml | `medium` | 7 | 83.39 | 81.96 | — | — |
+| drivaerml | `rear_separation` | 5 | 84.67 | 83.84 | — | — |
+| drivaerml | `scarce` | 8 | 80.12 | 77.81 | — | — |
+| drivaerml | `super_scarce` | 9 | 49.16 | 39.37 | — | — |
+| windsorml | `full` | 7 | 76.96 | 73.23 | — | — |
+| windsorml | `geometry` | 5 | 67.07 | 65.02 | — | — |
+| windsorml | `high_drag` | 5 | 36.67 | 35.91 | — | — |
+| windsorml | `image_wake` | 5 | 60.50 | 59.30 | — | — |
+| windsorml | `low_drag` | 5 | 71.08 | 67.39 | — | — |
+| windsorml | `medium` | 7 | 68.34 | 67.10 | — | — |
+| windsorml | `scarce` | 7 | 66.71 | 61.32 | — | — |
+| windsorml | `super_scarce` | 7 | 38.67 | 34.61 | — | — |
+| drivaernetplusplus | `official_test` | 12 | 86.82 | 82.56 | — | — |
+
+The median of the AirfRANS `full` board is 97.38: the split is saturated. Nothing below ~93 is competitive there, and
+the 15 PINNeAPPle entries occupy the bottom of it.
+
+### What the leaders actually run
+
+| dataset | what wins | declared method |
+| --- | --- | --- |
+| AirfRANS | panel-method prior + operator ensembles | GLOBE/ISLA/Transolver/MLP ensembles whose **inputs include the case's inviscid Hess–Smith panel solution**, 5–22 members |
+| AhmedML | point transformers and potential-flow hybrids | Stochos point transformer (90.9), ISLA ± potential-flow hybrid, CANTO |
+| DrivAerML | GeoTransolver, everywhere | GeoTransolver wins 7 of 8 splits; a pretrained variant wins `scarce` |
+| WindsorML | Transolver / ISLA + potential-flow | Transolver takes `full` and `low_drag`; ISLA takes four splits |
+| DrivAerNet++ | point-based surface regressors | RAS, PointViT with test-time augmentation, CarBench Transolver family |
+
+The single most repeated ingredient on the whole board is the **inviscid panel solution as an input**: it is in the
+leader of AirfRANS `full`, `scarce` and `aoa_extrapolation`, in AhmedML `low_drag`/`medium`/`scarce`/`super_scarce` and
+in WindsorML `geometry`/`medium`/`super_scarce`. `pinneapple_simulation/pipelines/airfrans_benchmark/panel.py` already
+implements exactly that solver (constant-strength source + vortex, Kutta closure, validated against the cylinder).
+
+## 3. Which splits can be reproduced on this machine
+
+The board requires full native coverage, and "native" is the whole volume mesh wherever the dataset has one. Measured
+payloads, from each dataset's `public-source-identity`:
+
+| dataset | required scope | public payload | per-case | locally feasible |
+| --- | --- | ---: | ---: | --- |
+| AirfRANS | 2-D surface + flow domain | 10.0 GB (one archive) | ~10 MB | **yes** — the pipeline already runs it |
+| AhmedML | surface **and** volume | 2.82 TB | 83 MB surface + 5.6 GB volume | no |
+| WindsorML | surface **and** volume | 7.77 TB | 356 MB surface + 21.8 GB volume | no |
+| DrivAerML | surface + volume (surface-only caps the score at 60) | 16.6 GB surface + volume parts | — | no |
+| DrivAerNet++ | surface pressure only | 210 GB, Dataverse guestbook | — | no (download is owner-gated) |
+
+Only three of the 28 splits — AirfRANS `full`, `scarce` and `aoa_extrapolation` — can be run end to end here: a 10 GB
+download, a 2-D mesh per case, and a 200-case test set. (The per-case measurements behind that verdict, and what one
+case of each dataset contains natively, are in [`fluidsbench_datasets.md`](fluidsbench_datasets.md).) The other 25 need between 2.8 TB and 7.8 TB of native volume
+data plus a GPU cluster, and DrivAerNet++ additionally needs a guestbook response that only the Dataverse account owner
+can produce. Any PINNeAPPle entry on those datasets would have to be built elsewhere; the contract-side code for AhmedML
+and DrivAerNet++ already exists (`pinneapple_simulation/pipelines/ahmedml`, `.../drivaernetplusplus`) and is measured, but
+it cannot be turned into a full-coverage package from here.
+
+## 4. The AirfRANS plan, with the numbers that set it
+
+Our best entry (`pp-coordinate-net-wall-chord-weight-full-v1`, 75.44) against the split leader (99.24):
+
+| component | ours | leader | points lost | what closes it |
+| --- | ---: | ---: | ---: | --- |
+| wall shear rel L2 | 36.95 % | 0.41 % | 10.00 (capped) | a readout and a field that agree near the wall; the leader's is a panel-prior correction |
+| velocity rel L2 | 3.94 % | 0.12 % | 4.78 | capacity + a boundary-integral operator instead of a coordinate MLP |
+| `cd_r2` | 0.668 | 0.997 | 4.95 | follows the wall shear, since drag is integrated from it |
+| surface pressure rel L2 | 2.28 % | 0.21 % | 2.07 | the inviscid solution already contains this; the network only needs the viscous correction |
+| volume pressure rel L2 | 2.59 % | 0.21 % | 1.58 | same |
+| `velocity_profile_r2` | 0.974 | 0.9996 | 0.65 | same |
+
+The one measured warning from the previous campaign: adding the panel channels to the *existing* coordinate network made
+things worse (`campaign/eval_ab-panelv.log`: velocity 12.4 % against 3.9 % at the time), because a point-wise MLP reads
+six extra channels as noise, not as a solution. On the board the prior is never a bolted-on channel; it is the field the
+operator starts from and corrects. That is the difference the next attempt has to implement, not retune.
+
+Gates for the next campaign, in order: (1) reproduce the 75.44 entry through the official evaluator from this checkout,
+so the local scorer and the official one agree; (2) one operator, no prior, trained on the official `full` train list,
+scoring ≥ 93 (`field_score` ≥ 90); (3) the same operator with the panel prior as a correction target, scoring ≥ 97;
+(4) an ensemble of the members that pass (3), submitted to `full`; (5) the identical recipe in `scarce` and
+`aoa_extrapolation`, which is where the remaining 0.47 and 0.36 of the board sit for the same amount of work.
+
+## 5. Links
+
+- Release feed: `https://fluidsbench.org/assets/data/leaderboard/fluidsbench-dec2026-v1/rankings.json`
+- Submission repository at the release tag: `https://github.com/FluidsBench/fluidsbench-submission/tree/fluidsbench-dec2026-v1`
+- AirfRANS dataset: `https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip` (10,029,067,577 bytes)
+- Dataset index and availability: `benchmark-specs/README.md` in the submission repository
+- PINNeAPPle pipeline: [`airfrans_fluidsbench.md`](airfrans_fluidsbench.md), [`fluidsbench.md`](fluidsbench.md)

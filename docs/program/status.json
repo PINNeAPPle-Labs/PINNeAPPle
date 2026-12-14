@@ -1388,40 +1388,36 @@
     {
       "id": "34",
       "title": "Engineering knowledge engine",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05"
       ],
-      "existing_implementation": "pinneapple_catalog (methods with references, resources with licence gates, stages); pinneapple_science.atlas; pinneapple_presets (industrial cases with sourced defaults); pp.closed_form; MATERIALS in pinneapple_physics.closed_form",
+      "existing_implementation": "pinneapple_catalog (methods with references, resources with licence gates, stages); pinneapple_science.atlas; pinneapple_presets (industrial cases with sourced defaults); pp.closed_form; MATERIALS in pinneapple_physics.closed_form; pinneapple_data.materials (the sourced library)",
       "acceptance": [
         {
           "criterion": "Materials carry units, source and validity range, and the namespace refuses an unsourced property",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_data/materials.py: Sourced(value, unit, source, validity, condition) refuses to be built without a unit or a source; MaterialRecord[key] refuses a property that is absent OR that is present without a source/unit; LIBRARY holds AISI 304, Al 6061-T6, carbon steel A36 and water, every property citing ASM Handbook Vol. 1/2 or Incropera Table A.6 with the temperature range it was stated for, and get() resolves aliases and lists what exists on an unknown name. Exposed on pp.materials. tests/test_materials_library.py 8 tests: ::test_every_property_is_sourced_and_united (every property of every material), ::test_a_property_returns_its_value_with_the_reference_and_the_range, ::test_an_unsourced_property_is_refused_not_returned, ::test_a_record_that_carries_a_bare_float_refuses_it_too, ::test_an_unknown_material_lists_what_there_is, ::test_the_condition_separates_properties_that_hold_at_that_temperature, ::test_the_library_is_explicitly_nominal_and_cites_handbooks. Values are nominal handbook figures at the stated condition, not certified properties; the library is four materials on purpose."
         },
         {
           "criterion": "pp.materials and pp.equations exist as namespaces over the catalog",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.materials exposes the ontology material, and the refusal of a property without a unit survives the binding",
           "verified": true,
-          "evidence": "pinneapple/materials.py; tests/test_namespace_facades.py::test_a_material_without_a_unit_is_still_refused_through_the_namespace"
+          "evidence": "pp.materials exposes Material/Parameter/ConstitutiveLaw (the ontology) plus LIBRARY, MaterialRecord, Sourced, UnsourcedProperty, get and list_materials; pp.equations exposes DirichletBC, NeumannBC, SymbolicPDE, auto_residual, pde_from_sympy and the rest of the equation objects. Both are facades resolving existing implementations lazily."
         }
       ],
       "remaining": [
-        "No materials library with sources and validity ranges: the closed-form tables carry their own numbers (DUPLICATION.md #4)",
-        "Dimensionless numbers and engineering correlations have no namespace"
+        "Dimensionless numbers and engineering correlations have no namespace: they are computed inline in the closed-form modules",
+        "The closed-form modules still carry their own small tables (DUPLICATION.md #4); they have not been pointed at this library"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.materials and pp.equations: the ontology material and the symbolic equation compiler as namespaces"
+        "materials.Sourced: value in SI, unit, reference and the range the reference states it over",
+        "materials.LIBRARY / get(): four materials with cited nominal properties, aliases, and a refusal that names what is missing"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 8,
+        "passed": 8,
         "failed": 0,
         "skipped": 0
       }

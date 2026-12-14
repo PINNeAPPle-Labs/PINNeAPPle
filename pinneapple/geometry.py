@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_core.geometry import Geometry
+    from pinneapple_design.drawing_checks import DrawingCheck, check_dxf, check_step, step_roundtrip
     from pinneapple_design.geometry import (
         CSGCircle,
         CSGDifference,
@@ -49,6 +50,10 @@ __all__ = [
     "CSGUnion",
     "CSGIntersection",
     "CSGDifference",
+    "DrawingCheck",
+    "check_dxf",
+    "check_step",
+    "step_roundtrip",
 ]
 
 _EXPORTS = {
@@ -62,6 +67,11 @@ _EXPORTS = {
     "CSGUnion": ("pinneapple_design.geometry", "CSGUnion"),
     "CSGIntersection": ("pinneapple_design.geometry", "CSGIntersection"),
     "CSGDifference": ("pinneapple_design.geometry", "CSGDifference"),
+    # a drawing read back and measured, independently of the code that wrote it
+    "DrawingCheck": ("pinneapple_design.drawing_checks", "DrawingCheck"),
+    "check_dxf": ("pinneapple_design.drawing_checks", "check_dxf"),
+    "check_step": ("pinneapple_design.drawing_checks", "check_step"),
+    "step_roundtrip": ("pinneapple_design.drawing_checks", "step_roundtrip"),
 }
 
 

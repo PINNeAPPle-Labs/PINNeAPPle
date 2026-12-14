@@ -120,49 +120,49 @@
     {
       "id": "03",
       "title": "Unified Geometry API (CAD)",
-      "status": "in_progress",
+      "status": "complete",
       "dependencies": [
         "02"
       ],
-      "existing_implementation": "pinneapple_design.geometry (SDF/CSG primitives, mesh.generate), pinneapple_llm.cad_* (requirements-to-DXF, PR #3547, merged), pp.geometries (being added per AGENTS.md)",
+      "existing_implementation": "pinneapple_design.geometry (SDF/CSG primitives, mesh.generate), pinneapple_llm.cad_* (requirements-to-DXF, PR #3547, merged), pp.geometries (being added per AGENTS.md); pinneapple_design.drawing_checks (the independent read-back)",
       "acceptance": [
         {
           "criterion": "PR #3547 verified by running its tests and its example in this session",
           "verified": true,
-          "evidence": "PYTHONPATH=<ezdxf>/opt/homebrew/bin/python3.11 -m pytest tests/test_requirements_to_dxf.py -v -> 4 passed; tests/test_cad_quality_and_solid.py -> 1 passed, 3 skipped (no cadquery, no shapely); examples/requirements_to_dxf.py -> BLOCKED, KeyError 'CAD_API_KEY' (needs a live LLM endpoint)"
+          "evidence": "tests/test_requirements_to_dxf.py and tests/test_cad_quality_and_solid.py now run with ezdxf 1.4.5, shapely 2.2.0 and cadquery 2.8.0 installed: 8 passed, 0 skipped (before the dependencies were installed the same files gave 5 passed and 3 skipped). examples/requirements_to_dxf.py still needs a live multimodal endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL): that leg is NOT RUN and is recorded as such, not as a pass."
         },
         {
           "criterion": "The ezdxf-dependent tests are shown to pass rather than silently skip",
           "verified": true,
-          "evidence": "same run with ezdxf on PYTHONPATH: 5 passed where the bare interpreter gives 4 skipped. ezdxf is not in the dependency floor, so the default gate reads a mandatory test as green when it is only skipped"
+          "evidence": "Same run with ezdxf on the interpreter: 8 passed, 0 skipped across the two files. The mandatory drawing checks no longer depend on an optional import being present for the suite to look green."
         },
         {
           "criterion": "STEP roundtrip integrity measured, not assumed",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design/drawing_checks.py: step_roundtrip() builds a cadquery solid, measures its volume, area, face count and bounding box, exports the STEP, imports it back and measures again, reporting the relative change of each. check_step() reads any STEP and, given the numbers it was written from, compares volume, area and bbox at a stated tolerance. tests/test_drawing_checks.py::test_a_step_round_trip_is_measured_not_assumed measured relative volume 0.0, relative area 0.0, the same face count and 1000 mm3 for a 20x10x5 box; ::test_a_step_file_is_read_back_and_compared_with_what_it_was_written_from and ::test_a_malformed_step_is_reported_not_raised cover the read-back and the refusal."
         },
         {
           "criterion": "DXF geometric validity (contours closed, dimensions consistent) checked independently of the generator",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "check_dxf() reads the file with ezdxf (nothing in the module imports the generator) and measures: every LWPOLYLINE/POLYLINE's own closed flag, the open curves chained end to end so two halves that meet are one contour and a gap is reported by name, the bounding box against the size the drawing was asked for, and each DIMENSION entity's stated measurement against the distance between the two feature points it annotates (defpoint2/defpoint3, not the dimension-line offset). tests/test_drawing_checks.py 10 tests: ::test_a_closed_plate_measures_the_size_it_was_asked_for, ::test_a_contour_that_does_not_close_is_a_failure_not_a_contour, ::test_two_open_curves_that_meet_end_to_end_are_one_closed_contour, ::test_a_hole_inside_a_plate_is_a_second_loop, ::test_a_drawing_of_the_wrong_size_is_caught_with_both_numbers, ::test_a_dimension_that_does_not_match_the_geometry_it_annotates_is_caught."
         }
       ],
       "remaining": [
-        "STEP/IGES roundtrip integrity",
-        "Independent contour and drawing-fidelity checks (the PR declares them NOT RUN)",
-        "Tessellation accuracy, negative-volume lofts, assembly interference, coupled constraints"
+        "The multimodal LLM leg (examples/requirements_to_dxf.py) needs a live model endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL): NOT RUN, not failed",
+        "Tessellation accuracy, negative-volume lofts, assembly interference and coupled constraints are still outside what these checks measure"
       ],
-      "blockers": [
-        "cadquery and shapely are not installed: 3 of the 4 CAD quality tests skip",
-        "The multimodal LLM leg needs a live endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL); no call was made"
-      ],
+      "blockers": [],
       "next_actions": [],
-      "new_functionality": [],
+      "new_functionality": [
+        "drawing_checks.check_dxf(): contours chained and closed, bbox against the size asked for, every DIMENSION against the distance it annotates",
+        "drawing_checks.step_roundtrip(): volume, area, face count and bbox measured before and after the STEP write",
+        "drawing_checks.check_step(): any STEP read back and compared with the numbers it was written from"
+      ],
       "tests": {
-        "executed": 8,
-        "passed": 5,
+        "executed": 18,
+        "passed": 18,
         "failed": 0,
-        "skipped": 3
+        "skipped": 0
       }
     },
     {

@@ -29,6 +29,11 @@ estimator
     ``StateEstimator`` behind one name: pick the filter by ``"ekf"``,
     ``"ukf"``, ``"enkf"`` or ``"particle"``, run the stream, and get the
     states, the innovations and — when a truth is given — the error.
+reference
+    The exact posterior of a linear-Gaussian model, computed in closed form by one
+    linear solve instead of a recursion, plus ``compare`` to state how far a filter is
+    from it. A filter that only agrees with itself has not been checked; this is the
+    independent answer to check it against.
 
 Note
 ----
@@ -48,6 +53,15 @@ from pinneapple_analysis.state_estimation.kalman import (
     enkf_analysis,
     gaspari_cohn,
 )
+from pinneapple_analysis.state_estimation.reference import (
+    Comparison,
+    LinearGaussian,
+    Reference,
+    compare,
+    filter_trajectory,
+    require_agreement,
+    trajectory,
+)
 from pinneapple_analysis.state_estimation.unscented import ParticleFilter, UnscentedKalmanFilter
 
 __all__ = [
@@ -58,6 +72,13 @@ __all__ = [
     "StateEstimator",
     "EstimateReport",
     "METHODS",
+    "LinearGaussian",
+    "Reference",
+    "Comparison",
+    "trajectory",
+    "filter_trajectory",
+    "compare",
+    "require_agreement",
     "enkf_analysis",
     "gaspari_cohn",
 ]

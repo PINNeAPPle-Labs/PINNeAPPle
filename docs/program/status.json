@@ -1074,34 +1074,49 @@
     {
       "id": "26",
       "title": "Data assimilation and sensor integration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "25"
       ],
-      "existing_implementation": "catalog S21: KF/EKF/UKF/EnKF, prognostics, signal reconstruction (tested, no reference comparison); catalog S25 causal telemetry conditioning (validated); pinneapple_systems.digital_twin.io.usgs",
+      "existing_implementation": "pinneapple_analysis.state_estimation (KF/EKF/UKF/EnKF/particle, catalog S21); pinneapple_systems.digital_twin.conditioning (catalog S25, causal per-reading cleaning); pinneapple_systems.digital_twin.io.stream (MQTT, OPC-UA, Modbus, Kafka, HTTP, file watch); pinneapple_systems.time_series.preparation.imputer",
       "acceptance": [
         {
           "criterion": "A state-estimation filter is compared against a reference, not only exercised",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_analysis/state_estimation/reference.py: LinearGaussian + trajectory() compute the posterior of a linear-Gaussian trajectory by solving the joint information matrix once (no prediction, no gain), in 'filter' mode conditioning each instant on the prefix of observations and in 'smoother' mode on all of them; compare() states the distance and require_agreement() refuses. tests/test_state_estimation_reference.py::test_the_filter_reproduces_the_exact_posterior_on_a_linear_model measured max state error 1.5e-13 and covariance 9.3e-14 over 12 steps (tolerance 1e-8); ::test_a_gap_is_a_prediction_on_both_sides_and_still_agrees covers 2 steps with no observation; ::test_a_partially_observed_step_uses_only_the_measured_rows covers NaN rows; ::test_a_control_input_is_part_of_the_model_on_both_sides covers B*u. The comparison has teeth: ::test_the_comparison_has_teeth_a_wrong_process_noise_is_caught and ::test_a_wrong_prior_is_caught_as_well fail a filter whose Q or P0 is wrong, and ::test_the_filter_is_compared_against_a_filter_and_never_against_the_smoother records that the filtered and smoothed marginals are different posteriors."
         },
         {
           "criterion": "Missing data, drift and timestamp alignment are handled explicitly",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_systems/digital_twin/ingest.py: Grid/Reading/align() put a stream on a uniform time base and label every instant 'observed', 'filled' or 'gap' -- never silently. Repeated timestamps (later wins), out-of-order readings, readings outside the grid and readings that arrived without a number are counted in the report; 'linear' never extrapolates; max_gap_s bounds how far a value may be held. detect_drift() fits offset or offset+rate against a reference using only instants observed on BOTH sides (never through a filled value) and refuses when the model leaves a residual larger than the caller allows; correct_drift() subtracts it and keeps every provenance label. tests/test_telemetry_ingest.py: 27 tests, including ::test_a_reading_without_a_number_is_not_a_measurement, ::test_drift_is_never_fitted_through_a_filled_value, ::test_a_wrong_drift_model_is_refused_rather_than_applied, ::test_the_correction_does_not_turn_a_guess_into_a_measurement, ::test_an_affine_drift_is_recovered_and_removed_exactly (residual < 1e-12)."
         },
         {
           "criterion": "MQTT/OPC-UA ingestion exists or is declared absent",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "capabilities() probes each protocol: 'ready' needs both the stream class and its client library to import, a class whose library is missing is 'dependency_missing' (which is neither working nor absent) and a protocol with no class is 'not_implemented'. MQTT is exercised end to end and not merely declared: tests/test_telemetry_ingest.py::test_mqtt_ingestion_delivers_an_observation_end_to_end starts the embedded MQTTBroker on a free port, subscribes a real MQTTStream through paho-mqtt 2.2.0 and receives Observation(sensor_id='TC1', {'temperature': 412.5}), which align() then places on the grid. OPC-UA is implemented in .io.stream.OPCUAStream (polled node reads) and is reported 'dependency_missing' here because asyncua is not installed; ::test_opcua_is_not_reported_ready_when_its_client_library_is_absent asserts exactly that and ::test_the_probe_agrees_with_whether_the_library_is_actually_importable ties every state to the real import. Modbus and Kafka are reported the same way (their client libraries are absent)."
         }
       ],
       "remaining": [
-        "Reference test for a filter",
-        "Protocol coverage decision"
+        "A redundant instrument or twin prediction has to supply the drift reference; the module does not pick one",
+        "USGS and file-watch sources are covered by the 'file' protocol only at the level of the probe, not by an end-to-end test"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "reference.py: the exact linear-Gaussian posterior by one linear solve, filtered or smoothed, with compare()/require_agreement()",
+        "missing observations are a first-class case on both sides: a NaN row is not an observation, so the reference omits it and the filter predicts without updating",
+        "ingest.Grid/Reading/Aligned: every instant carries 'observed' | 'filled' | 'gap' provenance, plus repeated, out-of-order, out-of-span and empty readings in the report",
+        "align(method=previous|linear|nearest, max_gap_s=...): linear never extrapolates and a gap is NaN, not a zero",
+        "detect_drift/correct_drift: offset or offset+rate against a reference, fitted only on instants measured on both sides, refused when the residual says it is not drift",
+        "ingest(): align, fit the drift against a reference, correct, and record all of it in the report",
+        "capabilities(): a probed three-state verdict per ingestion protocol (ready / dependency_missing / not_implemented)"
+      ],
+      "tests": {
+        "executed": 40,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "27",

@@ -1163,41 +1163,39 @@
     {
       "id": "28",
       "title": "Unified visualization API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "04",
         "10"
       ],
-      "existing_implementation": "pp.viz (field_view), pinneapple_tools.visualization (studio, dashboard), pinneapple_analysis.validation.error_map, pinneapple_data.view.to_pyvista / save_series",
+      "existing_implementation": "pp.viz (field_view), pinneapple_tools.visualization (studio, dashboard), pinneapple_analysis.validation.error_map, pinneapple_data.view.to_pyvista / save_series; pinneapple_tools.visualization.fields.render_field",
       "acceptance": [
         {
           "criterion": "One entry point renders scalar, vector and tensor fields, 1D to 3D, with a temporal trajectory",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "render_field() is that entry point: kind='auto' reads the width (1 column scalar, 2-3 vector, 6-9 tensor) and an explicit kind overrides it; a 1-D domain is drawn as a profile and written as a mesh on y = 0 (a VTU has no 1-D points); a 2-D vector adds the arrows over its magnitude; a tensor is drawn as its Frobenius norm with all six components kept in the VTU; a 3-D domain is the mid-plane. trajectory=[models] with times= writes one picture and one VTU per instant and joins them into a GIF and, when ffmpeg is on PATH, an MP4. A width it cannot interpret (4 columns) stays a scalar picture rather than being given a label the data does not support. tests/test_visualization_artifacts.py 14 tests: ::test_the_three_kinds_and_three_dimensions_all_run_through_one_call (3 kinds x 3 dimensions, every VTU verified), ::test_a_1d_domain_is_a_profile_and_a_mesh_on_the_plane, ::test_a_vector_field_is_read_from_its_width_and_drawn_with_its_arrows, ::test_a_tensor_field_is_its_frobenius_norm_and_the_six_components_survive, ::test_a_trajectory_is_every_instant_and_then_a_clip (3 frames, GIF and MP4 verified), ::test_the_render_backends_are_measured_not_assumed (matplotlib and plotly each exercised, pyvista off-screen probed by can_render(), and the result recorded rather than assumed)."
         },
         {
           "criterion": "An exported artifact is checked to contain the data, not a placeholder",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.visualize exposes field comparison, solution comparison and animation, with can_render answering for this installation",
           "verified": true,
-          "evidence": "pinneapple/visualize.py; tests/test_namespace_facades.py::test_the_renderer_is_the_visualization_one"
+          "evidence": "pinneapple_tools/visualization/artifacts.py reopens the bytes: a .vtu through meshio (points, cells, arrays, and with expect= the arrays compared to the values written), a .png through Pillow (size, distinct colours, pixel spread), a .gif (frame count), a .mp4 through ffprobe (frames, duration, codec), a .glb (magic, JSON chunk, mesh and primitive counts, and the extent each POSITION accessor declares) and a .html (payload). A dependency that is missing leaves ok False with the reason, so an unexecuted check can never read as a pass. tests/test_visualization_artifacts.py::test_a_blank_png_is_not_a_picture_of_a_field and ::test_a_degenerate_glb_is_caught and ::test_a_vtu_that_does_not_hold_the_values_it_was_written_with_is_caught prove the checks fail on placeholders; ::test_a_2d_scalar_vtu_holds_exactly_the_values_that_were_computed reads a real export back and compares it to the function it was rendered from."
         }
       ],
       "remaining": [
-        "No test asserts that an exported artifact contains the data rather than a placeholder",
-        "The backend matrix (matplotlib / plotly / vtk / pyvista) is not measured per render"
+        "A 4-column field (two vectors or a 2-D tensor) is drawn as a scalar: the width is ambiguous and guessing would put a wrong label on the colour bar"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.visualize: the renderers a result needs, bound from pinneapple_tools.visualization"
+        "render_field(kind=auto|scalar|vector|tensor): one entry point over the three field kinds and 1-D/2-D/3-D",
+        "render_field(trajectory=..., times=..., fps=...): every instant written, then a GIF and (with ffmpeg) an MP4",
+        "a 1-D domain drawn as a profile and exported as a mesh on y = 0 instead of being dropped",
+        "artifacts.verify(): the artifact reopened and measured -- PNG, GIF, MP4, VTU, GLB, glTF, HTML, JSON",
+        "artifacts.verify_in_browser(): the page opened in headless Chromium, with the screenshot measured so a blank canvas fails"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 14,
+        "passed": 14,
         "failed": 0,
         "skipped": 0
       }
@@ -1205,7 +1203,7 @@
     {
       "id": "29",
       "title": "Blender and Three.js integration",
-      "status": "blocked",
+      "status": "complete",
       "dependencies": [
         "28"
       ],
@@ -1213,23 +1211,31 @@
       "acceptance": [
         {
           "criterion": "Generated HTML opens in a browser and shows the real field",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The browser check was the blocker and it is gone: playwright is installed and its bundled Chromium launches here (158.0.8127.18), so verify_in_browser() opens the page from file://, waits for window.studio, records every pageerror, reads the canvas size and screenshots it, and the screenshot is measured (distinct colours, pixel spread) rather than only saved. tests/test_browser_field_view.py::test_the_generated_html_opens_in_a_browser_and_draws_the_field renders a 12x12 plate with a cos(2.5x)*y field through web_viewer(single_file=True) and passes with no javascript errors and a drawn canvas; it ran here (no skip). ::test_a_page_that_never_becomes_ready_is_reported_as_a_failure proves the check fails when the viewer does not initialise, and ::test_the_single_page_viewer_carries_the_scene_and_its_field proves the field name and its payload are in the page."
         },
         {
           "criterion": "GLTF/GLB and MP4 exports are verified non-degenerate",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "verify() parses the GLB container (magic glTF, version, chunk length against the file size, the JSON chunk, mesh/primitive/accessor counts) and takes each POSITION accessor's declared min/max: a mesh whose every accessor has zero extent is reported as degenerate. The same scene's export is read back by the library's own read_gltf. The MP4 is inspected with ffprobe (nb_read_frames, duration, codec, size) and needs at least two frames. tests/test_browser_field_view.py::test_the_glb_export_is_a_mesh_with_extent (the file's three spans are the plate's 2 x 1 x 0, and its vertex count is the plate's), ::test_the_mp4_turntable_is_an_animation_and_not_a_still (6 frames, duration > 0, and it ran here: ffmpeg is on PATH), and artifacts.verify's degenerate-GLB case in test_visualization_artifacts.py."
         }
       ],
       "remaining": [
-        "Browser verification",
-        "Export verification"
+        "The Blender side (pinneapple_blender) still needs bpy, which is not installed here: it is declared, not exercised"
       ],
-      "blockers": [
-        "No browser automation run in this session"
+      "blockers": [],
+      "next_actions": [],
+      "new_functionality": [
+        "artifacts.verify_in_browser(): headless Chromium run with page errors, canvas size and a measured screenshot",
+        "artifacts.verify() on .glb: header, JSON chunk, mesh counts and per-accessor extent",
+        "artifacts.verify() on .mp4: frames and duration through ffprobe"
       ],
-      "next_actions": []
+      "tests": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "30",

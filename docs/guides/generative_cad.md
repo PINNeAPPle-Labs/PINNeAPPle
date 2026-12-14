@@ -170,3 +170,12 @@ solids, no interferences, two approved variants, 174.6 s of wall clock. The page
 [`docs/reports/generative-cad-coil/`](../reports/generative-cad-coil/index.html) draws the exported solids beside the
 measurements, the gate checks and the four requirements the model recorded as assumed. It is worth reading those
 four before treating an approved part as a designed one.
+
+## The STL is as dense as the angle allows, not as dense as the length does
+
+`export_build(..., tolerance=..., angular_tolerance=...)` and `generate_part(..., stl_tolerance=...,
+stl_angular_tolerance=...)` decide the mesh. On a 16 mm helical sweep of eight turns, the angular tolerance is the one
+that matters: at the default 0.1 rad the coil's STL is 15.3 MB, at 0.3 rad it is 2.1 MB, and changing the linear
+tolerance from 0.05 to 0.35 moved neither number. A curved sweep tessellates around its bend; the chord length is
+already smaller than either tolerance. STEP is unaffected: it carries the analytic surface, which is why an assembly
+of 142 KB of STEP can hold 15 MB of STL.

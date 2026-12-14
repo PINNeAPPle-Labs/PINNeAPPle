@@ -102,3 +102,19 @@ measured gives the same volume to 1e-6 relative, which is what `tests/test_gener
 
 Install the kernel with `pip install "pinneapple[cad]"`. Without it the IR, the gate and the variants still import
 and validate; only `compile_spec` refuses, with the install command in the message.
+
+## What it costs, measured
+
+The kernel, not the model, is what takes the time on a real assembly. Measured on an Apple-silicon laptop with
+CadQuery 2.8.0, for a shell Ø600 x 3200 mm with a twelve-tube bundle on a 200 mm pitch circle (13 solids):
+
+| Step | Time |
+|---|---|
+| import CadQuery / OpenCASCADE | 12-27 s, once per process |
+| build the two components and every interference boolean | 34 s |
+| four variants, each built and gated | 27 s |
+| the same run writing STEP/STL + `spec.json` + `report.json` with two variants | 11 s |
+
+The IR validation that refuses a bad answer costs milliseconds, which is why the model's answer is checked before
+the kernel is asked to build anything. An interference boolean is the expensive part: it is one OCC intersection per
+component pair, so an assembly of many small components costs far more than the part itself.

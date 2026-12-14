@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.program-status/1",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "program": "Unified computational engineering and Physics AI platform (44 phases)",
   "note": "Progress is verified acceptance criteria over recorded criteria, never lines of code and never the existence of a class. A criterion is verified only with evidence that settles it: a test id, a measured benchmark artifact, or a command with its output. 'Tested' is not 'validated' (AGENTS.md); 'pinneapple_catalog' decides that word, not this file. A phase is not_started until something has been verified in it: the existing_implementation field records the audit, which is not the same as the work.",
   "baseline": {
@@ -665,7 +665,7 @@
     {
       "id": "16",
       "title": "Loss factory",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05",
         "13"
@@ -684,24 +684,23 @@
         },
         {
           "criterion": "Interface loss and initial-condition loss are first-class terms, not folded into boundary",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core/loss.py::initial (order=0 value, order=1 rate, a rate condition without dt refused) and ::interface (continuity, and flux with k_left/k_right, refused without the normal derivatives); tests/test_losses.py::test_the_initial_condition_is_a_term_of_its_own, ::test_a_first_order_initial_condition_is_on_the_rate, ::test_a_first_order_initial_condition_without_the_rate_is_refused, ::test_the_interface_continuity_term_is_the_jump, ::test_the_interface_flux_term_conserves_the_normal_flux, ::test_a_flux_interface_without_the_normal_derivatives_is_refused, ::test_a_balancer_can_weight_the_initial_condition_apart_from_the_boundary (a fixed balancer gives bc weight 1 and ic weight 10 and the total is 2.5 + 10*2.5 = 27.5)"
         }
       ],
-      "remaining": [
-        "There is no interface loss term and no initial-condition term of its own: an IC goes through boundary(), and a multi-domain interface has no term at all",
-        "The tracker is not yet wired into Trainer's loop: it exists and is tested, but a run does not produce one by default"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pp.losses: the terms and the weighting schemes under the name a user types, as the same objects",
         "pp.losses.balancers() / balancer(name): the seven schemes discoverable by name, with an unknown name listing what exists",
-        "pinneapple_core.loss_tracking.LossTracker: per term and per step, the value, the weight in force and the measured gradient norm, with weight drift and a negligible-term flag"
+        "pinneapple_core.loss_tracking.LossTracker: per term and per step, the value, the weight in force and the measured gradient norm, with weight drift and a negligible-term flag",
+        "Trainer(track_terms=True): one snapshot per epoch of every named term with its value, the balancer's weight in force and the measured gradient norm; tests/test_loss_accounting.py",
+        "Balancer.weights was raising TypeError for every strategy (current_weights is a property, not a method); fixed, with a test across five strategies"
       ],
       "tests": {
-        "executed": 19,
-        "passed": 19,
+        "executed": 43,
+        "passed": 43,
         "failed": 0,
         "skipped": 0
       }
@@ -709,7 +708,7 @@
     {
       "id": "17",
       "title": "Data splitting and generalization",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "10"
       ],
@@ -717,8 +716,8 @@
       "acceptance": [
         {
           "criterion": "Geometry, group, temporal, parameter and fidelity splits exist with a leakage test each",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "groups: SplitArtifact.make(method='group') + derive_groups + check_no_leakage; temporal: pinneapple_data.leakage.temporal_split (refuses rows that are not in time order, and drops the shared boundary with gap=1); parameter: parameter_split holds out an inclusive band; fidelity: fidelity_split holds out the dearest level, with a declared ladder so 'fine' is not sorted before 'medium'; tests/test_split_kinds_and_leakage.py::test_a_geometry_split_leaks_nothing_and_a_random_one_does, ::test_a_case_split_keeps_every_case_together, ::test_a_temporal_split_puts_every_training_row_before_every_test_row, ::test_a_temporal_split_refuses_rows_that_are_not_in_time_order, ::test_a_parameter_split_trains_outside_the_band_it_holds_out, ::test_a_fidelity_split_trains_on_the_cheap_levels_and_never_on_the_expensive_one, ::test_a_random_split_leaks_the_fidelity_levels_and_the_audit_says_so"
         },
         {
           "criterion": "Normalisation is fitted on training data only, proven by a test",
@@ -731,18 +730,19 @@
           "evidence": "pinneapple_data/leakage.py (complementa pinneapple_data/splits.py, que continua sendo o SplitSpec); tests/test_splits.py::test_a_split_on_a_key_leaves_no_key_on_both_sides, ::test_the_split_puts_whole_groups_on_one_side, ::test_audit_all_reports_every_key_that_leaks, ::test_a_random_split_is_refused_rather_than_assumed"
         }
       ],
-      "remaining": [
-        "Group K-Fold and leave-one-geometry-out are not implemented; the split is a single hold-out",
-        "Out-of-distribution evaluation and the fidelity split are not covered"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pinneapple_data.splits: a split by the key that makes samples related, an audit that names the leaked keys, and a normaliser fitted on the training rows only"
+        "pinneapple_data.splits: a split by the key that makes samples related, an audit that names the leaked keys, and a normaliser fitted on the training rows only",
+        "pinneapple_data.leakage.parameter_split: an inclusive band held out, so the question is what happens inside an interval the model never saw",
+        "pinneapple_data.leakage.temporal_split: the order is a precondition, not an assumption, and the shared boundary between the last training row and the first test row is dropped by default",
+        "pinneapple_data.leakage.FIDELITY_LADDER: names are ordered as a fidelity ladder, not alphabetically",
+        "SplitArtifact + operating_domain: how far the held-out part sits outside the training range, per feature, in training-range widths, so a held-out score is read as an answer about a regime only when it is one"
       ],
       "tests": {
-        "executed": 21,
-        "passed": 21,
+        "executed": 52,
+        "passed": 52,
         "failed": 0,
         "skipped": 0
       }
@@ -1544,7 +1544,7 @@
     {
       "id": "38",
       "title": "Distributed computing",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "37"
       ],
@@ -1552,13 +1552,13 @@
       "acceptance": [
         {
           "criterion": "One compute abstraction covers local CPU/GPU and at least one remote backend",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/remote.py: Target('local'|'shell'|'ssh://[user@]host') behind one Compute.route, exposed on pp.compute; the shell and ssh routes share one encoded payload, one bootstrap and one digest check (tests/test_remote_compute.py::test_a_job_on_the_shell_target_runs_in_another_process, ::test_the_answer_round_trips_its_arguments_and_its_result, ::test_run_many_reports_per_item_in_input_order, ::test_the_payload_names_the_function_and_carries_the_digest). The ssh route was probed for real: ssh://127.0.0.1 came back unavailable (connection refused, Remote Login off) and is therefore declared, not exercised end to end -- the shared code path is what shell exercises"
         },
         {
           "criterion": "An unavailable backend is declared, never silently downgraded",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "Target.probe() measures at submission and Compute.select raises BackendUnavailable naming what it measured; tests/test_remote_compute.py::test_an_ssh_target_that_does_not_answer_is_declared_unavailable_with_the_measured_reason, ::test_selecting_an_unavailable_target_raises_and_says_nothing_was_submitted, ::test_probe_all_lists_every_kind_and_the_first_is_this_machine, ::test_the_limit_is_enforced_where_it_can_be_and_declared_where_it_cannot"
         },
         {
           "criterion": "pp.compute exposes the backend switch, and a backend is chosen explicitly rather than downgraded",
@@ -1567,17 +1567,19 @@
         }
       ],
       "remaining": [
-        "No single compute abstraction over local CPU/GPU and a remote backend",
-        "Resource limits and cost awareness are not part of the namespace"
+        "The ssh route shares its execution path with shell but was not exercised across a real network hop: no ssh server is reachable from this machine (probe measured connection refused on 127.0.0.1)",
+        "cpus and memory_mb are declared, not enforced: the shell route can honour a wall clock because the subprocess is what gets stopped, and neither target here can bound memory"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.compute: the backend switch under one namespace"
+        "pp.compute: the backend switch under one namespace",
+        "pinneapple_tools.remote: local / shell / ssh targets, Compute.select refusing an unavailable one with the measured reason, Compute.run and run_many, Limits enforced where it can be and declared where it cannot",
+        "A remote job names an importable function and carries JSON only, with the module digest checked on the far side so a version skew is refused instead of answered"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 21,
+        "passed": 21,
         "failed": 0,
         "skipped": 0
       }

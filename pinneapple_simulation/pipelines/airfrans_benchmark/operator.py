@@ -36,6 +36,7 @@ import torch
 import torch.nn as nn
 
 from .features import FEATURE_NAMES, chord, point_features, sample_indices, scaled_targets
+from .model import flat_plate_slope, wall_layer_profile
 from .panel import PANEL_COUNT, airfoil_contour, panel_prior
 from .train import pick_device
 
@@ -69,6 +70,8 @@ class OperatorSpec:
     wall_weight: float = 4.0
     band: float = 0.02
     wall_clearance: float = 1e-6
+    wall_layer: float = 5e-5
+    slope_prior: bool = True
     grad_clip: float = 1.0
     seed: int = 0
 
@@ -172,6 +175,7 @@ class BoundaryOperator(nn.Module):
             trunk += [nn.Linear(settings.width, settings.width), nn.SiLU()]
         self.trunk = nn.Sequential(*trunk)
         self.head = nn.Linear(settings.width, 3)
+        self.head_slope = nn.Linear(settings.width, 2)
         self.correction_scale = nn.Parameter(torch.tensor(-4.0))
 
     def forward(self, tokens: torch.Tensor, query: torch.Tensor, prior: torch.Tensor, first: torch.Tensor,
@@ -182,9 +186,24 @@ class BoundaryOperator(nn.Module):
         induced = source_vortex_velocity(where, first, second, strengths[:, 0], strengths[:, 1])
         inviscid = prior[:, :2] + induced
         pressure = 0.5 * (torch.sum(freestream ** 2) - torch.sum(inviscid ** 2, dim=1, keepdim=True))
-        residual = self.head(self.trunk(torch.cat([query, inviscid, pressure], dim=1))) * torch.exp(
-            self.correction_scale)
-        return torch.cat([inviscid + residual[:, :2], pressure + residual[:, 2:3]], dim=1)
+        context = self.trunk(torch.cat([query, inviscid, pressure], dim=1))
+        residual = self.head(context) * torch.exp(self.correction_scale)
+        outer = inviscid + residual[:, :2]
+        # the wall layer: ``U = A(d)·U_outer + (1 − A(d))·s·d`` is exactly no-slip at d = 0 and its first derivative
+        # there *is* s, the slope the evaluator reconstructs from the submitted velocity — the same construction the
+        # coordinate network uses, now with a slope readout that reads a field the airfoil's own boundary produced
+        raw = self.head_slope(context).clamp(-6.0, 6.0)
+        if self.spec.slope_prior:
+            edge = outer
+            law = flat_plate_slope(edge, query[:, 0], torch.exp(query[:, 9]))
+            direction = edge / torch.linalg.vector_norm(edge, dim=1, keepdim=True).clamp_min(1e-6)
+            slope = law[:, None] * torch.exp(raw) * direction
+        else:
+            slope = raw
+        distance = query[:, 2]
+        weight = wall_layer_profile(distance, float(self.spec.wall_layer))[:, None]
+        velocity = weight * outer + (1.0 - weight) * slope * distance[:, None]
+        return torch.cat([velocity, pressure + residual[:, 2:3]], dim=1)
 
 
 #: what a training or inference batch carries, in the order :func:`case_tensors` moves it to the device

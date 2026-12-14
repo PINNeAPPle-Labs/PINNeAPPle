@@ -93,20 +93,25 @@ def test_a_closed_vortex_sheet_induces_the_point_vortex_of_its_circulation():
     assert abs(velocity[0]) < 1e-3 * circulation / distance
 
 
-def test_the_untrained_operator_returns_the_panel_solution():
+def test_the_untrained_operator_returns_the_panel_solution_and_no_slip_on_the_wall():
+    """Zero strengths and a 2 % correction: the far field is the case's panel solution, the wall is exactly at rest."""
+    from pinneapple_simulation.pipelines.airfrans_benchmark import panel_prior, point_features
+
     case = _circle_fixture()
     spec = op.OperatorSpec(panels=32, hidden=16, width=32, depth=1)
     model = op.BoundaryOperator(spec).eval()
     tokens = torch.from_numpy(op.segment_tokens(case["contour"], np.array([30.0, 0.0]), 30.0, 1.0))
-    query = torch.from_numpy(np.random.default_rng(0).uniform(-1.0, 1.0, size=(40, 11)).astype(np.float32))
-    prior = torch.from_numpy(np.random.default_rng(1).uniform(-1.0, 1.0, size=(40, 3)).astype(np.float32))
+    query = torch.from_numpy(point_features(case["features"], case["contour"]).astype(np.float32))
+    prior = torch.from_numpy(panel_prior(case["features"], case["contour"], panels=32).astype(np.float32))
     first = torch.from_numpy(case["contour"]).float()
     second = torch.roll(first, -1, dims=0)
     with torch.no_grad():
         out = model(tokens, query, prior, first, second, torch.tensor([1.0, 0.0]))
-    # zero strengths and a 2 % correction scale: the output is the prior plus at most a small residual
-    assert float((out[:, :2] - prior[:, :2]).abs().max()) < 0.5
-    assert out.shape == (40, 3) and torch.isfinite(out).all()
+    wall = torch.from_numpy(case["features"][:, 5] > 0.5)
+    far = torch.from_numpy(np.abs(case["features"][:, 2]) > 0.02)
+    assert out.shape == (len(query), 3) and torch.isfinite(out).all()
+    assert float(torch.linalg.vector_norm(out[wall, :2], dim=1).max()) < 1e-6          # no slip, by construction
+    assert float((out[far, :2] - prior[far, :2]).abs().max()) < 0.2                     # the panel solution, plus 2 %
 
 
 def _write_store(root):

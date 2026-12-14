@@ -367,6 +367,10 @@ REASONS: dict[str, str] = {
                                 "computation, and export.report writes the report of a flow from its nodes",
     "pinneapple_design.surrogate_inverse": "inverse design through a surrogate trained per case at start-up "
                                            "(seconds to minutes of MLP training); served by the apps/*_ai apps",
+    "pinneapple_design.generative": "requirements in words to a built CAD part: the first step needs a language "
+                                    "model and the rest needs the CadQuery kernel, and what it returns is a solid "
+                                    "on disk with its gate -- the shape of `python -m` work rather than a step a "
+                                    "flow form holds, and every number it reports is measured by the kernel",
     "pinneapple_design.design_gate": "the staged gate a generated design passes through (geometry, mesh, "
                                      "convergence, physics, objectives) and the record of which stage rejected it: it "
                                      "wraps the steps of a design campaign rather than computing one",

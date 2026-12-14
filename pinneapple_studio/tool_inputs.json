@@ -10768,5 +10768,11 @@
    "n_particles": 5000
   },
   "source": "tests/test_presets.py:98, com 5 mil partículas para o smoke"
+ },
+ "pinneapple_design.generative.engine:requirements_prompt": {
+  "inputs": {
+   "requirements": "a pipe 200 mm long, 60 mm outside diameter, 50 mm inside diameter"
+  },
+  "source": "tests/test_generative_cad.py"
  }
 }

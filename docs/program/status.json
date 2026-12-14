@@ -1625,7 +1625,7 @@
     {
       "id": "40",
       "title": "Deployment and serving",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "31",
         "39"
@@ -1634,13 +1634,13 @@
       "acceptance": [
         {
           "criterion": "Input schema and operating domain validated at the boundary",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/serving.py: InputSchema.validate (missing, unknown, wrong type, wrong unit refused rather than converted, declared range) and the envelope check behind it, on pp.deploy; tests/test_serving_boundary.py::test_a_missing_field_is_rejected_and_named, ::test_an_unknown_field_is_rejected_because_nobody_reads_it, ::test_every_problem_comes_back_at_once, ::test_a_wrong_unit_is_refused_rather_than_converted, ::test_a_value_outside_the_declared_range_is_rejected_with_the_range_in_the_message, ::test_the_boundary_refuses_a_schema_that_does_not_match_the_envelope"
         },
         {
           "criterion": "Abstention and fallback to a physical solver implemented and exercised",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "ServingBoundary over GuardedPredictor: four outcomes (answered/fallback/abstained/rejected), an abstention that carries no number by construction, and an audit line per fallback and per refusal; tests/test_serving_boundary.py::test_out_of_the_envelope_without_a_solver_is_an_abstention_not_an_extrapolation, ::test_out_of_the_envelope_with_a_solver_falls_back_and_says_so, ::test_a_fallback_leaves_an_audit_line_naming_the_case_and_the_action, ::test_a_refusal_also_leaves_a_trail, ::test_a_batch_answers_each_request_on_its_own_terms, ::test_an_abstention_cannot_carry_a_number"
         },
         {
           "criterion": "pp.deploy exposes the ONNX and TorchScript exporters",
@@ -1649,17 +1649,17 @@
         }
       ],
       "remaining": [
-        "Input schema and operating domain are not validated at the serving boundary",
-        "Abstention and controlled fallback to a physical solver are not implemented"
+        "The HTTP layer is not here: the REST surface lives in the engineering API, and this module deliberately does not claim to be one"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.deploy: the model exporters, with the serving stack explicitly not claimed"
+        "pp.deploy: the model exporters, with the serving stack explicitly not claimed",
+        "pinneapple_tools.serving: Field / InputSchema validating units, types and declared ranges with every problem at once, ServingBoundary over GuardedPredictor with four outcomes and an audit line per fallback and per refusal"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 22,
+        "passed": 22,
         "failed": 0,
         "skipped": 0
       }

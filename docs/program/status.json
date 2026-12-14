@@ -523,7 +523,7 @@
         }
       ],
       "remaining": [
-        "The six verbs reach 36 of 107 registered architectures as measured by probe(); the other 71 are categorised in audit()['by_category'] -- 8 optional_dependency (BLOCKED), 39 constructor, 14 input_shape, 1 needs_fit, 9 other. The dominant gap is that the registry records no canonical constructor, so a generic build cannot reach most families.",
+        "audit() measures 47 of 107 reachable (up from 36): 8 optional_dependency (BLOCKED, not a defect), 19 constructor, 20 input_shape, 13 other, 1 needs_fit. The 19 still need an argument no generic build can invent -- the Kalman and ensemble-Kalman filters want a physical model (f, h) and covariances, and a few want a backbone/operator object -- and the shapes that remain are batch conventions the generic point/grid batch does not produce",
         "The interface is a floor, not a ceiling: families with their own trainer (PINN residual, ROM projection) keep it"
       ],
       "blockers": [],
@@ -531,7 +531,8 @@
       "new_functionality": [
         "pp.training: the training loop and its policy under the name a user types",
         "pinneapple_neural.surrogate_interface: Representation + compatible/alternatives + Surrogate with the six verbs (build, train, predict, evaluate, save, load, export), refusing a representation the model cannot take instead of reshaping the input",
-        "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)"
+        "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)",
+        "SIZES_BY_MODEL and the enriched synthetic batches: the generic build now supplies the constructor sizes a family requires (horizon, seq_len, state_dim, dim_q, obs_dim, r, n_steps, grid, node_dim/pos_dim per model), which took audit()['reachable'] from 36 to 47 of 107 with no architecture lost"
       ],
       "tests": {
         "executed": 30,

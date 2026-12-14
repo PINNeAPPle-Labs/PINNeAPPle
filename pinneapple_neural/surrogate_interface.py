@@ -388,7 +388,7 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
     table: dict[str, tuple[Representation, dict[str, Any], dict[str, Any]]] = {
         "pointwise_coords": (
             Representation("2d", "point_cloud"),
-            {"in_dim": 2, "out_dim": 1, "hidden_dim": 8, "n_layers": 2},
+            {"in_dim": 2, "out_dim": 1, "hidden_dim": 8, "n_layers": 2, "dim": 2, "state_dim": 2},
             {"x": t(3, 2)},
         ),
         "point_cloud": (
@@ -423,7 +423,8 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
         ),
         "grid_2d_temporal": (
             Representation("2d+t", "structured_grid"),
-            {"in_channels": 2, "out_channels": 1, "hidden_channels": 8, "n_modes": (4, 4)},
+            {"in_channels": 2, "out_channels": 1, "hidden_channels": 8, "n_modes": (4, 4),
+             "n_steps": 4, "grid": (8, 8)},
             {"x": t(1, 2, 4, 8, 8)},
         ),
         "operator_branch_trunk": (
@@ -433,22 +434,28 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
         ),
         "sequence": (
             Representation("0d+t", "none"),
-            {"dim": 2, "in_dim": 2, "out_dim": 1, "hidden_dim": 8, "n_layers": 1},
+            # ``horizon`` is the forecast length and is the one argument most of this family requires. The generic
+            # build forecasts one input window ahead, which is the only horizon a batch of one window can exercise;
+            # a real case sets it. The same reasoning gives ``seq_len`` and the state/observation widths.
+            {"dim": 2, "in_dim": 2, "out_dim": 1, "hidden_dim": 8, "n_layers": 1,
+             "horizon": 8, "seq_len": 8, "state_dim": 2, "dim_q": 2, "obs_dim": 2},
             {"x": t(1, 8, 2), "x_past": t(1, 8, 2)},
         ),
         "dynamics": (
             Representation("0d+t", "none"),
             {"dim": 2, "state_dim": 2, "input_dim": 2, "in_dim": 2, "out_dim": 1,
-             "hidden_dim": 8, "n_layers": 1},
+             "hidden_dim": 8, "n_layers": 1, "horizon": 8, "seq_len": 8, "dim_q": 2, "obs_dim": 2},
             {"x": t(1, 8, 2)},
         ),
         "grid": (
             Representation("2d", "structured_grid"),
-            {"in_channels": 2, "out_channels": 1, "hidden_channels": 8, "n_modes": (4, 4)},
+            {"dim": 2, "in_channels": 2, "out_channels": 1, "hidden_channels": 8, "n_modes": (4, 4)},
             {"x": t(1, 2, 8, 8)},
         ),
         "graph": (
             Representation("2d", "mesh_graph"),
+            # the graph families disagree on what the per-node width is called; all three names carry the same
+            # 2 features per node and 2 coordinates the batch actually has
             {"node_in_dim": 2, "out_dim": 1, "edge_in_dim": 1, "hidden_dim": 8, "n_layers": 1,
              "n_message_passing": 1},
             {"x": t(1, 4, 2), "edge_index": torch.tensor([[0, 1, 2, 3], [1, 2, 3, 0]]), "edge_attr": t(1, 4, 1)},
@@ -461,7 +468,7 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
         ),
         "autoencoder": (
             Representation("2d", "structured_grid"),
-            {"in_channels": 2, "latent_dim": 4, "img_size": (8, 8), "base_channels": 4},
+            {"in_channels": 2, "latent_dim": 4, "img_size": (8, 8), "base_channels": 4, "r": 4},
             {"x": t(1, 2, 8, 8)},
         ),
     }
@@ -478,6 +485,15 @@ def synthetic(name: str) -> tuple[Representation, dict[str, Any], dict[str, Any]
 
     cap = capabilities().get(name)
     return None if cap is None else _synthetic(cap.input_kind)
+
+
+#: Sizes that cannot be shared by every model of a kind, keyed by model name. ``node_dim``/``pos_dim`` are the case
+#: that forced this table: the graph families disagree on the name, and ``physics_mgn`` forwards ``**kwargs`` into
+#: the very class (``MeshGraphNet``) that rejects them, so a shared dict could only ever satisfy one of the two.
+SIZES_BY_MODEL: dict[str, dict[str, Any]] = {
+    "gnn": {"node_dim": 2},
+    "equivariant_gnn": {"node_dim": 2, "pos_dim": 2},
+}
 
 
 def probe(name: str) -> dict[str, Any]:
@@ -504,6 +520,7 @@ def probe(name: str) -> dict[str, Any]:
             "reason": f"no synthetic batch is defined for input_kind={cap.input_kind!r}",
         }
     representation, kwargs, batch = synthetic
+    kwargs = {**kwargs, **SIZES_BY_MODEL.get(name, {})}
     try:
         surrogate = Surrogate.build(name, representation=representation, **kwargs)
     except Exception as exc:  # noqa: BLE001 - the point is to report the failure, not to hide it

@@ -399,11 +399,14 @@ def _copies(base, count: int, placement):
 
 
 def export_build(build: Build, out_dir: str | Path, *, formats: tuple[str, ...] = ("step", "stl"),
-                 stem: str = "part") -> dict[str, str]:
+                 stem: str = "part", tolerance: float = 0.05, angular_tolerance: float = 0.1) -> dict[str, str]:
     """Write the built components to disk. Returns ``{key: path}`` for every file written.
 
-    ``step`` is the real B-rep solid; ``stl`` is a triangle mesh of the same shape (tolerance 0.05 mm, 0.1 rad).
-    A build with more than one component also writes ``<stem>_assembly.step`` with every component in its place.
+    ``step`` is the real B-rep solid; ``stl`` is a triangle mesh of the same shape at ``tolerance`` millimetres and
+    ``angular_tolerance`` radians (0.05 mm by default). The two numbers are the mesh's density: a 16 mm coil of eight
+    turns is 15 MB of STL at 0.05 mm and about a tenth of that at 0.4 mm, which matters when the file has to travel
+    (a browser view, a report) and not at all when it is going to a mesher. A build with more than one component also
+    writes ``<stem>_assembly.step`` with every component in its place.
     """
     cq = _cadquery()
     out = Path(out_dir)
@@ -414,7 +417,7 @@ def export_build(build: Build, out_dir: str | Path, *, formats: tuple[str, ...] 
         for fmt in formats:
             path = out / f"{stem}_{name}.{fmt}"
             if fmt == "stl":
-                export(component.shape, str(path), tolerance=0.05, angularTolerance=0.1)
+                export(component.shape, str(path), tolerance=tolerance, angularTolerance=angular_tolerance)
             else:
                 export(component.shape, str(path))
             written[f"{name}.{fmt}"] = str(path)

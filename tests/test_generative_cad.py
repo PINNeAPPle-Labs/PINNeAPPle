@@ -439,6 +439,17 @@ def test_the_run_writes_the_artifacts_and_the_specification_that_was_approved(tm
     assert report["status"] == "approved" and report["validation"]["approved"] is True
 
 
+def test_the_report_lists_the_variants_it_generated(tmp_path):
+    """Regression: the report used to be written before the variants ran, so the record of a family said none."""
+    family = {**TUBE, "parameters": {
+        "od": {"value": 60, "low": 55, "high": 70}, "id": {"value": 50}, "length": {"value": 200}}}
+    generate_part("a pipe family", llm=scripted(family), variants=2, seed=1, out_dir=tmp_path)
+    report = json.loads((tmp_path / "report.json").read_text())
+    assert len(report["variants"]) == 2
+    assert all(v["status"] == "approved" for v in report["variants"])
+    assert len({round(v["parameters"]["od"], 6) for v in report["variants"]}) == 2
+
+
 # --------------------------------------------------------------------------- the queue
 def _queue(tmp_path):
     from pinneapple_design.generative import jobs

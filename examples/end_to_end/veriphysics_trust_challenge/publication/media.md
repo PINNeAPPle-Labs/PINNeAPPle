@@ -1,0 +1,47 @@
+# Media index
+
+Everything listed here was rendered from the numbers in `results/` by `05_visuals.py` and `07_video.py`. Nothing is
+uploaded, nothing is stock, and no image of a flow that was not computed exists anywhere in the package.
+
+## Film (`~/Downloads/veriphysics-trust/`, by default)
+
+| file | length | size | what it is |
+|---|---|---|---|
+| `veriphysics_trust_1080p.mp4` | 79 s | 1920×1080, 30 fps | the main cut, the seven scenes of the brief verbatim |
+| `veriphysics_trust_short.mp4` | 20 s | 1920×1080 | the feed cut: both look right → which one → A approved / B rejected |
+| `veriphysics_trust_9x16.mp4` | 20 s | 1080×1920 | the same cut vertical |
+| `veriphysics_trust_1x1.mp4` | 20 s | 1080×1080 | the same cut square |
+| `veriphysics_trust.gif` | 20 s | 720 px wide | the looping preview |
+| `thumbnail.png` | — | 1920×1080 | the still, with the question and the verdict |
+
+Every background in every cut is a file that `05_visuals.py` wrote: a 3-D still of the reference, of model A, of model
+B or of model C, or a figure whose numbers came from the checks. The streamlines are trajectories of a **steady**
+solution and the caption says so; no particle animation pretends to be a time series of a field that has none.
+
+## Stills (`results/stills/`)
+
+| file | view | source |
+|---|---|---|
+| `reference_cp.png`, `A_cp.png`, `B_cp.png`, `C_cp.png` | body, skin pressure coefficient | solver / model field, one camera, one colour scale |
+| `reference_wake.png`, `A_wake.png`, `B_wake.png`, `C_wake.png` | cross-flow plane 0.25 L behind the base, streamwise vorticity | same |
+| `reference_flow.png`, `A_flow.png`, `B_flow.png` | steady streamlines coloured by speed | integrated through each model's own velocity |
+| `A_error.png`, `B_error.png` | speed error against the reference, symmetry plane | difference of two computed fields |
+
+## Figures (`results/figures/`)
+
+`design_plan.png`, `parity_cd.png`, `errors_held_out.png`, `speed_midplane.png`, `wake_vorticity.png`,
+`residual_maps.png`, `checks_heatmap.png`, `fault_detection.png`, `domain_map.png`, `comparison_AB.png`,
+`comparison_AB_flow.png`.
+
+The split-screen pairs share the camera, the framing and the colour scale — the scale is the reference's own range,
+fixed once and reused — because a comparison with two different bars is not a comparison.
+
+## Dashboard
+
+`results/dashboard/index.html`, built by `06_dashboard.py`. Serve it with `python 06_dashboard.py --serve`; the query
+box reruns both models, the check battery and the contract, and rewrites the 3-D scene from the same evaluation.
+
+## Identity
+
+The palette, the type and the layout follow the CHORDIQ / PINNeAPPle mark (`#262626`, `#0081be`, `#a23a00`, Oxanium).
+The official logo files are not in this repository: the cuts leave the corner for them rather than redraw them.

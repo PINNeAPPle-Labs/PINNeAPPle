@@ -10,6 +10,7 @@ Everything in this folder is written after the run, from `results/report.md` and
 | `github.md` | the repository description and the short README block |
 | `technical_summary.md` | the one-page scientific summary (methods, numbers, limitations) |
 | `media.md` | where the videos, stills, GIF and thumbnail live, with the caption of each |
+| `final_report_pt.md` | the consolidated report in Portuguese: what ran, what it decided, what it cannot |
 
 Nothing here is published automatically. The videos land in `~/Downloads/veriphysics-trust` by default and are not
 committed: the scripts that make them are.

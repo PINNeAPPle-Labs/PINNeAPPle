@@ -52,6 +52,8 @@ __all__ = [
     "extrapolation_split",
     "apply_splits",
     "check_no_leakage",
+    "operating_domain",
+    "DomainReport",
     "SCHEMA",
 ]
 
@@ -357,3 +359,89 @@ def check_no_leakage(artifact: SplitArtifact, groups: Sequence[str]) -> None:
         name, parts = next(iter(overlap.items()))
         raise SplitError(f"{len(overlap)} group(s) span more than one part, e.g. {name!r} in {parts}: a random split "
                          "of repeated bodies is how a held-out score becomes a training score")
+
+
+# ── out-of-distribution evaluation ─────────────────────────────────────────────────────────────────────────
+@dataclass
+class DomainReport:
+    """How far a part of the split reaches outside the range the training rows cover.
+
+    A held-out score is only as good as the question it answers, and "the test rows are like the training rows"
+    is a claim about the data that nothing checked. Holding out a band, a level or a geometry makes the test set
+    *deliberately* unlike the training set; this report says by how much, per feature, before a model's number
+    is read as an answer about that regime.
+    """
+
+    part: str
+    features: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    @property
+    def outside(self) -> list[str]:
+        """The features whose values in ``part`` leave the training range at all."""
+        return sorted(name for name, info in self.features.items() if info["n_outside"])
+
+    @property
+    def in_domain(self) -> bool:
+        """True when every row of ``part`` is inside the training range of every feature."""
+        return not self.outside
+
+    def worst(self) -> tuple[str, float] | None:
+        """The feature with the largest relative excursion, and by how much (in training-range widths)."""
+        if not self.features:
+            return None
+        name = max(self.features, key=lambda key: self.features[key]["excursion"])
+        return name, float(self.features[name]["excursion"])
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"part": self.part, "in_domain": self.in_domain, "outside": self.outside, "features": self.features}
+
+    def describe(self) -> str:
+        if self.in_domain:
+            return f"{self.part}: every feature inside the training range"
+        worst = self.worst()
+        return (f"{self.part}: {len(self.outside)} feature(s) outside the training range "
+                f"({', '.join(self.outside)}), largest excursion {worst[1]:.3g} training-range widths on {worst[0]!r}")
+
+
+def operating_domain(artifact: SplitArtifact, features: Mapping[str, np.ndarray], *, part: str = "test",
+                     margin: float = 0.0) -> DomainReport:
+    """Measure how far ``part`` sits outside the training rows, feature by feature.
+
+    ``margin`` widens the training range by that fraction of its own width on each side, for the case where the
+    domain is declared wider than the samples that were run -- pass ``0.0`` to measure the samples themselves.
+
+    ``excursion`` is the distance from the training range in units of that range's width, so features on
+    different scales are comparable and ``>> 1`` reads immediately as extrapolation.
+    """
+    if part not in PARTS:
+        raise SplitError(f"part must be one of {PARTS}; got {part!r}")
+    artifact.check()
+    train = np.asarray(artifact.indices["train"], dtype=np.int64)
+    rows = np.asarray(artifact.indices[part], dtype=np.int64)
+    report = DomainReport(part=part)
+    for name, values in features.items():
+        column = np.asarray(values, dtype=np.float64).reshape(-1)
+        if column.size != artifact.n:
+            raise SplitError(f"feature {name!r} has {column.size} values and the split covers {artifact.n} rows")
+        low, high = float(column[train].min()), float(column[train].max())
+        width = high - low
+        pad = margin * width
+        low, high = low - pad, high + pad
+        sample = column[rows]
+        if sample.size == 0:
+            report.features[name] = {"train_min": low, "train_max": high, "part_min": None, "part_max": None,
+                                     "n_outside": 0, "excursion": 0.0}
+            continue
+        below = np.maximum(low - sample, 0.0)
+        above = np.maximum(sample - high, 0.0)
+        outside = below + above
+        scale = width if width > 0 else 1.0
+        report.features[name] = {
+            "train_min": low,
+            "train_max": high,
+            "part_min": float(sample.min()),
+            "part_max": float(sample.max()),
+            "n_outside": int(np.count_nonzero(outside > 0)),
+            "excursion": float(outside.max() / scale),
+        }
+    return report

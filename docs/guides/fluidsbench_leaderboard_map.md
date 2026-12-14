@@ -157,6 +157,30 @@ through the same no-slip wall layer and slope readout the coordinate network use
 against `panel_influence` to 1e-6 and no-slip to 1e-6. First fit: 200 cases of `full_train`, 20 epochs, 8192 nodes per
 case, one epoch ≈ 5.5 min on MPS.
 
+
+### The operator's first official score (2026-12-14, same day)
+
+The chain now runs end to end against the December release — `validate-entry` → `evaluate-entry` (2 956 s for 200
+cases) → `package` → `verify-package` — so the campaign can read its own number from the benchmark's tooling. The first
+operator, fitted on 250 `full_train` cases at 8 192 nodes a step for 30 epochs:
+
+| component | value | cap | points earned |
+| --- | ---: | ---: | ---: |
+| velocity | 14.66 % | 12 % | 0 |
+| domain pressure | 21.23 % | 15 % | 0 |
+| surface Cp | 32.85 % | 15 % | 0 |
+| wall shear | 89.55 % | 20 % | 0 |
+| `cd_r2` | −82.8 | ≥ 0 | 0 |
+| `cl_r2` | 0.869 | — | 8.69 |
+| `velocity_profile_r2` | 0.310 | — | 7.75 |
+| **`overall_score`** | **16.44** | | |
+
+That is 59 points below the wall-aware coordinate entry this repository already has (75.44), and the reason is the
+budget, not the architecture: four of the seven components are *over their cap*, so they score exactly zero, and the
+field is 3.7× worse than the coordinate network's 3.94 % velocity. The board's caps make a model that is nearly right
+score like one that is not right at all — which is why the next campaign's first gate is a field error under the caps,
+not a better wall read-out.
+
 ## 6. Links
 
 - Release feed: `https://fluidsbench.org/assets/data/leaderboard/fluidsbench-dec2026-v1/rankings.json`

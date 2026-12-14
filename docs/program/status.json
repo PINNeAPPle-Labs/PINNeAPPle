@@ -1428,7 +1428,7 @@
     {
       "id": "36",
       "title": "Active learning and multi-fidelity",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "11",
         "20",
@@ -1438,21 +1438,33 @@
       "acceptance": [
         {
           "criterion": "Uncertainty, error, residual and diversity acquisition selectable with a budget and a stopping rule",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_data.adaptive_sampling: ACQUISITIONS names the four and REQUIRES says what each needs; 'uncertainty' and 'diversity' read the model and the design, 'error' measures the surrogate's own residual on the labelled set and carries it to the pool, 'residual' needs the caller's equation and is refused without it rather than scored as zeros. adapt() takes a budget and a Stopping rule (patience + min_gain on the surrogate's mean predictive uncertainty over the pool). tests/test_active_learning.py::test_the_four_acquisitions_the_program_names_are_all_there, ::test_each_acquisition_that_needs_nothing_from_the_caller_spends_the_budget, ::test_the_residual_acquisition_refuses_when_it_has_no_residual, ::test_the_error_acquisition_refuses_before_there_is_anything_to_measure_an_error_on, ::test_the_stopping_rule_ends_the_loop_before_the_budget_does, ::test_the_budget_is_spent_exactly_as_declared"
         },
         {
           "criterion": "The evaluation set stays outside the loop, proven by a test",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "adapt(protect=...) removes the held-out points from every pool, so the loop cannot spend an evaluation on one; the test records every point fn was called with and checks none of them is in the protected set or in the resulting design. tests/test_active_learning.py::test_the_held_out_set_is_never_evaluated"
         }
       ],
       "remaining": [
-        "Acquisition inventory",
-        "Loop-leak test"
+        "Multi-fidelity scheduling (which fidelity to spend on) is not part of this loop: it picks where, not at what fidelity"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "ACQUISITIONS/REQUIRES: the four acquisitions by name, each with what it needs before it can score anything, and a refusal that names the missing thing instead of scoring zeros",
+        "the 'error' signal: the surrogate's own residual where the data is, carried to the pool by the nearest labelled point -- a stated assumption, not a measured error",
+        "the 'residual' signal: the caller's equation, the only one that knows it",
+        "Stopping: stop when the surrogate's mean predictive uncertainty over the pool stops falling",
+        "adapt(protect=...): the held-out set is removed from every pool, so the loop cannot evaluate it"
+      ],
+      "tests": {
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "37",

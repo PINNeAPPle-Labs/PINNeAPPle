@@ -129,12 +129,35 @@ six extra channels as noise, not as a solution. On the board the prior is never 
 operator starts from and corrects. That is the difference the next attempt has to implement, not retune.
 
 Gates for the next campaign, in order: (1) reproduce the 75.44 entry through the official evaluator from this checkout,
-so the local scorer and the official one agree; (2) one operator, no prior, trained on the official `full` train list,
-scoring ≥ 93 (`field_score` ≥ 90); (3) the same operator with the panel prior as a correction target, scoring ≥ 97;
-(4) an ensemble of the members that pass (3), submitted to `full`; (5) the identical recipe in `scarce` and
-`aoa_extrapolation`, which is where the remaining 0.47 and 0.36 of the board sit for the same amount of work.
+so the local scorer and the official one agree; (2) one boundary operator trained on the official `full` train list,
+scoring ≥ 93 (`field_score` ≥ 90); (3) the same operator with a panel solution good enough to be a correction target
+(Kutta circulation, wall nodes off the sheet), scoring ≥ 97; (4) an ensemble of the members that pass (3), submitted to
+`full`; (5) the identical recipe in `scarce` and `aoa_extrapolation`, which is where the remaining 0.47 and 0.36 of the
+board sit for the same amount of work.
 
-## 5. Links
+## 5. What the first day of the reproduction measured (2026-12-14)
+
+**The release is restored and intact.** `Dataset.zip` (10,029,067,577 bytes) unpacked to 15.0 GB, its
+`Dataset/manifest.json` hashes to the published `3d132000…7def13`, and the campaign's per-case feature store was
+extracted from all 1000 cases with **0 failures** in 382 s — 4.1 GB, 180 k nodes per case.
+
+**Our panel prior is much weaker than the board pretends.** Measured on 40 cases, the inviscid field that
+`panel.panel_prior` hands the network scores `velocity 48.2 %`, `pressure 30.2 %` and `surface_pressure 134.5 %`
+relative L2 **before any learning**. That is not a bug in the solver — it is what an inviscid field does on a
+Reynolds-averaged case with a thick boundary layer and a wake, plus two choices this pipeline makes that the leaders do
+not: the circulation is prescribed from thin-airfoil theory instead of a Kutta condition, and the wall nodes are
+evaluated *on* the sheet, where the induced velocity is two-valued. Nudging the wall nodes 10⁻⁶ chords to the fluid side
+takes surface Cp from 1.385 → 0.537 and 1.481 → 0.634 on two cases, so the on-sheet evaluation is worth fixing before
+the prior is compared with anyone else's.
+
+**The operator exists and trains.** `pinneapple_simulation.pipelines.airfrans_benchmark.BoundaryOperator` assembles the
+field from the airfoil's own boundary with the Hess–Smith kernel re-derived in torch (learned per-panel source and
+vortex strengths from a transformer over the contour), adds it to the case's panel solution, and composes the result
+through the same no-slip wall layer and slope readout the coordinate network uses — 5 tests, including the kernel
+against `panel_influence` to 1e-6 and no-slip to 1e-6. First fit: 200 cases of `full_train`, 20 epochs, 8192 nodes per
+case, one epoch ≈ 5.5 min on MPS.
+
+## 6. Links
 
 - Release feed: `https://fluidsbench.org/assets/data/leaderboard/fluidsbench-dec2026-v1/rankings.json`
 - Submission repository at the release tag: `https://github.com/FluidsBench/fluidsbench-submission/tree/fluidsbench-dec2026-v1`

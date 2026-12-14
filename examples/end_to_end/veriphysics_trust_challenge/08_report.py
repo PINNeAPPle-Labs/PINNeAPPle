@@ -332,9 +332,18 @@ def publication_texts(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict
         f.write("\n".join(lines))
     written.append(path)
 
+    a_cd = abs(_num((scen.get("A", {}).get("scalars") or {}), "CD")
+               - _num((scen.get("A", {}).get("reference_scalars") or {}), "CD")) / max(
+        _num((scen.get("A", {}).get("reference_scalars") or {}), "CD"), 1e-9)
+    b_cd = abs(_num((scen.get("B", {}).get("scalars") or {}), "CD")
+               - _num((scen.get("B", {}).get("reference_scalars") or {}), "CD")) / max(
+        _num((scen.get("B", {}).get("reference_scalars") or {}), "CD"), 1e-9)
     gh = ["# VeriPhysics trust challenge", "",
           "Looking right doesn't mean being right: an Ahmed body, two POD-GP surrogates and a contract that decides "
           "which prediction the evidence supports.", "",
+          f"At the same design, model A is {a_cd:.1%} off the measured drag coefficient and model B is {b_cd:.1%} off "
+          f"— while B's velocity field is within a few percent of the reference. One is approved, one is rejected, "
+          f"and the checks say exactly which evidence separated them.", "",
           "```bash",
           "python examples/end_to_end/veriphysics_trust_challenge/01_reference_campaign.py --workers 3",
           "python examples/end_to_end/veriphysics_trust_challenge/02_models.py",

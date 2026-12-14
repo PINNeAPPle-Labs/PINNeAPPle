@@ -147,21 +147,39 @@ def flow(field: FieldCase, path: str, *, size=(1600, 900), title: str = "", n_po
     return path
 
 
+def _quad_plane(points_a: np.ndarray, points_b: np.ndarray, values: np.ndarray, name: str):
+    """A flat quad mesh from two coordinate arrays and the scalar on each point.
+
+    ``StructuredGrid`` with a degenerate dimension renders as disconnected triangles in this VTK build, which looks
+    like a corrupted field -- so the quads are built explicitly, which is also what makes the scalar mapping exact.
+    """
+    import pyvista as pv
+
+    na, nb = len(points_a), len(points_b)
+    pts = np.empty((na * nb, 3), float)
+    for i, pa in enumerate(points_a):
+        pts[i * nb:(i + 1) * nb] = np.column_stack([np.full(nb, pa[0]), np.full(nb, pa[1]), points_b])
+    faces = []
+    for i in range(na - 1):
+        for k in range(nb - 1):
+            a = i * nb + k
+            faces.extend([4, a, a + nb, a + nb + 1, a + 1])
+    mesh = pv.PolyData(pts, faces=np.asarray(faces, np.int64))
+    mesh[name] = np.asarray(values, float).ravel()
+    return mesh
+
+
 def wake(field: FieldCase, path: str, *, size=(1600, 900), title: str = "", x: float = 1.25,
          scale: float | None = None) -> str:
     """Streamwise vorticity on the cross-flow plane behind the base: the two counter-rotating vortices."""
-    import pyvista as pv
-
     lat = volume.lattice()
     om = volume.vorticity(lat, field.U)
     i = int(np.argmin(np.abs(lat.xs - x)))
     plane = np.asarray(om["wx"][i], float)                 # (ny_full, nz) on the mirrored lattice
-    ys = om["ys"]
-    X, Y, Z = np.meshgrid([lat.xs[i]], ys, lat.zs, indexing="ij")
-    grid = pv.StructuredGrid()
-    grid.points = np.c_[X.ravel(order="F"), Y.ravel(order="F"), Z.ravel(order="F")]
-    grid.dimensions = (1, len(ys), len(lat.zs))
-    grid["wx"] = plane.ravel(order="F")
+    ys = np.asarray(om["ys"], float)
+    ktop = int(np.searchsorted(lat.zs, 0.62))              # the wake lives below the roof: a full-height plane is
+    zs = lat.zs[:ktop]                                     # 90 % empty and hides the vortices
+    grid = _quad_plane(np.column_stack([np.full(len(ys), lat.xs[i]), ys]), zs, plane[:, :ktop], "wx")
     hi = float(scale or np.nanpercentile(np.abs(plane), 98) or 1.0)
     pl = _plotter(size, title)
     _ground(pl)
@@ -179,23 +197,18 @@ def wake(field: FieldCase, path: str, *, size=(1600, 900), title: str = "", x: f
 def error_map(pred: FieldCase, ref: FieldCase, path: str, *, size=(1600, 900), title: str = "",
               scale: float | None = None) -> str:
     """The speed error of a prediction against the reference, on the symmetry plane."""
-    import pyvista as pv
-
     lat = volume.lattice()
     sp_p = np.asarray(volume.speed(pred.U), float).reshape(lat.shape)
     sp_r = np.asarray(volume.speed(ref.U), float).reshape(lat.shape)
     err = sp_p - sp_r
     j = 0                                               # the symmetry plane of the half lattice
-    plane = err[:, j, :]
-    X, Z = np.meshgrid(lat.xs, lat.zs, indexing="ij")
-    grid = pv.StructuredGrid()
-    grid.points = np.c_[X.ravel(), np.zeros(X.size), Z.ravel()]
-    grid.dimensions = (len(lat.xs), 1, len(lat.zs))
-    grid["du"] = plane.ravel()
+    ktop = int(np.searchsorted(lat.zs, 0.62))
+    plane = err[:, j, :ktop]
+    grid = _quad_plane(np.column_stack([lat.xs, np.zeros(len(lat.xs))]), lat.zs[:ktop], plane, "du")
     hi = float(scale or np.nanpercentile(np.abs(plane), 98) or 1.0)
     pl = _plotter(size, title)
     pl.add_mesh(grid, scalars="du", cmap="coolwarm", clim=(-hi, hi), show_scalar_bar=False)
-    _add_body(pl, ref, cp=False, opacity=0.9)
+    _add_body(pl, ref, cp=False, opacity=0.6)
     pl.add_text("|U| prediction - reference (m/s) at y = 0", position="lower_left", font_size=10, color=PAPER,
                 font="arial")
     _bar(pl, "dU (m/s)", "%.1f")

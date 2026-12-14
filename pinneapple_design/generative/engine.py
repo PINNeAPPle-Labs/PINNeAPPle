@@ -73,8 +73,9 @@ without saying so there.
 3. Constraints are strings over the measurements above that the finished part must satisfy, written from the \
 request (a length, a diameter, an envelope). Only add one you can justify from the requirements. Do not write a \
 constraint that only restates a parameter, and do not write "volume > 0" (the gate always checks the solid).
-4. Placement: box and sphere are centred on the origin; cylinder, tube, cone and prism stand on z = 0 and rise \
-along +z. Repetition is a pattern operation, never a list of copies.
+4. Placement: box and sphere are centred on the origin; cylinder, tube, cone, prism, cone and loft stand on z = 0 \
+and rise along +z; a sweep follows its path. When one component has to sit on another, use "mate" and name the \
+component -- never guess its coordinates. Repetition is a pattern operation, never a list of copies.
 5. Give ranges (low/high) only to parameters the request implies a family for -- a series of lengths, a set of \
 diameters. A range must contain the value. Without a range a parameter never moves in a variant.
 
@@ -306,6 +307,30 @@ def generate_part(requirements: str | Mapping[str, Any], *,
     if variants > 0:
         _run_variants(result, variants, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
                       formats=formats, interference_tolerance=interference_tolerance)
+    return result
+
+
+def generate_variants(spec: GeometrySpec, n: int, *, seed: int = 0, out_dir: str | Path | None = None,
+                      formats: tuple[str, ...] = ("step", "stl"),
+                      interference_tolerance: float = 1e-3) -> GenerationResult:
+    """The family of an **already approved** specification: no model call, the nominal part built and gated again.
+
+    This is what makes a hundred variants cost kernel time and no tokens: the specification is the one the model
+    wrote once, and each point of the ranges goes through the same build and the same gate.
+    """
+    build = compile_spec(spec, interference_tolerance=interference_tolerance)
+    verdict = geometry_gate(build, spec)
+    result = GenerationResult(status="approved" if verdict.approved else "rejected", spec=spec, build=build,
+                              verdict=verdict, requirements="(variants of an existing specification)")
+    result.attempts.append(Attempt(index=1, role="rebuild", spec=spec.to_dict(),
+                                   status="approved" if verdict.approved else "rejected",
+                                   feedback="" if verdict.approved else verdict.feedback()))
+    if not verdict.approved:
+        return result
+    if out_dir is not None:
+        result.artifacts = _write(result, Path(out_dir), formats=formats, stem="part")
+    _run_variants(result, n, seed=seed, out_dir=Path(out_dir) if out_dir is not None else None,
+                  formats=formats, interference_tolerance=interference_tolerance)
     return result
 
 

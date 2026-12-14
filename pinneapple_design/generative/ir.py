@@ -156,6 +156,22 @@ VOCABULARY: dict[str, Operation] = {op.name: op for op in (
         Arg("total_angle", "number", required=False, default=360.0, positive=True,
             doc="360 closes the circle; less spreads the copies over an arc"),
     )),
+    Operation("sweep", "a circular cross-section carried along a path: a pipe bend, a coil, a vane", (
+        Arg("diameter", "number", positive=True, doc="diameter of the cross-section"),
+        Arg("path", "path", doc='{"kind": "polyline", "points": [[x, y, z], ...]} or '
+                                 '{"kind": "helix", "radius": r, "pitch": p, "turns": n}'),
+    )),
+    Operation("loft", "a solid through a stack of sections: straight sides (ruled) or B-spline surfaces (smooth)", (
+        Arg("sections", "sections", doc='[{"z": 0, "diameter": 100}, {"z": 80, "diameter": 40}, ...], or a section '
+                                         'given as {"z": z, "points": [[x, y], ...]}'),
+        Arg("ruled", "flag", required=False, default=False, doc="true joins the sections with straight lines"),
+    )),
+    Operation("mate", "a planar mate against another component: the part sits on that component's top face, "
+                      "centred on it in x and y", (
+        Arg("part", "node"),
+        Arg("to", "component", doc="the name of another component of this specification"),
+        Arg("gap", "number", required=False, default=0.0, doc="clearance between the two faces"),
+    )),
 )}
 
 
@@ -338,7 +354,8 @@ class GeometrySpec:
                 problems.append(f"component name {component!r} is not a plain identifier "
                                 f"(letters, digits and underscores; constraints refer to it by name)")
             try:
-                validate_node(node, parameters=set(parameters), path=f"components.{component}")
+                validate_node(node, parameters=set(parameters), components=set(components),
+                              path=f"components.{component}")
             except SpecError as exc:
                 problems.extend(str(exc).split("; "))
 
@@ -381,8 +398,8 @@ class GeometrySpec:
 
 
 # --------------------------------------------------------------------------- node validation
-def validate_node(node: Any, *, parameters: set[str], path: str = "part", _depth: int = 0,
-                  _count: list[int] | None = None) -> None:
+def validate_node(node: Any, *, parameters: set[str], components: set[str] | None = None,
+                  path: str = "part", _depth: int = 0, _count: list[int] | None = None) -> None:
     """Check one operation node and everything nested inside it, naming the path to whatever is wrong."""
     count = _count if _count is not None else [0]
     count[0] += 1
@@ -410,8 +427,8 @@ def validate_node(node: Any, *, parameters: set[str], path: str = "part", _depth
                 problems.append(f"{path}: operation {op_name!r} needs {name!r} ({arg.kind})")
             continue
         try:
-            _validate_arg(op_name, arg, node[name], parameters=parameters, path=f"{path}.{name}",
-                          depth=_depth, count=count)
+            _validate_arg(op_name, arg, node[name], parameters=parameters, components=components or set(),
+                          path=f"{path}.{name}", depth=_depth, count=count)
         except SpecError as exc:
             problems.extend(str(exc).split("; "))
     # cross-argument rules the kernel would otherwise discover by building something wrong
@@ -420,10 +437,23 @@ def validate_node(node: Any, *, parameters: set[str], path: str = "part", _depth
         raise SpecError(problems)
 
 
-def _validate_arg(op_name: str, arg: Arg, value: Any, *, parameters: set[str], path: str,
+def _validate_arg(op_name: str, arg: Arg, value: Any, *, parameters: set[str], components: set[str], path: str,
                   depth: int, count: list[int]) -> None:
     if arg.kind == "number":
         _number(value, arg, parameters=parameters, path=path)
+    elif arg.kind == "flag":
+        if not isinstance(value, bool):
+            raise SpecError(f"{path}: {op_name}.{arg.name} must be true or false, got {value!r}")
+    elif arg.kind == "component":
+        if not isinstance(value, str):
+            raise SpecError(f"{path}: {op_name}.{arg.name} names another component, got {value!r}")
+        if components and value not in components:
+            raise SpecError(f"{path}: {op_name}.{arg.name} names {value!r}, which is not one of the components "
+                            f"({sorted(components)})")
+    elif arg.kind == "path":
+        _path(value, parameters=parameters, path=path)
+    elif arg.kind == "sections":
+        _sections(value, parameters=parameters, path=path)
     elif arg.kind == "integer":
         if isinstance(value, str) and value in parameters:
             return                                   # a declared parameter may carry the count
@@ -435,14 +465,16 @@ def _validate_arg(op_name: str, arg: Arg, value: Any, *, parameters: set[str], p
         if not isinstance(value, str) or value not in arg.choices:
             raise SpecError(f"{path}: {op_name}.{arg.name} must be one of {list(arg.choices)}, got {value!r}")
     elif arg.kind == "node":
-        validate_node(value, parameters=parameters, path=path, _depth=depth + 1, _count=count)
+        validate_node(value, parameters=parameters, components=components, path=path, _depth=depth + 1,
+                      _count=count)
     elif arg.kind == "nodes":
         if not isinstance(value, (list, tuple)) or not value:
             raise SpecError(f"{path}: {op_name}.{arg.name} must be a non-empty list of operations")
         if op_name in ("cut", "intersect") and len(value) < 2:
             raise SpecError(f"{path}: {op_name} needs at least two parts (got {len(value)})")
         for i, child in enumerate(value):
-            validate_node(child, parameters=parameters, path=f"{path}[{i}]", _depth=depth + 1, _count=count)
+            validate_node(child, parameters=parameters, components=components, path=f"{path}[{i}]",
+                          _depth=depth + 1, _count=count)
     elif arg.kind == "points":
         if not isinstance(value, (list, tuple)) or len(value) < 3:
             raise SpecError(f"{path}: {op_name}.{arg.name} needs at least three [x, y] corners")
@@ -467,6 +499,71 @@ def _number(value: Any, arg: Arg, *, parameters: set[str], path: str) -> float:
     if arg.positive and float(value) <= 0:
         raise SpecError(f"{path}: must be > 0, got {value}")
     return float(value)
+
+
+def _path(value: Any, *, parameters: set[str], path: str) -> None:
+    """A sweep path: a polyline of 3-D points, or a helix described by its radius, pitch and number of turns."""
+    if not isinstance(value, Mapping):
+        raise SpecError(f"{path}: expected a path object, got {type(value).__name__}")
+    kind = value.get("kind")
+    if kind == "polyline":
+        points = value.get("points")
+        if not isinstance(points, (list, tuple)) or len(points) < 2:
+            raise SpecError(f"{path}: a polyline path needs at least two [x, y, z] points")
+        for i, point in enumerate(points):
+            if (not isinstance(point, (list, tuple)) or len(point) not in (2, 3)
+                    or any(isinstance(c, bool) or not isinstance(c, (int, float, str)) for c in point)):
+                raise SpecError(f"{path}.points[{i}]: expected [x, y, z] (or [x, y]) in mm, got {point!r}")
+        unknown = set(value) - {"kind", "points"}
+        if unknown:
+            raise SpecError(f"{path}: a polyline path does not take {sorted(unknown)}")
+        return
+    if kind == "helix":
+        unknown = set(value) - {"kind", "radius", "pitch", "turns"}
+        if unknown:
+            raise SpecError(f"{path}: a helix path does not take {sorted(unknown)}")
+        for name in ("radius", "pitch", "turns"):
+            if name not in value:
+                raise SpecError(f"{path}: a helix path needs {name!r}")
+            _number(value[name], Arg(name, "number", positive=True), parameters=parameters, path=f"{path}.{name}")
+        return
+    raise SpecError(f"{path}: path kind {kind!r} is not in the catalogue (polyline, helix)")
+
+
+def _sections(value: Any, *, parameters: set[str], path: str) -> None:
+    """A loft's sections: at least two, each a circle or a polygon at its own z."""
+    if not isinstance(value, (list, tuple)) or len(value) < 2:
+        raise SpecError(f"{path}: a loft needs at least two sections")
+    previous: float | None = None
+    for i, section in enumerate(value):
+        where = f"{path}[{i}]"
+        if not isinstance(section, Mapping):
+            raise SpecError(f"{where}: expected a section object, got {type(section).__name__}")
+        unknown = set(section) - {"z", "diameter", "points"}
+        if unknown:
+            raise SpecError(f"{where}: a section does not take {sorted(unknown)} (it takes z and diameter, or z "
+                            f"and points)")
+        if "z" not in section:
+            raise SpecError(f"{where}: a section needs its z")
+        _number(section["z"], Arg("z", "number"), parameters=parameters, path=f"{where}.z")
+        if previous is not None and isinstance(section["z"], (int, float)) and section["z"] < previous:
+            raise SpecError(f"{where}: sections must rise in z ({section['z']:g} is below the previous section)")
+        previous = float(section["z"]) if isinstance(section["z"], (int, float)) else previous
+        has_diameter, has_points = "diameter" in section, "points" in section
+        if has_diameter == has_points:
+            raise SpecError(f"{where}: a section is either a circle (diameter) or a polygon (points), not both "
+                            f"and not neither")
+        if has_diameter:
+            _number(section["diameter"], Arg("diameter", "number", positive=True), parameters=parameters,
+                    path=f"{where}.diameter")
+        else:
+            points = section["points"]
+            if not isinstance(points, (list, tuple)) or len(points) < 3:
+                raise SpecError(f"{where}: a polygon section needs at least three [x, y] corners")
+            for j, point in enumerate(points):
+                if (not isinstance(point, (list, tuple)) or len(point) != 2
+                        or any(isinstance(c, bool) or not isinstance(c, (int, float)) for c in point)):
+                    raise SpecError(f"{where}.points[{j}]: expected [x, y] in mm, got {point!r}")
 
 
 def _cross_checks(op_name: str, node: Mapping[str, Any], path: str) -> list[str]:

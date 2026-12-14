@@ -512,16 +512,6 @@
   "recorded": "2026-11-17",
   "seconds": 0.0
  },
- "pinneapple_data.schema.models:unit_or_dimensionless": {
-  "code_hash": "6a621f79ce5c4668",
-  "inputs": {
-   "text": "-"
-  },
-  "ok": true,
-  "recorded": "2026-11-17",
-  "returned": "str",
-  "seconds": 0.0
- },
  "pinneapple_data.schema.view:available": {
   "code_hash": "df5e884d774b1bb5",
   "inputs": {},

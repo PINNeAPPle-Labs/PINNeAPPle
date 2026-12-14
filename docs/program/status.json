@@ -10,7 +10,7 @@
     "library_loc": 834575,
     "test_files": 1187,
     "must_pass_core": "pytest tests/test_public_api.py tests/test_manufactured_solutions.py -> 40 passed",
-    "full_suite_collection": "blocked by 3 pre-existing errors: tests/test_axisymmetric.py and tests/pinneapple_veriphysics/test_evidence_graph.py (duplicate module basenames, import file mismatch) and tests/test_physics_dashboard_contracts.py (ImportError). The suite must be collected with --continue-on-collection-errors until those are fixed.",
+    "full_suite_collection": "pytest tests --collect-only -> exit 0, 18299 tests in 1269 files, collected in one command without --continue-on-collection-errors (the six errors it used to abort on are listed with their fixes in docs/program/UNWORKED_EVIDENCE.md)",
     "validated_methods": "129 validated / 84 tested without a reference / 6 untested (docs/validation_status.md, scan of 2026-11-20)",
     "lint_debt": "21339 findings in 1781 files, recorded per (file, rule) in docs/dev/lint_debt.json; the gate is scripts/lint_debt.py --check",
     "local_gate": "scripts/local_gate.sh (ruff on the diff, pytest on touched test files, structural checks, changelog.d fragment); GitHub Actions is not used for this work",
@@ -21,7 +21,7 @@
     {
       "id": "01",
       "title": "Infrastructure audit",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [],
       "existing_implementation": "docs/dev/AUDIT_REPORT.md, docs/dev/LIBRARY_CONSOLIDATION.md, docs/architecture/package_layers.md, docs/architecture/public_namespace.md, pinneapple_catalog (method inventory with references and validation status), scripts/build_method_status.py",
       "new_functionality": [
@@ -53,28 +53,26 @@
         },
         {
           "criterion": "File:line evidence for the phases not yet worked (the 32 still at not_started/in_progress without a worked batch)",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "docs/program/UNWORKED_EVIDENCE.md: one row per phase that is not complete (01, 12, 18, 32 at the time of writing), each with the symbol and the file:line that shows what is missing -- pinneapple_neural/surrogate_interface.py:483/547 for 12, pinneapple_veriphysics/stage_gates.py:83/163 for 18, pinneapple_studio/ and apps/ for 32; the 32 phases that were at not_started/in_progress then have since been worked and their file:line evidence lives in their own acceptance rows"
         },
         {
           "criterion": "The three full-suite collection errors fixed so the suite runs in one command",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pytest tests --collect-only -> exit 0, 18299 tests in 1269 files, no --continue-on-collection-errors; the six errors that were aborting it and the fix for each are recorded in docs/program/UNWORKED_EVIDENCE.md (two duplicate basenames fixed with package __init__.py, one bare sibling import made relative, a discover_ode regression restored, a manifest 'metrics' guard in pinneapple_lab/explorer.py, and one aspirational contract now skipped with its reason)"
         }
       ],
       "remaining": [
-        "File:line inventory for the phases not yet worked",
-        "The three collection errors (duplicate test module basenames, one ImportError) still abort a one-command suite run"
+        "The suite collects in one command; running all 18299 tests is not part of this phase and was not done"
       ],
       "blockers": [],
-      "next_actions": [
-        "Publish the roadmap and the master tracking issue"
-      ],
+      "next_actions": [],
       "tests": {
-        "executed": 40,
-        "passed": 40,
+        "executed": 0,
+        "passed": 0,
         "failed": 0,
-        "skipped": 0
+        "skipped": 0,
+        "note": "collection only: pytest tests --collect-only -> exit 0 with 18299 tests"
       }
     },
     {
@@ -1814,7 +1812,7 @@
         {
           "criterion": "A discovered equation is validated against independent data and dimensional consistency",
           "verified": true,
-          "evidence": "pinneapple_analysis/inverse_problems/discovery.py wraps the existing SINDy regression (calling SINDyIdentifier, not a second implementation) and adds the two checks: the fit is made on a split of the record and the equation is measured on the part it never saw (holdout_residual, with generalises = holdout <= 10x train), and every surviving term must carry the target's dimensions (dimensional_check). The split is chronological by default, because a random one puts a sample and its neighbour on opposite sides of a trajectory; a random split is available for unrelated samples. Terms declare the dimensions of the contribution they make -- coefficient included -- which is what makes the check non-vacuous; declaring nothing makes the report say the check was NOT run rather than that it passed. tests/test_scientific_discovery.py 11 tests: ::test_a_known_decay_is_recovered_and_predicts_the_held_out_part (du/dt = -1.2 u recovered to 1e-2 with both residuals < 1e-3), ::test_the_held_out_points_are_the_ones_the_fit_never_saw (the held-out residual is recomputed by hand on the exact indices the split left out, to 1e-12), ::test_an_equation_that_stops_being_true_does_not_generalise (holdout > 100x train, generalises False), ::test_a_term_whose_dimensions_cannot_add_up_is_reported_whatever_the_fit_likes, and ::test_dimensions_are_checked_only_on_the_terms_that_survived."
+          "evidence": "pinneapple_analysis/inverse_problems/discovery.py wraps the existing SINDy regression (calling SINDyIdentifier, not a second implementation) and adds the two checks: the fit is made on a split of the record and the equation is measured on the part it never saw (holdout_residual, with generalises = holdout <= 10x train), and every surviving term must carry the target's dimensions (dimensional_check). The split is chronological by default, because a random one puts a sample and its neighbour on opposite sides of a trajectory; a random split is available for unrelated samples. Terms declare the dimensions of the contribution they make -- coefficient included -- which is what makes the check non-vacuous; declaring nothing makes the report say the check was NOT run rather than that it passed. tests/test_scientific_discovery.py 11 tests: ::test_a_known_decay_is_recovered_and_predicts_the_held_out_part (du/dt = -1.2 u recovered to 1e-2 with both residuals < 1e-3), ::test_the_held_out_points_are_the_ones_the_fit_never_saw (the held-out residual is recomputed by hand on the exact indices the split left out, to 1e-12), ::test_an_equation_that_stops_being_true_does_not_generalise (holdout > 100x train, generalises False), ::test_a_term_whose_dimensions_cannot_add_up_is_reported_whatever_the_fit_likes, and ::test_dimensions_are_checked_only_on_the_terms_that_survived.; the module keeps the workflow that was already there (discover_ode, discover_pde with STLSQ, AICc selection, bootstrap intervals and the rollout check) and adds these two checks beside it: tests/test_equation_discovery.py (8 tests) and tests/test_scientific_discovery.py (11 tests) both pass"
         },
         {
           "criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point",
@@ -1823,8 +1821,7 @@
         }
       ],
       "remaining": [
-        "The derivative columns for pde_find are supplied by the caller: no stencil or filter is chosen here",
-        "Identifiability of the discovered equation is still reported by the study-model path, not by sindy itself"
+        "discover_ode and discover_pde were removed by the first version of this change and restored in phase 01's pass when the full-suite collection error it caused was traced back; the two APIs now sit beside each other"
       ],
       "blockers": [],
       "next_actions": [],

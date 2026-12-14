@@ -179,7 +179,9 @@ def _manifest_entry(path: str, m: M.Manifest, cur: dict[str, Any], root: str) ->
         "key": m.id, "source": "manifest", "title": m.title, "description": m.description, "domain": m.domain,
         "methods": m.methods, "status": "curated" if tier else "not curated", "tier": tier,
         "tier_name": TIERS[tier] if tier else "", "seal": None, "problem": None, "stages": {},
-        "metrics": [x for x in m.metrics if isinstance(x.get("value"), (int, float))],
+        # same rule as ``links`` above: a manifest whose ``metrics`` is a list of strings is a malformed example,
+        # and it must not take the hub -- and every test that imports it -- down with it
+        "metrics": [x for x in m.metrics if isinstance(x, dict) and isinstance(x.get("value"), (int, float))],
         "next_steps": [], "ready": [], "media": media, "viewers": [f"{rel}/{v}" for v in m.files.get("viewers", [])],
         "links": {"guide": links.get("guide", ""), "script": links.get("script", ""),
                   "pr": list(links.get("pr", []))},

@@ -40,13 +40,22 @@ def test_tubesheet_thickness_is_the_flat_plate_form():
     assert result["components"]["tubesheet"]["utilisation"] == pytest.approx(expected / 0.040, rel=1e-9)
 
 
-def test_corrosion_allowance_is_added_to_every_thickness():
+def test_corrosion_allowance_goes_to_the_pressure_parts_and_not_to_the_tube():
+    # a tube is replaced, not thickened: 3 mm on a 1.65 mm wall would fail one carrying 2.9 MPa of hoop stress
     with_allowance = PressureDesign(**{**DESIGN.__dict__, "corrosion_allowance_m": 0.003})
     plain = shell_and_tube_qualification(**GEOMETRY, design=DESIGN)
     added = shell_and_tube_qualification(**GEOMETRY, design=with_allowance)
-    for name in ("shell", "head", "tube"):
+    for name in ("shell", "head", "tubesheet"):
         assert added["components"][name]["required_m"] - plain["components"][name]["required_m"] == \
             pytest.approx(0.003, abs=1e-12)
+    assert added["components"]["tube"]["required_m"] == pytest.approx(
+        plain["components"]["tube"]["required_m"], rel=1e-12)
+
+
+def test_the_tube_wall_is_not_governed_by_pressure():
+    result = shell_and_tube_qualification(**GEOMETRY, design=DESIGN)
+    tube = result["components"]["tube"]
+    assert tube["required_m"] < 0.001 and tube["utilisation"] < 0.1
 
 
 def test_joint_efficiency_costs_thickness():

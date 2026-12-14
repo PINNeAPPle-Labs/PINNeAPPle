@@ -76,9 +76,10 @@ class ShellBundle:
 
     @property
     def otl(self):
+        """Outer tube limit: measured when it was measured, Serth's clearance otherwise."""
         if self.bundle_diameter is not None:
             return self.bundle_diameter
-        return self.shell_id - (0.012 + 0.005 * self.shell_id * 1e3)
+        return self.shell_id - (0.012 + 0.005 * self.shell_id)
 
     @property
     def effective_pitch(self):
@@ -111,7 +112,10 @@ def bell_delaware(bundle, mass_flow, props, tube_length, n_baffles, wall_viscosi
     # --- geometry of the flow areas (Serth 6.1-6.6)
     cross_area = bs * (ds - otl + (otl - do) / ptef * (pt - do))
     d_ctl = otl - do
-    angle_ctl = 2.0 * _acos_safe(ds * (1.0 - 2.0 * bc) / d_ctl)
+    # when the cut line falls beyond the edge of the bundle no tube sits in the window and the
+    # angle that measures them is zero; the formula is degenerate there, not impossible
+    cut_line = ds * (1.0 - 2.0 * bc)
+    angle_ctl = 0.0 if cut_line >= d_ctl else 2.0 * _acos_safe(cut_line / d_ctl)
     f_c = 1.0 + (sin(angle_ctl) - angle_ctl) / pi
     f_w = (angle_ctl - sin(angle_ctl)) / (2.0 * pi)
     stb = pi / 8.0 * ((do + 2.0 * bundle.baffle_tube_clearance) ** 2 - do ** 2) * n_tubes * (1.0 + f_c)

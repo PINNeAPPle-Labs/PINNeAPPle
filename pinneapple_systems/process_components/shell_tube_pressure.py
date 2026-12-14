@@ -46,6 +46,9 @@ class PressureDesign:
     design_temperature_c: float
     joint_efficiency: float = 1.0
     corrosion_allowance_m: float = 0.0
+    # the tube wall is not given the shell's corrosion allowance: tubes are replaced, not thickened, and TEMA
+    # specifies them by gauge. Applying 3 mm to a 1.65 mm wall would fail a tube that carries 2.9 MPa of hoop stress.
+    tube_corrosion_allowance_m: float = 0.0
     head_wall_m: float | None = None
     tubesheet_thickness_m: float | None = None
     tubesheet_diameter_m: float | None = None
@@ -106,9 +109,10 @@ def shell_and_tube_qualification(shell_id, shell_wall, tube_od, tube_wall, n_tub
 
     tube_required = required_thickness(
         design.tube_pressure_pa, tube_id / 2.0, design.allowable_stress_pa,
-        design.joint_efficiency, design.corrosion_allowance_m)
+        design.joint_efficiency, design.tube_corrosion_allowance_m)
     components["tube"] = _component(tube_required, tube_wall, "tube",
-                                    note="tube wall, tube-side pressure")
+                                    note="tube wall, tube-side pressure, no corrosion allowance by default: a tube "
+                                         "is replaced, not thickened")
 
     expansion_check = None
     if expansion is not None:
@@ -132,6 +136,7 @@ def shell_and_tube_qualification(shell_id, shell_wall, tube_od, tube_wall, n_tub
                    "allowable_stress_pa": design.allowable_stress_pa,
                    "joint_efficiency": design.joint_efficiency,
                    "corrosion_allowance_m": design.corrosion_allowance_m,
+                   "tube_corrosion_allowance_m": design.tube_corrosion_allowance_m,
                    "design_temperature_c": design.design_temperature_c},
         "qualification": "not_qualified: screening only, no code calculation, signature required",
         "not_modelled": ["external pressure and buckling (UG-28)", "openings and nozzle reinforcement",

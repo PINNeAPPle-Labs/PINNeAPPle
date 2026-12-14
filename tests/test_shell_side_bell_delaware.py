@@ -73,6 +73,15 @@ def test_crossflow_area_matches_the_hand_calculation():
     assert state["mass_flux_kg_m2s"] == pytest.approx(10.0 / sm, rel=1e-12)
 
 
+def test_the_default_bundle_clearance_is_serths_and_leaves_a_physical_bundle():
+    bundle = ShellBundle(shell_id=0.584, n_tubes=148, tube_od=0.01905, pitch=0.0254,
+                         baffle_spacing=0.360, baffle_cut=0.25)
+    # 12 mm + 0.005 Ds, with Ds in millimetres: 14.92 mm on a 584 mm shell
+    assert bundle.otl == pytest.approx(0.584 - 0.01492, rel=1e-12)
+    state = bell_delaware(bundle, 10.0, WATER, 2.6, 6)
+    assert state["factors"]["jb"] > 0.8
+
+
 def test_bypass_window_and_leakage_areas_are_physical():
     state = run()
     areas = state["areas"]
@@ -125,6 +134,15 @@ def test_a_baffle_cut_outside_the_fitted_range_is_flagged():
     wide = ShellBundle(shell_id=0.584, n_tubes=148, tube_od=0.01905, pitch=0.0254,
                        baffle_spacing=0.360, baffle_cut=0.47, bundle_diameter=0.403)
     assert any("baffle cut" in warning for warning in bell_delaware(wide, 10.0, WATER, 2.6, 6)["warnings"])
+
+
+def test_a_cut_beyond_the_bundle_puts_no_tube_in_the_window():
+    # a 15 % cut on this shell puts the cut line outside the bundle: Fc = 1, no window tubes
+    shallow = ShellBundle(shell_id=0.584, n_tubes=148, tube_od=0.01905, pitch=0.032,
+                          baffle_spacing=0.360, baffle_cut=0.15, bundle_diameter=0.419)
+    state = bell_delaware(shallow, 10.0, WATER, 2.6, 6)
+    assert state["factors"]["fc"] == pytest.approx(1.0, abs=1e-12)
+    assert state["factors"]["jc"] == pytest.approx(1.27, rel=1e-12)
 
 
 def test_impossible_geometry_raises():

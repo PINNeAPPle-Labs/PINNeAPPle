@@ -108,3 +108,170 @@ def test_the_shipped_presets_are_never_refused_for_contradicting_themselves(pres
     if not selected.ok:
         # a refusal is acceptable only for unavailability, never for an inconsistent spec
         assert not any("contradicts itself" in reason for reason in selected.refusals)
+
+
+# --------------------------------------------------------------------------- what the case rules out
+def _hot(spec, condition: str, value: float = 300.0):
+    """The same specification with one boundary held at ``value`` instead of at zero."""
+    import dataclasses
+
+    import numpy as np
+
+    conditions = tuple(
+        dataclasses.replace(c, value_fn=lambda X, ctx, _v=value: np.full((X.shape[0], 1), _v))
+        if c.name == condition else c
+        for c in spec.conditions
+    )
+    return dataclasses.replace(spec, conditions=conditions)
+
+
+def test_a_family_that_refuses_a_hot_wall_is_not_offered_one():
+    """fdm3d documents 'Dirichlet zero on all 6 faces' and refuses any other wall by name, so a hot wall
+    rules it out however well the kind matches."""
+    from pinneapple_physics.solver_selection import select as choose
+
+    cold = choose(pp.get_preset("transient_heat_3d"))
+    hot = choose(_hot(pp.get_preset("transient_heat_3d"), "T_boundary"))
+    assert cold.chosen == "fdm3d"
+    assert hot.chosen != "fdm3d"
+    assert "fdm3d" in dict(hot.excluded)
+
+
+def test_the_exclusion_says_what_the_case_asks_for():
+    from pinneapple_physics.solver_selection import select as choose
+
+    hot = choose(_hot(pp.get_preset("transient_heat_3d"), "T_boundary", 300.0))
+    reason = dict(hot.excluded)["fdm3d"]
+    assert "300" in reason and "zero" in reason
+
+
+def test_the_exclusion_is_reported_beside_the_choice_and_not_only_held():
+    from pinneapple_physics.solver_selection import select as choose
+
+    hot = choose(_hot(pp.get_preset("transient_heat_3d"), "T_boundary"))
+    assert any(note.startswith("not offered: fdm3d") for note in hot.notes), hot.notes
+
+
+def test_a_family_the_kind_already_rules_out_is_not_reported_as_a_second_exclusion():
+    """The notes are for what the caller could not have guessed; a kind mismatch is already in the rationale."""
+    from pinneapple_physics.solver_selection import _kind_matches
+
+    spec = pp.get_preset("poisson_2d")
+    selection = select(spec)
+    reported = [note.split(":")[1].split(" —")[0].strip()
+                for note in selection.notes if note.startswith("not offered:")]
+    assert all(_kind_matches(family, spec) for family in reported), reported
+
+
+def test_a_time_dependent_end_value_rules_out_the_family_that_refuses_one():
+
+    from pinneapple_physics.solver_selection import select as choose
+
+    spec = ProblemSpec(
+        name="ramp", dim=1, coords=("x", "t"), fields=("u",),
+        pde=PDETermSpec(kind="heat", fields=("u",), coords=("x", "t")),
+        conditions=(ConditionSpec(name="left", kind="dirichlet", fields=("u",),
+                                  value_fn=lambda X, ctx: X[:, 1:2] * 10.0),),
+        domain_bounds={"x": (0.0, 1.0), "t": (0.0, 1.0)},
+    )
+    selection = choose(spec)
+    assert "heat1d_fdm" in dict(selection.excluded)
+    assert "time" in dict(selection.excluded)["heat1d_fdm"]
+
+
+def test_a_steady_end_value_does_not_rule_it_out():
+    import numpy as np
+
+    from pinneapple_physics.solver_selection import select as choose
+
+    spec = ProblemSpec(
+        name="held", dim=1, coords=("x", "t"), fields=("u",),
+        pde=PDETermSpec(kind="heat", fields=("u",), coords=("x", "t")),
+        conditions=(ConditionSpec(name="left", kind="dirichlet", fields=("u",),
+                                  value_fn=lambda X, ctx: np.full((X.shape[0], 1), 5.0)),),
+        domain_bounds={"x": (0.0, 1.0), "t": (0.0, 1.0)},
+    )
+    assert "heat1d_fdm" not in dict(choose(spec).excluded)
+
+
+def test_a_requirement_that_cannot_be_decided_is_not_a_refusal():
+    """A condition with no value_fn cannot be evaluated; the family is kept rather than dropped on a guess."""
+    from pinneapple_physics.solver_selection import select as choose
+
+    spec = ProblemSpec(
+        name="opaque", dim=3, coords=("x", "y", "z"), fields=("u",),
+        pde=PDETermSpec(kind="heat", fields=("u",), coords=("x", "y", "z")),
+        conditions=(ConditionSpec(name="wall", kind="dirichlet", fields=("u",)),),
+        domain_bounds={"x": (0.0, 1.0), "y": (0.0, 1.0), "z": (0.0, 1.0)},
+    )
+    assert "fdm3d" not in dict(choose(spec).excluded)
+
+
+def test_every_requirement_is_one_the_selector_knows_how_to_check():
+    from pinneapple_physics.solver_selection import REQUIREMENTS, _check
+
+    spec = pp.get_preset("poisson_2d")
+    for family, requirements in REQUIREMENTS.items():
+        for requirement in requirements:
+            assert _check(requirement, spec) is None or isinstance(_check(requirement, spec), str), family
+
+
+# --------------------------------------------------------------------------- the evidence behind it
+def test_the_evidence_table_reads_the_catalog_and_names_what_it_found():
+    from pinneapple_physics.solver_selection import evidence_table
+
+    table = evidence_table()
+    assert table["fdm3d"].status == "validated"
+    assert table["fdm3d"].methods == ("S1",)
+
+
+def test_a_family_no_catalog_method_cites_is_unrecorded_and_not_validated():
+    from pinneapple_physics.solver_selection import evidence_table
+
+    assert evidence_table()["solid_fem"].status == "unrecorded"
+
+
+def test_the_evidence_is_reported_beside_the_choice():
+    selection = select(pp.get_preset("poisson_2d"))
+    assert any(note.startswith("recorded evidence") for note in selection.notes), selection.notes
+
+
+def test_the_evidence_of_every_candidate_is_carried_in_the_selection():
+    selection = select(pp.get_preset("poisson_2d"))
+    assert selection.evidence
+    assert all(isinstance(family, str) and isinstance(state, str) for family, state in selection.evidence)
+
+
+def test_an_untested_family_is_demoted_below_one_with_a_record():
+    """An untested method is a measured statement that nothing here exercises it, so it is not offered."""
+    from pinneapple_physics.solver_selection import Evidence, evidence_table
+
+    table = dict(evidence_table())
+    table["fem"] = Evidence("fem", "untested", ("S2",))
+    selection = select(pp.get_preset("poisson_2d"), evidence=table)
+    assert "fem" in dict(selection.excluded)
+    assert "untested" in dict(selection.excluded)["fem"]
+
+
+def test_the_demotion_only_fires_on_untested_evidence():
+    from pinneapple_physics.solver_selection import Evidence, evidence_table
+
+    table = dict(evidence_table())
+    table["fem"] = Evidence("fem", "tested", ("S2",))
+    assert "fem" not in dict(select(pp.get_preset("poisson_2d"), evidence=table).excluded)
+
+
+def test_every_family_that_can_be_chosen_has_an_evidence_entry():
+    from pinneapple_physics.solver_selection import _MODULES, evidence_table
+
+    assert set(evidence_table()) == set(_MODULES)
+
+
+def test_every_family_maps_to_a_module_that_exists():
+    from pathlib import Path
+
+    from pinneapple_physics.solver_selection import _MODULES
+
+    root = Path(__file__).resolve().parent.parent / "pinneapple_simulation" / "numerical_solvers"
+    missing = [module for module in _MODULES.values() if not (root / module).is_file()]
+    assert missing == [], f"the family map names modules that are not there: {missing}"

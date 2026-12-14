@@ -363,7 +363,7 @@
     {
       "id": "09",
       "title": "Automatic solver selection",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "06",
         "08",
@@ -383,29 +383,32 @@
         },
         {
           "criterion": "Compatibility filtering precedes the choice: a family whose requirement the spec does not meet is never offered",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_physics.solver_selection.REQUIREMENTS + _check/_unmet, run before the ranking and sourced line by line from each family's citation in _CLASSICAL_SOLVER_SCOPE; tests/test_solver_selection.py::test_a_family_that_refuses_a_hot_wall_is_not_offered_one (fdm3d -> not chosen once T_boundary is 300 K), ::test_the_exclusion_says_what_the_case_asks_for, ::test_a_time_dependent_end_value_rules_out_the_family_that_refuses_one, ::test_a_steady_end_value_does_not_rule_it_out, ::test_a_requirement_that_cannot_be_decided_is_not_a_refusal"
         },
         {
           "criterion": "Selection constrained by verified benchmark evidence, not only by documented scope",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "evidence_table() reads pinneapple_catalog/method_status.json (the only authority allowed to say validated) and maps each family to the methods citing its module; an untested family is demoted below every recorded one and an uncited family is reported as unrecorded. tests/test_solver_selection.py::test_an_untested_family_is_demoted_below_one_with_a_record, ::test_the_demotion_only_fires_on_untested_evidence, ::test_a_family_no_catalog_method_cites_is_unrecorded_and_not_validated, ::test_the_evidence_is_reported_beside_the_choice, ::test_every_family_maps_to_a_module_that_exists"
         }
       ],
       "remaining": [
-        "Ranking is by documented scope, which the orchestrator itself says is not accuracy: the catalog's validated-method status is not consulted, so a family with no reference test can still be chosen first",
-        "No constraint fit: a family is offered when its docstring covers the PDE, not when the backends it would need (periodic BCs, a mesh, a transient scheme) are satisfied by the spec"
+        "Periodicity cannot be decided from a ProblemSpec, so the spectral families (burgers3d_spectral, reaction_diffusion1d/_nd) are still ranked on documented scope alone; the orchestrator's own caveat says so",
+        "12 of the 17 families have no catalog method citing their module, so their evidence reads 'unrecorded' and the ranking for them still rests on documented scope"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pinneapple_physics.solver_selection.select: refuses an inconsistent specification before it ranks, naming every reason, so a confident answer is never produced for a question that cannot be solved",
         "available(): a measured probe of this machine -- solver binaries on PATH, importable meshing/FEM packages, and the library's own families -- instead of an assumption",
-        "Selection: the choice, its candidates, the orchestrator's caveats preserved, and what is absent"
+        "Selection: the choice, its candidates, the orchestrator's caveats preserved, and what is absent",
+        "REQUIREMENTS: what each family's own citation says it needs from a case (a box, zero walls, a steady end), checked against the specification before anything is ranked",
+        "evidence_table()/Evidence: each family mapped to the catalog methods in its module, with validated/tested/unrecorded/untested read from pinneapple_catalog/method_status.json",
+        "Selection.excluded and Selection.evidence: what was ruled out and why, and the record behind every candidate"
       ],
       "tests": {
-        "executed": 15,
-        "passed": 15,
+        "executed": 31,
+        "passed": 31,
         "failed": 0,
         "skipped": 0
       }

@@ -54,12 +54,29 @@ dimensions are declared as parameters with their value and the words they came f
 
 Sketch and solid: `box`, `cylinder`, `tube`, `sphere`, `cone`, `prism`. Booleans: `union`, `cut`, `intersect`.
 Transforms: `translate`, `rotate`. Finishing: `fillet`, `chamfer`. Repetition: `linear_pattern`, `circular_pattern`
-(the tube layout of a shell-and-tube exchanger is one `circular_pattern`, not 148 nodes). Several named components
-make an assembly, and every pair is checked for interference.
+(the tube layout of a shell-and-tube exchanger is one `circular_pattern`, not 148 nodes). Paths: `sweep` carries a
+circular section along a polyline or a helix — a pipe bend, a coil, a vane. `loft` joins a stack of circular or
+polygonal sections, straight (`ruled`) or smooth. Assemblies: several named components, every pair checked for
+interference, and `mate` places one component on another's top face instead of guessing coordinates.
 
-Not in the IR today, and not approximated: sweeps and lofts along a path, NURBS surfaces, mates between components,
-and interpretation of a technical drawing. A request that needs one is reported in `missing` rather than silently
-built from primitives.
+```python
+spec = GeometrySpec.from_dict({
+    "parameters": {"wire": 6, "pitch": 40, "turns": 5},
+    "components": {
+        "coil": {"op": "sweep", "diameter": "wire",
+                 "path": {"kind": "helix", "radius": 60, "pitch": "pitch", "turns": "turns"}},
+        "nozzle": {"op": "mate", "to": "coil", "gap": 2,
+                   "part": {"op": "loft", "ruled": True,
+                            "sections": [{"z": 0, "diameter": 24}, {"z": 30, "diameter": 12}]}},
+    },
+})
+```
+
+Not in the IR today, and not approximated: arbitrary NURBS patches (a smooth `loft` is the B-spline surface it does
+have), a mate that solves for several degrees of freedom at once (the one mate here is planar on z and centred in x
+and y), and the model reading a drawing itself. A DXF is read by
+`pinneapple_design.generative.drawing.spec_from_dxf`, which measures the file independently — contours closed,
+dimensions consistent — and hands the model the numbers.
 
 ## Variants without another model call
 

@@ -80,9 +80,12 @@ def compile_spec(spec: GeometrySpec, *, parameters: Mapping[str, float] | None =
     cq = _cadquery()
     values = spec.values(parameters)
     build = Build()
-    for name, node in spec.components.items():
+    for name in _build_order(spec.components):
+        node = spec.components[name]
         try:
-            workplane = _build_node(cq, values, node, "part")
+            # ``build.components`` is what a ``mate`` node reads to place itself against another component, which
+            # is why the components are built in dependency order rather than in the order they were written
+            workplane = _build_node(cq, values, node, name, build.components)
             shape = _shape_of(cq, workplane)
             volume = float(shape.Volume())
             area = float(shape.Area())
@@ -116,6 +119,15 @@ def compile_spec(spec: GeometrySpec, *, parameters: Mapping[str, float] | None =
     return build
 
 
+#: OCC reports a lofted face 2e-7 mm long beyond the section it was built to, and a constraint that reads
+#: ``bbox_z <= 100`` must not fail on that digit. Measurements are rounded here, once, and the round is stated.
+_MEASURE_DIGITS = 6
+
+
+def _r(value: float) -> float:
+    return round(float(value), _MEASURE_DIGITS)
+
+
 def _measurements(build: Build) -> dict[str, float]:
     comps = build.components.values()
     if not comps:
@@ -128,16 +140,16 @@ def _measurements(build: Build) -> dict[str, float]:
         ymin, ymax = min(ymin, box.ymin), max(ymax, box.ymax)
         zmin, zmax = min(zmin, box.zmin), max(zmax, box.zmax)
     out: dict[str, float] = {
-        "volume": sum(c.volume for c in comps),
-        "area": sum(c.area for c in comps),
-        "bbox_x": float(xmax - xmin), "bbox_y": float(ymax - ymin), "bbox_z": float(zmax - zmin),
+        "volume": _r(sum(c.volume for c in comps)),
+        "area": _r(sum(c.area for c in comps)),
+        "bbox_x": _r(xmax - xmin), "bbox_y": _r(ymax - ymin), "bbox_z": _r(zmax - zmin),
         "n_parts": float(len(build.components)),
         "n_solids": float(sum(c.n_solids for c in comps)),
         "n_interferences": float(len(build.interferences)),
     }
     for name, c in build.components.items():
-        out[f"{name}_volume"] = c.volume
-        out[f"{name}_bbox_x"], out[f"{name}_bbox_y"], out[f"{name}_bbox_z"] = c.bbox
+        out[f"{name}_volume"] = _r(c.volume)
+        out[f"{name}_bbox_x"], out[f"{name}_bbox_y"], out[f"{name}_bbox_z"] = (_r(v) for v in c.bbox)
         out[f"{name}_n_solids"] = float(c.n_solids)
     return out
 
@@ -172,8 +184,12 @@ def _num(values: Mapping[str, float], arg: Any) -> float:
     return float(arg)
 
 
-def _build_node(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str):
-    """One validated node to a ``cadquery.Workplane``. ``path`` only exists so an error can say where."""
+def _build_node(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str, built: Mapping[str, Any] = ()):
+    """One validated node to a ``cadquery.Workplane``. ``path`` only exists so an error can say where.
+
+    ``built`` is the components built so far, which is what a ``mate`` node reads to place itself against another
+    component; :func:`_build_order` is what guarantees the one it names is already there.
+    """
     op = node["op"]
     try:
         if op == "box":
@@ -196,32 +212,38 @@ def _build_node(cq, values: Mapping[str, float], node: Mapping[str, Any], path: 
             pts = [(float(x), float(y)) for x, y in node["points"]]
             return cq.Workplane("XY").polyline(pts).close().extrude(_num(values, node["height"]))
         if op == "union":
-            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]") for i, p in enumerate(node["parts"])]
+            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]", built) for i, p in enumerate(node["parts"])]
             return _fold(parts, "union")
         if op == "cut":
-            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]") for i, p in enumerate(node["parts"])]
+            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]", built) for i, p in enumerate(node["parts"])]
             return parts[0].cut(*parts[1:])
         if op == "intersect":
-            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]") for i, p in enumerate(node["parts"])]
+            parts = [_build_node(cq, values, p, f"{path}.parts[{i}]", built) for i, p in enumerate(node["parts"])]
             return _fold(parts, "intersect")
         if op == "translate":
-            part = _build_node(cq, values, node["part"], f"{path}.part")
+            part = _build_node(cq, values, node["part"], f"{path}.part", built)
             return part.translate((_num(values, node.get("x", 0.0)), _num(values, node.get("y", 0.0)),
                                    _num(values, node.get("z", 0.0))))
         if op == "rotate":
-            part = _build_node(cq, values, node["part"], f"{path}.part")
+            part = _build_node(cq, values, node["part"], f"{path}.part", built)
             axis = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[node.get("axis", "z")]
             return part.rotate((0, 0, 0), axis, _num(values, node["angle"]))
         if op == "fillet":
-            part = _build_node(cq, values, node["part"], f"{path}.part")
+            part = _build_node(cq, values, node["part"], f"{path}.part", built)
             return part.edges().fillet(_num(values, node["radius"]))
         if op == "chamfer":
-            part = _build_node(cq, values, node["part"], f"{path}.part")
+            part = _build_node(cq, values, node["part"], f"{path}.part", built)
             return part.edges().chamfer(_num(values, node["distance"]))
         if op == "linear_pattern":
-            return _linear_pattern(cq, values, node, path)
+            return _linear_pattern(cq, values, node, path, built)
         if op == "circular_pattern":
-            return _circular_pattern(cq, values, node, path)
+            return _circular_pattern(cq, values, node, path, built)
+        if op == "sweep":
+            return _sweep(cq, values, node)
+        if op == "loft":
+            return _loft(cq, values, node)
+        if op == "mate":
+            return _mate(cq, values, node, path, built)
     except BuildError:
         raise
     except Exception as exc:  # noqa: BLE001 -- re-raised with the path that the kernel's message lacks
@@ -236,16 +258,113 @@ def _fold(parts, how: str):
     return out
 
 
-def _linear_pattern(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str):
+def _sweep(cq, values: Mapping[str, float], node: Mapping[str, Any]):
+    """A circle carried along a polyline or a helix -- the path's own tangent decides each section's plane."""
+    radius = _num(values, node["diameter"]) / 2
+    spec = node["path"]
+    if spec["kind"] == "polyline":
+        points = [tuple(_num(values, c) for c in (list(p) + [0.0, 0.0, 0.0])[:3]) for p in spec["points"]]
+        path_wire = cq.Wire.makePolygon([cq.Vector(*p) for p in points])
+        start, tangent = path_wire.positionAt(0), path_wire.tangentAt(0)
+    else:
+        pitch, turns, helix_radius = (_num(values, spec["pitch"]), _num(values, spec["turns"]),
+                                      _num(values, spec["radius"]))
+        path_wire = cq.Wire.makeHelix(pitch=pitch, height=pitch * turns, radius=helix_radius)
+        start, tangent = path_wire.positionAt(0), path_wire.tangentAt(0)
+    # the profile sits at the path's start, on the plane whose normal is the path's own tangent there
+    normal = cq.Vector(tangent.x, tangent.y, tangent.z).normalized()
+    reference = cq.Vector(1, 0, 0) if abs(normal.x) < 0.9 else cq.Vector(0, 0, 1)
+    x_dir = normal.cross(reference).normalized()
+    plane = cq.Plane(origin=cq.Vector(start.x, start.y, start.z), xDir=x_dir, normal=normal)
+    return cq.Workplane(plane).circle(radius).sweep(path_wire, isFrenet=True)
+
+
+def _loft(cq, values: Mapping[str, float], node: Mapping[str, Any]):
+    """A solid through the sections; ``ruled`` gives straight sides, smooth gives B-spline surfaces."""
+    workplane = None
+    previous_z = 0.0
+    for section in node["sections"]:
+        z = _num(values, section["z"])
+        if workplane is None:
+            workplane = cq.Workplane("XY")
+        elif abs(z - previous_z) > 1e-12:
+            workplane = workplane.workplane(offset=z - previous_z)
+        if "diameter" in section:
+            workplane = workplane.circle(_num(values, section["diameter"]) / 2)
+        else:
+            points = [(float(x), float(y)) for x, y in section["points"]]
+            workplane = workplane.polyline(points).close()
+        previous_z = z
+    solid = workplane.loft(ruled=bool(node.get("ruled", False)))
+    # a loft that starts above z = 0 was built there; bring the whole solid back down to the sections' own z
+    first_z = _num(values, node["sections"][0]["z"])
+    return solid.translate((0, 0, first_z)) if abs(first_z) > 1e-12 else solid
+
+
+def _mate(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str, built: Mapping[str, Any]):
+    """The part sits on the named component's top face, centred on it in x and y."""
+    target = built.get(node["to"])
+    if target is None:
+        raise BuildError(f"{path}: mate names {node['to']!r}, which has not been built "
+                         f"(built: {sorted(built)})")
+    part = _build_node(cq, values, node["part"], f"{path}.part", built)
+    mine, theirs = part.val().BoundingBox(), target.shape.BoundingBox()
+    gap = _num(values, node.get("gap", 0.0))
+    dx = (theirs.xmin + theirs.xmax) / 2 - (mine.xmin + mine.xmax) / 2
+    dy = (theirs.ymin + theirs.ymax) / 2 - (mine.ymin + mine.ymax) / 2
+    dz = theirs.zmax + gap - mine.zmin
+    return part.translate((dx, dy, dz))
+
+
+def _build_order(components: Mapping[str, Any]) -> list[str]:
+    """The components in dependency order: a ``mate`` names another component, which must be built first."""
+    dependencies = {name: set(_mated_components(node)) for name, node in components.items()}
+    order: list[str] = []
+    state: dict[str, str] = {}
+
+    def visit(name: str, trail: tuple[str, ...]) -> None:
+        if state.get(name) == "done":
+            return
+        if state.get(name) == "open":
+            raise BuildError(f"the components mate in a cycle: {' -> '.join((*trail, name))}")
+        state[name] = "open"
+        for dependency in sorted(dependencies.get(name, ())):
+            if dependency not in components:
+                raise BuildError(f"component {name!r} mates to {dependency!r}, which is not a component "
+                                 f"({sorted(components)})")
+            visit(dependency, (*trail, name))
+        state[name] = "done"
+        order.append(name)
+
+    for name in components:
+        visit(name, ())
+    return order
+
+
+def _mated_components(node: Any) -> list[str]:
+    """Every component a node tree mates to, at any depth."""
+    found: list[str] = []
+    if isinstance(node, Mapping):
+        if node.get("op") == "mate" and isinstance(node.get("to"), str):
+            found.append(node["to"])
+        for value in node.values():
+            found.extend(_mated_components(value))
+    elif isinstance(node, (list, tuple)):
+        for item in node:
+            found.extend(_mated_components(item))
+    return found
+
+
+def _linear_pattern(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str, built=()):
     count = int(round(_num(values, node["count"])))
     spacing = _num(values, node["spacing"])
     axis = node.get("direction", "x")
     step = {"x": (spacing, 0.0, 0.0), "y": (0.0, spacing, 0.0), "z": (0.0, 0.0, spacing)}[axis]
-    return _copies(_build_node(cq, values, node["part"], f"{path}.part"), count, lambda i: (
+    return _copies(_build_node(cq, values, node["part"], f"{path}.part", built), count, lambda i: (
         (i * step[0], i * step[1], i * step[2]), None))
 
 
-def _circular_pattern(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str):
+def _circular_pattern(cq, values: Mapping[str, float], node: Mapping[str, Any], path: str, built=()):
     count = int(round(_num(values, node["count"])))
     radius = _num(values, node["radius"])
     axis = node.get("axis", "z")
@@ -253,7 +372,7 @@ def _circular_pattern(cq, values: Mapping[str, float], node: Mapping[str, Any], 
     closed = abs(total - 360.0) < 1e-9
     # a full circle divides into count steps; an arc puts a copy at each end, so count - 1 steps
     step = total / count if closed else (total / (count - 1) if count > 1 else 0.0)
-    base = _build_node(cq, values, node["part"], f"{path}.part")
+    base = _build_node(cq, values, node["part"], f"{path}.part", built)
     # each copy sits on the circle in the plane normal to the axis and is turned about that axis to follow it
     plane = {"z": ((radius, 0.0, 0.0), (0, 0, 1)), "x": ((0.0, radius, 0.0), (1, 0, 0)),
              "y": ((0.0, 0.0, radius), (0, 1, 0))}[axis]

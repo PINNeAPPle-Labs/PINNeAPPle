@@ -183,6 +183,135 @@ def test_a_step_written_from_the_build_reads_back_with_the_same_volume(tmp_path)
     assert float(read_back.Volume()) == pytest.approx(build.measurements["volume"], rel=1e-6)
 
 
+# --------------------------------------------------------------------------- paths, loft and mates
+def test_a_swept_pipe_along_a_polyline_measures_its_centre_line_times_the_section():
+    spec = GeometrySpec.from_dict({
+        "part": {"op": "sweep", "diameter": 30,
+                 "path": {"kind": "polyline", "points": [[0, 0, 0], [200, 0, 0], [200, 200, 0], [200, 200, 150]]}},
+    })
+    build = compile_spec(spec)
+    assert build.measurements["volume"] == pytest.approx(math.pi * 15 ** 2 * (200 + 200 + 150), rel=1e-6)
+
+
+def test_a_helix_coil_measures_the_length_of_its_centre_line():
+    spec = GeometrySpec.from_dict({
+        "parameters": {"pitch": 40, "turns": 5},
+        "part": {"op": "sweep", "diameter": 12,
+                 "path": {"kind": "helix", "radius": 60, "pitch": "pitch", "turns": "turns"}},
+    })
+    build = compile_spec(spec)
+    length = 5 * math.sqrt((2 * math.pi * 60) ** 2 + 40 ** 2)   # one turn: circumference unrolled with the pitch
+    assert build.measurements["volume"] == pytest.approx(math.pi * 6 ** 2 * length, rel=1e-6)
+    # the centre line rises the helix's own height; the tube around it adds its diameter top and bottom
+    assert build.measurements["bbox_z"] == pytest.approx(200.0 + 12.0, abs=0.1)
+    assert build.measurements["bbox_x"] == pytest.approx(120.0 + 12.0, abs=0.1)
+
+
+def test_a_ruled_loft_between_two_circles_is_the_frustum_formula():
+    spec = GeometrySpec.from_dict({
+        "part": {"op": "loft", "ruled": True,
+                 "sections": [{"z": 0, "diameter": 100}, {"z": 50, "diameter": 40}]},
+    })
+    build = compile_spec(spec)
+    frustum = math.pi * 50 / 3 * (50 ** 2 + 50 * 20 + 20 ** 2)
+    assert build.measurements["volume"] == pytest.approx(frustum, rel=2e-3)
+    assert build.measurements["bbox_z"] == pytest.approx(50.0)
+
+
+def test_a_path_kind_outside_the_catalogue_is_refused():
+    with pytest.raises(SpecError, match="polyline, helix"):
+        GeometrySpec.from_dict({"part": {"op": "sweep", "diameter": 10, "path": {"kind": "spline"}}})
+
+
+def test_a_section_that_is_neither_a_circle_nor_a_polygon_is_refused():
+    with pytest.raises(SpecError, match="either a circle"):
+        GeometrySpec.from_dict({"part": {"op": "loft",
+                                         "sections": [{"z": 0}, {"z": 10, "diameter": 5}]}})
+
+
+def test_a_mate_puts_the_part_on_the_named_component_and_the_gate_sees_no_interference():
+    spec = GeometrySpec.from_dict({
+        "parameters": {"body_h": 100},
+        "components": {
+            "body": {"op": "tube", "outer_diameter": 60, "inner_diameter": 50, "height": "body_h"},
+            "cap": {"op": "mate", "to": "body", "gap": 2,
+                    "part": {"op": "cylinder", "diameter": 70, "height": 8}},
+        },
+        "constraints": ["n_interferences == 0", "cap_bbox_z <= 8"],
+    })
+    build = compile_spec(spec)
+    assert build.measurements["bbox_z"] == pytest.approx(110.0)      # 100 of body + 2 of gap + 8 of cap
+    assert build.measurements["cap_bbox_z"] == pytest.approx(8.0)
+    assert geometry_gate(build, spec).approved
+
+
+def test_a_mate_naming_a_component_that_does_not_exist_is_refused():
+    with pytest.raises(SpecError, match="not one of the components"):
+        GeometrySpec.from_dict({"components": {
+            "cap": {"op": "mate", "to": "body", "part": {"op": "sphere", "diameter": 10}}}})
+
+
+def test_components_that_mate_in_a_cycle_are_refused_with_the_cycle():
+    spec = GeometrySpec.from_dict({"components": {
+        "a": {"op": "mate", "to": "b", "part": {"op": "sphere", "diameter": 10}},
+        "b": {"op": "mate", "to": "a", "part": {"op": "sphere", "diameter": 10}}}})
+    with pytest.raises(Exception, match="cycle"):
+        compile_spec(spec)
+
+
+# --------------------------------------------------------------------------- a drawing read into the IR
+def _drawing(path, width=50.0, height=30.0, thickness=12.0, closed=True):
+    ezdxf = pytest.importorskip("ezdxf")
+    doc = ezdxf.new()
+    msp = doc.modelspace()
+    corners = [(0, 0), (width, 0), (width, height), (0, height)]
+    msp.add_lwpolyline(corners if closed else corners[:3], close=closed)
+    if thickness:
+        msp.add_linear_dim(base=(-10, 0), p1=(0, 0), p2=(thickness, 0)).render()
+    doc.saveas(str(path))
+    return str(path)
+
+
+def test_a_drawing_becomes_a_specification_that_builds_to_the_drawing_size(tmp_path):
+    pytest.importorskip("ezdxf")
+    from pinneapple_design.generative.drawing import spec_from_dxf
+
+    read = spec_from_dxf(_drawing(tmp_path / "plate.dxf"), thickness_mm=12.0)
+    assert read.thickness_source == "given by the caller"
+    build = compile_spec(read.spec)
+    assert build.measurements["bbox_x"] == pytest.approx(50.0)
+    assert build.measurements["bbox_y"] == pytest.approx(30.0)
+    assert build.measurements["bbox_z"] == pytest.approx(12.0)
+    assert build.measurements["volume"] == pytest.approx(50 * 30 * 12, rel=1e-6)
+    assert geometry_gate(build, read.spec).approved
+    assert read.spec.missing and "holes" in read.spec.missing[0]
+
+
+def test_the_drawing_states_the_thickness_when_the_caller_does_not(tmp_path):
+    pytest.importorskip("ezdxf")
+    from pinneapple_design.generative.drawing import spec_from_dxf
+
+    read = spec_from_dxf(_drawing(tmp_path / "plate.dxf", thickness=12.0))
+    assert read.spec.parameters["thickness"].value == pytest.approx(12.0)
+    assert "DIMENSION" in read.thickness_source
+
+
+def test_a_drawing_without_a_thickness_anywhere_is_refused_rather_than_guessed(tmp_path):
+    pytest.importorskip("ezdxf")
+    from pinneapple_design.generative.drawing import spec_from_dxf
+
+    with pytest.raises(SpecError, match="states no thickness"):
+        spec_from_dxf(_drawing(tmp_path / "plate.dxf", thickness=0))
+
+
+def test_a_drawing_whose_contour_does_not_close_is_refused_before_a_specification_exists(tmp_path):
+    pytest.importorskip("ezdxf")
+    from pinneapple_design.generative.drawing import spec_from_dxf
+
+    with pytest.raises(SpecError, match="did not measure cleanly"):
+        spec_from_dxf(_drawing(tmp_path / "open.dxf", closed=False), thickness_mm=5.0)
+
+
 # --------------------------------------------------------------------------- variants
 def test_variants_stay_inside_the_declared_ranges_and_repeat_with_the_seed():
     spec = GeometrySpec.from_dict({**TUBE, "parameters": {
@@ -274,6 +403,17 @@ def test_a_variant_that_breaks_the_constraints_is_rejected_and_the_family_keeps_
     assert "approved" in statuses and "rejected" in statuses
 
 
+def test_variants_of_an_approved_specification_are_built_without_asking_any_model():
+    from pinneapple_design.generative.engine import generate_variants
+
+    spec = GeometrySpec.from_dict({**TUBE, "parameters": {
+        "od": {"value": 60, "low": 55, "high": 70}, "id": {"value": 50}, "length": {"value": 200}}})
+    result = generate_variants(spec, 3, seed=5)
+    assert result.approved and len(result.variants) == 3
+    assert [v.status for v in result.variants] == ["approved"] * 3
+    assert result.attempts[0].role == "rebuild"
+
+
 def test_the_run_writes_the_artifacts_and_the_specification_that_was_approved(tmp_path):
     result = generate_part("a pipe", llm=scripted(TUBE), out_dir=tmp_path, variants=2,
                            seed=1)
@@ -283,6 +423,83 @@ def test_the_run_writes_the_artifacts_and_the_specification_that_was_approved(tm
     assert spec_written.components == result.spec.components
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["status"] == "approved" and report["validation"]["approved"] is True
+
+
+# --------------------------------------------------------------------------- the queue
+def _queue(tmp_path):
+    from pinneapple_design.generative import jobs
+
+    return jobs
+
+
+def test_a_job_is_queued_with_its_text_and_read_back_from_disk(tmp_path):
+    jobs = _queue(tmp_path)
+    record = jobs.enqueue("a pipe 200 mm long", variants=3, root=tmp_path / "queue")
+    assert record["status"] == "queued" and record["variants"] == 3
+    read = jobs.status(record["id"], root=tmp_path / "queue")
+    assert read["requirements"] == "a pipe 200 mm long" and read["status"] == "queued"
+    assert jobs.status("nope", root=tmp_path / "queue") is None
+    assert [r["id"] for r in jobs.listing(root=tmp_path / "queue")] == [record["id"]]
+
+
+def test_an_empty_request_is_refused_before_it_takes_a_place_in_the_queue(tmp_path):
+    jobs = _queue(tmp_path)
+    with pytest.raises(ValueError, match="requirements are empty"):
+        jobs.enqueue("   ", root=tmp_path / "queue")
+    with pytest.raises(ValueError, match="variants"):
+        jobs.enqueue("a pipe", variants=-1, root=tmp_path / "queue")
+
+
+def test_the_worker_generates_the_job_and_writes_its_artifacts(tmp_path, monkeypatch):
+    """The worker is the seam: one job in, `result.json` and the STEP out, with no HTTP anywhere."""
+    jobs = _queue(tmp_path)
+    monkeypatch.setenv("PINNEAPPLE_CAD_JOBS", str(tmp_path / "queue"))
+    record = jobs.enqueue("a pipe 200 mm long, 60 mm outside, 50 mm inside")
+
+    seen = {}
+
+    def fake_generate(requirements, **kwargs):
+        seen.update(kwargs)
+        answer = LLMAssist(call=lambda prompt, system: json.dumps(TUBE))
+        result = generate_part(requirements, llm=answer, **kwargs)
+        return result
+
+    monkeypatch.setattr("pinneapple_design.generative.engine.generate_part", fake_generate)
+    done = jobs.drain(limit=1, worker="test")
+    assert len(done) == 1 and done[0]["status"] == "done" and done[0]["approved"] is True
+    assert seen["out_dir"].name == "out"
+
+    read = jobs.status(record["id"])
+    assert read["result"]["status"] == "approved" and read["result"]["validation"]["approved"] is True
+    files = jobs.artifact_files(record["id"])
+    assert {"part_part.step", "part_part.stl", "report.json", "spec.json"} <= {p.name for p in files}
+    assert jobs.artifact_path(record["id"], "spec.json").is_file()
+    # the queue is empty once drained
+    assert jobs.claim() is None
+
+
+def test_an_artifact_name_that_climbs_out_of_the_job_directory_is_refused(tmp_path, monkeypatch):
+    jobs = _queue(tmp_path)
+    monkeypatch.setenv("PINNEAPPLE_CAD_JOBS", str(tmp_path / "queue"))
+    record = jobs.enqueue("a pipe")
+    (tmp_path / "queue" / record["id"] / "out").mkdir(parents=True)
+    (tmp_path / "secret.txt").write_text("not yours", encoding="utf-8")
+    assert jobs.artifact_path(record["id"], "../secret.txt") is None
+    assert jobs.artifact_path(record["id"], "../../../etc/passwd") is None
+
+
+def test_a_job_whose_generation_raises_is_failed_with_the_reason_and_not_retried(tmp_path, monkeypatch):
+    jobs = _queue(tmp_path)
+    monkeypatch.setenv("PINNEAPPLE_CAD_JOBS", str(tmp_path / "queue"))
+    jobs.enqueue("a pipe")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("the model endpoint answered 401")
+
+    monkeypatch.setattr("pinneapple_design.generative.engine.generate_part", boom)
+    done = jobs.drain(limit=1)
+    assert done[0]["status"] == "failed" and "401" in done[0]["reason"]
+    assert jobs.claim() is None                       # a failed job does not go back to the queue
 
 
 # --------------------------------------------------------------------------- the provider seam

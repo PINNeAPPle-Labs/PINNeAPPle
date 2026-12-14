@@ -120,6 +120,32 @@ measured gives the same volume to 1e-6 relative, which is what `tests/test_gener
 Install the kernel with `pip install "pinneapple[cad]"`. Without it the IR, the gate and the variants still import
 and validate; only `compile_spec` refuses, with the install command in the message.
 
+## As a queue, and as HTTP
+
+A generation costs a model call and tens of seconds of kernel, so it is a job and not a request.
+`pinneapple_design.generative.jobs` is the queue; its state is the filesystem (`job.json`, `result.json`, `out/`), so
+the worker can be another process, another machine, or the small hours:
+
+```bash
+python -m pinneapple_design.generative.jobs --enqueue "a pipe 200 mm long, 60 mm OD, 50 mm ID" --variants 4
+python -m pinneapple_design.generative.jobs              # the worker: one job at a time until the queue is empty
+python -m pinneapple_design.generative.jobs --list        # what is queued, without generating anything
+```
+
+```python
+from pinneapple_design.generative import jobs
+
+job = jobs.enqueue("a helical coil exchanger: 320 mm shell, 16 mm coil at r=110, 8 turns", variants=2, seed=7)
+jobs.drain(limit=1)                                    # or leave it to `python -m ... jobs`
+record = jobs.status(job["id"])                         # queued | running | done | rejected | failed, with the result
+family = jobs.enqueue_variants(job["id"], 10, seed=3)   # the approved specification, no model call
+jobs.artifact_path(job["id"], "part_coil.step")         # resolves inside the job directory; `..` is refused
+```
+
+The Studio exposes the same queue over HTTP (`pinneapple-studio`): `POST /v1/cad/generate`,
+`POST /v1/cad/variants` (`{"job_id": ..., "variants": n}`), `GET /v1/cad/jobs/{id}` and
+`GET /v1/cad/artifacts/{id}/{name}`. The model and the endpoint are the worker's environment, never the request body.
+
 ## What it costs, measured
 
 The kernel, not the model, is what takes the time on a real assembly. Measured on an Apple-silicon laptop with

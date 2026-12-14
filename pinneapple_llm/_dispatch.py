@@ -12,7 +12,7 @@ disk" is something a caller chooses, not something that happens to them.
 from __future__ import annotations
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 _PROVIDERS = ("anthropic", "openai", "openai_compatible", "ollama")
 
@@ -21,8 +21,8 @@ def call_llm(
     prompt: str,
     *,
     provider: str = "anthropic",
-    model: Optional[str] = None,
-    api_key: Optional[str] = None,
+    model: str | None = None,
+    api_key: str | None = None,
     system: str = "",
     json_mode: bool = False,
     json_schema: dict[str, Any] | None = None,
@@ -75,13 +75,16 @@ def call_llm(
         )
         response = "".join(block.text for block in msg.content if hasattr(block, "text"))
         if json_mode:
-            tool_input = next(
-                (block.input for block in msg.content
-                 if getattr(block, "type", None) == "tool_use" and block.name == "return_json"),
-                None,
-            )
+            # a long object can come back as more than one call to the returning tool -- the merge is lossless when
+            # the pieces carry different keys, which is what a model splitting "parameters" from "components" gives
+            pieces = [block.input for block in msg.content
+                      if getattr(block, "type", None) == "tool_use" and block.name == "return_json"
+                      and isinstance(block.input, dict)]
+            merged: dict[str, Any] = {}
+            for piece in pieces:
+                merged.update(piece)
             try:
-                result = tool_input if tool_input is not None else json.loads(response)
+                result = merged if merged else json.loads(response)
             except ValueError as exc:
                 raise ValueError("Anthropic did not return a valid JSON object.") from exc
             if not isinstance(result, dict):

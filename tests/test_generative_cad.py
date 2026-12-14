@@ -346,12 +346,28 @@ def test_the_answer_gets_room_for_a_whole_specification():
     seen: dict = {}
 
     class Recording(LLMAssist):
-        def ask(self, prompt, system="", module="unknown", **kw):
-            seen.update(kw)
-            return TUBE
+        def ask_text(self, prompt, system="", module="unknown", **kw):
+            seen.update(kw, has_prompt=bool(prompt), has_system=bool(system))
+            return json.dumps(TUBE)
 
-    generate_part("a pipe", llm=Recording(), max_tokens=4096)
+    result = generate_part("a pipe", llm=Recording(), max_tokens=4096)
     assert seen["max_tokens"] == 4096
+    assert seen["has_prompt"] and seen["has_system"]
+    assert result.approved                       # the answer came back as text and was parsed here
+
+
+def test_the_answer_is_asked_for_as_text_not_through_a_json_tool():
+    """Measured on the gateway: with the JSON tool offered, the model answered with only the parameters object;
+    asked for the same object in text, it returned the whole specification. The IR is the check, not the tool."""
+    seen: dict = {}
+
+    class Recording(LLMAssist):
+        def ask_text(self, prompt, system="", module="unknown", **kw):
+            seen.update(kw)
+            return "```json\n" + json.dumps(TUBE) + "\n```"     # fenced, as a text answer often is
+
+    assert generate_part("a pipe", llm=Recording()).approved
+    assert not seen.get("json_mode", False)
 
 
 def test_a_refused_specification_is_repaired_and_both_attempts_are_kept():
@@ -556,6 +572,25 @@ def test_the_base_url_reaches_the_anthropic_client(monkeypatch):
     assert text == '{"ok": true}'
     assert _StubAnthropic.seen["base_url"] == "https://api.infinitemodel.app"
     assert _StubAnthropic.seen["api_key"] == "k"
+
+
+def test_a_long_json_answer_split_across_tool_calls_is_merged_not_truncated(monkeypatch):
+    """Regression from a real run: the model returned `parameters` in one call to the JSON tool and the rest in a
+    second, and taking only the first left a specification with no components."""
+    blocks = [types.SimpleNamespace(type="tool_use", name="return_json", input={"parameters": {"od": 60}}),
+              types.SimpleNamespace(type="tool_use", name="return_json",
+                                    input={"part": {"op": "sphere", "diameter": "od"}})]
+
+    class Split:
+        def __init__(self, **kwargs):
+            self.messages = types.SimpleNamespace(create=lambda **_: types.SimpleNamespace(content=blocks))
+
+    monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=Split))
+    from pinneapple_llm import call_llm
+
+    answer = json.loads(call_llm("design it", provider="anthropic", api_key="k", json_mode=True))
+    assert set(answer) == {"parameters", "part"}
+    assert GeometrySpec.from_dict(answer).components["part"]["op"] == "sphere"
 
 
 def test_without_a_base_url_the_sdk_is_left_to_its_own_default(monkeypatch):

@@ -126,6 +126,9 @@ class System:
     components: Sequence[Component]
     connections: Sequence[Any] = ()
     name: str = "system"
+    #: inputs that are boundary conditions rather than wiring: ``"component.port"`` names given from outside,
+    #: which is what a system is driven by. An input that is neither fed nor declared here is a wiring error.
+    boundaries: Sequence[str] = ()
     problems: list[str] = field(default_factory=list)
     traces: dict[str, Any] = field(default_factory=dict)
 
@@ -181,10 +184,12 @@ class System:
                                 f"to an 'in' port, this one runs {src[1].direction} -> {dst[1].direction}")
             fed.add(f"{dst[0].name}.{dst[1].name}")
             used.add(f"{src[0].name}.{src[1].name}")
+        boundary = set(self.boundaries)
         for comp in self.components:
             for port in comp.inputs:
-                if f"{comp.name}.{port.name}" not in fed:
-                    problems.append(f"{comp.name}.{port.name} is an input with nothing feeding it")
+                name = f"{comp.name}.{port.name}"
+                if name not in fed and name not in boundary:
+                    problems.append(f"{name} is an input with nothing feeding it")
         self.traces["unused_outputs"] = sorted(
             f"{c.name}.{p.name}" for c in self.components for p in c.outputs
             if f"{c.name}.{p.name}" not in used)

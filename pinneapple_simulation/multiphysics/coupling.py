@@ -21,11 +21,15 @@ iterations (a power-iteration estimate of the spectral radius of the interface J
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+
+
+class CouplingNotConverged(RuntimeError):
+    """A coupled run stopped with the interface still moving: the two sides do not agree on the seam."""
 
 
 @dataclass
@@ -43,11 +47,19 @@ def _norm(v: np.ndarray) -> float:
 
 
 def one_way(a: Participant, b: Participant, y_ref: np.ndarray) -> dict[str, Any]:
-    """``a`` solved with ``b``'s reference output ``y_ref``; ``b`` solved with ``a``'s result."""
+    """``a`` solved with ``b``'s reference output ``y_ref``; ``b`` solved with ``a``'s result.
+
+    One-way is not a coupling that converged: it is a coupling that never iterated, and the interface it leaves
+    behind has a defect. That defect is reported as ``interface_residual`` -- the difference between the value ``a``
+    was solved with and the value ``b`` hands back -- so a caller can see how far from a two-way answer it is instead
+    of reading ``converged: True`` as agreement.
+    """
     sa = a.solve(y_ref)
     sb = b.solve(a.output(sa))
+    defect = np.asarray(b.output(sb), float) - np.asarray(y_ref, float)
     return {"strategy": "one_way", "state_a": sa, "state_b": sb, "iterations": 1, "converged": True,
-            "residual_history": []}
+            "residual_history": [], "interface_residual": _norm(defect),
+            "relative_residual": _norm(defect) / max(_norm(y_ref), 1e-300)}
 
 
 def gauss_seidel(a: Participant, b: Participant, y0: np.ndarray, *, aitken: bool = True, omega0: float = 0.5,
@@ -134,3 +146,38 @@ def recommend_strategy(contraction: float, one_way_error: float, one_way_toleran
                                        "relaxation converges and reuses each solver as is")
     return "monolithic", (f"two-way needed (one-way error {one_way_error:.3g}) and the plain partitioned map does "
                           f"not contract (rho = {contraction:.3g} >= 1): solve both residuals together")
+
+
+def convergence(result: Mapping[str, Any]) -> dict[str, Any]:
+    """One report for any of the three strategies: the interface residual, the iterations and how fast it fell.
+
+    The three strategies answer in different shapes -- ``one_way`` never iterates, ``gauss_seidel`` keeps a relative
+    history, ``monolithic`` reports the norm of the assembled residual -- and a caller comparing them should not have
+    to know which is which. ``rate`` is the geometric mean of the successive ratios of the history: below one the
+    iteration contracts, at one it stalls, and above one it diverges, which is the number that says whether a
+    partitioned run will finish before its iteration budget.
+    """
+    history = [float(v) for v in (result.get("residual_history") or [])]
+    interface = result.get("interface_residual")
+    if interface is None:
+        interface = history[-1] if history else float(result.get("residual_norm", float("nan")))
+    rates = [history[i + 1] / history[i] for i in range(len(history) - 1) if history[i] > 0]
+    rate = float(np.exp(np.mean(np.log(rates)))) if rates else float("nan")
+    return {"strategy": str(result.get("strategy", "")), "iterations": int(result.get("iterations", 0)),
+            "converged": bool(result.get("converged", False)), "interface_residual": float(interface),
+            "initial_residual": float(history[0]) if history else float(interface),
+            "rate": rate, "history": history,
+            "contraction": ("contracting" if rate < 1.0 else "stalled" if rate == 1.0 else "diverging")
+            if rates else "not iterated"}
+
+
+def require_converged(result: Mapping[str, Any], *, tol: float = 1e-8) -> dict[str, Any]:
+    """The report, or a refusal naming the residual that was still there. A coupled answer is not a coupled answer
+    because the loop stopped: it is one when the interface stopped moving."""
+    report = convergence(result)
+    if not report["converged"] or not (report["interface_residual"] <= tol):
+        raise CouplingNotConverged(
+            f"{report['strategy']} stopped after {report['iterations']} iteration(s) with an interface residual of "
+            f"{report['interface_residual']:.3g} (tolerance {tol:g}); the fields on the two sides of the seam do not "
+            f"agree, so the coupled solution is not one")
+    return report

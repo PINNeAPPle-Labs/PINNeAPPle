@@ -1308,7 +1308,7 @@
     {
       "id": "33",
       "title": "Multiphysics coupling engine",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "07"
@@ -1317,21 +1317,33 @@
       "acceptance": [
         {
           "criterion": "Conservative field transfer verified on a non-matching interface",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_simulation.multiphysics.transfer: transfer_1d/transfer_2d move a field by overlap, not by interpolation, so the integral is preserved exactly on two discretisations that are not refinements of each other; check() measures conservation, constant preservation, first-order accuracy and the uncovered measure. tests/test_interface_transfer.py::test_the_integral_survives_a_non_matching_interface (rel 1e-14), ::test_a_constant_field_arrives_as_the_same_constant, ::test_the_transfer_is_first_order_and_the_check_says_so (order 1.00 over 4/8/16/32 cells), ::test_the_area_integral_survives_a_two_dimensional_interface"
         },
         {
           "criterion": "Interface residual and coupling convergence are reported",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "coupling.convergence() reports one shape for all three strategies -- interface residual, iterations, the residual history and the measured contraction rate -- and one_way now reports the defect it leaves instead of an empty history; require_converged() refuses a run that stopped with the seam still moving. tests/test_interface_transfer.py::test_the_report_reads_a_contracting_iteration, ::test_one_way_is_reported_as_not_iterated_with_the_defect_it_leaves, ::test_the_monolithic_answer_reports_its_assembled_residual, ::test_a_run_that_stopped_with_the_interface_moving_is_refused"
         }
       ],
       "remaining": [
-        "Transfer conservation test",
-        "Convergence reporting"
+        "The transfer is a structured tensor product, not a general polygonal mortar: an unstructured interface is out of scope here rather than approximated",
+        "First-order accurate by construction -- the price of conservation without a mortar space"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_simulation.multiphysics.transfer: conservative 1-D and 2-D overlap transfer with its own measured check (conservation, constant preservation, order, uncovered measure)",
+        "coupling.convergence(): one report for one-way, Gauss-Seidel and monolithic, with the measured contraction rate",
+        "coupling.require_converged(): a coupled answer is one when the interface stopped moving, not when the loop stopped",
+        "one_way reports the interface defect it leaves instead of an empty history"
+      ],
+      "tests": {
+        "executed": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "34",

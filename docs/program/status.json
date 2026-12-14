@@ -1389,7 +1389,7 @@
     {
       "id": "35",
       "title": "Design space exploration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "11",
         "12",
@@ -1399,21 +1399,31 @@
       "acceptance": [
         {
           "criterion": "DOE, sensitivity, Pareto front and feasibility classification in one study object",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "StudyRun carries all four in one object: rows (baseline/doe/verification), sensitivity (Sobol' of the fitted surrogate over the design space, per output), pareto (each member labelled feasible / violated / checked) and rejected. tests/test_design_space_exploration.py::test_one_study_carries_the_doe_the_sensitivity_the_front_and_the_feasibility, ::test_every_output_of_the_study_has_sensitivity_indices_over_every_variable, ::test_every_front_member_says_whether_it_is_feasible_and_what_it_violated, ::test_a_member_that_breaks_a_limit_is_labelled_and_rejected, ::test_a_relative_limit_is_compared_against_the_baseline_it_was_resolved_with"
         },
         {
           "criterion": "The Pareto front is verified against a simulator on a sample of its members",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "the verification round spends the budget's n_verify reference evaluations on front members and records the prediction before the run; every member of `pareto` carries source='solver'. tests/test_design_space_exploration.py::test_the_front_is_verified_against_the_simulator_on_a_sample_of_its_members, ::test_a_re_verified_member_reproduces_its_recorded_outputs_on_the_evaluator (calls the evaluator again and compares with what the study recorded), ::test_the_verification_rows_carry_the_prediction_that_was_made_before_the_run, ::test_reducing_the_verification_budget_reduces_the_sample"
         }
       ],
       "remaining": [
-        "Study object consolidation",
-        "Front verification"
+        "The sensitivity is computed on the surrogate, not on the solver, and says so in the record",
+        "The front is constrained by the declared limits only after the fact: a violating member is labelled and rejected, not excluded from the search"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "StudyRun.sensitivity: Sobol' first-order and total indices of the fitted surrogate over the design space, per output, with the interval and the ranking, attributed to the surrogate and not to the physics",
+        "_classify: every Pareto member carries feasible / violated / checked, with relative limits resolved against the run's own baseline, and a violating member is also listed in `rejected` with the rule it broke"
+      ],
+      "tests": {
+        "executed": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "36",

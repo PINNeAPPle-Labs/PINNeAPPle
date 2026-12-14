@@ -197,6 +197,8 @@ class StudyRun:
     domain: dict[str, Any] = field(default_factory=dict)
     budget: dict[str, Any] = field(default_factory=dict)
     loop: dict[str, Any] = field(default_factory=dict)
+    #: Sobol' indices of the fitted surrogate over the design space, per output: which variable the answer moves with.
+    sensitivity: dict[str, Any] | None = None
     notes: list[str] = field(default_factory=list)
     wall_s: float = 0.0
 
@@ -232,6 +234,9 @@ class StudyRun:
                 "n_pareto_predicted": len(self.pareto_predicted),
                 "n_pareto_verified": sum(1 for d in self.pareto if d["verified"]),
                 "n_rejected": len(self.rejected), "rounds": len(self.loop.get("rounds") or []),
+                "n_pareto_feasible": sum(1 for d in self.pareto if d.get("feasible")),
+                "n_pareto_infeasible": sum(1 for d in self.pareto if d.get("feasible") is False),
+                "sensitivity_source": str((self.sensitivity or {}).get("source", "")),
                 "stop": str(self.stop.get("reason", "")), "reasons": list(self.reasons),
                 "wall_s": round(self.wall_s, 3)}
 
@@ -242,7 +247,8 @@ class StudyRun:
                 "pareto_predicted": list(self.pareto_predicted),
                 "rejected": list(self.rejected), "surrogate": dict(self.surrogate),
                 "optimizer": dict(self.optimizer), "trust": dict(self.trust), "domain": dict(self.domain),
-                "budget": dict(self.budget), "loop": dict(self.loop), "notes": list(self.notes),
+                "budget": dict(self.budget), "loop": dict(self.loop),
+                "sensitivity": dict(self.sensitivity or {}), "notes": list(self.notes),
                 "wall_s": self.wall_s}
 
     def to_markdown(self) -> str:
@@ -811,18 +817,90 @@ def _run(spec: DesignStudy, tool: _Tool, tell: Callable[[dict], None], workdir: 
     if rule is not None and spec.kind == "optimize":
         notes.append(f"The loop ran {len(rounds)} round(s) of {max_rounds} and stopped on {stop_info['reason']}: "
                      f"{stop_info.get('text', '')}")
+    sensitivities = _sensitivity(board, space, names, targets, seed=spec.budget.seed) if board is not None else None
+    _classify(spec, pareto, rejected, constraints)
     return StudyRun(spec=spec, status=status, reasons=reasons, created=created, baseline=baseline,
                     constraints=[{"output": c.name, "lower": c.lower, "upper": c.upper, "unit": c.unit,
                                   "kind": c.kind, "label": c.label, "text": c.describe(),
                                   "relative": any(lim.relative for lim in spec.constraints
                                                   if lim.output == c.name)} for c in constraints],
                     rows=rows, pareto=pareto, pareto_predicted=pareto_predicted, rejected=rejected, surrogate=surrogate, optimizer=optimizer,
-                    trust=_trust_dict(trust), domain=domain_info, loop=loop,
+                    trust=_trust_dict(trust), domain=domain_info, loop=loop, sensitivity=sensitivities,
                     budget={"planned": plan, "max_evaluations": spec.budget.max_evaluations,
                             "used": len(rows),
                             "wall_s": round(sum(r["wall_s"] for r in rows), 4),
                             "surrogate_evaluations": spec.budget.surrogate_evaluations},
                     notes=notes, wall_s=time.perf_counter() - started)
+
+
+def _sensitivity(board: Any, space: Any, names: Sequence[str], targets: Sequence[str], *, seed: int,
+                 n: int = 256) -> dict[str, Any]:
+    """Sobol' indices of the fitted surrogate over the design space, per output, by variable.
+
+    The indices are computed on the **surrogate**, not on the solver: one Saltelli design of ``n (d + 2)`` surrogate
+    evaluations costs nothing next to the reference runs and says which variable the answer is actually sensitive to,
+    which is the question a design space has to answer before anyone spends a budget in it. ``source`` says
+    "surrogate" so nobody reads the numbers as a property of the physics, and the ``n`` and the surrogate's own
+    ``nrmse`` are both reported — an index computed on a bad fit is an index about the bad fit.
+    """
+    from pinneapple_analysis.sensitivity.sobol import sobol_indices
+    from pinneapple_analysis.uncertainty.distributions import as_space
+
+    wanted = [o for o in targets]
+
+    def fn(X: np.ndarray) -> np.ndarray:
+        predicted = board.predict(np.atleast_2d(np.asarray(X, float)))
+        return np.column_stack([np.asarray(predicted[o][0], float) for o in wanted])
+
+    indices = sobol_indices(fn, as_space({name: (0.0, 1.0) for name in names}), n=n, seed=seed,
+                            outputs=list(wanted))
+    return {"source": "surrogate", "method": "Sobol (Saltelli, first order and total)", "n_base": int(indices.n_base),
+            "n_evals": int(indices.n_evals), "names": list(names),
+            "outputs": {out: {"S1": [float(v) for v in indices.S1[i]], "ST": [float(v) for v in indices.ST[i]],
+                              # S1_ci is (bound, output, name): the first axis is the lower and upper interval
+                              "S1_ci": [[float(a), float(b)] for a, b in
+                                        zip(indices.S1_ci[0][i], indices.S1_ci[1][i], strict=True)],
+                              "ranking": indices.ranking(i)}
+                        for i, out in enumerate(wanted)},
+            "rule": "the design space in unit coordinates; a variable's index is read against its own bounds"}
+
+
+def _classify(spec: DesignStudy, pareto: list[dict[str, Any]], rejected: list[dict[str, Any]],
+              constraints: Sequence[Any]) -> None:
+    """Say of every front member whether it is feasible, and of every infeasible design which limit it broke.
+
+    A Pareto front without a feasibility label is a list of trade-offs in which a design that cannot be built sits
+    next to one that can. The label is computed from the limits the specification declares, against the design's own
+    measured outputs, and a design with no limits declared is ``feasible`` with ``checked: False`` — "nothing was
+    asked" is not the same answer as "everything passed", and the two must not read alike.
+
+    The ``constraints`` arriving here are already the resolved ones -- a limit stated as a fraction of the baseline
+    was turned into an absolute bound against **this run's** baseline -- so the comparison is against the number the
+    study actually promised, and the message carries the rule as the specification wrote it.
+    """
+    def violated(outputs: Mapping[str, float]) -> list[str]:
+        broken = []
+        for limit in constraints:
+            value = outputs.get(limit.name)
+            if value is None:
+                continue
+            if limit.lower is not None and float(value) < float(limit.lower):
+                broken.append(f"{limit.name} = {float(value):.6g} {limit.unit} is below {float(limit.lower):.6g} "
+                              f"({limit.describe()})")
+            if limit.upper is not None and float(value) > float(limit.upper):
+                broken.append(f"{limit.name} = {float(value):.6g} {limit.unit} is above {float(limit.upper):.6g} "
+                              f"({limit.describe()})")
+        return broken
+
+    for member in pareto:
+        broken = violated(member.get("outputs") or {})
+        member["feasible"] = not broken
+        member["violated"] = broken
+        member["checked"] = bool(constraints)
+        if broken:
+            rejected.append({"params": dict(member["params"]), "source": "constraint",
+                             "outputs": dict(member.get("outputs") or {}), "reasons": broken})
+
 
 
 def _trust(spec: DesignStudy, surrogate, targets, pareto, verified, domain_info, constraints):

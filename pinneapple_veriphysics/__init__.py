@@ -59,7 +59,7 @@ __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness"
            "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "history_domain",
            "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
            "constitutive_reference", "check_record", "structural_dynamics", "evidence_graph", "verifiers",
-           "metrology"]
+           "metrology", "stages"]
 
 
 def __getattr__(name: str):

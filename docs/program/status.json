@@ -767,12 +767,12 @@
         {
           "criterion": "A gate exists per pipeline stage, or the absence is declared with the phase that closes it",
           "verified": true,
-          "evidence": "stage_gates.STAGES: 7 of 11 stages resolve to a callable (tests/test_stage_gates.py::test_every_declared_gate_resolves); geometry, inverse, multiphysics and twin are declared absent with the phase that closes each"
+          "evidence": "pinneapple_veriphysics/stage_gates.py::STAGES + coverage() + ungated(): eleven stages, every one now with a gate that resolves (ungated() == []), including the four that were declared absent while 03/23/25/33 were unbuilt; tests/test_veriphysics_stages.py::test_every_stage_has_a_gate_and_every_gate_resolves"
         },
         {
           "criterion": "Numerical verification, model validation and application acceptance are separable",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_veriphysics/stages.py: three entry points returning StageVerdict in the library's vocabulary. numerical_verification fits the convergence order and compares it with the one the scheme claims; model_validation takes Evidence and refuses a numerical/analytical reference (unvalidated, pointing at verification) so it cannot borrow another stage's evidence; application_acceptance takes the two earlier StageVerdict objects and raises TypeError on a number and ValueError on a swapped pair; tests/test_veriphysics_stages.py::test_a_second_order_scheme_that_converges_at_second_order_is_verified, ::test_a_scheme_that_converges_at_the_wrong_order_fails, ::test_two_refinements_are_unvalidated_rather_than_a_pass_or_a_failure, ::test_agreement_with_measurements_within_the_acceptance_is_validated, ::test_agreement_with_a_closed_form_is_not_model_validation, ::test_a_bare_number_is_refused_as_validation_evidence, ::test_acceptance_needs_the_two_earlier_verdicts_and_refuses_numbers, ::test_acceptance_refuses_the_two_verdicts_in_the_wrong_order, ::test_an_unexecuted_stage_makes_the_acceptance_unvalidated_not_approved, ::test_acceptance_refuses_a_use_outside_the_applicability_envelope, ::test_the_chain_runs_the_three_in_order"
         },
         {
           "criterion": "Every stage gate is exercised end to end on a real case, not only resolved",
@@ -781,20 +781,21 @@
         }
       ],
       "remaining": [
-        "Gate for geometry, inverse, multiphysics and twin (declared absent in stage_gates, closing in 03/23/33/25)",
-        "The three separations the program asks for (numerical verification vs model validation vs application acceptance) exist in the verdict policy but are not exposed as three separate entry points",
-        "Each gate exercised on a real case end to end, not only resolved to a callable"
+        "Exercised end to end here: the geometry gate (a STEP round trip of a 10x20x30 box, volume and bbox measured before and after), the problem gate (a preset is clean and a spec with dim=3 over two coordinates and an empty axis reports dim-vs-coords and empty-domain-bound) and the multiphysics gate (a wired system orders and checks, an unwired one reports the error). Not exercised here: mesh, solver, dataset, surrogate, inverse, uncertainty, twin and deployment, each of which has its own tests but has not been driven through this table in one pass",
+        "A single end-to-end pass that runs all eleven gates on one case is the missing piece for the second criterion; it is not claimed"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pinneapple_veriphysics.stage_gates: the eleven stages the program names, each with the callable that gates it or the reason it has none, resolved by a test so the table cannot drift",
         "The mapping from the program's five words (PASS/REJECT/INCOMPLETE/NOT RUN/ERROR) onto the four the library uses, with ERROR explicitly having no state of its own",
-        "A test pinning the blocking rule: a critical check with passed=None keeps the case unvalidated and the reason names the check"
+        "A test pinning the blocking rule: a critical check with passed=None keeps the case unvalidated and the reason names the check",
+        "pinneapple_veriphysics.stages: numerical_verification / model_validation / application_acceptance as three entry points whose verdicts cannot be substituted one for another, returning StageVerdict in the library's vocabulary",
+        "stage_gates.STAGES: the four stages that were declared absent (geometry, inverse, multiphysics, twin) now name the gate that closes them, since phases 03/23/25/33 are complete; ungated() is empty"
       ],
       "tests": {
-        "executed": 17,
-        "passed": 17,
+        "executed": 22,
+        "passed": 22,
         "failed": 0,
         "skipped": 0
       }

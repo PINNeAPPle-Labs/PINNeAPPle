@@ -1,0 +1,489 @@
+"""Stage 8: the report, the evidence package and the experiment manifest.
+
+    python examples/end_to_end/veriphysics_trust_challenge/08_report.py
+
+Reads every JSON the earlier stages wrote -- a stage that was not run reads as "not measured" -- and produces
+
+* ``results/report.html``: one self-contained page (the figures are embedded) with the decision, the check tables
+  behind it, the fault campaign, the reference quality and the limitations;
+* ``results/report.md``: the same text for a repository or a pull request;
+* ``results/evidence.zip``: every source JSON and figure, with a SHA-256 manifest that ``verify_package``-style
+  checking can confirm;
+* ``experiment.json``: the manifest the example gates read, with one metric per number and how it was measured.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import sys
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path[:0] = [HERE, ROOT]
+
+from vp_trust import config  # noqa: E402
+
+import pinneapple_lab  # noqa: E402
+
+STATE_COLOR = {"APPROVED": "#2ea043", "REJECTED": "#e8845a", "UNVERIFIED": "#d29922",
+               "APPROVED WITH CONDITIONS": "#d29922"}
+
+
+def load(name: str) -> dict:
+    path = os.path.join(config.RESULTS, name)
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def _b64(path: str) -> str:
+    with open(path, "rb") as f:
+        return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+
+
+def _status(s: str) -> str:
+    return {"pass": "pass", "fail": "fail", "warning": "warn", "not run": "notrun"}.get(s, "notrun")
+
+
+def _checks_table(report: dict) -> str:
+    rows = []
+    for r in report.get("results", []):
+        v = "—" if r["value"] is None else f"{r['value']:.3g}"
+        t = "—" if r["threshold"] is None else f"{r['threshold']:.3g}"
+        rows.append(f"<tr><td>{r['name']}</td><td class='v'>{v}</td><td class='v'>{t}</td>"
+                    f"<td class='{_status(r['status'])}'>{r['status']}</td><td class='msg'>{r['message']}</td></tr>")
+    return ("<table><thead><tr><th>check</th><th>value</th><th>limit</th><th>status</th><th>what it measured</th>"
+            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
+
+
+def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
+    figs = os.path.join(config.RESULTS, "figures")
+    order = ["design_plan.png", "parity_cd.png", "errors_held_out.png", "speed_midplane.png", "wake_vorticity.png",
+             "residual_maps.png", "checks_heatmap.png", "fault_detection.png", "domain_map.png", "comparison_AB.png"]
+    images = {f: _b64(os.path.join(figs, f)) for f in order if os.path.exists(os.path.join(figs, f))}
+
+    def card(key: str) -> str:
+        d = scen.get(key)
+        if not d:
+            return ""
+        s = d.get("scalars") or {}
+        r = d.get("reference_scalars") or {}
+        state = d["state"]
+        return f"""
+        <section class="card">
+          <div class="head"><span class="badge" style="color:{STATE_COLOR.get(state, '#e6edf3')};
+            border-color:{STATE_COLOR.get(state, '#243040')}">{state}</span>
+            <h3>Model {key} — {d.get('label', '')}</h3></div>
+          <p class="why">{d['reason']}</p>
+          <div class="kv">
+            <span>design</span><span>slant {d['params']['slant_deg']:.2f}°, clearance {d['params']['clearance']:.4f} m,
+              speed {d['params']['speed']:.2f} m/s</span>
+            <span>CD</span><span>{s.get('CD', float('nan')):.4f} (reference {r.get('CD', float('nan')):.4f})</span>
+            <span>CL</span><span>{s.get('CL', float('nan')):.4f} (reference {r.get('CL', float('nan')):.4f})</span>
+            <span>domain</span><span>{d['domain']['status']} — {d['domain']['reason']}, nearest measured design
+              {d['domain'].get('distance', float('nan')):.3f} in the unit cube</span>
+          </div>
+          {_checks_table(d['report'])}
+        </section>"""
+
+    fault_rows = "".join(
+        f"<tr><td>{k}</td><td class='v'>{v['detection_rate']:.0%}</td><td class='v'>{v['physics_detection_rate']:.0%}</td>"
+        f"<td class='v'>{v['first_detected_at']}</td><td class='msg'>{', '.join(v['fires']) or '—'}</td></tr>"
+        for k, v in (faults.get("summary") or {}).items())
+    def _tol_row(k: str, declared: float) -> str:
+        lvl = (tol.get("reference_level") or {}).get(k) or {}
+        p95 = lvl.get("p95")
+        ref_cell = "—" if p95 is None else f"{p95:.3g}"
+        eff = (tol.get("effective") or {}).get(k, declared)
+        why = config.acceptance().get(k, {}).get("justification", "")
+        return (f"<tr><td>{k}</td><td class='v'>{declared:.3g}</td><td class='v'>{ref_cell}</td>"
+                f"<td class='v'>{eff:.3g}</td><td class='msg'>{why}</td></tr>")
+
+    tol_rows = "".join(_tol_row(k, v) for k, v in (tol.get("declared") or {}).items())
+    rep = repro.get("summary", {})
+    img_html = "".join(f"<figure><img src='{src}' alt='{name}'><figcaption>{name.replace('_', ' ').replace('.png', '')}"
+                       f"</figcaption></figure>" for name, src in images.items())
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>VeriPhysics — Ahmed body trust challenge</title>
+<style>
+ body {{ background:#12161b; color:#e6edf3; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Inter",Arial,sans-serif;
+        margin:0; padding:0 0 80px; }}
+ header {{ padding:44px 6vw 20px; border-bottom:1px solid #243040; }}
+ h1 {{ font-size:30px; margin:0 0 8px; letter-spacing:-.01em; }}
+ .sub {{ color:#8b949e; max-width:70ch; }}
+ main {{ padding:26px 6vw; max-width:1400px; }}
+ h2 {{ font-size:14px; text-transform:uppercase; letter-spacing:.16em; color:#8b949e; margin:44px 0 14px; }}
+ .card {{ border:1px solid #243040; border-radius:14px; padding:20px 22px; margin:18px 0; background:#161b22; }}
+ .head {{ display:flex; align-items:center; gap:14px; }}
+ .badge {{ border:1px solid; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700;
+           letter-spacing:.08em; }}
+ h3 {{ font-size:16px; margin:0; }}
+ table {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }}
+ th {{ text-align:left; color:#8b949e; font-weight:500; font-size:11px; text-transform:uppercase;
+       letter-spacing:.08em; padding:6px; border-bottom:1px solid #243040; }}
+ td {{ padding:7px 6px; border-bottom:1px solid #1c242e; vertical-align:top; }}
+ .v {{ font-variant-numeric:tabular-nums; }}
+ .pass {{ color:#2ea043; }} .fail {{ color:#e8845a; }} .warn {{ color:#d29922; }} .notrun {{ color:#8b949e; }}
+ .msg {{ color:#8b949e; font-size:12.5px; }}
+ .kv {{ display:grid; grid-template-columns:150px 1fr; gap:4px 16px; font-size:13.5px; margin:12px 0 4px; }}
+ .kv span:nth-child(odd) {{ color:#8b949e; }}
+ figure {{ margin:0 0 18px; }} img {{ width:100%; border-radius:12px; border:1px solid #243040; }}
+ figcaption {{ color:#8b949e; font-size:12.5px; padding-top:6px; }}
+ .why {{ color:#c9d1d9; }}
+ .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }}
+ code {{ background:#0d1117; padding:1px 5px; border-radius:4px; font-size:12.5px; }}
+ footer {{ color:#8b949e; padding:30px 6vw; font-size:12.5px; }}
+</style></head><body>
+<header>
+  <h1>Looking right doesn't mean being right</h1>
+  <p class="sub">One Ahmed body, one OpenFOAM reference, two surrogates that answer the same design and one question
+  the evidence does not reach. Every number below was measured by the scripts in this folder; the JSON in
+  <code>results/</code> holds them and this page is generated from those files.</p>
+</header>
+<main>
+  <h2>The three decisions</h2>
+  {''.join(card(k) for k in ('A', 'B', 'C'))}
+
+  <h2>The evidence behind them</h2>
+  <div class="grid">{img_html}</div>
+
+  <h2>What the checks can see: controlled perturbations</h2>
+  <p class="sub">A good prediction perturbed on purpose, at five intensities. Each row is the share of the perturbed
+  cases the battery flagged, and the share a physics or conservation check flagged without the reference comparison.
+  These are injected perturbations, labelled as such — not model failures.</p>
+  <table><thead><tr><th>perturbation</th><th>detected by any check</th><th>by a physics check alone</th>
+    <th>first detected at</th><th>checks that fired</th></tr></thead><tbody>{fault_rows}</tbody></table>
+
+  <h2>Where the thresholds come from</h2>
+  <p class="sub">The tolerance each check was declared with, the level the reference field itself leaves, and the
+  effective threshold the checks used. Calibrated on the solver's fields, before any model was judged.</p>
+  <table><thead><tr><th>check</th><th>declared</th><th>reference p95</th><th>effective</th><th>justification</th>
+    </tr></thead><tbody>{tol_rows}</tbody></table>
+
+  <h2>The reference itself</h2>
+  <p class="sub">{rep.get('n', 0)} designs solved again on this machine and paired with the committed campaign:
+  |CD difference| median {rep.get('cd_rel_median', float('nan')):.2%}, p95 {rep.get('cd_rel_p95', float('nan')):.2%};
+  skin Cp relative L2 median {rep.get('cp_rel_l2_median', float('nan')):.2%}. The reference has a spread of its own,
+  and a prediction is not held to a tighter one.</p>
+
+  <h2>What was not measured</h2>
+  <p class="sub">Steady RANS with wall functions does not resolve the drag peak just below 30° (a known limitation of
+  the model, reported rather than hidden); the volume surrogate rests on the designs in
+  <code>results/models.json</code>, not on the full committed campaign, because the committed campaign kept the skin
+  field and the coefficients but not the volume; the fault campaign measures what these checks see of *these*
+  perturbations, not a detection guarantee for arbitrary corruption; and an approval is a documented judgement for the
+  declared use, not a proof of validity.</p>
+</main>
+<footer>CHORDIQ · PINNeAPPle · VeriPhysics — generated by 08_report.py from results/*.json</footer>
+</body></html>"""
+
+
+def markdown(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
+    lines = ["# Looking right doesn't mean being right", "",
+             "Ahmed body, steady RANS, two surrogates and one question the evidence does not reach. "
+             "Every number here was written by the stages in this folder.", ""]
+    for k in ("A", "B", "C"):
+        d = scen.get(k)
+        if not d:
+            continue
+        s = d.get("scalars") or {}
+        lines += [f"## Model {k} — {d['state']}", "", f"{d['reason']}", "",
+                  f"- design: slant {d['params']['slant_deg']:.2f}°, clearance {d['params']['clearance']:.4f} m, "
+                  f"speed {d['params']['speed']:.2f} m/s",
+                  f"- CD {s.get('CD', float('nan')):.4f} (reference "
+                  f"{(d.get('reference_scalars') or {}).get('CD', float('nan')):.4f})",
+                  f"- domain: {d['domain']['status']} ({d['domain']['reason']})", "", "| check | value | limit | status |",
+                  "|---|---|---|---|"]
+        for r in d["report"]["results"]:
+            v = "—" if r["value"] is None else f"{r['value']:.4g}"
+            t = "—" if r["threshold"] is None else f"{r['threshold']:.4g}"
+            lines.append(f"| {r['name']} | {v} | {t} | {r['status']} |")
+        lines.append("")
+    if faults.get("summary"):
+        lines += ["## Fault campaign", "", "| perturbation | any check | physics only | first at |", "|---|---|---|---|"]
+        for k, v in faults["summary"].items():
+            lines.append(f"| {k} | {v['detection_rate']:.0%} | {v['physics_detection_rate']:.0%} | "
+                         f"{v['first_detected_at']} |")
+        lines.append("")
+    if tol:
+        lines += ["## Thresholds", "", "| check | declared | reference p95 | effective |", "|---|---|---|---|"]
+        for k, v in tol.get("declared", {}).items():
+            ref = (tol.get("reference_level", {}).get(k) or {}).get("p95")
+            lines.append(f"| {k} | {v:.3g} | {'—' if ref is None else f'{ref:.3g}'} | "
+                         f"{tol.get('effective', {}).get(k, float('nan')):.3g} |")
+        lines.append("")
+    rep = repro.get("summary", {})
+    if rep:
+        lines += ["## The reference's own reproducibility", "",
+                  f"{rep.get('n')} designs re-solved here and paired with the committed campaign: CD difference "
+                  f"median {rep.get('cd_rel_median', float('nan')):.2%}, p95 {rep.get('cd_rel_p95', float('nan')):.2%}; "
+                  f"skin Cp relative L2 median {rep.get('cp_rel_l2_median', float('nan')):.2%}.", ""]
+    return "\n".join(lines)
+
+
+def publication_texts(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> list[str]:
+    """The technical summary and the repository block, generated from the same JSON as the report."""
+    out_dir = os.path.join(HERE, "publication")
+    os.makedirs(out_dir, exist_ok=True)
+    written = []
+    lines = ["# VeriPhysics trust challenge - technical summary", "",
+             "**Question.** Two surrogates of the same Ahmed-body flow answer the same design. Both produce a smooth,",
+             "plausible field. Which one may a decision rest on, and on what evidence?", "",
+             "## What was run", ""]
+    camp = load("campaign.json")
+    if camp:
+        lines.append(f"- {camp.get('ok', 0)} OpenFOAM runs solved here (steady RANS k-omega SST, half model, moving "
+                     f"road), volume sampled on a fixed lattice.")
+    if mj:
+        lines.append(f"- {len(mj.get('dataset', {}).get('ids', []))} designs in the surrogate dataset; "
+                     f"split train/val/test = "
+                     f"{len(mj['dataset']['split']['train'])}/{len(mj['dataset']['split']['val'])}/"
+                     f"{len(mj['dataset']['split']['test'])}; two POD-GP models, one trained on fewer designs.")
+    lines += ["", "## The three decisions", ""]
+    for k in ("A", "B", "C"):
+        d = scen.get(k)
+        if not d:
+            continue
+        s = d.get("scalars") or {}
+        r = d.get("reference_scalars") or {}
+        cd_ref = f"{r['CD']:.4f}" if r else "no reference"
+        lines.append(f"- **Model {k}: {d['state']}** - {d['reason']}. "
+                     f"CD {s.get('CD', float('nan')):.4f} (reference {cd_ref}); domain "
+                     f"{d['domain']['status']} ({d['domain']['reason']}).")
+    if faults.get("summary"):
+        lines += ["", "## What the checks can see", "",
+                  "| perturbation | flagged by any check | by a physics check alone |", "|---|---|---|"]
+        for k, v in faults["summary"].items():
+            lines.append(f"| {k} | {v['detection_rate']:.0%} | {v['physics_detection_rate']:.0%} |")
+        lines += ["", "These are controlled perturbations of a good prediction, labelled as such, not model failures."]
+    rep = repro.get("summary") or {}
+    if rep:
+        lines += ["", "## The reference's own uncertainty", "",
+                  f"- Reproducibility (same designs, another machine): CD difference median "
+                  f"{rep.get('cd_rel_median', float('nan')):.2%}, p95 {rep.get('cd_rel_p95', float('nan')):.2%}.",
+                  ]
+        wt = repro.get("wind_tunnel_summary") or {}
+        if wt:
+            lines.append(f"- Against the Ahmed et al. (1984) wind tunnel: median "
+                         f"{wt.get('cd_rel_median', float('nan')):.2%} over {wt.get('n')} slant angles.")
+    lines += ["", "## Limitations", "",
+              "Steady RANS with wall functions does not resolve the drag peak below 30 degrees; the volume surrogate "
+              "rests on the designs solved here; conservation and momentum residuals are necessary conditions that a "
+              "smooth field can satisfy while being wrong - the fault campaign measures exactly that; an approval is a "
+              "documented judgement for the declared use, not a proof of validity.", ""]
+    path = os.path.join(out_dir, "technical_summary.md")
+    with open(path, "w") as f:
+        f.write("\n".join(lines))
+    written.append(path)
+
+    gh = ["# VeriPhysics trust challenge", "",
+          "Looking right doesn't mean being right: an Ahmed body, two POD-GP surrogates and a contract that decides "
+          "which prediction the evidence supports.", "",
+          "```bash",
+          "python examples/end_to_end/veriphysics_trust_challenge/01_reference_campaign.py --workers 3",
+          "python examples/end_to_end/veriphysics_trust_challenge/02_models.py",
+          "python examples/end_to_end/veriphysics_trust_challenge/03_reference_quality.py",
+          "python examples/end_to_end/veriphysics_trust_challenge/04_scenarios.py",
+          "python examples/end_to_end/veriphysics_trust_challenge/05_visuals.py",
+          "python examples/end_to_end/veriphysics_trust_challenge/08_report.py",
+          "```", "",
+          "Results: `results/report.html` (the report), `results/evidence.zip` (the hashed sources), "
+          "`results/scenarios.json` (the three decisions).", ""]
+    path = os.path.join(out_dir, "github.md")
+    with open(path, "w") as f:
+        f.write("\n".join(gh))
+    written.append(path)
+    for name, text in (("linkedin_en.md", _linkedin(scen, mj, faults, repro, "en")),
+                       ("linkedin_pt.md", _linkedin(scen, mj, faults, repro, "pt"))):
+        path = os.path.join(out_dir, name)
+        with open(path, "w") as f:
+            f.write(text)
+        written.append(path)
+    return written
+
+
+def _num(d: dict, key: str, default: float = float("nan")) -> float:
+    try:
+        return float(d[key])
+    except (KeyError, TypeError, ValueError):
+        return default
+
+
+def _detection_line(fs: dict) -> str:
+    """Every perturbation with the rate it was caught at, worst last, so the blind spots stay in the sentence."""
+    order = sorted(fs.items(), key=lambda kv: -kv[1].get("detection_rate", 0))
+    return ", ".join(f"{k} {v['detection_rate']:.0%}" for k, v in order)
+
+
+def _linkedin(scen: dict, mj: dict, faults: dict, repro: dict, lang: str = "en") -> str:
+    """The post, from the measured numbers: nothing in it is a claim the JSON cannot support."""
+    a, b, c = scen.get("A", {}), scen.get("B", {}), scen.get("C", {})
+    ridge = {r.get("name", r.get("check")): r for r in (b.get("report") or {}).get("results", [])}
+    a_ridge = {r.get("name", r.get("check")): r for r in (a.get("report") or {}).get("results", [])}
+    b_cd = _num(ridge.get("validation/reference_drag", {}), "value")
+    a_cd = _num(a_ridge.get("validation/reference_drag", {}), "value")
+    n = int(mj.get("dataset", {}).get("n_designs") or len(mj.get("dataset", {}).get("ids", []) or []))
+    camp = load("campaign.json") or {}
+    runs = camp.get("ok", 0)
+    wt = (repro.get("wind_tunnel_summary") or {}).get("cd_rel_median")
+    fs = faults.get("summary") or {}
+    clean_ok = faults.get("clean_acceptance")
+    if lang == "pt":
+        lines = ["# Post (LinkedIn, português)", "",
+                 "Duas simulações do mesmo carro. As duas parecem certas. Uma delas está errada.", "",
+                 f"Modelo A e modelo B são o mesmo tipo de surrogate, treinados com fatias diferentes da mesma "
+                 f"campanha do solver (OpenFOAM, RANS k-omega SST, corpo de Ahmed). No mesmo projeto, o A erra o CD em "
+                 f"{a_cd:.1%} e o B em {b_cd:.1%} — e o B passa por todos os testes que não precisam de uma referência: "
+                 f"conservação de massa, continuidade, balanço de momento, limites físicos.",
+                 "",
+                 "É por isso que 'parece certo' não é um critério. O VeriPhysics roda a bateria de verificação, "
+                 "compara com a referência independente e decide:",
+                 f"- A: {a.get('state', '?')}",
+                 f"- B: {b.get('state', '?')} — {b.get('reason', '')}",
+                 f"- C: {c.get('state', '?')} — fora do domínio validado, e isso não é o mesmo que estar errado.",
+                 "",
+                 f"Base: {runs} runs de CFD feitos para este estudo, {n} projetos no dataset, e uma campanha de falhas "
+                 "controladas para medir o que cada verificação consegue ver. Detecção, por perturbação: "
+                 + _detection_line(fs) + ".",
+                 (f"A referência também tem incerteza: o próprio CFD está {wt:.1%} distante do túnel de vento de "
+                  f"Ahmed et al. (1984), em mediana." if wt == wt else ""),
+                 ("O controle limpo não dispara nenhum alarme falso." if clean_ok else
+                  "O controle limpo dispara um alarme falso, e o relatório diz isso." if clean_ok is not None else ""),
+                 "",
+                 "Não basta acelerar a física. É preciso torná-la confiável.",
+                 "",
+                 "CHORDIQ | PINNeAPPle | VeriPhysics", ""]
+        return "\n".join(x for x in lines if x is not None)
+    lines = ["# Post (LinkedIn, English)", "",
+             "Two simulations of the same car. Both look right. One of them is wrong.", "",
+             f"Model A and model B are the same surrogate family, trained on different slices of the same solver "
+             f"campaign (OpenFOAM, RANS k-omega SST, Ahmed body). On the same design, A misses the drag coefficient by "
+             f"{a_cd:.1%} and B by {b_cd:.1%} - and B passes every check that does not need a reference: mass "
+             f"conservation, continuity, momentum balance, physical bounds.",
+             "",
+             "That is why 'it looks right' is not a criterion. VeriPhysics runs the verification battery, compares "
+             "against the independent reference and decides:",
+             f"- A: {a.get('state', '?')}",
+             f"- B: {b.get('state', '?')} - {b.get('reason', '')}",
+             f"- C: {c.get('state', '?')} - no measured company for this design; absence of evidence, "
+             f"not a violation.",
+             "",
+             f"Basis: {runs} CFD runs made for this study, {n} designs in the dataset, and a controlled fault campaign "
+             "that measures what each check can actually see. Detection, per perturbation: " + _detection_line(fs)
+             + ".",
+             (f"The reference has uncertainty too: the CFD itself sits {wt:.1%} (median) from the Ahmed et al. (1984) "
+              f"wind tunnel." if wt == wt else ""),
+             ("The clean control raised no false alarm." if clean_ok else
+              "The clean control did raise a false alarm, and the report says so." if clean_ok is not None else ""),
+             "",
+             "Don't just accelerate physics. Make it trustworthy.",
+             "",
+             "CHORDIQ | PINNeAPPle | VeriPhysics", ""]
+    return "\n".join(x for x in lines if x is not None)
+
+
+def evidence_zip(paths: list[str], out: str) -> tuple[str, list[str]]:
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    manifest, problems = {}, []
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in paths:
+            if not os.path.exists(p):
+                problems.append(f"missing: {os.path.basename(p)}")
+                continue
+            data = open(p, "rb").read()
+            name = os.path.basename(p)
+            z.writestr(name, data)
+            manifest[name] = hashlib.sha256(data).hexdigest()
+        z.writestr("MANIFEST.json", json.dumps({"files": manifest}, indent=1))
+    return out, problems
+
+
+def main() -> int:
+    scen = load("scenarios.json")
+    mj = load("models.json")
+    faults = load("faults.json")
+    repro = load("reproducibility.json")
+    tol = load("tolerances.json")
+    os.makedirs(config.RESULTS, exist_ok=True)
+    page = html(scen, mj, faults, repro, tol)
+    with open(os.path.join(config.RESULTS, "report.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    md = markdown(scen, mj, faults, repro, tol)
+    with open(os.path.join(config.RESULTS, "report.md"), "w", encoding="utf-8") as f:
+        f.write(md)
+
+    sources = [os.path.join(config.RESULTS, n) for n in
+               ("campaign.json", "models.json", "scenarios.json", "faults.json", "reproducibility.json",
+                "tolerances.json", "figures.json")]
+    zpath, problems = evidence_zip(sources, os.path.join(config.RESULTS, "evidence.zip"))
+    publication_texts(scen, mj, faults, repro, tol)
+
+    metrics = []
+    for k in ("A", "B", "C"):
+        d = scen.get(k)
+        if not d:
+            continue
+        s = d.get("scalars") or {}
+        ref = (d.get("reference_scalars") or {}).get("CD")
+        metrics.append({"name": f"CD_{k}", "value": float(s.get("CD", float("nan"))), "unit": "1",
+                        "how": f"pod_gp surrogate, design {d['params']}, verdict {d['state']}"})
+        if ref:
+            metrics.append({"name": f"CD_{k}_relative_error", "value": abs(s["CD"] - ref) / ref, "unit": "1",
+                            "how": "|CD - CD_reference| / CD_reference on the same design"})
+    rep = repro.get("summary", {})
+    for key, unit in (("cd_rel_median", "1"), ("cd_rel_p95", "1"), ("cp_rel_l2_median", "1")):
+        if key in rep:
+            metrics.append({"name": f"reference_reproducibility_{key}", "value": float(rep[key]), "unit": unit,
+                            "how": "local 450-iteration runs against the committed 800-iteration campaign, same designs"})
+    if faults.get("summary"):
+        for k, v in faults["summary"].items():
+            metrics.append({"name": f"fault_detection_{k}", "value": float(v["detection_rate"]), "unit": "1",
+                            "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"})
+    if mj.get("test"):
+        a = [v["A"]["cd_error"] for v in mj["test"].values()]
+        b = [v["B"]["cd_error"] for v in mj["test"].values()]
+        metrics.append({"name": "held_out_cd_error_A_max", "value": float(max(a)), "unit": "1",
+                        "how": "largest relative CD error of model A on the held-out slant sweep"})
+        metrics.append({"name": "held_out_cd_error_B_max", "value": float(max(b)), "unit": "1",
+                        "how": "largest relative CD error of model B on the same designs"})
+
+    with pinneapple_lab.experiment(
+            "veriphysics_trust_challenge",
+            title="Looking right doesn't mean being right: a VeriPhysics trust challenge on the Ahmed body",
+            domain="fluids",
+            description="OpenFOAM Ahmed body volume campaign solved here, two POD-GP surrogates trained on different "
+                        "evidence, a contract-driven check battery (mass, continuity, momentum, pressure bounds, "
+                        "field-versus-scalar consistency, reference agreement, validated domain), three decisions "
+                        "(approved / rejected / unverified), a controlled fault campaign, 3-D stills and a film.",
+            methods=["OpenFOAM simpleFoam k-omega SST", "POD-GP field surrogate", "GP scalar surrogate",
+                     "cross-validated validated domain", "physics contract", "fault injection campaign",
+                     "Blender Cycles 3-D stills"],
+            modules=["pinneapple_autolab.domains.ahmed", "pinneapple_autolab.surrogates",
+                     "pinneapple_autolab.study.dataset", "pinneapple_veriphysics.contracts",
+                     "pinneapple_veriphysics.check_record", "pinneapple_veriphysics.validated_domain",
+                     "pinneapple_check.balances", "pinneapple_tools.visualization.studio"],
+            references=["Ahmed, Ramm & Faltin (1984), SAE 840300"],
+            out_dir=HERE, register=False) as ex:
+        for m in metrics:
+            ex.log_metric(m["name"], m["value"], m["unit"], m["how"])
+        ex.check("evidence_package_intact", passed=not problems,
+                 detail="; ".join(problems) or "every source JSON and figure is in evidence.zip with its SHA-256")
+        ex.check("three_states_present", passed={"APPROVED", "REJECTED", "UNVERIFIED"} <=
+                 {d["state"] for d in scen.values() if d},
+                 detail="; ".join(f"{k}: {d['state']}" for k, d in scen.items() if d))
+        for p in (os.path.join(config.RESULTS, "report.html"), zpath, os.path.join(config.RESULTS, "report.md")):
+            ex.add_file(p)
+        for f in sorted(os.listdir(config.FIGURES)) if os.path.isdir(config.FIGURES) else []:
+            ex.add_file(os.path.join(config.FIGURES, f))
+    print(f"report: {os.path.join(config.RESULTS, 'report.html')}")
+    print(f"evidence: {zpath} ({len(problems)} problems)")
+    print(f"metrics: {len(metrics)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,188 @@
+{
+ "schema": "pinneapple.experiment/1",
+ "id": "veriphysics_trust_challenge",
+ "title": "Looking right doesn't mean being right: a VeriPhysics trust challenge on the Ahmed body",
+ "description": "OpenFOAM Ahmed body volume campaign solved here, two POD-GP surrogates trained on different evidence, a contract-driven check battery (mass, continuity, momentum, pressure bounds, field-versus-scalar consistency, reference agreement, validated domain), three decisions (approved / rejected / unverified), a controlled fault campaign, 3-D stills and a film.",
+ "domain": "fluids",
+ "methods": [
+  "OpenFOAM simpleFoam k-omega SST",
+  "POD-GP field surrogate",
+  "GP scalar surrogate",
+  "cross-validated validated domain",
+  "physics contract",
+  "fault injection campaign",
+  "Blender Cycles 3-D stills"
+ ],
+ "modules": [
+  "pinneapple_autolab.domains.ahmed",
+  "pinneapple_autolab.surrogates",
+  "pinneapple_autolab.study.dataset",
+  "pinneapple_veriphysics.contracts",
+  "pinneapple_veriphysics.check_record",
+  "pinneapple_veriphysics.validated_domain",
+  "pinneapple_check.balances",
+  "pinneapple_tools.visualization.studio"
+ ],
+ "params": {},
+ "scripts": [],
+ "metrics": [
+  {
+   "name": "CD_A",
+   "value": 0.24857934634340229,
+   "unit": "1",
+   "how": "pod_gp surrogate, design {'slant_deg': 14.967115414353094, 'clearance': 0.03385594687195133, 'speed': 49.37894077368638}, verdict APPROVED"
+  },
+  {
+   "name": "CD_A_relative_error",
+   "value": 0.02543758203623703,
+   "unit": "1",
+   "how": "|CD - CD_reference| / CD_reference on the same design"
+  },
+  {
+   "name": "CD_B",
+   "value": 0.3111643242071227,
+   "unit": "1",
+   "how": "pod_gp surrogate, design {'slant_deg': 14.967115414353094, 'clearance': 0.03385594687195133, 'speed': 49.37894077368638}, verdict REJECTED"
+  },
+  {
+   "name": "CD_B_relative_error",
+   "value": 0.21992860888944285,
+   "unit": "1",
+   "how": "|CD - CD_reference| / CD_reference on the same design"
+  },
+  {
+   "name": "CD_C",
+   "value": 0.26873522733043015,
+   "unit": "1",
+   "how": "pod_gp surrogate, design {'slant_deg': 0.0, 'clearance': 0.08, 'speed': 60.0}, verdict UNVERIFIED"
+  },
+  {
+   "name": "reference_reproducibility_cd_rel_median",
+   "value": 0.004536628384721937,
+   "unit": "1",
+   "how": "local 450-iteration runs against the committed 800-iteration campaign, same designs"
+  },
+  {
+   "name": "reference_reproducibility_cd_rel_p95",
+   "value": 0.0971429401075299,
+   "unit": "1",
+   "how": "local 450-iteration runs against the committed 800-iteration campaign, same designs"
+  },
+  {
+   "name": "reference_reproducibility_cp_rel_l2_median",
+   "value": 0.04747987924009102,
+   "unit": "1",
+   "how": "local 450-iteration runs against the committed 800-iteration campaign, same designs"
+  },
+  {
+   "name": "fault_detection_blur",
+   "value": 0.0,
+   "unit": "1",
+   "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
+  },
+  {
+   "name": "fault_detection_noise",
+   "value": 1.0,
+   "unit": "1",
+   "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
+  },
+  {
+   "name": "fault_detection_pressure_offset",
+   "value": 0.0,
+   "unit": "1",
+   "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
+  },
+  {
+   "name": "fault_detection_speed_scale",
+   "value": 0.4,
+   "unit": "1",
+   "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
+  },
+  {
+   "name": "fault_detection_wake_fill",
+   "value": 0.0,
+   "unit": "1",
+   "how": "share of five perturbation intensities flagged by any check (labelled perturbation)"
+  },
+  {
+   "name": "held_out_cd_error_A_max",
+   "value": 0.33448743428915134,
+   "unit": "1",
+   "how": "largest relative CD error of model A on the held-out slant sweep"
+  },
+  {
+   "name": "held_out_cd_error_B_max",
+   "value": 0.3297697732896417,
+   "unit": "1",
+   "how": "largest relative CD error of model B on the same designs"
+  }
+ ],
+ "checks": [
+  {
+   "name": "evidence_package_intact",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "every source JSON and figure is in evidence.zip with its SHA-256",
+   "kind": "sanity"
+  },
+  {
+   "name": "three_states_present",
+   "passed": true,
+   "value": null,
+   "reference": null,
+   "rtol": null,
+   "atol": null,
+   "max": null,
+   "min": null,
+   "detail": "A: APPROVED; B: REJECTED; C: UNVERIFIED",
+   "kind": "sanity"
+  }
+ ],
+ "files": {
+  "figures": [
+   "results/figures/checks_heatmap.png",
+   "results/figures/comparison_AB.png",
+   "results/figures/comparison_AB_flow.png",
+   "results/figures/design_plan.png",
+   "results/figures/domain_map.png",
+   "results/figures/errors_held_out.png",
+   "results/figures/fault_detection.png",
+   "results/figures/parity_cd.png",
+   "results/figures/residual_maps.png",
+   "results/figures/speed_midplane.png",
+   "results/figures/wake_vorticity.png"
+  ],
+  "videos": [],
+  "viewers": [
+   "results/report.html"
+  ],
+  "data": [
+   "results/evidence.zip",
+   "results/report.md"
+  ]
+ },
+ "links": {},
+ "references": [
+  "Ahmed, Ramm & Faltin (1984), SAE 840300"
+ ],
+ "status": "not curated",
+ "lab": {},
+ "provenance": {
+  "source": "experiment()",
+  "git": "1b2d891d9",
+  "created": "2026-12-14T21:13:33Z",
+  "seconds": 0.071,
+  "error": null,
+  "environment": {
+   "python": "3.11.16",
+   "platform": "macOS-26.5.2-arm64-arm-64bit"
+  }
+ },
+ "cinema": {},
+ "quality": {}
+}

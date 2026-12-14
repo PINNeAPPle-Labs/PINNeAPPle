@@ -1,0 +1,218 @@
+{
+ "candidates": 20,
+ "kept": [
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.03,
+    "speed": 60.0
+   },
+   "distance": 0.3646975622766603,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.08,
+    "speed": 60.0
+   },
+   "distance": 0.404198203431475,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.03,
+    "speed": 60.0
+   },
+   "distance": 0.10814654722206071,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.055,
+    "speed": 60.0
+   },
+   "distance": 0.09999999999999992,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 20.0,
+    "clearance": 0.03,
+    "speed": 60.0
+   },
+   "distance": 0.26552648065784046,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.08,
+    "speed": 40.0
+   },
+   "distance": 0.20880677568254127,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 20.0,
+    "clearance": 0.08,
+    "speed": 20.0
+   },
+   "distance": 0.1964059399080605,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 20.0,
+    "clearance": 0.08,
+    "speed": 60.0
+   },
+   "distance": 0.2740557679843991,
+   "failed": []
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.055,
+    "speed": 60.0
+   },
+   "distance": 0.09999999999999992,
+   "failed": []
+  }
+ ],
+ "dropped": [
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.03,
+    "speed": 20.0
+   },
+   "distance": 0.13926251494439607,
+   "failed": [
+    "physics/momentum_balance",
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.08,
+    "speed": 20.0
+   },
+   "distance": 0.10566391803679508,
+   "failed": [
+    "physics/momentum_balance"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.03,
+    "speed": 20.0
+   },
+   "distance": 0.4306897996829273,
+   "failed": [
+    "physics/momentum_balance"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.08,
+    "speed": 20.0
+   },
+   "distance": 0.39829235847367583,
+   "failed": [
+    "physics/momentum_balance",
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.08,
+    "speed": 60.0
+   },
+   "distance": 0.4484450143429181,
+   "failed": [
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.03,
+    "speed": 40.0
+   },
+   "distance": 0.34275039208248625,
+   "failed": [
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 0.0,
+    "clearance": 0.055,
+    "speed": 20.0
+   },
+   "distance": 0.21850130784471233,
+   "failed": [
+    "physics/momentum_balance",
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 20.0,
+    "clearance": 0.03,
+    "speed": 20.0
+   },
+   "distance": 0.378330821173377,
+   "failed": [
+    "physics/momentum_balance"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.03,
+    "speed": 40.0
+   },
+   "distance": 0.25199161376563917,
+   "failed": [
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.055,
+    "speed": 20.0
+   },
+   "distance": 0.35091289062065145,
+   "failed": [
+    "physics/momentum_balance",
+    "consistency/field_against_scalars"
+   ]
+  },
+  {
+   "params": {
+    "slant_deg": 40.0,
+    "clearance": 0.08,
+    "speed": 40.0
+   },
+   "distance": 0.3454888575346736,
+   "failed": [
+    "consistency/field_against_scalars"
+   ]
+  }
+ ],
+ "chosen": {
+  "slant_deg": 0.0,
+  "clearance": 0.08,
+  "speed": 60.0
+ }
+}

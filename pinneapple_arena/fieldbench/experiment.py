@@ -142,6 +142,10 @@ def aggregate(trials: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             "stalled": any(r.get("stalled") for r in ok),
             "params_m": ok[0].get("params_m") if ok else None,
             "train_seconds": float(np.mean([r.get("train_seconds") or 0.0 for r in ok])) if ok else None,
+            "latency_ms": _mean(ok, "latency_ms"),
+            "bytes_parameters": _mean(ok, "bytes_parameters"),
+            "bytes_training": _mean(ok, "bytes_training"),
+            "rss_delta_bytes": _mean(ok, "rss_delta_bytes"),
             "budget_hit": any(r.get("budget_hit") for r in ok),
             "failed": len(runs) - len(ok),
             "errors": [r.get("error") for r in runs if r.get("status") != "ok"],
@@ -149,6 +153,12 @@ def aggregate(trials: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     rows.sort(key=lambda r: (r["rel_l2_mean"] is None, r["failed"] > 0,
                              r["rel_l2_mean"] if r["rel_l2_mean"] is not None else math.inf))
     return rows
+
+
+def _mean(rows: Sequence[dict[str, Any]], key: str) -> float | None:
+    """The mean of a numeric field over the completed trials, or ``None`` when none of them recorded it."""
+    values = [float(row[key]) for row in rows if row.get(key) is not None]
+    return float(np.mean(values)) if values else None
 
 
 def _table(rows: Sequence[dict[str, Any]], *, digits: int = 4) -> str:
@@ -162,17 +172,19 @@ def _table(rows: Sequence[dict[str, Any]], *, digits: int = 4) -> str:
         return f"{v}{suffix}"
 
     lines = ["| rank | architecture | source | family | Rel L2 (mean ± std over seeds) | R² | spread "
-             "| params (M) | train (s) | seeds |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "| params (M) | train (s) | latency (ms) | memory (MB) | seeds |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, row in enumerate(rows, 1):
         rel = "—" if row["rel_l2_mean"] is None else f"{row['rel_l2_mean']:.{digits}g} ± {row['rel_l2_std']:.2g}"
         seeds = f"{row['seeds_completed']}/{row['seeds_attempted']}"
         spread = fmt(row.get("pred_spread"), "") if row.get("pred_spread") is not None else "—"
         if row.get("stalled"):
             spread = f"{spread} ⚠"
+        memory = row.get("bytes_training")
+        memory_mb = "—" if memory is None else f"{memory / 1e6:.{digits}g}"
         lines.append(f"| {i} | {row['architecture']} | {row['source']} | {row['family']} | {rel} "
                      f"| {fmt(row['r2_mean'])} | {spread} | {fmt(row['params_m'])} | {fmt(row['train_seconds'])} "
-                     f"| {seeds} |")
+                     f"| {fmt(row.get('latency_ms'))} | {memory_mb} | {seeds} |")
     stalled = [r for r in rows if r.get("stalled")]
     if stalled:
         lines += ["", f"⚠ **Spread**: the predicted field moves this fraction as much as the reference (median over "
@@ -243,6 +255,9 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
                              params_m=hist.get("params_m"), train_seconds=hist.get("train_seconds"),
                              epochs_run=hist.get("epochs_run"), budget_hit=hist.get("budget_hit"),
                              latency_ms=hist.get("latency_ms"), pred_spread=spread,
+                             bytes_parameters=hist.get("bytes_parameters"),
+                             bytes_training=hist.get("bytes_training"),
+                             rss_delta_bytes=hist.get("rss_delta_bytes"),
                              stalled=bool(math.isfinite(spread) and spread < STALL_SPREAD),
                              uses_parts=bool(spec.get("uses_parts", True)),
                              uses_extra=bool(spec.get("uses_extra", True)))

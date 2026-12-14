@@ -21,6 +21,8 @@ import time
 import numpy as np
 import torch
 
+from . import memory
+
 __all__ = ["train_field_model", "predict_field_model", "collate_samples"]
 
 
@@ -171,6 +173,7 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
             return float(_masked_mse(pred, batch["y"].to(device), batch["mask"].to(device)))
 
     started = time.perf_counter()
+    rss_started = memory.rss_bytes()
     budget_hit = False
     for epoch in range(int(epochs)):
         model.train()
@@ -218,11 +221,16 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
         for _ in range(5):
             model(**{k: v.to(device) for k, v in inputs.items()})
         latency = (time.perf_counter() - t0) / 5
+    footprint = memory.footprint(model)
     return {"history": history, "best_val": best["val"], "best_epoch": best["epoch"], "device": device,
             "standardize": stats, "params_m": sum(p.numel() for p in model.parameters()) / 1e6,
             "latency_ms": latency * 1e3, "throughput_per_s": 1.0 / max(latency, 1e-9),
             "val_loss": best["val"], "epochs_run": len(history["train"]),
-            "train_seconds": time.perf_counter() - started, "budget_hit": budget_hit}
+            "train_seconds": time.perf_counter() - started, "budget_hit": budget_hit,
+            # the measured number beside the two that follow from the parameter count: the resident-set change
+            # over the trial includes activations and the allocator, and is a lower bound on the peak because the
+            # allocator does not return memory to the operating system
+            **footprint, "rss_delta_bytes": memory.rss_bytes() - rss_started}
 
 
 def predict_field_model(model, dataset, ids, *, device: str = "cpu", uses_parts: bool = True,

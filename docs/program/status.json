@@ -327,7 +327,7 @@
     {
       "id": "08",
       "title": "Numerical and algebraic methods",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [],
       "existing_implementation": "pinneapple_analysis.numerics.linalg (LU, Householder QR, Cholesky, CG, GMRES, BiCGSTAB, Jacobi/Gauss-Seidel/SOR, ILU0, Lanczos, power/inverse/Rayleigh iteration, truncated SVD, multigrid); pinneapple_analysis.linalg (LinearOperator, Arnoldi, POD, modal analysis, condition estimate, adjoint sensitivity); pinneapple_simulation.numerical_solvers (FDM/FEM/FVM/spectral/LBM/SPH/meshfree/X-TFC/ETDRK4/immersed); pinneapple_catalog methods S1-S32",
       "acceptance": [
@@ -348,24 +348,26 @@
         },
         {
           "criterion": "The remaining families (FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue, symbolic) reachable through one namespace with their catalog status",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_solvers/families.py (pp.solvers.families/family/describe/table/summary): each family resolves to its registered solver class or its entry function, measured at call time, and carries the weakest catalog status among the methods behind it; BEM is declared absent with the reason; tests/test_solver_families.py::test_every_family_the_program_names_is_in_the_table, ::test_every_reachable_family_resolves_to_a_class_or_a_function, ::test_the_pde_families_resolve_to_registered_solver_classes, ::test_the_non_pde_families_resolve_to_callables, ::test_the_family_takes_the_weakest_status_of_the_methods_behind_it, ::test_sph_reports_the_unflattering_status_the_catalogue_gives_it, ::test_a_family_without_a_catalogue_entry_says_so_instead_of_borrowing_a_word, ::test_bem_is_declared_absent_with_a_reason_rather_than_resolving_to_a_neighbour, ::test_the_summary_counts_the_gap_instead_of_describing_it, ::test_a_solver_that_stopped_importing_shows_up_as_unreachable"
         }
       ],
       "remaining": [
-        "The PDE-discretisation solvers and the ODE/DAE integrators are still reached through pinneapple_simulation, not pp.linalg / pp.solvers",
-        "BEM has no implementation found in the audit; it is listed by the program and must be declared absent rather than assumed"
+        "BEM has no implementation in this library and no catalog method; it is declared absent in the family table rather than assumed present",
+        "DAE has no integrator of its own: the library handles index-reduced problems as ODEs, which the table records as 'not catalogued'",
+        "The eigenvalue routines and the symbolic compiler are exercised by their own tests and carry no reference case in the catalog, so their status is 'not catalogued' and not 'validated'"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pp.linalg now exposes the six linear-solver families (LU, QR, Cholesky, CG, GMRES, BiCGSTAB) beside the operator layer it already had, as the same objects rather than copies",
         "pp.linalg.SOLVERS: what each method requires, what it costs, and the reference test that settles it",
-        "cholesky now checks symmetry: it reads the lower triangle only, so a non-symmetric matrix used to factor a different matrix and every downstream solve was wrong without a word"
+        "cholesky now checks symmetry: it reads the lower triangle only, so a non-symmetric matrix used to factor a different matrix and every downstream solve was wrong without a word",
+        "pinneapple_solvers.families: one table over FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue and symbolic, each resolving to its entry point at call time and carrying the weakest catalog status of the methods behind it; summary() reports the gap as counts"
       ],
       "tests": {
-        "executed": 68,
-        "passed": 68,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }

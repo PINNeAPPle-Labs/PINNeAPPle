@@ -352,8 +352,14 @@ def _loss(model: BoundaryOperator, batch: dict[str, Any], parts: dict[str, float
         # tail-weighted MSE; the per-case median is the only floor of the five measured that keeps improving
         truth = batch["slope"][on_wall]
         predicted = heads["slope"][on_wall]
-        floor = torch.linalg.vector_norm(truth, dim=1).median().clamp_min(1e-6)
-        term = (((predicted - truth) / floor) ** 2).sum(dim=1).mean()
+        magnitude = torch.linalg.vector_norm(truth, dim=1)
+        # the floor is the middle of the case's own slope distribution, not the smallest value in the sample: a sample
+        # that happens to land on the stagnation region has a median near zero, and dividing by it turns one node into
+        # 10^24. Half the median plus half the mean is stable on both, and the ratio is clipped so no single node can
+        # own the term.
+        floor = (0.5 * magnitude.median() + 0.5 * magnitude.mean()).clamp_min(1e-6)
+        ratio = ((predicted - truth) / floor).clamp(-1e3, 1e3)
+        term = (ratio ** 2).sum(dim=1).mean()
         total = total + weight * term
         if parts is not None:
             parts["slope"] = float(term.detach())

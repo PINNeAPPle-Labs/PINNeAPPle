@@ -207,3 +207,19 @@ def test_the_pool_path_samples_nodes_without_touching_the_panels(tmp_path):
     record = op.train_operator(str(root), names[:2], names[2:], str(tmp_path / "run"), spec, device="cpu")
     assert record["final_val_mse"] == record["final_val_mse"]      # finite
     assert record["history"][-1]["train"] < record["history"][0]["train"]
+
+
+def test_a_sample_of_near_stagnation_wall_nodes_does_not_blow_the_slope_term_up(tmp_path):
+    """The floor is the case's own scale: a sample whose median slope is near zero must not divide the loss by it."""
+    root = tmp_path / "store"
+    root.mkdir()
+    names = _write_store(str(root))
+    spec = op.OperatorSpec(panels=32)
+    batch = op.case_tensors(str(root), names[0], spec, indices=np.arange(0, 200))
+    batch["slope"] = torch.zeros_like(batch["slope"])          # every wall node at a stagnation point
+    batch["wall"] = torch.ones_like(batch["wall"])
+    batch["has_slope"] = torch.ones_like(batch["has_slope"])
+    model = op.BoundaryOperator(op.OperatorSpec(panels=32, width=32, depth=1, hidden=16), query_features=11)
+    model.spec = op.OperatorSpec(panels=32, slope_weight=0.5)
+    loss = op._loss(model, batch)
+    assert torch.isfinite(loss)

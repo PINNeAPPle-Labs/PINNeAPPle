@@ -1549,7 +1549,7 @@
     {
       "id": "39",
       "title": "Continual learning and model lifecycle",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "12",
         "31"
@@ -1558,21 +1558,31 @@
       "acceptance": [
         {
           "criterion": "Drift detection and forgetting assessment with a measured criterion",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "drift was already measured (pinneapple_analysis.uncertainty.drift.assess_drift: accuracy loss, miscalibration, input shift and residual trend against DriftThresholds); the forgetting half is new: pinneapple_core.model_lifecycle.continual computes accuracy, forgetting and backward transfer from the evaluation matrix R[i][j], skipping cells nobody evaluated instead of reading them as zero, and forgot() names the tasks that lost, worst first. tests/test_model_lifecycle.py::test_the_three_measures_are_the_arithmetic_of_the_matrix (checked against arithmetic done by hand), ::test_a_task_nobody_evaluated_is_not_counted_as_forgotten, ::test_a_model_that_gained_on_the_old_task_reports_negative_forgetting, ::test_the_tasks_that_lost_are_named_worst_first"
         },
         {
           "criterion": "Replacement of an approved model requires revalidation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.model_lifecycle.replacement/require_replacement: a candidate must bring its own validation, that validation must be dated and newer than the approval it replaces (or it is the same approval moved onto a different artifact), it must cover every trusted task, and every metric must improve or be within the slack the caller allowed -- with the metric's direction declared, not assumed. The refusal carries every reason. tests/test_model_lifecycle.py::test_the_same_approval_cannot_be_moved_onto_a_different_artifact, ::test_a_candidate_with_no_evidence_at_all_is_refused, ::test_a_candidate_not_measured_on_every_trusted_task_is_refused, ::test_a_metric_with_no_declared_direction_is_refused_rather_than_assumed, ::test_the_refusal_carries_every_reason_and_not_the_first_one"
         }
       ],
       "remaining": [
-        "Forgetting metric",
-        "Promotion policy"
+        "Drift is measured by pinneapple_analysis.uncertainty.drift against its own thresholds; this phase adds the forgetting half and the promotion policy, and does not retune those thresholds"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_core.model_lifecycle.continual: accuracy, forgetting and backward transfer from the evaluation matrix, with unevaluated cells skipped rather than read as zero",
+        "forgot(): the tasks that lost, worst first, with a tolerance that says where a wobble stops being a loss",
+        "replacement()/require_replacement(): a promotion policy about evidence and not about names -- own validation, dated newer than the approval it replaces, covering every trusted task, metrics improving in their declared direction, and every reason listed rather than the first"
+      ],
+      "tests": {
+        "executed": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "40",

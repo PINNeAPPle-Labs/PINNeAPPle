@@ -41,8 +41,10 @@
   .lede { margin: 0; color: var(--muted); max-width: 68ch; }
   .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  .stage { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 4px;
-            height: clamp(320px, 62vh, 600px); overflow: hidden; box-shadow: 0 1px 2px var(--shadow); }
+  .stage { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line);
+            border-radius: 4px; height: clamp(320px, 62vh, 600px); overflow: hidden;
+            box-shadow: 0 1px 2px var(--shadow); }
+  @media (max-width: 900px) { .stage { position: relative; top: auto; } }
   .stage canvas { display: block; }
   .overlay { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px;
               max-width: calc(100% - 24px); }
@@ -200,27 +202,38 @@ for (const [name, b64] of Object.entries(PARTS)) {
 
 const box = new THREE.Box3().setFromObject(group);
 const centre = box.getCenter(new THREE.Vector3());
-const span = box.getSize(new THREE.Vector3()).length();
+const radius = box.getSize(new THREE.Vector3()).length() / 2;
 group.position.sub(centre);
-camera.position.set(span * 0.62, span * 0.42, span * 0.78);
-camera.near = span / 600; camera.far = span * 30; camera.updateProjectionMatrix();
+
+// frame the solid: the whole bounding sphere has to fit both the vertical and the horizontal field of view
+const DIR = new THREE.Vector3(0.62, 0.42, 0.78).normalize();
+function frame() {
+  const vFov = camera.fov * Math.PI / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const dist = Math.max(radius / Math.sin(vFov / 2), radius / Math.sin(hFov / 2)) * 1.12;
+  camera.position.copy(DIR).multiplyScalar(dist);
+  camera.near = Math.max(radius / 400, 0.01); camera.far = dist * 12; camera.updateProjectionMatrix();
+  controls.target.set(0, 0, 0); controls.update();
+}
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = radius * 0.7; controls.maxDistance = radius * 14;
 controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 0.55;
 
-const grid = new THREE.GridHelper(span * 1.5, 18, 0x8b8b8b, 0xb8b8b8);
-grid.position.y = -span * 0.5;
+const grid = new THREE.GridHelper(radius * 2.4, 18, 0x8b8b8b, 0xb8b8b8);
+grid.position.y = -box.getSize(new THREE.Vector3()).y / 2;
 grid.material.opacity = 0.22; grid.material.transparent = true;
 scene.add(grid);
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h);   // sets the CSS size too; without it the canvas overflows the stage and the solid sits off-centre
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
 resize();
+frame();
 
 for (const chip of document.querySelectorAll('.chip')) {
   chip.setAttribute('aria-pressed', 'true');

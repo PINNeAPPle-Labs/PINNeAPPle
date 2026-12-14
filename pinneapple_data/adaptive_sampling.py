@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -126,9 +127,51 @@ def _rank(v: np.ndarray) -> np.ndarray:
     return (order + 1.0) / v.size
 
 
+#: The four acquisitions the program names, and what each one needs before it can score anything. ``uncertainty`` and
+#: ``diversity`` are properties of the design and the model; ``error`` is the model's own measured error where the
+#: data already is, spread over the space; ``residual`` is a physical residual the caller supplies, because only the
+#: caller knows the equation. Requesting one without its requirement is refused with what is missing, not scored
+#: as zeros -- an acquisition that silently returns "no reason to look anywhere" spends the budget on noise.
+ACQUISITIONS: tuple[str, ...] = ("uncertainty", "error", "residual", "diversity")
+REQUIRES: dict[str, str] = {
+    "uncertainty": "the surrogate's predictive standard deviation",
+    "error": "a labelled set to measure the surrogate's error on (state['X'] and state['y'])",
+    "residual": "a residual callable, passed as signals={'residual': fn}",
+    "diversity": "the evaluated points, so distance to them means something",
+}
+
+
 def _builtin_signals(names: Sequence[str], weights: Mapping[str, float]) -> list[Signal]:
     def uncertainty(X, st):
         return st["std"](X)
+
+    def error(X, st):
+        """The surrogate's own error where it could be measured, carried to where it could not.
+
+        There is no true error at an unlabelled point -- only the error at the labelled ones, which is what
+        cross-validation on ``state["X"]``, ``state["y"]`` gives. Spreading it by the nearest labelled point assumes
+        the model is wrong in a spatially smooth way, which is an assumption and is written down here rather than
+        hidden: where that fails, the ``uncertainty`` and ``diversity`` signals are the ones to combine with it.
+        """
+        from scipy.spatial import cKDTree
+
+        Xc = np.atleast_2d(X)
+        known = np.atleast_2d(np.asarray(st["X"], float))
+        y = np.asarray(st["y"], float).ravel()
+        if known.shape[0] < 2:
+            raise ValueError(f"the 'error' acquisition needs at least two evaluated points to measure an error; "
+                             f"there is {known.shape[0]}")
+        residual = np.abs(y - st["mean"](known))
+        tree = cKDTree(_unit(known, st["lo"], st["hi"]))
+        _, nearest = tree.query(_unit(Xc, st["lo"], st["hi"]))
+        return residual[nearest]
+
+    def residual(X, st):
+        fn = st.get("residual")
+        if fn is None:
+            raise ValueError("the 'residual' acquisition needs a residual callable: theirs is the only one that "
+                             "knows the equation, so pass signals=[{'residual': fn}] (see REQUIRES)")
+        return np.asarray(fn(np.atleast_2d(X)), float).ravel()
 
     def gradient(X, st):
         return np.linalg.norm(st["grad"](X) * st["width"], axis=1)
@@ -152,12 +195,12 @@ def _builtin_signals(names: Sequence[str], weights: Mapping[str, float]) -> list
         tree = cKDTree(_unit(st["X"], st["lo"], st["hi"]))
         return tree.query(_unit(np.atleast_2d(X), st["lo"], st["hi"]))[0]
 
-    table = {"uncertainty": uncertainty, "gradient": gradient, "curvature": curvature,
-             "boundary_distance": boundary_distance, "diversity": diversity}
+    table = {"uncertainty": uncertainty, "error": error, "residual": residual, "gradient": gradient,
+             "curvature": curvature, "boundary_distance": boundary_distance, "diversity": diversity}
     out = []
     for n in names:
         if n not in table:
-            raise ValueError(f"unknown signal {n!r}; built-in ones are {', '.join(table)} "
+            raise ValueError(f"unknown signal {n!r}; built-in ones are {', '.join(sorted(table))} "
                              "(give a callable for the others)")
         out.append(Signal(n, table[n], float(weights.get(n, 1.0)), kind="builtin"))
     return out
@@ -208,6 +251,49 @@ def _as_bounds(space) -> tuple[np.ndarray, np.ndarray, list[str]]:
     return arr[:, 0], arr[:, 1], [f"x{i}" for i in range(len(arr))]
 
 
+#: How close two points have to be, in box units, to be the same point. A protected point is excluded from the pool
+#: within this distance, so the loop cannot spend an evaluation on one it was told to keep out of the fit.
+_PROTECT = 1e-6
+
+
+@dataclass(frozen=True)
+class Stopping:
+    """When to stop spending: the surrogate's own uncertainty over the pool has stopped falling.
+
+    The measure is the mean predictive standard deviation the surrogate reports over the candidate pool, round by
+    round. It is not progress against the truth -- nothing in the loop knows the truth -- it is the model's own
+    statement of what another point would buy, and it is the one number available inside the loop that answers
+    "is another round worth an evaluation?". A truth-based benchmark belongs in :func:`benchmark_adaptive`, which
+    has the function and can measure the real error.
+
+    ``patience`` rounds in a row have to fail to improve by ``min_gain`` (relative) before the loop stops, so one
+    flat round after a strong one does not end the campaign.
+    """
+
+    patience: int = 2
+    min_gain: float = 0.02
+
+    def decide(self, history: Sequence[float]) -> dict[str, Any]:
+        """Whether the last round bought anything, and the numbers that decided it."""
+        values = [float(v) for v in history]
+        if len(values) < self.patience + 1:
+            return {"stop": False, "reason": "budget", "round": len(values), "value": values[-1] if values else 0.0,
+                    "limit": self.min_gain, "patience": self.patience}
+        recent = values[-(self.patience + 1):]
+        gains = [(recent[i] - recent[i + 1]) / recent[i] if recent[i] > 0 else 0.0 for i in range(len(recent) - 1)]
+        if all(g < self.min_gain for g in gains):
+            return {"stop": True, "reason": "no_gain", "round": len(values), "value": float(min(gains)),
+                    "limit": self.min_gain, "patience": self.patience,
+                    "text": f"the surrogate's mean uncertainty over the pool fell by {min(gains):.3g} per round "
+                            f"for {self.patience} round(s), below {self.min_gain:g}"}
+        return {"stop": False, "reason": "budget", "round": len(values), "value": float(min(gains)),
+                "limit": self.min_gain, "patience": self.patience}
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"patience": int(self.patience), "min_gain": float(self.min_gain),
+                "measure": "mean predictive standard deviation over the candidate pool"}
+
+
 @dataclass
 class AdaptiveDesign:
     """The evaluated points, the history of every round, and what each signal asked for."""
@@ -220,6 +306,10 @@ class AdaptiveDesign:
     signals: list[str] = field(default_factory=list)
     score: np.ndarray | None = None
     seed: int = 0
+    #: Why the loop stopped: ``reason`` (``budget`` or ``no_gain``), the round, and the value against the limit.
+    stop: dict[str, Any] = field(default_factory=dict)
+    #: The stopping rule that was in force, so the record says what "stopped early" was measured against.
+    stopping: dict[str, Any] | None = None
 
     @property
     def n_evals(self) -> int:
@@ -230,6 +320,7 @@ class AdaptiveDesign:
         surrogate (its own RMSE on the pool is not a measurement — pass the true function to :func:`benchmark_adaptive`
         for that)."""
         return {"method": "adaptive multi-signal sampling", "signals": list(self.signals),
+                "stop": dict(self.stop), "stopping": dict(self.stopping or {}),
                 "n_evals": self.n_evals, "n_initial": self.rounds[0]["n"] if self.rounds else 0,
                 "n_rounds": len(self.rounds),
                 "rounds": [{k: (v if k != "score" else float(np.mean(v))) for k, v in r.items()} for r in self.rounds],
@@ -245,7 +336,9 @@ def adapt(fn: Callable, space, budget: int = 64, *, n_initial: int = 16, batch: 
           signals: Sequence[str | Callable] = ("uncertainty", "gradient", "diversity"),
           weights: Mapping[str, float] | None = None, n_pool: int = 2000, top_fraction: float = 0.2,
           d_min: float | None = None, surrogate=None, seed: int = 0,
-          initial_design: str = "sobol") -> AdaptiveDesign:
+          initial_design: str = "sobol", stopping: Stopping | None = None,
+          protect: np.ndarray | None = None,
+          residual: Callable[[np.ndarray], np.ndarray] | None = None) -> AdaptiveDesign:
     """Spend ``budget`` evaluations of ``fn`` on the points the signals ask for.
 
     Parameters
@@ -264,6 +357,13 @@ def adapt(fn: Callable, space, budget: int = 64, *, n_initial: int = 16, batch: 
     top_fraction : the batch is chosen among the best this fraction of the pool, by maximin distance from the
         points already evaluated — the score says *where*, the distance says *not twice in the same place*.
     d_min : distance filter in box units used instead of the maximin pick when given (0 disables both).
+    stopping : when to stop spending before the budget runs out (see :class:`Stopping`); ``None`` spends it all.
+    protect : points the loop must never evaluate, given in the box's own coordinates -- the held-out set the caller
+        measures the result on. They are removed from every pool, so the measurement at the end is of a model that
+        never saw them.
+    residual : the physical residual of a candidate, ``(n, d) -> (n,)``, for the ``residual`` acquisition. It is the
+        one signal the caller has to bring, because only the caller knows the equation; without it, asking for
+        ``residual`` is refused with what is missing rather than scored as zero.
 
     The initial design is a scrambled Sobol' sequence, the same family the benchmark compares against, so the gain
     comes from the scoring and not from a better start.
@@ -308,15 +408,23 @@ def adapt(fn: Callable, space, budget: int = 64, *, n_initial: int = 16, batch: 
     if total <= 0:
         raise ValueError("the signals' weights must not all be zero")
 
+    guarded = None if protect is None else _unit(np.atleast_2d(np.asarray(protect, float)), lo, hi)
     model = surrogate if surrogate is not None else GPSurrogate(d, seed=seed)
     rounds = [{"round": 0, "n": int(X.shape[0]), "kind": "initial", "score": np.ones(X.shape[0])}]
+    stop_info: dict[str, Any] = {"reason": "budget", "stop": False}
     while X.shape[0] < budget:
         k = min(batch, budget - X.shape[0])
         model.fit(X, y)
         U = qmc.Sobol(d=d, scramble=True, seed=seed + 1000 + len(rounds)).random(2 ** int(
             np.ceil(np.log2(max(n_pool, 2)))))
         pool = lo + U[:n_pool] * width
-        state = {"X": X, "y": y, "width": width, "lo": lo, "hi": hi}
+        if guarded is not None:
+            # a point the caller is holding out must not be evaluated, however much the acquisition likes it
+            pool = pool[cKDTree(guarded).query(_unit(pool, lo, hi))[0] > _PROTECT]
+        if pool.shape[0] < 2 * k:
+            raise ValueError(f"{pool.shape[0]} candidate(s) left for a batch of {k}: raise n_pool, lower batch, or "
+                             "pass a protected set that does not cover the space the loop is allowed to explore")
+        state = {"X": X, "y": y, "width": width, "lo": lo, "hi": hi, "residual": residual}
         state["predict"] = model.predict
         state["mean"] = lambda Z, m=model: np.asarray(m.predict(np.atleast_2d(np.asarray(Z, float)))[0])
         state["std"] = lambda Z, m=model: np.asarray(m.predict(np.atleast_2d(np.asarray(Z, float)))[1])
@@ -341,11 +449,18 @@ def adapt(fn: Callable, space, budget: int = 64, *, n_initial: int = 16, batch: 
         yn = np.asarray(fn(Xn), float).ravel()
         X = np.vstack([X, Xn])
         y = np.concatenate([y, yn])
+        model.fit(X, y)
+        mean_std = float(np.mean(np.atleast_1d(state["std"](pool))))
         rounds.append({"round": len(rounds), "n": int(Xn.shape[0]), "kind": "adaptive",
-                       "score": score[chosen],
+                       "score": score[chosen], "mean_std": mean_std,
                        "signals": {n: float(np.mean(v[chosen])) for n, v in per.items()}})
+        if stopping is not None:
+            stop_info = stopping.decide([r.get("mean_std", np.nan) for r in rounds[1:]] or [mean_std])
+            if stop_info["stop"]:
+                break
     return AdaptiveDesign(names=names, lo=lo, hi=hi, X=X, y=y, rounds=rounds,
-                          signals=[s.name for s in sig], seed=seed)
+                          signals=[s.name for s in sig], seed=seed, stop=stop_info,
+                          stopping=None if stopping is None else stopping.to_dict())
 
 
 # ---------------------------------------------------------------------------------------------- the benchmark

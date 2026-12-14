@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 IMAGE = "pinneapple/calculix:local"
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,10 @@ IMAGE_VERSION = "2.20-1"
 #: The architectures the image is built and tested for. The base image digest and the Debian package are the same on
 #: both; the compiled binary is not, which is why both are run and not merely built.
 PLATFORMS = ("linux/amd64", "linux/arm64")
+
+#: Where a native ``ccx`` lives when it is not on ``PATH``: the conda environment ``docs/guides`` installs into, and
+#: the prefixes a package manager on either platform uses. Checked in order, so the first executable wins.
+_CCX_FALLBACKS = ("~/ccx-env/bin/ccx", "~/.local/bin/ccx", "/opt/homebrew/bin/ccx", "/usr/local/bin/ccx")
 
 
 def _docker_env():
@@ -107,9 +112,31 @@ def build_for(platform: str, image: str = IMAGE, attempts: int = 3, rebuild: boo
     return ensure_image(platform_tag(platform, image), attempts=attempts, platform=platform, rebuild=rebuild)
 
 
+def ccx_executable() -> str | None:
+    """The ``ccx`` binary: ``PINNEAPPLE_CCX``, then ``PATH``, then the local environments this repository installs into.
+
+    A solver that is installed but not exported is not missing, and reporting it missing sends the reader to
+    reinstall something they already have. ``PINNEAPPLE_CCX`` wins outright so a caller can pin a version; when it
+    points at something that is not an executable, that is an answer and not a reason to fall through to a
+    different binary than the one that was asked for.
+    """
+    override = os.environ.get("PINNEAPPLE_CCX")
+    if override:
+        path = Path(override).expanduser()
+        return str(path) if path.is_file() and os.access(path, os.X_OK) else None
+    found = shutil.which("ccx")
+    if found:
+        return found
+    for candidate in _CCX_FALLBACKS:
+        path = Path(candidate).expanduser()
+        if path.is_file() and os.access(path, os.X_OK):
+            return str(path)
+    return None
+
+
 def ccx_backend() -> str | None:
     """'native', 'docker' or None."""
-    if shutil.which("ccx"):
+    if ccx_executable():
         return "native"
     if docker_available():
         return "docker"
@@ -135,7 +162,7 @@ def ccx_command(workdir: str, job: str, *, threads: int = 1, backend: str | None
     """
     backend = backend or ccx_backend()
     if backend == "native":
-        return ["ccx", "-i", job]
+        return [ccx_executable() or "ccx", "-i", job]
     if backend == "docker":
         tag = image or ensure_image()
         cmd = ["docker", "run", "--rm"] + (["--platform", platform] if platform else [])

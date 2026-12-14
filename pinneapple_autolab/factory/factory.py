@@ -142,6 +142,8 @@ class FactoryRun:
     notes: list[str] = field(default_factory=list)
     workdir: str = ""
     wall_s: float = 0.0
+    #: What the campaign planned against what it spent: cases, solver seconds, wall clock and the ratio between them.
+    budget: dict[str, Any] = field(default_factory=dict)
 
     @property
     def accepted(self) -> list[FactoryRow]:
@@ -177,7 +179,7 @@ class FactoryRun:
                 "reasons": list(self.reasons), "created": self.created, "geometry": dict(self.geometry),
                 "doe": dict(self.doe), "baseline": dict(self.baseline), "qc": dict(self.qc),
                 "dataset": dict(self.dataset), "steps": list(self.steps), "notes": list(self.notes),
-                "rows": [r.to_dict() for r in self.rows], "wall_s": self.wall_s}
+                "rows": [r.to_dict() for r in self.rows], "wall_s": self.wall_s, "budget": dict(self.budget)}
 
     def to_markdown(self) -> str:
         """The run as the page a reviewer reads: what was built, what was simulated, what was refused and why."""
@@ -264,11 +266,17 @@ def default_geometry(spec: DesignStudy) -> Geometry:
 def run_factory(spec: DesignStudy | Mapping, solver: Any, *, out: str, geometry: Geometry | None = None,
                 doe: Doe | None = None, writer: DatasetWriter | None = None, qc: FactoryQc | None = None,
                 workdir: str | None = None, progress: Callable[[dict], None] | None = None,
-                missing: Sequence[str] = ()) -> FactoryRun:
+                missing: Sequence[str] = (), workers: int = 1) -> FactoryRun:
     """Run one case through the factory. ``out`` is the folder the dataset is written to.
 
     ``missing`` is the honest hole: a case whose solver (or geometry) does not exist in the library yet passes the
     reason here and the run is refused with it, instead of producing numbers nothing could have measured.
+
+    ``workers`` is how many designs are evaluated at once. They are threads and not processes on purpose: a solver is
+    usually a subprocess (OpenFOAM, CalculiX) or a function the caller passed in, and neither survives being pickled
+    into a pool. Each design gets its own case directory, so the only thing shared is the quality-control object,
+    which is stateless. A design that fails is a rejected row either way -- one bad case never takes the campaign
+    down with it, and the rows keep the order the design of experiments planned them in whatever order they finish.
     """
     spec = spec if isinstance(spec, DesignStudy) else DesignStudy.from_dict(spec)
     if missing:
@@ -288,7 +296,7 @@ def run_factory(spec: DesignStudy | Mapping, solver: Any, *, out: str, geometry:
     writer = writer or StudyDatasetWriter(seed=spec.budget.seed)
     try:
         return _run(spec, solver, out=out, geometry=geometry, doe=doe, writer=writer, qc=qc, workdir=workdir,
-                    tell=tell, started=started)
+                    tell=tell, started=started, workers=workers)
     finally:
         if own_dir:
             shutil.rmtree(workdir, ignore_errors=True)
@@ -296,7 +304,7 @@ def run_factory(spec: DesignStudy | Mapping, solver: Any, *, out: str, geometry:
 
 def _run(spec: DesignStudy, solver: Any, *, out: str, geometry: Geometry | None, doe: Doe | None,
          writer: DatasetWriter, qc: FactoryQc, workdir: str, tell: Callable[[dict], None],
-         started: float) -> FactoryRun:
+         started: float, workers: int = 1) -> FactoryRun:
     run = FactoryRun(spec=spec, status=Status.INCONCLUSIVE,
                      created=datetime.now(timezone.utc).isoformat(timespec="seconds"), workdir=workdir)
     names = spec.base.names
@@ -326,16 +334,15 @@ def _run(spec: DesignStudy, solver: Any, *, out: str, geometry: Geometry | None,
     tell({"event": "doe", "n": len(planned), "planned": plan["doe"]})
 
     # 3 + 5 - the solver, and the quality control of every run ----------------
-    for i, (purpose, design) in enumerate(designs):
-        row = _evaluate(spec, solver, geo, qc, design, purpose=purpose, index=i, seed=seed,
-                        workdir=os.path.join(workdir, f"case{i:03d}"))
+    for i, row in _evaluate_all(spec, solver, geo, qc, designs, seed=seed, workdir=workdir, workers=workers):
         run.rows.append(row)
-        if purpose == "baseline" and row.accepted:
+        if row.purpose == "baseline" and row.accepted:
             run.baseline = dict(row.outputs)
-        tell({"event": "run", "index": i, "id": row.id, "purpose": purpose, "ok": row.accepted,
+        tell({"event": "run", "index": i, "id": row.id, "purpose": row.purpose, "ok": row.accepted,
               "outputs": dict(row.outputs)})
     run.steps.append({"step": "solver", "ok": True, "evaluated": len(run.rows),
                       "accepted": len(run.accepted), "rejected": len(run.rejected)})
+    run.budget = _budget(spec, run, plan=plan, workers=workers, wall_s=time.perf_counter() - started)
 
     # 4 - the dataset, and the quality control of the whole run --------------
     report = qc.dataset_checks(run.accepted, run.rejected, spec)
@@ -363,6 +370,46 @@ def _run(spec: DesignStudy, solver: Any, *, out: str, geometry: Geometry | None,
         run.notes += [f"the dataset was written but the quality control says REVIEW: {m}" for m in report.motivos]
     run.wall_s = time.perf_counter() - started
     return run
+
+
+def _evaluate_all(spec: DesignStudy, solver: Any, geo: Geometry, qc: FactoryQc,
+                  designs: Sequence[tuple[str, Mapping[str, float]]], *, seed: int, workdir: str,
+                  workers: int = 1):
+    """Every design, in the order the design of experiments planned them, ``workers`` at a time.
+
+    The rows come back in plan order whatever order they finish in, because a dataset whose row order depends on how
+    fast each case ran is a dataset two people cannot compare. A row that raises is caught inside :func:`_evaluate`
+    and comes back rejected with its reason, so one bad case never takes the campaign down with it.
+    """
+    def one(item: tuple[int, tuple[str, Mapping[str, float]]]) -> tuple[int, FactoryRow]:
+        index, (purpose, design) = item
+        return index, _evaluate(spec, solver, geo, qc, design, purpose=purpose, index=index, seed=seed,
+                                workdir=os.path.join(workdir, f"case{index:03d}"))
+
+    items = list(enumerate(designs))
+    if workers <= 1 or len(items) <= 1:
+        for item in items:
+            yield one(item)
+        return
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=int(workers), thread_name_prefix="factory") as pool:
+        yield from pool.map(one, items)
+
+
+def _budget(spec: DesignStudy, run: FactoryRun, *, plan: Mapping[str, Any], workers: int,
+            wall_s: float) -> dict[str, Any]:
+    """What the campaign planned against what it spent, so a run can be read for its cost and not only its answer.
+
+    ``solver_s`` is the sum of the rows' own cost, so it exceeds the wall clock when the cases ran in parallel; the
+    ratio is the only honest speedup claim available here, and it is reported as a ratio and not as a promise.
+    """
+    solver_s = float(sum(row.cost_s for row in run.rows))
+    return {"planned": {"doe": int(plan.get("doe", 0)), "max_evaluations": int(spec.budget.max_evaluations),
+                        "cases": len(run.rows)},
+            "spent": {"cases": len(run.rows), "accepted": len(run.accepted), "rejected": len(run.rejected),
+                      "solver_s": round(solver_s, 3), "wall_s": round(wall_s, 3), "workers": int(workers)},
+            "parallel_efficiency": (round(solver_s / wall_s, 3) if wall_s > 0 and workers > 1 else 1.0)}
 
 
 def _evaluate(spec: DesignStudy, solver: Any, geo: Geometry, qc: FactoryQc, design: Mapping[str, float], *,

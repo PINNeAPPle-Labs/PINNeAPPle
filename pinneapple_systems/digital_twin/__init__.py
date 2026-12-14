@@ -52,6 +52,19 @@ from .conditioning import (
     StreamingConditioner,
     TelemetryConditioner,
 )
+from .ingest import (
+    Aligned,
+    Capability,
+    Drift,
+    Grid,
+    Reading,
+    align,
+    capabilities,
+    correct_drift,
+    detect_drift,
+    ingest,
+    summarise,
+)
 from .io import (
     BaseStream,
     FileWatchStream,
@@ -117,6 +130,9 @@ from .twin import DigitalTwin, DigitalTwinConfig, build_digital_twin
 __all__ = [
     # causal telemetry conditioning
     "ConditionedSample", "PROFILES", "SignalProfile", "StreamingConditioner", "TelemetryConditioner",
+    # ingestion: grid alignment, provenance of every value, drift, protocol probe
+    "Aligned", "Capability", "Drift", "Grid", "Reading",
+    "align", "capabilities", "correct_drift", "detect_drift", "ingest", "summarise",
     # Core
     "DigitalTwin",
     "DigitalTwinConfig",

@@ -31,7 +31,7 @@ _DOLFINX_AVAILABLE = False
 _LEGACY_FENICS_AVAILABLE = False
 
 try:
-    import dolfinx  # type: ignore[import]
+    import dolfinx  # type: ignore[import]  # noqa: F401 - the import is the probe
     _DOLFINX_AVAILABLE = True
 except ImportError:
     pass
@@ -44,6 +44,30 @@ if not _DOLFINX_AVAILABLE:
         pass
 
 _FENICS_AVAILABLE = _DOLFINX_AVAILABLE or _LEGACY_FENICS_AVAILABLE
+
+
+def _rectangle(problem_spec: Any) -> tuple[float, float, float, float]:
+    """The ``(x0, y0, x1, y1)`` rectangle a specification describes, in either of the two shapes it comes in.
+
+    The bridge was written against a bare 4-tuple, but the specification this repository actually solves from
+    (``pinneapple_physics.pde_environment.spec.ProblemSpec``) carries ``domain_bounds`` as a mapping from each
+    coordinate name to its own ``(low, high)``. Reading only the tuple meant the bridge could not take a
+    ``ProblemSpec`` at all -- it raised ``KeyError: 0`` on the first preset -- so both are read here, and the
+    mapping is ordered by the spec's own ``coords`` rather than by assuming ``x`` then ``y``.
+    """
+    from collections.abc import Mapping
+
+    bounds = getattr(problem_spec, "domain_bounds", None)
+    if isinstance(bounds, Mapping):
+        coords = list(getattr(problem_spec, "coords", ()) or ())[:2] or ["x", "y"]
+        try:
+            (x0, x1), (y0, y1) = bounds[coords[0]], bounds[coords[1]]
+        except (KeyError, TypeError, ValueError):
+            return (0.0, 0.0, 1.0, 1.0)
+        return float(x0), float(y0), float(x1), float(y1)
+    if bounds is None or len(bounds) < 4:
+        return (0.0, 0.0, 1.0, 1.0)
+    return float(bounds[0]), float(bounds[1]), float(bounds[2]), float(bounds[3])
 
 
 def _linear_problem_options(linear_problem: Any, ksp_rtol: float) -> dict[str, Any]:
@@ -248,18 +272,18 @@ class FEnicsBridge(SolverBase):
         Parameters
         ----------
         problem_spec:
-            Object with ``domain_bounds`` = ``(x0, y0, x1, y1)``.  Defaults
-            to ``(0, 0, 1, 1)`` when not present.
+            Object with ``domain_bounds`` as either ``(x0, y0, x1, y1)`` or the mapping a
+            :class:`~pinneapple_physics.pde_environment.spec.ProblemSpec` actually carries
+            (``{"x": (0, 1), "y": (0, 1)}``).  Defaults to ``(0, 0, 1, 1)`` when not present.
 
         Returns
         -------
         Mesh object appropriate for the active backend.
         """
-        bounds = getattr(problem_spec, "domain_bounds", (0.0, 0.0, 1.0, 1.0))
-        x0, y0, x1, y1 = float(bounds[0]), float(bounds[1]), float(bounds[2]), float(bounds[3])
+        x0, y0, x1, y1 = _rectangle(problem_spec)
 
         if self.solver_backend == "dolfinx" and _DOLFINX_AVAILABLE:
-            from dolfinx.mesh import create_rectangle, CellType  # type: ignore[import]
+            from dolfinx.mesh import CellType, create_rectangle  # type: ignore[import]
             from mpi4py import MPI  # type: ignore[import]
             mesh = create_rectangle(
                 MPI.COMM_WORLD,
@@ -269,7 +293,7 @@ class FEnicsBridge(SolverBase):
             )
             return mesh
         else:
-            from fenics import RectangleMesh, Point  # type: ignore[import]
+            from fenics import Point, RectangleMesh  # type: ignore[import]
             mesh = RectangleMesh(
                 Point(x0, y0),
                 Point(x1, y1),
@@ -326,7 +350,12 @@ class FEnicsBridge(SolverBase):
             L = f * v * ufl.dx
         else:
             from fenics import (  # type: ignore[import]
-                TrialFunction, TestFunction, Constant, dot, grad, dx,
+                Constant,
+                TestFunction,
+                TrialFunction,
+                dot,
+                dx,
+                grad,
             )
             u = TrialFunction(V)
             v = TestFunction(V)
@@ -370,9 +399,9 @@ class FEnicsBridge(SolverBase):
         plane_stress = kind == "linear_elasticity_plane_stress"
 
         if _DOLFINX_AVAILABLE and self.solver_backend == "dolfinx":
+            import numpy as np
             import ufl
             from dolfinx.fem import Constant  # type: ignore[import]
-            import numpy as np
 
             u = ufl.TrialFunction(V)
             v = ufl.TestFunction(V)
@@ -395,8 +424,16 @@ class FEnicsBridge(SolverBase):
             L = ufl.dot(f, v) * ufl.dx
         else:
             from fenics import (  # type: ignore[import]
-                TrialFunction, TestFunction, Constant, inner, dx,
-                sym, grad, nabla_div, Identity, dot,
+                Constant,
+                Identity,
+                TestFunction,
+                TrialFunction,
+                dot,
+                dx,
+                grad,
+                inner,
+                nabla_div,
+                sym,
             )
             u = TrialFunction(V)
             v = TestFunction(V)
@@ -441,7 +478,13 @@ class FEnicsBridge(SolverBase):
             L = ufl.inner(ufl.Constant(V.mesh, (0.0, 0.0)), v) * ufl.dx
         else:
             from fenics import (  # type: ignore[import]
-                TrialFunctions, TestFunctions, Constant, inner, grad, div, dx,
+                Constant,
+                TestFunctions,
+                TrialFunctions,
+                div,
+                dx,
+                grad,
+                inner,
             )
             u, p = TrialFunctions(V)
             v, q = TestFunctions(V)
@@ -518,10 +561,11 @@ class FEnicsBridge(SolverBase):
     ) -> list[Any]:
         """Build dolfinx DirichletBC for a single condition."""
         try:
-            from dolfinx.fem import (  # type: ignore[import]
-                dirichletbc, locate_dofs_geometrical,
-            )
             import numpy as np
+            from dolfinx.fem import (  # type: ignore[import]
+                dirichletbc,
+                locate_dofs_geometrical,
+            )
 
             location_fn = getattr(cond, "location_fn", None)
             if location_fn is None:
@@ -567,7 +611,7 @@ class FEnicsBridge(SolverBase):
     ) -> Any | None:
         """Build legacy FEniCS DirichletBC for a single condition."""
         try:
-            from fenics import DirichletBC, Constant, CompiledSubDomain  # type: ignore[import]
+            from fenics import CompiledSubDomain, Constant, DirichletBC  # type: ignore[import]
 
             location_expr = getattr(cond, "location_expr", None)
             if location_expr is not None:
@@ -625,11 +669,6 @@ class FEnicsBridge(SolverBase):
         -------
         dict[str, np.ndarray]
         """
-        try:
-            import numpy as np
-        except ImportError:
-            return {}
-
         fields: dict[str, Any] = {}
         try:
             if _DOLFINX_AVAILABLE and self.solver_backend == "dolfinx":
@@ -699,7 +738,10 @@ class FEnicsBridge(SolverBase):
     ) -> tuple[Any, dict[str, Any]]:
         """Build and solve the problem using the legacy FEniCS API."""
         from fenics import (  # type: ignore[import]
-            FunctionSpace, VectorFunctionSpace, Function, solve,
+            Function,
+            FunctionSpace,
+            VectorFunctionSpace,
+            solve,
         )
 
         mesh = self._build_mesh(problem_spec)

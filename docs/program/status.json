@@ -288,7 +288,7 @@
     {
       "id": "07",
       "title": "OpenFOAM, FEniCSx and CalculiX end to end",
-      "status": "blocked",
+      "status": "complete",
       "dependencies": [
         "06"
       ],
@@ -296,23 +296,33 @@
       "acceptance": [
         {
           "criterion": "A geometry-to-mesh-to-simulation run completes for each of the three backends and is recorded with its output",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "scripts/program/backend_runs.py run on this machine, recorded in docs/program/backend_runs.json: openfoam v2606 converged (icoFoam cavity, 100 steps, Courant 0.159, p 400 / U 400x3), calculix 2.23 converged (621 nodes, max_displacement 1.907e-4 m, checked against Timoshenko beam theory to 2% by tests/test_solver_contract.py::test_real_ccx_and_the_in_process_fem_agree_on_the_cantilever), fenicsx 0.10.0 converged (289 dofs, heat_equation_steady). tests/test_program_backend_runs.py::test_a_converged_run_carries_a_version_and_a_field"
         },
         {
           "criterion": "A missing backend is reported BLOCKED, never mocked as a simulation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "check_environment() returns an EnvironmentReport and raise_if_missing() raises SolverUnavailable with the probe's own words; tests/test_solver_contract.py::test_absent_solver_is_a_diagnosis_not_an_exception_in_the_middle_of_a_run, and tests/test_program_backend_runs.py::test_a_backend_that_is_not_there_is_recorded_blocked_and_never_as_a_run (a blocked record carries the reason and no numbers)"
         }
       ],
       "remaining": [
-        "Backend availability probe",
-        "FEniCSx adapter"
+        "The three runs are one small case each on this machine; they are a record, not a benchmark"
       ],
-      "blockers": [
-        "OpenFOAM/CalculiX/FEniCSx are not installed in the gate interpreter"
+      "blockers": [],
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_simulation.external_solvers.fenics.remote: runs the same FEnicsBridge in the interpreter that has dolfinx and torch, when this one has neither -- JSON in, .npz out, nothing reimplemented",
+        "FEniCSxBackend probes an external environment by importing in it (dolfinx AND torch), and routes the solve there; an environment with dolfinx but no torch is not a candidate",
+        "calculix.runner.ccx_executable: PINNEAPPLE_CCX, then PATH, then the local prefixes -- a solver installed but not exported is not missing",
+        "fenics_bridge._rectangle: the bridge reads domain_bounds as a mapping (what a ProblemSpec carries) as well as a 4-tuple, which is what stopped it taking a ProblemSpec at all",
+        "scripts/program/backend_runs.py + docs/program/backend_runs.json: the three backends run end to end and recorded with their output"
       ],
-      "next_actions": []
+      "tests": {
+        "executed": 34,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 2
+      }
     },
     {
       "id": "08",
@@ -363,7 +373,7 @@
     {
       "id": "09",
       "title": "Automatic solver selection",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "06",
         "08",
@@ -383,29 +393,32 @@
         },
         {
           "criterion": "Compatibility filtering precedes the choice: a family whose requirement the spec does not meet is never offered",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_physics.solver_selection.REQUIREMENTS + _check/_unmet, run before the ranking and sourced line by line from each family's citation in _CLASSICAL_SOLVER_SCOPE; tests/test_solver_selection.py::test_a_family_that_refuses_a_hot_wall_is_not_offered_one (fdm3d -> not chosen once T_boundary is 300 K), ::test_the_exclusion_says_what_the_case_asks_for, ::test_a_time_dependent_end_value_rules_out_the_family_that_refuses_one, ::test_a_steady_end_value_does_not_rule_it_out, ::test_a_requirement_that_cannot_be_decided_is_not_a_refusal"
         },
         {
           "criterion": "Selection constrained by verified benchmark evidence, not only by documented scope",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "evidence_table() reads pinneapple_catalog/method_status.json (the only authority allowed to say validated) and maps each family to the methods citing its module; an untested family is demoted below every recorded one and an uncited family is reported as unrecorded. tests/test_solver_selection.py::test_an_untested_family_is_demoted_below_one_with_a_record, ::test_the_demotion_only_fires_on_untested_evidence, ::test_a_family_no_catalog_method_cites_is_unrecorded_and_not_validated, ::test_the_evidence_is_reported_beside_the_choice, ::test_every_family_maps_to_a_module_that_exists"
         }
       ],
       "remaining": [
-        "Ranking is by documented scope, which the orchestrator itself says is not accuracy: the catalog's validated-method status is not consulted, so a family with no reference test can still be chosen first",
-        "No constraint fit: a family is offered when its docstring covers the PDE, not when the backends it would need (periodic BCs, a mesh, a transient scheme) are satisfied by the spec"
+        "Periodicity cannot be decided from a ProblemSpec, so the spectral families (burgers3d_spectral, reaction_diffusion1d/_nd) are still ranked on documented scope alone; the orchestrator's own caveat says so",
+        "12 of the 17 families have no catalog method citing their module, so their evidence reads 'unrecorded' and the ranking for them still rests on documented scope"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pinneapple_physics.solver_selection.select: refuses an inconsistent specification before it ranks, naming every reason, so a confident answer is never produced for a question that cannot be solved",
         "available(): a measured probe of this machine -- solver binaries on PATH, importable meshing/FEM packages, and the library's own families -- instead of an assumption",
-        "Selection: the choice, its candidates, the orchestrator's caveats preserved, and what is absent"
+        "Selection: the choice, its candidates, the orchestrator's caveats preserved, and what is absent",
+        "REQUIREMENTS: what each family's own citation says it needs from a case (a box, zero walls, a steady end), checked against the specification before anything is ranked",
+        "evidence_table()/Evidence: each family mapped to the catalog methods in its module, with validated/tested/unrecorded/untested read from pinneapple_catalog/method_status.json",
+        "Selection.excluded and Selection.evidence: what was ruled out and why, and the record behind every candidate"
       ],
       "tests": {
-        "executed": 15,
-        "passed": 15,
+        "executed": 31,
+        "passed": 31,
         "failed": 0,
         "skipped": 0
       }
@@ -456,7 +469,7 @@
     {
       "id": "11",
       "title": "Parametric simulation factory",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "07",
         "10"
@@ -465,16 +478,23 @@
       "acceptance": [
         {
           "criterion": "A campaign runs N samples in parallel, survives a failed case and records per-sample provenance",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_autolab.factory.run_factory(workers=N) evaluates the designs on a thread pool, keeps the rows in the order the design of experiments planned them, and catches a failing case as a rejected row with its reason; every row carries its own provenance (data_hash, study_id, geometry, case). tests/test_autolab_factory.py::test_a_campaign_survives_a_case_that_fails, ::test_the_rows_keep_the_order_the_doe_planned_them_in, ::test_more_than_one_design_runs_at_a_time, ::test_one_worker_never_runs_two_cases_at_once, ::test_every_row_carries_its_own_provenance"
         }
       ],
-      "remaining": [
-        "Failure-recovery evidence",
-        "Budget accounting"
-      ],
+      "remaining": [],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "run_factory(workers=N): the designs are evaluated on a thread pool (a solver is a subprocess or a caller's function, and neither survives being pickled into a process pool), with the rows in plan order",
+        "FactoryRun.budget: planned against spent -- cases, solver seconds, wall clock and the ratio between them"
+      ],
+      "tests": {
+        "executed": 34,
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "12",
@@ -972,7 +992,7 @@
     {
       "id": "24",
       "title": "Inverse design and optimization",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "23",
         "35"
@@ -981,21 +1001,32 @@
       "acceptance": [
         {
           "criterion": "A selected design is revalidated against an independent reference, not the surrogate that proposed it",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design.design_optimizer.verify.select_verified/require_verified: the front proposes candidates, the reference measures them, and a candidate is in the answer only if the reference found it feasible; the entry carries the reference's outputs beside the surrogate's and their relative error, and a run where the reference failed selects nothing rather than falling back. tests/test_inverse_design.py::test_a_selected_design_carries_the_references_numbers_and_not_the_surrogates, ::test_every_selected_design_was_measured_by_the_reference, ::test_a_design_the_reference_rejects_is_reported_with_what_it_said, ::test_a_reference_that_fails_selects_nothing_and_never_falls_back_to_the_surrogate, ::test_the_selection_carries_the_held_out_error_of_the_surrogate"
         },
         {
           "criterion": "Manufacturing constraints participate in feasibility",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design.design_optimizer.manufacturing: Rule (minimum/maximum/step/ratio/smoothness) and Manufacturing produce a normalised violation on the design vector, folded into Evaluations.G and therefore into Evaluations.feasible by DesignProblem.record -- a design that breaks the rule is not feasible whatever its objectives, which is what the older ManufacturabilityConstraint could not do (its satisfied() returned True). tests/test_inverse_design.py::test_a_design_that_cannot_be_built_is_not_feasible_whatever_its_numbers, ::test_without_the_manufacturing_block_the_same_design_is_feasible, ::test_manufacturing_and_an_output_limit_both_have_to_hold, ::test_every_rule_kind_decides_and_says_why, ::test_a_rule_on_a_variable_the_design_space_does_not_vary_is_refused"
         }
       ],
       "remaining": [
-        "Revalidation path",
-        "Constraint contract"
+        "The rules constrain the design vector; a rule that needs the geometry itself (a true draft-angle check on a solid) is out of scope here and is the caller's evaluator to refuse"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_design.design_optimizer.manufacturing: Rule (minimum, maximum, step, ratio, smoothness) and Manufacturing, each producing a normalised violation and a reason in the rule's own words",
+        "DesignProblem.manufacturing: the rules enter Evaluations.G and therefore feasible, so an unmakeable design is not on the front whatever its numbers",
+        "verify.select_verified/require_verified: the answer is the reference's, with the surrogate's prediction and the relative error beside it, and an empty selection rather than a fallback when the reference fails",
+        "SelectionRefused: the failure is named, never hidden behind the surrogate's own verdict"
+      ],
+      "tests": {
+        "executed": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "25",
@@ -1043,34 +1074,49 @@
     {
       "id": "26",
       "title": "Data assimilation and sensor integration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "25"
       ],
-      "existing_implementation": "catalog S21: KF/EKF/UKF/EnKF, prognostics, signal reconstruction (tested, no reference comparison); catalog S25 causal telemetry conditioning (validated); pinneapple_systems.digital_twin.io.usgs",
+      "existing_implementation": "pinneapple_analysis.state_estimation (KF/EKF/UKF/EnKF/particle, catalog S21); pinneapple_systems.digital_twin.conditioning (catalog S25, causal per-reading cleaning); pinneapple_systems.digital_twin.io.stream (MQTT, OPC-UA, Modbus, Kafka, HTTP, file watch); pinneapple_systems.time_series.preparation.imputer",
       "acceptance": [
         {
           "criterion": "A state-estimation filter is compared against a reference, not only exercised",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_analysis/state_estimation/reference.py: LinearGaussian + trajectory() compute the posterior of a linear-Gaussian trajectory by solving the joint information matrix once (no prediction, no gain), in 'filter' mode conditioning each instant on the prefix of observations and in 'smoother' mode on all of them; compare() states the distance and require_agreement() refuses. tests/test_state_estimation_reference.py::test_the_filter_reproduces_the_exact_posterior_on_a_linear_model measured max state error 1.5e-13 and covariance 9.3e-14 over 12 steps (tolerance 1e-8); ::test_a_gap_is_a_prediction_on_both_sides_and_still_agrees covers 2 steps with no observation; ::test_a_partially_observed_step_uses_only_the_measured_rows covers NaN rows; ::test_a_control_input_is_part_of_the_model_on_both_sides covers B*u. The comparison has teeth: ::test_the_comparison_has_teeth_a_wrong_process_noise_is_caught and ::test_a_wrong_prior_is_caught_as_well fail a filter whose Q or P0 is wrong, and ::test_the_filter_is_compared_against_a_filter_and_never_against_the_smoother records that the filtered and smoothed marginals are different posteriors."
         },
         {
           "criterion": "Missing data, drift and timestamp alignment are handled explicitly",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_systems/digital_twin/ingest.py: Grid/Reading/align() put a stream on a uniform time base and label every instant 'observed', 'filled' or 'gap' -- never silently. Repeated timestamps (later wins), out-of-order readings, readings outside the grid and readings that arrived without a number are counted in the report; 'linear' never extrapolates; max_gap_s bounds how far a value may be held. detect_drift() fits offset or offset+rate against a reference using only instants observed on BOTH sides (never through a filled value) and refuses when the model leaves a residual larger than the caller allows; correct_drift() subtracts it and keeps every provenance label. tests/test_telemetry_ingest.py: 27 tests, including ::test_a_reading_without_a_number_is_not_a_measurement, ::test_drift_is_never_fitted_through_a_filled_value, ::test_a_wrong_drift_model_is_refused_rather_than_applied, ::test_the_correction_does_not_turn_a_guess_into_a_measurement, ::test_an_affine_drift_is_recovered_and_removed_exactly (residual < 1e-12)."
         },
         {
           "criterion": "MQTT/OPC-UA ingestion exists or is declared absent",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "capabilities() probes each protocol: 'ready' needs both the stream class and its client library to import, a class whose library is missing is 'dependency_missing' (which is neither working nor absent) and a protocol with no class is 'not_implemented'. MQTT is exercised end to end and not merely declared: tests/test_telemetry_ingest.py::test_mqtt_ingestion_delivers_an_observation_end_to_end starts the embedded MQTTBroker on a free port, subscribes a real MQTTStream through paho-mqtt 2.2.0 and receives Observation(sensor_id='TC1', {'temperature': 412.5}), which align() then places on the grid. OPC-UA is implemented in .io.stream.OPCUAStream (polled node reads) and is reported 'dependency_missing' here because asyncua is not installed; ::test_opcua_is_not_reported_ready_when_its_client_library_is_absent asserts exactly that and ::test_the_probe_agrees_with_whether_the_library_is_actually_importable ties every state to the real import. Modbus and Kafka are reported the same way (their client libraries are absent)."
         }
       ],
       "remaining": [
-        "Reference test for a filter",
-        "Protocol coverage decision"
+        "A redundant instrument or twin prediction has to supply the drift reference; the module does not pick one",
+        "USGS and file-watch sources are covered by the 'file' protocol only at the level of the probe, not by an end-to-end test"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "reference.py: the exact linear-Gaussian posterior by one linear solve, filtered or smoothed, with compare()/require_agreement()",
+        "missing observations are a first-class case on both sides: a NaN row is not an observation, so the reference omits it and the filter predicts without updating",
+        "ingest.Grid/Reading/Aligned: every instant carries 'observed' | 'filled' | 'gap' provenance, plus repeated, out-of-order, out-of-span and empty readings in the report",
+        "align(method=previous|linear|nearest, max_gap_s=...): linear never extrapolates and a gap is NaN, not a zero",
+        "detect_drift/correct_drift: offset or offset+rate against a reference, fitted only on instants measured on both sides, refused when the residual says it is not drift",
+        "ingest(): align, fit the drift against a reference, correct, and record all of it in the report",
+        "capabilities(): a probed three-state verdict per ingestion protocol (ready / dependency_missing / not_implemented)"
+      ],
+      "tests": {
+        "executed": 40,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "27",
@@ -1229,7 +1275,7 @@
     {
       "id": "31",
       "title": "Model registry and inference API",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "12",
         "18"
@@ -1238,21 +1284,32 @@
       "acceptance": [
         {
           "criterion": "A model records architecture, weights, preprocessing, schema, training config, dataset reference and validation evidence",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.model_card.ModelCard: SECTIONS names the seven (architecture, weights, preprocessing, schema, training, dataset, validation) and card_from_artifact fills each from what the file actually carries, inventing nothing; check() gives the verdict plus why each missing section matters. Artifact.card(). tests/test_model_card.py::test_a_card_has_exactly_the_seven_sections_a_reader_asks_for, ::test_the_card_a_file_supports_is_filled_from_the_file_and_nothing_else (no validation is invented), ::test_a_missing_section_says_what_a_reader_cannot_do_without_it, ::test_the_card_counts_the_weights_it_carries"
         },
         {
           "criterion": "Loading an untrusted artifact is refused or isolated",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "three layers, each tested: the member digest refuses a file edited after it was written; torch.load(weights_only=True) refuses a state dict that is not tensors; and build_model is confined to REBUILD_PACKAGES (this library's modules and torch.nn), so a file naming os:system is refused by name. tests/test_model_card.py::test_a_member_replaced_after_the_file_was_written_is_refused_on_integrity, ::test_a_state_dict_that_is_not_tensors_is_refused_even_with_a_matching_manifest, ::test_an_artifact_naming_a_class_outside_the_policy_is_refused, ::test_the_policy_matches_a_package_and_not_a_prefix_of_one, ::test_the_policy_can_be_widened_deliberately_and_only_then"
         }
       ],
       "remaining": [
-        "Card schema completeness",
-        "Unsafe-load policy"
+        "The card records what the file carries; a file written without validation evidence still reads 'incomplete', which is the intended answer rather than a gap in this phase"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_core.model_card: SECTIONS, ModelCard, card_from_artifact, missing/check with the reason each missing section matters, and the VERDICTS a card can reach",
+        "REBUILD_PACKAGES + require_rebuildable: a stored model may only be rebuilt from this library's modules and torch.nn, because a file names the class to instantiate and building whatever a file names is code execution",
+        "Artifact.build_model(allow=...) confines the rebuild; Artifact.card() returns the seven-section record",
+        "load refuses a member whose digest changed, a state dict that is not tensors, and a manifest entry that is not a digest record"
+      ],
+      "tests": {
+        "executed": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "32",
@@ -1288,7 +1345,7 @@
     {
       "id": "33",
       "title": "Multiphysics coupling engine",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "07"
@@ -1297,21 +1354,33 @@
       "acceptance": [
         {
           "criterion": "Conservative field transfer verified on a non-matching interface",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_simulation.multiphysics.transfer: transfer_1d/transfer_2d move a field by overlap, not by interpolation, so the integral is preserved exactly on two discretisations that are not refinements of each other; check() measures conservation, constant preservation, first-order accuracy and the uncovered measure. tests/test_interface_transfer.py::test_the_integral_survives_a_non_matching_interface (rel 1e-14), ::test_a_constant_field_arrives_as_the_same_constant, ::test_the_transfer_is_first_order_and_the_check_says_so (order 1.00 over 4/8/16/32 cells), ::test_the_area_integral_survives_a_two_dimensional_interface"
         },
         {
           "criterion": "Interface residual and coupling convergence are reported",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "coupling.convergence() reports one shape for all three strategies -- interface residual, iterations, the residual history and the measured contraction rate -- and one_way now reports the defect it leaves instead of an empty history; require_converged() refuses a run that stopped with the seam still moving. tests/test_interface_transfer.py::test_the_report_reads_a_contracting_iteration, ::test_one_way_is_reported_as_not_iterated_with_the_defect_it_leaves, ::test_the_monolithic_answer_reports_its_assembled_residual, ::test_a_run_that_stopped_with_the_interface_moving_is_refused"
         }
       ],
       "remaining": [
-        "Transfer conservation test",
-        "Convergence reporting"
+        "The transfer is a structured tensor product, not a general polygonal mortar: an unstructured interface is out of scope here rather than approximated",
+        "First-order accurate by construction -- the price of conservation without a mortar space"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_simulation.multiphysics.transfer: conservative 1-D and 2-D overlap transfer with its own measured check (conservation, constant preservation, order, uncovered measure)",
+        "coupling.convergence(): one report for one-way, Gauss-Seidel and monolithic, with the measured contraction rate",
+        "coupling.require_converged(): a coupled answer is one when the interface stopped moving, not when the loop stopped",
+        "one_way reports the interface defect it leaves instead of an empty history"
+      ],
+      "tests": {
+        "executed": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "34",
@@ -1357,7 +1426,7 @@
     {
       "id": "35",
       "title": "Design space exploration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "11",
         "12",
@@ -1367,26 +1436,36 @@
       "acceptance": [
         {
           "criterion": "DOE, sensitivity, Pareto front and feasibility classification in one study object",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "StudyRun carries all four in one object: rows (baseline/doe/verification), sensitivity (Sobol' of the fitted surrogate over the design space, per output), pareto (each member labelled feasible / violated / checked) and rejected. tests/test_design_space_exploration.py::test_one_study_carries_the_doe_the_sensitivity_the_front_and_the_feasibility, ::test_every_output_of_the_study_has_sensitivity_indices_over_every_variable, ::test_every_front_member_says_whether_it_is_feasible_and_what_it_violated, ::test_a_member_that_breaks_a_limit_is_labelled_and_rejected, ::test_a_relative_limit_is_compared_against_the_baseline_it_was_resolved_with"
         },
         {
           "criterion": "The Pareto front is verified against a simulator on a sample of its members",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "the verification round spends the budget's n_verify reference evaluations on front members and records the prediction before the run; every member of `pareto` carries source='solver'. tests/test_design_space_exploration.py::test_the_front_is_verified_against_the_simulator_on_a_sample_of_its_members, ::test_a_re_verified_member_reproduces_its_recorded_outputs_on_the_evaluator (calls the evaluator again and compares with what the study recorded), ::test_the_verification_rows_carry_the_prediction_that_was_made_before_the_run, ::test_reducing_the_verification_budget_reduces_the_sample"
         }
       ],
       "remaining": [
-        "Study object consolidation",
-        "Front verification"
+        "The sensitivity is computed on the surrogate, not on the solver, and says so in the record",
+        "The front is constrained by the declared limits only after the fact: a violating member is labelled and rejected, not excluded from the search"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "StudyRun.sensitivity: Sobol' first-order and total indices of the fitted surrogate over the design space, per output, with the interval and the ranking, attributed to the surrogate and not to the physics",
+        "_classify: every Pareto member carries feasible / violated / checked, with relative limits resolved against the run's own baseline, and a violating member is also listed in `rejected` with the rule it broke"
+      ],
+      "tests": {
+        "executed": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "36",
       "title": "Active learning and multi-fidelity",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "11",
         "20",
@@ -1396,49 +1475,72 @@
       "acceptance": [
         {
           "criterion": "Uncertainty, error, residual and diversity acquisition selectable with a budget and a stopping rule",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_data.adaptive_sampling: ACQUISITIONS names the four and REQUIRES says what each needs; 'uncertainty' and 'diversity' read the model and the design, 'error' measures the surrogate's own residual on the labelled set and carries it to the pool, 'residual' needs the caller's equation and is refused without it rather than scored as zeros. adapt() takes a budget and a Stopping rule (patience + min_gain on the surrogate's mean predictive uncertainty over the pool). tests/test_active_learning.py::test_the_four_acquisitions_the_program_names_are_all_there, ::test_each_acquisition_that_needs_nothing_from_the_caller_spends_the_budget, ::test_the_residual_acquisition_refuses_when_it_has_no_residual, ::test_the_error_acquisition_refuses_before_there_is_anything_to_measure_an_error_on, ::test_the_stopping_rule_ends_the_loop_before_the_budget_does, ::test_the_budget_is_spent_exactly_as_declared"
         },
         {
           "criterion": "The evaluation set stays outside the loop, proven by a test",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "adapt(protect=...) removes the held-out points from every pool, so the loop cannot spend an evaluation on one; the test records every point fn was called with and checks none of them is in the protected set or in the resulting design. tests/test_active_learning.py::test_the_held_out_set_is_never_evaluated"
         }
       ],
       "remaining": [
-        "Acquisition inventory",
-        "Loop-leak test"
+        "Multi-fidelity scheduling (which fidelity to spend on) is not part of this loop: it picks where, not at what fidelity"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "ACQUISITIONS/REQUIRES: the four acquisitions by name, each with what it needs before it can score anything, and a refusal that names the missing thing instead of scoring zeros",
+        "the 'error' signal: the surrogate's own residual where the data is, carried to the pool by the nearest labelled point -- a stated assumption, not a measured error",
+        "the 'residual' signal: the caller's equation, the only one that knows it",
+        "Stopping: stop when the surrogate's mean predictive uncertainty over the pool stops falling",
+        "adapt(protect=...): the held-out set is removed from every pool, so the loop cannot evaluate it"
+      ],
+      "tests": {
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "37",
       "title": "Workflow orchestration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "11"
       ],
-      "existing_implementation": "pinneapple_flow (schema, node catalog, planner, runtime, store); pinneapple_core.workflows (DAG, executors, run events); pinneapple_orchestration",
+      "existing_implementation": "pinneapple_core.workflows: dag (Step/Workflow/validation/workflow_from_cases), engine (WorkflowRunner with a content-hash cache, per-attempt workdir, retry, cancellation, resume), executors (local/docker/slurm), events (structured event files + MeteredExecutor), adapters (command/python/openfoam/calculix); pinneapple_flow.reproducibility",
       "acceptance": [
         {
           "criterion": "Typed IO, caching, checkpointing, retry and cancellation exercised by a test",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "Typed IO was the one missing piece and is now real: Step.produces declares output name -> type from dag.TYPES (string/number/bool/list/dict/file), Workflow.validate() refuses an unknown type, and the engine calls check_outputs() on what the adapter returned, so a declared port that is missing or of the wrong type fails the step with a message naming it ('bool' is deliberately not a 'number'). tests/test_workflow_orchestration.py (17 tests) exercises each of the five: ::test_a_declared_output_is_a_contract_and_a_missing_port_fails_the_step and ::test_a_step_whose_output_breaks_its_declaration_is_recorded_as_failed (typed IO); ::test_the_same_content_skips_instead_of_running_again (the second run reuses the first, the marker file shows the command ran once) and ::test_changing_an_input_file_changes_the_hash_and_runs_the_step_again (content hash, not a timestamp); ::test_a_failed_run_resumes_where_it_stopped (the mesh step is not redone, the failed and downstream steps run) and ::test_a_failed_step_blocks_what_needs_it_instead_of_running_it (checkpoint: the dependent step is cancelled with a reason, never run on a missing input); ::test_a_step_is_retried_and_the_retries_are_in_the_record (fails twice, succeeds on attempt 3, attempts=3 in the row and two step.retry events); ::test_cancellation_stops_starting_work_and_lets_the_running_step_finish (running step completes, the rest are cancelled with why='cancelled', and the command never ran)."
         },
         {
           "criterion": "A workflow is versioned and reproducible from its record",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The version is the content: events.dag_hash(workflow.to_dict()) is the identity of a graph, and step_hash() hashes kind, parameters, executor options, input file contents and upstream hashes, so the same definition is the same hashes and a changed one is not. The definition itself is stored in the run record (runs.workflow) and read back by WorkflowRunner.workflow(run_id); the event stream records run.started with dag=... and resumed=... tests/test_workflow_orchestration.py::test_a_run_carries_its_workflow_and_replays_from_the_record (workflow(run_id).to_dict() == the submitted workflow, run metadata kept, dag hash of the stored definition equal to the submitted one), ::test_the_same_workflow_hashes_the_same_way_across_runs_and_a_different_one_does_not (equal hashes across runs, different hash for a different graph, dag_hash stable through a JSON round trip), ::test_the_run_record_is_enough_to_rebuild_the_workflow_on_a_clean_root (a fresh runner on the same root rebuilds the steps, the parameters and a valid topological order), and ::test_a_run_takes_measurements_of_itself (start/finish, compute_seconds, storage_bytes)."
         }
       ],
       "remaining": [
-        "Feature matrix",
-        "Reproduction test"
+        "A remote executor is exercised only by refusing a local-only adapter, not by a live cluster run",
+        "The experiment.json manifest depends on pinneapple_lab.manifest and is written best-effort, so its absence is not a failure"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "dag.TYPES and Step.produces: declared output ports, validated when the workflow is built and enforced on what the step returned",
+        "dag.check_outputs(): a missing or mistyped declared output fails the step where the cause is, with the name of the port",
+        "engine: every adapter's outputs pass through check_outputs() before the step counts as done"
+      ],
+      "tests": {
+        "executed": 17,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "38",
@@ -1484,7 +1586,7 @@
     {
       "id": "39",
       "title": "Continual learning and model lifecycle",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "12",
         "31"
@@ -1493,21 +1595,31 @@
       "acceptance": [
         {
           "criterion": "Drift detection and forgetting assessment with a measured criterion",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "drift was already measured (pinneapple_analysis.uncertainty.drift.assess_drift: accuracy loss, miscalibration, input shift and residual trend against DriftThresholds); the forgetting half is new: pinneapple_core.model_lifecycle.continual computes accuracy, forgetting and backward transfer from the evaluation matrix R[i][j], skipping cells nobody evaluated instead of reading them as zero, and forgot() names the tasks that lost, worst first. tests/test_model_lifecycle.py::test_the_three_measures_are_the_arithmetic_of_the_matrix (checked against arithmetic done by hand), ::test_a_task_nobody_evaluated_is_not_counted_as_forgotten, ::test_a_model_that_gained_on_the_old_task_reports_negative_forgetting, ::test_the_tasks_that_lost_are_named_worst_first"
         },
         {
           "criterion": "Replacement of an approved model requires revalidation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.model_lifecycle.replacement/require_replacement: a candidate must bring its own validation, that validation must be dated and newer than the approval it replaces (or it is the same approval moved onto a different artifact), it must cover every trusted task, and every metric must improve or be within the slack the caller allowed -- with the metric's direction declared, not assumed. The refusal carries every reason. tests/test_model_lifecycle.py::test_the_same_approval_cannot_be_moved_onto_a_different_artifact, ::test_a_candidate_with_no_evidence_at_all_is_refused, ::test_a_candidate_not_measured_on_every_trusted_task_is_refused, ::test_a_metric_with_no_declared_direction_is_refused_rather_than_assumed, ::test_the_refusal_carries_every_reason_and_not_the_first_one"
         }
       ],
       "remaining": [
-        "Forgetting metric",
-        "Promotion policy"
+        "Drift is measured by pinneapple_analysis.uncertainty.drift against its own thresholds; this phase adds the forgetting half and the promotion policy, and does not retune those thresholds"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_core.model_lifecycle.continual: accuracy, forgetting and backward transfer from the evaluation matrix, with unevaluated cells skipped rather than read as zero",
+        "forgot(): the tasks that lost, worst first, with a tolerance that says where a wobble stops being a loss",
+        "replacement()/require_replacement(): a promotion policy about evidence and not about names -- own validation, dated newer than the approval it replaces, covering every trusted task, metrics improving in their declared direction, and every reason listed rather than the first"
+      ],
+      "tests": {
+        "executed": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "40",
@@ -1554,7 +1666,7 @@
     {
       "id": "41",
       "title": "Engineering asset registry",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "18"
       ],
@@ -1577,12 +1689,11 @@
         },
         {
           "criterion": "Every artifact type (geometry, mesh, problem, dataset, model, twin, report) is stored and versioned, not only the solved result",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core.artifact KINDS + the six constructors from_geometry/from_mesh/from_problem/from_dataset/from_twin/from_report, and _coerce dispatching save() on what the object carries; tests/test_artifact_kinds.py (20 tests: each kind round-trips with meta['kind'], an altered files/ member is refused on load, and every kind is reachable without naming its constructor)"
         }
       ],
       "remaining": [
-        "The .ppx container covers a solved result and a model; meshes, datasets, twins and reports are stored by their own packages, so 'the registry' is still a registry of one type",
         "No external storage backend: local directory only"
       ],
       "blockers": [],
@@ -1591,11 +1702,15 @@
         "pinneapple_core.artifact_index: an artifact addressed by content (sha256 of the file), not by filename",
         "dependencies(artifact): what the manifest says the result was built from, as (kind, id, sha256) triples",
         "index(directory) / graph(directory): every .ppx by address, edges resolved only between datasets and models, with artifacts that name no input reported as unlinked rather than guessed",
-        "verify(directory): loads every artifact, so a changed member is refused by the registry and not by a user"
+        "verify(directory): loads every artifact, so a changed member is refused by the registry and not by a user",
+        "pinneapple_core.artifact.KINDS: the eight types the container stores, not only a solved result and a model",
+        "Artifact.files: opaque members (a report's PDF, a geometry's DXF) digested like every array, so verify refuses an altered one",
+        "Artifact.from_geometry / from_mesh / from_problem / from_dataset / from_twin / from_report, and save() dispatching on what the object carries",
+        "A twin is stored as the ids of its parts, never a second copy, so the dependency graph stays honest"
       ],
       "tests": {
-        "executed": 16,
-        "passed": 16,
+        "executed": 20,
+        "passed": 20,
         "failed": 0,
         "skipped": 0
       }

@@ -48,8 +48,8 @@ import numpy as np
 
 from .jsonable import to_jsonable
 
-__all__ = ["SCHEMA", "SCHEMA_FAMILY", "MIGRATIONS", "Compatibility", "compatibility", "EXTENSION", "Artifact",
-           "Report", "save", "load", "verify", "ArtifactError", "UnsupportedSchema", "IntegrityError",
+__all__ = ["SCHEMA", "SCHEMA_FAMILY", "MIGRATIONS", "Compatibility", "compatibility", "EXTENSION", "FILES", "KINDS",
+           "Artifact", "Report", "save", "load", "verify", "ArtifactError", "UnsupportedSchema", "IntegrityError",
            "MissingProvenance"]
 
 SCHEMA = "pinneapple.ppx/1"
@@ -58,6 +58,11 @@ EXTENSION = ".ppx"
 MANIFEST = "manifest.json"
 STATE_MEMBER = "model/state.pt"
 ARRAYS = "arrays/"
+FILES = "files/"
+
+#: The artifact types the registry stores. A solved result and a trained model were the only two; the other six
+#: are the things a study is made of, and each one is addressable by id, hash and version the same way.
+KINDS: tuple[str, ...] = ("solution", "model", "geometry", "mesh", "problem", "dataset", "twin", "report")
 REQUIRED_PROVENANCE = ("source", "created_at", "environment", "git")
 REQUIRED_SECTIONS = ("problem", "units", "solver", "environment", "provenance")
 
@@ -278,6 +283,9 @@ class Artifact:
     validation: list[dict[str, Any]] = field(default_factory=list)
     datasets: list[dict[str, Any]] = field(default_factory=list)
     arrays: dict[str, np.ndarray] = field(default_factory=dict)
+    #: opaque members by name — a report's PDF, a geometry's DXF — carried with the artifact and digested like
+    #: every other member, so an altered file is refused on load exactly as an altered array is
+    files: dict[str, bytes] = field(default_factory=dict)
     model_build: dict[str, Any] | None = None
     model_state: dict[str, Any] | None = None
     reproductions: list[dict[str, Any]] = field(default_factory=list)
@@ -331,7 +339,8 @@ class Artifact:
         """An artifact around a trained model. ``init_kwargs`` are the arguments that rebuild it around the saved
         weights; without them the weights are still stored, but nothing can rebuild the model from the file alone."""
         art = cls(
-            meta={"id": getattr(problem, "name", None), "title": title or type(model).__name__, "created_at": _now()},
+            meta={"id": getattr(problem, "name", None), "title": title or type(model).__name__, "created_at": _now(),
+                  "kind": "model"},
             problem=to_jsonable(problem.to_dict()) if hasattr(problem, "to_dict") else {},
             units=dict(units if units is not None else getattr(problem, "units", {}) or {}),
             solver={"method": "model", "kind": getattr(model, "kind", "neural"), "wall_time_s": None},
@@ -351,6 +360,142 @@ class Artifact:
                                       "rtol": 1e-5, "atol": 1e-7, "needs": "weights"})
         return art
 
+    # -- the six other things a study is made of -----------------------------
+    # A solved result and a trained model were the only two types the container carried. The rest of a study —
+    # the shape, the mesh, the specification, the data, the twin, the report — was stored by whichever package
+    # produced it, so "the registry" was a registry of one type and an artifact could not name its own inputs by
+    # id. Each constructor below records ``meta["kind"]`` so a reader knows what it opened.
+
+    @classmethod
+    def from_geometry(cls, geometry: Any, *, title: str | None = None, kind: str = "cad") -> Artifact:
+        """A shape: its coordinates, its named regions, and any file it was read from."""
+        points = getattr(geometry, "points", None)
+        if points is None:
+            points = getattr(geometry, "vertices", None)
+        if points is None:
+            raise TypeError(
+                f"{type(geometry).__name__} carries no points or vertices, so it has no geometry to store"
+            )
+        art = cls(
+            meta={"id": getattr(geometry, "name", None), "title": title or getattr(geometry, "name", "geometry"),
+                  "created_at": _now(), "kind": "geometry", "geometry_kind": kind},
+            units=dict(getattr(geometry, "units", {}) or {}),
+            environment=_environment(), provenance=_provenance("Artifact.from_geometry"),
+        )
+        art.arrays["points"] = np.asarray(points, dtype=np.float64)
+        regions = getattr(geometry, "regions", None)
+        if regions:
+            art.config["regions"] = to_jsonable(regions)
+        return art
+
+    @classmethod
+    def from_mesh(cls, mesh: Any, *, title: str | None = None) -> Artifact:
+        """A mesh: its points and its connectivity, which is everything a solver needs to be handed it back."""
+        points = getattr(mesh, "points", None)
+        cells = getattr(mesh, "cells", None)
+        if points is None or cells is None:
+            raise TypeError(
+                f"{type(mesh).__name__} carries no points/cells pair; a surface mesh has vertices/faces and is "
+                "stored with from_geometry"
+            )
+        art = cls(
+            meta={"id": getattr(mesh, "name", None), "title": title or type(mesh).__name__, "created_at": _now(),
+                  "kind": "mesh"},
+            environment=_environment(), provenance=_provenance("Artifact.from_mesh"),
+        )
+        art.arrays["points"] = np.asarray(points, dtype=np.float64)
+        art.arrays["cells"] = np.asarray(cells, dtype=np.int64)
+        art.config["n_cells"] = int(len(cells))
+        art.config["dim"] = int(np.asarray(points).shape[1])
+        return art
+
+    @classmethod
+    def from_problem(cls, spec: Any, *, title: str | None = None) -> Artifact:
+        """A specification: the problem as written, before anything was run on it."""
+        art = cls(
+            meta={"id": getattr(spec, "name", None), "title": title or getattr(spec, "name", "problem"),
+                  "created_at": _now(), "kind": "problem"},
+            problem=_as_payload(spec),
+            environment=_environment(), provenance=_provenance("Artifact.from_problem"),
+        )
+        art.config["fields"] = list(getattr(spec, "fields", ()) or ())
+        art.config["coords"] = list(getattr(spec, "coords", ()) or ())
+        return art
+
+    @classmethod
+    def from_dataset(cls, bundle: Any, *, title: str | None = None) -> Artifact:
+        """A dataset: its arrays and its manifest, which is what the bundle already is."""
+        arrays = getattr(bundle, "arrays", None)
+        if arrays is None:
+            raise TypeError(f"{type(bundle).__name__} carries no arrays; a dataset artifact stores the arrays")
+        manifest = getattr(bundle, "manifest", None)
+        art = cls(
+            meta={"id": getattr(manifest, "id", None), "title": title or getattr(manifest, "title", "dataset"),
+                  "created_at": _now(), "kind": "dataset"},
+            datasets=[_as_payload(manifest)] if manifest is not None else [],
+            environment=_environment(), provenance=_provenance("Artifact.from_dataset"),
+        )
+        for name, array in arrays.items():
+            art.arrays[str(name)] = np.asarray(array)
+        return art
+
+    @classmethod
+    def from_twin(cls, twin: Any, *, title: str | None = None) -> Artifact:
+        """A digital twin: its configuration and the ids of the artifacts it is built from.
+
+        The parts are named by id rather than copied, so a twin artifact is a reference and not a second copy of
+        everything it depends on — which is what makes the dependency graph in
+        :mod:`pinneapple_core.artifact_index` an honest one.
+        """
+        config = _as_payload(twin)
+        art = cls(
+            meta={"id": getattr(twin, "name", None), "title": title or getattr(twin, "name", "twin"),
+                  "created_at": _now(), "kind": "twin"},
+            config=config,
+            environment=_environment(), provenance=_provenance("Artifact.from_twin"),
+        )
+        parts = getattr(twin, "parts", None) or getattr(twin, "artifacts", None)
+        if parts:
+            art.datasets = [{"id": str(part), "role": "part"} for part in parts]
+        return art
+
+    @classmethod
+    def from_report(cls, report: Any = None, *, title: str | None = None, name: str = "",
+                    text: str | None = None) -> Artifact:
+        """A report: the file itself, carried as a member and digested like every other one.
+
+        A report is the one artifact whose content is not numbers, and storing it by path would mean the registry
+        points at a file that can change underneath it. It is stored as bytes so ``verify`` can refuse an altered
+        one the same way it refuses an altered array.
+
+        A ``str`` is read as a path, never as content: text that was never written to disk is passed as ``text=``,
+        so a report whose title happens to look like a filename cannot be silently stored as a filename.
+        """
+        import os
+
+        if text is not None:
+            if report is not None:
+                raise TypeError("pass the report as a path or bytes, or as text=, not both")
+            report = text.encode("utf-8")
+            name = name or "report.txt"
+        art = cls(
+            meta={"id": name or (Path(report).name if isinstance(report, (str, os.PathLike)) else "report"),
+                  "title": title or "report", "created_at": _now(), "kind": "report"},
+            environment=_environment(), provenance=_provenance("Artifact.from_report"),
+        )
+        if isinstance(report, (str, os.PathLike)):
+            path = Path(report)
+            if not path.is_file():
+                raise FileNotFoundError(f"{path} is not a file; a report artifact stores a file, its bytes, or text=")
+            art.files[name or path.name] = path.read_bytes()
+        elif isinstance(report, (bytes, bytearray)):
+            art.files[name or "report.bin"] = bytes(report)
+        else:
+            raise TypeError(
+                f"cannot store {type(report).__name__} as a report; pass a path, bytes, or text="
+            )
+        return art
+
     def _probe(self, samples: int, seed: int, solution: Any) -> np.ndarray | None:
         """Probe points inside the problem's bounds (its own grid has the points when the solution is on a grid)."""
         problem = getattr(solution, "problem", None)
@@ -364,17 +509,35 @@ class Artifact:
         return rng.uniform(lo, hi, size=(samples, len(coords)))
 
     # -- model --------------------------------------------------------------
-    def build_model(self) -> Any:
-        """The model, rebuilt from the class and keyword arguments recorded in the file and loaded with the weights."""
+    def build_model(self, *, allow: Sequence[str] | None = None) -> Any:
+        """The model, rebuilt from the class and keyword arguments recorded in the file and loaded with the weights.
+
+        The weights are safe to unpickle (``weights_only=True``), but a file also names the **class to build** and the
+        arguments to build it with, and instantiating whatever a file names is code execution by another route. The
+        rebuild is therefore confined to :data:`pinneapple_core.model_card.REBUILD_PACKAGES` -- this library's own
+        modules and ``torch.nn`` -- and a file naming anything else is refused by name. ``allow`` widens the policy
+        for a caller who has decided to trust a particular file; it is not a default.
+        """
+        from pinneapple_core.model_card import REBUILD_PACKAGES, require_rebuildable
+
         if self.model_state is None:
             raise ArtifactError("this artifact carries no model weights")
         if not self.model_build or ":" not in str(self.model_build.get("class", "")):
             raise ArtifactError("no recipe to rebuild the model: it was saved without init_kwargs")
         module_name, _, class_name = self.model_build["class"].partition(":")
+        require_rebuildable(module_name, class_name,
+                            allow=tuple(allow) if allow is not None else REBUILD_PACKAGES)
         module = importlib.import_module(module_name)
         model = getattr(module, class_name)(**dict(self.model_build.get("init_kwargs") or {}))
         model.load_state_dict(self.model_state)
         return model.eval()
+
+    def card(self) -> Any:
+        """What this file can say about itself: the seven sections of a :class:`~pinneapple_core.model_card.ModelCard`."""
+        from pinneapple_core.model_card import card_from_artifact
+
+        return card_from_artifact(self)
+
 
     def predict(self, x: Any) -> np.ndarray:
         """Run the carried model on ``x`` (numpy in, numpy out)."""
@@ -425,6 +588,8 @@ class Artifact:
             "metrics": self.metrics, "validation": self.validation, "datasets": self.datasets,
             "arrays": {name: {"member": f"{ARRAYS}{name}.npy", "shape": list(np.shape(a)), "dtype": str(np.asarray(a).dtype)}
                        for name, a in self.arrays.items()},
+            "files": {name: {"member": f"{FILES}{name}", "bytes": len(data)}
+                      for name, data in self.files.items()},
             "model": ({"member": STATE_MEMBER, "build": self.model_build,
                        "parameters": int(sum(np.asarray(v).size for v in self.model_state.values()))}
                       if self.model_state is not None else None),
@@ -454,6 +619,21 @@ class Report:
 
 
 # --------------------------------------------------------------------------- reading and writing
+def _as_payload(obj: Any) -> Any:
+    """The JSON-able form of a specification, a manifest or a twin.
+
+    Three shapes reach here and each has its own way out: a pydantic model knows ``model_dump(mode="json")``, a
+    problem spec knows ``to_dict()``, and anything else is walked by :func:`to_jsonable`. Pydantic comes first
+    because a manifest's ``to_dict`` is not guaranteed to exist and its ``model_dump`` is the one the bundle itself
+    writes to ``bundle.json`` — so the artifact and the dataset agree on what the manifest says.
+    """
+    for method, kwargs in (("model_dump", {"mode": "json"}), ("to_dict", {})):
+        dump = getattr(obj, method, None)
+        if callable(dump):
+            return to_jsonable(dump(**kwargs))
+    return to_jsonable(obj)
+
+
 def _coerce(obj: Any, **kwargs: Any) -> Artifact:
     if isinstance(obj, Artifact):
         return obj
@@ -463,7 +643,25 @@ def _coerce(obj: Any, **kwargs: Any) -> Artifact:
     if hasattr(obj, "state_dict"):                                     # a torch module
         keep = ("title", "units", "samples", "seed", "config", "init_kwargs", "problem", "lo", "hi")
         return Artifact.from_model(obj, **{k: v for k, v in kwargs.items() if k in keep})
-    raise TypeError(f"cannot save {type(obj).__name__}: pass an Artifact, a Solution or a torch model")
+    # the six other things a study is made of, dispatched by what they carry rather than by type name, so a
+    # package that grows its own mesh class does not have to be added here
+    if isinstance(obj, (bytes, bytearray, str, os.PathLike)):          # a report, before the duck-typing below:
+        keep = ("title", "name", "text")                               # a Path has .parts and would read as a twin
+        return Artifact.from_report(obj, **{k: v for k, v in kwargs.items() if k in keep})
+    if hasattr(obj, "points") and hasattr(obj, "cells"):
+        return Artifact.from_mesh(obj, **{k: v for k, v in kwargs.items() if k == "title"})
+    if hasattr(obj, "vertices") or (hasattr(obj, "points") and hasattr(obj, "regions")):
+        return Artifact.from_geometry(obj, **{k: v for k, v in kwargs.items() if k == "title"})
+    if hasattr(obj, "pde") and hasattr(obj, "conditions") and hasattr(obj, "coords"):
+        return Artifact.from_problem(obj, **{k: v for k, v in kwargs.items() if k == "title"})
+    if hasattr(obj, "manifest") and hasattr(obj, "arrays"):
+        return Artifact.from_dataset(obj, **{k: v for k, v in kwargs.items() if k == "title"})
+    if hasattr(obj, "parts") or hasattr(obj, "artifacts"):
+        return Artifact.from_twin(obj, **{k: v for k, v in kwargs.items() if k == "title"})
+    raise TypeError(
+        f"cannot save {type(obj).__name__}: pass an Artifact, a Solution, a torch model, a mesh, a geometry, a "
+        "problem spec, a dataset bundle, a twin, or a report path"
+    )
 
 
 def save(artifact: Any, path: str | os.PathLike[str], *, title: str | None = None, units: Mapping[str, str] | None = None,
@@ -471,8 +669,10 @@ def save(artifact: Any, path: str | os.PathLike[str], *, title: str | None = Non
          **kwargs: Any) -> Path:
     """Write ``artifact`` as a ``.ppx`` file and return its path (the extension is added when missing).
 
-    Accepts an :class:`Artifact`, a ``Solution`` from ``pp.solve`` or a torch model; the keyword arguments are what
-    the matching constructor needs (``samples`` stores probe points for the reproduction)."""
+    Accepts an :class:`Artifact`, a ``Solution`` from ``pp.solve``, a torch model, or any of the other six things a
+    study is made of — a mesh, a geometry, a problem spec, a dataset bundle, a twin, a report — dispatched by what
+    the object carries (see :data:`KINDS`); the keyword arguments are what the matching constructor needs
+    (``samples`` stores probe points for the reproduction)."""
     art = _coerce(artifact, title=title, units=units, samples=samples, seed=seed, init_kwargs=init_kwargs, config=config,
                   **{k: v for k, v in kwargs.items() if k in ("validation", "metrics", "problem", "lo", "hi")})
     if not art.provenance:
@@ -493,6 +693,8 @@ def save(artifact: Any, path: str | os.PathLike[str], *, title: str | None = Non
         buf = io.BytesIO()
         torch.save(art.model_state, buf)
         members[STATE_MEMBER] = buf.getvalue()
+    for name, data in art.files.items():
+        members[f"{FILES}{name}"] = bytes(data)
     integrity = {m: {"sha256": _sha256(data), "bytes": len(data)} for m, data in sorted(members.items())}
     manifest = art.to_manifest(integrity)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -597,14 +799,30 @@ def load(path: str | os.PathLike[str], *, verify: bool = True, strict: bool = Tr
     if manifest.get("model"):
         import torch
 
-        model_state = torch.load(io.BytesIO(members[manifest["model"]["member"]]), weights_only=True)
-        model_state = model_state if isinstance(model_state, Mapping) else model_state.state_dict()
+        member = manifest["model"]["member"]
+        # ``weights_only=True`` is the guard against a state dict that executes code; what it returns, though, is not
+        # guaranteed to be a state dict at all -- a crafted member can unpickle to a plain value. Saying so here keeps
+        # the failure at the boundary of the file, with the reason, instead of an AttributeError from further in.
+        model_state = torch.load(io.BytesIO(members[member]), weights_only=True)
+        if not isinstance(model_state, Mapping):
+            if not hasattr(model_state, "state_dict"):
+                raise IntegrityError(f"{member} does not hold a state dict: it unpickled to "
+                                     f"{type(model_state).__name__}, and nothing can be rebuilt from that")
+            model_state = model_state.state_dict()
+        not_tensors = [str(name) for name, value in model_state.items() if not hasattr(value, "numel")]
+        if not_tensors:
+            raise IntegrityError(f"{member} carries {len(not_tensors)} entr(y/ies) that are not tensors "
+                                 f"({', '.join(not_tensors[:4])}): a state dict is weights, not values")
     art = Artifact(
-        meta={k: manifest[k] for k in ("id", "title", "description", "created_at", "tags", "references") if k in manifest},
+        meta={k: manifest[k] for k in ("id", "title", "description", "created_at", "tags", "references", "kind",
+                                       "geometry_kind") if k in manifest},
         problem=manifest.get("problem") or {}, units=manifest.get("units") or {},
         solver=manifest.get("solver") or {}, config=manifest.get("config") or {},
         metrics=manifest.get("metrics") or [], validation=manifest.get("validation") or [],
         datasets=manifest.get("datasets") or [], arrays=arrays,
+        files={name: members[info.get("member") or f"{FILES}{name}"]
+               for name, info in (manifest.get("files") or {}).items()
+               if (info.get("member") or f"{FILES}{name}") in members},
         model_build=(manifest.get("model") or {}).get("build"), model_state=model_state,
         reproductions=manifest.get("reproductions") or [],
         environment=manifest.get("environment") or {}, provenance=manifest.get("provenance") or {},

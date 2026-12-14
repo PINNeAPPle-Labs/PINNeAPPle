@@ -371,10 +371,15 @@ class DesignProblem:
     evaluator: Evaluator
     description: str = ""
     notes: list[str] = field(default_factory=list)
+    #: What the shop floor can make, as rules on the design vector. They are folded into ``G`` and into ``feasible``
+    #: exactly like an output limit: a design nobody can build is not on the front, however good its numbers are.
+    manufacturing: Any = None
 
     def __post_init__(self):
         if not self.objectives:
             raise ValueError("a design problem needs at least one objective")
+        if self.manufacturing is not None:
+            self.manufacturing.check(self.space)
         outs = set(self.evaluator.outputs)
         if outs:
             missing = [o.name for o in self.objectives if o.name not in outs]
@@ -393,7 +398,7 @@ class DesignProblem:
         if outs:
             cons = [c for c in cons if c.name in outs]
         return DesignProblem(self.name, self.space, self.objectives, cons, evaluator, self.description,
-                             list(self.notes))
+                             list(self.notes), self.manufacturing)
 
     def objective_matrix(self, Y: Mapping[str, np.ndarray]) -> np.ndarray:
         cols = [np.asarray(Y[o.name], dtype=float) * (1 if o.sense == "min" else -1) for o in self.objectives]
@@ -411,6 +416,9 @@ class DesignProblem:
         F = self.objective_matrix(Y)
         F = np.where(np.isfinite(F), F, np.inf)
         G = self.violations(Y, n)
+        if self.manufacturing is not None:
+            made = self.manufacturing.violations(X, list(self.space.names))
+            G = np.hstack([G, made]) if G.size else made
         valid = np.asarray(Y.get(VALID, np.ones(n, bool)), dtype=bool)
         feasible = valid & np.all(G <= 0, 1) & np.all(np.isfinite(F), 1)
         return Evaluations(X.copy(), {k: np.asarray(v, dtype=float) for k, v in Y.items()}, F, G, feasible,
@@ -427,6 +435,7 @@ class DesignProblem:
         return {"name": self.name, "description": self.description, "space": self.space.to_dict(),
                 "objectives": [asdict(o) for o in self.objectives],
                 "constraints": [asdict(c) for c in self.constraints], "evaluator": self.evaluator.info(),
+                "manufacturing": None if self.manufacturing is None else self.manufacturing.to_dict(),
                 "notes": list(self.notes)}
 
 

@@ -12,12 +12,15 @@ anything runs::
 """
 from .cases import CASES, CoupledCase, bimetal_strip, conjugate_channel, joule_wire
 from .coupling import (
+           CouplingNotConverged,
            Participant,
+           convergence,
            coupling_strength,
            gauss_seidel,
            monolithic,
            one_way,
            recommend_strategy,
+           require_converged,
 )
 from .schema import (
            COUPLINGS,
@@ -37,11 +40,14 @@ from .schema import (
            from_json,
            from_yaml,
 )
+from .transfer import MEASURES, Transfer, check, transfer_1d, transfer_2d
 from .workflow import multiphysics_workflow, residual_table
 
-__all__ = ["CASES", "CoupledCase", "Participant", "bimetal_strip", "conjugate_channel", "coupling_strength",
-           "gauss_seidel", "joule_wire", "monolithic", "multiphysics_workflow", "one_way", "recommend_strategy",
-           "residual_table",
+__all__ = ["CASES", "CoupledCase", "CouplingNotConverged", "Participant", "bimetal_strip", "conjugate_channel",
+           "convergence", "coupling_strength", "gauss_seidel", "joule_wire", "monolithic", "multiphysics_workflow",
+           "one_way", "recommend_strategy", "require_converged", "residual_table",
+           # the conservative interface transfer
+           "MEASURES", "Transfer", "check", "transfer_1d", "transfer_2d",
            # the declarative schema (#2137)
            "COUPLINGS", "EQUATIONS", "FIELDS", "SCHEMA", "Coupling", "Domain", "Equation", "Material",
            "MultiphysicsProblem", "Observable", "SchemaError", "UnsupportedCoupling", "example",

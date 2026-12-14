@@ -57,10 +57,13 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
     curve_counts = _per_case([cases[c][SUPPORTS["curve"]] for c in cases])
     os.makedirs(entry_dir, exist_ok=True)
 
+    entry = {"schema": "fluidsbench-airfrans-entry-v1", "submission_id": submission_id,
+             "split_id": split_id, "force_prediction_source": "field_integrated"}
+    if submitted_at:
+        # the released validator refuses unknown keys, so the field appears only when it carries a date
+        entry["submitted_at"] = submitted_at
     with open(os.path.join(entry_dir, "entry.json"), "w") as handle:
-        json.dump({"schema": "fluidsbench-airfrans-entry-v1", "submission_id": submission_id,
-                   "split_id": split_id, "force_prediction_source": "field_integrated",
-                   "submitted_at": submitted_at}, handle, indent=1)
+        json.dump(entry, handle, indent=1)
 
     ordered = _split_order(split_file, cases)
     with open(os.path.join(entry_dir, "discretization-cases.jsonl"), "w") as handle:

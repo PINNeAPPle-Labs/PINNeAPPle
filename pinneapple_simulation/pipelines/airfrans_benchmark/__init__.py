@@ -41,9 +41,11 @@ from .operator import (
                     OperatorSpec,
                     contour_segments,
                     predict_operator,
+                    prior_sidecar,
                     segment_tokens,
                     source_vortex_velocity,
                     train_operator,
+                    write_priors,
 )
 from .panel import (
                     PANEL_CHANNELS,
@@ -96,4 +98,4 @@ __all__ = ["CampaignSpec", "campaign_from_dict", "run_campaign", "STAGES",
            "curve_coefficients", "curve_projection", "curve_features", "surface_rank",
            "flat_plate_slope", "clip_wall_gradients",
            "OperatorSpec", "BoundaryOperator", "contour_segments", "segment_tokens", "source_vortex_velocity",
-           "train_operator", "predict_operator"]
+           "train_operator", "predict_operator", "write_priors", "prior_sidecar"]

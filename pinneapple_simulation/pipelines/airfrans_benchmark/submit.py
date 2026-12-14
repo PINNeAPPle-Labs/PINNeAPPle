@@ -59,11 +59,12 @@ class OfficialToolchain:
         return step
 
     def _airfrans(self, name: str, *args: str) -> Step:
-        return self._run(name, os.path.join("scripts", "airfrans.py"), *args)
+        """Run one of the benchmark's AirfRANS subcommands; ``name`` is the subcommand token the tool expects."""
+        return self._run(name, os.path.join("scripts", "airfrans.py"), name, *args)
 
     # ------------------------------------------------------------------ the workflow
     def fetch_support(self, destination: str, *, archive_dir: str | None = None, offline: bool = False) -> Step:
-        args = ["fetch-support", "--destination", destination]
+        args = ["--destination", destination]
         if archive_dir:
             args += ["--archive-dir", archive_dir]
         if offline:
@@ -75,15 +76,14 @@ class OfficialToolchain:
 
     def evaluate_entry(self, entry: str, dataset_root: str, support_root: str, output: str,
                        resume: bool = True) -> Step:
-        args = ["evaluate-entry", entry, "--dataset-root", dataset_root, "--support-root", support_root,
-                "--output", output]
+        args = [entry, "--dataset-root", dataset_root, "--support-root", support_root, "--output", output]
         if resume:
             args.append("--resume")
         return self._airfrans("evaluate-entry", *args)
 
     def package(self, evaluation_root: str, config: str, discretization_cases: str, output: str,
                 checkpoint: str | None = None) -> Step:
-        args = ["package", "--evaluation-root", evaluation_root, "--config", config,
+        args = ["--evaluation-root", evaluation_root, "--config", config,
                 "--discretization-cases", discretization_cases, "--output", output]
         if checkpoint:
             args += ["--checkpoint", f"weights={checkpoint}"]

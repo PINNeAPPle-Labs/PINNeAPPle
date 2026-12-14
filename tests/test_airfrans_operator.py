@@ -147,3 +147,23 @@ def test_training_and_prediction_write_weights_and_the_four_native_arrays(tmp_pa
         assert data["velocity"].shape == (600, 2) and data["pressure"].shape == (600,)
         assert data["internal_points"].shape == (600, 2) and data["airfoil_points"].shape == (64, 2)
         assert np.isfinite(data["velocity"]).all() and np.isfinite(data["pressure"]).all()
+
+
+def test_the_prior_sidecar_is_written_once_and_read_back_unchanged(tmp_path):
+    from pinneapple_simulation.pipelines.airfrans_benchmark import panel_prior
+    from pinneapple_simulation.pipelines.airfrans_benchmark.operator import _case_inputs
+
+    root = tmp_path / "store"
+    root.mkdir()
+    names = _write_store(str(root))
+    spec = op.OperatorSpec(panels=32)
+    record = op.write_priors(str(root), names, spec, parallel=1)
+    assert record["written"] == len(names) and not record["failures"]
+    assert all(os.path.exists(op.prior_sidecar(str(root), name)) for name in names)
+    again = op.write_priors(str(root), names, spec, parallel=1)      # a second call reuses what exists
+    assert again["written"] == len(names)
+    with np.load(root / f"{names[0]}.npz") as data:
+        features, airfoil = np.asarray(data["features"], float), np.asarray(data["airfoil_points"], float)
+    direct = panel_prior(features, airfoil, panels=32, wall_clearance=spec.wall_clearance)
+    cached = _case_inputs(str(root), names[0], spec)["prior"]
+    assert np.allclose(cached, direct, atol=1e-6)

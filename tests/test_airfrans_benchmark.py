@@ -818,3 +818,34 @@ def test_the_shape_correction_is_the_variation_and_not_the_level():
     assert channel.std() > 0.05, "and it must vary along the chord, or it multiplies the law by a constant"
 
 
+
+
+def test_the_toolchain_puts_the_subcommand_on_the_command_line(monkeypatch, tmp_path):
+    """Every step must carry the benchmark CLI's own subcommand token, or argparse reads the entry as the command."""
+    import subprocess
+
+    from pinneapple_simulation.pipelines.airfrans_benchmark import OfficialToolchain
+
+    seen = []
+
+    class Done:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(command, **kwargs):
+        seen.append(command)
+        return Done()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    toolchain = OfficialToolchain(str(tmp_path), python="python3")
+    toolchain.fetch_support(str(tmp_path / "support"), offline=True)
+    toolchain.validate_entry(str(tmp_path / "entry"), str(tmp_path / "data"), str(tmp_path / "support"))
+    toolchain.evaluate_entry(str(tmp_path / "entry"), str(tmp_path / "data"), str(tmp_path / "support"),
+                             str(tmp_path / "work"), resume=False)
+    toolchain.package(str(tmp_path / "work"), str(tmp_path / "config.json"), str(tmp_path / "cases.jsonl"),
+                      str(tmp_path / "out"))
+    toolchain.verify_package(str(tmp_path / "out"))
+    names = [command[2] for command in seen]
+    assert names == ["fetch-support", "validate-entry", "evaluate-entry", "package", "verify-package"]
+    assert all(command[1].endswith("airfrans.py") for command in seen)

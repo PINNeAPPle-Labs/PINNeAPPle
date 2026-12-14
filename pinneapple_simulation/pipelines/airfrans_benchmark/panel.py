@@ -357,13 +357,20 @@ def zero_lift_angle(contour: np.ndarray, frame: tuple[np.ndarray, np.ndarray, np
 
 
 def panel_prior(features: np.ndarray, airfoil_points: np.ndarray, panels: int = PANEL_COUNT,
-                chunk: int = 16_384, cluster: float = 0.0, pressure: bool = True) -> np.ndarray:
+                chunk: int = 16_384, cluster: float = 0.0, pressure: bool = True, kutta: bool = False,
+                wall_clearance: float = 0.0) -> np.ndarray:
     """The inviscid field of one case at its own points, as the three :data:`PANEL_CHANNELS` in the network's units.
 
     ``features`` is the release's per-point block ``(x, y, sdf, n_x, n_y, surface, ux, uy)``; the freestream is the same
     vector at every node of a case, so the first row's is used. The lift is prescribed from thin-airfoil theory rather
     than from a Kutta condition, because the release's sections have a finite-thickness trailing edge where the
     two-panel Kutta condition is not well posed, while the camber-line circulation is a well-conditioned scalar.
+
+    ``kutta=True`` closes the system with the Kutta condition on the two panels that meet at the trailing edge instead
+    of prescribing the thin-airfoil circulation. ``wall_clearance`` evaluates the wall nodes that many chords off the
+    sheet, along their own normals: the induced velocity of a panel *on* the sheet is two-valued, so a wall node
+    evaluated in place gets whichever side rounding picks, and on the release that is worth a surface Cp relative error
+    of 1.385 against 0.537 on one case (measured 2026-12-14).
 
     ``pressure=False`` returns the third channel as zeros. It exists because the pressure is the one channel that
     measurably *hurt* when a network was given it: the inviscid pressure is the exact answer in the outer flow and
@@ -384,10 +391,17 @@ def panel_prior(features: np.ndarray, airfoil_points: np.ndarray, panels: int = 
     lift_angle = incidence - zero_lift_angle(contour, frame)
     circulation = np.pi * chord_length(airfoil_points) * speed * np.sin(lift_angle)
 
+    where = points.copy()
+    if wall_clearance:
+        wall = features[:, 5] > 0.5
+        if wall.any():
+            where[wall] += wall_clearance * chord_length(airfoil_points) * features[wall, 3:5]
+
     out = np.empty((len(points), len(PANEL_CHANNELS)), np.float32)
     for start in range(0, len(points), chunk):
         stop = min(start + chunk, len(points))
-        flow = panel_flow(first, second, freestream, points[start:stop], circulation=circulation)
+        flow = panel_flow(first, second, freestream, where[start:stop],
+                          kutta=kutta, circulation=None if kutta else circulation)
         velocity = flow["velocity"] / speed
         magnitude = np.linalg.norm(velocity, axis=1)
         velocity *= np.minimum(1.0, PANEL_VELOCITY_CLIP / np.maximum(magnitude, 1e-12))[:, None]

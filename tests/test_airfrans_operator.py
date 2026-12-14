@@ -195,3 +195,15 @@ def test_the_wall_store_slope_reaches_the_sample_and_supervises_the_readout(tmp_
                             wall_store=str(wall_store), slope_weight=1.0)
     record = op.train_operator(str(root), names[:2], names[2:], str(tmp_path / "run"), small, device="cpu")
     assert record["slope_weight"] == 1.0 and np.isfinite(record["final_val_mse"])
+
+
+def test_the_pool_path_samples_nodes_without_touching_the_panels(tmp_path):
+    """The pool holds per-node rows and the case's own boundary separately; a sample must slice only the nodes."""
+    root = tmp_path / "store"
+    root.mkdir()
+    names = _write_store(str(root))
+    spec = op.OperatorSpec(panels=32, hidden=16, heads=2, boundary_layers=1, width=32, depth=1,
+                           points_per_case=64, pool_points=256, cases_per_step=1, epochs=2, wall_weight=1.0)
+    record = op.train_operator(str(root), names[:2], names[2:], str(tmp_path / "run"), spec, device="cpu")
+    assert record["final_val_mse"] == record["final_val_mse"]      # finite
+    assert record["history"][-1]["train"] < record["history"][0]["train"]

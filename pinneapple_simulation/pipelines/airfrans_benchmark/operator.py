@@ -63,6 +63,7 @@ class OperatorSpec:
     width: int = 256
     depth: int = 3
     points_per_case: int = 8192
+    pool_points: int = 0
     cases_per_step: int = 2
     epochs: int = 40
     learning_rate: float = 1e-3
@@ -268,6 +269,12 @@ def write_priors(store: str, case_ids: Sequence[str], spec: OperatorSpec | None 
 BATCH_KEYS = ("tokens", "query", "prior", "points", "first", "second", "freestream", "target", "weight", "slope",
               "wall")
 
+#: the keys that are per *node* (everything else in :data:`BATCH_KEYS` is per case or per panel and is never sampled)
+NODE_KEYS = ("query", "prior", "points", "target", "weight", "slope", "wall")
+
+#: the keys that describe the case itself: its boundary, its freestream, its panel endpoints
+CASE_KEYS = ("tokens", "first", "second", "freestream")
+
 
 def _case_inputs(store: str, case_id: str, spec: OperatorSpec,
                  indices: np.ndarray | None = None) -> dict[str, Any]:
@@ -367,6 +374,18 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
                                                           eta_min=spec.learning_rate / 50)
     validation = [_to_device(_case_inputs(store, case_id, spec, indices=_even_indices(store, case_id, 2048)), device)
                   for case_id in list(val_ids)[:4]]
+    # the store is compressed, and re-inflating every case on every epoch is most of a step: a fixed pool per case,
+    # built once, turns the epoch into a sampling from memory (``pool_points`` rows a case, resampled each step)
+    pools = {}
+    if spec.pool_points:
+        for case_id in train_ids:
+            with np.load(os.path.join(store, f"{case_id}.npz")) as data:
+                features = data["features"]
+            take = sample_indices(features, spec.pool_points, rng, spec.wall_fraction)
+            item = _case_inputs(store, case_id, spec, indices=take)
+            pools[case_id] = {"nodes": {key: item[key] for key in NODE_KEYS},
+                              "case": {key: item[key] for key in CASE_KEYS}}
+
     started, history = time.time(), []
     for epoch in range(1, spec.epochs + 1):
         model.train()
@@ -375,10 +394,18 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
         optimizer.zero_grad(set_to_none=True)
         for position, index in enumerate(order, 1):
             case_id = train_ids[index]
-            with np.load(os.path.join(store, f"{case_id}.npz")) as data:
-                features = data["features"]
-            take = sample_indices(features, spec.points_per_case, rng, spec.wall_fraction)
-            batch = case_tensors(store, case_id, spec, indices=take, device=device)
+            if pools:
+                pool = pools[case_id]
+                rows = np.sort(rng.choice(len(pool["nodes"]["query"]),
+                                          size=min(spec.points_per_case, len(pool["nodes"]["query"])),
+                                          replace=False))
+                batch = _to_device({**pool["case"], **{key: value[rows] for key, value in pool["nodes"].items()}},
+                                   device)
+            else:
+                with np.load(os.path.join(store, f"{case_id}.npz")) as data:
+                    features = data["features"]
+                take = sample_indices(features, spec.points_per_case, rng, spec.wall_fraction)
+                batch = case_tensors(store, case_id, spec, indices=take, device=device)
             loss = _loss(model, batch) / spec.cases_per_step
             loss.backward()
             running += float(loss.detach()) * spec.cases_per_step

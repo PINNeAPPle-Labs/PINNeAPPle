@@ -26,6 +26,7 @@ import json
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -263,6 +264,190 @@ def from_torch(module: Any, *, input_names: Sequence[str], output_names: Sequenc
     # A cell used as a stateful model is only reachable through step(); a stateless module through predict().
     return PhysicsModel(None if state_names else predict, contract=contract,
                         jacobian=None if state_names else jacobian, step=step)
+
+
+class UnsafeArtifact(RuntimeError):
+    """The artifact would have to be deserialised in a way that runs its author's code."""
+
+
+SAFE_ARTIFACTS: tuple[str, ...] = (".onnx", ".pt", ".pth", ".ckpt")
+
+
+def require_safe_artifact(path: str | Path, *, max_mb: float = 512.0) -> dict[str, Any]:
+    """Open a model file without running anything it contains, and say what is inside.
+
+    Two formats, two rules, and both are the safe one rather than the convenient one:
+
+    ``.onnx`` is a protobuf. It is parsed and checked by ``onnx.checker`` **without** loading an inference
+    session, so a graph whose structure is invalid is refused before anything executes it, and an operator set
+    the checker does not know is reported by name.
+
+    ``.pt``/``.pth``/``.ckpt`` are pickles. ``torch.load(..., weights_only=True)`` refuses a payload that is not
+    plain tensors and primitives, which is exactly the payload that would run code on load; the refusal is
+    surfaced as :class:`UnsafeArtifact` here rather than left as a warning that a caller can swallow.
+
+    A suffix this module does not know is refused -- an unknown artifact is not a safe one.
+    """
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(str(p))
+    size_mb = p.stat().st_size / (1024 * 1024)
+    if size_mb > max_mb:
+        raise UnsafeArtifact(f"{p.name} is {size_mb:.0f} MB, over the {max_mb:g} MB this loader will open")
+    suffix = p.suffix.lower()
+    if suffix not in SAFE_ARTIFACTS:
+        raise UnsafeArtifact(f"{p.suffix or 'no suffix'} is not a model format this loader opens "
+                             f"({', '.join(SAFE_ARTIFACTS)}): an unknown artifact is not a safe one")
+    if suffix == ".onnx":
+        try:
+            import onnx
+        except ImportError as exc:  # pragma: no cover - depends on the environment
+            raise ImportError("checking an ONNX artifact needs onnx: pip install onnx") from exc
+        try:
+            model = onnx.load(str(p), load_external_data=False)
+            onnx.checker.check_model(model)
+        except Exception as exc:  # noqa: BLE001 - an invalid graph is the finding
+            raise UnsafeArtifact(f"onnx.checker refused {p.name}: {str(exc)[:200]}") from exc
+        return {"format": "onnx", "size_mb": size_mb, "nodes": len(model.graph.node),
+                "opset": [int(o.version) for o in model.opset_import],
+                "inputs": [i.name for i in model.graph.input], "outputs": [o.name for o in model.graph.output]}
+    try:
+        import torch
+    except ImportError as exc:  # pragma: no cover - depends on the environment
+        raise ImportError("checking a torch checkpoint needs torch") from exc
+    try:
+        state = torch.load(str(p), map_location="cpu", weights_only=True)
+    except Exception as exc:  # noqa: BLE001 - an unpickling refusal is the point of the call
+        raise UnsafeArtifact(f"torch refused {p.name} as an unweighted pickle ({type(exc).__name__}); "
+                             "this loader never falls back to weights_only=False") from exc
+    tensors = state.get("state_dict", state) if isinstance(state, dict) else {}
+    return {"format": "torch", "size_mb": size_mb, "tensors": len(tensors),
+            "parameters": int(sum(v.numel() for v in tensors.values() if hasattr(v, "numel")))}
+
+
+def from_onnx_file(path: str | Path, *, input_names: Sequence[str], output_names: Sequence[str],
+                   units: Mapping[str, str] | None = None, source: str = "") -> PhysicsModel:
+    """An ONNX file, checked before it is loaded: an invalid graph never reaches onnxruntime."""
+    require_safe_artifact(path)
+    return from_onnx(Path(path).read_bytes(), input_names=input_names, output_names=output_names,
+                     units=units, source=source or str(path))
+
+
+def from_sklearn(estimator: Any, *, input_names: Sequence[str], output_names: Sequence[str],
+                 units: Mapping[str, str] | None = None, source: str = "") -> PhysicsModel:
+    """A fitted scikit-learn estimator: ``predict`` is the call, the gradient is central differences.
+
+    The estimator is not inspected for a ``jacobian`` it does not have; a linear model could supply one, but
+    claiming an analytic derivative here would be a promise this adapter cannot keep for the next estimator.
+    """
+    if not hasattr(estimator, "predict"):
+        raise TypeError(f"{type(estimator).__name__} has no predict(): it is not a fitted estimator")
+
+    def predict(x: np.ndarray) -> np.ndarray:
+        out = np.asarray(estimator.predict(np.asarray(x, dtype=float)), dtype=float)
+        return out.reshape(len(x), -1)
+
+    contract = ModelContract(input_names=tuple(input_names), output_names=tuple(output_names),
+                             units=dict(units or {}), framework="sklearn",
+                             gradient_source="finite differences", source=source)
+    return PhysicsModel(predict, contract=contract)
+
+
+def from_xgboost(model: Any, *, input_names: Sequence[str], output_names: Sequence[str],
+                 units: Mapping[str, str] | None = None, source: str = "") -> PhysicsModel:
+    """A trained XGBoost booster or sklearn-API wrapper. A tree ensemble is differentiable in no useful sense:
+    the adapter says so instead of handing back a difference quotient labelled analytic."""
+    if not hasattr(model, "predict"):
+        raise TypeError(f"{type(model).__name__} has no predict(): it is not a trained booster")
+
+    def predict(x: np.ndarray) -> np.ndarray:
+        features = np.asarray(x, dtype=np.float32)
+        # the sklearn-API wrapper takes an array; a raw Booster takes a DMatrix. Which one is being held is a
+        # property of the object, so it is asked rather than guessed from the version of the library.
+        if hasattr(model, "get_booster"):
+            raw = model.predict(features)
+        else:
+            import xgboost as xgb
+
+            raw = model.predict(xgb.DMatrix(features))
+        return np.asarray(raw, dtype=float).reshape(len(x), -1)
+
+    contract = ModelContract(input_names=tuple(input_names), output_names=tuple(output_names),
+                             units=dict(units or {}), framework="xgboost",
+                             gradient_source="finite differences", source=source)
+    return PhysicsModel(predict, contract=contract)
+
+
+def from_keras(model: Any, *, input_names: Sequence[str], output_names: Sequence[str],
+               units: Mapping[str, str] | None = None, source: str = "") -> PhysicsModel:
+    """A TensorFlow/Keras model: ``predict`` batches, and the Jacobian comes from ``tf.GradientTape``.
+
+    The graph is differentiable by construction, so the contract says ``analytic`` -- and the checks then test
+    it against finite differences, which is how a claim of an analytic derivative earns the word.
+
+    Keras runs in float32 by default, and a finite difference at 1e-6 is below what float32 resolves near a
+    value of order one: probe with ``check_model(model, x, step=1e-3)`` and the difference quotient is
+    meaningful again.
+    """
+    import tensorflow as tf
+
+    def _call(x: np.ndarray):
+        return model(tf.convert_to_tensor(np.asarray(x, dtype=np.float32)), training=False)
+
+    def predict(x: np.ndarray) -> np.ndarray:
+        out = _call(x)
+        return np.asarray(out, dtype=float).reshape(len(x), -1)
+
+    def jacobian(x: np.ndarray) -> np.ndarray:
+        x = np.asarray(x, dtype=float)
+        rows = []
+        for point in x:
+            with tf.GradientTape() as tape:
+                t = tf.convert_to_tensor(point.reshape(1, -1), dtype=tf.float32)
+                tape.watch(t)
+                y = model(t, training=False)
+            j = tape.jacobian(y, t)
+            rows.append(np.asarray(j, dtype=float).reshape(np.asarray(y).size, -1))
+        return np.stack(rows)
+
+    contract = ModelContract(input_names=tuple(input_names), output_names=tuple(output_names),
+                             units=dict(units or {}), framework="tensorflow",
+                             gradient_source="analytic", source=source)
+    return PhysicsModel(predict, contract=contract, jacobian=jacobian)
+
+
+def from_jax(fn: Any, *, input_names: Sequence[str], output_names: Sequence[str],
+             units: Mapping[str, str] | None = None, source: str = "") -> PhysicsModel:
+    """One JAX point function, ``(d,) -> (m,)``: ``predict`` is ``vmap(fn)`` and the Jacobian is
+    ``vmap(jacfwd(fn))``.
+
+    The per-point signature is the contract because ``jacfwd`` of a batched function differentiates the batch as
+    well, which is a different matrix and a silent one. ``jax.jit`` is applied to the prediction, not to the
+    Jacobian, whose shape depends on the input.
+
+    JAX is float32 unless ``jax_enable_x64`` is set, so the same caveat as the Keras adapter applies: probe
+    with ``step=1e-3`` rather than the default 1e-6.
+    """
+    import jax
+    import jax.numpy as jnp
+
+    batched = jax.jit(jax.vmap(lambda point: fn(point)))
+
+    def predict(x: np.ndarray) -> np.ndarray:
+        out = batched(jnp.asarray(np.asarray(x, dtype=float)))
+        return np.asarray(out, dtype=float).reshape(len(x), -1)
+
+    def jacobian(x: np.ndarray) -> np.ndarray:
+        points = jnp.asarray(np.asarray(x, dtype=float))
+        return np.asarray(jax.vmap(jax.jacfwd(fn))(points), dtype=float)
+
+    contract = ModelContract(input_names=tuple(input_names), output_names=tuple(output_names),
+                             units=dict(units or {}), framework="jax", gradient_source="analytic", source=source)
+    return PhysicsModel(predict, contract=contract, jacobian=jacobian)
+
+
+
+FRAMEWORKS: tuple[str, ...] = ("callable", "torch", "sklearn", "xgboost", "tensorflow", "jax", "onnx", "remote")
 
 
 def from_onnx(data: bytes, *, input_names: Sequence[str], output_names: Sequence[str],

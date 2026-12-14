@@ -251,3 +251,82 @@ def surrogate_assisted(problem: DesignProblem, reference: Evaluator, *, outputs:
     notes = [f"{len(data)} reference evaluations ({n_initial} initial + {rounds} rounds x up to {n_verify})",
              "held-out error = surrogate prediction vs reference at designs the surrogate had not been trained on"]
     return ActiveLearningResult(problem, data, log, final, rep, time.perf_counter() - t0, notes)
+
+
+# ---------------------------------------------------------------------------------------------- the selected design
+class SelectionRefused(RuntimeError):
+    """No candidate the surrogate proposed survived the reference, so there is nothing to select."""
+
+    def __init__(self, reasons: list[str]) -> None:
+        self.reasons = list(reasons)
+        super().__init__("; ".join(self.reasons))
+
+
+@dataclass
+class Selection:
+    """The designs a study may actually report: every one of them measured by the reference, not by the surrogate.
+
+    ``designs`` carries the **reference's** outputs and the surrogate's prediction beside them, so the gap between the
+    two is visible on the answer itself; ``rejected`` carries the ones the reference refused, with what it said.
+    """
+
+    designs: list[dict[str, Any]] = field(default_factory=list)
+    rejected: list[dict[str, Any]] = field(default_factory=list)
+    report: VerificationReport | None = None
+
+    @property
+    def confirmed(self) -> bool:
+        return bool(self.designs)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"designs": self.designs, "rejected": self.rejected,
+                "errors": dict(self.report.errors) if self.report else {},
+                "n_selected": len(self.designs), "n_rejected": len(self.rejected)}
+
+
+def select_verified(problem: DesignProblem, ev: Evaluations, reference: Evaluator, *,
+                    n: int = 3, front: Sequence[int] | None = None,
+                    reference_problem: DesignProblem | None = None) -> Selection:
+    """Pick ``n`` designs spread along the front and keep only the ones the reference confirms.
+
+    This is the step that makes "the selected design" mean something. The surrogate proposes candidates, the reference
+    measures them, and a candidate is in the answer only if the **reference** found it feasible — the surrogate's own
+    verdict, and its own values, are carried beside it and never instead of it. A design the reference rejected is
+    reported with the reason it gave, and a run where the reference failed on every candidate selects nothing rather
+    than falling back to what the surrogate liked.
+    """
+    names = list(problem.space.names)
+    chosen = list(front) if front is not None else select_candidates(ev, ev.pareto(), n)
+    if not chosen:
+        return Selection(report=None)
+    report = verify_candidates(problem, ev, chosen, reference, reference_problem)
+    designs: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    for row in report.rows:
+        design = {name: float(ev.X[row["index"]][i]) for i, name in enumerate(names)}
+        entry = {"params": design, "reference": dict(row.get("reference") or {}),
+                 "surrogate": dict(row.get("surrogate") or {}),
+                 "rel_error": dict(row.get("rel_error") or {}),
+                 "status": row["status"], "makeable": None}
+        manufacturing = getattr(problem, "manufacturing", None)
+        if manufacturing is not None:
+            entry["reasons"] = manufacturing.reasons(design)
+            entry["makeable"] = not entry["reasons"]
+        if row["status"] == "verified":
+            designs.append(entry)
+        else:
+            entry["why"] = (row.get("message") or ("the reference found this design infeasible"
+                                                   if row["status"] == "rejected by reference"
+                                                   else "the reference did not produce a finite answer"))
+            rejected.append(entry)
+    return Selection(designs=designs, rejected=rejected, report=report)
+
+
+def require_verified(problem: DesignProblem, ev: Evaluations, reference: Evaluator, **kwargs: Any) -> Selection:
+    """The selection, or a refusal naming why nothing survived — never the surrogate's answer as a fallback."""
+    selection = select_verified(problem, ev, reference, **kwargs)
+    if not selection.confirmed:
+        reasons = [f"{row['params']}: {row['why']}" for row in selection.rejected] or \
+                  ["no candidate was proposed: the front was empty"]
+        raise SelectionRefused(reasons)
+    return selection

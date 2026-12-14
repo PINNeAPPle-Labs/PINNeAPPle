@@ -992,7 +992,7 @@
     {
       "id": "24",
       "title": "Inverse design and optimization",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "23",
         "35"
@@ -1001,21 +1001,32 @@
       "acceptance": [
         {
           "criterion": "A selected design is revalidated against an independent reference, not the surrogate that proposed it",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design.design_optimizer.verify.select_verified/require_verified: the front proposes candidates, the reference measures them, and a candidate is in the answer only if the reference found it feasible; the entry carries the reference's outputs beside the surrogate's and their relative error, and a run where the reference failed selects nothing rather than falling back. tests/test_inverse_design.py::test_a_selected_design_carries_the_references_numbers_and_not_the_surrogates, ::test_every_selected_design_was_measured_by_the_reference, ::test_a_design_the_reference_rejects_is_reported_with_what_it_said, ::test_a_reference_that_fails_selects_nothing_and_never_falls_back_to_the_surrogate, ::test_the_selection_carries_the_held_out_error_of_the_surrogate"
         },
         {
           "criterion": "Manufacturing constraints participate in feasibility",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design.design_optimizer.manufacturing: Rule (minimum/maximum/step/ratio/smoothness) and Manufacturing produce a normalised violation on the design vector, folded into Evaluations.G and therefore into Evaluations.feasible by DesignProblem.record -- a design that breaks the rule is not feasible whatever its objectives, which is what the older ManufacturabilityConstraint could not do (its satisfied() returned True). tests/test_inverse_design.py::test_a_design_that_cannot_be_built_is_not_feasible_whatever_its_numbers, ::test_without_the_manufacturing_block_the_same_design_is_feasible, ::test_manufacturing_and_an_output_limit_both_have_to_hold, ::test_every_rule_kind_decides_and_says_why, ::test_a_rule_on_a_variable_the_design_space_does_not_vary_is_refused"
         }
       ],
       "remaining": [
-        "Revalidation path",
-        "Constraint contract"
+        "The rules constrain the design vector; a rule that needs the geometry itself (a true draft-angle check on a solid) is out of scope here and is the caller's evaluator to refuse"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_design.design_optimizer.manufacturing: Rule (minimum, maximum, step, ratio, smoothness) and Manufacturing, each producing a normalised violation and a reason in the rule's own words",
+        "DesignProblem.manufacturing: the rules enter Evaluations.G and therefore feasible, so an unmakeable design is not on the front whatever its numbers",
+        "verify.select_verified/require_verified: the answer is the reference's, with the surrogate's prediction and the relative error beside it, and an empty selection rather than a fallback when the reference fails",
+        "SelectionRefused: the failure is named, never hidden behind the surrogate's own verdict"
+      ],
+      "tests": {
+        "executed": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "25",

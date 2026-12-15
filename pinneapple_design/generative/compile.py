@@ -151,6 +151,10 @@ def _measurements(build: Build) -> dict[str, float]:
         out[f"{name}_volume"] = _r(c.volume)
         out[f"{name}_bbox_x"], out[f"{name}_bbox_y"], out[f"{name}_bbox_z"] = (_r(v) for v in c.bbox)
         out[f"{name}_n_solids"] = float(c.n_solids)
+        box = c.shape.BoundingBox()   # the component where it was built, not where it started
+        out[f"{name}_x_min"], out[f"{name}_x_max"] = _r(box.xmin), _r(box.xmax)
+        out[f"{name}_y_min"], out[f"{name}_y_max"] = _r(box.ymin), _r(box.ymax)
+        out[f"{name}_z_min"], out[f"{name}_z_max"] = _r(box.zmin), _r(box.zmax)
     return out
 
 

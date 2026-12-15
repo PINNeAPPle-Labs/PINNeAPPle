@@ -156,24 +156,29 @@ for ax, (label, args, kw, zoom) in zip(axes, [
 save(fig, "05_planar_2d.png", list(axes))
 
 # 6. a generated part as STL (a plate with two holes and a boss), meshed from the STL
-stl = OUT / "bracket.stl"
-import gmsh  # noqa: E402
+def build_bracket(stl):
+    """Write the bracket STL with Gmsh; imported here so the script stays importable without the GPL extra."""
+    import gmsh  # noqa: E402
 
-gmsh.initialize(readConfigFiles=False, interruptible=False)
-gmsh.option.setNumber("General.Verbosity", 0)
-occ = gmsh.model.occ
-plate = occ.addBox(0, 0, 0, 0.12, 0.06, 0.012)
-boss = occ.addCylinder(0.06, 0.03, 0.012, 0, 0, 0.025, 0.014)
-part, _ = occ.fuse([(3, plate)], [(3, boss)])
-holes = [occ.addCylinder(x, 0.03, -0.01, 0, 0, 0.06, 0.007) for x in (0.02, 0.10)] + \
-        [occ.addCylinder(0.06, 0.03, -0.01, 0, 0, 0.06, 0.006)]
-occ.cut(part, [(3, h) for h in holes])
-occ.synchronize()
-gmsh.option.setNumber("Mesh.MeshSizeMax", 0.004)
-gmsh.option.setNumber("Mesh.Binary", 1)
-gmsh.model.mesh.generate(2)
-gmsh.write(str(stl))
-gmsh.finalize()
+    gmsh.initialize(readConfigFiles=False, interruptible=False)
+    gmsh.option.setNumber("General.Verbosity", 0)
+    occ = gmsh.model.occ
+    plate = occ.addBox(0, 0, 0, 0.12, 0.06, 0.012)
+    boss = occ.addCylinder(0.06, 0.03, 0.012, 0, 0, 0.025, 0.014)
+    part, _ = occ.fuse([(3, plate)], [(3, boss)])
+    holes = [occ.addCylinder(x, 0.03, -0.01, 0, 0, 0.06, 0.007) for x in (0.02, 0.10)] + \
+            [occ.addCylinder(0.06, 0.03, -0.01, 0, 0, 0.06, 0.006)]
+    occ.cut(part, [(3, h) for h in holes])
+    occ.synchronize()
+    gmsh.option.setNumber("Mesh.MeshSizeMax", 0.004)
+    gmsh.option.setNumber("Mesh.Binary", 1)
+    gmsh.model.mesh.generate(2)
+    gmsh.write(str(stl))
+    gmsh.finalize()
+
+
+stl = OUT / "bracket.stl"
+build_bracket(stl)
 out, pts, cells = mesh("bracket.stl h=0.004", str(stl), h=0.004)
 BRACKET = 0.12 * 0.06 * 0.012 + math.pi * 0.014 ** 2 * 0.025 - 2 * math.pi * 0.007 ** 2 * 0.012 \
     - math.pi * 0.006 ** 2 * 0.037                                     # plate + boss - two holes - bore

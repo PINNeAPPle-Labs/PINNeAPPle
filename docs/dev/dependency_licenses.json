@@ -1,6 +1,6 @@
 {
- "environment": "CPython 3.11.16 on darwin",
- "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove classifier, else the short License field. `unobserved` names the dependencies this environment did not have installed; `unreadable` the ones it had, whose metadata declares no licence. Neither is guessed.",
+ "environment": "CPython 3.12.13 on darwin",
+ "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove classifier, else the short License field. `unobserved` names the dependencies no recording environment has had installed; `unreadable` the ones it had, whose metadata declares no licence. Neither is guessed.",
  "packages": {
   "anthropic": {
    "licence": "Apache Software License",
@@ -13,6 +13,10 @@
   "fastapi": {
    "licence": "MIT",
    "version": "0.162.4"
+  },
+  "galpy": {
+   "licence": "BSD License",
+   "version": "1.12.1"
   },
   "gmsh": {
    "licence": "GNU General Public License v2 or later (GPLv2+)",
@@ -54,6 +58,10 @@
    "licence": "MIT License",
    "version": "0.9.36"
   },
+  "lightgbm": {
+   "licence": "MIT",
+   "version": "4.7.0"
+  },
   "matplotlib": {
    "licence": "Python Software Foundation License",
    "version": "3.11.2"
@@ -64,7 +72,7 @@
   },
   "numpy": {
    "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
-   "version": "2.4.6"
+   "version": "2.5.4"
   },
   "onnx": {
    "licence": "Apache-2.0",
@@ -75,8 +83,8 @@
    "version": "1.32.0"
   },
   "pandas": {
-   "licence": "BSD License",
-   "version": "3.0.5"
+   "licence": "BSD-3-Clause",
+   "version": "3.1.1"
   },
   "pillow": {
    "licence": "MIT-CMU",
@@ -96,7 +104,7 @@
   },
   "pytest": {
    "licence": "MIT",
-   "version": "9.1.1"
+   "version": "9.2.0"
   },
   "pythonfmu": {
    "licence": "MIT License",
@@ -120,7 +128,7 @@
   },
   "ruff": {
    "licence": "MIT",
-   "version": "0.17.5"
+   "version": "0.17.4"
   },
   "safetensors": {
    "licence": "Apache Software License",
@@ -132,7 +140,7 @@
   },
   "scipy": {
    "licence": "BSD License",
-   "version": "1.17.1"
+   "version": "1.18.1"
   },
   "sgp4": {
    "licence": "MIT",
@@ -166,6 +174,10 @@
    "licence": "MPL-2.0 AND MIT",
    "version": "4.70.1"
   },
+  "trimesh": {
+   "licence": "MIT License",
+   "version": "5.2.0"
+  },
   "typing-extensions": {
    "licence": "PSF-2.0",
    "version": "4.16.0"
@@ -180,18 +192,18 @@
   },
   "xarray": {
    "licence": "Apache-2.0",
-   "version": "2026.7.0"
+   "version": "2026.9.0"
+  },
+  "xgboost": {
+   "licence": "Apache-2.0",
+   "version": "3.4.1"
   },
   "zarr": {
    "licence": "MIT",
-   "version": "3.1.6"
-  },
-  "galpy": {
-   "licence": "BSD License",
-   "version": "1.12.1"
+   "version": "3.4.2"
   }
  },
- "recorded": "2026-12-02",
+ "recorded": "2026-12-15",
  "schema": "pinneapple.supply_chain/1",
  "unobserved": [
   "CoolProp",
@@ -204,13 +216,13 @@
   "basyx-python-sdk",
   "build",
   "cadquery",
+  "catboost",
   "datasets",
   "earthaccess",
   "emmiai-noether",
   "fast-simplification",
   "fenics-dolfinx",
   "fmpy",
-  "galpy",
   "genesis-world",
   "imageio",
   "jupyter",
@@ -249,7 +261,6 @@
   "trame-vtk",
   "trame-vuetify",
   "transformers",
-  "trimesh",
   "twine",
   "wandb",
   "yt"

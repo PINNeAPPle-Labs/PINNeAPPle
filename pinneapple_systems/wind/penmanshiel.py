@@ -55,8 +55,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .greenbyte import KELMARSH, PENMANSHIEL, FarmSpec
+
 __all__ = [
     "CANONICAL_COLUMNS",
+    "FarmSpec",
+    "KELMARSH",
+    "PENMANSHIEL",
     "PENMANSHIEL_DOI",
     "ScadaFrame",
     "available_columns",
@@ -130,35 +135,36 @@ class Archive:
         return f"{self.path.name} ({self.year}, {len(self.turbines)} turbines)"
 
 
-def discover_archives(raw_dir: str | Path) -> list[Archive]:
-    """Find ``Penmanshiel_SCADA_<year>_WT...zip`` files and parse their range.
+def discover_archives(raw_dir: str | Path, spec: FarmSpec | None = None) -> list[Archive]:
+    """Find the SCADA archives of one farm and parse their year and turbine list.
 
-    Anything that does not match the naming pattern is ignored rather than
-    guessed at: a mis-parsed archive silently mixing two years would corrupt
-    every temporal split downstream. A file that matches the name but is not a
-    readable zip (a truncated or still-running download) is also skipped, so a
-    half-downloaded year cannot take the whole load down with it.
+    ``spec`` defaults to Penmanshiel, so every existing call is unchanged; a second
+    Greenbyte farm passes its own (see :mod:`~pinneapple_systems.wind.greenbyte`).
+
+    Anything that does not match the naming pattern is ignored rather than guessed at: a
+    mis-parsed archive silently mixing two years would corrupt every temporal split
+    downstream. A file that matches the name but is not a readable zip (a truncated or
+    still-running download) is also skipped, so a half-downloaded year cannot take the
+    whole load down with it.
     """
+    farm = PENMANSHIEL if spec is None else spec
     raw = Path(raw_dir)
     out: list[Archive] = []
-    for path in sorted(raw.glob("*.zip")):
-        m = re.search(r"SCADA_(\d{4})_WT_?(\d+)-(\d+)", path.name)
-        if not m or not zipfile.is_zipfile(path):
+    for path in sorted(raw.glob(farm.archive_glob)):
+        year = farm.year(path)
+        if year is None or not zipfile.is_zipfile(path):
             continue
-        year = int(m.group(1))
-        lo, hi = int(m.group(2)), int(m.group(3))
-        names = tuple(f"T{n:02d}" for n in range(lo, hi + 1) if n != 3)
-        out.append(Archive(path=path, year=year, turbines=names))
+        out.append(Archive(path=path, year=year, turbines=tuple(farm.turbines_in(path.name))))
     return out
 
 
 def _turbine_from_member(member: str) -> str | None:
-    """Turbine id from a Greenbyte member name (``..._Penmanshiel_11_2016-...csv``)."""
-    name = Path(member).name
-    m = re.search(r"Penmanshiel[ _](?:WT)?[_-]?(\d{1,2})", name)
-    if not m:
-        return None
-    return f"T{int(m.group(1)):02d}"
+    """Penmanshiel's member naming, kept because it was public before the spec existed.
+
+    New code should call ``spec.turbine(member)``: the mapping is per farm, and this
+    function only ever answers for one of them.
+    """
+    return PENMANSHIEL.turbine(Path(member))
 
 
 # ---------------------------------------------------------------------------
@@ -195,7 +201,8 @@ def _split_header(text: str) -> tuple[int, list[str]]:
     return header_at + 1, next(csv.reader([header]))
 
 
-def read_archive(path: str | Path) -> tuple[dict[str, pd.DataFrame], dict]:
+def read_archive(path: str | Path, spec: FarmSpec | None = None
+                 ) -> tuple[dict[str, pd.DataFrame], dict]:
     """Read every turbine CSV in one archive into canonical frames keyed by turbine.
 
     ``Status_*`` members (event logs) are listed in the report and skipped: they
@@ -207,9 +214,11 @@ def read_archive(path: str | Path) -> tuple[dict[str, pd.DataFrame], dict]:
     absent ``ambient_temperature_c`` would quietly disable the density
     correction, so it is surfaced instead.
     """
+    farm = PENMANSHIEL if spec is None else spec
     path = Path(path)
     frames: dict[str, pd.DataFrame] = {}
-    report: dict = {"archive": path.name, "files": [], "skipped": [], "unmapped": []}
+    report: dict = {"archive": path.name, "spec": farm.name, "files": [], "skipped": [],
+                    "unmapped": []}
     with zipfile.ZipFile(path) as zf:
         for info in zf.infolist():
             if not info.filename.lower().endswith(".csv"):
@@ -217,7 +226,7 @@ def read_archive(path: str | Path) -> tuple[dict[str, pd.DataFrame], dict]:
             if info.filename.lower().startswith(("status_", "events_")):
                 report["skipped"].append(info.filename)
                 continue
-            turbine = _turbine_from_member(info.filename)
+            turbine = farm.turbine(Path(info.filename))
             with zf.open(info) as fh:
                 text = fh.read().decode("utf-8-sig", errors="replace")
             first_data_row, header = _split_header(text)
@@ -316,6 +325,7 @@ def load_turbine(
     years: Sequence[int] | None = None,
     *,
     cache_dir: str | Path | None = None,
+    spec: FarmSpec | None = None,
 ) -> pd.DataFrame:
     """Load one turbine's SCADA over the requested years (all available by default).
 
@@ -323,8 +333,9 @@ def load_turbine(
     then skips the 300-column CSV. The cache is keyed by the archive name, so a
     re-download is picked up rather than shadowed.
     """
+    farm = PENMANSHIEL if spec is None else spec
     frames: dict[str, pd.DataFrame] = {}
-    for archive in discover_archives(raw_dir):
+    for archive in discover_archives(raw_dir, spec=farm):
         if turbine not in archive.turbines:
             continue
         if years is not None and archive.year not in years:
@@ -333,7 +344,7 @@ def load_turbine(
         if cached is not None and cached.exists():
             frames[str(archive.year)] = pd.read_pickle(cached)
             continue
-        part, _ = read_archive(archive.path)
+        part, _ = read_archive(archive.path, spec=farm)
         if turbine in part:
             frames[str(archive.year)] = part[turbine]
             if cached is not None:
@@ -358,17 +369,19 @@ def load_farm(
     years: Sequence[int] | None = None,
     *,
     cache_dir: str | Path | None = None,
+    spec: FarmSpec | None = None,
 ) -> pd.DataFrame:
-    """Load every turbine into one long frame with a ``turbine`` column.
+    """Load every turbine of one farm into a long frame with a ``turbine`` column.
 
     Delegates to :func:`load_turbine` per machine, so the parse cache is used and
     a turbine whose archive is missing or truncated is skipped with a warning
     rather than aborting the whole farm.
     """
+    farm = PENMANSHIEL if spec is None else spec
     if turbines is None:
         candidates = sorted({
             name
-            for archive in discover_archives(raw_dir)
+            for archive in discover_archives(raw_dir, spec=farm)
             if years is None or archive.year in years
             for name in archive.turbines
         })
@@ -377,7 +390,7 @@ def load_farm(
     merged: dict[str, pd.DataFrame] = {}
     for name in candidates:
         try:
-            merged[name] = load_turbine(raw_dir, name, years, cache_dir=cache_dir)
+            merged[name] = load_turbine(raw_dir, name, years, cache_dir=cache_dir, spec=farm)
         except FileNotFoundError:
             continue
     if not merged:

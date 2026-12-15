@@ -1,10 +1,11 @@
 # 07 — OpenFOAM, FEniCSx and CalculiX end to end
 
-One contract, six methods, ten backends. `pinneapple_simulation.external_solvers` puts a solver behind
+One contract, six methods, eleven backends. `pinneapple_simulation.external_solvers` puts a solver behind
 `check_environment` / `prepare` / `run` / `wait` / `results` / `cancel`, so a neutral `SolverCase` goes into
-OpenFOAM, CalculiX, FEniCSx (or ANSYS, MATLAB, MBDyn, SU2, Elmer, MOOSE, and the in-process hexahedral FEM) and
-the fields come back in one schema with provenance naming the backend and its version. Use it when a case has to
-run in a real solver and the result has to be *read*, not assumed. A backend that is not installed is reported
+any of the eleven registered backends — OpenFOAM, CalculiX, FEniCSx, SU2, Elmer, MOOSE and MBDyn, three
+commercial solvers, and the in-process hexahedral FEM — and the fields come back in one schema with
+provenance naming the backend and its version. Use it when a case has to run in a real solver and the result
+has to be *read*, not assumed. A backend that is not installed is reported
 **blocked with the probe's own words** — never as a run that produced numbers.
 
 ## Template

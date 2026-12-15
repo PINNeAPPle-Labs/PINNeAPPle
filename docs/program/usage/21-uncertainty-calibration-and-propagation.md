@@ -31,7 +31,7 @@ except ValueError as refusal:
 sensitivity-weighted components, and `k` is Student's t at 9 degrees of freedom, not 1.96. Then the budget rows sorted
 by share, with `calibration` at 74.2 % and the other two at 12.9 % each. The last two lines show the difference the
 degrees of freedom make: `1.9599639845 2.2621571627982027`. `combined(..., correlated=True)` raises rather than
-dropping the covariance terms — `a correlated budget needs the covariance terms, which this function do…` — because a
+dropping the covariance terms — `a correlated budget needs the covariance terms, which this function does not take` — because a
 `u_c` computed without them is smaller than the truth, which is the wrong direction for an uncertainty to be wrong in.
 
 ## Coverage and width, together

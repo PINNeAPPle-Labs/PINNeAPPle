@@ -12,8 +12,55 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23343062.svg)](https://doi.org/10.5281/zenodo.23343062)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-<img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 </div>
+
+---
+
+## Start here
+
+New to PINNeAPPle? Pick your next step:
+
+| I want to… | Start with |
+|---|---|
+| Use the library | [Install and solve a first problem](#use-pinneapple) |
+| Follow a practical engineering workflow | [10-step guide: drawing to digital twin](docs/program/walkthrough/README.md) · [PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download Python scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true) |
+| Find runnable examples and API recipes | [13 quickstart recipes](GETTING_STARTED.md) · [Quickstart scripts](examples/quickstart/) · [44 use cases](docs/program/usage/README.md) |
+| Learn interactively | [Colab notebooks](notebooks/colab/README.md) |
+| Contribute code, docs or examples | [Contributor quickstart](#contribute) · [Open issues](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |
+
+### Use PINNeAPPle
+
+Create a Python environment, install the published library and run a small reference solve:
+
+```bash
+python -m pip install pinneapple
+python -c "import pinneapple as pp; print(pp.__version__); print(pp.solve('poisson_2d', method='reference').metadata())"
+```
+
+No external CFD solver is required for this first example. For the development-only APIs in the new walkthrough,
+follow its [installation instructions](docs/program/walkthrough/README.md). The [start-here paths](START_HERE.md)
+and [Python quickstart](QUICKSTART.md) explain what to do next.
+
+### Contribute
+
+1. Read the [contribution guide](CONTRIBUTING.md) and pick an [open issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues), or propose a small fix.
+2. Fork the repository and clone **your fork**. From its root, create a branch and run:
+
+   ```bash
+   git switch -c my-first-contribution
+   python -m venv .venv
+   source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+   python -m pip install -e ".[dev]"
+   python -m pytest -q tests/test_walkthrough_assets.py tests/test_module_map.py
+   ```
+
+3. Make a focused change, add a test, and open a pull request against `main`.
+
+The [module map](docs/architecture/module_map.md) explains the architecture and the
+[`src/` directory](src/) contains library code. [Tests](tests/), [examples](examples/),
+[templates](templates/) and [documentation](docs/) live separately. You do not need to learn all 52 packages to make a first contribution.
+
+<img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 
 ---
 
@@ -28,26 +75,6 @@ What shipped with 1.0.0:
 - An [experimental `PhysicalProblem` study workflow](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/agent_physics_study.md) with seven operations discoverable through MCP and machine-readable evidence.
 
 See the [1.0 changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CHANGELOG.md#100---2026-12-03) and the [migration notes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/migration/1.0.md). The gallery and roadmap below include research demos and proposed work, not a list of validated release features.
-
-## Start here
-
-**[→ START_HERE.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/START_HERE.md)** picks the door for you: an engineer with a problem and no
-Python, someone learning physics-AI, a researcher who wants pipelines and papers, or a team putting
-this behind a product. Two minutes, then one command.
-
-```bash
-python -m pip install 'pinneapple[start]'
-pinneapple doctor start			# what this machine still needs, with the fix per line
-pinneapple recommend "heat sink cooled by a fan"	# which preset, method and model, and why
-pinneapple new my_study			# a project of your own: edit case.yaml, run run.py
-```
-
-The same four are Python: `pp.doctor(...)`, `pp.recommend(...)`, `pp.card(...)`, `pp.new(...)`.
-Then **[GETTING_STARTED.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/GETTING_STARTED.md)** has thirteen recipes, each with the output it
-actually prints: install, solve and compare a problem, decide whether a field can be trusted,
-describe your own PDE and generate its training data, recover an unknown parameter from
-measurements, benchmark architectures, and put a model live as a digital twin.
----
 
 ## Statement of need
 

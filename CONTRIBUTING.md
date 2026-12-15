@@ -2,6 +2,13 @@
 
 Thanks for taking the time to contribute!
 
+**First visit?** Start with the [10-step walkthrough](docs/program/walkthrough/README.md)
+([PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf), [Python scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true)).
+Then pick an [open issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues), fork the repository,
+and follow the [development setup](#development-setup). The [module map](docs/architecture/module_map.md)
+and [src/](src/) explain where to find the code. For a small first local check, run
+`python -m pytest -q tests/test_walkthrough_assets.py tests/test_module_map.py` after installation.
+
 ## Reporting bugs and requesting features
 Open an issue in the [issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) using the bug report or
 feature request template. For a bug, include the PINNeAPPle version (`python -c "import pinneapple; print(pinneapple.__version__)"`),

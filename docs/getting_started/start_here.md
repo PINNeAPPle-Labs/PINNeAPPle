@@ -1,5 +1,7 @@
 # Start here (docs)
 
+**[10-step walkthrough](../program/walkthrough/README.md)** · [PDF](../program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download Python scripts](../program/walkthrough/PINNeAPPle-walkthrough-code.zip) · [Contribute](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/CONTRIBUTING.md)
+
 The page you are reading is the site version of [`START_HERE.md`](../../START_HERE.md) at the
 repository root. Same content, same four commands; that file is the one that gets executed by
 `tests/test_front_door.py`, so it is the one to trust if the two ever disagree.

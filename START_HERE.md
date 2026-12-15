@@ -1,5 +1,7 @@
 # Start here
 
+**New: [From a drawing to a digital twin — ten-step guide](docs/program/walkthrough/README.md)** · [PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download all ten scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true).
+
 One page to decide what to read next. It takes about two minutes, and nothing here needs a
 background in physics-AI or in Python. Every command below runs as printed on a clean
 `pip install pinneapple`.

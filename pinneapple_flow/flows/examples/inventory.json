@@ -257,7 +257,7 @@
  },
  "meshgraphnet": {
   "domain": "neural operators",
-  "notes": "02_cylinder_flow_deepmind: a 400 MB prefix of the an external research lab TFRecords (storage.googleapis.com, needs pip install tfrecord) in the committed configuration of _out/cylinder_flow/metrics.json (3000 steps, hidden 64, 6 layers); the frozen-velocity baseline moved from the script into mgn_dynamics.frozen_ic_rmse; physicsnemo_parity/* were never run (multi-GB datasets, no reference numbers)"
+  "notes": "02_cylinder_flow_deepmind: a 400 MB prefix of an external research lab TFRecords (storage.googleapis.com, needs pip install tfrecord) in the committed configuration of _out/cylinder_flow/metrics.json (3000 steps, hidden 64, 6 layers); the frozen-velocity baseline moved from the script into mgn_dynamics.frozen_ic_rmse; physicsnemo_parity/* were never run (multi-GB datasets, no reference numbers)"
  },
  "model_zoo": {
   "domain": "validation",
@@ -480,7 +480,7 @@
  },
  "usd_structural_surrogate": {
   "domain": "structural mechanics",
-  "reason": "the run is an external-tool campaign, not a data flow: it fetches an asset over the network, meshes it with gmsh, runs one CalculiX job per design for minutes, trains a the reference operator framework FNO under a ComputeBudget and then serves a dashboard that keeps the trained operator in memory. No node wraps a campaign of that shape (calculix.deck/solve/results handle one deck), and the dashboard's forward pass is stateful by construction, so there is nothing to convert to a flow without inventing a node the library does not have",
+  "reason": "the run is an external-tool campaign, not a data flow: it fetches an asset over the network, meshes it with gmsh, runs one CalculiX job per design for minutes, trains the reference operator framework FNO under a ComputeBudget and then serves a dashboard that keeps the trained operator in memory. No node wraps a campaign of that shape (calculix.deck/solve/results handle one deck), and the dashboard's forward pass is stateful by construction, so there is nothing to convert to a flow without inventing a node the library does not have",
   "status": "not_convertible"
  },
  "use_cases": {

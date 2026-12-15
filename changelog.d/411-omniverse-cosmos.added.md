@@ -1,4 +1,4 @@
-- `pinneapple_tools.nvidia.livelink` (#411, the a simulation platform half): a forecast as an OpenUSD stage with the time samples in
+- `pinneapple_tools.nvidia.livelink` (#411, a simulation platform half): a forecast as an OpenUSD stage with the time samples in
   it — parts with transient fields, a pose and a scale per step, and sensors with their envelope — written, read back
   and played without a simulation platform Kit, since `pxr` alone is enough for that path. The trust record of the forecast rides in
   the layer metadata as `pinneapple_trust`, flattened to JSON because a stage has no dict property. `track.check()`

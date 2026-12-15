@@ -1,4 +1,4 @@
-"""The the imported operator framework bridge is pinned to a version that was read, and the licence record is dated (#1436).
+"""the imported operator framework bridge is pinned to a version that was read, and the licence record is dated (#1436).
 
 The bridge wraps a framework under a non-production licence, so two things have to be true at every release: the
 version the optional extra installs is the version whose import paths and config class names the bridge was written

@@ -141,7 +141,7 @@
   "pinneapple_neural.trainer.parallel:SweepConfig": "Configuração do sweep em grade: grade de parâmetros, número de jobs, backend (threads/processos) e timeout.",
   "pinneapple_neural.trainer.parallel:ThroughputMonitor": "Mede amostras/s, memória da GPU e utilização (com `pynvml`, se houver) por época.",
   "pinneapple_neural.trainer.parallel:best_device": "Retorna o melhor dispositivo disponível: GPU, depois MPS (se permitido), depois CPU.",
-  "pinneapple_neural.trainer.parallel:count_gpus": "Retorna o número de GPUs GPU disponíveis.",
+  "pinneapple_neural.trainer.parallel:count_gpus": "Retorna o número de GPUs disponíveis.",
   "pinneapple_neural.trainer.parallel:gpu_info": "Retorna um dict de informações por GPU disponível.",
   "pinneapple_neural.trainer.parallel:maybe_compile": "Aplica `torch.compile` se o PyTorch suportar; caso contrário devolve o modelo original.",
   "pinneapple_neural.trainer.parallel:wrap_data_parallel": "Envolve o modelo em `DataParallel` quando há mais de uma GPU.",

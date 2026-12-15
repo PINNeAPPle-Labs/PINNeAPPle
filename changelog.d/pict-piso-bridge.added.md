@@ -10,7 +10,7 @@ names the missing part and `run_cavity` raises instead of returning numbers when
 solver, which has no GPU device on this machine, and the docs say so. 20 checks in `tests/test_pict_bridge.py` cover
 everything that does not need the solver. Docs: `docs/core_concepts/pict_piso_solver.md`.
 
-**Local engine** (`pict.local_solver`, `run_cavity(..., engine="auto"|"pict"|"local")`): PICT needs Linux, an the GPU vendor
+**Local engine** (`pict.local_solver`, `run_cavity(..., engine="auto"|"pict"|"local")`): PICT needs Linux, a GPU vendor
 GPU and its own GPU extensions, so on a Mac or a CI box the bridge now runs the cavity with this repository's own
 vorticity-streamfunction solver (numpy/scipy) and returns the same `PICTResult` — `engine` says which solver produced
 the numbers, and PICT is never claimed for a run it did not do. Measured against Ghia et al. (1982): rms 4.7e-03 /

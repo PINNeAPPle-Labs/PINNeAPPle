@@ -1,4 +1,4 @@
-"""An external model: a the reference operator framework FNO for 2-D magnetostatics, validated with ``pp.validate``.
+"""An external model: the reference operator framework FNO for 2-D magnetostatics, validated with ``pp.validate``.
 
 Magnetostatics in a cross-section (fields invariant along z): ``-div(nu grad A_z) = J_z``, ``A_z = 0`` on the box,
 with ``nu = 1 / mu_r`` the reluctivity of a random iron / air layout (iron mu_r = 5 here) and ``J_z`` a coil. It is

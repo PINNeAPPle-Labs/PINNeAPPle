@@ -26,7 +26,7 @@
 | arm moves with the part | Robot Sim (Newton 1.7) | yes |
 | synthetic camera frames, pixel vs kinematics check | PINNeAPPle World Model | yes |
 | cell stage, validation | OpenUSD (`usd-core` 26.11) | yes |
-| RTX render (`results/kit_render.py`), a robotics simulator, the GPU vendor NIM, Cosmos | a simulation platform / the GPU vendor | no (GPU or `NVIDIA_API_KEY`) |
+| RTX render (`results/kit_render.py`), a robotics simulator, an inference microservice, Cosmos | a simulation platform / the GPU vendor | no (GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install nvidia-physicsnemo usd-core newton newton-usd-schemas

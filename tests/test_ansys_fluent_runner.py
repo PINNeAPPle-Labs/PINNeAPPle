@@ -1,10 +1,10 @@
-"""Tests for the ANSYS a commercial CFD solver live-solver coupling
+"""Tests for a commercial CAE platform live-solver coupling
 (``pinneapple_simulation/external_solvers/ansys/``).
 
 Journal-text generation is fully real logic and is tested thoroughly here
 with no a commercial CFD solver installation required. The actual subprocess-launch path
 can only be exercised for its error handling in this environment: this
-machine has no licensed ANSYS a commercial CFD solver installation (confirmed below via
+machine has no licensed a commercial CAE platform installation (confirmed below via
 ``shutil.which("fluent") is None`` rather than assumed), so
 ``run_fluent_case`` is only tested along the "executable not found" path.
 If a real ``fluent`` binary is ever available, the guarded test at the

@@ -383,7 +383,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[F10] More connectors (Abaqus, Elmer, SU2, MOOSE, ANSYS)",
+   "title": "[F10] More connectors (Abaqus, Elmer, SU2, MOOSE, a commercial CAE platform)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/73"
   },
   {
@@ -3243,7 +3243,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "the GPU vendor a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks",
+   "title": "a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411"
   },
   {
@@ -4222,7 +4222,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "PINNeAPPle from MATLAB: a toolbox (.mltbx) that trains and runs surrogates through MATLAB's Python interface",
+   "title": "PINNeAPPle from a numerical-computing environment: a toolbox (.mltbx) that trains and runs surrogates through a numerical-computing environment's Python interface",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/511"
   },
   {
@@ -4244,7 +4244,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "GNU Octave back-end for the MATLAB runner (no licence needed)",
+   "title": "GNU Octave back-end for a numerical-computing environment runner (no licence needed)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/513"
   },
   {
@@ -4255,7 +4255,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "MATLAB research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox",
+   "title": "a numerical-computing environment research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/514"
   },
   {
@@ -5608,7 +5608,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Epic: what PINNeAPPle can take from the GPU vendor Cosmos 3 (physics judge, physics data, adapter)",
+   "title": "Epic: what PINNeAPPle can take from a video world model 3 (physics judge, physics data, adapter)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903"
   },
   {
@@ -9601,7 +9601,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Run PICT for real on an the GPU vendor GPU: layout check, Ghia on the same grids, and a differentiable run",
+   "title": "Run PICT for real on a GPU: layout check, Ghia on the same grids, and a differentiable run",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447"
   },
   {
@@ -9788,7 +9788,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, ANSYS, a commercial multiphysics platform, MATLAB)",
+   "title": "[E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, a commercial CAE platform, a commercial multiphysics platform, a numerical-computing environment)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476"
   },
   {

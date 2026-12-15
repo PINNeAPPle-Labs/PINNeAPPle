@@ -1274,7 +1274,7 @@
     },
     "S24": {
       "blocker": "needs_external_solver",
-      "reason": "external solvers (OpenFOAM, FEniCS, ANSYS, MATLAB, Modelica, MuJoCo) are not installed here",
+      "reason": "external solvers (OpenFOAM, FEniCS, a commercial CAE platform, a numerical-computing environment, Modelica, MuJoCo) are not installed here",
       "status": "unmeasured"
     },
     "S25": {
@@ -2343,7 +2343,7 @@
     },
     "T16": {
       "blocker": "needs_input",
-      "reason": "the the imported operator framework trainer needs a symmetry declaration and the residual it is applied to",
+      "reason": "the imported operator framework trainer needs a symmetry declaration and the residual it is applied to",
       "status": "unmeasured"
     },
     "T17": {

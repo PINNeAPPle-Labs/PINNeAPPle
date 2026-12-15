@@ -1,4 +1,4 @@
-# An OpenUSD asset, CalculiX and a the reference operator framework FNO: the structural surrogate pipeline
+# An OpenUSD asset, CalculiX and the reference operator framework FNO: the structural surrogate pipeline
 
 `pinneapple_simulation.pipelines.usd_structural_surrogate` takes a part that exists in the GPU vendor's OpenUSD content,
 measures it, solves a family of variants with CalculiX, learns the family with a 3-D Fourier neural operator, checks

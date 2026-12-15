@@ -365,7 +365,7 @@ Projeto `pinneapple` versão `0.7.0`, Python `>=3.10`. Dependências obrigatóri
 | S21 | Digital twin state estimation: KF/EKF/UKF/EnKF, prognostics, signal reconstruction | tested | 2 | 39 | pinneapple_systems/digital_twin/, pinneapple_neural/architectures/classical_ts/ |
 | S22 | 1D process components (pipe network, transient pipe, heat exchanger, valve, reaction, polytropic path, compressor map) | tested | 0 | 3 |  |
 | S23 | Explicit equation-system solver (evaluation order) | tested | 0 | 1 | pinneapple_systems/process_components/explicit_equation_system.py |
-| S24 | External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 | pinneapple_simulation/external_solvers/ |
+| S24 | External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 | pinneapple_simulation/external_solvers/ |
 | S25 | Causal telemetry conditioning (Hampel one-step, rate limit, first-order filter, gaps) | validated | 1 | 6 | pinneapple_systems/digital_twin/conditioning.py |
 | S26 | 2D shallow-water finite volumes (MUSCL + HLL, wet/dry, walls, gates, virtual sensors, health checks) | validated | 1 | 3 | pinneapple_simulation/numerical_solvers/shallow_water_fv.py |
 | S27 | ETDRK4 exponential integrator for stiff semilinear PDEs (contour phi-functions, blow-up guard) | validated | 5 | 1 | pinneapple_simulation/numerical_solvers/etdrk4.py |

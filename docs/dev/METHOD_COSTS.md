@@ -104,7 +104,7 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | `definition` | 143 | an equation or a problem of the catalog: a description, not an executable; its cost belongs to the solver that discretizes it |
 | `instrument_overhead` | 1 | the probe exists and runs, but the memory instrument costs more than the work it measures: it serialises every operator, so a method whose step issues thousands of small ones cannot be profiled at a size that fits a laptop run |
 | `needs_cuda` | 3 | the entry point runs on a GPU (a GPU kernel, or a package built on one); this machine has none |
-| `needs_external_solver` | 1 | the work happens in a program the repository only bridges to (OpenFOAM, FEniCS, ANSYS, MATLAB, Modelica, MuJoCo, the GPU vendor Newton, PICT) |
+| `needs_external_solver` | 1 | the work happens in a program the repository only bridges to (OpenFOAM, FEniCS, a commercial CAE platform, a numerical-computing environment, Modelica, MuJoCo, the GPU vendor Newton, PICT) |
 | `needs_input` | 16 | the entry point needs a configuration a probe cannot synthesize on its own (a mesh, a material set, a geometry, a dataset, a boundary set) |
 | `needs_optional_package` | 3 | the module needs a package that is not a dependency of the library (jax, rebound, warp, pysr) |
 | `not_a_single_operation` | 23 | the cost is set by a loop or an orchestration the caller writes, so there is no one call whose time is the method's |
@@ -122,7 +122,7 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | **S21** | Digital twin state estimation: KF/EKF/UKF/EnKF, prognostics, signal reconstruction | `needs_input` | state estimation: cost is set by the state dimension and the number of steps of the run |
 | **S22** | 1D process components (pipe network, transient pipe, heat exchanger, valve, reaction, polytropic path, compressor map) | `not_a_single_operation` | 1-D process components: the network is user-built; no single operation to time |
 | **S23** | Explicit equation-system solver (evaluation order) | `not_a_single_operation` | explicit equation system: cost is the size of the system the user writes |
-| **S24** | External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | `needs_external_solver` | external solvers (OpenFOAM, FEniCS, ANSYS, MATLAB, Modelica, MuJoCo) are not installed here |
+| **S24** | External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | `needs_external_solver` | external solvers (OpenFOAM, FEniCS, a commercial CAE platform, a numerical-computing environment, Modelica, MuJoCo) are not installed here |
 | **S25** | Causal telemetry conditioning (Hampel one-step, rate limit, first-order filter, gaps) | `not_a_single_operation` | telemetry conditioning: the cost is per-sample and dominated by the caller's loop |
 | **S30** | Time-harmonic 2-D eddy currents (A_z, solid conductors with imposed net currents) | `needs_input` | time-harmonic eddy currents: same as S29 |
 | **S31** | Surface-PM machine model: Maxwell-stress and co-energy torque, cogging, back-EMF, losses | `needs_input` | surface-PM machine model: cost is set by the harmonic set of the run |
@@ -148,7 +148,7 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | **T13** | Uncertainty: heteroscedastic, B-PINN, MC Dropout, deep ensembles | `not_a_single_operation` | heteroscedastic / B-PINN / MC-dropout / deep ensembles multiply the training cost by the number of samples or members |
 | **T14** | SINDy | `not_a_single_operation` | SINDy's STLSQ cost is set by the library size and its iteration cap, not by the sample count: trajectories of 2k to 32k samples all took ~3.5 ms, so a fit over samples would report overhead as an exponent |
 | **T15** | Adaptive hyperparameter sweep / architecture search (arena NAS) | `not_a_single_operation` | the sweep and architecture search run many training jobs: the cost is the number of trials |
-| **T16** | the imported operator framework trainer (research only) | `needs_input` | the the imported operator framework trainer needs a symmetry declaration and the residual it is applied to |
+| **T16** | the imported operator framework trainer (research only) | `needs_input` | the imported operator framework trainer needs a symmetry declaration and the residual it is applied to |
 | **T17** | Post-training advisor / audit | `not_a_single_operation` | the advisor and the audit read a finished run's history; there is no one call to time |
 | **T18** | Meta-learning: MAML, Reptile | `not_a_single_operation` | MAML / Reptile are an inner loop per task: the cost is tasks x inner steps |
 | **T19** | Transfer learning (freeze, adapters, parametric) | `needs_input` | transfer learning needs a source checkpoint and a target data set |

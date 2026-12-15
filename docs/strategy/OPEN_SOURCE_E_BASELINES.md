@@ -1,4 +1,4 @@
-# O que usar do the reference operator framework em vez de reescrever, e o que a a commercial physics-AI platform publica de aberto
+# O que usar do the reference operator framework em vez de reescrever, e o que a commercial physics-AI platform publica de aberto
 
 Levantamento de 2026-11-28, feito por verificação — cada linha de "existe" foi checada com `import` no ambiente
 local, não copiada de documentação.
@@ -9,7 +9,7 @@ local, não copiada de documentação.
 
 | módulo | classes | serve para |
 |---|---|---|
-| `physicsnemo.models.domino` | `DoMINO` | a arquitetura de aerodinâmica externa que a a commercial physics-AI platform recomenda; opera em STL direto, prevê Cp e WSS na superfície e campos no volume |
+| `physicsnemo.models.domino` | `DoMINO` | a arquitetura de aerodinâmica externa que a commercial physics-AI platform recomenda; opera em STL direto, prevê Cp e WSS na superfície e campos no volume |
 | `physicsnemo.models.geotransolver` | `GeoTransolver`, `GALE`, `GALEStructuredMesh3D` | o transformer geométrico, o segundo que eles usam |
 | `physicsnemo.models.transolver` | `Transolver` | a base do nosso `PointAttention` — vale comparar contra a implementação de referência |
 | `physicsnemo.models.meshgraphnet` | `MeshGraphNet`, `HybridMeshGraphNet`, `BiStrideMeshGraphNet` | malha → campo; é o que o nosso `physicsnemo_bridge` já usa |
@@ -46,7 +46,7 @@ O `.vtp`/`.vtu` são VTK com `numpy`/`meshio` (já temos `pinneapple_design/geom
 `trimesh_bridge.py`, `stl.py`). Um carregador de 1 arquivo põe qualquer dataset SHIFT dentro do nosso formato de
 design space — é o que viabiliza o comparativo da §3.
 
-## 2. O que a a commercial physics-AI platform publica de aberto
+## 2. O que a commercial physics-AI platform publica de aberto
 
 Organização **`luminary-shift` no Hugging Face**, verificada pela API: **15 datasets, 0 modelos** (os pesos ficam na
 plataforma deles, não são baixáveis).

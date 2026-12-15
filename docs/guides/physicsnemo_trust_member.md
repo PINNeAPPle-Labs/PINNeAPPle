@@ -1,9 +1,9 @@
-# Putting a the reference operator framework model into PINNeAPPle without retraining it (#409)
+# Putting the reference operator framework model into PINNeAPPle without retraining it (#409)
 
-A the reference operator framework surrogate (DoMINO, X-MeshGraphNet) is a strong model with a published recipe and a checkpoint. The
+the reference operator framework surrogate (DoMINO, X-MeshGraphNet) is a strong model with a published recipe and a checkpoint. The
 library's question is not whether it predicts well in distribution — it does — but **whether the trust layer catches
 it when it leaves the family it was trained on**. This page answers that with numbers on the Ashton fixture, and shows
-the two lines of code that make a the reference operator framework model a trust-wrapped member.
+the two lines of code that make the reference operator framework model a trust-wrapped member.
 
 `physicsnemo` **2.2.2 is installed** in this environment and ships `physicsnemo.models.domino`. `torch_geometric` and
 `torch-scatter` are **not**, so X-MeshGraphNet cannot be built here — `physicsnemo_models.availability()` says so with a

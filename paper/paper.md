@@ -84,8 +84,8 @@ and related operators.
 PINNeAPPle does not try to replace these libraries in their core tasks: for a
 large PINN, a reference PINN library or the reference operator framework will usually be the more mature choice, and
 a reference operator library for operator learning at scale. Instead of rebuilding them,
-PINNeAPPle provides bridges: a a reference PINN library adapter that turns a PINNeAPPle problem
-into a a reference PINN library model and trains it with a reference PINN library itself, and a the reference operator framework bridge
+PINNeAPPle provides bridges: a reference PINN library adapter that turns a PINNeAPPle problem
+into a reference PINN library model and trains it with a reference PINN library itself, and the reference operator framework bridge
 for models trained there. What the libraries above do not provide, and the
 reason PINNeAPPle was built as a separate package rather than as a contribution
 to one of them, is a layer that sits across model families: online selection

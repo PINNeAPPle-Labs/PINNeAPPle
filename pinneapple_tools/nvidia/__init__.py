@@ -1,13 +1,13 @@
-"""pinneapple_tools.nvidia -- PINNeAPPle with the the GPU vendor stack (the reference operator framework, a simulation platform / OpenUSD, a robotics simulator,
+"""pinneapple_tools.nvidia -- PINNeAPPle with the GPU vendor stack (the reference operator framework, a simulation platform / OpenUSD, a robotics simulator,
 Cosmos, NIM).
 
 PINNeAPPle's part is the physics: the problem, the reference solvers and the checks every result must pass before
-anyone uses it. The the GPU vendor part trains (the reference operator framework), shows and simulates (a simulation platform, a robotics simulator), generates
+anyone uses it. the GPU vendor part trains (the reference operator framework), shows and simulates (a simulation platform, a robotics simulator), generates
 (Cosmos) or answers (NIM). This package holds the glue so the examples in ``examples/nvidia`` stay thin:
 
 ``diagram``     architecture figures of a pipeline (who does what; which steps need a GPU or an API key)
 ``omniverse``   results as OpenUSD stages with fields as primvars, a stage validator and a read-back preview
-``isaac``       a robotics simulator-ready articulations (``UsdPhysics``), their checks, and the a robotics simulator runner script
+``isaac``       a robotics simulator-ready articulations (``UsdPhysics``), their checks, and a robotics simulator runner script
 ``nim``         a client for NIM microservices (OpenAI-compatible, ``nvext.guided_json``) and a physics guard
 ``cosmos``      clients for Cosmos world foundation models (``/v1/infer``) and Cosmos Reason, and physics
                 checks of a video (ballistic fit, conservation of the tracked object)
@@ -25,6 +25,6 @@ anyone uses it. The the GPU vendor part trains (the reference operator framework
 ``figures``     field panels, check charts, curves
 
 Every the GPU vendor dependency is optional: ``usd-core`` for USD, ``nvidia-physicsnemo`` for the reference operator framework, ``requests``
-for the HTTP clients. a robotics simulator, a simulation platform Kit and the Cosmos models need an the GPU vendor GPU; NIM on build.nvidia.com
+for the HTTP clients. a robotics simulator, a simulation platform Kit and the Cosmos models need a GPU; NIM on build.nvidia.com
 needs ``NVIDIA_API_KEY``.
 """

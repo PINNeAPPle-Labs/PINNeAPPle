@@ -1,4 +1,4 @@
-"""Stage 5's other backend: a the reference operator framework model behind the same fit/predict calls, on the same designs."""
+"""Stage 5's other backend: the reference operator framework model behind the same fit/predict calls, on the same designs."""
 from __future__ import annotations
 
 import math

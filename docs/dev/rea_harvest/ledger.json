@@ -840,7 +840,7 @@
     },
     {
       "project": "a simulation platform Kit (kit-app-template)",
-      "url": "https://github.com/the GPU vendor-a simulation platform/kit-app-template",
+      "url": "https://github.com/a simulation platform/kit-app-template",
       "commit": "9cc43b764e6d",
       "licenses": [
         "the GPU vendor-Software-License"
@@ -1087,7 +1087,7 @@
     },
     {
       "project": "PhysX 5",
-      "url": "https://github.com/the GPU vendor-a simulation platform/PhysX",
+      "url": "https://github.com/a simulation platform/PhysX",
       "commit": "6dc53585d7db",
       "licenses": [
         "BSD-3-Clause"
@@ -1273,7 +1273,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "MAPDL .rst result reader without an a commercial CAE platform license",
+          "title": "MAPDL .rst result reader without a commercial CAE platform license",
           "summary": "Binary result-file reader (pymapdl-reader).",
           "source_refs": [
             "ansys/pymapdl-reader"
@@ -1393,7 +1393,7 @@
       "note": ""
     },
     {
-      "project": "a commercial CAE platform Simcenter (a commercial CFD platform, HEEDS, Amesim)",
+      "project": "a commercial CAE platform (a commercial CFD platform, HEEDS, Amesim)",
       "url": "https://plm.sw.siemens.com/en-US/simcenter/",
       "commit": "n/a (proprietary)",
       "licenses": [

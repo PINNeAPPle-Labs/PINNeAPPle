@@ -16,7 +16,7 @@
    "how": "548321 parameters, 3000 steps on CPU"
   },
   {
-   "component": "the GPU vendor Cosmos",
+   "component": "a video world model",
    "ran": false,
    "why": "needs a Cosmos NIM on a GPU or a hosted endpoint and key",
    "how": ""

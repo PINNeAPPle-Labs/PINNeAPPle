@@ -22,14 +22,14 @@
 | Preciso de an inference runtime / Triton para inferência em produção the GPU vendor? | **the reference operator framework** |
 | Preciso de presets para finanças, fármacos, sistemas sociais? | **PINNeAPPle** |
 | Preciso de validação de consistência física (conservação, BCs)? | **PINNeAPPle** |
-| Quero o melhor throughput bruto em CFD em hardware the GPU vendor? | **the reference operator framework** |
+| Quero o melhor throughput bruto em CFD em GPU hardware? | **the reference operator framework** |
 
 ---
 
 ## Filosofias diferentes
 
-### the reference operator framework (ex-the GPU vendor the reference operator framework)
-- **GPU-first**: built para tirar o máximo de hardware the GPU vendor (the GPU kernels, Transformer Engine, an inference runtime)
+### the reference operator framework
+- **GPU-first**: built para tirar o máximo de GPU hardware (the GPU kernels, Transformer Engine, an inference runtime)
 - **Escala**: de um GPU a clusters multi-nó via `torch.distributed` + NCCL
 - **Foco**: surrogate de alto throughput para CFD e previsão do tempo
 - **Deploy**: integrado com a simulation platform / the GPU vendor digital twin platform
@@ -344,10 +344,10 @@ pip install matplotlib scipy
 
 ## Como responder à pergunta "qual a diferença?"
 
-> **the reference operator framework** é uma fábrica de surrogates de alto desempenho otimizada para hardware the GPU vendor.
+> **the reference operator framework** é uma fábrica de surrogates de alto desempenho otimizada para GPU hardware.
 > **PINNeAPPle** é um pipeline completo de pesquisa à produção, com UQ, digital twins, meta-aprendizado
 > e validação física — cobrindo domínios muito além de CFD.
 >
-> **Juntos**: o the reference operator framework é feito para treinar rápido em GPUs the GPU vendor (não medido aqui); o PINNeAPPle adiciona
+> **Juntos**: o the reference operator framework é feito para treinar rápido em GPUs (não medido aqui); o PINNeAPPle adiciona
 > incerteza quantificada, digital twin e validação física a um modelo treinado. As medições em CPU estão em
 > [`benchmarks/vs_frameworks/REPORT.md`](../../benchmarks/vs_frameworks/REPORT.md).

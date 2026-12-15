@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia",
- "title": "PINNeAPPle with the the GPU vendor stack",
+ "title": "PINNeAPPle with the GPU vendor stack",
  "description": "Worked examples joining PINNeAPPle (problems, reference solvers, physics checks, trust decision) with the reference operator framework, a simulation platform (OpenUSD), a robotics simulator, Cosmos and NIM; each run.py writes an architecture figure, result figures, summary.json and run_info.json (what ran here and what needs a GPU or an API key).",
  "domain": "physics AI",
  "methods": [

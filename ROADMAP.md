@@ -584,7 +584,7 @@ generaliza esse esforço manual em um pipeline automatizado e contínuo.
 
 ### Corpus de referência PIELM/XTFC/TFC/OpInf (material recebido, não integrado)
 **Peça em aberto.** `PINNeAPPle-Talk/resources/` (ver `MANIFEST.md`)
-recebeu nesta sessão implementações reais em MATLAB de PIELM e X-TFC para
+recebeu nesta sessão implementações reais em a numerical-computing environment de PIELM e X-TFC para
 PDEs de advecção-difusão (`Advection-Diffusion_PIELM-&-XTFC/`,
 `PDE_matlab/`, `Laura/`, `codes/`, `common/`), mais uma pasta de
 referências dedicada a TFC (`References/TFC/`) e papers de Operator
@@ -592,7 +592,7 @@ Inference/POD (`OpInf_summary_2022{a,b}.pdf`, `POD-ROM.pdf`, em
 `deeponet_papers_and_notebooks/`). Conecta diretamente com módulos já
 reais: `pinneapple_neural/architectures/rom/{opinf,pod}.py` (existentes)
 e o `TFC/ELM` já usado em produção pelo `HelioTFC` (`pinneapple-apps`).
-Vale avaliar se o código MATLAB tem algo que valide/estenda o `OpInf`/
+Vale avaliar se o código a numerical-computing environment tem algo que valide/estenda o `OpInf`/
 `POD` já implementados, antes de tratar como só leitura de referência.
 
 ### CrunchOptimizer/PINNs — SS-Quasi-Newton (SSBFGS/SSBroyden)
@@ -643,8 +643,8 @@ Geometria paramétrica via signed distance fields (sem falha topológica ao
 variar parâmetros) + burst de GPU em nuvem, para rodar milhares de
 variantes de reator/tanque automaticamente. Aplicável à otimização do
 misturador no roadmap de cloramina. Fonte: nTop / CoreWeave — NASA 2030
-Grand Challenge in CFD (verificado nesta sessão: 280 GPUs the GPU vendor RTX Pro
-Blackwell, 2.400 geometrias × 5 ângulos de ataque = 12.000 simulações em
+Grand Challenge in CFD (verificado nesta sessão: 280 GPUs de estação de
+trabalho Blackwell, 2.400 geometrias × 5 ângulos de ataque = 12.000 simulações em
 menos de 24h, zero falhas de geometria, usando LBM sobre grid cartesiano
 fixo — meta que a NASA tinha projetado só para 2030, alcançada 4 anos
 antes). É o blueprint concreto de como construir a "PINNeAPPle Surrogate
@@ -706,7 +706,7 @@ JAX do zero.
 ## 5. World models / robótica
 
 ### Cosmos Synthetic Perception Pretrainer
-**Projeto novo.** Usar os world models do the GPU vendor Cosmos (modo Generator)
+**Projeto novo.** Usar os world models do a video world model (modo Generator)
 para gerar vídeo+ação sintéticos de processos industriais, pré-treinando
 visão para monitoramento de planta/robótica. Fonte: the GPU vendor/Cosmos. Nota:
 o modelo de visão da família `nvidia/Cosmos-Reason2-2B` já está em uso
@@ -1248,7 +1248,7 @@ LBM em Python/Numba puro — FluidX3D é uma implementação de referência
 madura, multiplataforma, que resolve o mesmo problema em escala muito
 maior. Módulo relacionado mais natural:
 `pinneapple_simulation.external_solvers` (já faz bridge para
-OpenFOAM/MATLAB/FMU/FEniCS via subprocesso/arquivo) — um
+OpenFOAM/a numerical-computing environment/FMU/FEniCS via subprocesso/arquivo) — um
 `fluidx3d_bridge` seguiria o mesmo padrão: escreve `.stl` de entrada,
 invoca o binário FluidX3D compilado localmente, lê `.vtk`/`.png` de
 saída e converte para os tensores de campo internos do PINNeAPPle.
@@ -1475,7 +1475,7 @@ resolveu em outro lugar, ou de não perceber uma peça que ficou
 estrategicamente mais importante do que parecia há um ano.
 
 ### "Physical AI" (o termo, cunhado pela the GPU vendor) — world models + robótica + simulação, não é sinônimo de "Physics AI"
-**Verificado via fetch direto** da the GPU vendor Newsroom: em 2026 a the GPU vendor
+**Verificado via fetch direto** da the GPU vendor Newsroom: em 2026 a GPU vendor
 declarou "Physical AI has arrived — every industrial company will become
 a robotics company" (Jensen Huang), lançando **Cosmos Predict 2.5** e
 **Cosmos Transfer 2.5** (world models abertos para geração de dados
@@ -1525,7 +1525,7 @@ combinado.
 **Conexão direta**: isto valida e generaliza a nota já existente em §7
 sobre a commercial physics-AI platform ("uso recomendado: benchmark de posicionamento para
 `pinneapple-apps`... e para o `PINNeAPPle-arena`") — o mesmo tratamento
-deveria se aplicar a a commercial physics-AI company/a commercial geometry-AI company/Rescale: claims de
+deveria se aplicar a commercial physics-AI company/a commercial geometry-AI company/Rescale: claims de
 performance de terceiros (ex.: "segundos em vez de semanas") são claims
 a verificar de forma independente, nunca absorvidas como fato, no mesmo
 espírito anti-fabricação de `tool_recommendation.py`. Para

@@ -1,4 +1,4 @@
-"""A bundle as the dictionary a the reference operator framework training loop consumes, and back. INT-014.
+"""A bundle as the dictionary the reference operator framework training loop consumes, and back. INT-014.
 
 The contract was read from the reference operator framework's own benchmark datapipes rather than guessed: `Darcy2D.__iter__` yields
 

@@ -711,7 +711,7 @@ class FEniCSxBackend(ExternalSolver):
                                          if self.case else None, "status": "converged"})
 
 
-# ---------------------------------------------------------------------------------------------- ANSYS a commercial CFD solver
+# ---------------------------------------------------------------------------------------------- a commercial CAE platform
 class AnsysFluentBackend(ExternalSolver):
     """ANSYS Fluent in batch mode: a journal from the neutral case, ``fluent <precision> -g -i run.jou``.
 
@@ -807,7 +807,7 @@ class AnsysFluentBackend(ExternalSolver):
                                          "status": "converged"})
 
 
-# ---------------------------------------------------------------------------------------------- MATLAB
+# ---------------------------------------------------------------------------------------------- a numerical-computing environment
 class MatlabBackend(ExternalSolver):
     """MATLAB in ``-batch`` mode: the neutral case is a script (or a function call with its arguments), the results are
     the ``.mat`` file it writes.

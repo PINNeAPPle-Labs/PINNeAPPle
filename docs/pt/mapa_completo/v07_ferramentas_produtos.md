@@ -24,7 +24,7 @@ Ferramentas (benchmarks, exportação, visualização, automação de GUIs de en
 
 Além disso, o pacote tem ferramentas de engenharia mais recentes: coeficientes aerodinâmicos a partir de pressão na superfície (`aero_coefficients`), qualidade de datasets e curadoria por modelo de visão-linguagem (`dataset_quality`), métricas e gráficos genéricos de avaliação (`model_evaluation`), relatórios técnicos em PDF/HTML (`reporting`), a política que decide se um problema precisa de surrogate (`surrogate_policy`) e a execução de scripts de solver de usuários em outro processo com limites de recurso (`sandbox`).
 
-Três submódulos são sistemas inteiros. `automation` é o "agente de GUI de engenharia": executa um workflow em YAML (FreeCAD, CfdOF, OpenFOAM, ParaView, web) passo a passo, para quando um passo pede confirmação humana, e grava evidências (comandos, logs, SHA-256 dos arquivos, screenshots, checagens) num relatório HTML e num `StudyResult`. `model_services` publica modelos do zoo (`pp.zoo`), o trust card e o extrator de intenção como microserviços HTTP com as rotas do the GPU vendor NIM, cada resposta com o seu relatório de confiança. `rea_bridge` usa a ferramenta externa REA para estudar implementações de referência, com uma trava de licença que decide o que pode ser reaproveitado.
+Três submódulos são sistemas inteiros. `automation` é o "agente de GUI de engenharia": executa um workflow em YAML (FreeCAD, CfdOF, OpenFOAM, ParaView, web) passo a passo, para quando um passo pede confirmação humana, e grava evidências (comandos, logs, SHA-256 dos arquivos, screenshots, checagens) num relatório HTML e num `StudyResult`. `model_services` publica modelos do zoo (`pp.zoo`), o trust card e o extrator de intenção como microserviços HTTP com as rotas do an inference microservice, cada resposta com o seu relatório de confiança. `rea_bridge` usa a ferramenta externa REA para estudar implementações de referência, com uma trava de licença que decide o que pode ser reaproveitado.
 
 O pacote se liga ao resto do repositório em vários pontos: `automation` usa `pinneapple_check` nas checagens, `pinneapple_simulation.pipelines.freecad_openfoam` nos adaptadores e `pinneapple_data.contracts.StudyResult` no relatório, e se registra como passo `guiagent` do runner de `pinneapple_core.workflows` (usado pelos apps `guiagent` e `simulation_runner`). `model_services` serve modelos de `pp.zoo` e checagens de `pinneapple_physics`. `rea_bridge.tools` registra ferramentas no `PhysicsToolRegistry` de `pinneapple_worldmodel` para o loop de agente de `pinneapple_llm`. `reporting` é usado por estudos de `pinneapple_simulation` e por `pinneapple_veriphysics`.
 
@@ -50,7 +50,7 @@ Pasta de testes dedicada: `tests/pinneapple_tools` (30 funções de teste).
 | `hpo_experiments` | Pesquisador automático de literatura (antigo `pinneapple_researcher`): descoberta no arXiv/GitHub, base de conhecimento, extração e reprodução com LLM Gemini. | 27 | 44 | 0 |
 | `model_evaluation` | Métricas genéricas de avaliação de modelos (regressão, bootstrap, sensibilidade, calibração) e os gráficos correspondentes em matplotlib. | 3 | 12 | 5 |
 | `model_export` | Exportação de modelos para TorchScript e ONNX e de campos (coordenadas + valores) para CSV e NPZ. | 1 | 4 | 0 |
-| `model_services` | Modelos do PINNeAPPle servidos como microserviços HTTP com as rotas do the GPU vendor NIM, cada resposta com relatório de confiança; inclui cliente e servidor. | 6 | 17 | 39 |
+| `model_services` | Modelos do PINNeAPPle servidos como microserviços HTTP com as rotas do an inference microservice, cada resposta com relatório de confiança; inclui cliente e servidor. | 6 | 17 | 39 |
 | `nvidia` | Integração com a pilha the GPU vendor: stages OpenUSD, robôs para a robotics simulator, surrogates the reference operator framework, geometria exata USD BRep, figuras e registro de execução. | 11 | 49 | 39 |
 | `rea_bridge` | Ponte para a ferramenta REA (engenharia reversa) com trava de licença, mapa de funcionalidades e livro de registro do que foi estudado. | 6 | 20 | 22 |
 | `reporting` | Estilo de figuras e construtores de relatório técnico: PDF com reportlab (`paperkit`) e datasheet HTML/PDF/Markdown (`datasheet`). | 3 | 14 | 14 |
@@ -1283,7 +1283,7 @@ Exportação de modelos `nn.Module` para TorchScript e ONNX e de arrays de coord
 
 #### `pinneapple_tools.model_services`
 
-Modelos prontos do PINNeAPPle como microserviços locais no formato the GPU vendor NIM (`/v1/health`, `/v1/models`, `/v1/infer`, `/v1/chat/completions`), cada resposta com o relatório de confiança.
+Modelos prontos do PINNeAPPle como microserviços locais no formato an inference microservice (`/v1/health`, `/v1/models`, `/v1/infer`, `/v1/chat/completions`), cada resposta com o relatório de confiança.
 
 <small>`pinneapple_tools/model_services/__init__.py` · 27 linhas · testes: 39</small>
 
@@ -1299,7 +1299,7 @@ Linha de comando `python -m pinneapple_tools.model_services serve` (host, porta,
 
 #### `pinneapple_tools.model_services.client`
 
-Cliente único para Model Services e the GPU vendor NIM (mesmas rotas): saúde, modelos, inferência e chat. [sem teste direto]
+Cliente único para Model Services e an inference microservice (mesmas rotas): saúde, modelos, inferência e chat. [sem teste direto]
 
 <small>`pinneapple_tools/model_services/client.py` · 77 linhas · **sem teste direto**</small>
 

@@ -11,7 +11,7 @@ names the engine that produced the numbers.
 ```bash
 python examples/pict_cavity/run.py            # 64x64 at Re=100 and 128x128 at Re=1000: ~23 s on one core
 python examples/pict_cavity/run.py --smoke    # 32x32 at Re=100: a tenth of a second (CI)
-python examples/pict_cavity/run.py --engine pict --re 100 1000   # on a machine with PICT and an the GPU vendor GPU
+python examples/pict_cavity/run.py --engine pict --re 100 1000   # on a machine with PICT and a GPU
 ```
 
 ## What is measured

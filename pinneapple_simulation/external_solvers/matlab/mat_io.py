@@ -1,4 +1,4 @@
-"""Read/write MATLAB .mat files via scipy.io."""
+"""Read/write a numerical-computing environment .mat files via scipy.io."""
 from __future__ import annotations
 
 from pathlib import Path

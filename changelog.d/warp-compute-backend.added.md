@@ -9,5 +9,5 @@ Poisson problem assembled in `warp.fem` whose error against a manufactured solut
 that fail silently are documented where they were found: a kernel
 that overwrites its own input makes Warp take the adjoint at the new value (5e-4 relative error on `d loss / d
 omega`), a loss computed outside the tape leaves every gradient at zero, and Warp stores quaternions as
-`(x, y, z, w)` where `RigidBodyState` uses `(w, x, y, z)`. `pp.doctor("gpu")` is a new profile for the the GPU vendor stack
+`(x, y, z, w)` where `RigidBodyState` uses `(w, x, y, z)`. `pp.doctor("gpu")` is a new profile for the GPU vendor stack
 (Newton, Warp), one fix per missing item. Docs: `docs/core_concepts/warp_backend.md`.

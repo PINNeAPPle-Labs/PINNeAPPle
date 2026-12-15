@@ -2091,7 +2091,7 @@ Paralelismo e otimização de GPU: escolha de dispositivo, AMP, prefetch GPU, ac
 | `SweepConfig` | classe | `(param_grid, n_jobs, backend, timeout_per_trial)` | Configuração do sweep em grade: grade de parâmetros, número de jobs, backend (threads/processos) e timeout. |
 | `ThroughputMonitor` | classe | `(device_index=0) -> None` | Mede amostras/s, memória da GPU e utilização (com `pynvml`, se houver) por época. |
 | `best_device` | função | `(prefer_cuda=True, allow_mps=True) -> torch.device` | Retorna o melhor dispositivo disponível: GPU, depois MPS (se permitido), depois CPU. |
-| `count_gpus` | função | `() -> int` | Retorna o número de GPUs GPU disponíveis. |
+| `count_gpus` | função | `() -> int` | Retorna o número de GPUs disponíveis. |
 | `gpu_info` | função | `() -> List[Dict[str, Any]]` | Retorna um dict de informações por GPU disponível. |
 | `maybe_compile` | função | `(model, *, mode='default', fullgraph=False, dynamic=False) -> nn.Module` | Aplica `torch.compile` se o PyTorch suportar; caso contrário devolve o modelo original. |
 | `wrap_data_parallel` | função | `(model, device_ids=None) -> nn.Module` | Envolve o modelo em `DataParallel` quando há mais de uma GPU. |
@@ -5170,7 +5170,7 @@ A base é simples e roda em CPU: cenários embutidos (`BUILTIN_SCENARIOS`: `burg
 
 Um segundo eixo é a fábrica de dados sintéticos para IA física (`SyntheticDataFactory`, "9 estágios"): cenário a partir de JSON ou de uma frase (`ScenarioGenerator`, extração por palavras-chave), solver (`PhysicsSolverBridge`), renderização em RGB/térmico/profundidade/IR (`PhysicsRenderer`), câmeras virtuais (`CameraSystem`), aleatorização para reduzir a diferença sim-real (`RealityRandomizer`), realce fotorrealista que nunca toca os campos físicos (`PhotorealisticEnhancer`), empacotamento em Zarr/vídeo/JSON (`DatasetPackager`) e datasets prontos para treino (`TrainingHooks`).
 
-Os módulos mais novos e mais testados são `physical_world` (vídeo sintético de uma bola quicando com rótulos exatos, um world model pequeno treinável em CPU e checagens físicas que julgam qualquer vídeo, inclusive de um modelo de fundação como the GPU vendor Cosmos via `CosmosAdapter`), `inspection_data` (inspeção térmica sintética com rótulo físico e cenas OpenUSD) e `robot_perception` (movimentos de braço simulados no Robot Sim/Newton, vistos por câmera aleatorizada). Eles são usados pelos exemplos em `examples/nvidia/`. O pacote se apoia em `pinneapple_simulation`, `pinneapple_physics`, `pinneapple_analysis`, `pinneapple_neural`, `pinneapple_adaptation`, `pinneapple_data` e `pinneapple_tools`, quase sempre com import opcional e fallback.
+Os módulos mais novos e mais testados são `physical_world` (vídeo sintético de uma bola quicando com rótulos exatos, um world model pequeno treinável em CPU e checagens físicas que julgam qualquer vídeo, inclusive de um modelo de fundação como a video world model via `CosmosAdapter`), `inspection_data` (inspeção térmica sintética com rótulo físico e cenas OpenUSD) e `robot_perception` (movimentos de braço simulados no Robot Sim/Newton, vistos por câmera aleatorizada). Eles são usados pelos exemplos em `examples/nvidia/`. O pacote se apoia em `pinneapple_simulation`, `pinneapple_physics`, `pinneapple_analysis`, `pinneapple_neural`, `pinneapple_adaptation`, `pinneapple_data` e `pinneapple_tools`, quase sempre com import opcional e fallback.
 
 ### Números do inventário
 
@@ -5434,7 +5434,7 @@ Estágio 7: realce de imagens que nunca lê campos físicos; o backend padrão `
 
 #### `pinneapple_worldmodel.physical_world`
 
-Vídeo sintético de bola quicando com física exata e aleatorização de domínio, um world model conv+GRU treinável em CPU, edições não-físicas e checagens físicas a partir dos pixels, além de um adaptador HTTP para the GPU vendor Cosmos.
+Vídeo sintético de bola quicando com física exata e aleatorização de domínio, um world model conv+GRU treinável em CPU, edições não-físicas e checagens físicas a partir dos pixels, além de um adaptador HTTP para a video world model.
 
 <small>`pinneapple_worldmodel/physical_world.py` · 489 linhas · testes: 39</small>
 
@@ -5443,7 +5443,7 @@ Vídeo sintético de bola quicando com física exata e aleatorização de domín
 | `Video` | classe | `(frames, dt, px_per_m, labels, params)` | Uma cena: quadros `(T, H, W)`, passo de tempo, pixels por metro, rótulos e parâmetros. |
 | `WorldModel` | classe | `(H=64, W=96, latent=32, seed=0)` | Codificador conv, dinâmica latente GRU e decodificador, treinado para prever o próximo quadro; pequeno para CPU. |
 | `StateEncoder` | classe | `(H=64, W=96, seed=0)` | CNN pequena que lê o centro do objeto num quadro, treinada nos rótulos exatos. |
-| `CosmosAdapter` | classe | `(base_url, api_key=None, timeout=600.0)` | Cliente HTTP de um NIM the GPU vendor Cosmos: envia prompt (e vídeo opcional) e decodifica o vídeo devolvido em quadros. |
+| `CosmosAdapter` | classe | `(base_url, api_key=None, timeout=600.0)` | Cliente HTTP de um NIM a video world model: envia prompt (e vídeo opcional) e decodifica o vídeo devolvido em quadros. |
 | `bouncing_ball_scene` | função | `(*, seed=0, T=48, fps=24.0, H=64, W=96, randomize=True, defect=False, e=None) -> Video` | Bola lançada quicando no chão, renderizada com aleatorização de domínio e rótulos exatos. |
 | `dataset` | função | `(n, *, seed=0, **kw) -> list[Video]` | Gera `n` vídeos de `bouncing_ball_scene` com sementes sucessivas. |
 | `track_object` | função | `(frames) -> dict[str, np.ndarray]` | Centro e área do objeto de maior contraste em cada quadro (NaN quando não há). |

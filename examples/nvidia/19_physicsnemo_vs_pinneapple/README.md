@@ -7,7 +7,7 @@ learning rate, same seeds — and with **matched parameter counts** (2.37 M each
 library's own `FNO2d`.
 
 **Why.** "We integrated with the reference operator framework" is easy to say and hard to mean. The honest version is an experiment where
-the the GPU vendor operator and ours get identical data and identical compute, and something other than the training loss
+the GPU vendor operator and ours get identical data and identical compute, and something other than the training loss
 decides which one is usable. That something is `pinneapple_physics.darcy_checks`: a certified energy-error bound from
 the residual, the boundary condition, the flux balance, positivity and the coefficient envelope — **none of which
 needs the ground truth**. Both libraries are then judged twice: on held-out coefficients from the training band, and

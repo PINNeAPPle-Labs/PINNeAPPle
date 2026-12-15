@@ -31,7 +31,7 @@ Three pieces, each testable on its own:
     gate.require(report_from_checkmesh(case / "log.checkMesh"))     # raises on what snappy would not accept
 
 The limits are not invented here: they come from ``pinneapple_data.cae.quality.METRICS``, which states each threshold,
-why it is that number and where it comes from (OpenFOAM ``checkMesh``, ANSYS, the Verdict library). The one metric that
+why it is that number and where it comes from (OpenFOAM ``checkMesh``, a commercial CAE platform, the Verdict library). The one metric that
 table does not carry is gmsh's ``minSICN``, and its limit is the same number ``generate_mesh`` already uses
 (``generate.SICN_WARN``); ``tests/test_mesh_quality_gate.py`` keeps the two in step. A gate whose limits disagree with
 the rest of the library would be worse than none.

@@ -1,6 +1,6 @@
 # O pipeline da a commercial physics-AI platform e o nosso: o que eles fazem, o que fazemos, e onde está a diferença
 
-Documento de comparação, escrito em 2026-11-28. Lado deles: o que a a commercial physics-AI platform publica (links na §1). Lado nosso:
+Documento de comparação, escrito em 2026-11-28. Lado deles: o que a commercial physics-AI platform publica (links na §1). Lado nosso:
 o que está no código, com arquivo e linha, e o que a campanha mediu até 28/11 (7 de 11 espaços de projeto com card).
 Nada aqui é estimativa nossa sobre eles: onde não há publicação, está dito que não há.
 

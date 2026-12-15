@@ -488,7 +488,7 @@ best = loop.run()
 
 ## 5. `pinneapple_simulation` — Simulação Numérica e Partículas
 
-**Propósito:** Gerar dados de referência para treinamento de PINNs — usando solvers próprios (FDM/FEM) ou bridges para ferramentas externas (OpenFOAM, FEniCS, MATLAB, etc.).
+**Propósito:** Gerar dados de referência para treinamento de PINNs — usando solvers próprios (FDM/FEM) ou bridges para ferramentas externas (OpenFOAM, FEniCS, a numerical-computing environment, etc.).
 
 ### 5.1 Solvers Numéricos (`numerical_solvers`)
 
@@ -574,7 +574,7 @@ samples = wf.sweep({"pressure_ratio": [2.0, 3.0, 4.0]}, as_upd=True)
 
 | Bridge | Pacote necessário |
 |--------|-------------------|
-| MATLAB | `matlab.engine` |
+| a numerical-computing environment | `matlab.engine` |
 | OpenModelica / FMU | `fmpy`, `OMPython` |
 | MuJoCo | `mujoco >= 4.0` (3.17 no Python 3.10) |
 | Genesis AI | `genesis-world` |

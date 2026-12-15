@@ -2,7 +2,7 @@
 
 ## O que este exemplo demonstra
 
-O the reference operator framework tem vantagem real quando o objetivo é **throughput máximo em hardware the GPU vendor**:
+O the reference operator framework tem vantagem real quando o objetivo é **throughput máximo em GPU hardware**:
 
 | Feature | the reference operator framework FNO | Implementação de referência |
 |---|---|---|

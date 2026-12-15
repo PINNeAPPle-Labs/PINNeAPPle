@@ -45,12 +45,12 @@ PhysicsTrainerCallback(PhysicsMonitor(..., model_fn=lambda m: m.net)).attach(tra
 
 ## Results (from `tests/test_training_callbacks.py`, CPU)
 
-A the reference operator framework FNO (2 layers, 6 modes) on 64 Darcy samples at 16 × 16, validated every 40 steps on 8 reference
+the reference operator framework FNO (2 layers, 6 modes) on 64 Darcy samples at 16 × 16, validated every 40 steps on 8 reference
 solutions of `operator_benchmarks.darcy_2d`, 400 steps, loss = relative data MSE + w × `ResidualLoss`:
 
 | Run | Result |
 |---|---|
-| w = 0.01, trained in Lightning and in a the reference operator framework loop | identical physics metrics at all 10 checks (to 1e-5); no alert; relative L2 0.09, energy-norm error bound 0.44 |
+| w = 0.01, trained in Lightning and in the reference operator framework loop | identical physics metrics at all 10 checks (to 1e-5); no alert; relative L2 0.09, energy-norm error bound 0.44 |
 | w = 0.01, Hugging Face Trainer | 10 checks logged through `trainer.log`; no alert |
 | w = −0.01 (sign error: the residual is maximised) | alert at step 160 of 400 on the energy bound, the flux and the reference error; this is the earliest step `every=40, patience=3` allows. With `action="stop"`, training stops there (also in the HF Trainer). |
 
@@ -67,5 +67,5 @@ the callback is for.
 - Identical metrics across frameworks require identical training: the same initial weights, batch order and
   optimiser. The HF Trainer shuffles and uses its own optimiser, so its run is checked for logging and stopping, not
   for equality.
-- `pp.validate` could not run a the reference operator framework FNO given a field without a channel axis: the reference operator framework raises
+- `pp.validate` could not run the reference operator framework FNO given a field without a channel axis: the reference operator framework raises
   `ValueError`, not `RuntimeError`. This is fixed here.

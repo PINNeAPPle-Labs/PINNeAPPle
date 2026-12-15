@@ -1,4 +1,4 @@
-"""The architecture library, the the reference operator framework bridge, and the experiment runner that files a result."""
+"""The architecture library, the reference operator framework bridge, and the experiment runner that files a result."""
 import json
 from pathlib import Path
 
@@ -79,7 +79,7 @@ def test_a_native_row_and_a_bridged_row_both_build():
         assert out.shape == (2, 16, 2)
 
 
-# -- the the reference operator framework bridge ------------------------------------------------------------------------------------
+# -- the reference operator framework bridge ------------------------------------------------------------------------------------
 
 
 @pytest.mark.skipif(availability().get("geotransolver") == "", reason="physicsnemo is installed")

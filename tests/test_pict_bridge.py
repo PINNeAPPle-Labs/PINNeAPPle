@@ -1,6 +1,6 @@
 """The PICT bridge without PICT: the grid it builds, the reference data it compares against, the checks it applies.
 
-PICT needs Linux, an the GPU vendor GPU and its own compiled GPU extensions, none of which exist on a test runner, so what
+PICT needs Linux, a GPU and its own compiled GPU extensions, none of which exist on a test runner, so what
 is tested here is everything that does not need the solver -- and the fact that the solver path refuses to invent
 numbers when it is missing.
 """

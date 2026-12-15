@@ -1,4 +1,4 @@
-# The the imported operator framework bridge: research comparisons, and nothing that reaches a client
+# the imported operator framework bridge: research comparisons, and nothing that reaches a client
 
 `emmiai-noether` wraps an external vendor's transformer surrogates (UPT, AB-UPT, Transolver, Transformer and their aerodynamics
 variants). The bridge in `pinneapple_neural/architectures/neural_operators/noether_bridge.py` exposes them as

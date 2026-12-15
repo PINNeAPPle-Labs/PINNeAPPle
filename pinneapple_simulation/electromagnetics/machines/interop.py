@@ -1,4 +1,4 @@
-"""Interoperability of the machine models: pyleecan, FEMM, MATLAB, DXF and the PINNeAPPle data contracts.
+"""Interoperability of the machine models: pyleecan, FEMM, a numerical-computing environment, DXF and the PINNeAPPle data contracts.
 
 * pyleecan (Apache-2.0, https://github.com/Eomys/pyleecan): :func:`from_pyleecan` reads a machine file
   (``MachineIPMSM`` with a ``HoleM50`` rotor and a ``SlotW11`` stator, e.g. ``Toyota_Prius.json``) into a
@@ -9,7 +9,7 @@
   magnets (direction per piece), coils (circuits per phase and turns) and runs the analysis. FEMM is not available
   where this package is tested; the script is checked by re-reading its own nodes and segments
   (:func:`read_femm_lua_polygons`).
-* MATLAB: :func:`to_mat` / :func:`from_mat` (``scipy.io``) for flux maps, efficiency maps and field solutions.
+* a numerical-computing environment: :func:`to_mat` / :func:`from_mat` (``scipy.io``) for flux maps, efficiency maps and field solutions.
 * DXF: :func:`to_dxf` writes the cross-section as closed polylines on one layer per region (DXF R12, ASCII);
   :func:`read_dxf_polylines` reads such files back.
 * ElmerFEM: :func:`elmer_case` writes the gmsh geometry and a MagnetoDynamics2D solver input file (``.sif``)
@@ -199,7 +199,7 @@ def read_femm_lua_polygons(script: str) -> list[np.ndarray]:
     return polys
 
 
-# --------------------------------------------------------------------------------------------- MATLAB
+# --------------------------------------------------------------------------------------------- a numerical-computing environment
 def to_mat(path, **arrays) -> Path:
     """Write named arrays (or nested dicts of arrays) to a MATLAB ``.mat`` file (``scipy.io.savemat``)."""
     from scipy.io import savemat

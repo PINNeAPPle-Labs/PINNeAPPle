@@ -37,8 +37,8 @@ The paths, and the reason each is where it is:
     is worth taking, and this module is built so that the difference is visible.
 
 ``an inference runtime`` — **declared, not executed.**
-    :func:`tensorrt_status` says whether a an inference runtime runtime and a GPU device are present. There is no the GPU vendor GPU
-    here, so the an inference runtime path is not taken and the report says so in ``tensorrt`` rather than leaving a gap a
+    :func:`tensorrt_status` says whether an inference runtime runtime and a GPU device are present. There is no GPU
+    here, so an inference runtime path is not taken and the report says so in ``tensorrt`` rather than leaving a gap a
     reader would take for an omission. The CPU number above is what a reader can reproduce.
 """
 from __future__ import annotations

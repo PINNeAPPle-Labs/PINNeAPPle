@@ -98,7 +98,7 @@ The numbers of a 12-epoch run on 160 points are not a claim about these architec
 
 - the containers, metrics and the trainer: [pinneapple_arena/fieldbench/](../../pinneapple_arena/fieldbench/);
 - the description and the readers: [dataset.py](../../pinneapple_arena/fieldbench/dataset.py);
-- the architecture table and the the reference operator framework bridge: [library.py](../../pinneapple_arena/fieldbench/library.py),
+- the architecture table and the reference operator framework bridge: [library.py](../../pinneapple_arena/fieldbench/library.py),
   [external.py](../../pinneapple_arena/fieldbench/external.py);
 - the experiment and the report: [experiment.py](../../pinneapple_arena/fieldbench/experiment.py);
 - the guide: [Bringing your own simulations](../../docs/guides/open_surrogate_experiments.md).

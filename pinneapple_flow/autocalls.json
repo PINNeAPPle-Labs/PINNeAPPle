@@ -2314,7 +2314,7 @@
    "target": "pinneapple_neural.trainer.parallel:count_gpus",
    "module": "pinneapple_neural.trainer.parallel",
    "title": "count gpus",
-   "description": "Return the number of available GPU GPUs.",
+   "description": "Return the number of available GPUs.",
    "params": [],
    "check": "runs with its defaults (returns int)"
   },
@@ -8761,7 +8761,7 @@
    "target": "pinneapple_tools.compute_backends:warp_device",
    "module": "pinneapple_tools.compute_backends",
    "title": "warp device",
-   "description": "The Warp device kernels will run on: ``\"cuda:0\"`` on an the GPU vendor GPU, otherwise ``\"cpu\"``.",
+   "description": "The Warp device kernels will run on: ``\"cuda:0\"`` on a GPU, otherwise ``\"cpu\"``.",
    "params": [],
    "check": "needs input: with its defaults, timeout after 30 s"
   },

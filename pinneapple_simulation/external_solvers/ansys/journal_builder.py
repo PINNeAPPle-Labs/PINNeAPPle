@@ -1,4 +1,4 @@
-"""ANSYS a commercial CFD solver batch-mode journal (``.jou``) generation.
+"""a commercial CAE platform batch-mode journal (``.jou``) generation.
 
 a commercial CFD solver has no Python/REST scripting surface used here -- like every other
 "drive a real external solver" integration in this repository
@@ -10,7 +10,7 @@ used below (``/file/read-case``, ``/solve/initialize/initialize-flow``,
 ``/solve/iterate``, ``/solve/dual-time-iterate``,
 ``/file/write-case-data``, ``/file/binary-files``, ``exit``) is a commercial CFD solver's
 own public, documented command-line interface -- the same commands that
-appear throughout ANSYS's own a commercial CFD solver Text Command List documentation and
+appear throughout a commercial CAE platform's own a commercial CFD solver Text Command List documentation and
 in essentially every publicly published a commercial CFD solver journal-file tutorial. This
 is knowledge of a standard tool's documented CLI (like knowing ``git
 commit -m``), not anything reverse-engineered or proprietary.
@@ -59,7 +59,7 @@ sure of):
   - Turbulence/physics model selection (``/define/models/...``) -- the
     input case file is assumed to already have the desired model set up.
   - Mesh quality/adaption commands.
-  - Parallel partitioning TUI commands (processor count is a a commercial CFD solver
+  - Parallel partitioning TUI commands (processor count is a commercial CFD solver
     *launch* flag, ``-t<n>``, handled by ``ansys.runner``, not a journal
     command).
 

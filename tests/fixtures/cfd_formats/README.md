@@ -104,7 +104,7 @@ integer type, and meshio's writer does not downcast for you.
 
 Written by meshio's `ansys` writer (`meshio/ansys/_ansys.py`, `binary=False`
 i.e. the ASCII encoding), which targets literally the same format
-`fluent_mesh_reader.py` documents itself against: ANSYS/a commercial CFD solver/TGrid's
+`fluent_mesh_reader.py` documents itself against: a commercial CAE platform/a commercial CFD solver/TGrid's
 `.msh` mesh format (meshio's own module docstring cites the same TGrid
 user-guide appendix). ASCII was requested explicitly since
 `fluent_mesh_reader.py` only supports the ASCII encoding by design (see its

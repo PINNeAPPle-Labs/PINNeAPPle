@@ -7,7 +7,7 @@ Demonstrates:
 - Visualizing generated frames
 
 Note: By default this template uses the physics-based fallback generator.
-To use the the GPU vendor NIM API, set COSMOS_API_KEY in your environment and pass
+To use an inference microservice API, set COSMOS_API_KEY in your environment and pass
 use_api=True to WorldModelConfig.
 """
 

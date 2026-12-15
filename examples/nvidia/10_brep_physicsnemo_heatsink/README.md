@@ -4,7 +4,7 @@
 power module on 40 x 40 mm and a 15 W gate driver on 15 x 15 mm, in 3 m/s air with a partial shroud, so part of the
 array sees the room and radiates. Each candidate (fin count, height, thickness, base thickness, material) is built as
 an exact B-rep, rated by PINNeAPPle's closed-form network *and* by a 3-D finite-volume solve of the base with both
-footprints on it, and a the reference operator framework network learns the design space over seven variables -- the five shape ones plus
+footprints on it, and the reference operator framework network learns the design space over seven variables -- the five shape ones plus
 the film coefficient and the interface resistance, so the study spans the uncertainty an engineer lives with. The
 lightest design with T_source <= 75 C and dp <= 30 Pa is searched on the network and accepted only after verification.
 

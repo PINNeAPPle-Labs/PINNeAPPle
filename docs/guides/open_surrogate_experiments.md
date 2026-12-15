@@ -160,7 +160,7 @@ What the run guarantees, and why each one is there:
 ## A worked example
 
 [examples/open_surrogate_lab](../../examples/open_surrogate_lab/) generates a two-speed, three-volute sweep, describes
-it, and runs three architectures — including the the reference operator framework GeoTransolver — in about half a minute. It is the shape
+it, and runs three architectures — including the reference operator framework GeoTransolver — in about half a minute. It is the shape
 of the workflow; the numbers of a 12-epoch run on 160 points are not a claim about the architectures.
 
 ## What this is not

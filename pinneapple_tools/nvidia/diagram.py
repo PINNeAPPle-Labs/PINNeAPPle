@@ -8,7 +8,7 @@
               Block("kit", "a simulation platform Kit / RTX", "omniverse", col=3, ran=False)]
     architecture_diagram("Cold plate", blocks, [("data", "fno", "a, T pairs"), ("fno", "usd", "T field")], "arch.png")
 
-Each block has an owner (``pinneapple``, an the GPU vendor product: ``physicsnemo``, ``omniverse``, ``brep``, ``isaac``,
+Each block has an owner (``pinneapple``, a GPU vendor product: ``physicsnemo``, ``omniverse``, ``brep``, ``isaac``,
 ``cosmos``, ``nim``, or a PINNeAPPle stack: ``robotsim``, ``services``, ``worldmodel``) that sets its colour, a column (left to right is the data flow) and an optional row. ``ran=False`` draws a
 dashed, hatched block: the step needs a GPU, an API key or a download and was not executed where the figure was made.
 """

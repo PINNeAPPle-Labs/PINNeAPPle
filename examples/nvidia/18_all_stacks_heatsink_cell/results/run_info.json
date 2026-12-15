@@ -54,7 +54,7 @@
    "how": ""
   },
   {
-   "component": "the GPU vendor NIM / Cosmos",
+   "component": "an inference microservice / Cosmos",
    "ran": false,
    "why": "need NVIDIA_API_KEY or a GPU",
    "how": ""

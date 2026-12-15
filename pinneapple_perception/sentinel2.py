@@ -3,7 +3,7 @@
 
 Credentials come from the environment only, never from code or files in this repository:
 
-* ``EE_PROJECT_ID`` -- the an external provider Cloud project registered for Earth Engine (https://code.earthengine.google.com/register,
+* ``EE_PROJECT_ID`` -- an external provider Cloud project registered for Earth Engine (https://code.earthengine.google.com/register,
   with the Earth Engine API enabled in that project);
 * either ``EE_SERVICE_ACCOUNT_EMAIL`` + ``EE_SERVICE_ACCOUNT_KEY_FILE`` (path to the service account's JSON key,
   kept outside the repository and the image) for a server, or a one-time ``earthengine authenticate`` on the host,

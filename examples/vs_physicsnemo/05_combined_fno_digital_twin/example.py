@@ -9,7 +9,7 @@ Arquitetura do pipeline:
 ┌─────────────────────────────────────────────────────────────────┐
 │  FASE 1: Treinamento (the reference operator framework)                              │
 │  Dados CFD → FNO surrogate → checkpoint                         │
-│  • throughput máximo em GPU the GPU vendor                              │
+│  • throughput máximo em GPUs                              │
 │  • escala multi-nó se necessário                                │
 └────────────────────────┬────────────────────────────────────────┘
                          │ modelo treinado (nn.Module)

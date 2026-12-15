@@ -1,5 +1,5 @@
 """One USD scene for a simulation platform and the robot sim: the arm is authored once as UsdPhysics, simulated by PINNeAPPle
-Robot Sim (the GPU vendor Newton) from that same file, and the recorded motion goes back to OpenUSD for the a simulation platform
+Robot Sim (the GPU vendor Newton) from that same file, and the recorded motion goes back to OpenUSD for a simulation platform
 timeline, with the link stress PINNeAPPle computes from the joint-torque sensors keyed on each link.
 
     python examples/nvidia/12_omniverse_robotsim_arm/run.py           # ~1 min on a CPU

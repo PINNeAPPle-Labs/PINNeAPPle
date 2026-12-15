@@ -32,11 +32,15 @@ note: recorded evidence — fem: validated (S2)
 note: absent on this machine: calculix, dolfinx, elmer, su2
 ```
 
-`available()` probes `PATH` and the importable packages, so `calculix` reads `False` here even though `ccx` exists
-in `~/ccx-env` — a binary the environment does not export is not available to the library's subprocesses.
-`candidates` begins with the choice; `evidence` carries the catalogue status of each candidate; and `notes` keeps
-the orchestrator's own caveat (the spectral families are never auto-recommended because a `ProblemSpec` cannot say
-whether the boundary conditions are periodic). An absent backend is a note, never a candidate.
+`available()` asks each backend's own probe — `ccx_executable()` for CalculiX, `foam.command()` for OpenFOAM,
+`find_binary()` for SU2 and Elmer — so the answer is the one the runner will act on: a `ccx` installed in
+`~/ccx-env` (or named by `PINNEAPPLE_CCX`) is `True` here because `run_ccx` executes it, and an OpenFOAM that has to
+be sourced before `simpleFoam` is on `PATH` is `True` for the same reason. The `calculix: False` above is a machine
+with no `ccx` anywhere the library looks, not one whose binary happens to be off `PATH`. The importable packages
+(`gmsh`, `dolfinx`, `fenics`) are still answered by an import. `candidates` begins with the choice; `evidence`
+carries the catalogue status of each candidate; and `notes` keeps the orchestrator's own caveat (the spectral
+families are never auto-recommended because a `ProblemSpec` cannot say whether the boundary conditions are
+periodic). An absent backend is a note, never a candidate.
 
 Two refusals, and the reason each one exists:
 

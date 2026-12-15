@@ -28,7 +28,7 @@ junto). O que é declarado como documentação do MOOSE e não como medição:
   :func:`conduction_extremes` publica o mínimo e o máximo da forma fechada junto.
 
 Sem marcador de fim: o MOOSE não tem uma linha que este projeto tenha medido como "acabou". O veredito de uma rodada é
-o do backend MATLAB — código de saída 0 **e** o CSV escrito —, e não um marcador inventado.
+o do backend a numerical-computing environment — código de saída 0 **e** o CSV escrito —, e não um marcador inventado.
 """
 from __future__ import annotations
 

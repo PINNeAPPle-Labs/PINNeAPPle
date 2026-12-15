@@ -35,7 +35,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Estado:** ✅ validado
 - **Evidência:** `PINNeAPPle/tests/test_gradient_backend_consistency.py::test_gradient_backends_agree_laplace_2d`; `PINNeAPPle/tests/test_gradient_backend_consistency.py::test_gradient_backends_agree_reaction_diffusion_2d`; `PINNeAPPle/tests/test_solver_exact_solutions_batch3.py::test_spectral_poisson_is_exact_for_a_fourier_mode`
 - **Código:** `pinneapple_simulation/numerical_solvers/spectral.py`
-- **Referências adicionadas:** Trefethen, Spectral Methods in MATLAB, SIAM, 2000 · Canuto, Hussaini, Quarteroni & Zang, Spectral Methods: Fundamentals in Single Domains, Springer, 2006
+- **Referências adicionadas:** Trefethen, Spectral Methods in a numerical-computing environment, SIAM, 2000 · Canuto, Hussaini, Quarteroni & Zang, Spectral Methods: Fundamentals in Single Domains, Springer, 2006
 
 ### S5 — Lattice Boltzmann D2Q9 / D3Q19 (+ Smagorinsky LES)
 - **Estado:** ✅ validado
@@ -159,7 +159,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_systems/process_components/explicit_equation_system.py`
 - **Referências adicionadas:** Tarjan, Depth-first search and linear graph algorithms, SIAM J. Comput. 1(2) (1972) 146-160
 
-### S24 — External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner
+### S24 — External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner
 - **Estado:** ✅ validado
 - **Evidência:** `PINNeAPPle/tests/test_fmi_runner.py::test_simulate_fmu_matches_exact_solution`; `PINNeAPPle/tests/test_freecad_openfoam_pipeline.py::test_fake_templates_are_closed_and_named`
 - **Código:** `pinneapple_simulation/external_solvers/`

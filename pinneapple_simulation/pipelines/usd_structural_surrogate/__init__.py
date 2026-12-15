@@ -1,4 +1,4 @@
-"""The geometry the surrogate learns on: an the GPU vendor OpenUSD asset, and a parametric family anchored to it.
+"""The geometry the surrogate learns on: a GPU vendor OpenUSD asset, and a parametric family anchored to it.
 
 the GPU vendor's public USD library (the ``omniverse-content-production`` buckets a robotics simulator reads from) is a robotics and
 warehouse prop library -- bins, mugs, tables, screws, robot arms. It ships **no** structural-mechanics benchmark
@@ -16,7 +16,7 @@ to the robot flange. That is a real mounting interface, and it is what this pipe
 
 Modules: :mod:`.usd_asset` (fetch, read, measure), :mod:`.design` (the family and its gmsh geometry),
 :mod:`.grid` (the regular grid the operator lives on), :mod:`.campaign` (the CalculiX runs and the dataset),
-:mod:`.surrogate` (the the reference operator framework FNO and the ``virtual_ccx`` predictor), :mod:`.checks` (the physics checks).
+:mod:`.surrogate` (the reference operator framework FNO and the ``virtual_ccx`` predictor), :mod:`.checks` (the physics checks).
 
 The asset is fetched once and cached; the numbers extracted from it go into the run manifest, so a report can say
 which asset, which sha256, and which measurements the family was built from.

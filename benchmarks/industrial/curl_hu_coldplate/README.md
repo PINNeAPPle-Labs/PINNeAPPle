@@ -28,7 +28,7 @@ not be scored against the paper's 400-case result.
 
 - The six inlet/heat-flux design inputs and steady temperature ground truth
   come from 3D a commercial CFD solver simulations, solving incompressible flow and energy with
-  SST turbulence closure. The dataset does not provide the a commercial CFD solver case file.
+  SST turbulence closure. The dataset does not provide a commercial CFD solver case file.
   Only the 11,110-node mid-plane is modeled here. Coordinate consistency is
   checked; temperature is reported in K. No new geometry, CFD, or thermal boundary data are generated.
 - Keep IDs 1–100 for development, 1601–2000 for test. Preserve the repository

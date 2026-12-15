@@ -1,4 +1,4 @@
-"""The operator: a the reference operator framework FNO on the grid, trained on the CalculiX samples, with its own validity envelope.
+"""The operator: the reference operator framework FNO on the grid, trained on the CalculiX samples, with its own validity envelope.
 
 The map is ``(occupancy, signed distance) -> (u_x, u_y, u_z, von Mises)`` on the fixed grid of
 :mod:`.campaign`. Geometry enters as a field, not as a parameter, so a design the campaign never solved is answered

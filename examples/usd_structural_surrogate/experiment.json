@@ -93,7 +93,7 @@
  },
  "links": {},
  "references": [
-  "USD: the GPU vendor a robotics simulator asset Props/Mounts/ur10_mount.usd (omniverse-content-production)",
+  "USD: a robotics simulator asset Props/Mounts/ur10_mount.usd (omniverse-content-production)",
   "CalculiX User's Manual, G. Dhondt",
   "Li et al., Fourier Neural Operator for parametric PDEs"
  ],

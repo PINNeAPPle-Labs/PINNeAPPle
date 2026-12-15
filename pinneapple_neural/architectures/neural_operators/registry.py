@@ -37,7 +37,7 @@ _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     "uno": UniversalUNO,
     "universal_operator_network": UniversalUNO,
 
-    # native (pure PyTorch) Transolver; "transolver" itself stays reserved for the the imported operator framework bridge
+    # native (pure PyTorch) Transolver; "transolver" itself stays reserved for the imported operator framework bridge
     "transolver_native": Transolver,
     "physics_attention_transolver": Transolver,
     "transolver_lite": TransolverLite,

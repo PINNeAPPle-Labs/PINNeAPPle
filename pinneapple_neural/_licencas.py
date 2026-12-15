@@ -19,7 +19,7 @@ __all__ = ["NOETHER_NOTICE", "NOETHER_LICENCE", "ResearchOnlyWarning", "Research
            "require_research_use", "PUBLICACAO_ACERVO_NAO_COMERCIAL", "PUBLICACAO_ACERVO_LIVRE", "ARTEFATOS",
            "LicenceError", "politica_de_publicacao", "bloco_de_publicacao", "pode_publicar", "require_publishable"]
 
-#: The licence record for the the imported operator framework bridge, read from the sources rather than assumed (#1436). Every field here is
+#: The licence record for the imported operator framework bridge, read from the sources rather than assumed (#1436). Every field here is
 #: checkable: ``licence_url`` is the file that was read, ``weights_url`` the model card that declares the other
 #: licence, and ``checked_at`` the day both were read. ``tests/test_noether_pin.py`` holds the pinned version in the
 #: optional extra and in :mod:`pinneapple_neural.architectures.neural_operators.noether_bridge` to ``version``, so a

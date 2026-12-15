@@ -21,7 +21,7 @@
    "how": ""
   },
   {
-   "component": "the GPU vendor NIM LLM",
+   "component": "an inference microservice LLM",
    "ran": false,
    "why": "needs NVIDIA_API_KEY",
    "how": ""

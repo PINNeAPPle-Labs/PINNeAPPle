@@ -297,7 +297,7 @@ first A2 results; they are not Sym's official recipe.
 The first three claims are from the feature table in `examples/vs_physicsnemo/README.md`. They were checked against
 the installed packages and measured where a track applies. The README was not rewritten in the benchmark branch; it
 was corrected afterwards in `fix/benchmark-findings` (the rows below, the operator row, a section on what the
-benchmark measured and one on the state of the the reference operator framework integration, with a link to this report).
+benchmark measured and one on the state of the reference operator framework integration, with a link to this report).
 
 * **"Arquiteturas PINN: 8 variantes | FullyConnected (via Sym)".** the reference operator framework-Sym 2.4.0 also ships Fourier-feature,
   modified-Fourier, multiscale-Fourier, highway-Fourier, SiReN, DGM, multiplicative-filter, hash-encoding,
@@ -319,7 +319,7 @@ benchmark measured and one on the state of the the reference operator framework 
 * **README.md: "It bridges to a reference PINN library and the reference operator framework".**
   * `pinneapple_tools.benchmark_suite.backends.physicsnemo_sym` did not import with the reference operator framework-Sym 2.4.0 (bug 5
     below; fixed since, checked only by a 3-step smoke test).
-  * The a reference PINN library backend only fits sensor data, with no PDE.
+  * a reference PINN library backend only fits sensor data, with no PDE.
   * `pinneapple_physics.deepxde_bridge` was not tested here.
 
 ## PINNeAPPle changes made, and bugs found

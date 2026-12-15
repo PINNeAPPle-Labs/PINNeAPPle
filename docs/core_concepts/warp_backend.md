@@ -104,7 +104,7 @@ print(drift["drift"]["pos"]["relative_drift"])    # 2.8e-7 over 20 steps: roundi
 Measured, 3 bodies, 4 steps, 2-D and 3-D, against `torch.autograd`: the state agrees to 8.7e-19 (float64) and 8.7e-11
 (float32); the gradients to 1.5e-16 and 2.4e-7 relative. The drift over 20 steps is 2.8e-7 relative on position — the
 number that says whether a precision swap is a rounding decision or a different trajectory. A GPU build is selected
-automatically on an the GPU vendor machine; the checks above run on the CPU.
+automatically on a GPU vendor machine; the checks above run on the CPU.
 
 ## Where it is checked
 

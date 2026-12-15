@@ -1294,7 +1294,7 @@
    "index": 37,
    "round": 3,
    "slug": "tokamak_magnetic_control",
-   "issue_title": "Tokamak plasma magnetic control (an external research lab/EPFL)",
+   "issue_title": "Tokamak plasma magnetic control (DeepMind/EPFL)",
    "link": "https://doi.org/10.1038/s41586-021-04301-9",
    "identifier": {
     "kind": "doi",
@@ -1583,11 +1583,11 @@
    "index": 45,
    "round": 4,
    "slug": "shift_crash",
-   "issue_title": "a commercial surrogate",
-   "link": "https://huggingface.co/datasets/luminary-shift/a commercial surrogate",
+   "issue_title": "SHIFT-Crash",
+   "link": "https://huggingface.co/datasets/luminary-shift/SHIFT-Crash",
    "identifier": {
     "kind": "dataset",
-    "id": "https://huggingface.co/datasets/luminary-shift/a commercial surrogate"
+    "id": "https://huggingface.co/datasets/luminary-shift/SHIFT-Crash"
    },
    "title": null,
    "authors": [],
@@ -1596,7 +1596,7 @@
    "licenses": [],
    "access": "open_landing",
    "access_route": "URL answers 200",
-   "full_text_url": "https://huggingface.co/datasets/luminary-shift/a commercial surrogate",
+   "full_text_url": "https://huggingface.co/datasets/luminary-shift/SHIFT-Crash",
    "metadata_sources": [],
    "notes": [],
    "note": "",
@@ -1864,7 +1864,7 @@
     "kind": "doi",
     "id": "10.2139/ssrn.6072494"
    },
-   "title": "Physics-Informed Neural Network Neural Network Modeling and Optimization of Fin-Embedded Heat Sink Using the reference operator framework",
+   "title": "Physics-Informed Neural Network Neural Network Modeling and Optimization of Fin-Embedded Heat Sink Using NVIDIA PhysicsNeMo",
    "authors": [
     "Edward Oliver Teng",
     "Chung-Gang Li",
@@ -2053,7 +2053,7 @@
     "kind": "doi",
     "id": "10.4271/2026-01-0600"
    },
-   "title": "Automotive Aerodynamics Surrogate Modeling using the reference operator framework on Mid-Sized SUV GM Dataset",
+   "title": "Automotive Aerodynamics Surrogate Modeling using NVIDIA PhysicsNeMo on Mid-Sized SUV GM Dataset",
    "authors": [
     "Seunghwan Keum",
     "Vishal Raul",
@@ -2213,7 +2213,7 @@
     "kind": "doi",
     "id": "10.2514/1.C038303"
    },
-   "title": "Optimization of Two-Element Airfoils Using the GPU vendor the reference operator framework, a Physics-Informed Neural Network Solver",
+   "title": "Optimization of Two-Element Airfoils Using Nvidia Modulus, a Physics-Informed Neural Network Solver",
    "authors": [
     "Wee-Beng Tay",
     "Tian-Chun Liao-Yang",

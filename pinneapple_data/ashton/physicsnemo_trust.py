@@ -50,7 +50,7 @@ from .trust import LEVELS, _blend, embedding_distances
 
 __all__ = ["MemberLevel", "CrossFamilyMemberResult", "cross_family_with_domino", "run_on_fixtures", "MEMBERS"]
 
-#: The ensemble's members, as a row names them: the the reference operator framework model and the baseline that predicts nothing.
+#: The ensemble's members, as a row names them: the reference operator framework model and the baseline that predicts nothing.
 MEMBERS = ("domino", "constant field")
 
 

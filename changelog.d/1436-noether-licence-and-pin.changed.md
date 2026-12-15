@@ -1,4 +1,4 @@
-- **Behavior:** the the imported operator framework bridge is now pinned to the version it was read against, and reads that version's API
+- **Behavior:** the imported operator framework bridge is now pinned to the version it was read against, and reads that version's API
   (#1436). `emmiai-noether>=2026.4.0,<2026.5`; `PINNED_NOETHER_VERSION` in the bridge; `NOETHER_LICENCE` in
   `pinneapple_neural._licencas` records the licence as it actually is — the **an external vendor Non-Production License (ENPL,
   `LicenseRef-ENPL`)**, adapted from Mistral's MNPL, which forbids supplying the software, its derivatives or its model

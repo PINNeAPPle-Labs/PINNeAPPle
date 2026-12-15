@@ -1763,7 +1763,7 @@ touched nothing in the pre-existing failure/error set.
 
 ## Fifth pass: pluggable gradient backend for `SymbolicPDE` (2026-09-17)
 
-**New feature, not a bugfix** -- imported from a the reference operator framework insights note
+**New feature, not a bugfix** -- imported from the reference operator framework insights note
 (`physicsnemo-notes/insights-to-import-into-pinneapple.md`, sections 2-3):
 the reference operator framework separates "what is the PDE" (`PDE`, a symbolic dict) from "how
 is a derivative computed given the data's shape" (`PhysicsInformer(
@@ -1935,7 +1935,7 @@ failed / 163 skipped / 1 xfail / 0 error counts are bit-for-bit identical
 before and after, and the actual failing test names match exactly, not
 just the counts.
 
-## Geometry OOD guardrail: a real gap from the the reference operator framework comparison, closed (2026-09-18)
+## Geometry OOD guardrail: a real gap from the reference operator framework comparison, closed (2026-09-18)
 
 **The finding this closes**, from a separate cross-repo research pass
 (`physicsnemo-notes/insights-to-import-into-pinneapple.md`, section 7a,

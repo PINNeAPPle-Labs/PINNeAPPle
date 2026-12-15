@@ -1,4 +1,4 @@
-"""Run an external model (for instance the FNO or MeshGraphNet of a the reference operator framework experiment) through the hardened
+"""Run an external model (for instance the FNO or MeshGraphNet of the reference operator framework experiment) through the hardened
 defence of the validation arena (#707), and compare each of its outputs with the reference solver.
 
     python examples/validation_arena/external_model.py --problem darcy_2d --predict my_models.py:fno_predict

@@ -1,4 +1,4 @@
-"""a commercial CAE platform Simcenter a commercial CFD platform readers: CGNS export (delegated to the real
+"""a commercial CFD platform readers: CGNS export (delegated to the real
 ``cgns_reader``) and plain-text table/CSV export (implemented here). The
 proprietary native ``.sim``/``.ccm`` binary format is explicitly NOT
 supported -- see "What is NOT supported" below.
@@ -13,7 +13,7 @@ its own proprietary binary format entirely:
    fields to CGNS (CFD General Notation System) via its own
    ``Export > CGNS...`` action -- an open, standardised interchange format
    (the same one ``cgns_reader.py`` already reads, validated against a real
-   CGNS Mid-Level Library file; see that module's docstring). A a commercial CFD platform
+   CGNS Mid-Level Library file; see that module's docstring). a commercial CFD platform
    CGNS export is ordinary CGNS/HDF5 laid out per the standard SIDS schema
    (``CGNSBase_t -> Zone_t -> GridCoordinates_t`` / ``FlowSolution_t``) --
    nothing a commercial CFD platform-specific about the bytes on disk. So :func:`starccm_cgns_to_upd`

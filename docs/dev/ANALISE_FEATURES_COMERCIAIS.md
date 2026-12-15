@@ -119,7 +119,7 @@ o item 1).
 - a commercial physics-AI company: https://physicsx.ai/platform , https://www.physicsx.ai/newsroom/engineering-in-the-age-of-physics-ai-the-platform-driving-the-shift
 - a commercial geometry-AI company: https://www.neuralconcept.com/press-release/neural-concept-ai-design-copilot
 - a commercial physics platform: https://www.ycombinator.com/launches/NcV-godela-ai-powered-physics-engine-for-engineers
-- a simulation platform CFD blueprint: https://github.com/the GPU vendor-a simulation platform-blueprints/digital-twins-for-fluid-simulation
+- a simulation platform CFD blueprint: https://github.com/a simulation platform-blueprints/digital-twins-for-fluid-simulation
 - the external vendor AB-UPT: https://arxiv.org/html/2502.09692v4
 - a commercial simulation platform: https://www.simscale.com/product/physics-ai/
 - a commercial multiphysics platform 6.3: https://www.comsol.com/release/6.3

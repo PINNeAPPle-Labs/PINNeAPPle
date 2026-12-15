@@ -1,6 +1,6 @@
 """One interface every external solver is reached through.
 
-The problem: OpenFOAM, CalculiX, a commercial CFD solver, FEniCSx and MATLAB each arrived with their own case layout, their own health
+The problem: OpenFOAM, CalculiX, a commercial CFD solver, FEniCSx and a numerical-computing environment each arrived with their own case layout, their own health
 check, their own log parsing and their own idea of what "finished" means, so wiring a fourth solver meant reading the
 third one's code. The gap was never coverage, it was the contract (PINNeAPPle#1476).
 

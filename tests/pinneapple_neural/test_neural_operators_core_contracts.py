@@ -1,5 +1,5 @@
 """Core coverage (#1129, toward 1.0) for the neural operators: FNO, its exportable real-arithmetic form, the
-Galerkin operator, Transolver blocks, DeepONet's MLP, the base class, the registry and the the imported operator framework bridge.
+Galerkin operator, Transolver blocks, DeepONet's MLP, the base class, the registry and the imported operator framework bridge.
 
 Exact references:
 * the real-arithmetic export of an FNO-2D computes the same function as the complex one;

@@ -11,7 +11,7 @@ MeshGraphNet output validated by PINNeAPPle -- but the glue was never
 promoted beyond the example scripts, so every user wanting it had to
 copy-paste from ``example.py`` rather than ``import`` a real module. This
 package fixes that for patterns 1 and 2 (pattern 3 -- physics validation and
-ONNX/TorchScript export of a the reference operator framework MeshGraphNet, demonstrated in
+ONNX/TorchScript export of the reference operator framework MeshGraphNet, demonstrated in
 ``examples/vs_physicsnemo/06_combined_meshgraphnet_valid/example.py`` -- is
 out of scope here; it belongs with PINNeAPPle's own validation/export
 modules, not this bridge). The example scripts themselves are left

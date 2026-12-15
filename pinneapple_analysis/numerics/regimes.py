@@ -70,7 +70,7 @@ References
   physics-informed neural networks", *SIAM J. Sci. Comput.* 43(5), 2021 -- time causality.
 * Wang, S., Wang, H. and Perdikaris, P., "On the eigenvector bias of Fourier feature networks", *CMAME*
   384, 2021 -- the spectral bias the ``fourier_features`` strategy answers.
-* Trefethen, L.N., *Spectral Methods in MATLAB*, SIAM, 2000 -- the two-band reading of a spectrum.
+* Trefethen, L.N., *Spectral Methods in a numerical-computing environment*, SIAM, 2000 -- the two-band reading of a spectrum.
 """
 from __future__ import annotations
 

@@ -20,7 +20,7 @@ wrote), so what a reviewer opens in USD Composer is the same number the checks w
 | training pairs read back from the stages | `pxr` (`read_stage_field`) | yes |
 | one-step operator, 32 x 32, trained from the files | the reference operator framework `FNO` (CPU) | yes |
 | rollout on 2 held-out scans, written back into the stage | the reference operator framework + OpenUSD | yes |
-| timeline playback / RTX in a simulation platform Kit, USD Composer | a simulation platform | **no** (needs an a simulation platform install and an RTX GPU) |
+| timeline playback / RTX in a simulation platform Kit, USD Composer | a simulation platform | **no** (needs a simulation platform install and an RTX GPU) |
 
 ```bash
 pip install usd-core nvidia-physicsnemo

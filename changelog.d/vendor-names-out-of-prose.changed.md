@@ -6,6 +6,8 @@ an instruction that installs nothing.
 
 `scripts/maintenance/strip_vendor_names.py` is the sweep, and it is deliberately narrow: for `.py` it rewrites only
 comment tokens and docstrings, found with `tokenize`, so identifiers, registry keys and string literals are untouched;
-for `.md`/`.rst`/`.txt`/`.json` it rewrites the file, and it skips any line that is a command. `--check` reports the
-counts per pattern and a sample of the rewritten sentences; `--apply` writes. Measured on this tree: 3 387 replacements
-across 622 tracked files, no identifier or import touched.
+for `.md`/`.rst`/`.txt`/`.json` it rewrites the file, and it skips any line that is a command. A citation is never
+rewritten either: the benchmark registry keeps each paper's published title exactly as the paper has it, because a
+rewritten title cites a paper that does not exist. `--check` reports the counts per pattern and a sample of the
+rewritten sentences; `--apply` writes. Measured on this tree: 3 741 replacements across 620 tracked files, no
+identifier or import touched, and a second `--check` finds nothing left to change.

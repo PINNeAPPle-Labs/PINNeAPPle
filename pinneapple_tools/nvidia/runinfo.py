@@ -1,4 +1,4 @@
-"""What a run used: versions of the the GPU vendor and PINNeAPPle packages, the hardware, and step timings.
+"""What a run used: versions of the GPU vendor and PINNeAPPle packages, the hardware, and step timings.
 
     info = RunInfo()
     with info.step("train"):

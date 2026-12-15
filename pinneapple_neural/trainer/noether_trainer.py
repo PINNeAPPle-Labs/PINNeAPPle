@@ -8,7 +8,7 @@ conventions:
     that yields ``{field: tensor}`` batches)
   - Returns a ``NoetherTrainResult`` compatible with PINNeAPPle's reporting
 
-For users who want to stay entirely within the the imported operator framework/Hydra ecosystem,
+For users who want to stay entirely within the imported operator framework/Hydra ecosystem,
 ``build_hydra_trainer`` provides a pass-through that delegates everything to
 the native the imported operator framework ``HydraRunner``.
 """

@@ -5,7 +5,7 @@ and the three ways of driving a GUI when an application has no usable API.
   (``ImageGrab.grab(xdisplay=...)``), so no screenshot utility is needed.
 * :class:`XdotoolDriver` finds, raises and types into X11 windows with ``xdotool``.
 * :class:`PlaywrightDriver` drives a web UI (a solver's web front end, a licence portal) with Playwright.
-* :class:`PywinautoDriver` is the interface for Windows desktop applications (a commercial CAE platform Workbench, Abaqus/CAE, ...)
+* :class:`PywinautoDriver` is the interface for Windows desktop applications (a commercial CAE platform, Abaqus/CAE, ...)
   through ``pywinauto``. It runs only on Windows: in the Linux container it reports itself unavailable.
 
 API control (the application's own Python, the solver's command line) always comes first; these drivers are the

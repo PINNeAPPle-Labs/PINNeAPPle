@@ -44,7 +44,7 @@ from pinneapple_arena.fieldbench.protocol import FieldDataset, FieldSample, norm
 #: (spectral, graph, branch/trunk) are in it — see ``fieldbench.point_operators`` for what each bridge costs.
 COMPARISON = ("geotokens", "transolver", "geotransolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
-#: The comparison without the the reference operator framework rows, for a machine that does not have it.
+#: The comparison without the reference operator framework rows, for a machine that does not have it.
 COMPARISON_NATIVE = ("geotokens", "transolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
 

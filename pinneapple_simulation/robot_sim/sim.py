@@ -1,5 +1,5 @@
 """PINNeAPPle Robot Sim: robots simulated with the GPU vendor Newton (CPU or GPU through Warp), recorded with the
-quantities PINNeAPPle checks (joint torques, energy, body poses, IMU), and an a robotics simulator backend with the same
+quantities PINNeAPPle checks (joint torques, energy, body poses, IMU), and a robotics simulator backend with the same
 interface for machines that have it.
 
     sim = RobotSim.from_spec(spec)                     # or from_urdf(path) / from_usd(path) / from_mjcf(path)

@@ -213,7 +213,7 @@ Nomear isto é parte da entrega — a campanha já aprendeu que o que não é de
 |---|---|
 | **GINO implementado** | exige `torch-scatter`/`torch-geometric` (que o repo evitou de propósito, escrevendo message passing à mão) ou um regridding próprio. É **decisão de dependência**, não tarefa. Fica a recusa declarada, com a razão no catálogo — que já existe (`geometry.py:187`) |
 | **migrar as 70 famílias para o contrato novo** | em 2026, **três famílias-piloto** provam o contrato (uma de grade, uma de nuvem de pontos, uma de malha irregular). Migrar 70 sem prova é o que gera a quarta implementação |
-| **DDP multi-nó e em GPU** | nesta máquina não há GPU (torch 2.15, MPS, 10 núcleos): o que se prova é `gloo` de 2 ranks em CPU. Dizer "DDP funciona" a partir disso seria mentira |
+| **DDP multi-nó e em GPU** | nesta máquina não há GPU runtime (torch 2.15, MPS, 10 núcleos): o que se prova é `gloo` de 2 ranks em CPU. Dizer "DDP funciona" a partir disso seria mentira |
 | **export ONNX do LPM** | o FNO recusa trace por desenho (`fno.py:217`). Fica `safetensors + config`, que cobre inferência e não promete o que não entrega |
 | **baselines para as 70 famílias** | POD e k-NN entram no piloto de E6; rodar nas 70 é execução em larga escala |
 | **consistência física nas 51 famílias sem gancho** | ~1 h por família, e antes disso é **decisão de quais famílias importam** — está em `retomada-2027.md` |

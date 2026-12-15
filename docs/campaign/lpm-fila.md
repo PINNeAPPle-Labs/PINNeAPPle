@@ -118,7 +118,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 
-**O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a a commercial physics-AI platform resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
+**O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a commercial physics-AI platform resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
 
 **Por que aqui.** o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** tanto na rodada de 600 quanto na de 1.200 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada
 

@@ -52,7 +52,7 @@ trained with `pinneapple_neural.train_model`), 1000 held-out queries, calibratio
 | DeepONet | 20.9 % | 89.9 % (std 2.0 %) | 0 of 1000 |
 | Heat conduction, FNO (source -> temperature) | 1.0 % | 90.1 % (std 1.8 %) | 0 of 1000 |
 
-Under the two input shifts of the the reference operator framework trust experiment (150 queries each):
+Under the two input shifts of the reference operator framework trust experiment (150 queries each):
 
 | Model | Shift | Median error | Coverage of the 90 % bound (ratio map) | Theory violated |
 |---|---|---|---|---|

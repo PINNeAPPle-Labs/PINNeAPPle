@@ -220,7 +220,7 @@ def test_the_physicsnemo_provider_reads_the_case_02_checkpoint(case_02):
     assert report.notes.startswith("physicsnemo")
     predicted = np.asarray(train.predict(X).mean.detach(), dtype=np.float64)
     error = _score(predicted, exact, in_domain)["in_domain"]["relative_l2"]
-    # the published torch row for this case is 0.022; the same architecture in a the reference operator framework container lands there
+    # the published torch row for this case is 0.022; the same architecture in the reference operator framework container lands there
     assert error < 0.10, f"case 02 in-domain relative L2 {error:.4f} is not a fit"
 
 

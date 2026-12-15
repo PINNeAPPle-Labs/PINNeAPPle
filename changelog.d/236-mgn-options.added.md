@@ -1,4 +1,4 @@
-`MeshGraphNet` gains the options the paper and the the reference operator framework implementation carry and this one did not, each behind
+`MeshGraphNet` gains the options the paper and the reference operator framework implementation carry and this one did not, each behind
 a constructor argument whose default is the behaviour that was there before:
 
 - **world-space edges** — `world_edges=True` with `world_radius` adds the paper's second edge type: every pair of

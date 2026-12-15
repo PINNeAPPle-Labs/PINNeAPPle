@@ -143,7 +143,7 @@ Licenças conferidas nos arquivos do próprio repositório em 2026-10-12 (commit
 | Empresa | O que fazem | Equivalente no PINNeAPPle | Caminho aberto |
 |---|---|---|---|
 | a commercial CAE platform (a commercial CFD solver, Mechanical, SimAI, optiSLang) | surrogate em nuvem + DOE/otimização | Surrogate Factory, `design_optimizer` | **PyAnsys (MIT)**: `pymapdl-reader`, `pyfluent` |
-| a commercial CAE platform Simcenter (a commercial CFD platform, HEEDS, Amesim) | CFD, busca de design, sistemas 1-D | leitor a commercial CFD platform, `pinneapple_systems` | formatos de arquivo |
+| a commercial CAE platform (a commercial CFD platform, HEEDS, Amesim) | CFD, busca de design, sistemas 1-D | leitor a commercial CFD platform, `pinneapple_systems` | formatos de arquivo |
 | a commercial physics-AI platform | SDK Python: Project/Geometry/Mesh/Simulation/Solution, pipelines, surrogates | `pinneapple_app` + `pinneapple_registry` | modelo de recursos como referência de API |
 | a commercial physics-AI company | Opora (arquiteturas por configuração) + padrões abertos com the GPU vendor (GTC 2026) | Arena, model cards | acompanhar o lançamento do tooling aberto |
 | a commercial geometry-AI company | AI Design Copilot (CES 2026): geometria CAD-ready a partir de intenção | `pinneapple_llm.cad_draft`, `pinneapple_design` | — |

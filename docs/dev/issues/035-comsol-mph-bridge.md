@@ -9,6 +9,6 @@ labels: [enhancement, interop]
 
 **Proposal:** Optional bridge: open .mph, set parameters, solve, export scalars and fields to UPD/xarray; reuse the DOE samplers.
 
-**Acceptance (rule D1 — independent reference):** Skipped without a a commercial multiphysics platform licence; with one, a parametric sweep of a shipped tutorial model reproduces a commercial multiphysics platform's own table to 1e-9.
+**Acceptance (rule D1 — independent reference):** Skipped without a commercial multiphysics platform licence; with one, a parametric sweep of a shipped tutorial model reproduces a commercial multiphysics platform's own table to 1e-9.
 
 **Origin:** mapping 2026-10-12: a commercial multiphysics platform

@@ -1,4 +1,4 @@
-"""ANSYS a commercial CFD solver live-solver coupling: launches a real ``fluent`` batch-mode
+"""a commercial CAE platform live-solver coupling: launches a real ``fluent`` batch-mode
 process (journal-file driven, ``fluent <precision> -g -i run.jou``) and
 drives an actual simulation, then hands the result off to the existing
 ``cfd_formats.fluent_mesh_reader`` UPD bridge.

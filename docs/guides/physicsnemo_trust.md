@@ -1,7 +1,7 @@
 # the reference operator framework trains, PINNeAPPle says when to trust
 
 the reference operator framework trains the models. PINNeAPPle checks whether their predictions can be trusted, without the reference
-solution. The two complement each other: nothing below retrains or replaces a the reference operator framework model. The example is
+solution. The two complement each other: nothing below retrains or replaces the reference operator framework model. The example is
 [`examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks`](../../examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks/README.md).
 
 ![Reference, FNO and MeshGraphNet predictions with their PDE residual maps and trust verdicts, for the test set and two shifted regimes](../assets/physicsnemo_trust/physicsnemo_darcy_trust.png)

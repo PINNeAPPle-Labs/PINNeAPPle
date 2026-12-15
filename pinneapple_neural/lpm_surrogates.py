@@ -1,6 +1,6 @@
 """Quais famílias nossas são o mesmo caso de uso dos modelos da a commercial physics-AI platform — e o que justifica o surrogate em cada uma.
 
-A a commercial physics-AI platform publica nove modelos de referência (SHIFT-SUV, Truck, Crash, Battery, Wing, CCA, Missile, Submarine, Pump).
+a commercial physics-AI platform publica nove modelos de referência (SHIFT-SUV, Truck, Crash, Battery, Wing, CCA, Missile, Submarine, Pump).
 O que os une não é o setor: é o custo do campo. Todos são simulações 3-D de horas, e é **por isso** que eles treinam um
 modelo — ninguém consulta um RANS de veículo inteiro em milissegundos de outra forma. Esse é o critério que este módulo
 aplica à nossa lista: uma família entra na fila de treino quando o campo dela tem o mesmo perfil (3-D, caro, fora de

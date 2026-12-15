@@ -5,7 +5,7 @@ A neural operator maps a coefficient field on an ``n x n`` grid to a solution fi
 heat conduction with a variable conductivity, ...). This module builds such a model from the reference operator framework's own
 implementations, trains it under a :class:`pinneapple_analysis.cost.equal_budget.ComputeBudget`, and exposes it as a
 NumPy predictor ``predict(a) -> u`` that PINNeAPPle's checks (``pinneapple_physics.darcy_checks``, ``pp.trust_card``,
-``pinneapple check``) consume. Nothing here re-implements a the reference operator framework model:
+``pinneapple check``) consume. Nothing here re-implements the reference operator framework model:
 
 ``physicsnemo_fno(n, ...)``
     ``physicsnemo.models.fno.FNO`` (2-D, one input channel, coordinate features added by the reference operator framework).
@@ -19,7 +19,7 @@ NumPy predictor ``predict(a) -> u`` that PINNeAPPle's checks (``pinneapple_physi
     the same predictor, training and checks, so the two FNOs are compared on equal terms.
 ``GridFieldPredictor``
     the trained model plus its input / output normalisation; ``predict`` takes and returns NumPy arrays
-    ``(batch, n, n)``; ``save`` / ``load`` keep the the reference operator framework constructor arguments with the weights.
+    ``(batch, n, n)``; ``save`` / ``load`` keep the reference operator framework constructor arguments with the weights.
 ``train_grid_operator``
     supervised training (per-sample relative L2 loss, Adam, cosine learning rate over the budget) driven by
     ``train_within_budget``, so two models trained with the same ``ComputeBudget`` got the same compute.

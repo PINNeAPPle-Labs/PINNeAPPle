@@ -14,7 +14,7 @@ same video physics checks (they read only the pixels) judge the result.
 | StateEncoder CNN, 1 500 steps (440 s) | PINNeAPPle World Model | yes |
 | FullyConnected 4 x 128, 20 000 Adam steps (1 684 s) | the reference operator framework 2.2.2 (CPU) | yes |
 | render the rollouts, video physics checks, decision | PINNeAPPle | yes |
-| the GPU vendor Cosmos (same interface, `CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
+| a video world model (same interface, `CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install nvidia-physicsnemo

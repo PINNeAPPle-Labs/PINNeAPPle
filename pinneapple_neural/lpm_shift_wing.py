@@ -124,7 +124,7 @@ class ShiftWing(FieldFamily):
     render_view = "iso"
 
     #: a geometria chega ao modelo pela nuvem de pontos; estes três são os números que o corpo tem e a nuvem não diz
-    #: sozinha — e são os que a a commercial physics-AI platform varia de propósito
+    #: sozinha — e são os que a commercial physics-AI platform varia de propósito
     #:
     #: Os limites são os dos oitenta e dois casos compactados, medidos em :meth:`specs`, e não uma tabela à parte: a
     #: caixa declarada é a régua da normalização, do escore de fora da faixa e da cobertura, então um limite que não
@@ -163,7 +163,7 @@ class ShiftWing(FieldFamily):
         non_commercial=True,
     )
 
-    # -- o espaço de projeto: os casos que a a commercial physics-AI platform publicou -----------------------------------------------------
+    # -- o espaço de projeto: os casos que a commercial physics-AI platform publicou -----------------------------------------------------
     def specs(self) -> list[DesignSpec]:
         """Um projeto por caso publicado, com o split sistemático por geometria."""
         data = _load()
@@ -239,7 +239,7 @@ class ShiftWing(FieldFamily):
         n = len(_load()["case_ids"])
         return "" if 0 <= case < n else f"caso {case} fora do dataset (ele guarda {n})"
 
-    # -- a geometria e o campo, do que a a commercial physics-AI platform escreveu ---------------------------------------------------------
+    # -- a geometria e o campo, do que a commercial physics-AI platform escreveu ---------------------------------------------------------
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """A superfície do variante, amostrada uniformemente em área, em metros, com a normal de face."""
         data = _load()

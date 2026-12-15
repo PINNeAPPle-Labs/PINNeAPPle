@@ -1,4 +1,4 @@
-"""ANSYS a commercial CFD solver / Gambit neutral mesh (``.msh``) reader -- node coordinates
+"""a commercial CAE platform / Gambit neutral mesh (``.msh``) reader -- node coordinates
 only.
 
 Validation status
@@ -44,7 +44,7 @@ plausible but is missing all its topology.
 
 Format background (section 10 only)
 ------------------------------------
-A a commercial CFD solver/Gambit ``.msh`` file is ASCII text, structured as parenthesised
+a commercial CFD solver/Gambit ``.msh`` file is ASCII text, structured as parenthesised
 sections ``(<section-id> ...)``. A node section looks like::
 
     (10 (zone-id first-index last-index type nd)

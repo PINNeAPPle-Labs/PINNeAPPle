@@ -59,7 +59,7 @@ being valid. It gives every method one problem description, a comparison interfa
 checks each prediction against the physics (equation residuals, conservation, bounds and each model's declared
 assumptions) without needing a reference. It works next to a reference PINN library and the reference operator framework instead of replacing them:
 `pinneapple_physics.deepxde_bridge` trains a problem description with a reference PINN library, and for the reference operator framework there are adapters
-for models trained there, but no path from a `pp.PhysicalProblem` to the the reference operator framework-Sym solver (what is and is not
+for models trained there, but no path from a `pp.PhysicalProblem` to the reference operator framework-Sym solver (what is and is not
 integrated, and a CPU benchmark against both: [`examples/vs_physicsnemo`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/vs_physicsnemo/README.md),
 [`benchmarks/vs_frameworks/REPORT.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/benchmarks/vs_frameworks/REPORT.md)). See
 [`paper/paper.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/paper/paper.md) for how it relates to other libraries.

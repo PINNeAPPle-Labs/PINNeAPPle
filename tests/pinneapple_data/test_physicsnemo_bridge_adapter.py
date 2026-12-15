@@ -1,4 +1,4 @@
-"""The the reference operator framework dictionary bridge (INT-014): a bundle as the ``dict`` its training loops iterate.
+"""the reference operator framework dictionary bridge (INT-014): a bundle as the ``dict`` its training loops iterate.
 
 The contract is the reference operator framework's own: its benchmark datapipes yield ``{"permeability": ..., "darcy": ...}`` -- a plain
 dictionary of named tensors -- and its pointwise pipelines add ``"pos"``. These tests pin that shape, the inverse

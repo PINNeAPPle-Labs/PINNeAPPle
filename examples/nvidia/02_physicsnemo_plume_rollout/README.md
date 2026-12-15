@@ -1,7 +1,7 @@
 # 02 Plume forecast: PINNeAPPle + the reference operator framework (FNO rollout, trust horizon)
 
 **What.** A positive pollutant concentration on a periodic 1 km x 1 km domain, carried by a steady wind and
-diffused: `c_t + w . grad c = kappa lap c`. A the reference operator framework FNO learns the one-step map `c(t) -> c(t + dt)` and is
+diffused: `c_t + w . grad c = kappa lap c`. the reference operator framework FNO learns the one-step map `c(t) -> c(t + dt)` and is
 rolled out for 60 steps.
 
 **Why.** An autoregressive surrogate is usually judged on its one-step error; what matters is how many steps it can

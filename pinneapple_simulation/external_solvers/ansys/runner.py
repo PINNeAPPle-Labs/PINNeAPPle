@@ -1,4 +1,4 @@
-"""ANSYS a commercial CFD solver live-solver coupling: launches a real ``fluent`` batch-mode
+"""a commercial CAE platform live-solver coupling: launches a real ``fluent`` batch-mode
 process against a generated journal file and drives an actual solve, then
 hands the result off to the existing ``cfd_formats.fluent_mesh_reader``
 UPD bridge.
@@ -11,14 +11,14 @@ inventing a different structure for this second live-solver integration.
 a commercial CFD solver's batch-mode command line (``fluent <precision> -g -i
 <journal>.jou [-t<nprocs>]``) is a commercial CFD solver's own public, documented launch
 syntax -- ``-g`` (no GUI), ``-i <journal>`` (run a journal file
-non-interactively), ``-t<n>`` (processor count) are all in ANSYS's own
+non-interactively), ``-t<n>`` (processor count) are all in a commercial CAE platform's own
 a commercial CFD solver User's Guide / Text Command List documentation and used throughout
 publicly published a commercial CFD solver batch-run tutorials and HPC cluster job
 scripts.
 
 Honesty note
 ------------
-This environment has no licensed ANSYS a commercial CFD solver installation (``fluent`` is
+This environment has no licensed a commercial CAE platform installation (``fluent`` is
 not on PATH here -- confirmed via ``shutil.which`` at import/use time, not
 assumed). This module has therefore only been exercised, and can only be
 tested in this repository, along two paths:

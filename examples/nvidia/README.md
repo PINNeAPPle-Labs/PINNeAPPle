@@ -1,4 +1,4 @@
-# PINNeAPPle with the the GPU vendor stack
+# PINNeAPPle with the GPU vendor stack
 
 Every example puts PINNeAPPle at the centre (the problem, the reference solvers, the geometry checks, the physics
 checks and the trust decision) and joins it with a different combination of stacks. The glue lives in
@@ -8,12 +8,12 @@ hardware, timings, which components ran).
 
 | Code | Stack | What it is | Runs here |
 |---|---|---|---|
-| O | the GPU vendor a simulation platform | OpenUSD stages (`usd-core`), validated with `pxr.UsdValidation`; RTX rendering in Kit needs a GPU | USD: yes. Kit RTX: no |
+| O | a simulation platform | OpenUSD stages (`usd-core`), validated with `pxr.UsdValidation`; RTX rendering in Kit needs a GPU | USD: yes. Kit RTX: no |
 | P | the reference operator framework | `nvidia-physicsnemo` models (FNO, MeshGraphNet, FullyConnected) trained on CPU | yes |
 | B | the GPU vendor USD BRep | NURBS B-rep kernel (SMLib), `pip install usd-brep` (CPython 3.12 wheel) | yes |
 | I | PINNeAPPle Robot Sim | robot simulation on the GPU vendor Newton (CPU), with an optional a robotics simulator adapter (same interface) | yes (a robotics simulator: no) |
-| N | PINNeAPPle Model Services | local, NIM-compatible model microservices (`/v1/health/ready`, `/v1/models`, `/v1/infer`) with a trust report on every answer; the same client talks to the GPU vendor NIM with `NVIDIA_API_KEY` | yes (NIM: no) |
-| C | PINNeAPPle World Model | synthetic data and a CPU world model from PINNeAPPle simulations, with physics-consistency checks; optional the GPU vendor Cosmos adapter (same interface) | yes (Cosmos: no) |
+| N | PINNeAPPle Model Services | local, NIM-compatible model microservices (`/v1/health/ready`, `/v1/models`, `/v1/infer`) with a trust report on every answer; the same client talks to an inference microservice with `NVIDIA_API_KEY` | yes (NIM: no) |
+| C | PINNeAPPle World Model | synthetic data and a CPU world model from PINNeAPPle simulations, with physics-consistency checks; optional a video world model adapter (same interface) | yes (Cosmos: no) |
 
 | # | Stacks | Example | Decision (recorded run) | Status |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ hardware, timings, which components ran).
 | 20 | O + P | [One OpenUSD stage: dataset, model input and receipt](20_usd_is_the_dataset/README.md) | APPROVED on a same-kind held-out scan, REJECT on a wavy path | done |
 
 What runs where: PINNeAPPle, the reference operator framework (CPU), OpenUSD (`usd-core`) and USD BRep run on a laptop and were run for
-the numbers in each README. a simulation platform Kit RTX rendering, a robotics simulator, the GPU vendor Cosmos and the GPU vendor NIM need an the GPU vendor GPU
+the numbers in each README. a simulation platform Kit RTX rendering, a robotics simulator, a video world model and an inference microservice need a GPU
 and/or an `NVIDIA_API_KEY`; their adapters are written against the official APIs and drawn hatched in the
 architecture figures, and nothing in the results comes from them.
 

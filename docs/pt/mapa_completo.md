@@ -168,7 +168,7 @@ Em palavras:
 | `pp.ConstraintSet` | import direto | `pinneapple_design.design_optimizer.ConstraintSet` | Agrega várias restrições: soma de penalidades e checagem de todas. |
 | `pp.ContinuousAdjointSolver` | import direto | `pinneapple_design.design_optimizer.ContinuousAdjointSolver` | Solver adjunto por diferenciação automática: resolve a equação adjunta, calcula a sensibilidade de forma e roda a otimização. |
 | `pp.core` | submódulo preguiçoso (`_SUBMODULES`) | `pinneapple_core` | Ponto de entrada do pacote: exporta `Domain`, `Geometry`, `Mesh`, `Field`, `FunctionField`, `Grid`, `PointCloud` e os operadores, e carrega `func`, `fem`, `loss`, `optim`, `data`, `transforms` etc. preguiçosamente no primeiro acesso. |
-| `pp.count_gpus` | import direto | `pinneapple_neural.trainer.count_gpus` | Retorna o número de GPUs GPU disponíveis. |
+| `pp.count_gpus` | import direto | `pinneapple_neural.trainer.count_gpus` | Retorna o número de GPUs disponíveis. |
 | `pp.csg_annulus` | import direto | `pinneapple_design.geometry.csg_annulus` | Alias de `annulus` em `pinneapple_design.geometry`: domínio CSG em forma de coroa circular. |
 | `pp.CSGCircle` | import direto | `pinneapple_design.geometry.CSGCircle` | Círculo 2D. |
 | `pp.CSGDifference` | import direto | `pinneapple_design.geometry.CSGDifference` | Diferença A menos B: max(sdf_a, -sdf_b). |

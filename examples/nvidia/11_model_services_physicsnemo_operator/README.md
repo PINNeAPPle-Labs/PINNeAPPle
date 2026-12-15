@@ -1,6 +1,6 @@
-# 11 A the reference operator framework model served with its physics: PINNeAPPle + Model Services + the reference operator framework
+# 11 the reference operator framework model served with its physics: PINNeAPPle + Model Services + the reference operator framework
 
-**What.** The the reference operator framework FNO of example 07 (cold-plate conductivity layout -> temperature, 32 x 32, 2700 steps)
+**What.** the reference operator framework FNO of example 07 (cold-plate conductivity layout -> temperature, 32 x 32, 2700 steps)
 is served on `/v1/infer` next to PINNeAPPle's finite-volume solver. Every answer is checked without a reference
 (certified error bounds from the PDE residual, boundary condition, energy balance, maximum principle, layout against
 the training envelope). The client asks the surrogate first and the solver whenever the surrogate is not APPROVED.

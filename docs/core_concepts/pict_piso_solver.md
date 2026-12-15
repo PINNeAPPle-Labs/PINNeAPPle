@@ -9,14 +9,14 @@ through it.
 
 ```bash
 git clone https://github.com/tum-pbs/PICT.git && cd PICT
-cd extensions && python setup.py install      # Linux, an the GPU vendor GPU, GPU (12.8 in the paper's environment)
+cd extensions && python setup.py install      # Linux, a GPU, GPU runtime (12.8 in the paper's environment)
 ```
 
 PICT is not on PyPI and there is no `pinneapple[pict]` extra: it is built from source, on a machine with GPU.
 
-## Running without an the GPU vendor GPU: the local engine
+## Running without a GPU: the local engine
 
-PICT's kernels are GPU and Apple Silicon has no GPU, so on a Mac (or any box without an the GPU vendor card) PICT cannot run
+PICT's kernels are GPU and Apple Silicon has no GPU, so on a Mac (or any box without a GPU vendor card) PICT cannot run
 at all. For those machines the bridge carries a second engine, `local_solver`: a vorticity-streamfunction solver
 written for this repository in numpy/scipy, driven by the same case and returning the same `PICTResult` — which is what
 lets the checks and the Ghia comparison run on a laptop, and gives the Ghia table a solver to be compared *with* where
@@ -109,6 +109,6 @@ reference tables' consistency, the centreline reduction (including the even/odd 
 exact, shifted and resampled data, a divergence that is small for a solenoidal field and large for a stretching one,
 and the boundary checks applied to fields whose answer is known by construction.
 
-**Not verified**: no run of PICT itself. This machine has no the GPU vendor GPU and no compiled PICT extensions, so nothing
+**Not verified**: no run of PICT itself. This machine has no GPU and no compiled PICT extensions, so nothing
 in this repository has executed PICT. The `local` engine is what ran here, and it is labelled as such everywhere.
 Report a PICT number only with the grid, the Reynolds number and the checks next to it.

@@ -1,4 +1,4 @@
-"""PINNeAPPle Model Services: ready-made PINNeAPPle models as local microservices with the shape of the GPU vendor NIM.
+"""PINNeAPPle Model Services: ready-made PINNeAPPle models as local microservices with the shape of an inference microservice.
 
 Each service is a model with a card (task, inputs, outputs, validity range, measured metrics, references) and a
 trust function; every answer carries PINNeAPPle's trust report (decision APPROVED / REVIEW / REJECT with its checks),

@@ -15,6 +15,8 @@ What is rewritten:
 
 What is not rewritten: a shell command or a ``pip install`` line keeps the literal package name, since an instruction
 whose package name is invented does not install anything. Those lines are reported separately so the choice is visible.
+Neither is a citation: the bibliography a benchmark is indexed by (``KEEP_VERBATIM``) keeps each paper's published
+title exactly as the paper has it, because a rewritten title is a citation to a paper that does not exist.
 
     python scripts/maintenance/strip_vendor_names.py --check     # counts and samples, writes nothing
     python scripts/maintenance/strip_vendor_names.py --apply
@@ -29,18 +31,51 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-#: ``(pattern, replacement)`` applied in order. Whole words only, case-insensitive except where a pattern is already
-#: spelled out; the replacement is a description, because the point is a sentence that still means something.
+#: ``(pattern, replacement)`` applied in order. Whole words only, and matching is case-*sensitive* on purpose: a
+#: case-insensitive rule would also rewrite the lowercase module names the carve-out above protects
+#: (``physicsnemo``, ``ansys-fluent``), so a name that also appears in capitals gets its own spelling here.
+#: The replacement is a description, because the point is a sentence that still means something.
 REPLACEMENTS: list[tuple[str, str]] = [
     # phrases first: a compound of a vendor and a product reads as one thing, and the single-word rules below would
-    # otherwise produce "the GPU vendor the reference operator framework"
-    (r"NVIDIA[ \t]+PhysicsNeMo", "the reference operator framework"),
+    # otherwise produce "the GPU vendor the reference operator framework". The article in front of the vendor moves
+    # with it, or the sentence keeps the article it had and gains a second one ("an the GPU vendor GPU").
+    (r"\b(?:an|a)[ \t]+NVIDIA[ \t]+GPU\b", "a GPU"),
+    (r"\bthe[ \t]+NVIDIA[ \t]+GPU\b", "the GPU"),
+    (r"\ban[ \t]+NVIDIA\b", "a GPU vendor"),
+    (r"\ba[ \t]+NVIDIA\b", "a GPU vendor"),
+    (r"\bNVIDIA[ \t]+GPUs\b", "GPUs"),
+    (r"\bNVIDIA[ \t]+GPU\b", "GPU"),
+    (r"\bCUDA[ \t]+GPUs\b", "GPUs"),
+    (r"\bCUDA[ \t]+GPU\b", "GPU"),
+    (r"\bGPUs?[ \t]+(?:NVIDIA|CUDA)\b", "GPUs"),
+    (r"\b(\d[\d.,]*)[ \t]+GPUs?[ \t]+RTX[ \t]+Pro[ \t]+Blackwell\b", r"\1 workstation GPUs"),
+    (r"\bRTX[ \t]+Pro[ \t]+Blackwell\b", "workstation GPUs"),
+    (r"\bRTX[ \t]+Pro\b", "a workstation GPU"),
+    (r"\bRTX[ \t]+\d+\b", "a workstation GPU"),
+    (r"\bGPU[ \t]+NVIDIA\b", "GPU"),
+    (r"\bhardware[ \t]+NVIDIA\b", "GPU hardware"),
+    (r"\bNVIDIA[ \t]+hardware\b", "GPU hardware"),
+    # a rename aside names the same product twice; once both names become the description, the aside says nothing
+    (r"PhysicsNeMo[ \t]*\(ex-NVIDIA[ \t-]+Modulus\)", "the reference operator framework"),
+    (r"\bCUDA[ \t]*\(", "GPU runtime ("),
+    # a compound keeps the vendor and the product together even when a hyphen joins them ("ex-NVIDIA Modulus")
+    (r"NVIDIA[ \t-]+PhysicsNeMo", "the reference operator framework"),
+    (r"NVIDIA[ \t-]+Modulus", "the reference operator framework"),
+    (r"NVIDIA[ \t-]+Omniverse", "a simulation platform"),
+    (r"NVIDIA[ \t-]+Isaac[ \t-]+Sim", "a robotics simulator"),
+    (r"NVIDIA[ \t-]+Cosmos", "a video world model"),
+    (r"NVIDIA[ \t-]+NIM", "an inference microservice"),
+    (r"NVIDIA[ \t-]+OptiX", "the ray-tracing backend"),
+    (r"NVIDIA[ \t-]+A100", "an 80 GB accelerator"),
+    (r"NVIDIA[ \t-]+H100", "a 96 GB accelerator"),
+    (r"NVIDIA[ \t-]+RTX[ \t-]+\d+", "a workstation GPU"),
     (r"PhysicsNeMo", "the reference operator framework"),
-    (r"NVIDIA[ \t]+OptiX", "the ray-tracing backend"),
-    (r"NVIDIA[ \t]+A100", "an 80 GB accelerator"),
-    (r"NVIDIA[ \t]+H100", "a 96 GB accelerator"),
-    (r"NVIDIA[ \t]+RTX[ \t]+\d+", "a workstation GPU"),
+    (r"\b(?:Ansys|ANSYS)[ \t-]+(?:Fluent|Mechanical|Discovery|Workbench)\b", "a commercial CAE platform"),
+    (r"\bSiemens[ \t-]+(?:Simcenter[ \t-]+)?STAR-CCM\+", "a commercial CFD platform"),
+    (r"\bSiemens[ \t-]+(?:NX|Simcenter|Teamcenter|Solid[ \t]+Edge)\b", "a commercial CAE platform"),
     (r"Luminary[ \t]+Cloud'?s?[ \t]+SHIFT-(\w+)", r"a commercial \1 surrogate"),
+    # the same collapse as COLLAPSE, for the one replacement whose text still carries a group reference
+    (r"\b(?:an|a|the)[ \t]+a commercial (\w+) surrogate", r"a commercial \1 surrogate"),
     (r"\bSHIFT-(Crash|Missile|Aero|Hvac)\b", "a commercial surrogate"),
     (r"Intel[ \t]+Open[ \t]+Image[ \t]+Denoise[ \t]*\(OIDN\)", "an image denoiser"),
     (r"\bOpen[ \t]+Image[ \t]+Denoise\b", "an image denoiser"),
@@ -67,7 +102,8 @@ REPLACEMENTS: list[tuple[str, str]] = [
     (r"\bGoogle[ \t]+DeepMind\b", "an external research lab"),
     (r"\bDeepMind\b", "an external research lab"),
     (r"\bGoogle\b", "an external provider"),
-    (r"\bAnsys\b", "a commercial CAE platform"),
+    (r"\b(?:Ansys|ANSYS)\b", "a commercial CAE platform"),
+    (r"\b(?:Matlab|MATLAB)\b", "a numerical-computing environment"),
     (r"\bSiemens\b", "a commercial CAE platform"),
     (r"\bSimScale\b", "a commercial simulation platform"),
     (r"\bLuminary(?:[ \t]+Cloud)?\b", "a commercial physics-AI platform"),
@@ -85,6 +121,16 @@ REPLACEMENTS: list[tuple[str, str]] = [
 
 COMPILED = [(re.compile(pattern), replacement) for pattern, replacement in REPLACEMENTS]
 
+#: A replacement that begins with an article collides with the article the sentence already had ("a PhysicsNeMo model"
+#: becomes "a the reference operator framework model"). Derived from the table rather than listed by hand, so a new
+#: entry cannot forget it.
+COLLAPSE = [
+    (re.compile(r"\b(?:a|an|the)[ \t]+" + re.escape(replacement), re.IGNORECASE), replacement)
+    for _, replacement in REPLACEMENTS
+    # a replacement that still carries a group reference (``a commercial \1 surrogate``) has nothing to collapse yet
+    if "\\" not in replacement and replacement.split(" ", 1)[0].lower() in {"a", "an", "the"}
+]
+
 #: A line whose job is to be typed keeps its package names: an instruction with an invented name installs nothing.
 COMMAND = re.compile(r"(^\s*[$>]\s)|(\bpip3?[ \t]+install\b)|(\buv[ \t]+(?:add|pip)\b)|(\bconda[ \t]+install\b)|(\bgit[ \t]+clone\b)")
 
@@ -98,6 +144,15 @@ SKIP_DIRECTORIES = {
     "forks",                   # third-party checkouts kept for upstream patches
     "worktrees",
     "site-packages",
+}
+
+#: Files whose vendor names are a *quotation*, not a claim of our own: a paper's published title, the bibliography a
+#: benchmark is indexed by. Rewriting one would put a title in a citation that the paper does not have, which is the
+#: one kind of edit this script must never make.
+KEEP_VERBATIM = {
+    "benchmarks/industrial/registry/REGISTRY.md",
+    "benchmarks/industrial/registry/registry.json",
+    "benchmarks/industrial/registry/sources.json",
 }
 
 
@@ -119,7 +174,7 @@ def _redact_urls(text: str) -> tuple[str, int]:
 def rewrite_text(text: str) -> tuple[str, dict[str, int], int]:
     """Every replacement this pass makes in one block of prose, with the count per pattern and the URLs removed."""
     counts: dict[str, int] = {}
-    for compiled, replacement in COMPILED:
+    for compiled, replacement in COMPILED + COLLAPSE:
         text, number = compiled.subn(replacement, text)
         if number:
             counts[compiled.pattern] = number
@@ -175,6 +230,8 @@ def files() -> list[Path]:
         if any(part in SKIP_DIRECTORIES for part in path.parts):
             continue
         if path == Path(__file__).resolve():
+            continue
+        if path.relative_to(ROOT).as_posix() in KEEP_VERBATIM:
             continue
         found.append(path)
     return sorted(found)

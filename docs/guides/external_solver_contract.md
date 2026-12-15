@@ -1,6 +1,6 @@
 # External solvers: one interface, ten backends, and what is out of scope
 
-OpenFOAM, CalculiX, ANSYS a commercial CFD solver, FEniCSx and MATLAB arrived in this library one at a time, each with its own case
+OpenFOAM, CalculiX, a commercial CAE platform, FEniCSx and a numerical-computing environment arrived in this library one at a time, each with its own case
 layout, its own health check, its own log parsing and its own idea of what "finished" means. Adding the fourth solver
 meant reading the third one's code, which is the problem
 [`pinneapple_simulation.external_solvers.contract`](../api/pinneapple_simulation/index.md) removes: the gap was never
@@ -216,7 +216,7 @@ Neither has a backend here, and the reason is the same for both. Measured on 01/
 
 So the two are a **source build**, not an install: Code_Aster alone brings its own Python and a two-gigabyte
 toolchain, and MBDyn is small but needs BLAS/LAPACK and its own MBDyn math library. Writing a backend before a
-solver exists to run it is the failure the a commercial multiphysics platform paragraph below describes -- `check_environment()` would report a
+solver exists to run it is the failure a commercial multiphysics platform paragraph below describes -- `check_environment()` would report a
 missing executable forever, and every test would skip. The order that works is: get the binary, then the backend,
 then the benchmark. A Linux VM (`limactl` with `--vm-type=vz`) is now the cheapest place to do the first step; it is
 what put OPM Flow on this machine.
@@ -286,7 +286,7 @@ once, in `ExternalSolver`): `_requirements`, `prepare`, `_start`, `_classify` an
 (`pinneapple_core.workflows.adapters`) asks the same contract for its availability verdict, so a workflow step and the
 library cannot disagree about whether a solver is installed.
 
-## Abaqus, ANSYS, SU2, Elmer and MOOSE: what exists, what was measured, and what is missing
+## Abaqus, a commercial CAE platform, SU2, Elmer and MOOSE: what exists, what was measured, and what is missing
 
 PINNeAPPle#73 asked for connectors for five more solvers. Two of them are backends of the contract now (`elmer`,
 `moose`); the other three were already partly in the repository, each for a different reason, and the honest answer is
@@ -297,7 +297,7 @@ that the next person does not have to guess which claims were run and which were
 |---|---|---|---|
 | SU2 | `external_solvers/su2.py` (`.cfg` writer, `history.csv` reader) and the `su2` backend | **it runs on this machine**: `[ok] SU2_CFD: ~/su2/bin/SU2_CFD`, `v8.6.0 'Harrier'` from `check_all()`; lift within 7,5 % of thin-airfoil theory (below) | nothing to make it a connector. The gap is the theory's, not the backend's |
 | Abaqus | `cfd_formats/abaqus_reader.py`: a `.inp` reader (open keyword format, parsed directly) and an `.odb` **bridge** through Abaqus's own Python | the `.inp` path is exercised by `tests/test_cfd_format_readers.py`; the `.odb` path cannot be, here: **no Abaqus** | a licence, and then the `.inp` *writer* a backend would need. The `.odb` has no public specification, so there is no reader to write |
-| ANSYS | `ansys/journal_builder.py`, `ansys/runner.py` and the `ansys-fluent` backend | `check_all()` today: `[missing] fluent`, `[missing] ANSYS licence` -- two of three requirements | a licence: the journal and the launcher are written and the verdict is honest, but nothing has run |
+| a commercial CAE platform | `ansys/journal_builder.py`, `ansys/runner.py` and the `ansys-fluent` backend | `check_all()` today: `[missing] fluent`, `[missing] a commercial CAE platform licence` -- two of three requirements | a licence: the journal and the launcher are written and the verdict is honest, but nothing has run |
 | Elmer | `external_solvers/elmer.py` (`.sif` writer for conduction and elasticity, Elmer-format mesh writer, `SaveLine` reader) and the `elmer` backend | the writers and the reader, by `tests/test_solver_contract_elmer.py`; **the solver never ran here** (no binary, no Docker daemon) | one run. The conduction case is judged by `conduction_profile`, the elasticity case by the beam -- and the 2-D hypothesis has to be read off that run |
 | MOOSE | `external_solvers/moose.py` (block-syntax `.i` writer, `CSV` reader) and the `moose` backend | the writer, the reader and the closed-form extremes, by `tests/test_solver_contract_moose.py`; **the app never ran here** (MOOSE is not distributed as a binary) | one run. It can only answer with postprocessors, so a field needs Exodus, which this repository does not read |
 
@@ -338,16 +338,16 @@ the writer does not -- `calculix.inp.write_inp` writes a CalculiX deck, which is
 the same `results()` path through the `.odb` bridge. The first two are a day; the third is why the `.odb` half is a
 bridge and not a parser.
 
-### ANSYS: written, and the whole question is a licence
+### a commercial CAE platform: written, and the whole question is a licence
 
 `ansys/journal_builder.py` turns a `FluentCaseConfig` into a journal and `ansys/runner.py` launches
 `fluent <precision> -g -i run.jou`; the `ansys-fluent` backend wraps both and puts the licence **inside the environment
 verdict** instead of letting it fail at start. Measured on this machine today:
 
 ```
-[missing] fluent: ANSYS a commercial CFD solver executable 'fluent' was not found on PATH ...
+[missing] fluent: a commercial CAE platform executable 'fluent' was not found on PATH ...
 [?] a commercial CFD solver version: read from the launcher's banner when it runs
-[missing] ANSYS licence: no ANSYSLMD_LICENSE_FILE or LM_LICENSE_FILE in the environment
+[missing] a commercial CAE platform licence: no ANSYSLMD_LICENSE_FILE or LM_LICENSE_FILE in the environment
 ```
 
 So: two of three requirements missing, the version requirement honestly unverified, and no run to report. This is the
@@ -403,7 +403,7 @@ and refuses a header that does not match the data.
 It is narrower than Elmer in one way that matters: the CSV carries **postprocessors, not fields**, so `results()`
 reports `T_min`/`T_max` and the closed-form extremes beside them (`conduction_extremes`, with `erro_T_min` /
 `erro_T_max`) and no field. A field from MOOSE is an Exodus file, which this repository does not read -- and does not
-pretend to. It also declares **no end marker**, because none was measured here: a run is judged by the MATLAB rule, exit
+pretend to. It also declares **no end marker**, because none was measured here: a run is judged by a numerical-computing environment rule, exit
 0 *and* the CSV the case declares, written.
 
 Why it was not run, measured on 10/12/2026: `brew search moose` finds no formula (only `morse`, `goose`, `moor`, `moon`),

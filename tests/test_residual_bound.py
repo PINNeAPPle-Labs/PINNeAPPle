@@ -1,6 +1,6 @@
 """Residual-to-error calibration (#699). References: the finite-volume solver (`operator_benchmarks.darcy_2d`, the
 same discretisation as the residual), the a-posteriori theory ``||u_h - u||_A <= ||r||_{L^-1} / sqrt(min k)``, and
-the shifts of the the reference operator framework trust experiment (coefficient contrast {1, 20}; three times shorter length scale)."""
+the shifts of the reference operator framework trust experiment (coefficient contrast {1, 20}; three times shorter length scale)."""
 from __future__ import annotations
 
 import warnings

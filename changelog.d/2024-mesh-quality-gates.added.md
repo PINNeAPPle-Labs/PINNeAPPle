@@ -3,7 +3,7 @@
   `Decision` — `pass` / `review` / `fail`, one `Finding` per metric with the value, the thresholds it was compared
   with and why — and `gate.require(report)` raises `MeshQualityError` on a `fail`, so an invalid mesh never reaches
   the solver. The thresholds are not a new table: they are `pinneapple_data.cae.quality.METRICS` (which states each
-  number and its source — OpenFOAM `checkMesh`, ANSYS, the Verdict library) plus `generate.SICN_WARN` for gmsh's
+  number and its source — OpenFOAM `checkMesh`, a commercial CAE platform, the Verdict library) plus `generate.SICN_WARN` for gmsh's
   `minSICN`, and a test keeps the two in step. A metric nobody measured is *not measured*, never zero: an empty
   report is a `review` and not a pass, `require=` names the metrics a `pass` needs, and `require_tags=` fails a mesh
   that lost a patch the case refers to. Three adapters put a mesher's output in the gate's shape —

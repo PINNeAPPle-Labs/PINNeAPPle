@@ -1,6 +1,6 @@
 """Comparing :class:`~pinneapple_neural.architectures.graphnn.mgn_dynamics.MeshDynamicsMGN` with the reference operator framework's MGN (#231).
 
-The Dynamics MGN here reproduces the training/inference recipe of Pfaff et al. (ICLR 2021) and of the the reference operator framework
+The Dynamics MGN here reproduces the training/inference recipe of Pfaff et al. (ICLR 2021) and of the reference operator framework
 ``vortex_shedding_mgn`` example. "Reproduces" is a claim, so this module carries the comparison: both models are driven
 through the *same* free-running rollout on the *same* mesh with the *same* field conventions, and the numbers come
 back per model plus the agreement between them.

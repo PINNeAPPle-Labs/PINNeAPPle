@@ -35,7 +35,7 @@ models and `diffusion_unets`. `physicsnemo.experimental.models`: `aerojepa`, `fl
 `healda`, `strata`, `xdeeponet`, `diffusion*`.
 
 `pinneapple_neural.architectures.neural_operators` (registry keys): `fno` (1-D), `fno2d`, `fno3d`, `deeponet`,
-`multiscale_deeponet`, `gno`, `pino`, `uno`, `transolver_native`, `transolver_lite`, plus the the imported operator framework bridge
+`multiscale_deeponet`, `gno`, `pino`, `uno`, `transolver_native`, `transolver_lite`, plus the imported operator framework bridge
 (`upt`, `abupt`, `transformer`, `transolver` and their `aero_`/`noether_` variants, optional dependency).
 
 ## The FNO-2D feature matrix

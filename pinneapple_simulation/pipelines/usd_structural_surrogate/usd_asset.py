@@ -1,4 +1,4 @@
-"""Fetch an the GPU vendor USD asset and read the mounting interface out of its mesh.
+"""Fetch a GPU vendor USD asset and read the mounting interface out of its mesh.
 
 The account of what the GPU vendor's public USD library actually contains, and why this module reads a *mount* rather than
 a benchmark part, is in the package docstring. What matters here: the numbers the design family is anchored to are
@@ -26,7 +26,7 @@ import numpy as np
 
 __all__ = ["NVIDIA_UR10_MOUNT", "UsdMesh", "fetch_asset", "read_mesh", "mount_interface", "RECORDED_INTERFACE"]
 
-# the GPU vendor a robotics simulator / a simulation platform content bucket. Public, anonymous, no key.
+# a robotics simulator / a simulation platform content bucket. Public, anonymous, no key.
 _BUCKET = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/Isaac"
 NVIDIA_UR10_MOUNT = f"{_BUCKET}/Props/Mounts/ur10_mount.usd"
 

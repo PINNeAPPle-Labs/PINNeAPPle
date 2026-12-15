@@ -1,6 +1,6 @@
-# The a simulation platform live link and the Cosmos plausibility benchmark (#411)
+# a simulation platform live link and the Cosmos plausibility benchmark (#411)
 
-Two ways the the GPU vendor stack meets the library, and what each of them actually needs: a PINNeAPPle forecast driving an
+Two ways the GPU vendor stack meets the library, and what each of them actually needs: a PINNeAPPle forecast driving an
 a simulation platform stage, and a judge of physical plausibility for generated video. **Neither a simulation platform Kit nor a Cosmos model is
 installed in this environment**, and there is no network, so this page separates what was measured here from what needs
 the extra installed.

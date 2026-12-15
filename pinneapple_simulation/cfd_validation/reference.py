@@ -43,7 +43,7 @@ arXiv:2310.05963, Table 3 (the operating parameters of the tube flow subset). Da
 ``chen-yingfa/CFDBench``, licence Apache-2.0, read from the dataset card.
 
 This one is not a table of *answers*, and :data:`CFDBENCH_TUBE` does not pretend otherwise. The tube is a water-air
-two-phase flow driven into a tube full of air and solved in a commercial CAE platform a commercial CFD solver, so the paper publishes **no** physical
+two-phase flow driven into a tube full of air and solved in a commercial CAE platform, so the paper publishes **no** physical
 solution to be scored against — its tube tables (Tables 12 and 13) are the NMSE of neural operators against the
 archive's own fields. What Table 3 does publish is the *definition of the cases*: the baseline tube and the three
 parameter sets (``bc``, ``prop``, ``geo``) with the values each one sweeps. Transcribing it is what turns "the

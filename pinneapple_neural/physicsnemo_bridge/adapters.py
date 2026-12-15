@@ -46,7 +46,7 @@ def _require_physicsnemo() -> Any:
     except ImportError:
         pass
     try:
-        import modulus  # type: ignore  # pre-rename package name (the GPU vendor the reference operator framework)
+        import modulus  # type: ignore  # pre-rename package name (the reference operator framework)
         return modulus
     except ImportError as e:
         raise ImportError(

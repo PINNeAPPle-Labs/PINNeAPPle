@@ -6,7 +6,7 @@ in the lifting, in whether the last Fourier block is activated, in the decoder h
 initialisation, so "FNO versus FNO, which is better" conflates the implementation with the architecture. This module
 measures the two things separately.
 
-**Do the two implement the same function?** :func:`transplant_fno2d_weights` copies a the reference operator framework FNO's weights into
+**Do the two implement the same function?** :func:`transplant_fno2d_weights` copies the reference operator framework FNO's weights into
 an :class:`~pinneapple_neural.architectures.neural_operators.fno.FNO2d` built in the *parity configuration*
 (:func:`pinneapple_fno2d`, :data:`PARITY_ARCH`: two-step lifting, no activation after the last Fourier block, a
 pointwise MLP decoder, uniform spectral init), and :func:`fno2d_forward_parity` reports the relative L2 between the

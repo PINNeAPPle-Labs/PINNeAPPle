@@ -6,7 +6,7 @@ characteristics, rated against the PN16 pipe class.
 
 **Why.** A digital twin is only as good as the solver behind its colours. PINNeAPPle verifies the transient solver
 (Joukowsky head rise, wave period, steady state) before rating the closures, and the OpenUSD stage carries the
-pressure as data keyed over time, so the a simulation platform timeline plays the surge and every sensor has its own series.
+pressure as data keyed over time, so a simulation platform timeline plays the surge and every sensor has its own series.
 a simulation platform only: no the reference operator framework.
 
 | Step | Who | Ran here |

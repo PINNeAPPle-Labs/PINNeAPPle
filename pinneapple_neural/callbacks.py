@@ -13,7 +13,7 @@ The core, :class:`PhysicsMonitor`, is framework-free; the adapters are thin:
 * ``PhysicsTrainerCallback(monitor)`` -- a ``transformers.TrainerCallback``: logs through ``trainer.log`` (its
   ``report_to`` integrations) when attached with ``.attach(trainer)``, else into ``state.log_history``; sets
   ``control.should_training_stop``.
-* :class:`the reference operator frameworkHook` -- for a the reference operator framework training loop (the reference operator framework has no trainer class): call
+* :class:`the reference operator frameworkHook` -- for the reference operator framework training loop (the reference operator framework has no trainer class): call
   ``hook(model, step, loss, log=launch_logger)``; metrics go to a ``physicsnemo.utils.logging.LaunchLogger`` (which
   forwards to W&B / MLflow when initialised) or any callable.
 

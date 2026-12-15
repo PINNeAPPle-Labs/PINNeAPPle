@@ -1,4 +1,4 @@
-"""PINNeAPPle results as OpenUSD stages for the GPU vendor a simulation platform (authored and checked with ``usd-core``).
+"""PINNeAPPle results as OpenUSD stages for a simulation platform (authored and checked with ``usd-core``).
 
 a simulation platform apps (USD Composer, Kit, a robotics simulator) open OpenUSD files. This module writes a result as a USD stage with the
 physics fields kept as data, not only as colours, and checks the file before anyone opens it:
@@ -7,7 +7,7 @@ physics fields kept as data, not only as colours, and checks the file before any
     ``/World`` (Z up, metres) with meshes (``add_mesh``), curves (``add_curves``, pipes, streamlines) and points
     (``add_points``, sensors). Every field is a ``primvars:<name>`` float array (vertex interpolation) with its unit
     in ``pinneapple:unit:<name>``; one field per prim is also baked into ``primvars:displayColor`` so any USD viewer
-    shows it. ``add_time_samples`` keys a field (and its colours) over time, so the a simulation platform timeline plays a
+    shows it. ``add_time_samples`` keys a field (and its colours) over time, so a simulation platform timeline plays a
     transient result. ``set_trust`` stores a trust decision and its checks on a prim (``pinneapple:trust:*``), so the
     scene carries the verdict of the numbers it shows.
 ``validate_stage``
@@ -16,10 +16,10 @@ physics fields kept as data, not only as colours, and checks the file before any
     sample), extents are set, and the ``UsdUtils.ComplianceChecker`` result.
 ``render_stage_png``
     a preview: the meshes and curves read back from the file, drawn with matplotlib in their ``displayColor``. It is
-    a check that the file holds what was written, not an a simulation platform RTX render.
+    a check that the file holds what was written, not a simulation platform RTX render.
 ``kit_render_script``
     the script to run inside a simulation platform Kit / USD Composer (``omni.usd``, ``omni.kit.viewport.utility``) to open the
-    stage and capture an RTX viewport image. Needs an a simulation platform install with an RTX GPU.
+    stage and capture an RTX viewport image. Needs a simulation platform install with an RTX GPU.
 ``grid_surface`` / ``extrude_profile`` / ``tube``
     triangle meshes for the common cases (a plate with a field on it, an extruded section, a pipe along a path).
 """

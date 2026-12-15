@@ -1,4 +1,4 @@
-"""A local incompressible solver, so the cavity runs without an the GPU vendor GPU (this MacBook, CI, any CPU box).
+"""A local incompressible solver, so the cavity runs without a GPU (this MacBook, CI, any CPU box).
 
 PICT cannot run here: its kernels are GPU, Apple Silicon has no GPU. This module is **not** PICT and does not
 pretend to be -- it is a vorticity-streamfunction solver written for this repository, run by numpy/scipy, and every

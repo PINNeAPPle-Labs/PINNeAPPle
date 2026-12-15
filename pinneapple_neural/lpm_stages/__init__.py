@@ -14,7 +14,7 @@ another framework — without touching the ones around it:
 3. **referência** — the family's own solver or closed form, and the dataset it writes (``lpm_pipeline.generate_dataset``,
    with the neighbourhood features cached once per design)
 4. **âncoras** — measurements, as evidence and never as training data (``pinneapple_veriphysics.validation_case``)
-5. **treino** — ``lpm.fit`` and the the reference operator framework models behind the same interface (:mod:`.training`)
+5. **treino** — ``lpm.fit`` and the reference operator framework models behind the same interface (:mod:`.training`)
 6. :mod:`~.trust` — what the model is worth: held-out error against the constant-field baseline, a **calibrated**
    confidence, and the gates that ask whether the answer obeys the physics
 7. :mod:`~.card` — the versioned record of all of it, and :mod:`~.registry` the index over the records

@@ -83,7 +83,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#69](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/69) [F2] CalculiX: contact, plasticity, thermal and modal (P2 L)
 - [ ] [#70](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/70) [F3] CalculiX Docker image: multi-platform and tested in CI (P1 S)
 - [ ] [#71](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/71) [F4] OpenFOAM: the missing case generators (P2 L)
-- [ ] [#73](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/73) [F10] More connectors (Abaqus, Elmer, SU2, MOOSE, ANSYS) (P3 L)
+- [ ] [#73](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/73) [F10] More connectors (Abaqus, Elmer, SU2, MOOSE, a commercial CAE platform) (P3 L)
 - [ ] [#132](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/132) [F5] OpenFOAM connector: document and test the known numerical limits (P2 M)
 - [ ] [#133](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/133) [F6] Wall prism layers and target y+ in the OpenFOAM case generator (P2 L)
 - [ ] [#134](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/134) [F7] Test remote solver execution against a real server (P2 M)
@@ -135,14 +135,14 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#506](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/506) Julia bridge core and SciML: DifferentialEquations.jl and ModelingToolkit from Python (P2 M)
 - [ ] [#508](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/508) Julia FEM: Gridap.jl and Ferrite.jl as reference solvers (P3 S)
 - [ ] [#509](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/509) Enzyme: automatic differentiation through existing C, C++, Fortran and Julia solvers (P3 L)
-- [ ] [#514](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/514) MATLAB research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox (P3 M)
+- [ ] [#514](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/514) a numerical-computing environment research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox (P3 M)
 - [ ] [#516](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/516) AMUSE bridge: one framework for N-body, stellar evolution, hydro and radiative codes (P2 M)
 - [ ] [#517](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/517) Athena++ / AthenaK bridge: (GR)MHD simulations for accretion, shocks and plasma datasets (P2 M)
 - [ ] [#518](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/518) Cosmology pipeline: CAMB/CLASS power spectra, monofonIC initial conditions and SWIFT/GADGET-4 boxes (P2 L)
 - [ ] [#519](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/519) MESA and GYRE bridge: stellar evolution and asteroseismology as reference and training data (P2 M)
 - [ ] [#533](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/533) Probability-density dynamics with PINNs: Fokker–Planck and maximum-entropy evolution fitted to data (P3 L)
 - [ ] [#978](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/978) PINN boundary test: at what electrical size does a PINN stop matching PO and a converged reference? (M)
-- [ ] [#1476](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476) [E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, ANSYS, a commercial multiphysics platform, MATLAB) (P1 L)
+- [ ] [#1476](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476) [E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, a commercial CAE platform, a commercial multiphysics platform, a numerical-computing environment) (P1 L)
 - [ ] [#1507](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1507) Contato com atrito como capacidade da biblioteca: casos com solução fechada e decks PrePoMax (P1 L)
 - [ ] [#1509](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1509) Contato no solid_fem da biblioteca, para a capacidade rodar sem solver externo (P2 L)
 - [ ] [#1511](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1511) Cartão de material para trabalho estrutural: E, nu, rho e mu por par de materiais (P3 S)
@@ -292,16 +292,16 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#227](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/227) [X40] Architecture decision rule: seven planes (Physics IR, Data, Compute, AI, Engineering, Validation, Evidence) (P1 S)
 - [ ] [#295](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/295) Simulation campaign runner: thousands of runs with a job queue, retries, caching by geometry hash and cluster backends (P1 M)
 - [ ] [#510](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/510) Fortran codes: f2py / ISO_C_BINDING path for legacy scientific solvers (P3 S)
-- [ ] [#511](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/511) PINNeAPPle from MATLAB: a toolbox (.mltbx) that trains and runs surrogates through MATLAB's Python interface (P2 M)
+- [ ] [#511](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/511) PINNeAPPle from a numerical-computing environment: a toolbox (.mltbx) that trains and runs surrogates through a numerical-computing environment's Python interface (P2 M)
 - [ ] [#512](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/512) Simulink and Simscape as data sources: parameter sweeps with parsim, logged signals to datasets (P2 M)
-- [ ] [#513](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/513) GNU Octave back-end for the MATLAB runner (no licence needed) (P2 S)
+- [ ] [#513](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/513) GNU Octave back-end for a numerical-computing environment runner (no licence needed) (P2 S)
 - [ ] [#515](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/515) yt reader: load Enzo, FLASH, RAMSES, GADGET, AREPO, Athena++ and other astrophysics outputs as PhysicalSamples (P1 M)
 - [ ] [#614](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/614) Showcase notebook: a coding agent solves a physics problem in Colab and PINNeAPPle verifies the answer (P2 M)
 - [ ] [#615](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/615) Lightweight physics surrogates for game engines and robot simulators (ONNX export to Godot, Unity, Unreal, MuJoCo, Isaac) (P3 L)
 - [ ] [#616](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/616) Public Physics AI challenges with a leaderboard judged by pp.benchmark (P2 L)
 - [ ] [#618](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/618) pp.forecast(lat, lon): wind and solar forecasts with uncertainty for energy and data-centre use (P3 L)
 - [ ] [#619](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/619) Educational series "Under the hood": numerics behind CFD and Physics AI, as notebooks and posts (P2 M)
-- [ ] [#903](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903) Epic: what PINNeAPPle can take from the GPU vendor Cosmos 3 (physics judge, physics data, adapter)
+- [ ] [#903](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903) Epic: what PINNeAPPle can take from a video world model 3 (physics judge, physics data, adapter)
 - [ ] [#1472](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1472) [E1] Plugin contract and lifecycle: what an installed package must implement (P0 M)
 - [ ] [#1473](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1473) [E2] Capability-based plugin lookup: find a component by what it can do (P0 M)
 - [ ] [#1474](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1474) [E3] Plugin diagnostics: list, inspect, doctor, enable, disable (P1 M)
@@ -422,7 +422,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#408](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/408) the GPU vendor Earth-2: score Earth2Studio models (FourCastNet/SFNO, CorrDiff, StormCast) with the PINNeAPPle trust horizon (P3)
 - [ ] [#409](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/409) the reference operator framework DoMINO and X-MeshGraphNet as baselines on the Ashton datasets, with the trust layer on top (P3)
 - [ ] [#410](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/410) the GPU vendor Warp kernels for the library's finite-volume solvers (GPU and differentiable), starting with the black-hole hydro (P3)
-- [ ] [#411](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411) the GPU vendor a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks (P3)
+- [ ] [#411](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411) a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks (P3)
 - [ ] [#413](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/413) Vision with physics and trust: classification, clustering and segmentation of images and video (P3)
 - [ ] [#414](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/414) Image classification with calibrated trust: galaxy morphology, steel surface defects, microstructures (P3)
 - [ ] [#415](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/415) Unsupervised clustering of physical regimes in images and video, checked against known regimes (P3)
@@ -837,7 +837,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1443](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1443) Pilots P1: river discharge nowcast on live public USGS data (gray-box + adaptive conformal), the whole loop with no hardware
 - [ ] [#1444](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1444) Pilots P2: thermal virtual sensor on a bench rig (cooled part twin + EnKF), held-out thermocouple and staged faults
 - [ ] [#1445](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1445) Pilots P3: surrogate service with an applicability gate and solver spot checks, the live error feeding the next training data
-- [ ] [#1447](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447) Run PICT for real on an the GPU vendor GPU: layout check, Ghia on the same grids, and a differentiable run
+- [ ] [#1447](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447) Run PICT for real on a GPU: layout check, Ghia on the same grids, and a differentiable run
 - [ ] [#1451](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1451) F1: Abaqus and Simcenter a commercial CFD platform campaign drivers (case from parameters, run, results to a dataset), licence-gated
 - [ ] [#1452](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1452) F2: learned multigrid components (smoother, prolongation) inside a geometric multigrid, with measured iteration savings and grid transfer
 - [ ] [#1453](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1453) F3: credibility assessment per context of use (NASA-STD-7009A, ASME V&V 40) as an executable VeriPhysics report

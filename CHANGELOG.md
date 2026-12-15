@@ -542,10 +542,10 @@ certify complete cross-platform or production validation.
   inference in the browser (ONNX) or on the server, "Create your own" with sandbox validation and My Hub, light and
   dark themes, phone layout), deployed as `hub` (`HUB_DOMAIN`, port 8116) in `apps/deploy`; docs
   `docs/apps/hub.md`. Flow Studio opens `?example=<flow>` and `?flow=<base64url JSON>` links.
-- PINNeAPPle with the the GPU vendor stack (`pinneapple_tools.nvidia`, `examples/nvidia`): OpenUSD stages for a simulation platform with
-  the fields as primvars (`FieldStage`: meshes, curves, sensor points, time samples on the a simulation platform timeline, trust
+- PINNeAPPle with the GPU vendor stack (`pinneapple_tools.nvidia`, `examples/nvidia`): OpenUSD stages for a simulation platform with
+  the fields as primvars (`FieldStage`: meshes, curves, sensor points, time samples on a simulation platform timeline, trust
   decision as `pinneapple:trust:*`), `validate_stage` (topology, primvar sizes, every `pxr.UsdValidation` validator),
-  a read-back preview (`render_stage_png` / `render_stage_gif`) and the a simulation platform Kit RTX capture script; code-drawn
+  a read-back preview (`render_stage_png` / `render_stage_gif`) and a simulation platform Kit RTX capture script; code-drawn
   architecture figures (`diagram.architecture_diagram`, steps that need a GPU or an API key hatched); `RunInfo`
   (versions, hardware, timings, which the GPU vendor components ran). Examples 01 (pump and pipeline water-hammer twin in USD),
   02 (plume forecast: the reference operator framework FNO rollout with `validate_rollout`) and 07 (cold plate: the reference operator framework FNO, PINNeAPPle
@@ -554,7 +554,7 @@ certify complete cross-platform or production validation.
 - PINNeAPPle Robot Sim (`pinneapple_simulation.robot_sim`): robots on the GPU vendor Newton (CPU) from URDF, MJCF, UsdPhysics
   or a plain `ArticulationSpec` (`TwoLinkArm`), effort-limited torque control (`pd_tracking`, `torque_trajectory`),
   recorded joint-torque sensors, body poses, energy, actuator work and an IMU; `convergence_order`; a CEM learning
-  loop on rollouts (`robot_sim.learn.cem`); an `IsaacSimBackend` with the same interface (writes the a robotics simulator script);
+  loop on rollouts (`robot_sim.learn.cem`); an `IsaacSimBackend` with the same interface (writes a robotics simulator script);
   `robot_sim.checks.arm_pick_and_place` and the Flow Studio nodes `lib.robot.arm_check` and `lib.export.usd_validate`.
   `pinneapple_tools.nvidia.isaac`: a robotics simulator-ready UsdPhysics articulations and `validate_physics` (UsdPhysics parser,
   masses, inertias, joints). `multibody.arm`: fixed-base inverse / forward dynamics, the closed-form two-link
@@ -575,8 +575,8 @@ certify complete cross-platform or production validation.
   standard library only; every answer carries the trust report of that query. Built-ins: the zoo (trust from
   `pp.zoo.validate`), `pp.trust_card` as a service, and `pinneapple-intent` (the deterministic extractor of
   `pinneapple_design.intent`, values with their quotes). `grid_operator_service` / `darcy_solver_service` serve a field
-  model (e.g. a the reference operator framework FNO) and the finite-volume solver with residual-based checks. One `ModelServiceClient` for
-  these services and for the GPU vendor NIM. `python -m pinneapple_tools.model_services serve`, `docker/model_services`, the
+  model (e.g. the reference operator framework FNO) and the finite-volume solver with residual-based checks. One `ModelServiceClient` for
+  these services and for an inference microservice. `python -m pinneapple_tools.model_services serve`, `docker/model_services`, the
   Flow Studio node `lib.services.infer`. Examples 06 (N), 11 (N + P) and 15 (N + B).
 - PINNeAPPle World Model as the Cosmos alternative (`pinneapple_worldmodel.physical_world`,
   `.inspection_data`, `.robot_perception`): synthetic bouncing-ball videos with exact labels and domain
@@ -833,7 +833,7 @@ certify complete cross-platform or production validation.
   flux). Example `examples/electrodynamics/16_prius_end_effects.py`, tests `tests/test_emachine_ends.py`.
 - Second FEA code and interoperability for machines: `machines.getdp` (the same machine in gmsh + GetDP, nonlinear
   2-D A-formulation with Arkkio torque, as an independent cross-check) and `machines.interop` (pyleecan machine
-  files in and out, FEMM Lua script, ElmerFEM case, MATLAB `.mat`, DXF, `ParameterSpace` / `DatasetSpec` contracts).
+  files in and out, FEMM Lua script, ElmerFEM case, a numerical-computing environment `.mat`, DXF, `ParameterSpace` / `DatasetSpec` contracts).
   Example `examples/electrodynamics/14_prius_getdp_crosscheck.py` (torque, back-EMF, inductances, cogging
   convergence and diagnosis against GetDP), tests `tests/test_emachine_getdp.py`, `tests/test_emachine_interop.py`.
 - Supply chain security: the `Security` workflow runs bandit (fails on high severity), pip-audit, gitleaks
@@ -1212,7 +1212,7 @@ certify complete cross-platform or production validation.
   certified, estimated, a reference comparison or an input check). Input checks are preconditions, not uses.
   `scope_from_verdicts` and `scope_from_batch` build it from per-use verdicts such as `darcy_checks.use_verdicts`.
   `DecisionRecord.scope_of_use` carries it into the Decision Record and the Evidence Report PDF, which gains a
-  "Where this result can be used" section with the figure. The the reference operator framework Darcy example writes one per model
+  "Where this result can be used" section with the figure. the reference operator framework Darcy example writes one per model
   (`python run.py report`).
 - Validation gallery (`examples/validation/`, #705): 12 CPU examples covering PINN, FNO / DeepONet, MeshGraphNet,
   POD / DMD / OpInf, MLP / Gaussian process / least squares, neural ODE vs Hamiltonian network, a diffusion model and
@@ -3353,7 +3353,7 @@ adapters listed below.
   useful life in `digital_twin`, OPC-UA and Modbus stream adapters with live simulator tests, and MQTT/Kafka broker
   integration tests.
 - Retrieval: local semantic search over a real corpus, live arXiv search, and `answer_with_context` for grounded RAG answers.
-- Simulation: OpenFOAM binary and polyMesh readers, WALE LES, ANSYS a commercial CFD solver coupling, IGES import, LBM3D obstacles and LES
+- Simulation: OpenFOAM binary and polyMesh readers, WALE LES, a commercial CAE platform coupling, IGES import, LBM3D obstacles and LES
   with a turbulence-model selector, and CGNS/Exodus/a commercial CFD solver readers checked against real writers.
 - Arena: physics-aware model ranking and architecture plus hyperparameter search; `PhysicsCase` as a bridge between
   geometry, physics spec, solver and results; a splash-archive adapter with a dense-volume neural-operator workflow;

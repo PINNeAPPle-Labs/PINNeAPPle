@@ -1,4 +1,4 @@
-"""Pollutant plume forecast: a the reference operator framework FNO steps the field forward, PINNeAPPle decides how far to trust it.
+"""Pollutant plume forecast: the reference operator framework FNO steps the field forward, PINNeAPPle decides how far to trust it.
 
 A positive concentration field is carried by a steady wind and diffused on a periodic 1 km x 1 km domain:
 c_t + w . grad c = kappa lap c. PINNeAPPle's spectral solver (exact in time) makes the training pairs

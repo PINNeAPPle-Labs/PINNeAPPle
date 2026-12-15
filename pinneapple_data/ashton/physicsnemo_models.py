@@ -13,13 +13,13 @@ families in the same file layout -- and every row it fills says so. A number pro
 statement about the adapter and the trust layer, not about DoMINO's accuracy on DrivAerML, and the row's ``model``
 and ``note`` carry the step budget and the fixture it was trained on.
 
-**The mesh model needs a wheel this install does not have.** X-MeshGraphNet is a the reference operator framework *recipe* -- a
+**The mesh model needs a wheel this install does not have.** X-MeshGraphNet is the reference operator framework *recipe* -- a
 halo-sharded MeshGraphNet built on ``physicsnemo.domain_parallel`` and on PyTorch Geometric -- rather than a model
 class that the installed ``physicsnemo`` 2.2.2 ships, and PyG (``torch-geometric`` with ``torch-scatter``) is not
 installed here. :class:`XMeshGraphNetMember` therefore raises at construction, naming what to install and what is
 merely absent, and the benchmark table gets a row that says ``awaiting_data`` with that reason -- never a number.
 
-**No retraining to join.** A the reference operator framework model is a ``torch.nn.Module``. All a member needs is the case-to-inputs
+**No retraining to join.** the reference operator framework model is a ``torch.nn.Module``. All a member needs is the case-to-inputs
 mapping (:meth:`DoMINOMember.inputs`), the output-to-field mapping (:meth:`DoMINOMember.predict`) and, for the
 trust layer, an embedding (:meth:`DoMINOMember.embedding`). Weights trained anywhere -- the reference operator framework's own recipe,
 a checkpoint, this module's ``fit`` -- plug in unchanged.

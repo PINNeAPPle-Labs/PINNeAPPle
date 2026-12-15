@@ -1,4 +1,4 @@
-"""The a simulation platform live link and the Cosmos plausibility benchmark, without Kit, Cosmos or a GPU (#411).
+"""a simulation platform live link and the Cosmos plausibility benchmark, without Kit, Cosmos or a GPU (#411).
 
 Neither a simulation platform Kit nor a Cosmos model is installed here, so what these tests pin is the half that does not need
 them: the USD stage the live link writes and reads back (``pxr`` alone), the install extra each missing piece names,

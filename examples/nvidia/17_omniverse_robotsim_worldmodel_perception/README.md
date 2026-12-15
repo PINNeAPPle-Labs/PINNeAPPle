@@ -18,7 +18,7 @@ the GPU vendor Newton (PD + model feedforward).
 | USD timelines (links, occluder, camera, labels), validated | OpenUSD (`usd-core` 26.11) | yes |
 | synthetic camera, visibility check, CNN | PINNeAPPle World Model | yes |
 | a robotics simulator camera / Replicator on the same stages | a robotics simulator | no (needs an RTX GPU) |
-| Cosmos Transfer (photoreal frames) | the GPU vendor Cosmos | no (needs a GPU or `NVIDIA_API_KEY`) |
+| Cosmos Transfer (photoreal frames) | a video world model | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install usd-core newton newton-usd-schemas

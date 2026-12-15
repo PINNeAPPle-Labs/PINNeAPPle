@@ -72,9 +72,14 @@ print(verbs_audit()["reached"])        # every verb, counted over the whole regi
 ```
 
 **What to expect.** `100 of 108 build and answer`, then `optional_dependency 8 — an optional package is not installed
-here — BLOCKED, not a defect` and nothing else. The eight are the wrappers of the imported operator framework: the
-upstream distribution is published for Python ≥ 3.12 and this interpreter is 3.11, so they are blocked on a version,
-not on a defect. `verbs_audit()["reached"]` reads
+here — BLOCKED, not a defect` and nothing else. The eight are the wrappers of the imported operator framework, whose
+distribution is published for Python ≥ 3.12 while this interpreter is 3.11 — so on this interpreter they are blocked
+on a version. Measured under CPython 3.12 with `emmiai-noether` 2026.4.0 installed, the block clears and a second
+problem shows up: all eight build and save, but none of them trains, predicts, evaluates, loads or exports. The
+wrapper forwards this library's generic keys (`node_in_dim`, `out_dim`, `edge_in_dim`, …) to the wheel's pydantic
+config, which forbids extra fields and requires its own (`name`, `transformer_block_config`, `geometry_depth`,
+`physics_blocks`, `num_domain_decoder_blocks`, `data_specs`), so `forward` never gets a model that can take a batch.
+That is a gap to close in `noether_bridge.py`, not a version to wait for. `verbs_audit()["reached"]` on 3.11 reads
 `{'build': 108, 'train': 96, 'predict': 100, 'evaluate': 100, 'save': 108, 'load': 100, 'export': 61}` — plus 4 refusals
 of `train` (a filter has nothing to train) and 47 of `export` (a representation that is not a tensor cannot be traced).
 

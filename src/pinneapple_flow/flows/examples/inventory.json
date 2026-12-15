@@ -1,4 +1,114 @@
 {
+ "aerospace": {
+  "domain": "aerospace",
+  "reason": "rocket_landing_001 is a nested configuration/experiment recipe; no example flow is mapped to this folder yet.",
+  "status": "needs"
+ },
+ "backends": {
+  "domain": "external solvers",
+  "reason": "01_one_problem_two_engines.py compares numerical backends; no equivalent example flow is registered yet.",
+  "status": "needs"
+ },
+ "cfd_direct_from_stl": {
+  "domain": "CFD",
+  "reason": "The STL/field/report and Stokes-check scripts are standalone; their end-to-end flow mapping remains to be implemented and checked.",
+  "status": "needs"
+ },
+ "composable_drone_twin": {
+  "domain": "vehicles",
+  "reason": "Experimental drone twin prototype with CAD, rotor training, 6-DOF flight and pipeline scripts; no equivalent flow is registered yet.",
+  "status": "needs"
+ },
+ "constitutive_trust": {
+  "domain": "material verification",
+  "reason": "The neural material and constitutive trust examples have no registered equivalent example flow yet.",
+  "status": "needs"
+ },
+ "crash_dynamics": {
+  "domain": "structural mechanics",
+  "reason": "Experimental impact, training and evaluation pipeline; flow mapping and reproduction checks are pending.",
+  "status": "needs"
+ },
+ "embedded_flight": {
+  "domain": "flight dynamics",
+  "reason": "Standalone embedded_flight.py demonstration has no mapped example flow yet.",
+  "status": "needs"
+ },
+ "f1_ai_engineering_studio": {
+  "domain": "aerodynamics",
+  "reason": "Standalone F1 DOE recipe and its tests have no registered example flow yet.",
+  "status": "needs"
+ },
+ "fluidsbench_airfrans": {
+  "domain": "CFD benchmarks",
+  "reason": "AirFRANS rehearsal benchmark script has no mapped equivalent flow yet.",
+  "status": "needs"
+ },
+ "lpm": {
+  "domain": "physics models",
+  "reason": "The LPM case directory contains JSON recipes; mapping these recipes to example flow documents and checking equivalence is pending.",
+  "status": "needs"
+ },
+ "mars_terraform": {
+  "domain": "multiphysics",
+  "reason": "Standalone mars_terraform.py example has no registered example flow yet.",
+  "status": "needs"
+ },
+ "offshore_digital_twin": {
+  "domain": "digital twins",
+  "reason": "Experimental offshore twin component, transient and export scripts; no complete equivalent example flow registered yet.",
+  "status": "needs"
+ },
+ "open_surrogate_lab": {
+  "domain": "surrogates",
+  "reason": "Bring-your-own-data walkthrough needs a user dataset and has no mapped example flow yet.",
+  "status": "needs"
+ },
+ "optimizer_curse": {
+  "domain": "design verification",
+  "reason": "Standalone synthetic physics-validated design pilot has no registered example flow yet.",
+  "status": "needs"
+ },
+ "pump_surrogate_demo": {
+  "domain": "surrogates",
+  "reason": "DXF-to-surrogate standalone pipeline has no equivalent registered flow yet.",
+  "status": "needs"
+ },
+ "reactor_twin": {
+  "domain": "digital twins",
+  "reason": "Stirred exothermic reactor benchmark has no mapped equivalent example flow yet.",
+  "status": "needs"
+ },
+ "real_world_thermal": {
+  "domain": "thermal benchmarks",
+  "reason": "Cross-campaign measured thermal benchmark requires external KIT data; example flow mapping is pending.",
+  "status": "needs"
+ },
+ "structural_bracket_surrogate": {
+  "domain": "structural mechanics",
+  "reason": "CAD/FEM dataset, training and evaluation recipes have no complete mapped example flow yet.",
+  "status": "needs"
+ },
+ "surrogate": {
+  "domain": "surrogates",
+  "reason": "The one-call Colab notebook is not mapped to an equivalent example flow yet.",
+  "status": "needs"
+ },
+ "surrogate_pipeline": {
+  "domain": "surrogates",
+  "reason": "The YAML, CLI and model family use-case scripts do not have a registered equivalent example flow for this folder yet.",
+  "status": "needs"
+ },
+ "sustainability_island": {
+  "domain": "multiphysics",
+  "reason": "Standalone coupled-physics demonstrator has no mapped example flow yet.",
+  "status": "needs"
+ },
+ "trust_every_step": {
+  "domain": "verification",
+  "reason": "Standalone thermal trust demonstration has no registered equivalent example flow yet.",
+  "status": "needs"
+ },
  "architectures": {
   "domain": "neural architectures",
   "notes": "00_registry_tour, 01_list_models and 60_new_architectures_demo are flows of architectures.registry + architectures.forward (output shapes as in the scripts; the GraphBatch GNN / MeshGraphNet parts and the non-registry layers are left out); 30_rom_pod_dmd is architectures.pod_dmd (the data generator moved to rom.toy_systems; POD and rollout MSE equal the script's). 02-05 are per-class demos with training loops in the scripts, 10 (FNO), 20 (inverse ODE PINN) and 40 (GNN) train in the scripts, and 50 imports pinneapple_models.transformers.transformer, which does not exist"
@@ -473,10 +583,6 @@
   "domain": "training",
   "reason": "demos of pinneapple_neural.trainer with models, datasets and loss wrappers defined in the scripts; 05 needs a torchrun multi-process launch",
   "status": "not_convertible"
- },
- "unity": {
-  "domain": "3-D visualisation and interoperability",
-  "reason": "the three scripts drive pinneapple_unity as a whole: 01 builds a scene and exports a twin folder (Scene.export writes glb + fields.bin), 02 writes and reads a Unity export folder and a USD layer, and 03 starts an HTTP server; none of that is a library call a node can hold, and a flow may not open a port. The lanes themselves are covered by tests/test_unity_integration.py and tests/test_unity_csharp.py"
  },
  "usd_structural_surrogate": {
   "domain": "structural mechanics",

@@ -18,7 +18,7 @@ ordered by what a person meets first.
 | Names in `dir(pinneapple)` | **212** |
 | Lazy submodules reachable from `pp` | 99 |
 | Lazy attributes reachable from `pp` | 75 |
-| Names advertised in `pp.__all__` | **298** |
+| Names advertised in `pp.__all__` | **298** → **45** (Phase 1, same day) |
 
 Two facts make the problem tractable:
 
@@ -38,7 +38,7 @@ Doing it in the other order is the expensive mistake: merging 29 packages rename
 on, and the newcomer still meets 298 names afterwards. The surface is what they see; the directories are what we
 maintain.
 
-### Phase 1 — `pp` advertises eight namespaces (days, reversible, no renames)
+### Phase 1 — `pp` advertises eight namespaces (days, reversible, no renames) — **done 2026-12-15**
 
 The ten verbs of the platform are problem, geometry, mesh, dataset, solve, surrogate, veriphysics, uncertainty, twin,
 deploy. Eight advertised namespaces cover them, plus two doors that are not verbs:
@@ -56,6 +56,10 @@ submodules stay reachable, under `advanced` for the ones that are not one of the
 the change: `tests/test_public_namespace.py` (which guards the map) and the README's first screen.
 
 The signal this buys is the one the feedback is about: the front page cannot lie about what is core.
+
+**Done, 2026-12-15:** `pp.__all__` is 45 names, `pp.advanced` forwards all 99 submodule aliases to the
+same objects (`pp.advanced.cfd is pp.cfd`), nothing was removed from `pp`, and `tests/test_front_door.py`
+freezes the list so it cannot grow back by accident. Phase 2 below is untouched.
 
 ### Phase 2 — 52 distributions become 12 (weeks, mechanical, with shims)
 

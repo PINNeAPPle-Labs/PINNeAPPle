@@ -24,6 +24,24 @@ The consequence for the API: the front doors are `pp.solve`, `pp.compare`,
 `pp.Trainer` are still public, but they are the door for someone who already
 decided to train a neural network.
 
+## The front door, as built (2026-12-15)
+
+`pp.__all__` is 45 names: the first screen of the README (`doctor`, `recommend`, `new`, `card`,
+`trust_card`, `quickstart`), a problem and its verbs (`get_preset` … `MethodNotAvailable`),
+`build_model`/`list_models`/`load_checkpoint`, the ten namespaces the platform is made of plus the
+ones the guides open with (`problem`, `geometry`, `mesh`, `dataset`, `surrogate`, `veriphysics`,
+`uq`, `twin`, `deploy`, `zoo`, `presets`, `data`, `models`, `solvers`, `design`, `viz`, `decision`,
+`validate`), the symbolic PDE and its boundaries, and `advanced`.
+
+It was 298. Nothing was removed from `pp`: the other 253 names still answer, and the 99 lazy
+submodules are the same objects under `pp.advanced` (`pp.advanced.cfd is pp.cfd`). What changed is
+what the package *claims*: `from pinneapple import *` and an editor's completion popup now show the
+doorway instead of an inventory. `tests/test_front_door.py` freezes the list, so adding a name to it
+is an edit to a decision rather than something that happens by re-exporting a symbol in passing.
+
+Phase 2 of `package_surface_proposal.md` — 52 distributions becoming 12 — is untouched by this: the
+drawers are where they were.
+
 ## Target map
 
 | Namespace | Holds | Today |

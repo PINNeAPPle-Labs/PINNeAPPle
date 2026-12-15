@@ -802,6 +802,10 @@ SIZES_BY_MODEL: dict[str, dict[str, Any]] = {
     "chebyshev_branch_trunk": {"n_steps": 4, "grid": (8, 8), "parameter_dim": 2, "field_dim": 2},
     "hadamard_deeponet": {"in_channels": 2, "n_steps": 4, "grid": (8, 8)},
     "pino": {"in_dim": 2},
+    # Canonical smoke probes exercise the real UNO operations without constructing
+    # the production-width spectral weights (which exhaust small CI workers).
+    "uno": {"width_grid": 8, "levels_grid": 2, "depth_grid": 1, "modes": (4, 4),
+            "width_points": 8, "levels_points": 2, "depth_points": 1, "k_points": 4},
 }
 
 #: Generic constructor kwargs a model cannot take. ``mesh_dynamics_mgn`` forwards its own ``edge_dim`` into

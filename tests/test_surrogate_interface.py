@@ -324,3 +324,10 @@ def test_export_refuses_a_time_series_representation_and_names_what_to_do_instea
 
     result = probe_verbs("lstm")["verbs"]["export"]
     assert result == "refused", "a representation that is not a tensor is a refusal, not a failure"
+
+
+def test_uno_canonical_smoke_exercises_all_six_verbs():
+    from pinneapple_neural.surrogate_interface import probe_verbs
+
+    result = probe_verbs("uno")
+    assert result["all_six"], result["reasons"]

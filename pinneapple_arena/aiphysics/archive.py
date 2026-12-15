@@ -64,6 +64,11 @@ EXCLUDED = {
     "holdout": "holdout material",
 }
 
+#: Bytecode caches and editor droppings: never part of a submission, and stale bytecode from the submitter's machine has
+#: no business on the platform's.
+SKIPPED = frozenset({"__pycache__", ".git", ".pytest_cache", ".mypy_cache", ".DS_Store", "__MACOSX", ".ipynb_checkpoints"})
+SKIPPED_SUFFIXES = (".pyc", ".pyo", ".swp", "~")
+
 #: Mesh extensions: legitimate inside a fixture, not inside a submission (those are the training and holdout inputs).
 MESH_SUFFIXES = (".vtu", ".vtp", ".vtm", ".stl")
 
@@ -393,6 +398,11 @@ def _check_contents(members: _Members, report: ArchiveReport) -> None:
                     "error", "excluded-directory",
                     f"the archive carries {EXCLUDED[part.lower()]} ({part}/); the guide says to exclude it", name))
                 break
+        if any(part in SKIPPED for part in parts) or name.lower().endswith(SKIPPED_SUFFIXES):
+            report.issues.append(Issue(
+                "warning", "cache-inside-archive",
+                "a bytecode cache or editor file is inside the archive; it is not part of a submission and can shadow "
+                "the source it was compiled from", name))
         if name.lower().endswith(MESH_SUFFIXES):
             report.issues.append(Issue(
                 "warning", "mesh-inside-archive",
@@ -525,7 +535,10 @@ def pack_directory(root: str | Path, out: str | Path, *, extra: list[tuple[str, 
     with open(out_path, "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
         with tarfile.open(fileobj=compressed, mode="w") as archive:
             for path in sorted(directory.rglob("*")):
-                archive.add(path, arcname=path.relative_to(directory).as_posix(), recursive=False, filter=normalise)
+                relative = path.relative_to(directory)
+                if any(part in SKIPPED for part in relative.parts) or path.name.lower().endswith(SKIPPED_SUFFIXES):
+                    continue
+                archive.add(path, arcname=relative.as_posix(), recursive=False, filter=normalise)
             for name, payload in sorted(extra or [], key=lambda item: item[0]):
                 data = payload.encode("utf-8") if isinstance(payload, str) else payload
                 info = normalise(tarfile.TarInfo(name))

@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import tarfile
 import types
 from pathlib import Path
 
@@ -342,6 +343,27 @@ def test_a_template_loader_and_a_mesh_are_reported_as_warnings_not_errors(tmp_pa
     assert {"mesh-inside-archive", "byom-loader-template"} <= codes
     assert report.ok
     assert TEMPLATE_MARKER in (root / "plugin" / "model_loader.py").read_text()
+
+
+def test_bytecode_caches_are_never_packed_and_are_flagged_when_shipped(tmp_path):
+    root = _scaffold(tmp_path)
+    cache = root / "plugin" / "__pycache__"
+    cache.mkdir()
+    (cache / "model_loader.cpython-311.pyc").write_bytes(b"\x00")
+    (root / "plugin" / "model_loader.pyc").write_bytes(b"\x00")
+    path, report = pack_directory(root, tmp_path / "clean.tar.gz")
+    with tarfile.open(path) as archive:
+        names = archive.getnames()
+    assert not [n for n in names if "__pycache__" in n or n.endswith(".pyc")], names
+    assert report.ok and not [i for i in report.issues if i.code == "cache-inside-archive"]
+
+    dirty = tmp_path / "dirty.tar.gz"
+    with tarfile.open(dirty, "w:gz") as archive:
+        archive.add(root / "submission.json", arcname="submission.json")
+        archive.add(root / "plugin")
+        archive.add(root / "requirements.txt", arcname="requirements.txt")
+    flagged = check_archive(dirty)
+    assert "cache-inside-archive" in {i.code for i in flagged.warnings}
 
 
 def test_architectures_are_the_ones_the_export_layout_accepts():

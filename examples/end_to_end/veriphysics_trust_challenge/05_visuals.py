@@ -7,11 +7,11 @@ Two families of picture:
 * the **2-D figures** (:mod:`vp_trust.figures`): the design plan, the parity of the two models against the reference,
   the error bars on the held-out sweep, the speed on the symmetry plane with its error map, the vorticity in the wake,
   the continuity residual, the check matrix, the fault-detection curves and the domain map;
-* the **3-D stills** (:mod:`vp_trust.viz3d`): the body with its predicted skin pressure and the streamlines integrated
-  through the predicted velocity, rendered with Blender Cycles on the house stage, from the same camera for every
+* the **3-D stills** (:mod:`vp_trust.render3d`): the body with its predicted skin pressure, the streamlines integrated
+  through the predicted velocity and the error section, rendered off screen with VTK from the same camera for every
   model, plus the split-screen the film asks the question with.
 
-``--no-3d`` skips Blender (the figures are still written), which is what the tests use.
+``--no-3d`` skips the 3-D pass (the figures are still written), which is what the tests use.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ sys.path[:0] = [HERE, ROOT]
 
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
-from vp_trust import config, figures, models, render3d, volume  # noqa: E402
+from vp_trust import brand, config, figures, models, render3d, volume  # noqa: E402
 from vp_trust.checks import continuity_residual  # noqa: E402
 
 
@@ -47,35 +47,58 @@ def _cases() -> tuple[dict, dict, dict, dict]:
     return {"ds": ds, "models": mj, "scenarios": scen, "faults": faults}, cases, {"ref": ref}, scen
 
 
-def _font(size: int) -> ImageFont.FreeTypeFont:
-    for p in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Helvetica.ttc"):
-        if os.path.exists(p):
-            try:
-                return ImageFont.truetype(p, size)
-            except OSError:
-                continue
-    return ImageFont.load_default()
+def _font(size: int, weight: int = 600) -> ImageFont.FreeTypeFont:
+    return brand.pil_font(size, weight)
 
 
-def _label(img: Image.Image, text: str, color: tuple[int, int, int], sub: str = "") -> Image.Image:
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, img.width, 74], fill=(10, 13, 17))
-    d.text((28, 20), text, font=_font(30), fill=color)
-    if sub:
-        d.text((28, 54), sub, font=_font(17), fill=(139, 148, 158))
-    return img
+def split_screen(a: str, b: str, out: str, *, label_a: str = "MODEL A", label_b: str = "MODEL B") -> str:
+    """Two answers taken with the same camera, above one label each.
 
-
-def split_screen(a: str, b: str, out: str, *, label_a: str = "MODEL A", label_b: str = "MODEL B",
-                 sub: str = "") -> str:
+    The header is sized for the film, which shows this figure at roughly a third of its pixels: a 30 px label arrived
+    at 10 px on screen, where it is not a label but a smudge. The two names are the only words here -- what the
+    pictures are is said by the scene around them.
+    """
     ia, ib = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
     h = min(ia.height, ib.height)
-    ia = ia.resize((int(ia.width * h / ia.height), h))
-    ib = ib.resize((int(ib.width * h / ib.height), h))
-    gap = 6
-    canvas = Image.new("RGB", (ia.width + ib.width + gap, h + 74), (10, 13, 17))
-    canvas.paste(_label(ia, label_a, (0, 129, 190), sub), (0, 74))
-    canvas.paste(_label(ib, label_b, (162, 58, 0), sub), (ia.width + gap, 74))
+    ia = ia.resize((int(ia.width * h / ia.height), h), Image.LANCZOS)
+    ib = ib.resize((int(ib.width * h / ib.height), h), Image.LANCZOS)
+    gap = max(4, h // 320)
+    head = int(h * 0.072)
+    canvas = Image.new("RGB", (ia.width + ib.width + gap, h + head), brand.INK)
+    d = ImageDraw.Draw(canvas)
+    f = _font(int(head * 0.50), 800)
+    base = head - int(head * 0.26)
+    d.text((int(ia.width * 0.030), base), label_a, font=f, fill=brand.rgb(brand.TEAL), anchor="ls")
+    d.text((ia.width + gap + int(ib.width * 0.030), base), label_b, font=f, fill=brand.rgb(brand.AMBER), anchor="ls")
+    d.rectangle((0, head - max(2, h // 700), canvas.width, head), fill=brand.rgb(brand.LINE))
+    canvas.paste(ia, (0, head))
+    canvas.paste(ib, (ia.width + gap, head))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    canvas.save(out)
+    return out
+
+
+def stacked_pair(a: str, b: str, out: str, *, label_a: str = "MODEL A", label_b: str = "MODEL B",
+                 crop: tuple[float, float] = (0.16, 0.80)) -> str:
+    """The same two answers as two strips, one above the other, for the film's panel.
+
+    Side by side this pair is 3.3:1, and in a 1080p frame that is a band 320 px tall where the car is 40 px of grey
+    -- a comparison nobody can make. Stacked, each strip keeps the full width of the still and the figure fills the
+    panel, so A and B are two pictures of the same size, which is the only way the pair says anything.
+    """
+    rows = []
+    for path, label, color in ((a, label_a, brand.TEAL), (b, label_b, brand.AMBER)):
+        im = Image.open(path).convert("RGB")
+        y0, y1 = int(im.height * crop[0]), int(im.height * crop[1])
+        im = im.crop((0, y0, im.width, y1))
+        d = ImageDraw.Draw(im)
+        d.text((int(im.width * 0.030), int(im.height * 0.040)), label, font=_font(int(im.height * 0.085), 800),
+               fill=brand.rgb(color), anchor="la")
+        rows.append(im)
+    gap = max(3, rows[0].height // 140)
+    canvas = Image.new("RGB", (rows[0].width, rows[0].height * 2 + gap), brand.rgb(brand.LINE))
+    canvas.paste(rows[0], (0, 0))
+    canvas.paste(rows[1], (0, rows[0].height + gap))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     canvas.save(out)
     return out
@@ -121,26 +144,22 @@ def main() -> int:
         vort_scale = float(np.nanpercentile(np.abs(np.asarray(om_ref["wx"], float)), 98)) or 1.0
         cp_clim = (-1.3, 0.9)                 # the surface sits near zero: a wide symmetric range makes a white box
         for key, case in (("reference", refs["ref"]), ("A", cases["A"]), ("B", cases["B"]), ("C", cases["C"])):
-            name = "reference" if key == "reference" else f"model {key}"
-            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big, clim=cp_clim, title=name),
-                     render3d.wake(case, os.path.join(stills, f"{key}_wake.png"), size=big, scale=vort_scale,
-                                   title=name)]
+            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big, clim=cp_clim),
+                     render3d.wake(case, os.path.join(stills, f"{key}_wake.png"), size=big, scale=vort_scale)]
             if key != "C":                      # C has no reference to be right or wrong against
                 paths.append(render3d.flow(case, os.path.join(stills, f"{key}_flow.png"), size=big,
-                                           speed_range=speed_range, title=name))
+                                           speed_range=speed_range))
             out["stills"] += paths
             print("rendered", key, flush=True)
         err_scale = max(float(np.nanpercentile(np.abs(volume.speed(c.U) - sp_ref), 98))
                         for c in (cases["A"], cases["B"])) or 1.0
         for key, case in (("A", cases["A"]), ("B", cases["B"])):
             out["stills"].append(render3d.error_map(case, refs["ref"], os.path.join(stills, f"{key}_error.png"),
-                                                    size=big, scale=err_scale, title=f"model {key}"))
+                                                    size=big, scale=err_scale))
         out["figures"].append(split_screen(os.path.join(stills, "A_cp.png"), os.path.join(stills, "B_cp.png"),
-                                           os.path.join(config.FIGURES, "comparison_AB.png"),
-                                           sub="same geometry, same conditions, same camera"))
-        out["figures"].append(split_screen(os.path.join(stills, "A_flow.png"), os.path.join(stills, "B_flow.png"),
-                                           os.path.join(config.FIGURES, "comparison_AB_flow.png"),
-                                           sub="streamlines integrated through each model's own velocity"))
+                                           os.path.join(config.FIGURES, "comparison_AB.png")))
+        out["figures"].append(stacked_pair(os.path.join(stills, "A_flow.png"), os.path.join(stills, "B_flow.png"),
+                                           os.path.join(config.FIGURES, "comparison_AB_flow.png")))
 
     with open(os.path.join(config.RESULTS, "figures.json"), "w") as f:
         json.dump(out, f, indent=1)

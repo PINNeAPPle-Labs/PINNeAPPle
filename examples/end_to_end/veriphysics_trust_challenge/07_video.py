@@ -4,7 +4,7 @@
 
 Renders, from the files stage 5 wrote:
 
-* the main cut, 79 s at 1920x1080 (or 3840x2160 with ``--4k``);
+* the main cut, 73 s at 1920x1080 (or 3840x2160 with ``--4k``);
 * a short cut of about 20 s, for a feed;
 * the same short cut vertical (9:16, 1080x1920) and square (1:1, 1080x1080);
 * a GIF of the short cut and the thumbnail.

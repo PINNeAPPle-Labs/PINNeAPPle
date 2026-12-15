@@ -10,7 +10,7 @@ ship a picture that shows nothing, the stills are drawn with VTK, off screen, fr
 * every colour is computed here, from the field, with an explicit range written on the bar;
 * the camera is a fixed position reused for every model, so A and B are the same picture of two answers;
 * the streamlines are integrated through the *predicted* velocity -- a steady field, so they are trajectories of a
-  steady solution and the caption says so.
+  steady solution, not a time series.
 
 Two decisions make the picture read:
 
@@ -21,6 +21,9 @@ Two decisions make the picture read:
   near-zero field between the two vortices then reads as background instead of as signal.
 * **the legend is drawn afterwards**, in PIL, at film grade: the VTK scalar bar is legible in a figure and invisible
   in a 1080p frame, and the film needs one typographic voice across its figures and its stills.
+* **the stills carry no caption.** A one-line caption in the corner of a 3000 px still is unreadable by the time the
+  film scales it into a frame, and under the film's scrim it is invisible; what a picture shows belongs in the scene's
+  own line and in ``publication/media.md``, not in 15 px of grey type.
 
 Nothing in this module invents data: it reads a :class:`~vp_trust.checks.FieldCase` and draws it.
 """
@@ -79,27 +82,28 @@ def _font(size: int):
     return brand.pil_font(size, 600)
 
 
-def _legend(path: str, title: str, lo: float, hi: float, cmap, fmt: str = "%.1f", caption: str = "",
+def _legend(path: str, title: str, lo: float, hi: float, cmap, fmt: str = "%.1f",
             mid: float | None = None) -> None:
-    """Draw the colour bar and the caption onto the still, after the render.
+    """Draw the colour bar onto the still, after the render.
 
     The bar is placed in the right-hand margin the camera leaves empty and labelled with the numbers the range actually
-    is; a bar without its numbers is decoration.
+    is; a bar without its numbers is decoration. The panel behind it is tight around the bar and its labels: a wide
+    black card reads as a piece of interface pasted over the picture, and in a film frame it is also the brightest
+    rectangle after the type.
     """
     from PIL import Image, ImageDraw
 
     img = Image.open(path).convert("RGB")
     W, H = img.size
     d = ImageDraw.Draw(img, "RGBA")
-    bar_w = int(W * 0.011)
-    # the still is composed knowing the film zooms it: a few per cent of crop on each side must not take the bar or the
-    # caption with it, so both live inside a margin the zoom cannot reach
-    x0 = int(W * 0.905)
-    y0, y1 = int(H * 0.40), int(H * 0.40) + int(H * 0.34)
-    # a scrim behind the legend: the right margin is not always empty (a streamline, a plane edge), and a legend over a
-    # coloured field is unreadable exactly where it matters
-    d.rounded_rectangle((x0 - int(W * 0.055), y0 - int(H * 0.075), x0 + bar_w + int(W * 0.012), y1 + int(H * 0.028)),
-                        radius=int(W * 0.006), fill=(7, 10, 14, 228))
+    bar_w = int(W * 0.0085)
+    # the still is composed knowing the film zooms it: a few per cent of crop on each side must not take the bar with
+    # it, so it lives inside a margin the zoom cannot reach
+    x0 = int(W * 0.912)
+    y0, y1 = int(H * 0.335), int(H * 0.665)
+    box = (x0 - int(W * 0.044), y0 - int(H * 0.068), x0 + bar_w + int(W * 0.013), y1 + int(H * 0.030))
+    d.rounded_rectangle(box, radius=int(W * 0.007), fill=(7, 10, 14, 234), outline=(31, 41, 51, 255),
+                        width=max(1, W // 1800))
     steps = 220
     for i in range(steps):                              # bottom-up, so the colour of each step is the value it shows
         t = 1.0 - i / (steps - 1)
@@ -109,13 +113,11 @@ def _legend(path: str, title: str, lo: float, hi: float, cmap, fmt: str = "%.1f"
     d.rectangle((x0, y0, x0 + bar_w, y1), outline=(60, 70, 84), width=max(1, W // 1500))
     fs = max(16, int(H * 0.021))
     f = _font(fs)
-    d.text((x0 + bar_w, y0 - int(H * 0.052)), title, font=f, fill=PAPER, anchor="rs")
+    d.text((x0 + bar_w, y0 - int(H * 0.040)), title, font=f, fill=PAPER, anchor="rs")
     for v in (hi, (lo + hi) / 2 if mid is None else mid, lo):
         y = y1 - int((v - lo) / (hi - lo) * (y1 - y0)) if hi != lo else (y0 + y1) // 2
-        d.line((x0 - int(W * 0.006), y, x0, y), fill=(120, 132, 148), width=max(1, W // 1800))
-        d.text((x0 - int(W * 0.010), y), fmt % v, font=f, fill=MUTED, anchor="rm")
-    if caption:
-        d.text((int(W * 0.055), int(H * 0.935)), caption, font=_font(max(15, int(H * 0.019))), fill=MUTED)
+        d.line((x0 - int(W * 0.005), y, x0, y), fill=(120, 132, 148), width=max(1, W // 1800))
+        d.text((x0 - int(W * 0.009), y), fmt % v, font=f, fill=MUTED, anchor="rm")
     img.save(path)
 
 
@@ -173,22 +175,28 @@ def _body_mesh(field: FieldCase):
     return mesh
 
 
-def _add_body(pl, field: FieldCase, *, cp: bool = True, opacity: float = 1.0, clim=(-1.3, 0.9)) -> None:
+def _add_body(pl, field: FieldCase, *, cp: bool = True, opacity: float = 1.0, clim=(-1.3, 0.9),
+              color: str = "#414d5c") -> None:
+    """The body, either painted with its skin pressure or lit as a plain model.
+
+    ``color`` matters more than it looks: a light clay is the right context for the streamlines, but next to a colour
+    field it becomes the brightest object in the frame and takes the eye off the data, so the sections draw it dark.
+    """
     mesh = _body_mesh(field)
     if cp and "Cp" in mesh.array_names:
         pl.add_mesh(mesh, scalars="Cp", cmap=CMAP, clim=clim, smooth_shading=True, opacity=opacity,
                     show_scalar_bar=False, ambient=0.30, diffuse=0.75, specular=0.60, specular_power=48)
     else:
-        pl.add_mesh(mesh, color="#2b333f", smooth_shading=True, opacity=opacity, show_scalar_bar=False,
-                    ambient=0.26, diffuse=0.78, specular=0.45, specular_power=40)
+        pl.add_mesh(mesh, color=color, smooth_shading=True, opacity=opacity, show_scalar_bar=False,
+                    ambient=0.34, diffuse=0.74, specular=0.80, specular_power=30)
 
 
-def body(field: FieldCase, path: str, *, size=SIZE, title: str = "", clim=(-1.3, 0.9)) -> str:
+def body(field: FieldCase, path: str, *, size=SIZE, clim=(-1.3, 0.9)) -> str:
     """The body with its predicted skin pressure coefficient."""
     pl = _plotter(size)
     _add_body(pl, field, clim=clim)
     _finish(pl, path)
-    _legend(path, "Cp (-)", clim[0], clim[1], CMAP, "%.1f", f"{title} skin pressure coefficient".strip())
+    _legend(path, "Cp (-)", clim[0], clim[1], CMAP, "%.1f")
     return path
 
 
@@ -213,12 +221,12 @@ def _flow_grid(field: FieldCase):
     return grid
 
 
-def flow(field: FieldCase, path: str, *, size=SIZE, title: str = "", n_points: int = 14,
+def flow(field: FieldCase, path: str, *, size=SIZE, n_points: int = 14,
          speed_range: tuple[float, float] | None = None) -> str:
     """Streamlines through the predicted velocity, coloured by speed, over the body.
 
-    The caption is not decoration: the lines are trajectories of a *steady* solution, not a time series, and the label
-    says so because a particle animation on a steady field would be a claim the data does not make.
+    The lines are trajectories of a *steady* solution, not a time series — an animation of them would be a claim the
+    data does not make, so they are drawn once, still.
     """
     import pyvista as pv
 
@@ -250,12 +258,30 @@ def flow(field: FieldCase, path: str, *, size=SIZE, title: str = "", n_points: i
                              else (0.4 * u_inf, u_inf))
     pl = _plotter(size)
     _add_body(pl, field, cp=True)
-    pl.add_mesh(lines.tube(radius=0.0048, n_sides=8), scalars="speed", cmap=SPEED_CMAP, clim=(lo, hi),
-                smooth_shading=True, show_scalar_bar=False, ambient=0.5, diffuse=0.6)
+    pl.add_mesh(lines.tube(radius=0.0056, n_sides=10), scalars="speed", cmap=SPEED_CMAP, clim=(lo, hi),
+                smooth_shading=True, show_scalar_bar=False, ambient=0.55, diffuse=0.55, specular=0.35)
     _finish(pl, path)
-    _legend(path, "|U| (m/s)", lo, hi, SPEED_CMAP, "%.0f",
-            f"{title} steady streamlines of the predicted field".strip())
+    _legend(path, "|U| (m/s)", lo, hi, SPEED_CMAP, "%.0f")
     return path
+
+
+def _feather(values: np.ndarray, n: int = 6) -> np.ndarray:
+    """Fade the last ``n`` cells of every edge towards zero, so the plane has no edge.
+
+    A section plane is a rectangle, and where the field is bright all the way to the border that border is a straight
+    line across the picture that says nothing about the flow. Pushed towards zero the outermost cells fall to the
+    invisible end of the opacity ramp, and the field dissolves instead of ending.
+    """
+    out = np.array(values, float, copy=True)
+    n = max(0, min(n, min(out.shape) // 2))
+    if not n:
+        return out
+    ramp = np.linspace(0.0, 1.0, n)
+    out[:n] *= ramp[:, None]
+    out[-n:] *= ramp[::-1, None]
+    out[:, :n] *= ramp[None, :]
+    out[:, -n:] *= ramp[::-1][None, :]
+    return out
 
 
 def _quad_plane(points_a: np.ndarray, points_b: np.ndarray, values: np.ndarray, name: str):
@@ -280,7 +306,7 @@ def _quad_plane(points_a: np.ndarray, points_b: np.ndarray, values: np.ndarray, 
     return mesh
 
 
-def wake(field: FieldCase, path: str, *, size=SIZE, title: str = "", x: float = 1.22,
+def wake(field: FieldCase, path: str, *, size=SIZE, x: float = 1.22,
          scale: float | None = None) -> str:
     """Streamwise vorticity on the cross-flow plane behind the base: the two counter-rotating vortices."""
     lat = volume.lattice()
@@ -291,41 +317,60 @@ def wake(field: FieldCase, path: str, *, size=SIZE, title: str = "", x: float = 
     j0 = int(np.searchsorted(-ys, -0.22))
     j1 = int(np.searchsorted(ys, 0.22))
     ktop = int(np.searchsorted(lat.zs, 0.46))
-    plane = np.asarray(om["wx"][i], float)[j0:j1, :ktop]
+    plane = _feather(np.asarray(om["wx"][i], float)[j0:j1, :ktop], 4)
     grid = _quad_plane(np.column_stack([np.full(len(ys[j0:j1]), lat.xs[i]), ys[j0:j1]]), lat.zs[:ktop], plane, "wx")
     hi = float(scale or np.nanpercentile(np.abs(plane), 99) or 1.0)
     pl = _plotter(size)
     # the wake plane is the subject on its own: no sideways slide, the vortices sit where the camera looks
     _set_camera(pl, (2.30, -0.95, 0.58), (1.24, 0.0, 0.20), (0.0, 0.0, 1.0), pan=0.0)
-    _add_body(pl, field, cp=False, opacity=0.7)
-    pl.add_mesh(grid, scalars="wx", cmap=CMAP, clim=(-hi, hi), show_scalar_bar=False, opacity=0.99,
-                ambient=0.55, diffuse=0.55)
+    _add_body(pl, field, cp=False, opacity=0.95, color="#2a333f")
+    pl.add_mesh(grid, scalars="wx", cmap=CMAP, clim=(-hi, hi), show_scalar_bar=False,
+                opacity=[1.0, 0.9, 0.55, 0.12, 0.0, 0.12, 0.55, 0.9, 1.0],
+                ambient=0.6, diffuse=0.5)
     _finish(pl, path, zoom=1.0, ssao=0.6)
-    _legend(path, "wx (1/s)", -hi, hi, CMAP, "%.0f",
-            f"{title} streamwise vorticity {x:.2f} m behind the body".strip())
+    _legend(path, "wx (1/s)", -hi, hi, CMAP, "%.0f")
     return path
 
 
-def error_map(pred: FieldCase, ref: FieldCase, path: str, *, size=SIZE, title: str = "",
+def error_map(pred: FieldCase, ref: FieldCase, path: str, *, size=SIZE,
               scale: float | None = None) -> str:
-    """The speed error of a prediction against the reference, on the symmetry plane."""
+    """The speed error of a prediction against the reference, on the symmetry plane.
+
+    The plane is drawn with an opacity ramp instead of a flat 0.99: a diverging error field is near zero over most of
+    the domain, and painted opaque that majority is a large dark slab with a hard rectangular edge floating in the
+    frame — which is what the first version of this still looked like. With the alpha falling to nothing at zero, the
+    quiet field is the background, the body reads as an object, and the places where the model is actually wrong are
+    the only thing the eye can find. Nothing is hidden by this: the range on the bar is the range of the data, and the
+    near-zero region is the colour of the page on the diverging map anyway.
+    """
     lat = volume.lattice()
     sp_p = np.asarray(volume.speed(pred.U), float).reshape(lat.shape)
     sp_r = np.asarray(volume.speed(ref.U), float).reshape(lat.shape)
     err = sp_p - sp_r
-    j = 0                                               # the symmetry plane of the half lattice
-    ktop = int(np.searchsorted(lat.zs, 0.62))
-    i1 = int(np.searchsorted(lat.xs, 1.95))             # the error lives around the body and the near wake; the far
-    plane = err[:i1, j, :ktop]                          # field is flat and would take two thirds of the frame
-    grid = _quad_plane(np.column_stack([lat.xs[:i1], np.zeros(i1)]), lat.zs[:ktop], plane, "du")
+    # the half lattice starts on the symmetry plane, where the body's own cut face is: a plane drawn exactly at y = 0
+    # fights that face for the same depth. A few millimetres into the fluid puts the section in front of it.
+    j = 0
+    # the whole section, not a crop of it: with the opacity ramp the quiet field is already nothing, and a cropped
+    # plane leaves a straight cut where the crop ends -- a line across the frame that means nothing
+    ktop, i1 = len(lat.zs), len(lat.xs)
+    plane = err[:i1, j, :ktop]
+    # the field inside the solid is the model reconstructing nothing: drawn, it paints the body and leaves a ragged
+    # line where the section leaves the surface. The mask the checks use is the one that removes it.
+    inside = np.asarray(pred.inside, bool)
+    if inside.size == int(np.prod(lat.shape)):
+        plane = np.where(inside.reshape(lat.shape)[:i1, j, :ktop], 0.0, plane)  # same C order as the fields
+    plane = _feather(plane, 5)
+    grid = _quad_plane(np.column_stack([lat.xs[:i1], np.full(i1, min(lat.ys[1], 0.008))]), lat.zs[:ktop], plane, "du")
     hi = float(scale or np.nanpercentile(np.abs(plane), 98) or 1.0)
     pl = _plotter(size)
-    pl.add_mesh(grid, scalars="du", cmap=CMAP, clim=(-hi, hi), show_scalar_bar=False, opacity=0.99,
-                ambient=0.5, diffuse=0.55)
-    _add_body(pl, ref, cp=False, opacity=0.55)
-    _finish(pl, path, zoom=1.02)
-    _legend(path, "dU (m/s)", -hi, hi, CMAP, "%.1f",
-            f"{title} speed against the reference, symmetry plane".strip())
+    _add_body(pl, ref, cp=False, color="#2a333f")      # opaque and dark: context for the field, not the subject
+    pl.add_mesh(grid, scalars="du", cmap=CMAP, clim=(-hi, hi), show_scalar_bar=False,
+                # opacity across the signed range: transparent through the quiet middle, so the veil of a
+                # near-zero field is not drawn at all
+                opacity=[1.0, 0.75, 0.30, 0.0, 0.0, 0.0, 0.30, 0.75, 1.0],
+                ambient=0.6, diffuse=0.5)
+    _finish(pl, path, zoom=1.06)
+    _legend(path, "dU (m/s)", -hi, hi, CMAP, "%.1f")
     return path
 
 

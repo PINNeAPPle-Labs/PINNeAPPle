@@ -109,7 +109,7 @@ def _panel(img: Image.Image, side: str = "left", alpha: float = 0.62) -> Image.I
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
-def _inset(img: Image.Image, size: tuple[int, int]) -> Image.Image:
+def _inset(img: Image.Image, size: tuple[int, int]) -> tuple[Image.Image, float]:
     """Put a dense figure on one side as a clean inset instead of using it as wallpaper.
 
     A plot full of numbers is not a photograph: laid edge to edge under type, the numbers of the figure and the words
@@ -124,9 +124,16 @@ def _inset(img: Image.Image, size: tuple[int, int]) -> Image.Image:
     W, H = size
     wide = W >= 1.5 * H                                # 16:9 gets the side panel; vertical and square stack
     # the ground is the size of the frame, not of the figure: a blurred copy of the figure, dimmed to a ghost, and the
-    # figure itself scaled whole into its box
-    ghost = _fit(img.convert("RGB"), size, 1.0, (0.5, 0.5))
-    ground = Image.eval(ghost.filter(ImageFilter.GaussianBlur(min(W, H) * 0.02)), lambda v: int(v * 0.07))
+    # figure itself scaled whole into its box. A figure that is mostly black with a few bright cells leaves that ghost
+    # as a faint rectangle across the middle of the frame, which reads as a mistake and not as a ground -- the stacked
+    # layouts get the plain gradient instead.
+    if wide:
+        ghost = _fit(img.convert("RGB"), size, 1.0, (0.5, 0.5))
+        ground = Image.eval(ghost.filter(ImageFilter.GaussianBlur(min(W, H) * 0.02)), lambda v: int(v * 0.07))
+    else:
+        # flat ground, not the gradient: a figure is saved on the page's own black, and against a vertical ramp its
+        # rectangle shows as a seam from the top edge to the bottom
+        ground = Image.new("RGB", size, GROUND)
     d = ImageDraw.Draw(ground)
     if wide:
         x0, x1 = int(W * 0.435), int(W * 0.992)
@@ -145,7 +152,39 @@ def _inset(img: Image.Image, size: tuple[int, int]) -> Image.Image:
         ground.paste(panel_img, (px, py))
         d.rectangle((px - 2, py - 2, px + panel_img.width + 1, py + panel_img.height + 1), outline=(38, 48, 64),
                     width=2)
-    return ground
+    return ground, (py + panel_img.height) / H          # how far down the picture reaches: the type follows it
+
+
+def _reason(text: str) -> str:
+    """The verdict's reason as a sentence, not as a variable name.
+
+    ``field_scalar_consistency`` under a title is a check id that leaked onto the screen; the words are the same, the
+    underscores are what makes it read like a log line.
+    """
+    return (text or "").replace("_", " ")
+
+
+def _tracked_width(d: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont, tracking: float = 0.18) -> float:
+    return sum(d.textlength(ch, font=f) + f.size * tracking for ch in text)
+
+
+def _fit_tracked(d: ImageDraw.ImageDraw, text: str, size: int, tracking: float, max_w: float,
+                 weight: int = 600, floor: float = 0.72) -> tuple[str, ImageFont.FreeTypeFont]:
+    """A tracked line that has to stay inside its column: shrink it a little, then shorten it.
+
+    The kicker of a panel scene ran under the figure at the full size, and a word disappearing behind a plot is worse
+    than a shorter line. Shrinking comes first because the type should keep its size; an ellipsis is the last resort.
+    """
+    s = size
+    while s > size * floor and _tracked_width(d, text, font(s, weight), tracking) > max_w:
+        s -= 1
+    f = font(s, weight)
+    if _tracked_width(d, text, f, tracking) <= max_w:
+        return text, f
+    cut = text
+    while cut and _tracked_width(d, cut + "…", f, tracking) > max_w:
+        cut = cut[:-1].rstrip(" ·—-")
+    return (cut + "…" if cut else text), f
 
 
 def _tracked(d: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, f: ImageFont.FreeTypeFont,
@@ -185,10 +224,10 @@ def _brand(img: Image.Image) -> Image.Image:
     return img
 
 
-_INSET_CACHE: dict[tuple[str, tuple[int, int]], Image.Image] = {}
+_INSET_CACHE: dict[tuple[str, tuple[int, int]], tuple[Image.Image, float]] = {}
 
 
-def _inset_cached(path: str, size: tuple[int, int]) -> Image.Image:
+def _inset_cached(path: str, size: tuple[int, int]) -> tuple[Image.Image, float]:
     """``_inset`` keyed by file and frame size: a figure scene holds its frame, so the blur is paid once, not 500 times."""
     key = (path, size)
     if key not in _INSET_CACHE:
@@ -209,10 +248,12 @@ def _base(path: str) -> Image.Image:
 def frame(sc: Scene, size: tuple[int, int], t: float) -> Image.Image:
     """Render one frame of a scene at time ``t`` in [0, 1] (the zoom makes the still move)."""
     W, H = size
+    inset_bottom = 0.0
     if sc.background and os.path.exists(sc.background):
         if sc.inset:
             # a figure is scaled whole, not cropped by the zoom: its last row is a check, not a margin
-            img = _inset_cached(sc.background, size).copy()
+            panel, inset_bottom = _inset_cached(sc.background, size)
+            img = panel.copy()
         else:
             z = sc.zoom[0] + (sc.zoom[1] - sc.zoom[0]) * t
             img = _fit(_base(sc.background), size, z, (0.5, 0.45))
@@ -228,12 +269,18 @@ def frame(sc: Scene, size: tuple[int, int], t: float) -> Image.Image:
     d = ImageDraw.Draw(img)
     u = min(W, H)                                       # the type unit: the short side, so a 9:16 frame does not
     pad = int(W * 0.055)                                # get type sized for a cinema screen
-    y = int(H * (0.70 if H > W else 0.58))              # below the picture band on 9:16, mid-frame on 16:9 and 1:1
+    # below the picture band on 9:16, mid-frame on 16:9 and 1:1; a stacked figure that is shorter than its box would
+    # otherwise leave a hole between the picture and the sentence, so the type follows the picture down
+    y = int(H * (inset_bottom + 0.45 * max(0.0, 0.88 - inset_bottom) if (sc.inset and H >= W and inset_bottom)
+                 else (0.70 if H > W else 0.58)))
     halo = max(1, int(u * 0.0022))                      # a dark halo: the type must read over a streamline too
     if sc.kicker:
-        f_kick = font(int(u * 0.024), 600)
+        # the figure keeps the right of the frame: on a wide panel scene the kicker gets the column up to the panel's
+        # edge and no further, or its last words end up underneath the plot
+        limit = int(W * (0.435 - 0.055 - 0.022)) if (sc.inset and W >= 1.5 * H) else int(W * 0.46)
+        text, f_kick = _fit_tracked(d, sc.kicker.upper(), int(u * 0.024), 0.22, limit)
         d.rectangle((pad, y - int(u * 0.118), pad + int(W * 0.045), y - int(u * 0.112)), fill=BLUE)
-        _tracked(d, (pad, y - int(u * 0.098)), sc.kicker.upper(), f_kick, MUTED, 0.22, halo)
+        _tracked(d, (pad, y - int(u * 0.098)), text, f_kick, MUTED, 0.22, halo)
     # the type gets the left column and the figure the right one; on a panel scene a smaller title keeps the two from
     # meeting in the middle, which is what happened at the full size with the check matrix
     title_u = 0.058 if sc.inset else 0.072
@@ -306,7 +353,8 @@ def long_cut(results: str) -> list[Scene]:
         Scene(9.0, ["But can you trust", "its predictions?"],
               background=os.path.join(stills, "reference_flow.png"), zoom=(1.0, 1.04)),
         Scene(9.0, ["Two AI-generated", "simulations.", "Both look convincing."],
-              kicker="model A and model B · the same design",
+              # the panel already names A and B above each strip: the eyebrow adds what those labels do not say
+              kicker="same geometry · same inflow · same camera",
               background=os.path.join(fig, "comparison_AB_flow.png"), zoom=(1.0, 1.06), inset=True),
         Scene(17.0, ["VeriPhysics evaluates", "the evidence behind", "the prediction."],
               kicker="eight checks · one decision",
@@ -335,7 +383,7 @@ def short_cut(results: str) -> list[Scene]:
         Scene(5.5, ["Which one", "would you trust?"], background=os.path.join(fig, "checks_matrix_film.png"),
               inset=True, zoom=(1.0, 1.06)),
         Scene(5.5, ["A — approved.", "B — rejected."], tint=INK,
-              sub=scen.get("B", {}).get("reason", ""), background=os.path.join(stills, "B_error.png")),
+              sub=_reason(scen.get("B", {}).get("reason", "")), background=os.path.join(stills, "B_error.png")),
         Scene(5.0, ["Make it trustworthy."], sub="chordiq.net · pinneapple.org",
               background=os.path.join(stills, "A_flow.png")),
     ]

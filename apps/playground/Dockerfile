@@ -5,8 +5,8 @@
 FROM python:3.15-slim AS build
 WORKDIR /src
 COPY apps/playground apps/playground
-COPY pinneapple_hub/zoo/web pinneapple_hub/zoo/web
-COPY pinneapple_tools/visualization/studio/web/vendor/three pinneapple_tools/visualization/studio/web/vendor/three
+COPY src/pinneapple_hub/zoo/web src/pinneapple_hub/zoo/web
+COPY src/pinneapple_tools/visualization/studio/web/vendor/three src/pinneapple_tools/visualization/studio/web/vendor/three
 COPY data/geometries data/geometries
 COPY data/web data/web
 RUN python apps/playground/build.py --out /site

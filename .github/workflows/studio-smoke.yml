@@ -36,5 +36,5 @@ jobs:
           name: studio-runs
           path: |
             data/studio/
-            pinneapple_studio/tool_inputs.json
+            src/pinneapple_studio/tool_inputs.json
             docs/studio/COVERAGE.md

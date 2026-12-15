@@ -84,7 +84,7 @@ def test_the_browser_has_the_same_magma_table_as_python():
     from pathlib import Path
 
     from pinneapple_tools.visualization.studio.colormap import MAGMA
-    web = Path(__file__).resolve().parents[1] / "pinneapple_tools/visualization/studio/web"
+    web = Path(__file__).resolve().parents[1] / "src/pinneapple_tools/visualization/studio/web"
     m = re.search(r"export const THEME = (\{.*\});", (web / "theme.js").read_text(), re.S)
     assert m, "THEME table not found in theme.js"
     stops = json.loads(m.group(1))["colormaps"]["magma"]["stops"]

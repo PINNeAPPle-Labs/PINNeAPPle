@@ -13,7 +13,7 @@ from pinneapple_blender.step_extension import build as B
 from pinneapple_blender.step_extension import core
 
 ROOT = Path(__file__).resolve().parents[1]
-EXT = ROOT / "pinneapple_blender" / "step_extension"
+EXT = ROOT / "src" / "pinneapple_blender" / "step_extension"
 
 
 def test_manifest_follows_the_extension_format():
@@ -66,7 +66,7 @@ def test_build_puts_the_library_copy_and_the_manifest_in_the_zip(tmp_path):
     z = B.build(tmp_path)
     names = set(zipfile.ZipFile(z).namelist())
     assert {"__init__.py", "addon.py", "core.py", "blender_manifest.toml", "vendor/__init__.py"} <= names
-    brep = ROOT / "pinneapple_design" / "geometry" / "brep"
+    brep = ROOT / "src" / "pinneapple_design" / "geometry" / "brep"
     for f in brep.glob("*.py"):
         assert zipfile.ZipFile(z).read(f"vendor/brep/{f.name}") == f.read_bytes()
     assert not any("__pycache__" in n or "build.py" in n for n in names)

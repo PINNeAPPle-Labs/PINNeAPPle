@@ -35,8 +35,12 @@ ones the guides open with (`problem`, `geometry`, `mesh`, `dataset`, `surrogate`
 
 It was 298. Nothing was removed from `pp`: the other 253 names still answer, and the 99 lazy
 submodules are the same objects under `pp.advanced` (`pp.advanced.cfd is pp.cfd`). What changed is
-what the package *claims*: `from pinneapple import *` and an editor's completion popup now show the
-doorway instead of an inventory. `tests/test_front_door.py` freezes the list, so adding a name to it
+what the package *claims*: `from pinneapple import *` and ``dir(pp)`` now show the
+doorway instead of an inventory, including after lazy modules have been opened. Editors that use
+Python runtime discovery inherit that view; static analysers may still display the full source API.
+Use ``dir(pp.advanced)``, ``pp.advanced.namespaces()`` and ``pp.advanced.attributes()`` to discover the
+full set of registered namespaces and eager/lazy object aliases. Direct legacy imports such as
+``from pinneapple import Trainer`` remain valid. `tests/test_front_door.py` freezes the list, so adding a name to it
 is an edit to a decision rather than something that happens by re-exporting a symbol in passing.
 
 Phase 2 of `package_surface_proposal.md` — 52 distributions becoming 12 — is untouched by this: the

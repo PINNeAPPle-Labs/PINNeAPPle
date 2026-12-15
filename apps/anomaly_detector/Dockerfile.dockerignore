@@ -12,5 +12,5 @@ lab
 runs
 run_results
 paper
-pinneapple_app/frontend
+src/pinneapple_app/frontend
 apps/*/artifacts/dataset_*

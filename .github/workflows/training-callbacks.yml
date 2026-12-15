@@ -4,12 +4,12 @@ name: Training callbacks (Lightning, PhysicsNeMo, Hugging Face)
 on:
   push:
     branches: ["main"]
-    paths: ["pinneapple_neural/callbacks.py", "pinneapple_analysis/validation/**",
-            "pinneapple_analysis/uncertainty/residual_bound.py", "tests/test_training_callbacks.py",
+    paths: ["src/pinneapple_neural/callbacks.py", "src/pinneapple_analysis/validation/**",
+            "src/pinneapple_analysis/uncertainty/residual_bound.py", "tests/test_training_callbacks.py",
             ".github/workflows/training-callbacks.yml"]
   pull_request:
-    paths: ["pinneapple_neural/callbacks.py", "pinneapple_analysis/validation/**",
-            "pinneapple_analysis/uncertainty/residual_bound.py", "tests/test_training_callbacks.py",
+    paths: ["src/pinneapple_neural/callbacks.py", "src/pinneapple_analysis/validation/**",
+            "src/pinneapple_analysis/uncertainty/residual_bound.py", "tests/test_training_callbacks.py",
             ".github/workflows/training-callbacks.yml"]
   workflow_dispatch:
 

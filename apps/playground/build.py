@@ -32,11 +32,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = Path(__file__).resolve().parent / "site"
-THREE = ROOT / "pinneapple_tools" / "visualization" / "studio" / "web" / "vendor" / "three"
+THREE = ROOT / "src" / "pinneapple_tools" / "visualization" / "studio" / "web" / "vendor" / "three"
 THREE_FILES = ["three.module.min.js", "OrbitControls.js", "loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js",
                "environments/RoomEnvironment.js", "LICENSE"]
 GEOMETRIES = ROOT / "data" / "geometries"
-RUNTIME = ROOT / "pinneapple_hub" / "zoo" / "web"
+RUNTIME = ROOT / "src" / "pinneapple_hub" / "zoo" / "web"
 BUNDLE = ROOT / "data" / "web" / "zoo"
 GALLERY = ROOT / "data" / "web" / "geometries"
 

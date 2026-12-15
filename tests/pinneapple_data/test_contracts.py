@@ -210,7 +210,7 @@ def test_committed_json_schemas_are_current(tmp_path):
         fresh = json.loads((tmp_path / f"{kind}.schema.json").read_text())
         assert json.loads((committed / f"{kind}.schema.json").read_text()) == fresh, (
             "regenerate with: python -c \"from pinneapple_data.contracts import export_schemas; "
-            "export_schemas('pinneapple_data/contracts/schemas')\"")
+            "export_schemas('src/pinneapple_data/contracts/schemas')\"")
     assert json_schemas()["DatasetSpec"]["properties"]["kind"]["const"] == "DatasetSpec"
 
 

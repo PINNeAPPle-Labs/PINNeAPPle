@@ -209,7 +209,7 @@ def transitive_dependencies(installed: list[dict[str, Any]], direct_scopes: dict
 
 
 def solvers_record() -> dict[str, Any]:
-    base = ROOT / "pinneapple_simulation" / "external_solvers"
+    base = ROOT / "src" / "pinneapple_simulation" / "external_solvers"
     modules = []
     for path in sorted(base.rglob("*.py")):
         rel = path.relative_to(base).as_posix()
@@ -268,7 +268,7 @@ def _literal_kwargs(call: ast.Call) -> dict[str, Any]:
 
 
 def resources_record() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    path = ROOT / "pinneapple_catalog" / "resources.py"
+    path = ROOT / "src" / "pinneapple_catalog" / "resources.py"
     if not path.is_file():
         return [], []
     tree = ast.parse(path.read_text(encoding="utf-8"))

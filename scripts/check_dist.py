@@ -22,18 +22,18 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # non-Python files the installed library reads at run time (viewers, vendored three.js)
 DATA_FILES = [
-    "pinneapple_tools/visualization/studio/web/index.html",
-    "pinneapple_tools/visualization/studio/web/viewer.js",
-    "pinneapple_tools/visualization/studio/web/studio-core.js",
-    "pinneapple_tools/visualization/studio/web/vendor/three/three.module.min.js",
-    "pinneapple_tools/visualization/studio/web/vendor/three/OrbitControls.js",
-    "pinneapple_simulation/terramechanics/data/single_wheel_tests.csv",
-    "pinneapple_twin3d/viewer/index.html",
-    "pinneapple_twin3d/viewer/viewer.js",
-    "pinneapple_design/geometry_library/manifest.json",
-    "pinneapple_analysis/validation/arena/cases/darcy_2d.json",
-    "pinneapple_analysis/validation/arena/cases/burgers_1d.json",
-    "pinneapple_flow/flows/heat_1d.json",
+    "src/pinneapple_tools/visualization/studio/web/index.html",
+    "src/pinneapple_tools/visualization/studio/web/viewer.js",
+    "src/pinneapple_tools/visualization/studio/web/studio-core.js",
+    "src/pinneapple_tools/visualization/studio/web/vendor/three/three.module.min.js",
+    "src/pinneapple_tools/visualization/studio/web/vendor/three/OrbitControls.js",
+    "src/pinneapple_simulation/terramechanics/data/single_wheel_tests.csv",
+    "src/pinneapple_twin3d/viewer/index.html",
+    "src/pinneapple_twin3d/viewer/viewer.js",
+    "src/pinneapple_design/geometry_library/manifest.json",
+    "src/pinneapple_analysis/validation/arena/cases/darcy_2d.json",
+    "src/pinneapple_analysis/validation/arena/cases/burgers_1d.json",
+    "src/pinneapple_flow/flows/heat_1d.json",
 ]
 
 
@@ -99,14 +99,14 @@ def check_contents(dist: str, packages: list[str]) -> list[str]:
         init = f"{pkg}/__init__.py"
         if init not in s_names:
             problems.append(f"sdist {os.path.basename(sdist)} has no {init}")
-        if init not in w_names:
+        if init.removeprefix("src/") not in w_names:
             problems.append(f"wheel {os.path.basename(wheel)} has no {init}")
     for f in DATA_FILES:
         if not os.path.exists(os.path.join(ROOT, f)):
             continue
         if f not in s_names:
             problems.append(f"sdist {os.path.basename(sdist)} has no {f}")
-        if f not in w_names:
+        if f.removeprefix("src/") not in w_names:
             problems.append(f"wheel {os.path.basename(wheel)} has no {f}")
     return problems
 
@@ -121,7 +121,7 @@ def check_install(dist: str, packages: list[str], no_deps: bool) -> list[str]:
     subprocess.run(pip, check=True)
     code = (
         "import importlib, json, os, sys\n"
-        f"pkgs = {packages!r}\n"
+        f"pkgs = {[p.removeprefix('src/') for p in packages]!r}\n"
         "bad = {}\n"
         "for p in pkgs:\n"
         "    try:\n"

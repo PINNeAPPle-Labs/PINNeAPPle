@@ -2,7 +2,7 @@ name: LPM integration
 on:
   pull_request:
     paths:
-      - 'pinneapple/lpm/**'
+      - 'src/pinneapple/lpm/**'
       - 'tests/test_lpm_schema.py'
       - 'examples/lpm/**'
       - '.github/workflows/lpm-integration.yml'
@@ -22,7 +22,7 @@ jobs:
           python -m pip install -e '.[dev]' || python -m pip install -e .
           python -m pip install pytest
       - name: Compile LPM sources
-        run: python -m compileall -q pinneapple/lpm
+        run: python -m compileall -q src/pinneapple/lpm
       - name: Run schema tests
         run: python -m pytest -q tests/test_lpm_schema.py
       - name: Prepare all reference cases without solvers

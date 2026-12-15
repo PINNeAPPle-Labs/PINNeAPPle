@@ -72,7 +72,7 @@ def test_item_page_data_and_files(client):
     assert client.get("/files/" + ex["results"]["figures"][0]).status_code == 200
     assert client.get("/api/items/nope:x").status_code == 404
     for bad in ("../pyproject.toml", "data/web/../../pyproject.toml", "apps/deploy/.env.example",
-                "pinneapple_hub/library/__init__.py", "lab/curation.json/../../AGENTS.md"):
+                "src/pinneapple_hub/library/__init__.py", "lab/curation.json/../../AGENTS.md"):
         assert client.get("/files/" + bad).status_code == 404, bad
 
 

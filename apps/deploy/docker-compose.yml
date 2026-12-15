@@ -290,7 +290,7 @@ services:
     <<: *app-hardening
     build:
       context: ../..
-      dockerfile: pinneapple_lab/deploy/Dockerfile
+      dockerfile: src/pinneapple_lab/deploy/Dockerfile
     image: pinneapple/lab:latest
     restart: unless-stopped
     environment:

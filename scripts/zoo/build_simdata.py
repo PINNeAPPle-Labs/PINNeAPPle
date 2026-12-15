@@ -105,7 +105,7 @@ def _entry(name: str, spec: dict, files: list[str], splits: dict, columns: dict)
 
 
 def _pinneapple_version() -> str:
-    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "pinneapple/__init__.py").read_text()).group(1)
+    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "src/pinneapple/__init__.py").read_text()).group(1)
 
 
 # --------------------------------------------------------------------------------------------- SU2, NACA 0012 Euler

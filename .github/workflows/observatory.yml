@@ -6,14 +6,14 @@ on:
     paths:
       - "apps/observatory/**"
       - "apps/_shared/**"
-      - "pinneapple_physics/astro/**"
+      - "src/pinneapple_physics/astro/**"
       - "tests/test_observatory*.py"
       - ".github/workflows/observatory.yml"
   pull_request:
     paths:
       - "apps/observatory/**"
       - "apps/_shared/**"
-      - "pinneapple_physics/astro/**"
+      - "src/pinneapple_physics/astro/**"
       - "tests/test_observatory*.py"
       - ".github/workflows/observatory.yml"
   workflow_dispatch:

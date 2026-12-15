@@ -9,7 +9,7 @@ projects
 paper
 runs
 run_results
-pinneapple_app/frontend
+src/pinneapple_app/frontend
 apps/*/artifacts/dataset_*
 examples/_out
 examples/_runs*

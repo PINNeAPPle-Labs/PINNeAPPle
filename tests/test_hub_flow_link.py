@@ -97,7 +97,7 @@ def test_api_functions_link_to_the_node_that_wraps_them():
 
 
 def test_a_flow_published_from_flow_studio_becomes_a_tool():
-    flow = json.loads((ROOT / "pinneapple_flow" / "flows" / "antenna_vivaldi_limits.json").read_text())
+    flow = json.loads((ROOT / "src" / "pinneapple_flow" / "flows" / "antenna_vivaldi_limits.json").read_text())
     node = flow["nodes"][0]
     from pinneapple_flow import REGISTRY
     pname = next(p.name for p in REGISTRY[node["type"]].params if p.kind in ("float", "int"))
@@ -148,7 +148,7 @@ def test_api_flowlink_and_publish(client):
     d = r.json()
     assert d["ok"] and d["open"].startswith("http://fs.example/?flow=") and "?add=geometry.mesh" in d["add"]
     assert client.post("/api/flowlink/node", json={"type": "nope"}).status_code == 404
-    flow = json.loads((ROOT / "pinneapple_flow" / "flows" / "heat_1d.json").read_text())
+    flow = json.loads((ROOT / "src" / "pinneapple_flow" / "flows" / "heat_1d.json").read_text())
     body = {"name": "Heat rod", "flow": flow, "expose": [{"node": "mesh", "param": "n"}]}
     out = client.post("/api/compose", json=body).json()
     assert out["ok"] and out["expose"][0]["var"] == "mesh_n"

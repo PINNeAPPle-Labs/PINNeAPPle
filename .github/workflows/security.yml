@@ -50,8 +50,8 @@ jobs:
 
       - name: bandit (apps and the shared service and security code; fails on high severity)
         run: |
-          bandit -r apps pinneapple_security pinneapple_core/service -f json -o bandit.json || true
-          bandit -r apps pinneapple_security pinneapple_core/service -lll -ii
+          bandit -r apps src/pinneapple_security src/pinneapple_core/service -f json -o bandit.json || true
+          bandit -r apps src/pinneapple_security src/pinneapple_core/service -lll -ii
 
       # The step name is quoted: `#96: ...` is a plain scalar with a colon and a space in it, which YAML reads as a
       # mapping and the whole workflow file fails to parse ("This run likely failed because of a workflow file issue").
@@ -81,7 +81,7 @@ jobs:
           fi
 
       - name: hadolint (Dockerfiles; fails on errors)
-        run: hadolint --failure-threshold error apps/*/Dockerfile pinneapple_lab/deploy/Dockerfile
+        run: hadolint --failure-threshold error apps/*/Dockerfile src/pinneapple_lab/deploy/Dockerfile
 
       - name: Trivy (the images that ship; fails on critical CVEs that have a fix)
         run: |

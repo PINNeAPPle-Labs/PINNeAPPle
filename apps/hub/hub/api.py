@@ -46,7 +46,7 @@ STATIC = os.path.join(os.path.dirname(__file__), "static")
 ROOT = hub.ROOT
 #: repository folders the app serves files from, and the file types it serves from them
 SERVED = ("data/web/", "data/geometries/", "docs/org/reference/figures/", "docs/assets/", "lab/runs/", "examples/",
-          "pinneapple_hub/zoo/assets/", "pinneapple_flow/flows/")
+          "src/pinneapple_hub/zoo/assets/", "src/pinneapple_flow/flows/")
 SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp4", ".webm", ".glb", ".stl", ".obj", ".usda",
             ".json", ".csv", ".npz", ".onnx", ".pt", ".md"}
 TYPES = {".glb": "model/gltf-binary", ".stl": "model/stl", ".onnx": "application/octet-stream",

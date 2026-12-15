@@ -188,7 +188,7 @@ def _fake_hub(monkeypatch, behaviour):
             raise err
         kind = "datasets" if repo_type == "dataset" else "models"
         name = next(n for n, e in art.manifest()[kind].items() if e["hf_repo"] == repo_id)
-        src = Path(__file__).resolve().parents[1] / "pinneapple_hub/zoo/assets" / art.manifest()[kind][name][
+        src = Path(__file__).resolve().parents[1] / "src/pinneapple_hub/zoo/assets" / art.manifest()[kind][name][
             "files"][filename]["bundled"]
         out = Path(local_dir) / filename
         data = bytearray(src.read_bytes())

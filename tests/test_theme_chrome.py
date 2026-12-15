@@ -19,8 +19,8 @@ import pytest
 from pinneapple_tools.visualization import theme
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "pinneapple_twin3d/viewer/index.html"
-VIEWER = ROOT / "pinneapple_twin3d/viewer/viewer.js"
+PAGE = ROOT / "src/pinneapple_twin3d/viewer/index.html"
+VIEWER = ROOT / "src/pinneapple_twin3d/viewer/viewer.js"
 APP_CSS = ROOT / "apps/_shared/static/shared/app.css"
 APP_THEME_CSS = ROOT / theme.GENERATED["apps"]
 

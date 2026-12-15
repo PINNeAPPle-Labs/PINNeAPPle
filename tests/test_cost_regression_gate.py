@@ -99,7 +99,7 @@ def test_the_gate_script_runs_end_to_end_and_prints_its_verdict():
 
 def test_the_versioned_baseline_exists_and_is_comparable():
     """Without a baseline the gate can only pass silently, which is worse than failing."""
-    assert BASELINE_PATH.exists(), "pinneapple_catalog/method_costs_baseline.json is the gate's reference"
+    assert BASELINE_PATH.exists(), "src/pinneapple_catalog/method_costs_baseline.json is the gate's reference"
     baseline = costs.load_costs(BASELINE_PATH)
     assert baseline["machine"]["platform"], "the baseline has no machine recorded"
     measured = [mid for mid, r in baseline["methods"].items() if r.get("status") == "measured"]

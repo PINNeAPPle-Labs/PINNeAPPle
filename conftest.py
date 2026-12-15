@@ -1,4 +1,4 @@
-"""The repository root goes on ``sys.path`` for the whole suite.
+"""The repository root and src/ go on ``sys.path`` for the whole suite.
 
 Several test modules import things that are part of this checkout but are not installed: the
 ``benchmarks`` package, ``pinneapple_app``, and the ``examples`` trees they read. pytest puts the
@@ -18,3 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+SOURCE = ROOT / "src"
+if str(SOURCE) not in sys.path:
+    sys.path.insert(0, str(SOURCE))

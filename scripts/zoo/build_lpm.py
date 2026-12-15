@@ -54,7 +54,7 @@ def _file(path: Path) -> dict:
 
 def _version() -> str:
     import re
-    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "pinneapple/__init__.py").read_text()).group(1)
+    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "src/pinneapple/__init__.py").read_text()).group(1)
 
 
 def _input_names(family_card: dict) -> list[str]:

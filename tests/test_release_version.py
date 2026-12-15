@@ -39,12 +39,12 @@ def test_every_wheel_package_is_declared_in_the_sdist():
 def test_declared_wheel_package_missing_from_sdist_is_reported(tmp_path):
     manifest = tmp_path / "pyproject.toml"
     manifest.write_text(
-        '[tool.hatch.build.targets.wheel]\npackages = ["pinneapple", "pinneapple_example"]\n'
-        '[tool.hatch.build.targets.sdist]\ninclude = ["pinneapple/**"]\n',
+        '[tool.hatch.build.targets.wheel]\npackages = ["src/pinneapple", "src/pinneapple_example"]\n'
+        '[tool.hatch.build.targets.sdist]\ninclude = ["src/pinneapple/**"]\n',
         encoding="utf-8",
     )
     assert dist.check_manifest(manifest) == [
-        "sdist include list is missing pinneapple_example/** (declared in wheel packages)"
+        "sdist include list is missing src/pinneapple_example/** (declared in wheel packages)"
     ]
 
 

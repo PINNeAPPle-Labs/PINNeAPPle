@@ -72,7 +72,7 @@ def versions() -> dict[str, str]:
     for name, pattern, text in (
             ("pyproject.toml", r'^version\s*=\s*"([^"]+)"', pyproject),
             ("CITATION.cff", r'^version:\s*"?([^"\s]+)"?', citation),
-            ("pinneapple/__init__.py", r'^__version__\s*=\s*"([^"]+)"', init)):
+            ("src/pinneapple/__init__.py", r'^__version__\s*=\s*"([^"]+)"', init)):
         m = re.search(pattern, text, re.M)
         found[name] = m.group(1) if m else "?"
     return found

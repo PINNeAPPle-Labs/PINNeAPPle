@@ -112,6 +112,6 @@ def test_the_render_is_a_table_with_a_row_per_blocker(tree):
 def test_the_real_repository_is_readable_by_the_tool():
     """The tool has to work on this repository as it is: three versions, three files, one CHANGELOG."""
     found = preflight_tool.versions()
-    assert set(found) == {"pyproject.toml", "CITATION.cff", "pinneapple/__init__.py"}
+    assert set(found) == {"pyproject.toml", "CITATION.cff", "src/pinneapple/__init__.py"}
     assert all(v != "?" for v in found.values())
     assert preflight_tool.released_heading(found["pyproject.toml"]) is not None

@@ -158,7 +158,7 @@ def test_image_build_falls_back_to_another_registry(monkeypatch):
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     monkeypatch.delenv("PINNEAPPLE_CALCULIX_BASE", raising=False)
-    assert runner.ensure_image("pinneapple/calculix:test") == "pinneapple/calculix:test"
+    assert runner.ensure_image("src/pinneapple/calculix:test") == "src/pinneapple/calculix:test"
     assert calls == [f"BASE={runner.BASE_IMAGES[0]}", f"BASE={runner.BASE_IMAGES[1]}"]
     monkeypatch.setenv("PINNEAPPLE_CALCULIX_BASE", "my.registry/debian:bookworm-slim")
     assert runner._bases()[0] == "my.registry/debian:bookworm-slim" and len(runner._bases()) == 4

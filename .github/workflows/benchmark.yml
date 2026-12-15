@@ -5,7 +5,7 @@ name: Visual benchmark
 on:
   pull_request:
     paths:
-      - "pinneapple_tools/visualization/studio/**"
+      - "src/pinneapple_tools/visualization/studio/**"
       - "data/benchmark/**"
       - "data/geometries/**"
       - "data/hdri/**"

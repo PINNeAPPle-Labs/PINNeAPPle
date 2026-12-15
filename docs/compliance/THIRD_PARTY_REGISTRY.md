@@ -5,7 +5,7 @@ component from outside this repository, its licence, where its provenance is rec
 the commercial profile (`docs/compliance/POLICY.md`).
 
 - entries: **185** — adapted-code: 4, dataset: 19, dependency: 108, external-executable: 4, implementation: 26, model: 22, model-weights: 1, transitive-dependency: 1
-- commercial verdicts: allowed: 89, blocked: 81, conditional: 15
+- commercial verdicts: allowed: 138, blocked: 30, conditional: 17
 
 ## What may not ship in a commercial artifact
 
@@ -19,64 +19,13 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | dataset | `PressNet` | none (no LICENSE file) | catalogued | **blocked** |
 | dataset | `RealPDEBench` | CC-BY-NC-4.0 (data); CC-BY-4.0 (models) | catalogued | **blocked** |
 | dataset | `research-data-and-models` | LicenseRef-NonCommercial | profile | **blocked** |
-| dependency | `accelerate` | unknown | unobserved | **blocked** |
-| dependency | `argon2-cffi` | unknown | unobserved | **blocked** |
-| dependency | `astroML` | unknown | unobserved | **blocked** |
-| dependency | `astropy` | unknown | unobserved | **blocked** |
-| dependency | `asyncua` | unknown | unobserved | **blocked** |
-| dependency | `basyx-python-sdk` | unknown | unobserved | **blocked** |
-| dependency | `build` | unknown | unobserved | **blocked** |
-| dependency | `cadquery` | unknown | unobserved | **blocked** |
-| dependency | `catboost` | unknown | unobserved | **blocked** |
-| dependency | `CoolProp` | unknown | unobserved | **blocked** |
-| dependency | `datasets` | unknown | unobserved | **blocked** |
-| dependency | `earthaccess` | unknown | unobserved | **blocked** |
-| dependency | `emmiai-noether` | unknown | unobserved | **blocked** |
-| dependency | `fast-simplification` | unknown | unobserved | **blocked** |
+| dependency | `catboost` | Apache License, Version 2.0 | observed | **blocked** |
+| dependency | `emmiai-noether` | LicenseRef-ENPL | observed | **blocked** |
 | dependency | `fenics-dolfinx` | unknown | unobserved | **blocked** |
 | dependency | `fmpy` | unknown | unobserved | **blocked** |
 | dependency | `genesis-world` | unknown | unobserved | **blocked** |
-| dependency | `imageio` | unknown | unobserved | **blocked** |
-| dependency | `jupyter` | unknown | unobserved | **blocked** |
-| dependency | `kafka-python` | unknown | unobserved | **blocked** |
-| dependency | `kaleido` | unknown | unobserved | **blocked** |
-| dependency | `manifold3d` | unknown | unobserved | **blocked** |
-| dependency | `mapbox-earcut` | unknown | unobserved | **blocked** |
-| dependency | `mcp` | unknown | unobserved | **blocked** |
-| dependency | `miepython` | unknown | unobserved | **blocked** |
-| dependency | `mlflow` | unknown | unobserved | **blocked** |
-| dependency | `mpi4py` | unknown | unobserved | **blocked** |
-| dependency | `mujoco` | unknown | unobserved | **blocked** |
-| dependency | `mujoco-mjx` | unknown | unobserved | **blocked** |
-| dependency | `mypy` | unknown | unobserved | **blocked** |
-| dependency | `newton` | unknown | unobserved | **blocked** |
-| dependency | `numba` | unknown | unobserved | **blocked** |
-| dependency | `open3d` | unknown | unobserved | **blocked** |
-| dependency | `openai` | unknown | unobserved | **blocked** |
-| dependency | `optuna` | unknown | unobserved | **blocked** |
-| dependency | `paho-mqtt` | unknown | unobserved | **blocked** |
-| dependency | `pdfminer.six` | unknown | unobserved | **blocked** |
-| dependency | `peft` | unknown | unobserved | **blocked** |
-| dependency | `petsc4py` | unknown | unobserved | **blocked** |
-| dependency | `pmdarima` | unknown | unobserved | **blocked** |
-| dependency | `prefect` | unknown | unobserved | **blocked** |
-| dependency | `psycopg` | unknown | unobserved | **blocked** |
-| dependency | `pyarrow` | unknown | unobserved | **blocked** |
-| dependency | `pymodbus` | unknown | unobserved | **blocked** |
-| dependency | `pymsis` | unknown | unobserved | **blocked** |
-| dependency | `pytest-cov` | unknown | unobserved | **blocked** |
-| dependency | `PyWavelets` | unknown | unobserved | **blocked** |
 | dependency | `rerun-sdk` | unknown | unobserved | **blocked** |
-| dependency | `sentence-transformers` | unknown | unobserved | **blocked** |
-| dependency | `smlibpy` | unknown | unobserved | **blocked** |
-| dependency | `statsmodels` | unknown | unobserved | **blocked** |
-| dependency | `trame` | unknown | unobserved | **blocked** |
-| dependency | `trame-vtk` | unknown | unobserved | **blocked** |
-| dependency | `trame-vuetify` | unknown | unobserved | **blocked** |
-| dependency | `transformers` | unknown | unobserved | **blocked** |
-| dependency | `twine` | unknown | unobserved | **blocked** |
-| dependency | `wandb` | unknown | unobserved | **blocked** |
-| dependency | `yt` | unknown | unobserved | **blocked** |
+| dependency | `trame` | Apache License 2.0 | observed | **blocked** |
 | external-executable | `ansys-fluent` | LicenseRef-Commercial | profile | **blocked** |
 | external-executable | `matlab` | LicenseRef-Commercial | profile | **blocked** |
 | implementation | `AB-UPT pretrained weights` | CC-BY-NC-4.0 | verified | **blocked** |
@@ -92,14 +41,16 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | model | `PFEM (pretrained FEM)` | none (no LICENSE file) | catalogued | **blocked** |
 | model | `PINTO (Kovasznay flow)` | other (source repo unlicensed) | catalogued | **blocked** |
 | model-weights | `ab-upt-weights` | CC-BY-NC-4.0 | profile | **blocked** |
+| dependency | `asyncua` | GNU Lesser General Public License v3 or later | observed | **conditional** |
 | dependency | `gmsh` | GNU General Public License v2 or later (GPLv2+) | observed | **conditional** |
 | dependency | `jaxfluids` | GNU General Public License v3 (GPLv3) | observed | **conditional** |
+| dependency | `psycopg` | LGPL-3.0-only | observed | **conditional** |
 | dependency | `tqdm` | MPL-2.0 AND MIT | observed | **conditional** |
 | external-executable | `calculix` | GPL-2.0-or-later | profile | **conditional** |
 | external-executable | `openfoam` | GPL-3.0-only | profile | **conditional** |
 | implementation | `CalculiX external solver backend` | GPL-2.0-or-later | verified | **conditional** |
-| implementation | `Elmer external solver backend` | GPL-2.0-or-later | documented | **conditional** |
-| implementation | `FEniCSx / dolfinx backend` | LGPL-3.0-only | documented | **conditional** |
+| implementation | `Elmer external solver backend` | GPL-2.0-or-later | verified | **conditional** |
+| implementation | `FEniCSx / dolfinx backend` | LGPL-3.0-only | verified | **conditional** |
 | implementation | `Gmsh mesher bindings` | GPL-2.0-or-later | verified | **conditional** |
 | implementation | `JAX-Fluids solver bridge` | GPL-3.0-only | verified | **conditional** |
 | implementation | `MBDyn external solver backend` | GPL-2.0-or-later | documented | **conditional** |

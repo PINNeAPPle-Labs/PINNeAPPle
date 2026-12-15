@@ -13,7 +13,7 @@ below is reproducible with the commands in [`README.md`](README.md).
 |---|---|---|
 | F0 inventory | `inventory.json` + `scripts/compliance/inventory.py`: repository, 108 declared dependencies across 64 extras, resolved transitive set, 10 solver backends, 118 solver modules, 22 models, 18 datasets | done |
 | F1 licence scan | ScanCode 33.0.0 over 7,221 source files + `license_scan.json` + `scan_triage.json` + `scan_report.py` | done |
-| F2 provenance | `provenance_registry.json`: 53 harvest sources, 4 NOTICE blocks, 26 curated scientific implementations (19 verified, 7 documented) | done |
+| F2 provenance | `provenance_registry.json`: 53 harvest sources, 4 NOTICE blocks, 26 curated scientific implementations (21 verified, 5 documented) | done |
 | F3 remediation | `commercial_profile.json` + `remediation.json`: Noether isolated and blocked, Gmsh moved to a research-only extra with the out-of-process adapter (ADR-0001), JAX-Fluids reviewed, solver interfaces checked | done |
 | F4 SBOM | SPDX 2.3 and CycloneDX 1.5 for the resolved set (`sbom/`) and for the Studio and VeriPhysics (`repo_sbom.py`), validated with the official validators | done |
 | F5 governance | `POLICY.md`, `THIRD_PARTY_REGISTRY.{json,md}`, `NOTICE` correction, `CONTRIBUTING.md` acceptance criteria, `exceptions.json` | done |
@@ -39,7 +39,7 @@ ScanCode read 7,221 files in packages, scripts, tools, apps, benchmarks, tests a
 ### 2.2 Provenance (F2)
 
 - **14 of 26** curated scientific implementations are `verified` (source URL, commit hash, copyright,
-  attribution); **19 are `verified`** (a source commit or a SHA-256 of the distributed artifact) and **7 are
+  attribution); **21 are `verified`** (a source commit or a SHA-256 of the distributed artifact) and **5 are
   `documented`** (a separate executable whose version is checked at runtime); **none is `unverified`**.
 - The curated record covers the adapted code in `NOTICE` (stable-fluids: WebGL-Fluid-Simulation MIT + jax-cfd
   Apache-2.0; ETDRK4: VisualPDE MIT; field metrics: PDEBench MIT + The Well BSD-2; FMI headers: BSD-2) and the
@@ -47,7 +47,7 @@ ScanCode read 7,221 files in packages, scripts, tools, apps, benchmarks, tests a
   OpenUSD, PhysicsNeMo, PhysicsNeMo-CFD, Earth2Studio).
 - NOTICE, ledger and curated records agree with the tree; the gate fails if a NOTICE file disappears or an
   `adapted` ledger finding loses its attribution.
-- **7 records are `documented`, not `verified`**, and **5 scientific components are blocked for commercial
+- **5 records are `documented`, not `verified`**, and **5 scientific components are blocked for commercial
   distribution** (Noether bridge, Noether trainer, AB-UPT weights, Ansys, MATLAB). TOST/OpenUSD is no longer in
   that list: the legal decision of 2026-12-15 approved it with conditions, recorded in `LEGAL_DECISIONS.md`.
 
@@ -80,12 +80,13 @@ intended behaviour.
 SPDX 2.3 and CycloneDX 1.5 documents for `pinneapple 1.0.2`: 73 packages (root + 72 resolved dependencies, direct
 and transitive) and 252 dependency relationships; the CycloneDX document has 72 components with purls and a
 dependency graph. Both validate against `spdx-tools` (0 messages) and `cyclonedx-python-lib` (no errors). The 58
-declared dependencies the recording environment did not have are named in the completeness block, not invented.
+declared dependencies the recording environment did not have are named in the completeness block, not invented; 54
+of them now carry a licence read from their PyPI release metadata, marked `source: pypi`.
 The Studio's inventory now emits SPDX as well as CycloneDX; its SPDX document validates with 0 messages.
 
 ### 2.5 Ecosystem (F8)
 
-42 checkouts audited: **2 high-risk, 37 with tooling/SBOM gaps, 3 compliant** (the three compliance worktrees). The two high-risk verdicts are
+42 checkouts audited: **2 high-risk, 38 with tooling/SBOM gaps, 2 compliant** (the core and VeriPhysics compliance worktrees). The two high-risk verdicts are
 the product checkouts whose fixes are on branches not yet merged (`pinneapple-studio`, `veriphysics`).
 `PINNeAPPle-CFD` left the high-risk list after its `docs/COMPLIANCE.md` and `THIRD_PARTY_NOTICES.md` recorded the
 cadquery/OCCT boundary.
@@ -93,7 +94,9 @@ cadquery/OCCT boundary.
 - **Every checkout now has a licence file at the root.** The 23 that had none received one: Apache-2.0 for the
   library/domain packages (`PINNeAPPle-CFD`, `PINNeAPPle-Research`, `PINNeAPPle-creator`, `helm`), ISC for `FURIO`,
   MIT for `pinnaitor`, and a proprietary licence for products, apps, sites, `PINNeAPPle-OS`, `PINNeAPPle-SplashCFD`
-  and the SaaS products. `veriphysics` carries its licence on the gate branch.
+  and the SaaS products. `veriphysics` carries its licence on the gate branch. `pinneapple-labs-site` is archived
+  by GitHub and refused the push (403); its licence commit exists only in the local checkout, which is the accepted
+  outcome for a legacy repository that is no longer published.
 - **Studio / Engineering API**: the branch removes the `mesh` extra and the Gmsh wheel from every image, sets
   `PINNEAPPLE_GMSH_BACKEND=cli`, removes the undeclared `resdata` chain from the resolved environment, and
   regenerates both SBOMs. Its gate now reports **124 distributions, 0 refused, 0 unknown** (6 review, all weak
@@ -120,8 +123,8 @@ cadquery/OCCT boundary.
   JAX is not installed there — an environment gap, not a change in this branch.
 - `supply_chain.py --check` now passes after fixing two real defects: the package's own `pinneapple[...]` extra
   references were counted as dependencies, and a direct git requirement (`jaxfluids @ ...@b9774a1`) had no tested
-  floor. The licence record was merged rather than overwritten: 50 of 108 declared dependencies observed, 58
-  named as unobserved.
+  floor. The licence record was merged rather than overwritten: 104 of 108 declared dependencies observed (54 from
+  PyPI release metadata), 4 named as unobserved (`fenics-dolfinx`, `fmpy`, `genesis-world`, `rerun-sdk`).
 
 ## 3. Findings that changed the tree
 
@@ -164,17 +167,21 @@ These are **not** closed by this pass, and each one blocks a commercial distribu
 
 1. **Legal approval** of the remaining copyleft boundary (JAX-Fluids as an optional dependency, OpenFOAM/CalculiX as
    separate executables). The Gmsh, TOST/OpenUSD and Noether/AB-UPT decisions of 2026-12-15 are recorded in
-   `LEGAL_DECISIONS.md`; counsel's review of the remaining items is still a human step.
-2. **Manual proof of origin** for the 7 `documented` separate executables (an upstream commit, a signed statement or
-   a recorded artifact hash) — they stay out of a commercial release until `verified`.
-3. **58 declared dependencies with no licence on record.** They are named as unobserved, not assumed permissive;
-   the extras that contain them are in review and cannot enter a commercial artifact.
+   `LEGAL_DECISIONS.md`; the facts and questions for counsel on JAX-Fluids and OpenFOAM/CalculiX are in
+   `LEGAL_REVIEW_QUEUE.md`, and their review is still a human step.
+2. **Manual proof of origin** for the 5 `documented` separate executables (SU2, MOOSE, MBDyn, Ansys, MATLAB). FEniCSx
+   and Elmer now carry their upstream release commits; the remaining five need an upstream commit, a signed
+   statement or a recorded artifact hash before `verified`.
+3. **4 declared dependencies with no licence on record** (`fenics-dolfinx`, `fmpy`, `genesis-world`, `rerun-sdk`).
+   They are named as unobserved, not assumed permissive; the extras that contain them are in review and cannot enter
+   a commercial artifact.
 4. **Studio / Engineering API**: the branch removes the `mesh` extra and the Gmsh wheel from every image, sets
    `PINNEAPPLE_GMSH_BACKEND=cli`, removes the undeclared `resdata` chain from the resolved environment, and
-   regenerates both SBOMs (0 refused, 6 review, 0 GPL). It must be merged before the main checkout shows the same.
-5. **Merge state.** VeriPhysics PR #28 is merged. The core PR #3608 and the Studio PR #1188 are open and
-   mergeable; this branch's records do not reach the main checkouts until they are merged. The two remaining
-   high-risk verdicts in the ecosystem audit are exactly those two pre-merge checkouts.
+   regenerates both SBOMs (0 refused, 6 review, 0 GPL). PR #1188 is merged; the main checkout still needs a pull
+   before it shows the same records.
+5. **Merge state.** PRs #28 (VeriPhysics), #3608 (core) and #1188 (Studio) are merged. The audit's two remaining
+   high-risk verdicts are the local main checkouts that have not been pulled yet; the merged remote branches carry
+   the fixes.
 6. **Repository licences and the SaaS directory.** The 23 checkouts now have a licence file (Apache-2.0 for the
    library/domain packages, ISC/MIT where the metadata already said so, proprietary for products, apps, sites and
    SaaS); the SaaS directory is its own repository under a proprietary licence. The remaining gap is tooling and
@@ -183,5 +190,5 @@ These are **not** closed by this pass, and each one blocks a commercial distribu
    enforcement of what is machine-checkable; they do not certify compliance.
 
 **Ressalva enforced:** a component whose licence or provenance is not proven stays **blocked for commercial
-distribution**. That is why the commercial profile has 5 blocked components and 43 extras in review, and why the
-release gate still refuses a commercial release that installs a restricted extra.
+distribution**. That is why the commercial profile has 5 blocked components, 4 blocked extras, 3 extras in review
+and 52 ready, and why the release gate still refuses a commercial release that installs a restricted extra.

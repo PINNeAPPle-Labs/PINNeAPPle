@@ -42,19 +42,49 @@ SCHEMA = "pinneapple.compliance_inventory/1"
 #: probe run in the target interpreter: distributions, their metadata licence and their requirement names
 _ENV_PROBE = r"""
 import importlib.metadata as m, json, re
+from pathlib import Path
+def from_files(d):
+    base = Path(str(d._path))
+    candidates = []
+    for pattern in ("licenses/*", "LICENSE*", "COPYING*", "NOTICE*"):
+        candidates += [p for p in base.glob(pattern) if p.is_file()]
+    for path in candidates[:8]:
+        try:
+            text = path.read_text(errors="replace")[:20000]
+        except OSError:
+            continue
+        if "Apache License" in text:
+            return "Apache-2.0"
+        if "GNU LESSER GENERAL PUBLIC LICENSE" in text or "GNU Library General Public License" in text:
+            return "LGPL-3.0-only" if "Version 3" in text else "LGPL-2.1-only"
+        if "GNU GENERAL PUBLIC LICENSE" in text:
+            return "GPL-3.0-only" if "Version 3" in text else "GPL-2.0-only"
+        if "Mozilla Public License" in text:
+            return "MPL-2.0"
+        if "ISC License" in text or "Permission to use, copy, modify, and/or distribute" in text:
+            return "ISC"
+        if "MIT License" in text or "Permission is hereby granted, free of charge" in text:
+            return "MIT"
+        if "Redistribution and use in source and binary forms" in text:
+            return "BSD-3-Clause" if "Neither the name" in text else "BSD-2-Clause"
+        if "The Unlicense" in text or "This is free and unencumbered software" in text:
+            return "Unlicense"
+    return ""
 def lic(d):
     meta = d.metadata
     expr = (meta.get("License-Expression") or "").strip()
     if expr:
         return expr
     cls = [c.split("::")[-1].strip() for c in (meta.get_all("Classifier") or []) if c.startswith("License ::")]
+    cls = [c for c in cls if c.lower() not in ("osi approved", "unknown")]
     if cls:
         return "; ".join(dict.fromkeys(cls))
     raw = (meta.get("License") or "").strip()
     first = raw.splitlines()[0].strip() if raw else ""
-    if first and len(first) <= 120:
+    if first and len(first) <= 120 and first.upper() not in ("OSI APPROVED", "UNKNOWN") \
+            and not first.lower().startswith("copyright"):
         return first
-    return ""
+    return from_files(d)
 out = []
 for d in m.distributions():
     name = (d.metadata.get("Name") or "").strip()

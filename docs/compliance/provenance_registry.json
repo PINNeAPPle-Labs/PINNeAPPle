@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.provenance_registry/1",
-  "generated_at": "2026-12-15T14:47:22+00:00",
+  "generated_at": "2026-12-15T15:51:42+00:00",
   "sources": [
     {
       "project": "APEBench",
@@ -2296,6 +2296,7 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Separate executable; LGPL strong enough to keep at arm's length.",
+      "artifact_source": "separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed",
       "licence_category": "weak-copyleft",
       "commercial": {
         "decision": "conditional",
@@ -2317,8 +2318,8 @@
       "path": "pinneapple_simulation/numerical_solvers/fenics_bridge.py",
       "source_project": "FEniCSx (dolfinx)",
       "source_url": "https://github.com/FEniCS/dolfinx",
-      "source_commit": "",
-      "commit_note": "optional Python package (not on PyPI as a standard wheel; conda/PPA only); not distributed",
+      "source_commit": "b8375fa9fb932cbfce43005eeb4a3d52293f428b",
+      "commit_note": "dolfinx 0.10.0 source tag recorded 2026-12-15; the bridge was measured with dolfinx 0.10 on 2026-12-01; optional Python package, never distributed",
       "licence": "LGPL-3.0-only",
       "copyright": "FEniCS Project contributors",
       "attribution": "docs/licensing.md; backend LICENCE requirement",
@@ -2338,7 +2339,7 @@
           "allow the recipient to relink/replace the library"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2346,8 +2347,8 @@
       "path": "pinneapple_simulation/external_solvers/elmer.py",
       "source_project": "Elmer",
       "source_url": "https://github.com/ElmerCSC/elmerfem",
-      "source_commit": "",
-      "commit_note": "separate executable; not distributed",
+      "source_commit": "ab1ecf1b846f5f4e577434e6195153e3581304ed",
+      "commit_note": "Elmer release-26.2 source tag recorded 2026-12-15; measured in the openeuler/elmer image on 2026-11-30; separate executable, never distributed",
       "licence": "GPL-2.0-or-later",
       "copyright": "CSC - IT Center for Science and Elmer contributors",
       "attribution": "backend LICENCE requirement ('Elmer is free software (GPL)')",
@@ -2366,7 +2367,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2382,6 +2383,7 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Separate executable; not linked.",
+      "artifact_source": "separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed",
       "licence_category": "weak-copyleft",
       "commercial": {
         "decision": "conditional",
@@ -2411,6 +2413,7 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Separate executable invoked as a child process.",
+      "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed",
       "licence_category": "strong-copyleft",
       "commercial": {
         "decision": "conditional",
@@ -2439,6 +2442,7 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence.",
+      "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed",
       "licence_category": "proprietary",
       "commercial": {
         "decision": "blocked",
@@ -2467,6 +2471,7 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence.",
+      "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed",
       "licence_category": "proprietary",
       "commercial": {
         "decision": "blocked",
@@ -2606,8 +2611,8 @@
     "sources_commit_is_hash": 25,
     "notice_blocks": 4,
     "scientific_implementations": 26,
-    "verified": 19,
-    "documented": 7,
+    "verified": 21,
+    "documented": 5,
     "unverified": 0,
     "commercial_allowed": 12,
     "commercial_conditional": 9,
@@ -2619,14 +2624,12 @@
     "scientific implementation Noether model bridge: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
     "scientific implementation Noether trainer: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
     "scientific implementation AB-UPT pretrained weights: blocked for commercial distribution (CC-BY-NC-4.0 (non-commercial) forbids commercial use)",
-    "scientific implementation SU2 external solver backend: provenance documented (commit not recorded)",
-    "scientific implementation FEniCSx / dolfinx backend: provenance documented (commit not recorded)",
-    "scientific implementation Elmer external solver backend: provenance documented (commit not recorded)",
-    "scientific implementation MOOSE external solver backend: provenance documented (commit not recorded)",
-    "scientific implementation MBDyn external solver backend: provenance documented (commit not recorded)",
-    "scientific implementation Ansys Fluent backend: provenance documented (commit not recorded)",
+    "scientific implementation SU2 external solver backend: provenance documented (commit separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation MOOSE external solver backend: provenance documented (commit separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation MBDyn external solver backend: provenance documented (commit separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation Ansys Fluent backend: provenance documented (commit licensed vendor installation; the backend refuses without a live licence and nothing is distributed)",
     "scientific implementation Ansys Fluent backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)",
-    "scientific implementation MATLAB backend: provenance documented (commit not recorded)",
+    "scientific implementation MATLAB backend: provenance documented (commit licensed vendor installation; the launcher checks the licence and nothing is distributed)",
     "scientific implementation MATLAB backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)"
   ],
   "compliant": true

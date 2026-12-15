@@ -29,6 +29,8 @@ import third_party  # noqa: E402
     ("MIT", "permissive"),
     ("BSD-3-Clause", "permissive"),
     ("Apache Software License", "permissive"),
+    ("Apache Public License 2.0", "permissive"),
+    ("MIT AND Apache-2.0 AND OFL-1.1", "permissive"),
     ("Python Software Foundation License", "permissive"),
     ("GPL-3.0-only", "strong-copyleft"),
     ("GNU General Public License v2 or later (GPLv2+)", "strong-copyleft"),

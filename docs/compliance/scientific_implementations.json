@@ -221,15 +221,16 @@
       "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Separate executable; LGPL strong enough to keep at arm's length."
+      "notes": "Separate executable; LGPL strong enough to keep at arm's length.",
+      "artifact_source": "separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed"
     },
     {
       "name": "FEniCSx / dolfinx backend",
       "path": "pinneapple_simulation/numerical_solvers/fenics_bridge.py",
       "source_project": "FEniCSx (dolfinx)",
       "source_url": "https://github.com/FEniCS/dolfinx",
-      "source_commit": "",
-      "commit_note": "optional Python package (not on PyPI as a standard wheel; conda/PPA only); not distributed",
+      "source_commit": "b8375fa9fb932cbfce43005eeb4a3d52293f428b",
+      "commit_note": "dolfinx 0.10.0 source tag recorded 2026-12-15; the bridge was measured with dolfinx 0.10 on 2026-12-01; optional Python package, never distributed",
       "licence": "LGPL-3.0-only",
       "copyright": "FEniCS Project contributors",
       "attribution": "docs/licensing.md; backend LICENCE requirement",
@@ -242,8 +243,8 @@
       "path": "pinneapple_simulation/external_solvers/elmer.py",
       "source_project": "Elmer",
       "source_url": "https://github.com/ElmerCSC/elmerfem",
-      "source_commit": "",
-      "commit_note": "separate executable; not distributed",
+      "source_commit": "ab1ecf1b846f5f4e577434e6195153e3581304ed",
+      "commit_note": "Elmer release-26.2 source tag recorded 2026-12-15; measured in the openeuler/elmer image on 2026-11-30; separate executable, never distributed",
       "licence": "GPL-2.0-or-later",
       "copyright": "CSC - IT Center for Science and Elmer contributors",
       "attribution": "backend LICENCE requirement ('Elmer is free software (GPL)')",
@@ -263,7 +264,8 @@
       "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Separate executable; not linked."
+      "notes": "Separate executable; not linked.",
+      "artifact_source": "separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed"
     },
     {
       "name": "MBDyn external solver backend",
@@ -277,7 +279,8 @@
       "attribution": "backend LICENCE requirement ('MBDyn is GPL-2.0+')",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Separate executable invoked as a child process."
+      "notes": "Separate executable invoked as a child process.",
+      "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed"
     },
     {
       "name": "Ansys Fluent backend",
@@ -291,7 +294,8 @@
       "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence."
+      "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence.",
+      "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed"
     },
     {
       "name": "MATLAB backend",
@@ -305,7 +309,8 @@
       "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence."
+      "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence.",
+      "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed"
     },
     {
       "name": "UsdPhysics schema export",

@@ -8,9 +8,17 @@ Layout of a saved bundle::
 
 ``bundle.json`` is indented and sorted so it diffs and reads well; ``arrays.npz`` holds one ``.npy`` per key. Both
 are written with fixed timestamps, so saving the same bundle twice produces the same bytes -- a digest is only
-useful if the bytes behind it are reproducible. The digest is the SHA-256 of the canonical manifest plus, in sorted
-key order, the SHA-256 of every array's bytes; :meth:`PhysicsDataBundle.load` recomputes it and refuses a bundle that
-does not match, which is what turns "the file says it passed" into "the file is the one that was checked".
+useful if the bytes behind it are reproducible. The digest is the SHA-256 of the canonical manifest *of the content*
+plus, in sorted key order, the SHA-256 of every array's bytes; :meth:`PhysicsDataBundle.load` recomputes it and
+refuses a bundle that does not match, which is what turns "the file says it passed" into "the file is the one that
+was checked".
+
+Content against provenance: the manifest records both *what* the data is and *who* wrote *when*. Only the first is
+hashed, so the digest is reproducible across processes and across days -- the schema, the arrays with their SHA-256,
+the geometry identity, the mesh, the physics, the fields and the checks, plus the provenance facts a consumer has to
+trust (source, licence, the inputs with their hashes, the adapter and the solver). ``Provenance.created_at`` is the
+one exception, documented in :data:`~pinneapple_data.schema.models.BundleManifest.PROVENANCE_NOT_CONTENT`; without it
+two bundles with identical content differ in their address whenever a second passes between building them.
 
 Why a directory and not a single file: a bundle is meant to be read by other tools (h5py, xarray, ParaView), and
 keeping the manifest as plain JSON is what lets them read the metadata without this library. A single ``.zip``
@@ -188,9 +196,18 @@ class PhysicsDataBundle:
 
     # ── integrity ───────────────────────────────────────────────────────────────────────────────────────────
     def digest(self) -> str:
-        """SHA-256 over the canonical manifest and every array, in sorted key order."""
+        """SHA-256 over what this bundle **is**: its content, and every array, in sorted key order.
+
+        Content is the arrays (key, dtype, shape and bytes), the schema version, the geometry identity (kind,
+        dimension, units, bounding box, the hashed geometry files, the named regions), the mesh, the physics, the
+        fields, the verification checks, and of the provenance the source, the licence, the inputs with their
+        SHA-256 and what the data was computed with. *Who* and *when* -- ``Provenance.created_at`` -- are not content:
+        hashing them gave the same dataset two addresses depending on the second it was written, which is not a
+        content address. :meth:`~pinneapple_data.schema.models.BundleManifest.content_json` is the value hashed here,
+        and :meth:`verify` still fails on a changed file, a changed field or a changed licence.
+        """
         h = hashlib.sha256()
-        h.update(self.manifest.canonical_json().encode("utf-8"))
+        h.update(self.manifest.content_json().encode("utf-8"))
         h.update(content_digest(self.arrays).encode("utf-8"))
         return h.hexdigest()
 
@@ -329,9 +346,13 @@ class PhysicsDataBundle:
         return "\n".join(lines)
 
     def __eq__(self, other: object) -> bool:
+        """Two bundles are the same bundle when their content is -- the same rule :meth:`digest` follows.
+
+        The moment of writing is not part of the identity: a bundle re-exported from the same arrays a day later is
+        the same dataset with the same address, so it must not compare unequal to the one it reproduces."""
         if not isinstance(other, PhysicsDataBundle):
             return NotImplemented
-        if self.manifest.canonical_json() != other.manifest.canonical_json():
+        if self.manifest.content_json() != other.manifest.content_json():
             return False
         if sorted(self.arrays) != sorted(other.arrays):
             return False

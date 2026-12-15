@@ -25,8 +25,10 @@ What is not assumed
 -------------------
 * a geometry the template refuses is never simulated: the parameters are checked against the template's published
   limits first, and a refusal is a row with its reason, not a dropped row;
-* when the CAD kernel is absent (the optional ``cadquery`` extra) the artifact says ``status="parameters only"``
-  and the checks that need a solid are ``not_run`` with that reason. A check that did not run is not a pass;
+* when the CAD build path is absent (the optional ``cadquery`` and ``trimesh`` of the ``[cfd]`` extra) the artifact
+  says ``status="parameters only"`` and the checks that need a solid are ``not_run`` with that reason. Both packages
+  are part of the check: the solid is built with ``cadquery`` and the STL is read back with ``trimesh``, so either
+  one missing is a geometry that was not built. A check that did not run is not a pass;
 * a design the DOE cannot place inside its bounds, or a writer asked for a row without provenance, raises here
   instead of producing a dataset that cannot be traced back (#39).
 """
@@ -47,13 +49,21 @@ __all__ = [
 ]
 
 #: ``status`` of a :class:`GeometryArtifact`: the solid and its files exist, only the parametric definition was
-#: checked (no CAD kernel in this environment), or the template refused the parameters.
+#: checked (no CAD build path -- cadquery *and* trimesh -- in this environment), or the template refused the parameters.
 BUILT, PARAMETERS_ONLY, REFUSED = "built", "parameters only", "refused"
 
 
-def _has_cadquery() -> bool:
-    import importlib.util
-    return importlib.util.find_spec("cadquery") is not None
+def _missing_build_packages() -> list[str]:
+    """What the CAD build path needs and this machine does not have, in import order (empty when it can run).
+
+    The question is "can this geometry be built *and meshed* here", not "is cadquery installed": a variant is built
+    and then meshed, and the mesh path reads the STL back with ``trimesh``. A machine with the kernel and without the
+    reader answers yes to the narrow question, is told the geometry can be prepared, and then raises from inside the
+    build. :func:`pinneapple_design.fitmesh.cad.missing_packages` is the one place that knows the list, so the check
+    here cannot drift from the imports there.
+    """
+    from pinneapple_design.fitmesh.cad import missing_packages
+    return missing_packages()
 
 
 def template_names() -> list[str]:
@@ -119,8 +129,9 @@ class TemplateGeometry:
 
     The B-rep itself comes from the template's CadQuery builder through
     :func:`pinneapple_design.fitmesh.cad.build_variant` (STEP + STL, validity, the volume against the closed form,
-    the watertight check). It needs the optional ``cadquery`` extra; without it the artifact is
-    ``parameters only`` and every check that needs a solid is ``not_run``, saying so.
+    the watertight check). It needs the optional ``cadquery`` and ``trimesh`` of the ``[cfd]`` extra; without them the
+    artifact is ``parameters only`` and every check that needs a solid is ``not_run``, saying which package is
+    missing.
     """
 
     def __init__(self, ref: str, *, mapping: Mapping[str, str] | None = None, build: bool = True,
@@ -140,8 +151,10 @@ class TemplateGeometry:
     # ------------------------------------------------------------------ the template's own numbers, without a kernel
     def describe(self) -> dict[str, Any]:
         t = self.template
-        kernel = ("cadquery" if not self.build else ("cadquery" if _has_cadquery() else
-                                                     "cadquery (not installed: the solid checks will be not_run)"))
+        missing = [] if not self.build else _missing_build_packages()
+        kernel = ("cadquery" if not self.build else (
+            "cadquery" if not missing else
+            f"cadquery+trimesh ({', '.join(missing)} not installed: the solid checks will be not_run)"))
         return {"name": self.name, "title": t.title, "physics": list(t.physics), "quantities": list(t.quantities),
                 "parameters": {p.name: {"value": p.value, "unit": p.unit, "typical": list(p.typical),
                                         "limits": list(p.limits), "role": p.role} for p in t.params},
@@ -158,7 +171,7 @@ class TemplateGeometry:
         return self.template.complete(named)
 
     def prepare(self, params: Mapping[str, float], workdir: str = "") -> GeometryArtifact:
-        """The template's parameters completed and checked, then the solid when a kernel is available."""
+        """The template's parameters completed and checked, then the solid when the build path is available."""
         t = self.template
         values = self.to_params(params)
         art = GeometryArtifact(ref=self.key, params=values)
@@ -181,10 +194,13 @@ class TemplateGeometry:
             art.note = "the build was switched off: only the parametric definition was checked"
             art.checks.append(Check("CAD build", NOT_RUN, reason=art.note))
             return art
-        if not _has_cadquery():
-            art.note = ("cadquery is not installed (the [design] extra): the parametric definition, its validity "
-                        "limits, the exact volume and the mesh-driving feature were checked; no solid, STEP or STL "
-                        "was written")
+        missing = _missing_build_packages()
+        if missing:
+            names = " and ".join(missing)
+            art.note = (f"{names} {'is' if len(missing) == 1 else 'are'} not installed (the [cfd] extra, or "
+                        f"pip install {' '.join(missing)}): the parametric definition, its validity limits, the "
+                        "exact volume and the mesh-driving feature were checked; no solid, STEP or STL was written, so "
+                        "the checks that need one did not run")
             art.checks.append(Check("CAD build", NOT_RUN, reason=art.note))
             art.checks.append(Check("solid volume against the closed form", NOT_RUN, reason=art.note))
             art.checks.append(Check("STL watertight", NOT_RUN, reason=art.note))

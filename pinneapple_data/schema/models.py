@@ -592,8 +592,26 @@ class BundleManifest(_Model):
         data = self.model_dump(mode="json", exclude={"digest"} if not include_digest else None)
         return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
+    #: The provenance fields that record *who* and *when* rather than *what*, and so are not part of a content
+    #: address: ``created_at`` is the moment the manifest was built, and two bundles made from the same arrays a day
+    #: apart are the same dataset. Everything else in the provenance stays -- the licence, the source, the inputs and
+    #: their SHA-256 are facts about the data, and a bundle whose licence changed is a different bundle.
+    PROVENANCE_NOT_CONTENT: ClassVar[tuple[str, ...]] = ("created_at",)
+
+    def content_json(self) -> str:
+        """The canonical manifest of what this bundle **is**, without the fields that record the act of saving it.
+
+        The content is the schema version, the geometry identity (kind, dimension, units, bounding box, the hashed
+        geometry files, the named regions), the mesh, the physics, the fields and the verification checks, and the
+        provenance minus :data:`PROVENANCE_NOT_CONTENT`. The timestamp still travels in ``bundle.json`` and still
+        shows in a diff; it is simply not what the digest addresses.
+        """
+        data = self.model_dump(mode="json", exclude={"digest": True,
+                                                     "provenance": set(self.PROVENANCE_NOT_CONTENT)})
+        return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
     def model_digest(self) -> str:
-        return hashlib.sha256(self.canonical_json().encode("utf-8")).hexdigest()
+        return hashlib.sha256(self.content_json().encode("utf-8")).hexdigest()
 
 
 def _json_safe(value: Any) -> Any:

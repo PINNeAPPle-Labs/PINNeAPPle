@@ -111,6 +111,12 @@ def test_torch_runtime_with_a_second_one_is_refused(images, torch_loaded, darwin
     assert caught.value.context == "the xgboost fit"
 
 
+def test_torchs_runtime_arriving_second_is_not_a_conflict(images, torch_loaded, darwin):
+    """Measured: a booster imported before torch fits normally, twice over."""
+    images([OH_BREW, OH_TORCH])
+    runtime_env.check_openmp("the xgboost fit")
+
+
 def test_two_runtimes_without_torchs_own_are_waved_through(images, torch_elsewhere, darwin):
     """Measured: sklearn's libomp next to the Homebrew one fits normally."""
     images([OH_SKLEARN, OH_BREW])

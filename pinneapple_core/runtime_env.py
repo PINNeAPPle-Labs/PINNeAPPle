@@ -161,20 +161,28 @@ def check_openmp(context: str = "") -> None:
     before the call that would start a parallel region.
 
     The rule is narrower than "two runtimes", because two is not itself the
-    problem. Measured on this machine (CPython 3.11, torch 2.15, xgboost 3.2,
-    sklearn 1.9, macOS arm64)::
+    problem, and narrower still than "torch's runtime plus one", because the
+    order they are loaded in decides it. Measured on this machine (CPython
+    3.11, torch 2.15, xgboost 3.2, sklearn 1.9, macOS arm64)::
 
-        torch's libomp + the Homebrew one xgboost links   segfault, exit 139
-        sklearn's libomp + the same Homebrew one          fits normally
-        xgboost imported before torch                     fits normally
+        torch's libomp loaded first, the Homebrew one after   segfault, exit 139
+        the Homebrew one first, torch's after                 fits normally
+        sklearn's libomp plus the same Homebrew one           fits normally
 
-    So the refuse-worthy case is torch's *bundled* runtime together with a
-    second one, and that is what is checked. On platforms where the copies are
-    harmless the call returns without raising.
+    So the case worth refusing is torch's *bundled* runtime already in the
+    process when a second one arrives -- which is exactly what
+    :func:`openmp_runtimes` order (the loader's own) can tell. On platforms
+    where the copies are harmless the call returns without raising.
     """
     if sys.platform not in _CONFLICT_PLATFORMS:
         return
     runtimes = openmp_runtimes()
     if len(runtimes) < 2 or not _runtimes_inside("torch", runtimes):
         return
-    raise OpenMPConflict(runtimes, context)
+    # Already sorted by load order: the crash needs torch's runtime to have been the first one.
+    order = {path: index for index, path in enumerate(runtimes)}
+    first_of_others = min((order[path] for path in runtimes if path not in _runtimes_inside("torch", runtimes)),
+                          default=len(runtimes))
+    earliest_torch = min(order[path] for path in _runtimes_inside("torch", runtimes))
+    if earliest_torch < first_of_others:
+        raise OpenMPConflict(runtimes, context)

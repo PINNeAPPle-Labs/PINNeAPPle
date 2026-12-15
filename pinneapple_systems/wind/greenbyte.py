@@ -34,9 +34,9 @@ Write the four fields, and check the two that are easy to get wrong:
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 __all__ = ["FarmSpec", "PENMANSHIEL", "KELMARSH", "greenbyte_spec", "SPECS"]
 

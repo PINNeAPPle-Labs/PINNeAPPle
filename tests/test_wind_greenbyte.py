@@ -23,7 +23,6 @@ pytest.importorskip("pandas")
 
 from pinneapple_systems.wind import greenbyte, kelmarsh, penmanshiel  # noqa: E402
 
-
 # -- naming -----------------------------------------------------------------
 
 def test_penmanshiel_members_map_to_the_ids_the_dataset_uses():
@@ -111,7 +110,7 @@ def test_the_spec_discovers_the_archives_of_its_own_farm(tmp_path):
     (tmp_path / "Penmanshiel_SCADA_2016_WT01-02_3107.zip").write_bytes(b"not a zip")
     found = penmanshiel.discover_archives(tmp_path, spec=penmanshiel.KELMARSH)
     assert [a.year for a in found] == [2017]
-    assert found[0].turbines == penmanshiel.KELMARSH.turbines
+    assert found[0].turbines == tuple(penmanshiel.KELMARSH.turbines_in("Kelmarsh_SCADA_2017_3083.zip"))
     # the default farm does not see the other farm's archives at all
     assert penmanshiel.discover_archives(tmp_path) == []
 
@@ -122,11 +121,20 @@ def test_kelmarsh_layout_translates_the_published_titles_to_the_scada_ids(tmp_pa
     """The CSV says ``KWF3``; the SCADA members say ``Kelmarsh 3``; both are K03."""
     path = tmp_path / kelmarsh.LAYOUT_FILE
     path.write_text(
-        "Title,Alternative Title\n"
-        "Kelmarsh 1,KWF1\nKelmarsh 2,KWF2\nKelmarsh 3,KWF3\n",
+        "Wind Farm,Title,Alternative Title,Identity,Manufacturer,Model,Rated power (kW),"
+        "Hub Height (m),Rotor Diameter (m),Latitude,Longitude,Elevation (m),Country,"
+        "Commercial Operations Date\n"
+        "Kelmarsh,Kelmarsh 1,KWF1,SEN 93420,Senvion,MM92,2050,78.5,92,52.400604,-0.947133,"
+        "145.598,UK,15/04/2016\n"
+        "Kelmarsh,Kelmarsh 2,KWF2,SEN 93421,Senvion,MM92,2050,78.5,92,52.402551,-0.949527,"
+        "156.577,UK,15/04/2016\n",
         encoding="utf-8")
     layout = kelmarsh.static_layout(tmp_path)
-    assert [t.name for t in layout.turbines] == ["K01", "K02", "K03"]
+    assert layout.names == ["K01", "K02"]
+    assert layout.turbines[0].rotor_diameter == 92.0
+    assert layout.turbines[0].rated_power_kw == 2050.0
+    # with lat/lon present the layout is projected into metres
+    assert layout.turbines[0].x != 0.0 or layout.turbines[0].y != 0.0
 
 
 def test_a_missing_layout_says_where_to_get_it(tmp_path):

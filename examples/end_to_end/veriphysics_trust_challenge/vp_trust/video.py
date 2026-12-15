@@ -249,12 +249,38 @@ def _load(path: str) -> dict:
 
 def render(cut: list[Scene], out: str, *, size: tuple[int, int] = (1920, 1080), fps: int = 30,
            silent: bool = False) -> str:
-    frames: list[Image.Image] = []
-    for sc in cut:
-        n = max(1, int(round(sc.seconds * fps)))
-        for i in range(n):
-            frames.append(frame(sc, size, i / max(n - 1, 1)))
-    return compose(frames, out, fps, silent=silent, size=size)
+    """Encode the cut, streaming each frame to ffmpeg as it is drawn.
+
+    Building the whole cut in memory and writing it as PNGs first is what a 79-second 1080p cut cannot afford: the
+    frames alone are tens of gigabytes and the machine spends the render swapping. Frames go down a pipe instead, so
+    the cut costs one frame of memory whatever its length.
+    """
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    total = sum(max(1, int(round(sc.seconds * fps))) for sc in cut)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "-"]
+    wav = None
+    if not silent:
+        fd, wav = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        _bed(wav, total / fps)
+        cmd += ["-i", wav, "-c:a", "aac", "-b:a", "160k", "-shortest"]
+    cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", out]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    try:
+        for sc in cut:
+            n = max(1, int(round(sc.seconds * fps)))
+            for i in range(n):
+                proc.stdin.write(frame(sc, size, i / max(n - 1, 1)).tobytes())
+        proc.stdin.close()
+        if proc.wait() != 0:
+            raise RuntimeError(f"ffmpeg failed for {out}")
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        if wav and os.path.exists(wav):
+            os.remove(wav)
+    return out
 
 
 def thumbnail(results: str, out: str, size: tuple[int, int] = (1280, 720)) -> str:

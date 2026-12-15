@@ -11,7 +11,7 @@ uploaded, nothing is stock, and no image of a flow that was not computed exists 
 | `veriphysics_trust_short.mp4` | 20 s | 1920×1080 | the feed cut: both look right → which one → A approved / B rejected |
 | `veriphysics_trust_9x16.mp4` | 20 s | 1080×1920 | the same cut vertical |
 | `veriphysics_trust_1x1.mp4` | 20 s | 1080×1080 | the same cut square |
-| `veriphysics_trust.gif` | 20 s | 720 px wide | the looping preview |
+| `veriphysics_trust.gif` | 20 s | 960×540, 12 fps, 13.3 MB | the looping preview (too heavy to send to LinkedIn as an image) |
 | `thumbnail.png` | — | 1920×1080 | the still, with the question and the verdict |
 
 Every background in every cut is a file that `05_visuals.py` wrote: a 3-D still of the reference, of model A, of model
@@ -38,6 +38,21 @@ laid edge to edge under a sentence puts its own numbers on top of the words read
 
 The split-screen pairs share the camera, the framing and the colour scale — the scale is the reference's own range,
 fixed once and reused — because a comparison with two different bars is not a comparison.
+
+## Posting kit (`~/Downloads/veriphysics-trust/linkedin/`)
+
+Copy-made, not rendered: the four cuts, the thumbnail and the two post texts, with the file names LinkedIn expects.
+`README.md` in that folder says which file goes where.
+
+| file | use |
+|---|---|
+| `veriphysics_trust_1080p.mp4` | the main cut (79 s), the one to post |
+| `veriphysics_trust_short.mp4` | the 20 s feed cut, if a longer post is not wanted |
+| `veriphysics_trust_9x16.mp4` | stories / reels |
+| `veriphysics_trust_1x1.mp4` | square feed |
+| `thumbnail.png` | the frame to upload as the video cover |
+| `post_pt.md`, `post_en.md` | the text, with the measured numbers already in it |
+
 
 ## Dashboard
 

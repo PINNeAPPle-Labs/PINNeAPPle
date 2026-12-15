@@ -91,6 +91,7 @@ def declared(pyproject: Path = PYPROJECT) -> dict[str, dict[str, Any]]:
     sorted list, so the record says where it is used.
     """
     project = _toml(pyproject)["project"]
+    self_name = re.sub(r"[-_.]+", "-", str(project.get("name", "")).strip().lower())
     table: dict[str, dict[str, Any]] = {}
 
     def add(requirement: str, extra: str) -> None:
@@ -99,6 +100,8 @@ def declared(pyproject: Path = PYPROJECT) -> dict[str, dict[str, Any]]:
         except Exception:                                    # unparseable: keep the text, no floor
             req = None
         name = req.name if req is not None else re.split(r"[<>=!~;\[ ]", requirement.strip(), maxsplit=1)[0]
+        if self_name and re.sub(r"[-_.]+", "-", name.lower()) == self_name:
+            return                                           # a self-reference (`pinneapple[...]`) is not a dependency
         marker = str(req.marker).replace(" ", "") if req is not None and req.marker is not None else None
         key = f"{name}[{marker}]" if marker else name
         entry = table.setdefault(key, {"name": name, "marker": marker, "floor": _floor(req, requirement),
@@ -116,10 +119,19 @@ def declared(pyproject: Path = PYPROJECT) -> dict[str, dict[str, Any]]:
 
 
 def _floor(req, requirement: str) -> str | None:
-    """The lower bound of the requirement: ``>=``, ``>`` or ``==``, as written."""
+    """The lower bound of the requirement: ``>=``, ``>`` or ``==``, as written.
+
+    A direct URL requirement (``jaxfluids @ git+https://...@b9774a1``) has no version bound; its pin is the
+    commit after the last ``@``, recorded as ``git:<ref>`` so the pin is what "tested" means for it.
+    """
     if req is None:
         parsed = re.search(r"(>=|==|~=)\s*([0-9][0-9A-Za-z.*]*)", requirement)
         return parsed.group(2) if parsed else None
+    url = getattr(req, "url", None)
+    if url:
+        bare = url.replace("git+https://", "").replace("git+http://", "")
+        ref = bare.rsplit("@", 1)[-1] if "@" in bare else "url"
+        return f"git:{ref}"
     specifiers = req.specifier
     for operator in (">=", "==", "~=", ">"):
         for spec in specifiers:
@@ -169,7 +181,7 @@ def record_floors(deps: dict[str, dict[str, Any]], pyproject: Path = PYPROJECT) 
     }
 
 
-def record_licences(deps: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = False) -> dict[str, Any]:
     """The licence of what is installed, and why the rest is not there.
 
     Three states, kept apart because they say different things: ``packages`` is a licence that was read;
@@ -177,16 +189,34 @@ def record_licences(deps: dict[str, dict[str, Any]]) -> dict[str, Any]:
     ``unreadable`` is one that *is* installed and whose metadata names no licence at all. The last two are
     not the same problem -- a distribution can ship an Apache-2.0 licence file and still declare nothing a
     machine can read -- so the record names the reason instead of folding them together.
+
+    With ``merge_previous=True`` (what ``--record`` does), an observation already in the committed record is
+    kept when this interpreter does not have that dependency: no recording environment has every extra, and
+    overwriting a fresh record with a smaller one loses observations instead of adding them. A package the
+    current interpreter does have is always re-read and overwrites the old entry; a package no longer declared
+    is dropped.
     """
-    packages, unobserved, unreadable = {}, [], {}
+    declared = {deps[key]["name"] for key in deps}
+    previous = load(LICENCES) if merge_previous else {}
+    packages: dict[str, dict[str, Any]] = {
+        name: entry for name, entry in (previous.get("packages") or {}).items() if name in declared
+    }
+    previous_unreadable = {n: v for n, v in (previous.get("unreadable") or {}).items() if n in declared}
+    unobserved, unreadable = [], {}
     for key in deps:
         name = deps[key]["name"]
         licence = licence_of(name)
         if licence.startswith("not installed"):
+            if name in packages:
+                continue                                      # observed by an earlier recording environment
+            if name in previous_unreadable:
+                unreadable[name] = previous_unreadable[name]
+                continue
             if name not in unobserved:
                 unobserved.append(name)
             continue
         if licence.startswith("unknown"):
+            packages.pop(name, None)
             unreadable[name] = licence
             continue
         try:
@@ -199,8 +229,8 @@ def record_licences(deps: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "recorded": dt.date.today().isoformat(),
         "environment": f"CPython {sys.version.split()[0]} on {sys.platform}",
         "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove "
-                "classifier, else the short License field. `unobserved` names the dependencies this "
-                "environment did not have installed; `unreadable` the ones it had, whose metadata declares "
+                "classifier, else the short License field. `unobserved` names the dependencies no recording "
+                "environment has had installed; `unreadable` the ones it had, whose metadata declares "
                 "no licence. Neither is guessed.",
         "packages": dict(sorted(packages.items())),
         "unobserved": sorted(unobserved),
@@ -372,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.record:
         floors = record_floors(deps, args.pyproject)
-        licences = record_licences(deps)
+        licences = record_licences(deps, merge_previous=True)
         FLOORS.write_text(json.dumps(floors, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         LICENCES.write_text(json.dumps(licences, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         CONSTRAINTS.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,174 @@
+{
+  "schema": "pinneapple.commercial_profile/1",
+  "profile": "pinneapple-commercial",
+  "version": "1.0",
+  "updated_at": "2026-12-15",
+  "policy": "docs/compliance/POLICY.md",
+  "licensing_policy": "docs/licensing.md",
+  "summary": "What may be distributed in a commercial PINNeAPPle artifact, what stays conditional (user-installed separate component, never bundled) and what is blocked. The gate in scripts/compliance/commercial_profile.py checks every entry against the tree.",
+  "rules": {
+    "bundled": "permissive only; attribution and NOTICE obligations apply",
+    "optional_dependency": "strong/weak copyleft is conditional only if the component is never bundled or installed by the product and is imported lazily; non-commercial is blocked even as optional",
+    "separate_process": "strong copyleft tools are conditional when invoked as an unmodified separate executable",
+    "model_weights": "the weights' own licence governs; non-commercial weights are blocked for commercial distribution",
+    "dataset": "the dataset's own licence governs; non-commercial data is blocked in commercial mode",
+    "unknown_or_unproven": "blocked until the licence is read and provenance is recorded"
+  },
+  "components": [
+    {
+      "id": "pinneapple-core",
+      "kind": "source",
+      "licence": "Apache-2.0",
+      "usage": "own",
+      "commercial": "allowed",
+      "bundled": true,
+      "obligations": ["ship LICENSE", "ship NOTICE", "state modifications"],
+      "notes": "This repository's own code; commercial distribution permitted with the Apache-2.0 obligations."
+    },
+    {
+      "id": "emmiai-noether",
+      "kind": "optional-dependency",
+      "extras": ["noether"],
+      "licence": "LicenseRef-ENPL",
+      "usage": "optional-dependency",
+      "commercial": "blocked",
+      "bundled": false,
+      "pinned": {"version": "2026.4.0"},
+      "reason": "Emmi AI Non-Production License (ENPL, adapted from Mistral MNPL) forbids supplying the software, its derivatives or its model outputs in the course of a commercial activity, including through a hosted or managed service; research/testing/evaluation only.",
+      "controls": ["require_research_use in noether_bridge.py and noether_trainer.py", "require_allowed in pinneapple_catalog.resources", "PINNEAPPLE_COMMERCIAL_MODE=1 raises ResearchOnlyError before import", "tests/test_noether_research_only.py", "pinned version record in _licencas.NOETHER_LICENCE"],
+      "isolation": "optional extra only; the package is imported inside functions, never at module import"
+    },
+    {
+      "id": "ab-upt-weights",
+      "kind": "model-weights",
+      "licence": "CC-BY-NC-4.0",
+      "usage": "model-weights",
+      "commercial": "blocked",
+      "bundled": false,
+      "reason": "Emmi AI AB-UPT pretrained weights are CC BY-NC 4.0; model outputs from a non-commercial corpus may not be used for client delivery.",
+      "controls": ["NOETHER_LICENCE records the weights licence and URL", "PINNEAPPLE_COMMERCIAL_MODE=1 blocks the Noether wrappers"],
+      "isolation": "downloaded from Hugging Face by the user, never redistributed"
+    },
+    {
+      "id": "gmsh",
+      "kind": "optional-dependency",
+      "extras": ["cfd", "geometry", "fitmesh", "geom", "all"],
+      "licence": "GPL-2.0-or-later",
+      "usage": "optional-dependency",
+      "commercial": "conditional",
+      "bundled": false,
+      "reason": "Reviewed 2026-12-15: the Python bindings load libgmsh into the process. No Gmsh code is copied or redistributed, it is imported lazily and only as an opt-in extra; because the library loads in-process, no commercial artifact may install or bundle it - the user installs it separately under GPL-2.0+ terms.",
+      "controls": ["no top-level import", "not installed by the product", "extras pulling gmsh are never commercial-ready"],
+      "isolation": "optional extra, lazy import inside functions only"
+    },
+    {
+      "id": "jaxfluids",
+      "kind": "optional-dependency",
+      "extras": ["jaxfluids"],
+      "licence": "GPL-3.0-only",
+      "usage": "optional-dependency",
+      "commercial": "conditional",
+      "bundled": false,
+      "pinned": {"git": "b9774a1", "url": "https://github.com/tumaer/JAXFLUIDS.git"},
+      "reason": "Reviewed 2026-12-15: GPL-3.0 solver installed from git at commit b9774a1; no upstream source copied or redistributed; imported at call time only; the user installs it separately and combines it under GPL-3.0 terms. Never bundled or installed by a commercial artifact.",
+      "controls": ["pin matches pyproject", "no top-level import", "tests/test_jaxfluids_bridge.py runs with the GPL package absent", "extra blocked from commercial profile"],
+      "isolation": "optional git extra, lazy import inside functions only"
+    },
+    {
+      "id": "asyncua",
+      "kind": "optional-dependency",
+      "extras": ["twin", "digital_twin"],
+      "licence": "LGPL-3.0-or-later",
+      "usage": "optional-dependency",
+      "commercial": "conditional",
+      "bundled": false,
+      "reason": "LGPL library kept unmodified and replaceable; imported inside the function that uses it; not redistributed in the wheel.",
+      "controls": ["unmodified site-packages dependency", "lazy import", "no vendoring"],
+      "isolation": "optional extra, lazy import"
+    },
+    {
+      "id": "opencascade-occt",
+      "kind": "transitive-dependency",
+      "extras": ["geometry", "all"],
+      "licence": "LGPL-2.1-or-later",
+      "usage": "optional-dependency",
+      "commercial": "conditional",
+      "bundled": false,
+      "reason": "Transitive dependency of cadquery (OCCT, LGPL-2.1 with exceptions); unmodified, replaceable; the optional extras that pull it are not commercial-ready.",
+      "controls": ["transitive through optional extra cadquery", "unmodified dependency"],
+      "isolation": "optional extra cadquery"
+    },
+    {
+      "id": "openfoam",
+      "kind": "external-executable",
+      "licence": "GPL-3.0-only",
+      "usage": "separate-process",
+      "commercial": "conditional",
+      "bundled": false,
+      "reason": "Separate executables (blockMesh, simpleFoam, foamRun, interFoam) invoked by the backend; decks and results are data; never linked, copied or bundled.",
+      "controls": ["backend LICENCE requirement", "separate executable only", "not in the package or image"],
+      "isolation": "process boundary (subprocess)"
+    },
+    {
+      "id": "calculix",
+      "kind": "external-executable",
+      "licence": "GPL-2.0-or-later",
+      "usage": "separate-process",
+      "commercial": "conditional",
+      "bundled": false,
+      "reason": "ccx executable invoked as a child process; .inp/.frd files are data; not distributed.",
+      "controls": ["backend LICENCE requirement", "separate executable only"],
+      "isolation": "process boundary (subprocess)"
+    },
+    {
+      "id": "ansys-fluent",
+      "kind": "external-executable",
+      "licence": "LicenseRef-Commercial",
+      "usage": "separate-process",
+      "commercial": "blocked",
+      "bundled": false,
+      "reason": "Proprietary, licence-gated: blocked from any distribution (not even as an installed dependency); only callable at runtime on a machine where the user holds an Ansys licence.",
+      "controls": ["backend runtime licence check", "separate executable only"],
+      "isolation": "user-provided licensed installation"
+    },
+    {
+      "id": "matlab",
+      "kind": "external-executable",
+      "licence": "LicenseRef-Commercial",
+      "usage": "separate-process",
+      "commercial": "blocked",
+      "bundled": false,
+      "reason": "Proprietary, licence-gated: blocked from any distribution; only callable at runtime on a machine where the user holds a MATLAB licence.",
+      "controls": ["backend runtime licence check", "separate executable only"],
+      "isolation": "user-provided licensed installation"
+    },
+    {
+      "id": "research-data-and-models",
+      "kind": "dataset",
+      "licence": "LicenseRef-NonCommercial",
+      "usage": "dataset",
+      "commercial": "blocked",
+      "bundled": false,
+      "reason": "Catalogued datasets and weights whose licence is non-commercial or unverified (CC-BY-NC-*, research-only terms, unverified). Refused in commercial mode; never used to train or deliver client models.",
+      "controls": ["pinneapple_catalog.resources.require_allowed", "Resource.commercial != yes is research_only", "PINNEAPPLE_COMMERCIAL_MODE=1 raises ResearchOnlyError"],
+      "isolation": "opt-in download; not distributed in the package"
+    }
+  ],
+  "controls": {
+    "forbidden_top_level_imports": ["gmsh", "jaxfluids", "noether"],
+    "guard_checks": [
+      {"path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py", "tokens": ["from ..._licencas import require_research_use", "PINNED_NOETHER_VERSION = \"2026.4.0\"", "require_research_use(f\"Noether model"]},
+      {"path": "pinneapple_neural/trainer/noether_trainer.py", "tokens": ["require_research_use(\"NoetherSurrogateTrainer\")"]},
+      {"path": "pinneapple_neural/_licencas.py", "tokens": ["\"spdx\": \"LicenseRef-ENPL\"", "\"version\": \"2026.4.0\"", "commercial_mode()"]},
+      {"path": "pinneapple_catalog/resources.py", "tokens": ["require_research_use(res.name, res.license_notice())", "def require_allowed"]}
+    ],
+    "pin_checks": [
+      {"path": "pyproject.toml", "tokens": ["jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1", "emmiai-noether>=2026.4.0,<2026.5"]}
+    ],
+    "required_files": [
+      "LICENSE", "NOTICE", "docs/licensing.md", "docs/compliance/POLICY.md",
+      "tests/test_noether_research_only.py", "tests/test_noether_pin.py", "tests/test_jaxfluids_bridge.py"
+    ],
+    "commercial_env_probe": true
+  }
+}

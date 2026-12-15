@@ -1,0 +1,4163 @@
+{
+  "schema": "pinneapple.compliance_inventory/1",
+  "generated_at": "2026-12-15T13:19:22+00:00",
+  "repository": {
+    "name": "pinneapple",
+    "version": "1.0.2",
+    "licence": "Apache-2.0",
+    "requires_python": ">=3.10",
+    "description": "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving.",
+    "commit": "b2cc1180e59e562e31c4b80291cbf62c63c21ceb",
+    "path": "/Users/yanbarros/Documents/GitHub/wt-compliance-core"
+  },
+  "direct_dependencies": {
+    "core": [
+      {
+        "name": "numpy",
+        "specifier": ">=1.24",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "scipy",
+        "specifier": ">=1.10",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pandas",
+        "specifier": ">=2.3.3",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pyyaml",
+        "specifier": ">=6.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "tqdm",
+        "specifier": ">=4.66",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "typing-extensions",
+        "specifier": ">=4.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pydantic",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "matplotlib",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "torch",
+        "specifier": ">=2.2",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "sympy",
+        "specifier": ">=1.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "xarray",
+        "specifier": ">=2024.1",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "zarr",
+        "specifier": ">=2.16",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "tomli",
+        "specifier": ">=2.0",
+        "marker": "python_version < '3.11'",
+        "url": ""
+      }
+    ],
+    "all": [
+      {
+        "name": "pinneapple",
+        "specifier": "",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "cryptography",
+        "specifier": ">=41",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "smlibpy",
+        "specifier": ">=0.6.2",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mapbox-earcut",
+        "specifier": ">=1.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trimesh",
+        "specifier": ">=4.0.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "meshio",
+        "specifier": ">=5.3.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "gmsh",
+        "specifier": ">=4.11",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "fast-simplification",
+        "specifier": ">=0.1.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "cadquery",
+        "specifier": ">=2.4.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "numba",
+        "specifier": ">=0.59",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "sympy",
+        "specifier": ">=1.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "fastapi",
+        "specifier": ">=0.111",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "uvicorn",
+        "specifier": ">=0.29",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnx",
+        "specifier": ">=1.16",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnxruntime",
+        "specifier": ">=1.18",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "paho-mqtt",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "kafka-python",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "sentence-transformers",
+        "specifier": ">=3.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "statsmodels",
+        "specifier": ">=0.14",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "requests",
+        "specifier": ">=2.31",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mujoco",
+        "specifier": ">=3.17,<4",
+        "marker": "python_version < '3.11'",
+        "url": ""
+      },
+      {
+        "name": "mujoco",
+        "specifier": ">=4.0",
+        "marker": "python_version >= '3.11'",
+        "url": ""
+      },
+      {
+        "name": "fmpy",
+        "specifier": ">=0.3.20",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "genesis-world",
+        "specifier": ">=0.2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "emmiai-noether",
+        "specifier": ">=2026.4.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "huggingface_hub",
+        "specifier": ">=0.24",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "anthropic",
+        "specifier": ">=0.34",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "openai",
+        "specifier": ">=1.40",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "transformers",
+        "specifier": ">=4.45",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "accelerate",
+        "specifier": ">=0.30",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "astro": [
+      {
+        "name": "astropy",
+        "specifier": ">=6.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "yt",
+        "specifier": ">=4.3",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "galpy",
+        "specifier": ">=1.9",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "astroml": [
+      {
+        "name": "astroML",
+        "specifier": ">=1.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "brep": [
+      {
+        "name": "smlibpy",
+        "specifier": ">=0.6.2",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mapbox-earcut",
+        "specifier": ">=1.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "cad": [
+      {
+        "name": "cadquery",
+        "specifier": ">=2.4.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "cfd": [
+      {
+        "name": "manifold3d",
+        "specifier": ">=2.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "huggingface_hub",
+        "specifier": ">=0.20",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "cadquery",
+        "specifier": ">=2.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "gmsh",
+        "specifier": ">=4.11",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trimesh",
+        "specifier": ">=4.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pyvista",
+        "specifier": ">=0.43",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "plotly",
+        "specifier": ">=5.18",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "meshio",
+        "specifier": ">=5.3",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "h5py",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "check": [
+      {
+        "name": "meshio",
+        "specifier": ">=5.3",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "h5py",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "cryptography",
+        "specifier": ">=41",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pydantic",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "cost": [
+      {
+        "name": "psutil",
+        "specifier": ">=5.9",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "dev": [
+      {
+        "name": "ruff",
+        "specifier": ">=0.5",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pytest",
+        "specifier": ">=8.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pytest-cov",
+        "specifier": ">=4.1",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mypy",
+        "specifier": ">=1.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "build",
+        "specifier": ">=1.2",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "twine",
+        "specifier": ">=5.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "ipykernel",
+        "specifier": ">=6.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "httpx",
+        "specifier": ">=0.27",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "jupyter",
+        "specifier": ">=1.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "scikit-learn",
+        "specifier": ">=1.4",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "digital_twin": [
+      {
+        "name": "paho-mqtt",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "kafka-python",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "asyncua",
+        "specifier": ">=1.1",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pymodbus",
+        "specifier": ">=3.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "distributed": [
+      {
+        "name": "joblib",
+        "specifier": ">=1.3",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "earthdata": [
+      {
+        "name": "requests",
+        "specifier": ">=2.31",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "earthaccess",
+        "specifier": ">=0.10.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "em": [
+      {
+        "name": "miepython",
+        "specifier": ">=3.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "enterprise": [
+      {
+        "name": "fastapi",
+        "specifier": ">=0.111",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "uvicorn",
+        "specifier": ">=0.29",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "cryptography",
+        "specifier": ">=41",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "argon2-cffi",
+        "specifier": ">=23.1",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "meshio",
+        "specifier": ">=5.3",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "h5py",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "huggingface_hub",
+        "specifier": ">=0.24",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pyarrow",
+        "specifier": ">=14",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "safetensors",
+        "specifier": ">=0.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mcp",
+        "specifier": ">=1.10",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "export": [
+      {
+        "name": "onnx",
+        "specifier": ">=1.16",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnxruntime",
+        "specifier": ">=1.18",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "fenics": [
+      {
+        "name": "fenics-dolfinx",
+        "specifier": ">=0.7.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "mpi4py",
+        "specifier": ">=3.1",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "petsc4py",
+        "specifier": ">=3.20",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "finetune": [
+      {
+        "name": "peft",
+        "specifier": ">=0.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "datasets",
+        "specifier": ">=2.20",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "transformers",
+        "specifier": ">=4.44",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "fitmesh": [
+      {
+        "name": "cadquery",
+        "specifier": ">=2.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "gmsh",
+        "specifier": ">=4.11",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trimesh",
+        "specifier": ">=4.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "flow": [
+      {
+        "name": "sqlalchemy",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "sympy",
+        "specifier": ">=1.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "fastapi",
+        "specifier": ">=0.111",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "uvicorn",
+        "specifier": ">=0.29",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "httpx",
+        "specifier": ">=0.27",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pillow",
+        "specifier": ">=10",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "fmi": [
+      {
+        "name": "fmpy",
+        "specifier": ">=0.3.20",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pythonfmu",
+        "specifier": ">=0.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "genesis": [
+      {
+        "name": "genesis-world",
+        "specifier": ">=0.2.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "geom": [
+      {
+        "name": "trimesh",
+        "specifier": ">=4.0.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "meshio",
+        "specifier": ">=5.3.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "gmsh",
+        "specifier": ">=4.11",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "geom_simplify": [
+      {
+        "name": "fast-simplification",
+        "specifier": ">=0.1.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "open3d",
+        "specifier": ">=0.18.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "geometry": [
+      {
+        "name": "manifold3d",
+        "specifier": ">=2.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "huggingface_hub",
+        "specifier": ">=0.20",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "hub": [
+      {
+        "name": "huggingface_hub",
+        "specifier": ">=0.24",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pyarrow",
+        "specifier": ">=14",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "safetensors",
+        "specifier": ">=0.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnx",
+        "specifier": ">=1.16",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnxruntime",
+        "specifier": ">=1.18",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "jax_cfd": [
+      {
+        "name": "jax-cfd",
+        "specifier": ">=0.2.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "jaxfluids": [
+      {
+        "name": "jaxfluids",
+        "specifier": "",
+        "marker": "",
+        "url": "git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1"
+      }
+    ],
+    "julia": [
+      {
+        "name": "juliacall",
+        "specifier": ">=0.9.30",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "llm": [
+      {
+        "name": "anthropic",
+        "specifier": ">=0.34",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "openai",
+        "specifier": ">=1.40",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "mcp": [
+      {
+        "name": "mcp",
+        "specifier": ">=1.10",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "ml": [
+      {
+        "name": "xgboost",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "lightgbm",
+        "specifier": ">=4.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "catboost",
+        "specifier": ">=1.2",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "mujoco": [
+      {
+        "name": "mujoco",
+        "specifier": ">=3.17,<4",
+        "marker": "python_version < '3.11'",
+        "url": ""
+      },
+      {
+        "name": "mujoco",
+        "specifier": ">=4.0",
+        "marker": "python_version >= '3.11'",
+        "url": ""
+      }
+    ],
+    "mujoco_mjx": [
+      {
+        "name": "mujoco",
+        "specifier": ">=3.17,<4",
+        "marker": "python_version < '3.11'",
+        "url": ""
+      },
+      {
+        "name": "mujoco",
+        "specifier": ">=4.0",
+        "marker": "python_version >= '3.11'",
+        "url": ""
+      },
+      {
+        "name": "mujoco-mjx",
+        "specifier": ">=4.0",
+        "marker": "python_version >= '3.11'",
+        "url": ""
+      },
+      {
+        "name": "jax",
+        "specifier": ">=0.4.25",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "newton": [
+      {
+        "name": "newton",
+        "specifier": ">=1.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "noether": [
+      {
+        "name": "emmiai-noether",
+        "specifier": ">=2026.4.0,<2026.5",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "onnx": [
+      {
+        "name": "onnxruntime",
+        "specifier": ">=1.18",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "orchestration": [
+      {
+        "name": "prefect",
+        "specifier": ">=2.19",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "pinn": [],
+    "postgres": [
+      {
+        "name": "psycopg",
+        "specifier": ">=3.1",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "potential": [
+      {
+        "name": "sympy",
+        "specifier": ">=1.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "CoolProp",
+        "specifier": ">=6.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "process": [
+      {
+        "name": "CoolProp",
+        "specifier": ">=6.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "pyvista": [
+      {
+        "name": "pyvista",
+        "specifier": ">=0.43",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "matplotlib",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "imageio",
+        "specifier": ">=2.34",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "research": [
+      {
+        "name": "pinneapple",
+        "specifier": "",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "requests",
+        "specifier": ">=2.31",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pdfminer.six",
+        "specifier": ">=20231228",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "retrieval": [
+      {
+        "name": "sentence-transformers",
+        "specifier": ">=3.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "security": [
+      {
+        "name": "cryptography",
+        "specifier": ">=41",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "argon2-cffi",
+        "specifier": ">=23.1",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "serve": [
+      {
+        "name": "fastapi",
+        "specifier": ">=0.111",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "uvicorn",
+        "specifier": ">=0.29",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "sky": [
+      {
+        "name": "sgp4",
+        "specifier": ">=2.22",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pymsis",
+        "specifier": ">=0.10",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "skyfield-data",
+        "specifier": ">=6.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "skyfield",
+        "specifier": ">=1.48",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "solvers": [
+      {
+        "name": "numba",
+        "specifier": ">=0.59",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "sports": [
+      {
+        "name": "scikit-learn",
+        "specifier": ">=1.3",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "start": [],
+    "surrogate": [
+      {
+        "name": "scikit-learn",
+        "specifier": ">=1.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pyarrow",
+        "specifier": ">=14",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "h5py",
+        "specifier": ">=3.8",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnx",
+        "specifier": ">=1.15",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "onnxruntime",
+        "specifier": ">=1.17",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "synth": [
+      {
+        "name": "sympy",
+        "specifier": ">=1.12",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trimesh",
+        "specifier": ">=4.0.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "meshio",
+        "specifier": ">=5.3.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "timeseries": [
+      {
+        "name": "statsmodels",
+        "specifier": ">=0.14",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "pmdarima",
+        "specifier": ">=2.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "scikit-learn",
+        "specifier": ">=1.4",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "PyWavelets",
+        "specifier": ">=1.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "tracking": [
+      {
+        "name": "mlflow",
+        "specifier": ">=2.9",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "wandb",
+        "specifier": ">=0.16",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "tuning": [
+      {
+        "name": "optuna",
+        "specifier": ">=3.6",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "twin": [
+      {
+        "name": "basyx-python-sdk",
+        "specifier": ">=1.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "asyncua",
+        "specifier": ">=1.1",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "uq": [],
+    "veriphysics": [
+      {
+        "name": "reportlab",
+        "specifier": ">=4.0",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "viz": [],
+    "viz3d": [
+      {
+        "name": "rerun-sdk",
+        "specifier": ">=0.20",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "plotly",
+        "specifier": ">=5.18",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trame",
+        "specifier": ">=3.0",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trame-vtk",
+        "specifier": ">=2.5",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "trame-vuetify",
+        "specifier": ">=2.4",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "viz_interactive": [
+      {
+        "name": "plotly",
+        "specifier": ">=5.18",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "kaleido",
+        "specifier": ">=0.2",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "vlm_curation": [
+      {
+        "name": "transformers",
+        "specifier": ">=4.45",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "accelerate",
+        "specifier": ">=0.30",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "warp": [
+      {
+        "name": "warp-lang",
+        "specifier": ">=1.19",
+        "marker": "",
+        "url": ""
+      }
+    ],
+    "workbench": [
+      {
+        "name": "fastapi",
+        "specifier": ">=0.110",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "uvicorn",
+        "specifier": ">=0.29",
+        "marker": "",
+        "url": ""
+      },
+      {
+        "name": "requests",
+        "specifier": ">=2.31",
+        "marker": "",
+        "url": ""
+      }
+    ]
+  },
+  "transitive_dependencies": {
+    "packages": [
+      {
+        "name": "annotated-types",
+        "normalised_name": "annotated-types",
+        "version": "0.8.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pydantic"
+        ],
+        "requires": []
+      },
+      {
+        "name": "attrs",
+        "normalised_name": "attrs",
+        "version": "26.1.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "cyclopts",
+          "pytest"
+        ],
+        "requires": []
+      },
+      {
+        "name": "certifi",
+        "normalised_name": "certifi",
+        "version": "2026.10.23",
+        "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "requests"
+        ],
+        "requires": []
+      },
+      {
+        "name": "charset-normalizer",
+        "normalised_name": "charset-normalizer",
+        "version": "3.5.2",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "trimesh",
+          "requests"
+        ],
+        "requires": []
+      },
+      {
+        "name": "cloudpickle",
+        "normalised_name": "cloudpickle",
+        "version": "3.1.2",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "joblib",
+          "fsspec",
+          "donfig",
+          "xgboost"
+        ],
+        "requires": []
+      },
+      {
+        "name": "contourpy",
+        "normalised_name": "contourpy",
+        "version": "1.4.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "matplotlib",
+          "contourpy"
+        ],
+        "requires": [
+          "bokeh",
+          "contourpy",
+          "docutils-stubs",
+          "matplotlib",
+          "mypy",
+          "myst-parser",
+          "numpy",
+          "pillow",
+          "pre-commit",
+          "pytest",
+          "pytest-cov",
+          "pytest-rerunfailures",
+          "pytest-xdist",
+          "selenium",
+          "sphinx",
+          "sphinx-book-theme",
+          "sphinx-copybutton",
+          "types-pillow",
+          "wurlitzer"
+        ]
+      },
+      {
+        "name": "cycler",
+        "normalised_name": "cycler",
+        "version": "0.12.1",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "matplotlib"
+        ],
+        "requires": [
+          "ipython",
+          "matplotlib",
+          "numpydoc",
+          "pytest",
+          "pytest-cov",
+          "pytest-xdist",
+          "sphinx"
+        ]
+      },
+      {
+        "name": "cyclopts",
+        "normalised_name": "cyclopts",
+        "version": "5.3.3",
+        "licence": "Apache-2.0",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista"
+        ],
+        "requires": [
+          "attrs",
+          "coverage",
+          "docstring-parser",
+          "gitpython",
+          "ipdb",
+          "line-profiler",
+          "markdown",
+          "mkdocs",
+          "myst-parser",
+          "pexpect",
+          "pre-commit",
+          "pydantic",
+          "pymdown-extensions",
+          "pytest",
+          "pytest-cov",
+          "pytest-mock",
+          "pytest-timeout",
+          "pyyaml",
+          "rich",
+          "rich-rst",
+          "sphinx",
+          "sphinx-autodoc-typehints",
+          "sphinx-copybutton",
+          "sphinx-rtd-dark-mode",
+          "sphinx-rtd-theme",
+          "syrupy",
+          "toml",
+          "trio"
+        ]
+      },
+      {
+        "name": "docstring_parser",
+        "normalised_name": "docstring-parser",
+        "version": "0.18.0",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "cyclopts"
+        ],
+        "requires": [
+          "pre-commit",
+          "pydoctor",
+          "pytest"
+        ]
+      },
+      {
+        "name": "donfig",
+        "normalised_name": "donfig",
+        "version": "0.8.1.post1",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "zarr"
+        ],
+        "requires": [
+          "cloudpickle",
+          "numpydoc",
+          "pytest",
+          "pyyaml",
+          "sphinx"
+        ]
+      },
+      {
+        "name": "filelock",
+        "normalised_name": "filelock",
+        "version": "4.2.9",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "torch",
+          "setuptools"
+        ],
+        "requires": []
+      },
+      {
+        "name": "fonttools",
+        "normalised_name": "fonttools",
+        "version": "4.68.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "matplotlib"
+        ],
+        "requires": [
+          "brotli",
+          "brotlicffi",
+          "lxml",
+          "lz4",
+          "matplotlib",
+          "munkres",
+          "pycairo",
+          "scipy",
+          "skia-pathops",
+          "sympy",
+          "uharfbuzz",
+          "unicodedata2",
+          "xattr",
+          "zopfli"
+        ]
+      },
+      {
+        "name": "fsspec",
+        "normalised_name": "fsspec",
+        "version": "2026.9.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista",
+          "torch",
+          "pandas",
+          "xarray",
+          "zarr"
+        ],
+        "requires": [
+          "adlfs",
+          "aiobotocore",
+          "aiohttp",
+          "backports-zstd",
+          "cloudpickle",
+          "dask",
+          "distributed",
+          "dropbox",
+          "dropboxdrivefs",
+          "fastparquet",
+          "fusepy",
+          "gcsfs",
+          "jinja2",
+          "kerchunk",
+          "libarchive-c",
+          "lz4",
+          "moto",
+          "notebook",
+          "numpy",
+          "numpydoc",
+          "ocifs",
+          "pandas",
+          "panel",
+          "paramiko",
+          "pre-commit",
+          "pyarrow",
+          "pyftpdlib",
+          "pygit2",
+          "pytest",
+          "pytest-asyncio",
+          "pytest-benchmark",
+          "pytest-cov",
+          "pytest-mock",
+          "pytest-recording",
+          "pytest-rerunfailures",
+          "pytest-timeout",
+          "python-snappy",
+          "requests",
+          "ruff",
+          "s3fs",
+          "smbprotocol",
+          "sphinx",
+          "sphinx-design",
+          "sphinx-rtd-theme",
+          "tqdm",
+          "urllib3",
+          "xarray",
+          "yarl",
+          "zarr",
+          "zstandard"
+        ]
+      },
+      {
+        "name": "google-crc32c",
+        "normalised_name": "google-crc32c",
+        "version": "1.9.0",
+        "licence": "Apache-2.0",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "zarr",
+          "numcodecs"
+        ],
+        "requires": []
+      },
+      {
+        "name": "h5py",
+        "normalised_name": "h5py",
+        "version": "3.16.0",
+        "licence": "BSD-3-Clause",
+        "direct": true,
+        "scopes": [
+          "cfd",
+          "check",
+          "enterprise",
+          "surrogate"
+        ],
+        "transitive": false,
+        "required_by": [
+          "meshio",
+          "pinneapple"
+        ],
+        "requires": [
+          "numpy"
+        ]
+      },
+      {
+        "name": "idna",
+        "normalised_name": "idna",
+        "version": "3.20",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "requests"
+        ],
+        "requires": [
+          "coverage",
+          "hypothesis",
+          "mypy",
+          "pytest",
+          "ruff",
+          "ty"
+        ]
+      },
+      {
+        "name": "iniconfig",
+        "normalised_name": "iniconfig",
+        "version": "2.3.1",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pytest"
+        ],
+        "requires": []
+      },
+      {
+        "name": "Jinja2",
+        "normalised_name": "jinja2",
+        "version": "3.1.6",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "fsspec",
+          "torch",
+          "pandas",
+          "pyparsing"
+        ],
+        "requires": [
+          "babel",
+          "markupsafe"
+        ]
+      },
+      {
+        "name": "joblib",
+        "normalised_name": "joblib",
+        "version": "1.6.0",
+        "licence": "BSD-3-Clause",
+        "direct": true,
+        "scopes": [
+          "distributed"
+        ],
+        "transitive": false,
+        "required_by": [
+          "scikit-learn"
+        ],
+        "requires": [
+          "cloudpickle",
+          "distributed",
+          "lz4",
+          "matplotlib",
+          "memory-profiler",
+          "numpy",
+          "numpydoc",
+          "pandas",
+          "psutil",
+          "pydata-sphinx-theme",
+          "pytest",
+          "pytest-asyncio",
+          "pytest-cov",
+          "pytest-run-parallel",
+          "pytest-timeout",
+          "sphinx",
+          "sphinx-copybutton",
+          "sphinx-design",
+          "sphinx-gallery",
+          "threadpoolctl",
+          "tqdm"
+        ]
+      },
+      {
+        "name": "kiwisolver",
+        "normalised_name": "kiwisolver",
+        "version": "1.5.1",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "matplotlib"
+        ],
+        "requires": []
+      },
+      {
+        "name": "lightgbm",
+        "normalised_name": "lightgbm",
+        "version": "4.7.0",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "ml"
+        ],
+        "transitive": false,
+        "required_by": [],
+        "requires": [
+          "dask",
+          "graphviz",
+          "matplotlib",
+          "narwhals",
+          "numpy",
+          "pandas",
+          "polars",
+          "pyarrow",
+          "scikit-learn",
+          "scipy"
+        ]
+      },
+      {
+        "name": "markdown-it-py",
+        "normalised_name": "markdown-it-py",
+        "version": "4.2.0",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "rich"
+        ],
+        "requires": [
+          "commonmark",
+          "coverage",
+          "gprof2dot",
+          "ipykernel",
+          "jupyter-sphinx",
+          "linkify-it-py",
+          "markdown",
+          "markdown-it-pyrs",
+          "mdit-py-plugins",
+          "mdurl",
+          "mistletoe",
+          "mistune",
+          "myst-parser",
+          "panflute",
+          "psutil",
+          "pytest",
+          "pytest-benchmark",
+          "pytest-cov",
+          "pytest-regressions",
+          "pytest-timeout",
+          "pyyaml",
+          "requests",
+          "sphinx",
+          "sphinx-book-theme",
+          "sphinx-copybutton",
+          "sphinx-design"
+        ]
+      },
+      {
+        "name": "MarkupSafe",
+        "normalised_name": "markupsafe",
+        "version": "3.0.4",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "jinja2"
+        ],
+        "requires": []
+      },
+      {
+        "name": "matplotlib",
+        "normalised_name": "matplotlib",
+        "version": "3.11.2",
+        "licence": "Python Software Foundation License",
+        "direct": true,
+        "scopes": [
+          "core",
+          "pyvista"
+        ],
+        "transitive": false,
+        "required_by": [
+          "joblib",
+          "scipy",
+          "lightgbm",
+          "pyvista",
+          "vtk",
+          "networkx",
+          "pandas",
+          "trimesh",
+          "xarray",
+          "fonttools",
+          "cycler",
+          "contourpy",
+          "pinneapple",
+          "xgboost"
+        ],
+        "requires": [
+          "contourpy",
+          "cycler",
+          "fonttools",
+          "kiwisolver",
+          "numpy",
+          "packaging",
+          "pillow",
+          "pyparsing",
+          "python-dateutil"
+        ]
+      },
+      {
+        "name": "mdurl",
+        "normalised_name": "mdurl",
+        "version": "0.1.2",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "markdown-it-py"
+        ],
+        "requires": []
+      },
+      {
+        "name": "meshio",
+        "normalised_name": "meshio",
+        "version": "5.3.5",
+        "licence": "MIT License",
+        "direct": true,
+        "scopes": [
+          "all",
+          "cfd",
+          "check",
+          "enterprise",
+          "geom",
+          "synth"
+        ],
+        "transitive": false,
+        "required_by": [
+          "pyvista",
+          "trimesh",
+          "pinneapple"
+        ],
+        "requires": [
+          "h5py",
+          "importlib-metadata",
+          "netcdf4",
+          "numpy",
+          "rich"
+        ]
+      },
+      {
+        "name": "mpmath",
+        "normalised_name": "mpmath",
+        "version": "1.3.0",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "scipy",
+          "sympy"
+        ],
+        "requires": [
+          "codecov",
+          "gmpy2",
+          "pycodestyle",
+          "pytest",
+          "pytest-cov",
+          "sphinx",
+          "wheel"
+        ]
+      },
+      {
+        "name": "msgspec",
+        "normalised_name": "msgspec",
+        "version": "0.22.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "zarr"
+        ],
+        "requires": [
+          "pyyaml",
+          "tomli",
+          "tomli-w"
+        ]
+      },
+      {
+        "name": "narwhals",
+        "normalised_name": "narwhals",
+        "version": "2.28.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "lightgbm",
+          "narwhals",
+          "scikit-learn"
+        ],
+        "requires": [
+          "cudf-cu12",
+          "dask",
+          "duckdb",
+          "ibis-framework",
+          "modin",
+          "narwhals",
+          "packaging",
+          "pandas",
+          "polars",
+          "pyarrow",
+          "pyarrow-hotfix",
+          "pyspark",
+          "sqlframe",
+          "sqlparse"
+        ]
+      },
+      {
+        "name": "networkx",
+        "normalised_name": "networkx",
+        "version": "3.7",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "torch",
+          "trimesh"
+        ],
+        "requires": [
+          "asv",
+          "build",
+          "cairocffi",
+          "changelist",
+          "contextily",
+          "hiveplotlib",
+          "igraph",
+          "intersphinx-registry",
+          "iplotx",
+          "lxml",
+          "matplotlib",
+          "momepy",
+          "mypy",
+          "myst-nb",
+          "numpy",
+          "numpydoc",
+          "osmnx",
+          "pandas",
+          "pillow",
+          "pre-commit",
+          "py-rattler",
+          "pydata-sphinx-theme",
+          "pydot",
+          "pygraphviz",
+          "pytest",
+          "pytest-cov",
+          "pytest-mpl",
+          "pytest-randomly",
+          "pytest-xdist",
+          "scikit-learn",
+          "scipy",
+          "seaborn",
+          "sphinx",
+          "sphinx-gallery",
+          "sympy",
+          "texext",
+          "twine",
+          "virtualenv",
+          "wheel"
+        ]
+      },
+      {
+        "name": "numcodecs",
+        "normalised_name": "numcodecs",
+        "version": "0.17.1",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "zarr"
+        ],
+        "requires": [
+          "coverage",
+          "crc32c",
+          "google-crc32c",
+          "importlib-metadata",
+          "msgpack",
+          "myst-parser",
+          "numpy",
+          "numpydoc",
+          "pcodec",
+          "pydata-sphinx-theme",
+          "pytest",
+          "pytest-cov",
+          "pyzstd",
+          "sphinx",
+          "sphinx-issues",
+          "typing-extensions",
+          "zfpy"
+        ]
+      },
+      {
+        "name": "numpy",
+        "normalised_name": "numpy",
+        "version": "2.5.4",
+        "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "joblib",
+          "scipy",
+          "lightgbm",
+          "pyvista",
+          "vtk",
+          "pyvista-validation",
+          "fsspec",
+          "networkx",
+          "pandas",
+          "trimesh",
+          "scikit-learn",
+          "meshio",
+          "pytest",
+          "xarray",
+          "zarr",
+          "numcodecs",
+          "matplotlib",
+          "contourpy",
+          "h5py",
+          "pinneapple",
+          "xgboost"
+        ],
+        "requires": []
+      },
+      {
+        "name": "packaging",
+        "normalised_name": "packaging",
+        "version": "26.3",
+        "licence": "Apache-2.0 OR BSD-2-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pooch",
+          "narwhals",
+          "setuptools",
+          "pytest",
+          "xarray",
+          "pillow",
+          "zarr",
+          "matplotlib"
+        ],
+        "requires": []
+      },
+      {
+        "name": "pandas",
+        "normalised_name": "pandas",
+        "version": "3.1.1",
+        "licence": "BSD-3-Clause",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "joblib",
+          "lightgbm",
+          "narwhals",
+          "fsspec",
+          "networkx",
+          "pandas",
+          "xarray",
+          "pinneapple",
+          "xgboost"
+        ],
+        "requires": [
+          "adbc-driver-postgresql",
+          "adbc-driver-sqlite",
+          "beautifulsoup4",
+          "bottleneck",
+          "fastparquet",
+          "fsspec",
+          "gcsfs",
+          "html5lib",
+          "jinja2",
+          "lxml",
+          "matplotlib",
+          "numba",
+          "numexpr",
+          "numpy",
+          "odfpy",
+          "openpyxl",
+          "pandas",
+          "psycopg2",
+          "pyarrow",
+          "pyiceberg",
+          "pymysql",
+          "pyqt5",
+          "pyreadstat",
+          "pytest",
+          "pytest-xdist",
+          "python-calamine",
+          "python-dateutil",
+          "pytz",
+          "pyxlsb",
+          "qtpy",
+          "s3fs",
+          "scipy",
+          "sqlalchemy",
+          "tables",
+          "tabulate",
+          "tzdata",
+          "xarray",
+          "xlrd",
+          "xlsxwriter",
+          "zstandard"
+        ]
+      },
+      {
+        "name": "pillow",
+        "normalised_name": "pillow",
+        "version": "13.0.0",
+        "licence": "MIT-CMU",
+        "direct": true,
+        "scopes": [
+          "flow"
+        ],
+        "transitive": false,
+        "required_by": [
+          "pyvista",
+          "networkx",
+          "trimesh",
+          "matplotlib",
+          "contourpy",
+          "pinneapple"
+        ],
+        "requires": [
+          "arro3-compute",
+          "arro3-core",
+          "coverage",
+          "defusedxml",
+          "furo",
+          "markdown2",
+          "nanoarrow",
+          "olefile",
+          "packaging",
+          "psutil",
+          "pyarrow",
+          "pytest",
+          "pytest-cov",
+          "pytest-timeout",
+          "pytest-xdist",
+          "setuptools",
+          "sphinx",
+          "sphinx-autobuild",
+          "sphinx-copybutton",
+          "sphinx-inline-tabs",
+          "sphinxext-opengraph",
+          "trove-classifiers"
+        ]
+      },
+      {
+        "name": "pinneapple",
+        "normalised_name": "pinneapple",
+        "version": "0.8.0",
+        "licence": "Apache-2.0",
+        "direct": true,
+        "scopes": [
+          "all",
+          "research"
+        ],
+        "transitive": false,
+        "required_by": [],
+        "requires": [
+          "accelerate",
+          "anthropic",
+          "argon2-cffi",
+          "astroml",
+          "astropy",
+          "asyncua",
+          "basyx-python-sdk",
+          "build",
+          "cadquery",
+          "coolprop",
+          "cryptography",
+          "datasets",
+          "earthaccess",
+          "emmiai-noether",
+          "fast-simplification",
+          "fastapi",
+          "fenics-dolfinx",
+          "fmpy",
+          "genesis-world",
+          "gmsh",
+          "h5py",
+          "httpx",
+          "huggingface-hub",
+          "imageio",
+          "ipykernel",
+          "jax",
+          "jax-cfd",
+          "jupyter",
+          "kafka-python",
+          "kaleido",
+          "manifold3d",
+          "mapbox-earcut",
+          "matplotlib",
+          "mcp",
+          "meshio",
+          "miepython",
+          "mlflow",
+          "mpi4py",
+          "mujoco",
+          "mypy",
+          "newton",
+          "numba",
+          "numpy",
+          "onnx",
+          "onnxruntime",
+          "open3d",
+          "openai",
+          "optuna",
+          "paho-mqtt",
+          "pandas",
+          "pdfminer-six",
+          "peft",
+          "petsc4py",
+          "pillow",
+          "plotly",
+          "pmdarima",
+          "prefect",
+          "psutil",
+          "pyarrow",
+          "pydantic",
+          "pymodbus",
+          "pymsis",
+          "pytest",
+          "pytest-cov",
+          "pythonfmu",
+          "pyvista",
+          "pywavelets",
+          "pyyaml",
+          "reportlab",
+          "requests",
+          "rerun-sdk",
+          "ruff",
+          "safetensors",
+          "scikit-learn",
+          "scipy",
+          "sentence-transformers",
+          "sgp4",
+          "skyfield",
+          "skyfield-data",
+          "smlibpy",
+          "sqlalchemy",
+          "statsmodels",
+          "sympy",
+          "tomli",
+          "torch",
+          "tqdm",
+          "trame",
+          "trame-vtk",
+          "trame-vuetify",
+          "transformers",
+          "trimesh",
+          "twine",
+          "typing-extensions",
+          "uvicorn",
+          "wandb",
+          "xarray",
+          "zarr"
+        ]
+      },
+      {
+        "name": "platformdirs",
+        "normalised_name": "platformdirs",
+        "version": "4.14.5",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pooch"
+        ],
+        "requires": []
+      },
+      {
+        "name": "pluggy",
+        "normalised_name": "pluggy",
+        "version": "1.7.0",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pytest"
+        ],
+        "requires": []
+      },
+      {
+        "name": "pooch",
+        "normalised_name": "pooch",
+        "version": "1.9.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "scipy",
+          "pyvista",
+          "xarray"
+        ],
+        "requires": [
+          "packaging",
+          "paramiko",
+          "platformdirs",
+          "pytest-httpserver",
+          "pytest-localftpserver",
+          "requests",
+          "tqdm",
+          "xxhash"
+        ]
+      },
+      {
+        "name": "pydantic",
+        "normalised_name": "pydantic",
+        "version": "2.14.3",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "core",
+          "check"
+        ],
+        "transitive": false,
+        "required_by": [
+          "cyclopts",
+          "pinneapple"
+        ],
+        "requires": [
+          "annotated-types",
+          "email-validator",
+          "pydantic-core",
+          "typing-extensions",
+          "typing-inspection",
+          "tzdata"
+        ]
+      },
+      {
+        "name": "pydantic_core",
+        "normalised_name": "pydantic-core",
+        "version": "2.50.4",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pydantic"
+        ],
+        "requires": [
+          "typing-extensions"
+        ]
+      },
+      {
+        "name": "Pygments",
+        "normalised_name": "pygments",
+        "version": "2.21.0",
+        "licence": "BSD-2-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "rich-rst",
+          "rich",
+          "pytest"
+        ],
+        "requires": [
+          "colorama"
+        ]
+      },
+      {
+        "name": "pyobjc-core",
+        "normalised_name": "pyobjc-core",
+        "version": "13.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyobjc-framework-cocoa"
+        ],
+        "requires": []
+      },
+      {
+        "name": "pyobjc-framework-Cocoa",
+        "normalised_name": "pyobjc-framework-cocoa",
+        "version": "13.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista"
+        ],
+        "requires": [
+          "pyobjc-core"
+        ]
+      },
+      {
+        "name": "pyparsing",
+        "normalised_name": "pyparsing",
+        "version": "3.3.3",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "matplotlib"
+        ],
+        "requires": [
+          "jinja2",
+          "railroad-diagrams"
+        ]
+      },
+      {
+        "name": "pytest",
+        "normalised_name": "pytest",
+        "version": "9.2.0",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "dev"
+        ],
+        "transitive": false,
+        "required_by": [
+          "joblib",
+          "scipy",
+          "mpmath",
+          "fsspec",
+          "cyclopts",
+          "rich-rst",
+          "markdown-it-py",
+          "docstring-parser",
+          "setuptools",
+          "networkx",
+          "pandas",
+          "trimesh",
+          "sympy",
+          "idna",
+          "pillow",
+          "numcodecs",
+          "donfig",
+          "cycler",
+          "contourpy",
+          "pinneapple"
+        ],
+        "requires": [
+          "argcomplete",
+          "asynctest",
+          "attrs",
+          "colorama",
+          "coverage",
+          "exceptiongroup",
+          "hypothesis",
+          "iniconfig",
+          "mock",
+          "numpy",
+          "packaging",
+          "pexpect",
+          "pluggy",
+          "pygments",
+          "pytest-xdist",
+          "pyyaml",
+          "requests",
+          "setuptools",
+          "tomli",
+          "xmlschema"
+        ]
+      },
+      {
+        "name": "python-dateutil",
+        "normalised_name": "python-dateutil",
+        "version": "4.0.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pandas",
+          "matplotlib"
+        ],
+        "requires": [
+          "tzdata"
+        ]
+      },
+      {
+        "name": "pyvista",
+        "normalised_name": "pyvista",
+        "version": "0.49.2",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "cfd",
+          "pyvista"
+        ],
+        "transitive": false,
+        "required_by": [
+          "pyvista",
+          "pinneapple"
+        ],
+        "requires": [
+          "cmcrameri",
+          "cmocean",
+          "colorcet",
+          "cvista",
+          "cyclopts",
+          "fsspec",
+          "imageio",
+          "matplotlib",
+          "meshio",
+          "numpy",
+          "pillow",
+          "pooch",
+          "pyobjc-framework-cocoa",
+          "pyvista",
+          "pyvista-frd-reader",
+          "pyvista-miniply",
+          "pyvista-stl",
+          "pyvista-validation",
+          "pyvista-zstd",
+          "scooby",
+          "trame-pyvista",
+          "typing-extensions",
+          "vtk"
+        ]
+      },
+      {
+        "name": "pyvista-validation",
+        "normalised_name": "pyvista-validation",
+        "version": "0.2.2",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista",
+          "pyvista-validation"
+        ],
+        "requires": [
+          "numpy",
+          "pyvista-validation",
+          "scipy",
+          "typing-extensions",
+          "vtk"
+        ]
+      },
+      {
+        "name": "PyYAML",
+        "normalised_name": "pyyaml",
+        "version": "6.0.3",
+        "licence": "MIT License",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "cyclopts",
+          "markdown-it-py",
+          "torch",
+          "pytest",
+          "msgspec",
+          "donfig",
+          "pinneapple"
+        ],
+        "requires": []
+      },
+      {
+        "name": "requests",
+        "normalised_name": "requests",
+        "version": "2.34.2",
+        "licence": "Apache Software License",
+        "direct": true,
+        "scopes": [
+          "all",
+          "earthdata",
+          "research",
+          "workbench"
+        ],
+        "transitive": false,
+        "required_by": [
+          "pooch",
+          "fsspec",
+          "markdown-it-py",
+          "trimesh",
+          "pytest",
+          "pinneapple",
+          "tqdm"
+        ],
+        "requires": [
+          "certifi",
+          "chardet",
+          "charset-normalizer",
+          "idna",
+          "pysocks",
+          "urllib3"
+        ]
+      },
+      {
+        "name": "rich",
+        "normalised_name": "rich",
+        "version": "15.0.0",
+        "licence": "MIT License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "cyclopts",
+          "rich-rst",
+          "meshio"
+        ],
+        "requires": [
+          "ipywidgets",
+          "markdown-it-py",
+          "pygments"
+        ]
+      },
+      {
+        "name": "rich-rst",
+        "normalised_name": "rich-rst",
+        "version": "2.2.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "cyclopts"
+        ],
+        "requires": [
+          "docutils",
+          "mypy",
+          "pre-commit",
+          "pygments",
+          "pytest",
+          "pytest-cov",
+          "rich",
+          "ruff",
+          "sphinx",
+          "sphinx-copybutton",
+          "sphinx-rtd-theme"
+        ]
+      },
+      {
+        "name": "rtree",
+        "normalised_name": "rtree",
+        "version": "1.4.1",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "trimesh"
+        ],
+        "requires": []
+      },
+      {
+        "name": "ruff",
+        "normalised_name": "ruff",
+        "version": "0.17.4",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "dev"
+        ],
+        "transitive": false,
+        "required_by": [
+          "scipy",
+          "fsspec",
+          "rich-rst",
+          "setuptools",
+          "trimesh",
+          "idna",
+          "pinneapple"
+        ],
+        "requires": []
+      },
+      {
+        "name": "scikit-learn",
+        "normalised_name": "scikit-learn",
+        "version": "1.9.1",
+        "licence": "BSD-3-Clause",
+        "direct": true,
+        "scopes": [
+          "dev",
+          "sports",
+          "surrogate",
+          "timeseries"
+        ],
+        "transitive": false,
+        "required_by": [
+          "lightgbm",
+          "networkx",
+          "pinneapple",
+          "xgboost"
+        ],
+        "requires": [
+          "joblib",
+          "narwhals",
+          "numpy",
+          "scipy",
+          "threadpoolctl"
+        ]
+      },
+      {
+        "name": "scipy",
+        "normalised_name": "scipy",
+        "version": "1.18.1",
+        "licence": "BSD License",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "lightgbm",
+          "pyvista-validation",
+          "networkx",
+          "pandas",
+          "trimesh",
+          "scikit-learn",
+          "xarray",
+          "fonttools",
+          "pinneapple",
+          "xgboost"
+        ],
+        "requires": [
+          "array-api-strict",
+          "asv",
+          "click",
+          "cython",
+          "cython-lint",
+          "gmpy2",
+          "hypothesis",
+          "intersphinx-registry",
+          "jupyterlite-pyodide-kernel",
+          "jupyterlite-sphinx",
+          "jupytext",
+          "linkify-it-py",
+          "matplotlib",
+          "meson",
+          "mpmath",
+          "mypy",
+          "myst-nb",
+          "ninja",
+          "numpy",
+          "numpydoc",
+          "pooch",
+          "pycodestyle",
+          "pydata-sphinx-theme",
+          "pyrefly",
+          "pytest",
+          "pytest-cov",
+          "pytest-timeout",
+          "pytest-xdist",
+          "ruff",
+          "scikit-umfpack",
+          "scipy-doctest",
+          "sphinx",
+          "sphinx-copybutton",
+          "sphinx-design",
+          "spin",
+          "tabulate",
+          "threadpoolctl",
+          "types-psutil",
+          "typing-extensions"
+        ]
+      },
+      {
+        "name": "scooby",
+        "normalised_name": "scooby",
+        "version": "0.12.1",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista"
+        ],
+        "requires": [
+          "mkl",
+          "psutil"
+        ]
+      },
+      {
+        "name": "setuptools",
+        "normalised_name": "setuptools",
+        "version": "84.2.1",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "torch",
+          "pytest",
+          "pillow"
+        ],
+        "requires": [
+          "build",
+          "filelock",
+          "furo",
+          "importlib-metadata",
+          "ini2toml",
+          "jaraco.develop",
+          "jaraco.envs",
+          "jaraco.functools",
+          "jaraco.packaging",
+          "jaraco.path",
+          "jaraco.test",
+          "jaraco.text",
+          "jaraco.tidelift",
+          "more-itertools",
+          "mypy",
+          "packaging",
+          "pip",
+          "pygments-github-lexers",
+          "pyproject-hooks",
+          "pytest",
+          "pytest-checkdocs",
+          "pytest-cov",
+          "pytest-enabler",
+          "pytest-home",
+          "pytest-mypy",
+          "pytest-perf",
+          "pytest-ruff",
+          "pytest-subprocess",
+          "pytest-timeout",
+          "pytest-xdist",
+          "rst.linker",
+          "ruff",
+          "sphinx",
+          "sphinx-favicon",
+          "sphinx-inline-tabs",
+          "sphinx-lint",
+          "sphinx-notfound-page",
+          "sphinx-reredirects",
+          "sphinxcontrib-towncrier",
+          "tomli",
+          "tomli-w",
+          "towncrier",
+          "virtualenv",
+          "wheel"
+        ]
+      },
+      {
+        "name": "sympy",
+        "normalised_name": "sympy",
+        "version": "1.14.0",
+        "licence": "BSD License",
+        "direct": true,
+        "scopes": [
+          "core",
+          "all",
+          "flow",
+          "potential",
+          "synth"
+        ],
+        "transitive": false,
+        "required_by": [
+          "torch",
+          "networkx",
+          "trimesh",
+          "fonttools",
+          "pinneapple"
+        ],
+        "requires": [
+          "hypothesis",
+          "mpmath",
+          "pytest"
+        ]
+      },
+      {
+        "name": "threadpoolctl",
+        "normalised_name": "threadpoolctl",
+        "version": "3.8.0",
+        "licence": "BSD-3-Clause",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "joblib",
+          "scipy",
+          "scikit-learn"
+        ],
+        "requires": []
+      },
+      {
+        "name": "torch",
+        "normalised_name": "torch",
+        "version": "2.15.0",
+        "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "pinneapple"
+        ],
+        "requires": [
+          "cuda-bindings",
+          "cuda-toolkit",
+          "filelock",
+          "fsspec",
+          "jinja2",
+          "networkx",
+          "nvidia-cudnn-cu13",
+          "nvidia-cusparselt-cu13",
+          "nvidia-nccl-cu13",
+          "nvidia-nvshmem-cu13",
+          "opt-einsum",
+          "optree",
+          "pyyaml",
+          "setuptools",
+          "sympy",
+          "triton",
+          "typing-extensions"
+        ]
+      },
+      {
+        "name": "tqdm",
+        "normalised_name": "tqdm",
+        "version": "4.70.1",
+        "licence": "MPL-2.0 AND MIT",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "joblib",
+          "pooch",
+          "fsspec",
+          "pinneapple"
+        ],
+        "requires": [
+          "colorama",
+          "envwrap",
+          "ipywidgets",
+          "requests",
+          "slack-sdk"
+        ]
+      },
+      {
+        "name": "trimesh",
+        "normalised_name": "trimesh",
+        "version": "5.2.0",
+        "licence": "MIT License",
+        "direct": true,
+        "scopes": [
+          "all",
+          "cfd",
+          "fitmesh",
+          "geom",
+          "synth"
+        ],
+        "transitive": false,
+        "required_by": [
+          "trimesh",
+          "pinneapple"
+        ],
+        "requires": [
+          "aiohttp",
+          "cascadio",
+          "charset-normalizer",
+          "colorlog",
+          "dracopy",
+          "embreex",
+          "ezdxf",
+          "fast-simplification",
+          "httpx",
+          "ipython",
+          "jsonschema",
+          "lxml",
+          "manifold3d",
+          "mapbox-earcut",
+          "marimo",
+          "matplotlib",
+          "meshio",
+          "networkx",
+          "numpy",
+          "pillow",
+          "pycollada",
+          "pyglet",
+          "pyinstrument",
+          "pymeshlab",
+          "pytest",
+          "pytest-beartype",
+          "pytest-cov",
+          "python-fcl",
+          "requests",
+          "rtree",
+          "ruff",
+          "scikit-image",
+          "scipy",
+          "shapely",
+          "svg.path",
+          "sympy",
+          "triangle",
+          "trimesh",
+          "vhacdx",
+          "xatlas",
+          "xxhash"
+        ]
+      },
+      {
+        "name": "typing_extensions",
+        "normalised_name": "typing-extensions",
+        "version": "4.16.0",
+        "licence": "PSF-2.0",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "scipy",
+          "pyvista",
+          "pyvista-validation",
+          "torch",
+          "zarr",
+          "numcodecs",
+          "pinneapple",
+          "pydantic",
+          "typing-inspection",
+          "pydantic-core"
+        ],
+        "requires": []
+      },
+      {
+        "name": "typing-inspection",
+        "normalised_name": "typing-inspection",
+        "version": "0.4.5",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pydantic"
+        ],
+        "requires": [
+          "typing-extensions"
+        ]
+      },
+      {
+        "name": "tzdata",
+        "normalised_name": "tzdata",
+        "version": "2026.6",
+        "licence": "Apache-2.0",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pandas",
+          "python-dateutil",
+          "pydantic"
+        ],
+        "requires": []
+      },
+      {
+        "name": "urllib3",
+        "normalised_name": "urllib3",
+        "version": "2.8.0",
+        "licence": "MIT",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "fsspec",
+          "requests"
+        ],
+        "requires": [
+          "backports-zstd",
+          "brotli",
+          "brotlicffi",
+          "h2",
+          "pysocks"
+        ]
+      },
+      {
+        "name": "vtk",
+        "normalised_name": "vtk",
+        "version": "9.7.2",
+        "licence": "BSD License",
+        "direct": false,
+        "scopes": [],
+        "transitive": true,
+        "required_by": [
+          "pyvista",
+          "pyvista-validation"
+        ],
+        "requires": [
+          "matplotlib",
+          "numpy",
+          "wslink"
+        ]
+      },
+      {
+        "name": "xarray",
+        "normalised_name": "xarray",
+        "version": "2026.9.0",
+        "licence": "Apache-2.0",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "fsspec",
+          "pandas",
+          "xarray",
+          "pinneapple"
+        ],
+        "requires": [
+          "bottleneck",
+          "cartopy",
+          "cftime",
+          "dask",
+          "flox",
+          "fsspec",
+          "h5netcdf",
+          "matplotlib",
+          "nc-time-axis",
+          "netcdf4",
+          "numba",
+          "numbagg",
+          "numpy",
+          "opt-einsum",
+          "packaging",
+          "pandas",
+          "pandas-stubs",
+          "pooch",
+          "pyarrow",
+          "pydap",
+          "scipy",
+          "scipy-stubs",
+          "seaborn",
+          "sparse",
+          "types-colorama",
+          "types-decorator",
+          "types-defusedxml",
+          "types-docutils",
+          "types-gevent",
+          "types-networkx",
+          "types-openpyxl",
+          "types-pexpect",
+          "types-psutil",
+          "types-pycurl",
+          "types-pygments",
+          "types-pysocks",
+          "types-python-dateutil",
+          "types-pytz",
+          "types-pyyaml",
+          "types-requests",
+          "types-setuptools",
+          "types-xlrd",
+          "xarray",
+          "zarr"
+        ]
+      },
+      {
+        "name": "xgboost",
+        "normalised_name": "xgboost",
+        "version": "3.4.1",
+        "licence": "Apache-2.0",
+        "direct": true,
+        "scopes": [
+          "ml"
+        ],
+        "transitive": false,
+        "required_by": [],
+        "requires": [
+          "cloudpickle",
+          "dask",
+          "distributed",
+          "graphviz",
+          "matplotlib",
+          "numpy",
+          "nvidia-nccl-cu13",
+          "pandas",
+          "pyspark",
+          "scikit-learn",
+          "scipy"
+        ]
+      },
+      {
+        "name": "zarr",
+        "normalised_name": "zarr",
+        "version": "3.4.2",
+        "licence": "MIT",
+        "direct": true,
+        "scopes": [
+          "core"
+        ],
+        "transitive": false,
+        "required_by": [
+          "fsspec",
+          "xarray",
+          "pinneapple"
+        ],
+        "requires": [
+          "cast-value-rs",
+          "cupy-cuda12x",
+          "donfig",
+          "fsspec",
+          "google-crc32c",
+          "msgspec",
+          "numcodecs",
+          "numpy",
+          "obstore",
+          "packaging",
+          "typer",
+          "typing-extensions",
+          "universal-pathlib"
+        ]
+      }
+    ],
+    "summary": {
+      "total": 72,
+      "direct": 25,
+      "transitive": 47,
+      "unrelated_to_declared": 0,
+      "declared_not_installed": [
+        "accelerate",
+        "anthropic",
+        "argon2-cffi",
+        "astroml",
+        "astropy",
+        "asyncua",
+        "basyx-python-sdk",
+        "build",
+        "cadquery",
+        "catboost",
+        "coolprop",
+        "cryptography",
+        "datasets",
+        "earthaccess",
+        "emmiai-noether",
+        "fast-simplification",
+        "fastapi",
+        "fenics-dolfinx",
+        "fmpy",
+        "galpy",
+        "genesis-world",
+        "gmsh",
+        "httpx",
+        "huggingface-hub",
+        "imageio",
+        "ipykernel",
+        "jax",
+        "jax-cfd",
+        "jaxfluids",
+        "juliacall",
+        "jupyter",
+        "kafka-python",
+        "kaleido",
+        "manifold3d",
+        "mapbox-earcut",
+        "mcp",
+        "miepython",
+        "mlflow",
+        "mpi4py",
+        "mujoco",
+        "mujoco-mjx",
+        "mypy",
+        "newton",
+        "numba",
+        "onnx",
+        "onnxruntime",
+        "open3d",
+        "openai",
+        "optuna",
+        "paho-mqtt",
+        "pdfminer-six",
+        "peft",
+        "petsc4py",
+        "plotly",
+        "pmdarima",
+        "prefect",
+        "psutil",
+        "psycopg",
+        "pyarrow",
+        "pymodbus",
+        "pymsis",
+        "pytest-cov",
+        "pythonfmu",
+        "pywavelets",
+        "reportlab",
+        "rerun-sdk",
+        "safetensors",
+        "sentence-transformers",
+        "sgp4",
+        "skyfield",
+        "skyfield-data",
+        "smlibpy",
+        "sqlalchemy",
+        "statsmodels",
+        "tomli",
+        "trame",
+        "trame-vtk",
+        "trame-vuetify",
+        "transformers",
+        "twine",
+        "uvicorn",
+        "wandb",
+        "warp-lang",
+        "yt"
+      ]
+    }
+  },
+  "environment": {
+    "python": "/Users/yanbarros/Documents/GitHub/pinneapple-labs/PINNeAPPle/.venv-repro/bin/python",
+    "observed": true,
+    "distributions": 72
+  },
+  "solvers": {
+    "modules": [
+      "__init__.py",
+      "ansys/__init__.py",
+      "ansys/journal_builder.py",
+      "ansys/runner.py",
+      "backends.py",
+      "calculix/__init__.py",
+      "calculix/contact/__init__.py",
+      "calculix/contact/base.py",
+      "calculix/contact/cases.py",
+      "calculix/contact/deck.py",
+      "calculix/contact/lame.py",
+      "calculix/contact/mesh.py",
+      "calculix/contact/run.py",
+      "calculix/contact/verify.py",
+      "calculix/frd.py",
+      "calculix/industrial.py",
+      "calculix/inp.py",
+      "calculix/runner.py",
+      "calculix/study.py",
+      "calculix/virtual_ccx.py",
+      "campaign_cases.py",
+      "cfd_formats/__init__.py",
+      "cfd_formats/_abaqus_odb_export_script.py",
+      "cfd_formats/abaqus_reader.py",
+      "cfd_formats/cgns_reader.py",
+      "cfd_formats/cgns_writer.py",
+      "cfd_formats/convert.py",
+      "cfd_formats/exodus_reader.py",
+      "cfd_formats/fluent_mesh_reader.py",
+      "cfd_formats/starccm_reader.py",
+      "contract.py",
+      "elmer.py",
+      "fenics/__init__.py",
+      "fenics/remote.py",
+      "fenics/solver.py",
+      "field_contract.py",
+      "field_export.py",
+      "fluidx3d.py",
+      "formamech_3d.py",
+      "formamech_bridge.py",
+      "formamech_qualification.py",
+      "formamech_workflow.py",
+      "generic_contract.py",
+      "genesis/__init__.py",
+      "genesis/adapter.py",
+      "genesis/runner.py",
+      "genesis/scene_builder.py",
+      "geotaichi.py",
+      "jaxfluids.py",
+      "lsdyna.py",
+      "lsdyna_viz.py",
+      "matlab/__init__.py",
+      "matlab/engine.py",
+      "matlab/field_reader.py",
+      "matlab/mat_io.py",
+      "matlab/runner.py",
+      "mbdyn.py",
+      "mesh_export.py",
+      "mesh_import.py",
+      "modelica/__init__.py",
+      "modelica/fmi_compat.py",
+      "modelica/fmi_runner.py",
+      "modelica/fmu_export.py",
+      "modelica/fmu_inspect.py",
+      "modelica/om_runner.py",
+      "modelica/omc.py",
+      "modelica/result_reader.py",
+      "modelica/sweep.py",
+      "moose.py",
+      "mujoco/__init__.py",
+      "mujoco/adapter.py",
+      "mujoco/batch.py",
+      "mujoco/loader.py",
+      "mujoco/mjx_backend.py",
+      "mujoco/robot_backend.py",
+      "mujoco/runner.py",
+      "mujoco/trajectory.py",
+      "mujoco/validation.py",
+      "native_ingest.py",
+      "newton_physics/__init__.py",
+      "newton_physics/runner.py",
+      "newton_physics/scene.py",
+      "newton_physics/validation.py",
+      "openfoam/__init__.py",
+      "openfoam/ascii_surface_flux.py",
+      "openfoam/binary_reader.py",
+      "openfoam/campaign.py",
+      "openfoam/case_builder.py",
+      "openfoam/case_root.py",
+      "openfoam/conservation_evidence.py",
+      "openfoam/conservation_pipeline.py",
+      "openfoam/environment.py",
+      "openfoam/export_bundle.py",
+      "openfoam/family.py",
+      "openfoam/field_reader.py",
+      "openfoam/flux_csv_exporter.py",
+      "openfoam/flux_export_contract.py",
+      "openfoam/flux_extraction_plan.py",
+      "openfoam/industrial.py",
+      "openfoam/mesh_reader.py",
+      "openfoam/runner.py",
+      "openfoam/sampling.py",
+      "openfoam/splash_packer.py",
+      "openradioss/__init__.py",
+      "openradioss/deck.py",
+      "openradioss/log_reader.py",
+      "openradioss/runner.py",
+      "openradioss/vtk_reader.py",
+      "pict/__init__.py",
+      "pict/case.py",
+      "pict/local_solver.py",
+      "pict/runner.py",
+      "pict/validation.py",
+      "su2.py",
+      "turbodesigner/__init__.py",
+      "turbodesigner/bridge.py",
+      "worldparticle/__init__.py",
+      "worldparticle/adapter.py"
+    ],
+    "backends": [
+      {
+        "class": "OpenFOAMBackend",
+        "kind": "openfoam",
+        "summary": "OpenFOAM: a case directory, the mesh command, the solver, the log.",
+        "licence_requirement": "none: OpenFOAM is free software (GPL)"
+      },
+      {
+        "class": "CalculiXBackend",
+        "kind": "calculix",
+        "summary": "Implicit structural FEM through ``ccx``: the native binary when it is on ``PATH``, else the bundled Debian image.",
+        "licence_requirement": "none: CalculiX is free software (GPL); the bundled image carries Debian's calculix-ccx"
+      },
+      {
+        "class": "SolidFEMBackend",
+        "kind": "solid-fem",
+        "summary": "3-D linear elasticity in-process (``numerical_solvers.solid_fem``: 8-node hexahedra with incompatible modes, the",
+        "licence_requirement": "none: the element is our own implementation"
+      },
+      {
+        "class": "FEniCSxBackend",
+        "kind": "fenicsx",
+        "summary": "Plane elasticity and steady conduction through ``numerical_solvers.fenics_bridge`` (DOLFINx, or legacy FEniCS",
+        "licence_requirement": "none: FEniCS is free software (LGPL)"
+      },
+      {
+        "class": "AnsysFluentBackend",
+        "kind": "ansys-fluent",
+        "summary": "ANSYS Fluent in batch mode: a journal from the neutral case, ``fluent <precision> -g -i run.jou``.",
+        "licence_requirement": ""
+      },
+      {
+        "class": "MatlabBackend",
+        "kind": "matlab",
+        "summary": "MATLAB in ``-batch`` mode: the neutral case is a script (or a function call with its arguments), the results are",
+        "licence_requirement": "checked by the launcher at start (a checkout failure appears in the run's log)"
+      },
+      {
+        "class": "SU2Backend",
+        "kind": "su2",
+        "summary": "Inviscid compressible flow (Euler, Roe) through the SU2 suite, judged against thin-airfoil theory.",
+        "licence_requirement": "none: SU2 is LGPL-2.1"
+      },
+      {
+        "class": "MBDynBackend",
+        "kind": "mbdyn",
+        "summary": "Rigid-body dynamics through MBDyn, judged by the **exact** period of a pendulum.",
+        "licence_requirement": "none: MBDyn is GPL-2.0+"
+      },
+      {
+        "class": "ElmerBackend",
+        "kind": "elmer",
+        "summary": "Multiphysics FEM through Elmer: the ``.sif`` and the mesh written from the neutral case, the profile read back.",
+        "licence_requirement": "none: Elmer is free software (GPL)"
+      },
+      {
+        "class": "MooseBackend",
+        "kind": "moose",
+        "summary": "Steady heat conduction through a MOOSE app: the ``.i`` written from the neutral case, the postprocessors read",
+        "licence_requirement": "none: MOOSE is free software (LGPL-2.1)"
+      }
+    ],
+    "adapters": {
+      "elmer": {
+        "module": "pinneapple_simulation.external_solvers.elmer",
+        "registered_in_contract": true
+      },
+      "fluidx3d": {
+        "module": "pinneapple_simulation.external_solvers.fluidx3d",
+        "registered_in_contract": false
+      },
+      "formamech_3d": {
+        "module": "pinneapple_simulation.external_solvers.formamech_3d",
+        "registered_in_contract": false
+      },
+      "formamech_bridge": {
+        "module": "pinneapple_simulation.external_solvers.formamech_bridge",
+        "registered_in_contract": false
+      },
+      "formamech_qualification": {
+        "module": "pinneapple_simulation.external_solvers.formamech_qualification",
+        "registered_in_contract": false
+      },
+      "formamech_workflow": {
+        "module": "pinneapple_simulation.external_solvers.formamech_workflow",
+        "registered_in_contract": false
+      },
+      "geotaichi": {
+        "module": "pinneapple_simulation.external_solvers.geotaichi",
+        "registered_in_contract": false
+      },
+      "jaxfluids": {
+        "module": "pinneapple_simulation.external_solvers.jaxfluids",
+        "registered_in_contract": false
+      },
+      "lsdyna": {
+        "module": "pinneapple_simulation.external_solvers.lsdyna",
+        "registered_in_contract": false
+      },
+      "lsdyna_viz": {
+        "module": "pinneapple_simulation.external_solvers.lsdyna_viz",
+        "registered_in_contract": false
+      },
+      "mbdyn": {
+        "module": "pinneapple_simulation.external_solvers.mbdyn",
+        "registered_in_contract": true
+      },
+      "moose": {
+        "module": "pinneapple_simulation.external_solvers.moose",
+        "registered_in_contract": true
+      },
+      "su2": {
+        "module": "pinneapple_simulation.external_solvers.su2",
+        "registered_in_contract": true
+      }
+    },
+    "registered_kinds": [
+      "ansys-fluent",
+      "calculix",
+      "elmer",
+      "fenicsx",
+      "matlab",
+      "mbdyn",
+      "moose",
+      "openfoam",
+      "solid-fem",
+      "su2"
+    ]
+  },
+  "models": [
+    {
+      "id": "vista_ssa",
+      "name": "VISTA-SSA",
+      "kind": "model",
+      "domain": "space",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/RocketNeurons/VISTA-SSA",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "geopt",
+      "name": "GeoPT",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "MIT (weights and downstream data); code has no license",
+      "commercial": "unverified",
+      "url": "https://github.com/Physics-Scaling/GeoPT",
+      "rating": "product",
+      "hf_repo": [
+        "GeoPT/GeoPT_Pretrained_Models",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "ab_upt",
+      "name": "AB-UPT",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "CC-BY-NC-4.0 (weights); Noether framework ENPL (non-production)",
+      "commercial": "no",
+      "url": "https://github.com/Emmi-AI/anchored-branched-universal-physics-transformers",
+      "rating": "reference",
+      "hf_repo": [
+        "EmmiAI/AB-UPT",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "dpot",
+      "name": "DPOT",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "Apache-2.0 (HF weights)",
+      "commercial": "yes",
+      "url": "https://huggingface.co/hzk17/DPOT",
+      "rating": "use_now",
+      "hf_repo": [
+        "hzk17/DPOT",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "transolver",
+      "name": "Transolver",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/thuml/Transolver",
+      "rating": "product",
+      "tags": []
+    },
+    {
+      "id": "domino",
+      "name": "DoMINO",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "Apache-2.0 (code in PhysicsNeMo); checkpoint under NVIDIA Community Model License",
+      "commercial": "yes",
+      "url": "https://github.com/NVIDIA/physicsnemo",
+      "rating": "product",
+      "tags": []
+    },
+    {
+      "id": "meshgraphnet",
+      "name": "MeshGraphNet",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "Apache-2.0",
+      "commercial": "yes",
+      "url": "https://github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets",
+      "rating": "use_now",
+      "tags": []
+    },
+    {
+      "id": "oformer",
+      "name": "OFormer",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/BaratiLab/OFormer",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "disco",
+      "name": "DISCO (neural operator splitting)",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/LouisSerrano/neural-operator-splitting",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "hyena_no",
+      "name": "Hyena Neural Operator",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "none (no LICENSE file)",
+      "commercial": "unverified",
+      "url": "https://github.com/Saupatil07/Hyena-Neural-Operator",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "rno",
+      "name": "RNO (Radon Neural Operator)",
+      "kind": "model",
+      "domain": "porous_media",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://huggingface.co/OneScience-Group/RNO",
+      "rating": "reference",
+      "hf_repo": [
+        "OneScience-Group/RNO",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "multigrid_no",
+      "name": "Physics-informed multi-grid neural operator",
+      "kind": "model",
+      "domain": "porous_media",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/SuihongSong/Physics-informed_multi-grid_neural_operator",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "deq_no",
+      "name": "DEQ Neural Operators",
+      "kind": "model",
+      "domain": "pde",
+      "license": "none (no LICENSE file)",
+      "commercial": "unverified",
+      "url": "https://github.com/risteskilab/deq-neural-operators",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "pfem",
+      "name": "PFEM (pretrained FEM)",
+      "kind": "model",
+      "domain": "structural",
+      "license": "none (no LICENSE file)",
+      "commercial": "unverified",
+      "url": "https://github.com/yizheng-wang/PFEM",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "fen",
+      "name": "Finite Element Networks",
+      "kind": "model",
+      "domain": "structural",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/martenlienen/finite-element-networks",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "realpdebench_models",
+      "name": "RealPDEBench models",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "CC-BY-4.0",
+      "commercial": "yes",
+      "url": "https://huggingface.co/AI4Science-WestlakeU/RealPDEBench-models",
+      "rating": "reference",
+      "hf_repo": [
+        "AI4Science-WestlakeU/RealPDEBench-models",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "lgno",
+      "name": "LGNO",
+      "kind": "model",
+      "domain": "conservation_laws",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/shanxue-w/ConservationLaws",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "pinto_kovasznay",
+      "name": "PINTO (Kovasznay flow)",
+      "kind": "model",
+      "domain": "cfd",
+      "license": "other (source repo unlicensed)",
+      "commercial": "unverified",
+      "url": "https://huggingface.co/OneScience-Group/PINTO-Kovasznay-Flow",
+      "rating": "reference",
+      "hf_repo": [
+        "OneScience-Group/PINTO-Kovasznay-Flow",
+        "model"
+      ],
+      "tags": []
+    },
+    {
+      "id": "mantle_convection_no",
+      "name": "Mantle convection neural operators",
+      "kind": "model",
+      "domain": "earth",
+      "license": "CC-BY-4.0",
+      "commercial": "yes",
+      "url": "https://data.caltech.edu/records/mx664-fpw98",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "mace",
+      "name": "MACE",
+      "kind": "model",
+      "domain": "materials",
+      "license": "NOASSERTION (API); README badge MIT",
+      "commercial": "unverified",
+      "url": "https://github.com/ACEsuit/mace",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "aimnet2",
+      "name": "AIMNet2",
+      "kind": "model",
+      "domain": "materials",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/isayevlab/aimnetcentral",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "sevennet",
+      "name": "SevenNet",
+      "kind": "model",
+      "domain": "materials",
+      "license": "MIT",
+      "commercial": "yes",
+      "url": "https://github.com/MDIL-SNU/SevenNet",
+      "rating": "skip",
+      "tags": []
+    }
+  ],
+  "datasets": [
+    {
+      "id": "pdebench",
+      "name": "PDEBench",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-4.0 (data), MIT (code)",
+      "commercial": "yes",
+      "url": "https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986",
+      "rating": "use_now",
+      "tags": [
+        "benchmark",
+        "fno"
+      ]
+    },
+    {
+      "id": "airfrans",
+      "name": "AirfRANS",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "ODbL-1.0 (data), MIT (code)",
+      "commercial": "yes",
+      "url": "https://airfrans.readthedocs.io/",
+      "rating": "use_now",
+      "tags": [
+        "openfoam",
+        "rans",
+        "airfoil"
+      ]
+    },
+    {
+      "id": "flowbench",
+      "name": "FlowBench",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-NC-4.0",
+      "commercial": "no",
+      "url": "https://huggingface.co/datasets/BGLab/FlowBench",
+      "rating": "reference",
+      "hf_repo": [
+        "BGLab/FlowBench",
+        "dataset"
+      ],
+      "tags": []
+    },
+    {
+      "id": "blastnet",
+      "name": "BLASTNet",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-NC-SA-4.0 (data)",
+      "commercial": "no",
+      "url": "https://blastnet.github.io/",
+      "rating": "reference",
+      "tags": [
+        "combustion",
+        "turbulence"
+      ]
+    },
+    {
+      "id": "capsule_aeroheating",
+      "name": "Capsule aeroheating (Bijective Systems)",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-4.0 (data), Apache-2.0 (bijective-gamut reader)",
+      "commercial": "yes",
+      "url": "https://huggingface.co/datasets/bijective/capsule-aeroheating",
+      "rating": "use_now",
+      "hf_repo": [
+        "bijective/capsule-aeroheating",
+        "dataset"
+      ],
+      "tags": [
+        "multi-fidelity",
+        "hypersonic",
+        "aeroheating",
+        "reentry",
+        "eilmer"
+      ]
+    },
+    {
+      "id": "the_well",
+      "name": "The Well",
+      "kind": "dataset",
+      "domain": "multiphysics",
+      "license": "CC-BY-4.0 (data on HF), BSD-3-Clause (code)",
+      "commercial": "yes",
+      "url": "https://github.com/PolymathicAI/the_well",
+      "rating": "use_now",
+      "tags": []
+    },
+    {
+      "id": "realpdebench",
+      "name": "RealPDEBench",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-NC-4.0 (data); CC-BY-4.0 (models)",
+      "commercial": "no",
+      "url": "https://realpdebench.westlake.edu.cn/",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "meshgraphnets_data",
+      "name": "MeshGraphNets datasets",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "Apache-2.0 (repo); data license not declared",
+      "commercial": "unverified",
+      "url": "https://github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets",
+      "rating": "use_now",
+      "tags": [
+        "gnn"
+      ]
+    },
+    {
+      "id": "drivaernet",
+      "name": "DrivAerNet / DrivAerNet++",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-NC-4.0 (data), MIT (code)",
+      "commercial": "no",
+      "url": "https://github.com/Mohamedelrefaie/DrivAerNet",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "drivaerml",
+      "name": "DrivAerML",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "CC-BY-SA-4.0",
+      "commercial": "yes",
+      "url": "https://huggingface.co/datasets/neashton/drivaerml",
+      "rating": "product",
+      "hf_repo": [
+        "neashton/drivaerml",
+        "dataset"
+      ],
+      "tags": []
+    },
+    {
+      "id": "plaid_airfrans",
+      "name": "PLAID AirfRANS (original / clipped / remeshed)",
+      "kind": "dataset",
+      "domain": "cfd",
+      "license": "ODbL-1.0",
+      "commercial": "yes",
+      "url": "https://huggingface.co/datasets/PLAID-datasets/AirfRANS_original",
+      "rating": "use_now",
+      "hf_repo": [
+        "PLAID-datasets/AirfRANS_original",
+        "dataset"
+      ],
+      "tags": [
+        "plaid"
+      ]
+    },
+    {
+      "id": "pressnet",
+      "name": "PressNet",
+      "kind": "dataset",
+      "domain": "structural",
+      "license": "none (no LICENSE file)",
+      "commercial": "unverified",
+      "url": "https://github.com/AnK-Accelerated-Komputing/PressNet",
+      "rating": "reference",
+      "tags": []
+    },
+    {
+      "id": "mechanical_mnist",
+      "name": "Mechanical MNIST",
+      "kind": "dataset",
+      "domain": "structural",
+      "license": "CC-BY-SA-3.0 (data), MIT (code)",
+      "commercial": "yes",
+      "url": "https://github.com/elejeune11/Mechanical-MNIST",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "materials_project",
+      "name": "Materials Project",
+      "kind": "dataset",
+      "domain": "materials",
+      "license": "CC-BY-4.0",
+      "commercial": "yes",
+      "url": "https://materialsproject.org/",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "oqmd",
+      "name": "OQMD",
+      "kind": "dataset",
+      "domain": "materials",
+      "license": "CC-BY-4.0",
+      "commercial": "yes",
+      "url": "https://oqmd.org/",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "open_catalyst",
+      "name": "Open Catalyst (OC20/OC22)",
+      "kind": "dataset",
+      "domain": "materials",
+      "license": "not declared on the home page",
+      "commercial": "unverified",
+      "url": "https://opencatalystproject.org/",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "era5",
+      "name": "ERA5",
+      "kind": "dataset",
+      "domain": "earth",
+      "license": "Copernicus licence (CC-BY since 2025-07)",
+      "commercial": "yes",
+      "url": "https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5",
+      "rating": "skip",
+      "tags": []
+    },
+    {
+      "id": "usgs_earthquakes",
+      "name": "USGS Earthquake Catalog",
+      "kind": "dataset",
+      "domain": "earth",
+      "license": "public domain",
+      "commercial": "yes",
+      "url": "https://earthquake.usgs.gov/earthquakes/search/",
+      "rating": "skip",
+      "tags": []
+    }
+  ],
+  "summary": {
+    "extras": 64,
+    "direct_core": 13,
+    "declared_names": 109,
+    "installed_direct": 25,
+    "installed_transitive": 47,
+    "solver_backends": 10,
+    "solver_modules": 118,
+    "models": 22,
+    "datasets": 18
+  }
+}

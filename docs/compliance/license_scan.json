@@ -1,0 +1,3554 @@
+{
+  "schema": "pinneapple.license_scan/1",
+  "generated_at": "2026-12-15T13:18:57+00:00",
+  "tool": {
+    "name": "scancode-toolkit",
+    "version": "33.0.0",
+    "options": {
+      "input": [
+        "apps"
+      ],
+      "--ignore": [
+        "*.png",
+        "*.jpg",
+        "*.jpeg",
+        "*.gif",
+        "*.svg",
+        "*.ico",
+        "*.webp",
+        "*.ttf",
+        "*.otf",
+        "*.woff",
+        "*.woff2",
+        "*.glb",
+        "*.gltf",
+        "*.stl",
+        "*.obj",
+        "*.ply",
+        "*.vtk",
+        "*.vtp",
+        "*.vtu",
+        "*.frd",
+        "*.inp",
+        "*.msh",
+        "*.h5",
+        "*.hdf5",
+        "*.nc",
+        "*.npz",
+        "*.npy",
+        "*.pt",
+        "*.pth",
+        "*.ckpt",
+        "*.onnx",
+        "*.pkl",
+        "*.joblib",
+        "*.parquet",
+        "*.feather",
+        "*.zarr",
+        "*.zip",
+        "*.tar",
+        "*.tgz",
+        "*.gz",
+        "*.bz2",
+        "*.xz",
+        "*.whl",
+        "*.egg",
+        "*.pdf",
+        "*.mp4",
+        "*.mov",
+        "*.webm",
+        "*.ipynb",
+        "*.db",
+        "*.sqlite",
+        "*.sqlite3",
+        "*.so",
+        "*.dylib",
+        "*.dll",
+        "*.exe",
+        "*.bin",
+        "*.pyc",
+        "*.o",
+        "*.a",
+        "*.dat",
+        "*.csv",
+        "*.tsv",
+        "*lock.json",
+        "*lock.yaml",
+        "*/__pycache__/*",
+        "*/node_modules/*",
+        "*/dist/*",
+        "*/build/*",
+        "*/.git/*"
+      ],
+      "--json-pp": "/Users/yanbarros/Documents/GitHub/compliance-runs/dirscan/apps.json",
+      "--license": true,
+      "--processes": 1,
+      "--strip-root": true,
+      "--timeout": "60.0"
+    }
+  },
+  "scope": {
+    "scanned_files": 7221,
+    "files_with_detections": 288,
+    "filter": {
+      "min_relevance": 80,
+      "min_matched_length": 10,
+      "note": "bare-word and short keyword matches are counted apart, not as findings"
+    }
+  },
+  "summary": {
+    "findings": 164,
+    "by_category": {
+      "permissive": 140,
+      "unknown": 10,
+      "weak-copyleft": 7,
+      "strong-copyleft": 3,
+      "public-domain": 3,
+      "network-copyleft": 1
+    },
+    "by_verdict": {
+      "allowed": 143,
+      "waived": 21
+    },
+    "licences": {
+      "Apache-2.0": 84,
+      "CC-BY-4.0": 54,
+      "BSD-2-Clause": 8,
+      "LicenseRef-scancode-warranty-disclaimer": 8,
+      "CC0-1.0": 6,
+      "LGPL-3.0-or-later": 3,
+      "MIT": 3,
+      "CC-BY-SA-4.0": 2,
+      "GPL-2.0-or-later": 2,
+      "BSD-4-Clause": 1,
+      "EPL-2.0": 1,
+      "BSD-3-Clause": 1,
+      "LicenseRef-scancode-fpdf": 1,
+      "LicenseRef-scancode-other-permissive": 1,
+      "LGPL-2.1-only": 1,
+      "LicenseRef-scancode-public-domain": 1,
+      "GPL-2.0-only": 1,
+      "AGPL-3.0-only": 1,
+      "LGPL-3.0-only": 1
+    },
+    "keyword_only_detections": 735,
+    "keyword_only_by_category": {
+      "permissive": 338,
+      "proprietary": 105,
+      "non-commercial": 62,
+      "unknown": 94,
+      "weak-copyleft": 42,
+      "public-domain": 39,
+      "strong-copyleft": 42,
+      "network-copyleft": 10,
+      "commercial-restriction": 3
+    },
+    "blocked": 0,
+    "review": 0,
+    "waived": 21
+  },
+  "findings": [
+    {
+      "path": "apps/governed_card/governed_card/api.py",
+      "start_line": 84,
+      "end_line": 84,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/helio_tfc/requirements.txt",
+      "start_line": 6,
+      "end_line": 6,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/observatory/README.md",
+      "start_line": 138,
+      "end_line": 138,
+      "scancode_expression": "cc-by-4.0 AND gpl-1.0-plus",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/observatory/observatory/static/ai.js",
+      "start_line": 80,
+      "end_line": 80,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/pinn_arena/README.md",
+      "start_line": 46,
+      "end_line": 46,
+      "scancode_expression": "apache-2.0 AND gpl-3.0 AND bsd-new AND cc-by-nc-sa-4.0 AND lgpl-2.1 AND bsd-simplified AND agpl-3.0 AND lgpl-3.0 AND proprietary-license",
+      "licence_expression": "Apache-2.0 AND BSD-2-Clause",
+      "licences": [
+        "Apache-2.0",
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/playground/README.md",
+      "start_line": 39,
+      "end_line": 39,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/playground/site/index.html",
+      "start_line": 71,
+      "end_line": 71,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_cantilever_ok.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_elements_without_section.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_frequency_inconsistent_units.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_heat_missing_conductivity.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_inverted_element.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_static_no_supports.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "apps/simulation_preflight/examples/solver_logs/calculix_undefined_node_set.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Captured CalculiX stdout used as an example of a solver run. The matched text is CalculiX's own 'ABSOLUTELY NO WARRANTY' banner; it is output data, not code of this repository, and CalculiX stays a separate GPL executable (docs/licensing.md).",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "benchmarks/_out/real_rans/model/card.json",
+      "start_line": 30,
+      "end_line": 30,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "benchmarks/_out/real_rans_big/model/card.json",
+      "start_line": 30,
+      "end_line": 30,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "benchmarks/industrial/pi_deepwflo/README.md",
+      "start_line": 10,
+      "end_line": 10,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "benchmarks/industrial/pi_deepwflo/RESULTS_PLANAR_ABLATION.md",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "benchmarks/industrial/windsorml_drag/MODEL_CARD.md",
+      "start_line": 42,
+      "end_line": 42,
+      "scancode_expression": "cc-by-sa-4.0",
+      "licence_expression": "CC-BY-SA-4.0",
+      "licences": [
+        "CC-BY-SA-4.0"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 13,
+        "rule_identifier": "cc-by-sa-4.0_59.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Model card citing the licence and attribution of the external WindsorML dataset; it is a citation, not a licence of this repository's file.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_analysis/uncertainty/reachability.py",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_analysis/validation/field_metrics.py",
+      "start_line": 33,
+      "end_line": 33,
+      "scancode_expression": "bsd-simplified",
+      "licence_expression": "BSD-2-Clause",
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-2-clause_for_bsd-simplified.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_analysis/verification/geometry_ood_guardrail.py",
+      "start_line": 25,
+      "end_line": 25,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/external/models_data.py",
+      "start_line": 294,
+      "end_line": 294,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/external/models_data.py",
+      "start_line": 362,
+      "end_line": 362,
+      "scancode_expression": "apache-2.0 AND cc-by-nc-4.0 AND cc-by-nc-sa-4.0 AND proprietary-license",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/external/models_data.py",
+      "start_line": 1028,
+      "end_line": 1028,
+      "scancode_expression": "bsd-simplified",
+      "licence_expression": "BSD-2-Clause",
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-2-clause_for_bsd-simplified.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/external/models_data.py",
+      "start_line": 1105,
+      "end_line": 1105,
+      "scancode_expression": "cc-by-4.0 AND apache-2.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/external/runners/materials2_and_misc.py",
+      "start_line": 30,
+      "end_line": 30,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_arena/fluidsbench/contract.py",
+      "start_line": 16,
+      "end_line": 16,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_autolab/study/dataset.py",
+      "start_line": 80,
+      "end_line": 80,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_blender/step_extension/blender_manifest.toml",
+      "start_line": 14,
+      "end_line": 14,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/methods.py",
+      "start_line": 288,
+      "end_line": 288,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/methods.py",
+      "start_line": 311,
+      "end_line": 311,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/resources.py",
+      "start_line": 77,
+      "end_line": 77,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/resources.py",
+      "start_line": 106,
+      "end_line": 106,
+      "scancode_expression": "cc-by-4.0 AND apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/resources.py",
+      "start_line": 127,
+      "end_line": 127,
+      "scancode_expression": "cc-by-4.0 AND cc-by-nc-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/resources.py",
+      "start_line": 401,
+      "end_line": 401,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/resources.py",
+      "start_line": 429,
+      "end_line": 429,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 345,
+      "end_line": 345,
+      "scancode_expression": "gpl-2.0 AND bsd-original AND bsd-new",
+      "licence_expression": "BSD-4-Clause",
+      "licences": [
+        "BSD-4-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-4-clause_for_bsd-original.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 417,
+      "end_line": 417,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 423,
+      "end_line": 423,
+      "scancode_expression": "gpl-3.0-plus AND gpl-1.0-plus AND gpl-3.0 AND lgpl-3.0-plus AND apache-2.0",
+      "licence_expression": "Apache-2.0 AND LGPL-3.0-or-later",
+      "licences": [
+        "Apache-2.0",
+        "LGPL-3.0-or-later"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 12,
+        "rule_identifier": "lgpl-3.0-plus_required_phrase_1.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Catalog metadata: the matched line is the 'license' field of a third-party solver entry (REBOUND GPL-3.0-or-later, Blender GPL-2.0-or-later). These are declarations about external components, not copyleft code copied into the repository.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 658,
+      "end_line": 658,
+      "scancode_expression": "bsd-new AND epl-2.0 AND mit AND apache-2.0",
+      "licence_expression": "EPL-2.0",
+      "licences": [
+        "EPL-2.0"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 90.0,
+        "rule_relevance": 90,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_epl-2.0_for_epl-2.0.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Catalog metadata: the matched line is the 'license' field of a third-party solver entry (REBOUND GPL-3.0-or-later, Blender GPL-2.0-or-later). These are declarations about external components, not copyleft code copied into the repository.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 765,
+      "end_line": 765,
+      "scancode_expression": "gpl-1.0-plus AND gpl-2.0 AND gpl-2.0-plus AND bsd-new",
+      "licence_expression": "GPL-2.0-or-later",
+      "licences": [
+        "GPL-2.0-or-later"
+      ],
+      "category": "strong-copyleft",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 8,
+        "rule_identifier": "spdx-license-identifier-gpl_2_0_plus-ac040f3a5f7f1722ffdfea0a8fdb8084bbceb772"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Catalog metadata: the matched line is the 'license' field of a third-party solver entry (REBOUND GPL-3.0-or-later, Blender GPL-2.0-or-later). These are declarations about external components, not copyleft code copied into the repository.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_catalog/stages.py",
+      "start_line": 801,
+      "end_line": 801,
+      "scancode_expression": "apache-2.0 AND zlib AND lgpl-2.0-plus",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/aerozoo.py",
+      "start_line": 1,
+      "end_line": 1,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/ashton/physicsnemo_models.py",
+      "start_line": 52,
+      "end_line": 52,
+      "scancode_expression": "apache-2.0 AND cc-by-sa-3.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/dataindex.py",
+      "start_line": 134,
+      "end_line": 134,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/dataindex.py",
+      "start_line": 146,
+      "end_line": 146,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/datasets/capsule_aeroheating.py",
+      "start_line": 58,
+      "end_line": 58,
+      "scancode_expression": "apache-2.0 AND cc-by-4.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/datasets/catalog.py",
+      "start_line": 191,
+      "end_line": 191,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/datasets/external_sources.py",
+      "start_line": 1156,
+      "end_line": 1156,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/datasets/external_sources.py",
+      "start_line": 1303,
+      "end_line": 1303,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/datasets/pdebench.py",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_data/registry.py",
+      "start_line": 144,
+      "end_line": 144,
+      "scancode_expression": "public-domain AND (apache-2.0 OR mit) AND (mit AND bsd-new) AND cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_design/geometry/brep/__init__.py",
+      "start_line": 8,
+      "end_line": 8,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_design/geometry/gen/cadquery_advanced.py",
+      "start_line": 19,
+      "end_line": 19,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_design/geometry/ops/curvature.py",
+      "start_line": 24,
+      "end_line": 24,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/experiment_card.py",
+      "start_line": 55,
+      "end_line": 55,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/experiment_card.py",
+      "start_line": 182,
+      "end_line": 182,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/model_card.py",
+      "start_line": 65,
+      "end_line": 65,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/verified_card.py",
+      "start_line": 48,
+      "end_line": 48,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/zoo/_catalog.py",
+      "start_line": 553,
+      "end_line": 553,
+      "scancode_expression": "cc-by-4.0 AND apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/zoo/hub_cards.py",
+      "start_line": 312,
+      "end_line": 312,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_hub/zoo/manifest.json",
+      "start_line": 1587,
+      "end_line": 1587,
+      "scancode_expression": "cc-by-4.0 AND apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_intent/field.py",
+      "start_line": 92,
+      "end_line": 92,
+      "scancode_expression": "cc0-1.0",
+      "licence_expression": "CC0-1.0",
+      "licences": [
+        "CC0-1.0"
+      ],
+      "category": "public-domain",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_cc0-1.0_for_cc0-1.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_lab/showcase.py",
+      "start_line": 62,
+      "end_line": 62,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_lab/showcase.py",
+      "start_line": 68,
+      "end_line": 68,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_neural/lpm_families_solver.py",
+      "start_line": 1389,
+      "end_line": 1389,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_neural/lpm_families_solver.py",
+      "start_line": 1403,
+      "end_line": 1403,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_neural/lpm_real_data.py",
+      "start_line": 124,
+      "end_line": 124,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_neural/lpm_stages/training.py",
+      "start_line": 233,
+      "end_line": 233,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_neural/lpm_stages/training.py",
+      "start_line": 354,
+      "end_line": 354,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/astro/conditions.py",
+      "start_line": 1,
+      "end_line": 1,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/astro/conditions.py",
+      "start_line": 65,
+      "end_line": 65,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/astro/conditions.py",
+      "start_line": 89,
+      "end_line": 89,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/astro/conditions.py",
+      "start_line": 98,
+      "end_line": 98,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/astro/data/README.md",
+      "start_line": 20,
+      "end_line": 36,
+      "scancode_expression": "bsd-new AND mit AND fpdf AND other-permissive",
+      "licence_expression": "BSD-3-Clause AND LicenseRef-scancode-fpdf AND LicenseRef-scancode-other-permissive",
+      "licences": [
+        "BSD-3-Clause",
+        "LicenseRef-scancode-fpdf",
+        "LicenseRef-scancode-other-permissive"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 216,
+        "rule_identifier": "bsd-new_105.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Documentation of the licence of a public astronomy data source; the text is quoted to tell the reader the data's terms, not to licence this file.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_physics/pde_environment/presets/astroml_bridge.py",
+      "start_line": 3,
+      "end_line": 3,
+      "scancode_expression": "bsd-simplified",
+      "licence_expression": "BSD-2-Clause",
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-2-clause_for_bsd-simplified.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/pretrained.py",
+      "start_line": 138,
+      "end_line": 138,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_physics/symbolic_pde/gradient_backends.py",
+      "start_line": 5,
+      "end_line": 5,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_security/batadal.py",
+      "start_line": 17,
+      "end_line": 18,
+      "scancode_expression": "cc-by-sa-4.0 WITH generic-exception AND cc-by-4.0",
+      "licence_expression": "CC-BY-SA-4.0 WITH LicenseRef-scancode-generic-exception",
+      "licences": [
+        "CC-BY-SA-4.0"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 66.67,
+        "rule_relevance": 100,
+        "matched_length": 14,
+        "rule_identifier": "cc-by-sa-4.0_with_generic-exception_1.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Docstring quoting the BATADAL project's own licence statement so a reader knows the data's terms; the data are downloaded by the user and not committed.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_simulation/accelerated_foam/plugin/pinneWarmStart.C",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "apache-2.0 AND gpl-3.0-plus",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/geometry.py",
+      "start_line": 11,
+      "end_line": 11,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/geometry.py",
+      "start_line": 266,
+      "end_line": 266,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/interop.py",
+      "start_line": 3,
+      "end_line": 3,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/steel.py",
+      "start_line": 6,
+      "end_line": 6,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/steel.py",
+      "start_line": 82,
+      "end_line": 82,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/steel.py",
+      "start_line": 105,
+      "end_line": 105,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/electromagnetics/machines/verification.py",
+      "start_line": 9,
+      "end_line": 9,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/backends.py",
+      "start_line": 1074,
+      "end_line": 1074,
+      "scancode_expression": "gpl-2.0-plus",
+      "licence_expression": "GPL-2.0-or-later",
+      "licences": [
+        "GPL-2.0-or-later"
+      ],
+      "category": "strong-copyleft",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_gpl-2.0+_for_gpl-2.0-plus.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "The matched string is the MBDyn LICENCE requirement text ('none: MBDyn is GPL-2.0+'), a declaration in the solver interface. MBDyn is a separate executable; no GPL code is in this file.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/jaxfluids.py",
+      "start_line": 37,
+      "end_line": 37,
+      "scancode_expression": "gpl-1.0-plus AND apache-2.0 AND gpl-3.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+      "start_line": 16,
+      "end_line": 16,
+      "scancode_expression": "bsd-simplified",
+      "licence_expression": "BSD-2-Clause",
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-2-clause_for_bsd-simplified.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/newton_physics/__init__.py",
+      "start_line": 3,
+      "end_line": 3,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/pict/__init__.py",
+      "start_line": 5,
+      "end_line": 5,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/external_solvers/pict/validation.py",
+      "start_line": 5,
+      "end_line": 5,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/fmi/package.py",
+      "start_line": 131,
+      "end_line": 131,
+      "scancode_expression": "bsd-simplified",
+      "licence_expression": "BSD-2-Clause",
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_bsd-2-clause_for_bsd-simplified.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/numerical_solvers/jax_cfd_solver.py",
+      "start_line": 23,
+      "end_line": 23,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+      "start_line": 48,
+      "end_line": 48,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_simulation/pipelines/airfrans_benchmark/entry.py",
+      "start_line": 356,
+      "end_line": 356,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_studio/tool_reasons.json",
+      "start_line": 339,
+      "end_line": 339,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_systems/time_series/solar_cycle.py",
+      "start_line": 12,
+      "end_line": 12,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_systems/wind/kelmarsh.py",
+      "start_line": 23,
+      "end_line": 23,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_systems/wind/penmanshiel.py",
+      "start_line": 5,
+      "end_line": 5,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/compute_backends/warp_backend.py",
+      "start_line": 3,
+      "end_line": 3,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 3,
+      "end_line": 3,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 10,
+      "end_line": 10,
+      "scancode_expression": "apache-2.0 AND (mit AND bsd-new) AND cc-by-4.0 AND unlicense AND gpl-1.0-plus AND lgpl-2.0-plus AND agpl-3.0-plus",
+      "licence_expression": "Apache-2.0 AND CC-BY-4.0",
+      "licences": [
+        "Apache-2.0",
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 24,
+      "end_line": 24,
+      "scancode_expression": "proprietary-license AND cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 56,
+      "end_line": 56,
+      "scancode_expression": "lgpl-2.0-plus AND agpl-3.0-plus AND gpl-1.0-plus AND lgpl-3.0-plus AND agpl-3.0 AND lgpl-3.0 AND lgpl-2.1-plus AND lgpl-2.1 AND gpl-3.0 AND gpl-2.0",
+      "licence_expression": "LGPL-2.1-only AND LGPL-3.0-or-later",
+      "licences": [
+        "LGPL-2.1-only",
+        "LGPL-3.0-or-later"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 16,
+        "rule_identifier": "lgpl-2.1_required_phrase_2.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Licence-detection table: the strings are regular expressions that recognise licence texts (Unlicense, public domain, CC) in third-party sources. The file is the detector, not licensed content.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 74,
+      "end_line": 74,
+      "scancode_expression": "bsd-simplified AND cc-by-nc-4.0 AND cc-by-4.0 AND cc0-1.0 AND unlicense AND public-domain AND gpl-1.0-plus",
+      "licence_expression": "BSD-2-Clause AND CC-BY-4.0 AND CC0-1.0 AND LicenseRef-scancode-public-domain",
+      "licences": [
+        "BSD-2-Clause",
+        "CC-BY-4.0",
+        "CC0-1.0",
+        "LicenseRef-scancode-public-domain"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 11,
+        "rule_identifier": "public-domain_129.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Licence-detection table: the strings are regular expressions that recognise licence texts (Unlicense, public domain, CC) in third-party sources. The file is the detector, not licensed content.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "pinneapple_tools/rea_bridge/licenses.py",
+      "start_line": 111,
+      "end_line": 111,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/visualization/studio/web/vendor/three/LICENSE",
+      "start_line": 5,
+      "end_line": 21,
+      "scancode_expression": "mit",
+      "licence_expression": "MIT",
+      "licences": [
+        "MIT"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 161,
+        "rule_identifier": "mit.LICENSE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/visualization/studio/web/vendor/three/README.txt",
+      "start_line": 5,
+      "end_line": 21,
+      "scancode_expression": "mit",
+      "licence_expression": "MIT",
+      "licences": [
+        "MIT"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 161,
+        "rule_identifier": "mit.LICENSE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_tools/visualization/studio/web/vendor/three/three.module.min.js",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "mit",
+      "licence_expression": "MIT",
+      "licences": [
+        "MIT"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx-license-identifier-mit-f5be3fda2f20a26515ed3dabedb3804346819bf7"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_twin3d/simready_usd.py",
+      "start_line": 30,
+      "end_line": 30,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_twin3d/simready_usd.py",
+      "start_line": 177,
+      "end_line": 177,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_twin3d/simready_usd.py",
+      "start_line": 267,
+      "end_line": 267,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_twin3d/simready_usd.py",
+      "start_line": 346,
+      "end_line": 346,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/applicability.py",
+      "start_line": 24,
+      "end_line": 24,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/decision.py",
+      "start_line": 12,
+      "end_line": 12,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/evidence_report.py",
+      "start_line": 26,
+      "end_line": 26,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/example_cases.py",
+      "start_line": 66,
+      "end_line": 66,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/execution_log.py",
+      "start_line": 8,
+      "end_line": 8,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/recommend.py",
+      "start_line": 12,
+      "end_line": 12,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "pinneapple_veriphysics/robustness.py",
+      "start_line": 23,
+      "end_line": 23,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/audit_ecosystem.py",
+      "start_line": 57,
+      "end_line": 57,
+      "scancode_expression": "gpl-1.0-plus AND lgpl-2.0-plus AND agpl-3.0-plus AND gpl-2.0-plus AND gpl-3.0 AND lgpl-3.0-plus AND apache-2.0 AND bsd-simplified AND lgpl-3.0",
+      "licence_expression": "Apache-2.0 AND BSD-2-Clause",
+      "licences": [
+        "Apache-2.0",
+        "BSD-2-Clause"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/audit_ecosystem.py",
+      "start_line": 92,
+      "end_line": 92,
+      "scancode_expression": "apache-2.0 AND mit",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/policy.py",
+      "start_line": 145,
+      "end_line": 145,
+      "scancode_expression": "cc-by-sa-4.0 AND cc-by-4.0 AND cc0-1.0 AND apache-2.0 AND bsd-new AND psf-2.0 AND unlicense",
+      "licence_expression": "Apache-2.0 AND CC-BY-4.0 AND CC0-1.0",
+      "licences": [
+        "Apache-2.0",
+        "CC-BY-4.0",
+        "CC0-1.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/policy.py",
+      "start_line": 193,
+      "end_line": 193,
+      "scancode_expression": "cc-by-4.0 AND apache-2.0",
+      "licence_expression": "Apache-2.0 AND CC-BY-4.0",
+      "licences": [
+        "Apache-2.0",
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/sbom.py",
+      "start_line": 80,
+      "end_line": 80,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/compliance/sbom.py",
+      "start_line": 168,
+      "end_line": 168,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/licensing/dependency_licenses.py",
+      "start_line": 10,
+      "end_line": 10,
+      "scancode_expression": "bsd-new AND bsd-zero AND cc0-1.0",
+      "licence_expression": "CC0-1.0",
+      "licences": [
+        "CC0-1.0"
+      ],
+      "category": "public-domain",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_cc0-1.0_for_cc0-1.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/licensing/dependency_licenses.py",
+      "start_line": 20,
+      "end_line": 20,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/reference/examples_output.json",
+      "start_line": 68,
+      "end_line": 68,
+      "scancode_expression": "cc-by-4.0 AND odbl-1.0 AND apache-2.0 AND bsd-new AND cc-by-sa-4.0",
+      "licence_expression": "Apache-2.0 AND CC-BY-4.0",
+      "licences": [
+        "Apache-2.0",
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "scripts/reference/examples_output.json",
+      "start_line": 124,
+      "end_line": 124,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/data/pyleecan/NOTICE",
+      "start_line": 2,
+      "end_line": 3,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 70.0,
+        "rule_relevance": 100,
+        "matched_length": 14,
+        "rule_identifier": "apache-2.0_457.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/fixtures/calculix_contact/fixture.log",
+      "start_line": 5,
+      "end_line": 7,
+      "scancode_expression": "warranty-disclaimer AND gpl-1.0-plus",
+      "licence_expression": "LicenseRef-scancode-warranty-disclaimer",
+      "licences": [
+        "LicenseRef-scancode-warranty-disclaimer"
+      ],
+      "category": "unknown",
+      "verdict": "blocked",
+      "match": {
+        "score": 90.48,
+        "rule_relevance": 100,
+        "matched_length": 19,
+        "rule_identifier": "warranty-disclaimer_1009.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Test fixture holding a captured CalculiX log; the warranty disclaimer is the solver's banner, not a licence of this file.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "tests/pinneapple_catalog/test_stages.py",
+      "start_line": 88,
+      "end_line": 88,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/pinneapple_data/test_dataindex_provenance.py",
+      "start_line": 150,
+      "end_line": 150,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/pinneapple_data/test_dataindex_provenance.py",
+      "start_line": 265,
+      "end_line": 265,
+      "scancode_expression": "cc-by-4.0 AND (mit OR apache-2.0)",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/pinneapple_data/test_schema_bundle.py",
+      "start_line": 260,
+      "end_line": 260,
+      "scancode_expression": "cc0-1.0",
+      "licence_expression": "CC0-1.0",
+      "licences": [
+        "CC0-1.0"
+      ],
+      "category": "public-domain",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_cc0-1.0_for_cc0-1.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/pinneapple_data/test_well_adapter.py",
+      "start_line": 164,
+      "end_line": 164,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_ashton_physicsnemo_baselines.py",
+      "start_line": 175,
+      "end_line": 175,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_ashton_physicsnemo_baselines.py",
+      "start_line": 192,
+      "end_line": 192,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_blender_step_extension.py",
+      "start_line": 28,
+      "end_line": 28,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_compliance_gate.py",
+      "start_line": 54,
+      "end_line": 54,
+      "scancode_expression": "apache-2.0 AND llvm-exception AND gpl-2.0 AND classpath-exception-2.0",
+      "licence_expression": "Apache-2.0 AND GPL-2.0-only",
+      "licences": [
+        "Apache-2.0",
+        "GPL-2.0-only"
+      ],
+      "category": "strong-copyleft",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_gpl-2.0-only_for_gpl-2.0.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Classifier tests: the GPL strings are inputs asserted against the policy classifier; no GPL code is copied or linked.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "tests/test_compliance_gate.py",
+      "start_line": 68,
+      "end_line": 68,
+      "scancode_expression": "gpl-3.0 AND agpl-3.0 AND lgpl-3.0-plus AND proprietary-license AND cc-by-nc-4.0",
+      "licence_expression": "AGPL-3.0-only",
+      "licences": [
+        "AGPL-3.0-only"
+      ],
+      "category": "network-copyleft",
+      "verdict": "blocked",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_agpl-3.0-only_for_agpl-3.0.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Classifier tests: the GPL strings are inputs asserted against the policy classifier; no GPL code is copied or linked.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "tests/test_data_registry.py",
+      "start_line": 123,
+      "end_line": 123,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_flow_public_dataset.py",
+      "start_line": 78,
+      "end_line": 78,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_fluidsbench_adapter.py",
+      "start_line": 4,
+      "end_line": 4,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_fluidsbench_adapter.py",
+      "start_line": 132,
+      "end_line": 132,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_licensing_policy.py",
+      "start_line": 53,
+      "end_line": 53,
+      "scancode_expression": "gpl-3.0 AND agpl-3.0 AND lgpl-2.1-plus AND bsd-new AND bsd-zero AND cc0-1.0 AND mpl-2.0 AND apache-2.0 AND llvm-exception",
+      "licence_expression": "Apache-2.0 AND CC0-1.0",
+      "licences": [
+        "Apache-2.0",
+        "CC0-1.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_cc0-1.0_for_cc0-1.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_lpm_tolerance_scope.py",
+      "start_line": 41,
+      "end_line": 41,
+      "scancode_expression": "proprietary-license AND cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_pretrained_experts.py",
+      "start_line": 69,
+      "end_line": 69,
+      "scancode_expression": "proprietary-license AND apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_pretrained_experts.py",
+      "start_line": 113,
+      "end_line": 113,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_pretrained_experts.py",
+      "start_line": 385,
+      "end_line": 385,
+      "scancode_expression": "apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_rea_bridge.py",
+      "start_line": 51,
+      "end_line": 51,
+      "scancode_expression": "json AND apache-2.0",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_rea_bridge.py",
+      "start_line": 202,
+      "end_line": 202,
+      "scancode_expression": "lgpl-2.0-plus AND gpl-1.0-plus AND gpl-3.0 AND lgpl-3.0",
+      "licence_expression": "LGPL-3.0-only",
+      "licences": [
+        "LGPL-3.0-only"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 10,
+        "rule_identifier": "lgpl-3.0_25.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Test fixtures written into a temporary directory to exercise licence detection (COPYING/LESSER texts); nothing is shipped from the test.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "tests/test_rea_bridge.py",
+      "start_line": 231,
+      "end_line": 233,
+      "scancode_expression": "gpl-1.0-plus AND gpl-3.0 AND unknown-license-reference AND lgpl-2.0-plus AND lgpl-3.0-plus AND lgpl-3.0",
+      "licence_expression": "LGPL-3.0-or-later",
+      "licences": [
+        "LGPL-3.0-or-later"
+      ],
+      "category": "weak-copyleft",
+      "verdict": "review",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 41,
+        "rule_identifier": "lgpl-3.0-plus_116.RULE"
+      },
+      "triaged": true,
+      "triage": {
+        "reason": "Test fixtures written into a temporary directory to exercise licence detection (COPYING/LESSER texts); nothing is shipped from the test.",
+        "approved_by": "compliance review",
+        "date": "2026-12-15"
+      },
+      "effective_verdict": "waived"
+    },
+    {
+      "path": "tests/test_supply_chain_audit.py",
+      "start_line": 136,
+      "end_line": 136,
+      "scancode_expression": "bsd-new AND apache-2.0 AND json",
+      "licence_expression": "Apache-2.0",
+      "licences": [
+        "Apache-2.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 3,
+        "rule_identifier": "spdx_license_id_apache-2.0_for_apache-2.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_twin3d_simready_package.py",
+      "start_line": 431,
+      "end_line": 431,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_twin3d_simready_package.py",
+      "start_line": 445,
+      "end_line": 445,
+      "scancode_expression": "cc-by-4.0 AND (apache-2.0 AND cc-by-4.0) AND cc-by-nc-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_twin3d_simready_package.py",
+      "start_line": 516,
+      "end_line": 516,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_twin3d_simready_package.py",
+      "start_line": 528,
+      "end_line": 528,
+      "scancode_expression": "cc-by-nc-4.0 AND cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_veriphysics_transversal.py",
+      "start_line": 97,
+      "end_line": 97,
+      "scancode_expression": "cc-by-nc-4.0 AND cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    },
+    {
+      "path": "tests/test_veriphysics_transversal.py",
+      "start_line": 102,
+      "end_line": 102,
+      "scancode_expression": "cc-by-4.0",
+      "licence_expression": "CC-BY-4.0",
+      "licences": [
+        "CC-BY-4.0"
+      ],
+      "category": "permissive",
+      "verdict": "allowed",
+      "match": {
+        "score": 100.0,
+        "rule_relevance": 100,
+        "matched_length": 4,
+        "rule_identifier": "spdx_license_id_cc-by-4.0_for_cc-by-4.0.RULE"
+      },
+      "triaged": false,
+      "effective_verdict": "allowed"
+    }
+  ],
+  "compliant": true
+}

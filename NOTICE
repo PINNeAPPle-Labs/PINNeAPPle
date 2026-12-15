@@ -12,8 +12,8 @@ pinneapple_simulation/numerical_solvers/stable_fluids.py
   Apache License 2.0.
 
 pinneapple_simulation/numerical_solvers/etdrk4.py
-  check_finite() follows the blow-up check of VisualPDE (VisualPDE.com by
-  Benjamin Walker, Adam Townsend and Andrew Krause), MIT License.
+  check_finite() follows the blow-up check of VisualPDE (VisualPDE.com,
+  Copyright (c) Benjamin Walker, Adam Townsend and Andrew Krause), MIT License.
 
 pinneapple_analysis/validation/field_metrics.py
   Metric definitions adapted from PDEBench (pdebench/PDEBench),

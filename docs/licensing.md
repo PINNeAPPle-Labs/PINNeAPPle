@@ -102,12 +102,13 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `jaxfluids` | GNU General Public License v3 (GPLv3) |
 | `joblib` | BSD-3-Clause |
 | `juliacall` | MIT License |
+| `lightgbm` | MIT |
 | `matplotlib` | Python Software Foundation License |
 | `meshio` | MIT License |
 | `numpy` | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | `onnx` | Apache-2.0 |
 | `onnxruntime` | MIT License |
-| `pandas` | BSD License |
+| `pandas` | BSD-3-Clause |
 | `pillow` | MIT-CMU |
 | `plotly` | MIT |
 | `psutil` | BSD-3-Clause |
@@ -130,13 +131,15 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `tomli` | MIT |
 | `torch` | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib |
 | `tqdm` | MPL-2.0 AND MIT |
+| `trimesh` | MIT License |
 | `typing-extensions` | PSF-2.0 |
 | `uvicorn` | BSD-3-Clause |
 | `warp-lang` | Apache-2.0 |
 | `xarray` | Apache-2.0 |
+| `xgboost` | Apache-2.0 |
 | `zarr` | MIT |
 
-Not observed yet, because no recording environment has had them installed, so their licence was not read rather than assumed: `CoolProp`, `PyWavelets`, `accelerate`, `argon2-cffi`, `astroML`, `astropy`, `asyncua`, `basyx-python-sdk`, `build`, `cadquery`, `datasets`, `earthaccess`, `emmiai-noether`, `fast-simplification`, `fenics-dolfinx`, `fmpy`, `galpy`, `genesis-world`, `imageio`, `jupyter`, `kafka-python`, `kaleido`, `manifold3d`, `mapbox-earcut`, `mcp`, `miepython`, `mlflow`, `mpi4py`, `mujoco`, `mujoco-mjx`, `mypy`, `newton`, `numba`, `open3d`, `openai`, `optuna`, `paho-mqtt`, `pdfminer.six`, `peft`, `petsc4py`, `pmdarima`, `prefect`, `psycopg`, `pyarrow`, `pymodbus`, `pymsis`, `pytest-cov`, `rerun-sdk`, `sentence-transformers`, `smlibpy`, `statsmodels`, `trame`, `trame-vtk`, `trame-vuetify`, `transformers`, `trimesh`, `twine`, `wandb`, `yt`. Run `python scripts/licensing/supply_chain.py --record` where they are installed.
+Not observed yet, because no recording environment has had them installed, so their licence was not read rather than assumed: `CoolProp`, `PyWavelets`, `accelerate`, `argon2-cffi`, `astroML`, `astropy`, `asyncua`, `basyx-python-sdk`, `build`, `cadquery`, `catboost`, `datasets`, `earthaccess`, `emmiai-noether`, `fast-simplification`, `fenics-dolfinx`, `fmpy`, `genesis-world`, `imageio`, `jupyter`, `kafka-python`, `kaleido`, `manifold3d`, `mapbox-earcut`, `mcp`, `miepython`, `mlflow`, `mpi4py`, `mujoco`, `mujoco-mjx`, `mypy`, `newton`, `numba`, `open3d`, `openai`, `optuna`, `paho-mqtt`, `pdfminer.six`, `peft`, `petsc4py`, `pmdarima`, `prefect`, `psycopg`, `pyarrow`, `pymodbus`, `pymsis`, `pytest-cov`, `rerun-sdk`, `sentence-transformers`, `smlibpy`, `statsmodels`, `trame`, `trame-vtk`, `trame-vuetify`, `transformers`, `twine`, `wandb`, `yt`. Run `python scripts/licensing/supply_chain.py --record` where they are installed.
 <!-- dependency-licences:end -->
 
 ### Why the five that are not in the table are not in it
@@ -163,11 +166,15 @@ A copyleft dependency is a decision, and it is written here before the gate stop
 what the dependency is, why it is acceptable next to an Apache-2.0 package, and what a user inherits.
 
 - `gmsh` — the Gmsh mesher's Python bindings (GPL-2.0-or-later), in the `cfd`, `geometry`, `fitmesh`, `geom` and
-  `all` extras. It is a separate program invoked through its Python module (`gmsh.initialize()` starts a mesher
-  process; nothing of it is linked into, imported by or redistributed with this package's modules), so it does not
-  make the core anything other than Apache-2.0. It is opt-in: a user who does not mesh with Gmsh never installs it.
-  A user who does installs a GPL-2.0+ component and inherits those terms for it. The same applies to `cadquery`
-  (Apache-2.0/LGPL for its OpenCascade dependency), which lives in the same extras.
+  `all` extras. **Re-checked on 2026-12-15:** the bindings load the `libgmsh` shared library into the same Python
+  process when `gmsh.initialize()` is called; the earlier wording here ("a separate program") was not accurate. The
+  facts that keep the core Apache-2.0 are these: no Gmsh code is copied, vendored or redistributed in this
+  repository or its wheel; the import is inside the function that meshes, never at module import, so the base
+  package imports and runs without Gmsh; Gmsh is an opt-in extra the user installs on their own, and a user who does
+  combines it with Gmsh under GPL-2.0+ terms. Because the library is loaded in-process, **no commercial distribution
+  profile or release artifact may install or bundle `gmsh`** — the commercial profile excludes every extra that
+  pulls it, and the compliance gate checks this. The same applies to `cadquery` (Apache-2.0/LGPL for its OpenCascade
+  dependency), which lives in the same extras.
 - `asyncua` — the OPC UA client and server (LGPL-3.0-or-later), in the `twin` and `digital_twin` extras. It is the
   one dependency here that *is* a library rather than a program: `OpcUaTwinServer` publishes a twin on an endpoint and
   `OPCUAStream` polls one, so a user who exports a twin to OPC UA installs it and links it. LGPL is weaker than the
@@ -180,15 +187,17 @@ what the dependency is, why it is acceptable next to an Apache-2.0 package, and 
   alternative was to vendor an OPC UA implementation, which would have put LGPL-derived code inside an Apache-2.0
   package — worse for everyone.
 - `jaxfluids` — the JAX-Fluids compressible solver (GPL-3.0-only), in the `jaxfluids` extra, and **not on PyPI**: the
-  extra installs it from `git+https://github.com/tumaer/JAXFLUIDS.git` at the commit the bridge was measured
-  against. It is a solver program reached through its Python API.
-  `pinneapple_simulation.external_solvers.jaxfluids` imports it inside the function that runs a case — never at module
-  import, so nothing needs it to import the package — hands it two dictionaries of numbers, and reads back the HDF5
-  it writes. None of its source is copied, ported, paraphrased or vendored here, and it is not redistributed in a
-  wheel; the reference the Sod measurement is judged against is this repository's own exact Riemann solution, written
-  here and tested with the GPL package absent, so the acceptance test does not need it. A user who does install it
-  inherits GPL-3.0 for that component, and for nothing else; a user who does not never installs it. The alternative —
-  a differentiable compressible solver written from scratch — was a research project, not an adapter.
+  extra installs it from `git+https://github.com/tumaer/JAXFLUIDS.git` at commit `b9774a1` (the commit the bridge was
+  measured against; the pin is checked by the compliance gate). **Re-checked on 2026-12-15:** the bridge imports the
+  `jaxfluids` Python package inside the function that runs a case — never at module import — so it runs in the same
+  interpreter as the caller, not as a separate executable. What keeps the distribution clean is that no JAX-Fluids
+  source is copied, ported, paraphrased or vendored here and none of it is redistributed in a wheel: the user installs
+  it separately from its own git repository, and by doing so combines it with their copy of PINNeAPPle under GPL-3.0
+  terms for that component. No commercial release artifact may install or bundle the `jaxfluids` extra — the
+  commercial profile blocks it. The reference the Sod measurement is judged against is this repository's own exact
+  Riemann solution, written here and tested with the GPL package absent, so the acceptance test does not need it. A
+  user who does not install it never touches it. The alternative — a differentiable compressible solver written from
+  scratch — was a research project, not an adapter.
 
 ## Using this repository's code elsewhere
 

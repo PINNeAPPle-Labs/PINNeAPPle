@@ -1,0 +1,3372 @@
+{
+  "schema": "pinneapple.third_party_registry/1",
+  "generated_at": "2026-12-15T13:19:23+00:00",
+  "policy": "docs/compliance/POLICY.md",
+  "summary": {
+    "entries": 185,
+    "by_kind": {
+      "dependency": 108,
+      "adapted-code": 4,
+      "implementation": 26,
+      "external-executable": 4,
+      "model": 22,
+      "dataset": 19,
+      "model-weights": 1,
+      "transitive-dependency": 1
+    },
+    "by_commercial": {
+      "blocked": 81,
+      "allowed": 89,
+      "conditional": 15
+    }
+  },
+  "entries": [
+    {
+      "kind": "dependency",
+      "name": "CoolProp",
+      "version": "",
+      "extras": [
+        "potential",
+        "process"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "PyWavelets",
+      "version": "",
+      "extras": [
+        "timeseries"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "accelerate",
+      "version": "",
+      "extras": [
+        "all",
+        "vlm_curation"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "anthropic",
+      "version": "2.14.0",
+      "extras": [
+        "all",
+        "llm"
+      ],
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "argon2-cffi",
+      "version": "",
+      "extras": [
+        "enterprise",
+        "security"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "astroML",
+      "version": "",
+      "extras": [
+        "astroml"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "astropy",
+      "version": "",
+      "extras": [
+        "astro"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "asyncua",
+      "version": "",
+      "extras": [
+        "digital_twin",
+        "twin"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "basyx-python-sdk",
+      "version": "",
+      "extras": [
+        "twin"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "build",
+      "version": "",
+      "extras": [
+        "dev"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "cadquery",
+      "version": "",
+      "extras": [
+        "all",
+        "cad",
+        "cfd",
+        "fitmesh"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "catboost",
+      "version": "",
+      "extras": [
+        "ml"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "extras": [
+        "all",
+        "check",
+        "enterprise",
+        "security"
+      ],
+      "licence": "Apache-2.0 OR BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "datasets",
+      "version": "",
+      "extras": [
+        "finetune"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "earthaccess",
+      "version": "",
+      "extras": [
+        "earthdata"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "emmiai-noether",
+      "version": "",
+      "extras": [
+        "all",
+        "noether"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "fast-simplification",
+      "version": "",
+      "extras": [
+        "all",
+        "geom_simplify"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "fastapi",
+      "version": "0.162.4",
+      "extras": [
+        "all",
+        "enterprise",
+        "flow",
+        "serve",
+        "workbench"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "fenics-dolfinx",
+      "version": "",
+      "extras": [
+        "fenics"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "fmpy",
+      "version": "",
+      "extras": [
+        "all",
+        "fmi"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "galpy",
+      "version": "1.12.1",
+      "extras": [
+        "astro"
+      ],
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "genesis-world",
+      "version": "",
+      "extras": [
+        "all",
+        "genesis"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "gmsh",
+      "version": "4.15.2",
+      "extras": [
+        "all",
+        "cfd",
+        "fitmesh",
+        "geom"
+      ],
+      "licence": "GNU General Public License v2 or later (GPLv2+)",
+      "state": "observed",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "h5py",
+      "version": "3.16.0",
+      "extras": [
+        "cfd",
+        "check",
+        "enterprise",
+        "surrogate"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "httpx",
+      "version": "0.28.1",
+      "extras": [
+        "dev",
+        "flow"
+      ],
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "huggingface_hub",
+      "version": "2.4.0",
+      "extras": [
+        "all",
+        "cfd",
+        "enterprise",
+        "geometry",
+        "hub"
+      ],
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "imageio",
+      "version": "",
+      "extras": [
+        "pyvista"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "ipykernel",
+      "version": "7.4.0",
+      "extras": [
+        "dev"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "jax",
+      "version": "0.10.2",
+      "extras": [
+        "mujoco_mjx"
+      ],
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "jax-cfd",
+      "version": "0.2.1",
+      "extras": [
+        "jax_cfd"
+      ],
+      "licence": "Apache 2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "jaxfluids",
+      "version": "0.2.1",
+      "extras": [
+        "jaxfluids"
+      ],
+      "licence": "GNU General Public License v3 (GPLv3)",
+      "state": "observed",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "joblib",
+      "version": "1.6.0",
+      "extras": [
+        "distributed"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "juliacall",
+      "version": "0.9.36",
+      "extras": [
+        "julia"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "jupyter",
+      "version": "",
+      "extras": [
+        "dev"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "kafka-python",
+      "version": "",
+      "extras": [
+        "all",
+        "digital_twin"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "kaleido",
+      "version": "",
+      "extras": [
+        "viz_interactive"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "lightgbm",
+      "version": "4.7.0",
+      "extras": [
+        "ml"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "manifold3d",
+      "version": "",
+      "extras": [
+        "cfd",
+        "geometry"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mapbox-earcut",
+      "version": "",
+      "extras": [
+        "all",
+        "brep"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "matplotlib",
+      "version": "3.11.2",
+      "extras": [
+        "core",
+        "pyvista"
+      ],
+      "licence": "Python Software Foundation License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "mcp",
+      "version": "",
+      "extras": [
+        "enterprise",
+        "mcp"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "meshio",
+      "version": "5.3.5",
+      "extras": [
+        "all",
+        "cfd",
+        "check",
+        "enterprise",
+        "geom",
+        "synth"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "miepython",
+      "version": "",
+      "extras": [
+        "em"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mlflow",
+      "version": "",
+      "extras": [
+        "tracking"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mpi4py",
+      "version": "",
+      "extras": [
+        "fenics"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mujoco",
+      "version": "",
+      "extras": [
+        "all",
+        "mujoco",
+        "mujoco_mjx"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mujoco-mjx",
+      "version": "",
+      "extras": [
+        "mujoco_mjx"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "mypy",
+      "version": "",
+      "extras": [
+        "dev"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "newton",
+      "version": "",
+      "extras": [
+        "newton"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "numba",
+      "version": "",
+      "extras": [
+        "all",
+        "solvers"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "numpy",
+      "version": "2.5.4",
+      "extras": [
+        "core"
+      ],
+      "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "onnx",
+      "version": "1.23.2",
+      "extras": [
+        "all",
+        "export",
+        "hub",
+        "surrogate"
+      ],
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "onnxruntime",
+      "version": "1.32.0",
+      "extras": [
+        "all",
+        "export",
+        "hub",
+        "onnx",
+        "surrogate"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "open3d",
+      "version": "",
+      "extras": [
+        "geom_simplify"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "openai",
+      "version": "",
+      "extras": [
+        "all",
+        "llm"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "optuna",
+      "version": "",
+      "extras": [
+        "tuning"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "paho-mqtt",
+      "version": "",
+      "extras": [
+        "all",
+        "digital_twin"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pandas",
+      "version": "3.1.1",
+      "extras": [
+        "core"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pdfminer.six",
+      "version": "",
+      "extras": [
+        "research"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "peft",
+      "version": "",
+      "extras": [
+        "finetune"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "petsc4py",
+      "version": "",
+      "extras": [
+        "fenics"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pillow",
+      "version": "13.0.0",
+      "extras": [
+        "flow"
+      ],
+      "licence": "MIT-CMU",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "plotly",
+      "version": "7.1.0",
+      "extras": [
+        "cfd",
+        "viz3d",
+        "viz_interactive"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pmdarima",
+      "version": "",
+      "extras": [
+        "timeseries"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "prefect",
+      "version": "",
+      "extras": [
+        "orchestration"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "psutil",
+      "version": "7.2.2",
+      "extras": [
+        "cost"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "psycopg",
+      "version": "",
+      "extras": [
+        "postgres"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pyarrow",
+      "version": "",
+      "extras": [
+        "enterprise",
+        "hub",
+        "surrogate"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pydantic",
+      "version": "2.14.3",
+      "extras": [
+        "check",
+        "core"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pymodbus",
+      "version": "",
+      "extras": [
+        "digital_twin"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pymsis",
+      "version": "",
+      "extras": [
+        "sky"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pytest",
+      "version": "9.2.0",
+      "extras": [
+        "dev"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pytest-cov",
+      "version": "",
+      "extras": [
+        "dev"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "pythonfmu",
+      "version": "0.7.0",
+      "extras": [
+        "fmi"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pyvista",
+      "version": "0.49.2",
+      "extras": [
+        "cfd",
+        "pyvista"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "extras": [
+        "core"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "reportlab",
+      "version": "5.1.0",
+      "extras": [
+        "veriphysics"
+      ],
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "requests",
+      "version": "2.34.2",
+      "extras": [
+        "all",
+        "earthdata",
+        "research",
+        "workbench"
+      ],
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "rerun-sdk",
+      "version": "",
+      "extras": [
+        "viz3d"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "ruff",
+      "version": "0.17.4",
+      "extras": [
+        "dev"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "safetensors",
+      "version": "0.8.0",
+      "extras": [
+        "enterprise",
+        "hub"
+      ],
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "scikit-learn",
+      "version": "1.9.1",
+      "extras": [
+        "dev",
+        "sports",
+        "surrogate",
+        "timeseries"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "scipy",
+      "version": "1.18.1",
+      "extras": [
+        "core"
+      ],
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "sentence-transformers",
+      "version": "",
+      "extras": [
+        "all",
+        "retrieval"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "sgp4",
+      "version": "2.27",
+      "extras": [
+        "sky"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "skyfield",
+      "version": "1.55",
+      "extras": [
+        "sky"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "skyfield-data",
+      "version": "7.0.0",
+      "extras": [
+        "sky"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "smlibpy",
+      "version": "",
+      "extras": [
+        "all",
+        "brep"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "sqlalchemy",
+      "version": "2.1.8",
+      "extras": [
+        "flow"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "statsmodels",
+      "version": "",
+      "extras": [
+        "all",
+        "timeseries"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "sympy",
+      "version": "1.14.0",
+      "extras": [
+        "all",
+        "core",
+        "flow",
+        "potential",
+        "synth"
+      ],
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "tomli",
+      "version": "2.5.0",
+      "extras": [
+        "core"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "torch",
+      "version": "2.15.0",
+      "extras": [
+        "core"
+      ],
+      "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "tqdm",
+      "version": "4.70.1",
+      "extras": [
+        "core"
+      ],
+      "licence": "MPL-2.0 AND MIT",
+      "state": "observed",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library",
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "trame",
+      "version": "",
+      "extras": [
+        "viz3d"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "trame-vtk",
+      "version": "",
+      "extras": [
+        "viz3d"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "trame-vuetify",
+      "version": "",
+      "extras": [
+        "viz3d"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "transformers",
+      "version": "",
+      "extras": [
+        "all",
+        "finetune",
+        "vlm_curation"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "trimesh",
+      "version": "5.2.0",
+      "extras": [
+        "all",
+        "cfd",
+        "fitmesh",
+        "geom",
+        "synth"
+      ],
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "twine",
+      "version": "",
+      "extras": [
+        "dev"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "extras": [
+        "core"
+      ],
+      "licence": "PSF-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "extras": [
+        "all",
+        "enterprise",
+        "flow",
+        "serve",
+        "workbench"
+      ],
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "wandb",
+      "version": "",
+      "extras": [
+        "tracking"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "warp-lang",
+      "version": "1.19.0",
+      "extras": [
+        "warp"
+      ],
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "xarray",
+      "version": "2026.9.0",
+      "extras": [
+        "core"
+      ],
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "xgboost",
+      "version": "3.4.1",
+      "extras": [
+        "ml"
+      ],
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "dependency",
+      "name": "yt",
+      "version": "",
+      "extras": [
+        "astro"
+      ],
+      "licence": "unknown",
+      "state": "unobserved",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": "no recording environment has read it"
+    },
+    {
+      "kind": "dependency",
+      "name": "zarr",
+      "version": "3.4.2",
+      "extras": [
+        "core"
+      ],
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
+    },
+    {
+      "kind": "adapted-code",
+      "name": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "adapted",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "source_project": "WebGL-Fluid-Simulation",
+        "source_url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+        "source_commit": "a2d292931f19",
+        "attribution": "NOTICE"
+      }
+    },
+    {
+      "kind": "adapted-code",
+      "name": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "adapted",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "source_project": "VisualPDE",
+        "source_url": "https://github.com/Pecnut/visual-pde",
+        "source_commit": "54b832c9374c",
+        "attribution": "NOTICE"
+      }
+    },
+    {
+      "kind": "adapted-code",
+      "name": "pinneapple_analysis/validation/field_metrics.py",
+      "version": "",
+      "extras": [],
+      "licence": "MIT AND BSD-3-Clause",
+      "state": "adapted",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "source_project": "PDEBench",
+        "source_url": "https://github.com/pdebench/PDEBench",
+        "source_commit": "4ff3e3a4aa15",
+        "attribution": "NOTICE"
+      }
+    },
+    {
+      "kind": "adapted-code",
+      "name": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+      "version": "",
+      "extras": [],
+      "licence": "BSD-3-Clause",
+      "state": "adapted",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "source_project": "see NOTICE",
+        "source_url": "",
+        "source_commit": "",
+        "attribution": "NOTICE"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Stable-fluids vorticity confinement and scalar dissipation",
+      "version": "a2d292931f19",
+      "extras": [],
+      "licence": "MIT",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+        "source_project": "WebGL-Fluid-Simulation",
+        "source_url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+        "source_commit": "a2d292931f19",
+        "attribution": "NOTICE block; module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Stable-fluids time step (jax-cfd)",
+      "version": "469d78997cb2",
+      "extras": [],
+      "licence": "Apache-2.0",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+        "source_project": "jax-cfd",
+        "source_url": "https://github.com/google/jax-cfd",
+        "source_commit": "469d78997cb2",
+        "attribution": "NOTICE block (stable_fluids.py); module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "ETDRK4 blow-up check",
+      "version": "54b832c9374c",
+      "extras": [],
+      "licence": "MIT",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+        "source_project": "VisualPDE",
+        "source_url": "https://github.com/Pecnut/visual-pde",
+        "source_commit": "54b832c9374c",
+        "attribution": "NOTICE block; module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "ETDRK4 stepper cross-validation reference",
+      "version": "849f2c487398",
+      "extras": [],
+      "licence": "MIT",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+        "source_project": "Exponax",
+        "source_url": "https://github.com/Ceyron/exponax",
+        "source_commit": "849f2c487398",
+        "attribution": "docs/dev/rea_harvest/ledger.json (Exponax); no code copied"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Finite-difference timestepping menu and Robin ghost points",
+      "version": "54b832c9374c",
+      "extras": [],
+      "licence": "MIT",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/fdm.py",
+        "source_project": "VisualPDE",
+        "source_url": "https://github.com/Pecnut/visual-pde",
+        "source_commit": "54b832c9374c",
+        "attribution": "docs/dev/rea_harvest/ledger.json (VisualPDE); no code copied"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Validation field metrics",
+      "version": "4ff3e3a4aa15",
+      "extras": [],
+      "licence": "MIT",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_analysis/validation/field_metrics.py",
+        "source_project": "PDEBench",
+        "source_url": "https://github.com/pdebench/PDEBench",
+        "source_commit": "4ff3e3a4aa15",
+        "attribution": "NOTICE block; module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "VRMSE and Pearson metrics",
+      "version": "e63dec8ded51",
+      "extras": [],
+      "licence": "BSD-2-Clause",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_analysis/validation/field_metrics.py",
+        "source_project": "The Well",
+        "source_url": "https://github.com/PolymathicAI/the_well",
+        "source_commit": "e63dec8ded51",
+        "attribution": "NOTICE block; module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "FMI function-name inspection",
+      "version": "86ca571ec1ed",
+      "extras": [],
+      "licence": "BSD-2-Clause",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+        "source_project": "Modelica Reference-FMUs (FMI standard headers)",
+        "source_url": "https://github.com/modelica/Reference-FMUs",
+        "source_commit": "86ca571ec1ed",
+        "attribution": "NOTICE block; module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "JAX-Fluids solver bridge",
+      "version": "b9774a1",
+      "extras": [],
+      "licence": "GPL-3.0-only",
+      "state": "verified",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/jaxfluids.py",
+        "source_project": "JAX-Fluids",
+        "source_url": "https://github.com/tumaer/JAXFLUIDS",
+        "source_commit": "b9774a1",
+        "attribution": "module docstring; docs/guides/jaxfluids.md; docs/licensing.md (GPL-3.0 decision)"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Noether model bridge",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-ENPL",
+      "state": "documented",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
+        "source_project": "Noether framework",
+        "source_url": "https://github.com/Emmi-AI/noether",
+        "source_commit": "",
+        "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Noether trainer",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-ENPL",
+      "state": "documented",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "path": "pinneapple_neural/trainer/noether_trainer.py",
+        "source_project": "Noether framework",
+        "source_url": "https://github.com/Emmi-AI/noether",
+        "source_commit": "",
+        "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "AB-UPT pretrained weights",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0",
+      "state": "documented",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
+        "source_project": "Emmi AI AB-UPT",
+        "source_url": "https://huggingface.co/EmmiAI/AB-UPT",
+        "source_commit": "",
+        "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE.weights_url); module docstring"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Gmsh mesher bindings",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-2.0-or-later",
+      "state": "documented",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_design/geometry/mesh/generate.py",
+        "source_project": "Gmsh",
+        "source_url": "https://gmsh.info",
+        "source_commit": "",
+        "attribution": "docs/licensing.md (copyleft decision); backend licence requirement; NOTICE for the repo"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "OpenFOAM external solver backend",
+      "version": "4f997b48f475",
+      "extras": [],
+      "licence": "GPL-3.0-only",
+      "state": "verified",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/backends.py",
+        "source_project": "OpenFOAM",
+        "source_url": "https://github.com/OpenFOAM/OpenFOAM-dev",
+        "source_commit": "4f997b48f475",
+        "attribution": "docs/licensing.md (copyleft decision); backend LICENCE requirement; separate process"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "CalculiX external solver backend",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-2.0-or-later",
+      "state": "documented",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/calculix/inp.py",
+        "source_project": "CalculiX",
+        "source_url": "http://www.dhondt.de/",
+        "source_commit": "",
+        "attribution": "docs/dev/rea_harvest/ledger.json; backend LICENCE requirement; separate process"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "SU2 external solver backend",
+      "version": "",
+      "extras": [],
+      "licence": "LGPL-2.1-only",
+      "state": "documented",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/backends.py",
+        "source_project": "SU2",
+        "source_url": "https://github.com/su2code/SU2",
+        "source_commit": "",
+        "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "FEniCSx / dolfinx backend",
+      "version": "",
+      "extras": [],
+      "licence": "LGPL-3.0-only",
+      "state": "documented",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/numerical_solvers/fenics_bridge.py",
+        "source_project": "FEniCSx (dolfinx)",
+        "source_url": "https://github.com/FEniCS/dolfinx",
+        "source_commit": "",
+        "attribution": "docs/licensing.md; backend LICENCE requirement"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Elmer external solver backend",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-2.0-or-later",
+      "state": "documented",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/elmer.py",
+        "source_project": "Elmer",
+        "source_url": "https://github.com/ElmerCSC/elmerfem",
+        "source_commit": "",
+        "attribution": "backend LICENCE requirement ('Elmer is free software (GPL)')"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "MOOSE external solver backend",
+      "version": "",
+      "extras": [],
+      "licence": "LGPL-2.1-only",
+      "state": "documented",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/backends.py",
+        "source_project": "MOOSE",
+        "source_url": "https://github.com/idaholab/moose",
+        "source_commit": "",
+        "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "MBDyn external solver backend",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-2.0-or-later",
+      "state": "documented",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "do not bundle or link into the proprietary product",
+        "if shipped as a separate program, provide its corresponding source and licence"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/mbdyn.py",
+        "source_project": "MBDyn",
+        "source_url": "https://www.mbdyn.org",
+        "source_commit": "",
+        "attribution": "backend LICENCE requirement ('MBDyn is GPL-2.0+')"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Ansys Fluent backend",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-Commercial",
+      "state": "documented",
+      "category": "proprietary",
+      "commercial": "blocked",
+      "obligations": [
+        "use only under a written agreement with the rightsholder",
+        "no redistribution"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/ansys/runner.py",
+        "source_project": "Ansys Fluent",
+        "source_url": "https://www.ansys.com",
+        "source_commit": "",
+        "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "MATLAB backend",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-Commercial",
+      "state": "documented",
+      "category": "proprietary",
+      "commercial": "blocked",
+      "obligations": [
+        "use only under a written agreement with the rightsholder",
+        "no redistribution"
+      ],
+      "provenance": {
+        "path": "pinneapple_simulation/external_solvers/matlab/runner.py",
+        "source_project": "MathWorks MATLAB",
+        "source_url": "https://www.mathworks.com",
+        "source_commit": "",
+        "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "UsdPhysics schema export",
+      "version": "dd6886c0085e",
+      "extras": [],
+      "licence": "LicenseRef-TOST-1.0",
+      "state": "verified",
+      "category": "commercial-restriction",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_twin3d/usd.py",
+        "source_project": "OpenUSD",
+        "source_url": "https://github.com/PixarAnimationStudios/OpenUSD",
+        "source_commit": "dd6886c0085e",
+        "attribution": "docs/dev/rea_harvest/ledger.json (OpenUSD); schema names only, no OpenUSD code copied"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Discrete curvature on meshes",
+      "version": "20db7584096d",
+      "extras": [],
+      "licence": "Apache-2.0",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_design/geometry/ops/curvature.py",
+        "source_project": "PhysicsNeMo",
+        "source_url": "https://github.com/NVIDIA/physicsnemo",
+        "source_commit": "20db7584096d",
+        "attribution": "docs/dev/rea_harvest/ledger.json (PhysicsNeMo, reimplemented); no code copied"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Surface force coefficients",
+      "version": "0612ec4ed544",
+      "extras": [],
+      "licence": "Apache-2.0",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_tools/aero_coefficients.py",
+        "source_project": "PhysicsNeMo-CFD",
+        "source_url": "https://github.com/NVIDIA/physicsnemo-cfd",
+        "source_commit": "0612ec4ed544",
+        "attribution": "docs/dev/rea_harvest/ledger.json (PhysicsNeMo-CFD); metric definitions"
+      }
+    },
+    {
+      "kind": "implementation",
+      "name": "Ensemble CRPS metrics",
+      "version": "159298b00fc3",
+      "extras": [],
+      "licence": "Apache-2.0",
+      "state": "verified",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [],
+      "provenance": {
+        "path": "pinneapple_analysis/uncertainty/posterior_metrics.py",
+        "source_project": "Earth2Studio CRPS",
+        "source_url": "https://github.com/NVIDIA/earth2studio",
+        "source_commit": "159298b00fc3",
+        "attribution": "docs/dev/rea_harvest/ledger.json (Earth2Studio CRPS, reimplemented); no code copied"
+      }
+    },
+    {
+      "kind": "external-executable",
+      "name": "openfoam",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-3.0-only",
+      "state": "profile",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "Separate executables (blockMesh, simpleFoam, foamRun, interFoam) invoked by the backend; decks and results are data; never linked, copied or bundled."
+      ],
+      "provenance": {
+        "isolation": "process boundary (subprocess)",
+        "usage": "separate-process"
+      }
+    },
+    {
+      "kind": "external-executable",
+      "name": "calculix",
+      "version": "",
+      "extras": [],
+      "licence": "GPL-2.0-or-later",
+      "state": "profile",
+      "category": "strong-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "ccx executable invoked as a child process; .inp/.frd files are data; not distributed."
+      ],
+      "provenance": {
+        "isolation": "process boundary (subprocess)",
+        "usage": "separate-process"
+      }
+    },
+    {
+      "kind": "external-executable",
+      "name": "ansys-fluent",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-Commercial",
+      "state": "profile",
+      "category": "proprietary",
+      "commercial": "blocked",
+      "obligations": [
+        "Proprietary, licence-gated: blocked from any distribution (not even as an installed dependency); only callable at runtime on a machine where the user holds an Ansys licence."
+      ],
+      "provenance": {
+        "isolation": "user-provided licensed installation",
+        "usage": "separate-process"
+      }
+    },
+    {
+      "kind": "external-executable",
+      "name": "matlab",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-Commercial",
+      "state": "profile",
+      "category": "proprietary",
+      "commercial": "blocked",
+      "obligations": [
+        "Proprietary, licence-gated: blocked from any distribution; only callable at runtime on a machine where the user holds a MATLAB licence."
+      ],
+      "provenance": {
+        "isolation": "user-provided licensed installation",
+        "usage": "separate-process"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "VISTA-SSA",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/RocketNeurons/VISTA-SSA",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "GeoPT",
+      "version": "",
+      "extras": [],
+      "licence": "MIT (weights and downstream data); code has no license",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/Physics-Scaling/GeoPT",
+        "rating": "product",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "AB-UPT",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0 (weights); Noether framework ENPL (non-production)",
+      "state": "catalogued",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "url": "https://github.com/Emmi-AI/anchored-branched-universal-physics-transformers",
+        "rating": "reference",
+        "catalogued_commercial": "no"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "DPOT",
+      "version": "",
+      "extras": [],
+      "licence": "Apache-2.0 (HF weights)",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/hzk17/DPOT",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "Transolver",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/thuml/Transolver",
+        "rating": "product",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "DoMINO",
+      "version": "",
+      "extras": [],
+      "licence": "Apache-2.0 (code in PhysicsNeMo); checkpoint under NVIDIA Community Model License",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/NVIDIA/physicsnemo",
+        "rating": "product",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "MeshGraphNet",
+      "version": "",
+      "extras": [],
+      "licence": "Apache-2.0",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "OFormer",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/BaratiLab/OFormer",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "DISCO (neural operator splitting)",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/LouisSerrano/neural-operator-splitting",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "Hyena Neural Operator",
+      "version": "",
+      "extras": [],
+      "licence": "none (no LICENSE file)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/Saupatil07/Hyena-Neural-Operator",
+        "rating": "reference",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "RNO (Radon Neural Operator)",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/OneScience-Group/RNO",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "Physics-informed multi-grid neural operator",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/SuihongSong/Physics-informed_multi-grid_neural_operator",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "DEQ Neural Operators",
+      "version": "",
+      "extras": [],
+      "licence": "none (no LICENSE file)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/risteskilab/deq-neural-operators",
+        "rating": "reference",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "PFEM (pretrained FEM)",
+      "version": "",
+      "extras": [],
+      "licence": "none (no LICENSE file)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/yizheng-wang/PFEM",
+        "rating": "reference",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "Finite Element Networks",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/martenlienen/finite-element-networks",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "RealPDEBench models",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/AI4Science-WestlakeU/RealPDEBench-models",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "LGNO",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/shanxue-w/ConservationLaws",
+        "rating": "reference",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "PINTO (Kovasznay flow)",
+      "version": "",
+      "extras": [],
+      "licence": "other (source repo unlicensed)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/OneScience-Group/PINTO-Kovasznay-Flow",
+        "rating": "reference",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "Mantle convection neural operators",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://data.caltech.edu/records/mx664-fpw98",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "MACE",
+      "version": "",
+      "extras": [],
+      "licence": "NOASSERTION (API); README badge MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "blocked",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/ACEsuit/mace",
+        "rating": "skip",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "AIMNet2",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/isayevlab/aimnetcentral",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model",
+      "name": "SevenNet",
+      "version": "",
+      "extras": [],
+      "licence": "MIT",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/MDIL-SNU/SevenNet",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "PDEBench",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0 (data), MIT (code)",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "AirfRANS",
+      "version": "",
+      "extras": [],
+      "licence": "ODbL-1.0 (data), MIT (code)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "allowed",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://airfrans.readthedocs.io/",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "FlowBench",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0",
+      "state": "catalogued",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/datasets/BGLab/FlowBench",
+        "rating": "reference",
+        "catalogued_commercial": "no"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "BLASTNet",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-SA-4.0 (data)",
+      "state": "catalogued",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "url": "https://blastnet.github.io/",
+        "rating": "reference",
+        "catalogued_commercial": "no"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "Capsule aeroheating (Bijective Systems)",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0 (data), Apache-2.0 (bijective-gamut reader)",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/datasets/bijective/capsule-aeroheating",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "The Well",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0 (data on HF), BSD-3-Clause (code)",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/PolymathicAI/the_well",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "RealPDEBench",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0 (data); CC-BY-4.0 (models)",
+      "state": "catalogued",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "url": "https://realpdebench.westlake.edu.cn/",
+        "rating": "reference",
+        "catalogued_commercial": "no"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "MeshGraphNets datasets",
+      "version": "",
+      "extras": [],
+      "licence": "Apache-2.0 (repo); data license not declared",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "blocked",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets",
+        "rating": "use_now",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "DrivAerNet / DrivAerNet++",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0 (data), MIT (code)",
+      "state": "catalogued",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
+      ],
+      "provenance": {
+        "url": "https://github.com/Mohamedelrefaie/DrivAerNet",
+        "rating": "reference",
+        "catalogued_commercial": "no"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "DrivAerML",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-SA-4.0",
+      "state": "catalogued",
+      "category": "weak-copyleft",
+      "commercial": "allowed",
+      "obligations": [
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/datasets/neashton/drivaerml",
+        "rating": "product",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "PLAID AirfRANS (original / clipped / remeshed)",
+      "version": "",
+      "extras": [],
+      "licence": "ODbL-1.0",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "allowed",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://huggingface.co/datasets/PLAID-datasets/AirfRANS_original",
+        "rating": "use_now",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "PressNet",
+      "version": "",
+      "extras": [],
+      "licence": "none (no LICENSE file)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/AnK-Accelerated-Komputing/PressNet",
+        "rating": "reference",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "Mechanical MNIST",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-SA-3.0 (data), MIT (code)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "allowed",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://github.com/elejeune11/Mechanical-MNIST",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "Materials Project",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://materialsproject.org/",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "OQMD",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-4.0",
+      "state": "catalogued",
+      "category": "permissive",
+      "commercial": "allowed",
+      "obligations": [
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
+      ],
+      "provenance": {
+        "url": "https://oqmd.org/",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "Open Catalyst (OC20/OC22)",
+      "version": "",
+      "extras": [],
+      "licence": "not declared on the home page",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "blocked",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://opencatalystproject.org/",
+        "rating": "skip",
+        "catalogued_commercial": "unverified"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "ERA5",
+      "version": "",
+      "extras": [],
+      "licence": "Copernicus licence (CC-BY since 2025-07)",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "allowed",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "USGS Earthquake Catalog",
+      "version": "",
+      "extras": [],
+      "licence": "public domain",
+      "state": "catalogued",
+      "category": "unknown",
+      "commercial": "allowed",
+      "obligations": [
+        "keep blocked until the licence is read and classified by hand"
+      ],
+      "provenance": {
+        "url": "https://earthquake.usgs.gov/earthquakes/search/",
+        "rating": "skip",
+        "catalogued_commercial": "yes"
+      }
+    },
+    {
+      "kind": "model-weights",
+      "name": "ab-upt-weights",
+      "version": "",
+      "extras": [],
+      "licence": "CC-BY-NC-4.0",
+      "state": "profile",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "Emmi AI AB-UPT pretrained weights are CC BY-NC 4.0; model outputs from a non-commercial corpus may not be used for client delivery."
+      ],
+      "provenance": {
+        "isolation": "downloaded from Hugging Face by the user, never redistributed",
+        "usage": "model-weights"
+      }
+    },
+    {
+      "kind": "transitive-dependency",
+      "name": "opencascade-occt",
+      "version": "",
+      "extras": [
+        "geometry",
+        "all"
+      ],
+      "licence": "LGPL-2.1-or-later",
+      "state": "profile",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
+      "obligations": [
+        "Transitive dependency of cadquery (OCCT, LGPL-2.1 with exceptions); unmodified, replaceable; the optional extras that pull it are not commercial-ready."
+      ],
+      "provenance": {
+        "isolation": "optional extra cadquery",
+        "usage": "optional-dependency"
+      }
+    },
+    {
+      "kind": "dataset",
+      "name": "research-data-and-models",
+      "version": "",
+      "extras": [],
+      "licence": "LicenseRef-NonCommercial",
+      "state": "profile",
+      "category": "non-commercial",
+      "commercial": "blocked",
+      "obligations": [
+        "Catalogued datasets and weights whose licence is non-commercial or unverified (CC-BY-NC-*, research-only terms, unverified). Refused in commercial mode; never used to train or deliver client models."
+      ],
+      "provenance": {
+        "isolation": "opt-in download; not distributed in the package",
+        "usage": "dataset"
+      }
+    }
+  ],
+  "problems": [],
+  "compliant": true
+}

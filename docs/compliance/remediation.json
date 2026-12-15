@@ -1,0 +1,1888 @@
+{
+  "schema": "pinneapple.remediation/1",
+  "generated_at": "2026-12-15T13:19:21+00:00",
+  "profile": "pinneapple-commercial",
+  "profile_version": "1.0",
+  "components": {
+    "pinneapple-core": {
+      "commercial": "allowed",
+      "licence": "Apache-2.0",
+      "usage": "own"
+    },
+    "emmiai-noether": {
+      "commercial": "blocked",
+      "licence": "LicenseRef-ENPL",
+      "usage": "optional-dependency"
+    },
+    "ab-upt-weights": {
+      "commercial": "blocked",
+      "licence": "CC-BY-NC-4.0",
+      "usage": "model-weights"
+    },
+    "gmsh": {
+      "commercial": "conditional",
+      "licence": "GPL-2.0-or-later",
+      "usage": "optional-dependency"
+    },
+    "jaxfluids": {
+      "commercial": "conditional",
+      "licence": "GPL-3.0-only",
+      "usage": "optional-dependency"
+    },
+    "asyncua": {
+      "commercial": "conditional",
+      "licence": "LGPL-3.0-or-later",
+      "usage": "optional-dependency"
+    },
+    "opencascade-occt": {
+      "commercial": "conditional",
+      "licence": "LGPL-2.1-or-later",
+      "usage": "optional-dependency"
+    },
+    "openfoam": {
+      "commercial": "conditional",
+      "licence": "GPL-3.0-only",
+      "usage": "separate-process"
+    },
+    "calculix": {
+      "commercial": "conditional",
+      "licence": "GPL-2.0-or-later",
+      "usage": "separate-process"
+    },
+    "ansys-fluent": {
+      "commercial": "blocked",
+      "licence": "LicenseRef-Commercial",
+      "usage": "separate-process"
+    },
+    "matlab": {
+      "commercial": "blocked",
+      "licence": "LicenseRef-Commercial",
+      "usage": "separate-process"
+    },
+    "research-data-and-models": {
+      "commercial": "blocked",
+      "licence": "LicenseRef-NonCommercial",
+      "usage": "dataset"
+    }
+  },
+  "blocked_components": [
+    "emmiai-noether",
+    "ab-upt-weights",
+    "ansys-fluent",
+    "matlab",
+    "research-data-and-models"
+  ],
+  "conditional_components": [
+    "gmsh",
+    "jaxfluids",
+    "asyncua",
+    "opencascade-occt",
+    "openfoam",
+    "calculix"
+  ],
+  "isolation": {
+    "forbidden_top_level_imports": [
+      "gmsh",
+      "jaxfluids",
+      "noether"
+    ],
+    "violations": []
+  },
+  "runtime_probe": {
+    "ok": true,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  "extras": {
+    "extras": {
+      "all": {
+        "verdict": "review",
+        "reasons": [
+          "smlibpy: review",
+          "mapbox-earcut: review",
+          "gmsh: conditional",
+          "fast-simplification: review",
+          "cadquery: review",
+          "numba: review",
+          "paho-mqtt: review",
+          "kafka-python: review",
+          "sentence-transformers: review",
+          "statsmodels: review",
+          "mujoco: review",
+          "mujoco: review",
+          "fmpy: review",
+          "genesis-world: review",
+          "emmiai-noether: review",
+          "openai: review",
+          "transformers: review",
+          "accelerate: review"
+        ],
+        "dependencies": [
+          {
+            "name": "cryptography",
+            "licence": "Apache-2.0 OR BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "smlibpy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mapbox-earcut",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "trimesh",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "gmsh",
+            "licence": "GNU General Public License v2 or later (GPLv2+)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
+          },
+          {
+            "name": "fast-simplification",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "cadquery",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "numba",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "sympy",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "fastapi",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "uvicorn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnx",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnxruntime",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "paho-mqtt",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "kafka-python",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "sentence-transformers",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "statsmodels",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "requests",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "fmpy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "genesis-world",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "emmiai-noether",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "huggingface-hub",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "anthropic",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "openai",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "transformers",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "accelerate",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "astro": {
+        "verdict": "review",
+        "reasons": [
+          "astropy: review",
+          "yt: review"
+        ],
+        "dependencies": [
+          {
+            "name": "astropy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "yt",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "galpy",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "astroml": {
+        "verdict": "review",
+        "reasons": [
+          "astroml: review"
+        ],
+        "dependencies": [
+          {
+            "name": "astroml",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "brep": {
+        "verdict": "review",
+        "reasons": [
+          "smlibpy: review",
+          "mapbox-earcut: review"
+        ],
+        "dependencies": [
+          {
+            "name": "smlibpy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mapbox-earcut",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "cad": {
+        "verdict": "review",
+        "reasons": [
+          "cadquery: review"
+        ],
+        "dependencies": [
+          {
+            "name": "cadquery",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "cfd": {
+        "verdict": "review",
+        "reasons": [
+          "manifold3d: review",
+          "cadquery: review",
+          "gmsh: conditional"
+        ],
+        "dependencies": [
+          {
+            "name": "manifold3d",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "huggingface-hub",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "cadquery",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "gmsh",
+            "licence": "GNU General Public License v2 or later (GPLv2+)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
+          },
+          {
+            "name": "trimesh",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pyvista",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "plotly",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "h5py",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "check": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "h5py",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "cryptography",
+            "licence": "Apache-2.0 OR BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pydantic",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "cost": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "psutil",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "dev": {
+        "verdict": "review",
+        "reasons": [
+          "pytest-cov: review",
+          "mypy: review",
+          "build: review",
+          "twine: review",
+          "jupyter: review"
+        ],
+        "dependencies": [
+          {
+            "name": "ruff",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pytest",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pytest-cov",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mypy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "build",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "twine",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "ipykernel",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "httpx",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "jupyter",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "scikit-learn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "digital_twin": {
+        "verdict": "review",
+        "reasons": [
+          "paho-mqtt: review",
+          "kafka-python: review",
+          "asyncua: review",
+          "pymodbus: review"
+        ],
+        "dependencies": [
+          {
+            "name": "paho-mqtt",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "kafka-python",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "asyncua",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "pymodbus",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "distributed": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "joblib",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "earthdata": {
+        "verdict": "review",
+        "reasons": [
+          "earthaccess: review"
+        ],
+        "dependencies": [
+          {
+            "name": "requests",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "earthaccess",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "em": {
+        "verdict": "review",
+        "reasons": [
+          "miepython: review"
+        ],
+        "dependencies": [
+          {
+            "name": "miepython",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "enterprise": {
+        "verdict": "review",
+        "reasons": [
+          "argon2-cffi: review",
+          "pyarrow: review",
+          "mcp: review"
+        ],
+        "dependencies": [
+          {
+            "name": "fastapi",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "uvicorn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "cryptography",
+            "licence": "Apache-2.0 OR BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "argon2-cffi",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "h5py",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "huggingface-hub",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pyarrow",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "safetensors",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "mcp",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "export": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "onnx",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnxruntime",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "fenics": {
+        "verdict": "review",
+        "reasons": [
+          "fenics-dolfinx: review",
+          "mpi4py: review",
+          "petsc4py: review"
+        ],
+        "dependencies": [
+          {
+            "name": "fenics-dolfinx",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mpi4py",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "petsc4py",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "finetune": {
+        "verdict": "review",
+        "reasons": [
+          "peft: review",
+          "datasets: review",
+          "transformers: review"
+        ],
+        "dependencies": [
+          {
+            "name": "peft",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "datasets",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "transformers",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "fitmesh": {
+        "verdict": "review",
+        "reasons": [
+          "cadquery: review",
+          "gmsh: conditional"
+        ],
+        "dependencies": [
+          {
+            "name": "cadquery",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "gmsh",
+            "licence": "GNU General Public License v2 or later (GPLv2+)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
+          },
+          {
+            "name": "trimesh",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "flow": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "sqlalchemy",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "sympy",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "fastapi",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "uvicorn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "httpx",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pillow",
+            "licence": "MIT-CMU",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "fmi": {
+        "verdict": "review",
+        "reasons": [
+          "fmpy: review"
+        ],
+        "dependencies": [
+          {
+            "name": "fmpy",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "pythonfmu",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "genesis": {
+        "verdict": "review",
+        "reasons": [
+          "genesis-world: review"
+        ],
+        "dependencies": [
+          {
+            "name": "genesis-world",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "geom": {
+        "verdict": "conditional",
+        "reasons": [
+          "gmsh: conditional"
+        ],
+        "dependencies": [
+          {
+            "name": "trimesh",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "gmsh",
+            "licence": "GNU General Public License v2 or later (GPLv2+)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
+          }
+        ]
+      },
+      "geom_simplify": {
+        "verdict": "review",
+        "reasons": [
+          "fast-simplification: review",
+          "open3d: review"
+        ],
+        "dependencies": [
+          {
+            "name": "fast-simplification",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "open3d",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "geometry": {
+        "verdict": "review",
+        "reasons": [
+          "manifold3d: review"
+        ],
+        "dependencies": [
+          {
+            "name": "manifold3d",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "huggingface-hub",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "hub": {
+        "verdict": "review",
+        "reasons": [
+          "pyarrow: review"
+        ],
+        "dependencies": [
+          {
+            "name": "huggingface-hub",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pyarrow",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "safetensors",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnx",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnxruntime",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "jax_cfd": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "jax-cfd",
+            "licence": "Apache 2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "jaxfluids": {
+        "verdict": "conditional",
+        "reasons": [
+          "jaxfluids: conditional"
+        ],
+        "dependencies": [
+          {
+            "name": "jaxfluids",
+            "licence": "GNU General Public License v3 (GPLv3)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
+          }
+        ]
+      },
+      "julia": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "juliacall",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "llm": {
+        "verdict": "review",
+        "reasons": [
+          "openai: review"
+        ],
+        "dependencies": [
+          {
+            "name": "anthropic",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "openai",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "mcp": {
+        "verdict": "review",
+        "reasons": [
+          "mcp: review"
+        ],
+        "dependencies": [
+          {
+            "name": "mcp",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "ml": {
+        "verdict": "review",
+        "reasons": [
+          "catboost: review"
+        ],
+        "dependencies": [
+          {
+            "name": "xgboost",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "lightgbm",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "catboost",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "mujoco": {
+        "verdict": "review",
+        "reasons": [
+          "mujoco: review",
+          "mujoco: review"
+        ],
+        "dependencies": [
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "mujoco_mjx": {
+        "verdict": "review",
+        "reasons": [
+          "mujoco: review",
+          "mujoco: review",
+          "mujoco-mjx: review"
+        ],
+        "dependencies": [
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mujoco",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "mujoco-mjx",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "jax",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "newton": {
+        "verdict": "review",
+        "reasons": [
+          "newton: review"
+        ],
+        "dependencies": [
+          {
+            "name": "newton",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "noether": {
+        "verdict": "blocked",
+        "reasons": [
+          "emmiai-noether: review"
+        ],
+        "dependencies": [
+          {
+            "name": "emmiai-noether",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "onnx": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "onnxruntime",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "orchestration": {
+        "verdict": "review",
+        "reasons": [
+          "prefect: review"
+        ],
+        "dependencies": [
+          {
+            "name": "prefect",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "pinn": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": []
+      },
+      "postgres": {
+        "verdict": "review",
+        "reasons": [
+          "psycopg: review"
+        ],
+        "dependencies": [
+          {
+            "name": "psycopg",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "potential": {
+        "verdict": "review",
+        "reasons": [
+          "coolprop: review"
+        ],
+        "dependencies": [
+          {
+            "name": "sympy",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "coolprop",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "process": {
+        "verdict": "review",
+        "reasons": [
+          "coolprop: review"
+        ],
+        "dependencies": [
+          {
+            "name": "coolprop",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "pyvista": {
+        "verdict": "review",
+        "reasons": [
+          "imageio: review"
+        ],
+        "dependencies": [
+          {
+            "name": "pyvista",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "matplotlib",
+            "licence": "Python Software Foundation License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "imageio",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "research": {
+        "verdict": "review",
+        "reasons": [
+          "pdfminer-six: review"
+        ],
+        "dependencies": [
+          {
+            "name": "requests",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pdfminer-six",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "retrieval": {
+        "verdict": "review",
+        "reasons": [
+          "sentence-transformers: review"
+        ],
+        "dependencies": [
+          {
+            "name": "sentence-transformers",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "security": {
+        "verdict": "review",
+        "reasons": [
+          "argon2-cffi: review"
+        ],
+        "dependencies": [
+          {
+            "name": "cryptography",
+            "licence": "Apache-2.0 OR BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "argon2-cffi",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "serve": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "fastapi",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "uvicorn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "sky": {
+        "verdict": "review",
+        "reasons": [
+          "pymsis: review"
+        ],
+        "dependencies": [
+          {
+            "name": "sgp4",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pymsis",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "skyfield-data",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "skyfield",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "solvers": {
+        "verdict": "review",
+        "reasons": [
+          "numba: review"
+        ],
+        "dependencies": [
+          {
+            "name": "numba",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "sports": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "scikit-learn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "start": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": []
+      },
+      "surrogate": {
+        "verdict": "review",
+        "reasons": [
+          "pyarrow: review"
+        ],
+        "dependencies": [
+          {
+            "name": "scikit-learn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pyarrow",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "h5py",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnx",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "onnxruntime",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "synth": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "sympy",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "trimesh",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "meshio",
+            "licence": "MIT License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "timeseries": {
+        "verdict": "review",
+        "reasons": [
+          "statsmodels: review",
+          "pmdarima: review",
+          "pywavelets: review"
+        ],
+        "dependencies": [
+          {
+            "name": "statsmodels",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "pmdarima",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "scikit-learn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "pywavelets",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "tracking": {
+        "verdict": "review",
+        "reasons": [
+          "mlflow: review",
+          "wandb: review"
+        ],
+        "dependencies": [
+          {
+            "name": "mlflow",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "wandb",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "tuning": {
+        "verdict": "review",
+        "reasons": [
+          "optuna: review"
+        ],
+        "dependencies": [
+          {
+            "name": "optuna",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "twin": {
+        "verdict": "review",
+        "reasons": [
+          "basyx-python-sdk: review",
+          "asyncua: review"
+        ],
+        "dependencies": [
+          {
+            "name": "basyx-python-sdk",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "asyncua",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "uq": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": []
+      },
+      "veriphysics": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "reportlab",
+            "licence": "BSD License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "viz": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": []
+      },
+      "viz3d": {
+        "verdict": "review",
+        "reasons": [
+          "rerun-sdk: review",
+          "trame: review",
+          "trame-vtk: review",
+          "trame-vuetify: review"
+        ],
+        "dependencies": [
+          {
+            "name": "rerun-sdk",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "plotly",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "trame",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "trame-vtk",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "trame-vuetify",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "viz_interactive": {
+        "verdict": "review",
+        "reasons": [
+          "kaleido: review"
+        ],
+        "dependencies": [
+          {
+            "name": "plotly",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "kaleido",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "vlm_curation": {
+        "verdict": "review",
+        "reasons": [
+          "transformers: review",
+          "accelerate: review"
+        ],
+        "dependencies": [
+          {
+            "name": "transformers",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          },
+          {
+            "name": "accelerate",
+            "licence": "",
+            "category": "unobserved",
+            "verdict": "review"
+          }
+        ]
+      },
+      "warp": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "warp-lang",
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      },
+      "workbench": {
+        "verdict": "allowed",
+        "reasons": [],
+        "dependencies": [
+          {
+            "name": "fastapi",
+            "licence": "MIT",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "uvicorn",
+            "licence": "BSD-3-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
+          },
+          {
+            "name": "requests",
+            "licence": "Apache Software License",
+            "category": "permissive",
+            "verdict": "allowed"
+          }
+        ]
+      }
+    },
+    "commercial_ready": [
+      "check",
+      "cost",
+      "distributed",
+      "export",
+      "flow",
+      "jax_cfd",
+      "julia",
+      "onnx",
+      "pinn",
+      "serve",
+      "sports",
+      "start",
+      "synth",
+      "uq",
+      "veriphysics",
+      "viz",
+      "warp",
+      "workbench"
+    ],
+    "conditional": [
+      "geom",
+      "jaxfluids"
+    ],
+    "review": [
+      "all",
+      "astro",
+      "astroml",
+      "brep",
+      "cad",
+      "cfd",
+      "dev",
+      "digital_twin",
+      "earthdata",
+      "em",
+      "enterprise",
+      "fenics",
+      "finetune",
+      "fitmesh",
+      "fmi",
+      "genesis",
+      "geom_simplify",
+      "geometry",
+      "hub",
+      "llm",
+      "mcp",
+      "ml",
+      "mujoco",
+      "mujoco_mjx",
+      "newton",
+      "orchestration",
+      "postgres",
+      "potential",
+      "process",
+      "pyvista",
+      "research",
+      "retrieval",
+      "security",
+      "sky",
+      "solvers",
+      "surrogate",
+      "timeseries",
+      "tracking",
+      "tuning",
+      "twin",
+      "viz3d",
+      "viz_interactive",
+      "vlm_curation"
+    ],
+    "blocked": [
+      "noether"
+    ]
+  },
+  "solver_interfaces": [
+    {
+      "class": "OpenFOAMBackend",
+      "kind": "openfoam",
+      "licence_requirement": "none: OpenFOAM is free software (GPL)",
+      "process_boundary": true
+    },
+    {
+      "class": "CalculiXBackend",
+      "kind": "calculix",
+      "licence_requirement": "none: CalculiX is free software (GPL); the bundled image carries Debian's calculix-ccx",
+      "process_boundary": true
+    },
+    {
+      "class": "SolidFEMBackend",
+      "kind": "solid-fem",
+      "licence_requirement": "none: the element is our own implementation",
+      "process_boundary": true
+    },
+    {
+      "class": "FEniCSxBackend",
+      "kind": "fenicsx",
+      "licence_requirement": "none: FEniCS is free software (LGPL)",
+      "process_boundary": true
+    },
+    {
+      "class": "AnsysFluentBackend",
+      "kind": "ansys-fluent",
+      "licence_requirement": "",
+      "process_boundary": true
+    },
+    {
+      "class": "MatlabBackend",
+      "kind": "matlab",
+      "licence_requirement": "checked by the launcher at start (a checkout failure appears in the run's log)",
+      "process_boundary": true
+    },
+    {
+      "class": "SU2Backend",
+      "kind": "su2",
+      "licence_requirement": "none: SU2 is LGPL-2.1",
+      "process_boundary": true
+    },
+    {
+      "class": "MBDynBackend",
+      "kind": "mbdyn",
+      "licence_requirement": "none: MBDyn is GPL-2.0+",
+      "process_boundary": true
+    },
+    {
+      "class": "ElmerBackend",
+      "kind": "elmer",
+      "licence_requirement": "none: Elmer is free software (GPL)",
+      "process_boundary": true
+    },
+    {
+      "class": "MooseBackend",
+      "kind": "moose",
+      "licence_requirement": "none: MOOSE is free software (LGPL-2.1)",
+      "process_boundary": true
+    }
+  ],
+  "remediation_actions": [
+    {
+      "phase": "F3",
+      "action": "Isolate Noether and AB-UPT weights",
+      "status": "done",
+      "evidence": [
+        "noether_bridge.py / noether_trainer.py call require_research_use before importing noether",
+        "PINNEAPPLE_COMMERCIAL_MODE=1 raises ResearchOnlyError (probe ok: True)",
+        "extra 'noether' classified blocked",
+        "pinned version 2026.4.0 recorded in _licencas.NOETHER_LICENCE"
+      ]
+    },
+    {
+      "phase": "F3",
+      "action": "Review Gmsh",
+      "status": "done",
+      "evidence": [
+        "bindings load libgmsh in-process: wording of docs/licensing.md corrected 2026-12-15",
+        "no top-level import; no code copied or redistributed",
+        "extras with gmsh classified conditional: geom"
+      ]
+    },
+    {
+      "phase": "F3",
+      "action": "Review JAX-Fluids",
+      "status": "done",
+      "evidence": [
+        "git pin b9774a1 matches pyproject and profile",
+        "no top-level import",
+        "extra 'jaxfluids' classified conditional",
+        "acceptance test runs without the GPL package installed"
+      ]
+    },
+    {
+      "phase": "F3",
+      "action": "Block incompatible components",
+      "status": "done",
+      "evidence": [
+        "blocked components: emmiai-noether, ab-upt-weights, ansys-fluent, matlab, research-data-and-models",
+        "conditional components: gmsh, jaxfluids, asyncua, opencascade-occt, openfoam, calculix",
+        "commercial-ready extras: 18; conditional 2; review 43; blocked 1"
+      ]
+    },
+    {
+      "phase": "F3",
+      "action": "Verify solver interfaces",
+      "status": "done",
+      "evidence": [
+        "10 ExternalSolver backends parsed; each declares a LICENCE requirement and runs its solver as a separate executable (process boundary)",
+        "openfoam: none: OpenFOAM is free software (GPL); calculix: none: CalculiX is free software (GPL); the bundled image car; solid-fem: none: the element is our own implementation; fenicsx: none: FEniCS is free software (LGPL); ansys-fluent: ; matlab: checked by the launcher at start (a checkout failure appears; su2: none: SU2 is LGPL-2.1; mbdyn: none: MBDyn is GPL-2.0+; elmer: none: Elmer is free software (GPL); moose: none: MOOSE is free software (LGPL-2.1)"
+      ]
+    }
+  ],
+  "problems": [],
+  "compliant": true
+}

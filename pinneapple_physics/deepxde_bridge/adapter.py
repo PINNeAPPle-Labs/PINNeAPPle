@@ -41,8 +41,9 @@ missing.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Optional, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -284,7 +285,7 @@ def _translate_conditions(
 # ---------------------------------------------------------------------------
 
 def _build_pde_residual(
-    spec: ProblemSpec, dde: Any, *, source_fn: Optional[Callable] = None
+    spec: ProblemSpec, dde: Any, *, source_fn: Callable | None = None
 ) -> Callable:
     """Build the ``pde(x, y) -> residual`` callable DeepXDE's data classes need.
 
@@ -370,7 +371,7 @@ def solve_with_deepxde(
     kernel_initializer: str = "Glorot normal",
     optimizer: str = "adam",
     lr: float = 1e-3,
-    source_fn: Optional[Callable[[np.ndarray, dict], np.ndarray]] = None,
+    source_fn: Callable[[np.ndarray, dict], np.ndarray] | None = None,
     verbose: int = 0,
     **deepxde_kwargs: Any,
 ) -> DeepXDESolveResult:

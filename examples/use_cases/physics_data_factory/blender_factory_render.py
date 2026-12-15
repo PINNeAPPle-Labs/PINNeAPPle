@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Blender Cycles — Industrial Pump Station Photorealistic Render
 =================================================================
 
@@ -66,8 +65,8 @@ SAMPLES    = int(_a.get("samples",  256))   # increase for cleaner result
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 import bpy
-from mathutils import Vector, Euler
 import numpy as np
+from mathutils import Euler, Vector
 
 RNG = np.random.default_rng(0)
 
@@ -275,7 +274,6 @@ def mat_painted_metal(name, base_color, roughness_paint=0.55) -> bpy.types.Mater
     paint.inputs['Specular IOR Level'].default_value = 0.15
 
     # Bare metal layer — shows where paint is chipped
-    paint_rgb = base_color
     metal.inputs['Base Color'].default_value   = (0.55, 0.56, 0.58, 1.0)
     metal.inputs['Metallic'].default_value     = 0.95
     metal.inputs['Roughness'].default_value    = 0.22
@@ -413,7 +411,8 @@ def build_scene(mats):
 
     # ── Floor ─────────────────────────────────────────────────────────────
     o = add_box((3.5, -0.05, 2.5), (18.0, 0.10, 10.0), name="floor")
-    assign(o, mats["concrete"]); smooth(o)
+    assign(o, mats["concrete"])
+    smooth(o)
     objs["floor"] = o
 
     # ── Walls ─────────────────────────────────────────────────────────────
@@ -432,15 +431,18 @@ def build_scene(mats):
     for xi in [-4.2, 2.5, 7.2, 11.5]:
         for zi in [-0.3, 5.3]:
             c = add_cylinder((xi, 2.5, zi), radius=0.08, depth=5.0, name=f"col_{xi}_{zi}")
-            assign(c, mats["struct"]); smooth(c)
+            assign(c, mats["struct"])
+            smooth(c)
 
     # ── Overhead pipe rack ────────────────────────────────────────────────
     for zi in [-0.3, 5.3]:
         beam = add_pipe((-4.5, 3.8, zi), (11.5, 3.8, zi), radius=0.06, name=f"rack_{zi}")
-        assign(beam, mats["struct"]); smooth(beam)
+        assign(beam, mats["struct"])
+        smooth(beam)
     for xi in [-4.2, 2.5, 7.2, 11.5]:
         cross = add_pipe((xi, 3.8, -0.3), (xi, 3.8, 5.3), radius=0.05, name=f"crossbeam_{xi}")
-        assign(cross, mats["struct"]); smooth(cross)
+        assign(cross, mats["struct"])
+        smooth(cross)
 
     # ── Plinths ───────────────────────────────────────────────────────────
     for i, (px, _, pz) in enumerate(PUMP_XYZ):
@@ -461,7 +463,8 @@ def build_scene(mats):
         v.scale.z = 0.80
         v.scale.y = 0.85
         bpy.ops.object.transform_apply(scale=True)
-        assign(v, mats["pump_blue"]); smooth(v)
+        assign(v, mats["pump_blue"])
+        smooth(v)
 
         # ── Split-case bolting flange (equatorial ring) ────────────────
         bpy.ops.mesh.primitive_cylinder_add(
@@ -470,7 +473,8 @@ def build_scene(mats):
             rotation=(0, math.pi/2, 0))
         flange_eq = bpy.context.active_object
         flange_eq.name = f"volute_flange_{i}"
-        assign(flange_eq, mats["pump_blue"]); smooth(flange_eq)
+        assign(flange_eq, mats["pump_blue"])
+        smooth(flange_eq)
 
         # ── Bolt studs around the split-case flange (8 bolts) ─────────
         for b in range(8):
@@ -484,12 +488,14 @@ def build_scene(mats):
                 rotation=(0, math.pi/2, 0))
             bolt = bpy.context.active_object
             bolt.name = f"bolt_v_{i}_{b}"
-            assign(bolt, mats["chrome"]); smooth(bolt)
+            assign(bolt, mats["chrome"])
+            smooth(bolt)
 
         # ── Motor housing (cylindrical, darker blue) ───────────────────
         m = add_cylinder((px-0.48, py+0.20, pz), rot=(0, math.pi/2, 0),
                          radius=0.175, depth=0.60, name=f"motor_{i}")
-        assign(m, mats["pump_motor"]); smooth(m)
+        assign(m, mats["pump_motor"])
+        smooth(m)
 
         # Motor end cap (flat disc)
         bpy.ops.mesh.primitive_cylinder_add(
@@ -498,7 +504,8 @@ def build_scene(mats):
             rotation=(0, math.pi/2, 0))
         end_cap = bpy.context.active_object
         end_cap.name = f"motor_endcap_{i}"
-        assign(end_cap, mats["pump_motor"]); smooth(end_cap)
+        assign(end_cap, mats["pump_motor"])
+        smooth(end_cap)
 
         # Motor cooling fins (thin cylinder rings)
         for fi_idx, fx in enumerate([-0.48, -0.58, -0.68]):
@@ -509,30 +516,36 @@ def build_scene(mats):
             fin = bpy.context.active_object
             fin.rotation_euler = Euler((0, math.pi/2, 0))
             fin.name = f"motor_fin_{i}_{fi_idx}"
-            assign(fin, mats["pump_motor"]); smooth(fin)
+            assign(fin, mats["pump_motor"])
+            smooth(fin)
 
         # ── Coupling guard (polished steel tube) ──────────────────────
         g = add_cylinder((px-0.16, py+0.20, pz), rot=(0, math.pi/2, 0),
                          radius=0.115, depth=0.14, name=f"guard_{i}")
-        assign(g, mats["steel"]); smooth(g)
+        assign(g, mats["steel"])
+        smooth(g)
 
         # ── Suction nozzle (Z direction, entering volute side) ────────
         sn = add_pipe((px, py+0.20, pz-0.28), (px, py+0.20, pz-0.55),
                       radius=0.072, name=f"suction_{i}")
-        assign(sn, mats["steel"]); smooth(sn)
+        assign(sn, mats["steel"])
+        smooth(sn)
         # Suction flange
         sf = add_cylinder((px, py+0.20, pz-0.32), radius=0.10, depth=0.025,
                           name=f"suc_fl_{i}")
-        assign(sf, mats["steel"]); smooth(sf)
+        assign(sf, mats["steel"])
+        smooth(sf)
 
         # ── Discharge nozzle (Y direction, going up to header) ────────
         dn = add_pipe((px, py+0.34, pz), (px, py+0.68, pz),
                       radius=0.062, name=f"discharge_n_{i}")
-        assign(dn, mats["steel"]); smooth(dn)
+        assign(dn, mats["steel"])
+        smooth(dn)
         # Discharge flange
         df = add_cylinder((px, py+0.38, pz), radius=0.090, depth=0.025,
                           name=f"dsc_fl_{i}")
-        assign(df, mats["steel"]); smooth(df)
+        assign(df, mats["steel"])
+        smooth(df)
 
         # ── Baseplate (gusset style) ───────────────────────────────────
         bp = add_box((px-0.10, py+0.01, pz), (0.95, 0.03, 0.72), name=f"baseplate_{i}")
@@ -546,12 +559,14 @@ def build_scene(mats):
                 location=(abx, py+0.06, abz))
             ab = bpy.context.active_object
             ab.name = f"anchor_{i}_{abx}"
-            assign(ab, mats["chrome"]); smooth(ab)
+            assign(ab, mats["chrome"])
+            smooth(ab)
 
         # ── Motor fan cover (perforated look) ─────────────────────────
         fc = add_cylinder((px-0.78, py+0.20, pz), rot=(0, math.pi/2, 0),
                           radius=0.185, depth=0.025, name=f"fancover_{i}")
-        assign(fc, mats["steel"]); smooth(fc)
+        assign(fc, mats["steel"])
+        smooth(fc)
 
         # ── Nameplate (small rectangle on casing) ─────────────────────
         np_obj = add_box((px, py+0.42, pz), (0.14, 0.002, 0.08), name=f"nameplate_{i}")
@@ -561,9 +576,10 @@ def build_scene(mats):
 
     # ── Pipe network ──────────────────────────────────────────────────────
     pipe_objs = []
-    for idx, (p0, p1, r, tag) in enumerate(PIPE_DEFS):
+    for idx, (p0, p1, r, _tag) in enumerate(PIPE_DEFS):
         po = add_pipe(p0, p1, radius=r, verts=24, name=f"pipe_{idx}")
-        assign(po, mats["steel"]); smooth(po)
+        assign(po, mats["steel"])
+        smooth(po)
         pipe_objs.append(po)
         # Flanges at each end
         d = (Vector(p1) - Vector(p0)).normalized()
@@ -572,14 +588,16 @@ def build_scene(mats):
             fl = add_cylinder(tuple(fc_loc),
                               rot=d.rotation_difference(Vector((0,0,1))).to_euler(),
                               radius=r+0.04, depth=0.025, name=f"fl_{idx}_{sign}")
-            assign(fl, mats["steel"]); smooth(fl)
+            assign(fl, mats["steel"])
+            smooth(fl)
 
     objs["pipes"] = pipe_objs
 
     # ── Insulation sleeves ────────────────────────────────────────────────
     for j, (p0, p1, ri) in enumerate(INSULATION_DEFS):
         ins = add_pipe(p0, p1, radius=ri, verts=20, name=f"insul_{j}")
-        assign(ins, mats["insulation"]); smooth(ins)
+        assign(ins, mats["insulation"])
+        smooth(ins)
 
     # ── Valves ────────────────────────────────────────────────────────────
     valve_positions = [
@@ -593,26 +611,35 @@ def build_scene(mats):
         body = add_cylinder((vx,vy,vz),
                             rot=Vector((0,0,1)).rotation_difference(Vector(ax)).to_euler(),
                             radius=0.10, depth=0.17, name=f"valve_body_{j}")
-        assign(body, mats["valve"]); smooth(body)
+        assign(body, mats["valve"])
+        smooth(body)
         stem = add_cylinder((vx, vy+0.22, vz), radius=0.022, depth=0.28, name=f"vstem_{j}")
-        assign(stem, mats["steel"]); smooth(stem)
+        assign(stem, mats["steel"])
+        smooth(stem)
         wheel = add_cylinder((vx, vy+0.38, vz), radius=0.12, depth=0.018, name=f"vwheel_{j}")
-        assign(wheel, mats["steel"]); smooth(wheel)
+        assign(wheel, mats["steel"])
+        smooth(wheel)
 
     # ── Heat Exchanger ────────────────────────────────────────────────────
     x0,x1,y0,y1,z0,z1 = HX
-    cx=(x0+x1)/2; cy=(y0+y1)/2; cz=(z0+z1)/2; L=x1-x0
+    cx=(x0+x1)/2
+    cy=(y0+y1)/2
+    cz=(z0+z1)/2
+    L=x1-x0
     shell = add_cylinder((cx,cy,cz), rot=(0,math.pi/2,0), radius=0.48, depth=L,
                          verts=48, name="hx_shell")
-    assign(shell, mats["stainless"]); smooth(shell)
+    assign(shell, mats["stainless"])
+    smooth(shell)
     for hx_x, hx_name in [(x0-0.12,"head_l"), (x1+0.12,"head_r")]:
         h = add_sphere((hx_x,cy,cz), radius=0.49, verts=32, name=hx_name)
-        assign(h, mats["stainless"]); smooth(h)
+        assign(h, mats["stainless"])
+        smooth(h)
     # Nozzles
     for nx,ny,nz,nr in [(x0,cy+0.58,cz,0.085),(x1,cy+0.58,cz,0.085),
                          (x0,cy-0.58,cz,0.072),(x1,cy-0.58,cz,0.072)]:
         n = add_pipe((nx,ny,nz), (nx,ny+0.22,nz), radius=nr, name=f"hx_noz_{nx}{ny}")
-        assign(n, mats["stainless"]); smooth(n)
+        assign(n, mats["stainless"])
+        smooth(n)
     # Support saddles
     for sx in [x0+0.4, x1-0.4]:
         sad = add_box((sx, (y0+cy-0.46)/2, cz), (0.3, (cy-0.46-y0), 1.2), name=f"saddle_{sx}")
@@ -624,10 +651,12 @@ def build_scene(mats):
     for zi in np.linspace(-0.5, 5.5, 5):
         for xi in [-2.0, -1.0]:
             post = add_cylinder((xi, 1.75, zi), radius=0.018, depth=0.90, name=f"cat_post_{xi}_{zi}")
-            assign(post, mats["galv"]); smooth(post)
+            assign(post, mats["galv"])
+            smooth(post)
     for xi in [-2.0, -1.0]:
         rail = add_pipe((xi, 2.20, -0.5), (xi, 2.20, 5.5), radius=0.022, name=f"cat_rail_{xi}")
-        assign(rail, mats["galv"]); smooth(rail)
+        assign(rail, mats["galv"])
+        smooth(rail)
 
     # ── LED ceiling fixture array ─────────────────────────────────────────
     light_locs = [
@@ -654,9 +683,11 @@ def build_scene(mats):
     gauge_locs = [(1.5,1.48,0.0),(1.5,1.48,2.5),(1.5,1.48,5.0),(2.6,1.48,4.0),(6.2,1.50,2.5)]
     for j, (gx,gy,gz) in enumerate(gauge_locs):
         dial = add_cylinder((gx,gy+0.08,gz), radius=0.082, depth=0.016, name=f"gauge_dial_{j}")
-        assign(dial, mats["chrome"]); smooth(dial)
+        assign(dial, mats["chrome"])
+        smooth(dial)
         gstem = add_cylinder((gx,gy,gz), radius=0.014, depth=0.10, name=f"gauge_stem_{j}")
-        assign(gstem, mats["steel"]); smooth(gstem)
+        assign(gstem, mats["steel"])
+        smooth(gstem)
 
     return objs, light_locs
 
@@ -950,7 +981,7 @@ def main():
 
     print("\nRender complete! Frames saved to:", OUTPUT_DIR)
     print("To assemble MP4, run:")
-    print(f"  python blender_factory_launcher.py --assemble-only")
+    print("  python blender_factory_launcher.py --assemble-only")
 
 
 if __name__ == "__main__":

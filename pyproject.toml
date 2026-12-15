@@ -705,6 +705,12 @@ target-version = "py310"
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# An example is a script: it puts the repository on ``sys.path`` before importing the library, which is exactly the
+# statement E402 forbids between imports. The alternatives are worse -- installing the package to run a demo, or a
+# noqa on every line of every example.
+"examples/**" = ["E402"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

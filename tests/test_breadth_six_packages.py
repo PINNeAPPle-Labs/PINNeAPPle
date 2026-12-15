@@ -35,14 +35,14 @@ Run: ``pytest tests/test_breadth_six_packages.py -q``
 """
 from __future__ import annotations
 
+import tempfile
+import warnings
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 import torch
 import torch.nn as nn
-
-import tempfile
-import warnings
-from types import SimpleNamespace
 
 
 def _tiny_mlp(in_dim: int = 2, out_dim: int = 1, hidden: int = 8) -> nn.Module:
@@ -343,7 +343,13 @@ def test_breadth_csg_polygon():
 def test_breadth_csg_boolean_ops():
     """Covers CSGUnion, CSGIntersection, CSGDifference via the `+`/`*`/`-`
     operator shorthands defined on SDFShape."""
-    from pinneapple_design.geometry.csg import CSGCircle, CSGRectangle, CSGUnion, CSGIntersection, CSGDifference
+    from pinneapple_design.geometry.csg import (
+        CSGCircle,
+        CSGDifference,
+        CSGIntersection,
+        CSGRectangle,
+        CSGUnion,
+    )
 
     rect = CSGRectangle(-1.0, -1.0, 1.0, 1.0)
     circ = CSGCircle(0.0, 0.0, 0.5)
@@ -576,8 +582,11 @@ def test_breadth_mesh_collocator():
 
 def test_breadth_objectives():
     from pinneapple_design.design_optimizer.objective import (
-        CompositeObjective, DragObjective, StructuralObjective,
-        ThermalEfficiencyObjective, WeightMinimizationObjective,
+        CompositeObjective,
+        DragObjective,
+        StructuralObjective,
+        ThermalEfficiencyObjective,
+        WeightMinimizationObjective,
     )
 
     theta = torch.randn(4, requires_grad=True)
@@ -699,7 +708,10 @@ def test_breadth_shape_parametrization():
 
 
 def test_breadth_continuous_adjoint_solver():
-    from pinneapple_design.design_optimizer.adjoint import ContinuousAdjointSolver, ShapeParametrization
+    from pinneapple_design.design_optimizer.adjoint import (
+        ContinuousAdjointSolver,
+        ShapeParametrization,
+    )
 
     model = _tiny_mlp(2, 1)
 
@@ -738,8 +750,11 @@ def test_breadth_drag_adjoint_objective():
 # ===========================================================================
 
 def test_breadth_gradient_design_optimizer():
-    from pinneapple_design.design_optimizer.optimizer import GradientDesignOptimizer, DesignOptimizerConfig
     from pinneapple_design.design_optimizer.objective import WeightMinimizationObjective
+    from pinneapple_design.design_optimizer.optimizer import (
+        DesignOptimizerConfig,
+        GradientDesignOptimizer,
+    )
     from pinneapple_design.design_optimizer.surrogate import PhysicsSurrogate
 
     cfg = DesignOptimizerConfig(method="gradient", grad_optimizer="adam", lr=1e-2, grad_clip=1.0)
@@ -755,7 +770,10 @@ def test_breadth_gradient_design_optimizer():
 
 
 def test_breadth_bayesian_design_optimizer():
-    from pinneapple_design.design_optimizer.optimizer import BayesianDesignOptimizer, DesignOptimizerConfig
+    from pinneapple_design.design_optimizer.optimizer import (
+        BayesianDesignOptimizer,
+        DesignOptimizerConfig,
+    )
 
     cfg = DesignOptimizerConfig(method="bayesian", n_initial_random=2, acquisition="ei")
     bo = BayesianDesignOptimizer(cfg, seed=0)
@@ -771,7 +789,10 @@ def test_breadth_bayesian_design_optimizer():
 
 
 def test_breadth_evolutionary_design_optimizer():
-    from pinneapple_design.design_optimizer.optimizer import EvolutionaryDesignOptimizer, DesignOptimizerConfig
+    from pinneapple_design.design_optimizer.optimizer import (
+        DesignOptimizerConfig,
+        EvolutionaryDesignOptimizer,
+    )
 
     cfg = DesignOptimizerConfig(method="evolutionary", population_size=6)
     eo = EvolutionaryDesignOptimizer(cfg, seed=0, multi_objective=False)
@@ -831,9 +852,9 @@ def test_breadth_pinn_refinement():
 # ===========================================================================
 
 def test_breadth_design_opt_loop():
-    from pinneapple_design.design_optimizer.optimizer import ParamSpace, DesignOptimizerConfig
-    from pinneapple_design.design_optimizer.pipeline import DesignOptConfig, DesignOptLoop
     from pinneapple_design.design_optimizer.objective import WeightMinimizationObjective
+    from pinneapple_design.design_optimizer.optimizer import DesignOptimizerConfig, ParamSpace
+    from pinneapple_design.design_optimizer.pipeline import DesignOptConfig, DesignOptLoop
     from pinneapple_design.design_optimizer.surrogate import PhysicsSurrogate
 
     param_space = ParamSpace(bounds={"a": (-1.0, 1.0), "b": (-1.0, 1.0)}, x0={"a": 0.1, "b": -0.2})
@@ -987,8 +1008,8 @@ def test_breadth_cosim_graph_and_engine():
     """Also exercises Trajectory / TrajectoryRecorder (via engine.run's
     recorder) -- both are pure data-holding helper classes with no
     separate operation worth a dedicated test."""
-    from pinneapple_systems.cosimulation.graph import CoSimGraph
     from pinneapple_systems.cosimulation.engine import CoSimEngine
+    from pinneapple_systems.cosimulation.graph import CoSimGraph
     from pinneapple_systems.cosimulation.node import AnalyticalNode, TorchNode
     from pinneapple_systems.cosimulation.recorder import TrajectoryRecorder
 
@@ -1019,8 +1040,13 @@ def test_breadth_cosim_graph_and_engine():
 
 def test_breadth_cosim_losses():
     from pinneapple_systems.cosimulation.graph import CoSimGraph
+    from pinneapple_systems.cosimulation.losses import (
+        CoSimLoss,
+        CouplingLoss,
+        DataLoss,
+        PhysicsLoss,
+    )
     from pinneapple_systems.cosimulation.node import TorchNode
-    from pinneapple_systems.cosimulation.losses import CoSimLoss, DataLoss, PhysicsLoss, CouplingLoss
 
     node = TorchNode("sys", _tiny_mlp(2, 2), input_ports=["u"], output_ports=["y"])
     graph = CoSimGraph().add_node(node)
@@ -1046,8 +1072,9 @@ def test_breadth_cosim_losses():
 
 def test_breadth_cosim_trainer_fits():
     from types import SimpleNamespace
-    from pinneapple_systems.cosimulation.graph import CoSimGraph
+
     from pinneapple_systems.cosimulation.engine import CoSimEngine
+    from pinneapple_systems.cosimulation.graph import CoSimGraph
     from pinneapple_systems.cosimulation.node import AnalyticalNode, TorchNode
     from pinneapple_systems.cosimulation.trainer import CoSimTrainer
 
@@ -1218,7 +1245,9 @@ def test_breadth_mahalanobis_detector():
 
 def test_breadth_anomaly_monitor():
     from pinneapple_systems.digital_twin.monitoring.anomaly import (
-        AnomalyMonitor, ThresholdDetector, ZScoreDetector,
+        AnomalyMonitor,
+        ThresholdDetector,
+        ZScoreDetector,
     )
 
     mon = AnomalyMonitor()
@@ -1267,6 +1296,7 @@ def test_breadth_digital_twin():
 def test_breadth_file_watch_stream(tmp_path):
     import queue
     import time as time_mod
+
     from pinneapple_systems.digital_twin.io.stream import FileWatchStream
 
     path = tmp_path / "stream.jsonl"
@@ -1297,6 +1327,7 @@ def test_breadth_http_poll_stream():
     itself round-trips end-to-end."""
     import queue
     import time as time_mod
+
     from pinneapple_systems.digital_twin.io.stream import HTTPPollStream
 
     stream = HTTPPollStream(
@@ -1311,6 +1342,7 @@ def test_breadth_http_poll_stream():
 def test_breadth_mock_stream():
     import queue
     import time as time_mod
+
     from pinneapple_systems.digital_twin.io.stream import MockStream
 
     def gen(t):
@@ -1364,7 +1396,10 @@ def test_breadth_kafka_stream_skip():
 
 def test_breadth_advection_dispersion_reaction_solver():
     from pinneapple_systems.process_components.reaction_kinetics import (
-        Reaction, ReactionNetwork, AdvectionDispersionReactionSolver, mass_action_rate,
+        AdvectionDispersionReactionSolver,
+        Reaction,
+        ReactionNetwork,
+        mass_action_rate,
     )
 
     reaction = Reaction(name="decay", rate_fn=mass_action_rate(0.1, {"A": 1}), stoichiometry={"A": -1.0})
@@ -1381,8 +1416,8 @@ def test_breadth_advection_dispersion_reaction_solver():
 
 def test_breadth_transient_pipe():
     pytest.importorskip("CoolProp", reason="TransientPipe needs CoolProp for real-gas properties")
-    from pinneapple_systems.process_components.real_gas_eos import GasComposition
     from pinneapple_systems.process_components.pipe_network_1d import PipeSpec, TransientPipe
+    from pinneapple_systems.process_components.real_gas_eos import GasComposition
 
     gas = GasComposition(components=("Methane",), mole_fractions=(1.0,))
     spec = PipeSpec(name="p1", length_m=1000.0, diameter_m=0.3, roughness_m=4.5e-5, n_cells=5)
@@ -1408,7 +1443,10 @@ def test_breadth_transient_pipe():
 
 def test_breadth_process_component_exceptions():
     from pinneapple_systems.process_components.explicit_equation_system import ExplicitEquationError
-    from pinneapple_systems.process_components.real_gas_eos import OutOfEnvelopeError, ValidityEnvelope
+    from pinneapple_systems.process_components.real_gas_eos import (
+        OutOfEnvelopeError,
+        ValidityEnvelope,
+    )
 
     with pytest.raises(ExplicitEquationError):
         raise ExplicitEquationError("synthetic equation-system error")
@@ -1434,8 +1472,12 @@ def test_breadth_forecast_model_abstract_skip():
 
 def _build_classical_forecaster(name: str):
     from pinneapple_systems.time_series.models.classical import (
-        XGBoostForecaster, LightGBMForecaster, RandomForestForecaster,
-        CatBoostForecaster, GPRForecaster, MLPForecaster,
+        CatBoostForecaster,
+        GPRForecaster,
+        LightGBMForecaster,
+        MLPForecaster,
+        RandomForestForecaster,
+        XGBoostForecaster,
     )
     return {
         "xgboost": lambda: XGBoostForecaster(n_estimators=5, max_depth=2),
@@ -1535,12 +1577,12 @@ def _build_neural_forecaster_and_input(name: str):
         x = torch.rand(3, input_len, n_features_nbeats)
         return model, x
     elif name == "tcn":
-        from pinneapple_systems.time_series.models.tcn import TCNForecaster, TCNConfig
+        from pinneapple_systems.time_series.models.tcn import TCNConfig, TCNForecaster
         cfg = TCNConfig(input_len=input_len, horizon=horizon, n_features=n_features,
                          n_targets=2, n_channels=8, n_layers=2)
         model = TCNForecaster(cfg)
     elif name == "tft":
-        from pinneapple_systems.time_series.models.tft import TFTForecaster, TFTConfig
+        from pinneapple_systems.time_series.models.tft import TFTConfig, TFTForecaster
         cfg = TFTConfig(input_len=input_len, horizon=horizon, n_features=n_features,
                          n_targets=2, hidden_size=8, num_heads=2, num_lstm_layers=1)
         model = TFTForecaster(cfg)
@@ -1598,6 +1640,7 @@ def test_breadth_neural_tuner_skip():
 
 def test_breadth_time_series_imputer():
     import pandas as pd
+
     from pinneapple_systems.time_series.preparation.imputer import TimeSeriesImputer
 
     df = pd.DataFrame({"p": [1.0, np.nan, 3.0, np.nan, np.nan, 6.0]})
@@ -1609,6 +1652,7 @@ def test_breadth_time_series_imputer():
 
 def test_breadth_outlier_detector():
     import pandas as pd
+
     from pinneapple_systems.time_series.preparation.outliers import OutlierDetector
 
     rng = np.random.default_rng(0)
@@ -1627,6 +1671,7 @@ def test_breadth_outlier_detector():
 
 def test_breadth_time_series_resampler():
     import pandas as pd
+
     from pinneapple_systems.time_series.preparation.resampler import TimeSeriesResampler
 
     idx = pd.date_range("2024-01-01", periods=100, freq="min")
@@ -1639,11 +1684,12 @@ def test_breadth_time_series_resampler():
 
 def test_breadth_backtest_runner(tmp_path):
     import torch.nn.functional as F
+
+    from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
     from pinneapple_systems.time_series.datamodule import TSDataModule
     from pinneapple_systems.time_series.spec import TimeSeriesSpec
+    from pinneapple_systems.time_series.validation.backtest import BacktestConfig, BacktestRunner
     from pinneapple_systems.time_series.validation.splitters import ExpandingWindowSplitter
-    from pinneapple_systems.time_series.validation.backtest import BacktestRunner, BacktestConfig
-    from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
 
     input_len, horizon, n_features = 8, 4, 1
 
@@ -1948,7 +1994,11 @@ def test_breadth_data_misfit_base_is_abstract():
 
 def test_breadth_noise_models_concrete():
     from pinneapple_analysis.inverse_problems.noise_models import (
-        CauchyMisfit, GaussianMisfit, HeteroscedasticMisfit, HuberMisfit, StudentTMisfit,
+        CauchyMisfit,
+        GaussianMisfit,
+        HeteroscedasticMisfit,
+        HuberMisfit,
+        StudentTMisfit,
     )
 
     predicted = torch.randn(8, 3)
@@ -1985,7 +2035,10 @@ def test_breadth_regularizer_base_is_abstract():
 
 def test_breadth_regularizers_concrete():
     from pinneapple_analysis.inverse_problems.regularization import (
-        CompositeRegularizer, SparsityRegularizer, TikhonovRegularizer, TotalVariationRegularizer,
+        CompositeRegularizer,
+        SparsityRegularizer,
+        TikhonovRegularizer,
+        TotalVariationRegularizer,
     )
 
     theta = torch.randn(5)
@@ -2037,7 +2090,10 @@ def test_breadth_obs_operator_base_is_abstract():
 
 def test_breadth_obs_operators_concrete():
     from pinneapple_analysis.inverse_problems.obs_operator import (
-        ComposedObsOperator, IntegralObsOperator, LinearObsOperator, PointObsOperator,
+        ComposedObsOperator,
+        IntegralObsOperator,
+        LinearObsOperator,
+        PointObsOperator,
     )
 
     model = _tiny_mlp(2, 1)
@@ -2106,7 +2162,10 @@ def test_breadth_global_sensitivity():
 # ===========================================================================
 
 def test_breadth_ensemble_kalman_inversion():
-    from pinneapple_analysis.inverse_problems.ensemble_kalman import EKIConfig, EnsembleKalmanInversion
+    from pinneapple_analysis.inverse_problems.ensemble_kalman import (
+        EKIConfig,
+        EnsembleKalmanInversion,
+    )
 
     rng = np.random.default_rng(0)
     A = rng.standard_normal((2, 3))  # linear forward map, p=3 params -> k=2 obs
@@ -2165,7 +2224,10 @@ def test_breadth_inverse_problem_solver():
     from pinneapple_analysis.inverse_problems.noise_models import GaussianMisfit
     from pinneapple_analysis.inverse_problems.obs_operator import PointObsOperator
     from pinneapple_analysis.inverse_problems.regularization import TikhonovRegularizer
-    from pinneapple_analysis.inverse_problems.solver import InverseProblemSolver, InverseSolverConfig
+    from pinneapple_analysis.inverse_problems.solver import (
+        InverseProblemSolver,
+        InverseSolverConfig,
+    )
 
     model = _InverseParamModel()
     obs_op = PointObsOperator(sensor_locations=torch.rand(5, 2))
@@ -2217,7 +2279,9 @@ def test_breadth_sindy_identifier():
 
 def test_breadth_residual_analyzer():
     from pinneapple_analysis.inverse_problems.missing_term import (
-        CandidateLibrary, ResidualAnalyzer, SINDyIdentifier,
+        CandidateLibrary,
+        ResidualAnalyzer,
+        SINDyIdentifier,
     )
 
     model = _tiny_mlp(2, 1)
@@ -2244,7 +2308,10 @@ def test_breadth_residual_analyzer():
 
 
 def test_breadth_neural_term_discovery():
-    from pinneapple_analysis.inverse_problems.missing_term import NeuralTermConfig, NeuralTermDiscovery
+    from pinneapple_analysis.inverse_problems.missing_term import (
+        NeuralTermConfig,
+        NeuralTermDiscovery,
+    )
 
     def known_residual_fn(m, x_t):
         out = m(x_t)
@@ -2419,7 +2486,7 @@ def test_breadth_pinn_arena_benchmark_run():
     (``Heat1DTask`` -- pure numpy/torch, no external data file or network
     dependency, unlike most of the other ``benchmark_suite/tasks/*``) and
     one tiny generic MLP ``ModelSpec``, at a tiny epoch/point budget."""
-    from pinneapple_tools.benchmark_suite.benchmark import PINNArenaBenchmark, ModelSpec
+    from pinneapple_tools.benchmark_suite.benchmark import ModelSpec, PINNArenaBenchmark
     from pinneapple_tools.benchmark_suite.tasks.heat_1d import Heat1DTask
 
     task = Heat1DTask(alpha=0.01)
@@ -2454,7 +2521,9 @@ def test_breadth_meta_benchmark_pipeline_run():
     is a real cross-package integration bug, not just a
     ``pinneapple_tools``-local one."""
     from pinneapple_tools.benchmark_suite.meta_benchmark import (
-        MetaBenchmarkConfig, MetaBenchmarkFamily, MetaBenchmarkPipeline,
+        MetaBenchmarkConfig,
+        MetaBenchmarkFamily,
+        MetaBenchmarkPipeline,
     )
     from pinneapple_tools.benchmark_suite.tasks.heat_1d import Heat1DTask
 
@@ -2489,10 +2558,12 @@ def test_breadth_transfer_benchmark_pipeline_run():
     two from-scratch baselines, transferring a source ``Heat1DTask``
     (alpha=0.01) model to a target ``Heat1DTask`` (alpha=0.03), at a tiny
     epoch/point budget."""
-    from pinneapple_tools.benchmark_suite.transfer_benchmark import (
-        TransferBenchmarkConfig, TransferBenchmarkPipeline, TransferScenario,
-    )
     from pinneapple_tools.benchmark_suite.tasks.heat_1d import Heat1DTask
+    from pinneapple_tools.benchmark_suite.transfer_benchmark import (
+        TransferBenchmarkConfig,
+        TransferBenchmarkPipeline,
+        TransferScenario,
+    )
 
     scenario = TransferScenario(
         name="heat_transfer",
@@ -2566,7 +2637,8 @@ def test_breadth_elastic_wave_3d():
 
 def test_breadth_lid_driven_cavity_solver_3d():
     from pinneapple_simulation.numerical_solvers.fdm3d import (
-        LidDrivenCavitySolver3D, LidDrivenCavityConfig3D,
+        LidDrivenCavityConfig3D,
+        LidDrivenCavitySolver3D,
     )
 
     cfg = LidDrivenCavityConfig3D(nx=6, ny=6, nz=6, nt=2, pressure_iters=5)
@@ -2578,7 +2650,8 @@ def test_breadth_lid_driven_cavity_solver_3d():
 
 def test_breadth_channel_flow_solver_3d():
     from pinneapple_simulation.numerical_solvers.fdm3d import (
-        ChannelFlowSolver3D, ChannelFlowConfig3D,
+        ChannelFlowConfig3D,
+        ChannelFlowSolver3D,
     )
 
     cfg = ChannelFlowConfig3D(nx=6, ny=6, nz=6, nt=2, pressure_iters=5)
@@ -2746,7 +2819,9 @@ def test_breadth_rigid_body_step():
 
 def test_breadth_rigid_body_system_forward():
     from pinneapple_simulation.particle_dynamics.rigid_body import (
-        RigidBody, RigidBodyState, RigidBodySystem,
+        RigidBody,
+        RigidBodyState,
+        RigidBodySystem,
     )
 
     system = RigidBodySystem([RigidBody(mass=1.0, inertia=torch.tensor(1.0), dim=2)])
@@ -2812,9 +2887,9 @@ def test_breadth_solver_base_is_abstract():
 # ===========================================================================
 
 def test_breadth_openfoam_bridge_graceful_degradation():
-    from pinneapple_simulation.numerical_solvers.openfoam_bridge import OpenFOAMBridge
-
     from unittest import mock
+
+    from pinneapple_simulation.numerical_solvers.openfoam_bridge import OpenFOAMBridge
 
     bridge = OpenFOAMBridge(n_iterations=5)
     spec = SimpleNamespace(nu=1e-3, conditions={})
@@ -2941,11 +3016,12 @@ def test_breadth_fenics_workflow_solve_and_package():
 # crash is a failure" discipline used throughout this file.
 # ===========================================================================
 
-import dataclasses
-import importlib
-import pkgutil
-import typing as _typing
-from pathlib import Path as _Path
+# the second half of this file starts its own import block; the first half's names are already in scope
+import dataclasses  # noqa: E402
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+import typing as _typing  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
 
 
 def _iter_package_modules(package_name):

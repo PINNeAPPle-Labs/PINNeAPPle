@@ -48,7 +48,6 @@ if _ROOT not in sys.path:
 from pinneapple_physics.pinn_solver.domino import DomainDecompositionPINN
 from pinneapple_train import TimeMarchingTrainer
 
-
 # ---------------------------------------------------------------------------
 # Problem constants
 # ---------------------------------------------------------------------------
@@ -340,7 +339,7 @@ def run_time_marching(device: torch.device, dtype: torch.dtype) -> None:
         ic_weight=20.0,
     )
 
-    models = trainer.march(
+    trainer.march(
         pde_residual_fn=tm_residual,
         ic_fn=tm_ic_fn,
         bc_fns=[make_bc_fn()],

@@ -2,8 +2,8 @@
 import hashlib
 import json
 import tarfile
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 REPO = "nvidia/AeroZoo"
 FIELDS = ("velocity", "gauge_pressure", "turbulent_kinetic_energy",

@@ -28,14 +28,13 @@ importable.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 
 import numpy as np
 import torch
 
 from pinneapple_data.active_learning import ActiveLearningConfig, ResidualBasedAL
-
 
 # ---------------------------------------------------------------------------
 # Config / result types

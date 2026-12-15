@@ -13,18 +13,17 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable, Sequence
 
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
-from pinneapple_physics import metrics as pm      # one definition of every error metric (pp.metrics)
-
+from pinneapple_physics import metrics as pm  # one definition of every error metric (pp.metrics)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Config & result dataclasses
@@ -258,7 +257,7 @@ class _SIREN(nn.Module):
         super().__init__()
         dims = [in_dim, *list(hidden)]
         layers: list[nn.Module] = []
-        for i, (a, b) in enumerate(zip(dims, dims[1:])):
+        for i, (a, b) in enumerate(zip(dims, dims[1:], strict=False)):
             layers.append(_SIRENLayer(a, b, is_first=(i == 0), omega_0=omega_0))
         layers.append(nn.Linear(dims[-1], out_dim))
         self.net = nn.Sequential(*layers)
@@ -354,7 +353,8 @@ class _BuiltinProblemTask(BenchmarkTaskBase):
 
     def eval_grid(self, n: int) -> tuple[np.ndarray, np.ndarray]:
         from pinneapple_tools.benchmark_suite.physics_pipeline import (
-            _load_reference, _make_eval_grid,
+            _load_reference,
+            _make_eval_grid,
         )
         ref = _load_reference(self._p.dataset_id)
         if ref is None:
@@ -385,7 +385,7 @@ class _PresetProblemTask(BenchmarkTaskBase):
 
     def _get_loss_fn(self) -> Any:
         if self._loss_fn is None:
-            from pinneapple_physics.pinn_solver import compile_problem, LossWeights
+            from pinneapple_physics.pinn_solver import LossWeights, compile_problem
             self._loss_fn = compile_problem(
                 self._spec, weights=LossWeights(w_pde=1.0, w_bc=10.0))
         return self._loss_fn
@@ -457,7 +457,10 @@ class _PresetProblemTask(BenchmarkTaskBase):
     def eval_grid(self, n: int) -> tuple[np.ndarray, np.ndarray]:
         # Try pinneapple_data reference first
         try:
-            from pinneapple_tools.benchmark_suite.physics_pipeline import _load_reference, _make_eval_grid
+            from pinneapple_tools.benchmark_suite.physics_pipeline import (
+                _load_reference,
+                _make_eval_grid,
+            )
             ref = _load_reference(self.task_id)
             if ref is not None:
                 coords = list(self._spec.coords)
@@ -1005,7 +1008,7 @@ class PINNArenaBenchmark:
         for r in self.results:
             by_problem.setdefault(r.problem_id, []).append(r)
 
-        for pid, runs in by_problem.items():
+        for _pid, runs in by_problem.items():
             valid = [r for r in runs if not math.isnan(r.metrics.get("rel_l2", float("nan")))]
             sorted_runs = sorted(valid, key=lambda r: r.metrics.get("rel_l2", 1e9))
             for rank, r in enumerate(sorted_runs, start=1):
@@ -1229,12 +1232,14 @@ class PINNArenaBenchmark:
 
         # 1. Six original tasks (guaranteed working, own eval grids)
         try:
-            from pinneapple_tools.benchmark_suite.tasks.burgers_1d import Burgers1DTask
-            from pinneapple_tools.benchmark_suite.tasks.poisson_2d import Poisson2DTask
-            from pinneapple_tools.benchmark_suite.tasks.heat_1d import Heat1DTask
-            from pinneapple_tools.benchmark_suite.tasks.wave_1d import Wave1DTask
             from pinneapple_tools.benchmark_suite.tasks.allen_cahn_1d import AllenCahn1DTask
-            from pinneapple_tools.benchmark_suite.tasks.navier_stokes_tgv_2d import NavierStokesTGV2DTask
+            from pinneapple_tools.benchmark_suite.tasks.burgers_1d import Burgers1DTask
+            from pinneapple_tools.benchmark_suite.tasks.heat_1d import Heat1DTask
+            from pinneapple_tools.benchmark_suite.tasks.navier_stokes_tgv_2d import (
+                NavierStokesTGV2DTask,
+            )
+            from pinneapple_tools.benchmark_suite.tasks.poisson_2d import Poisson2DTask
+            from pinneapple_tools.benchmark_suite.tasks.wave_1d import Wave1DTask
             all_tasks.update({
                 "burgers_1d": Burgers1DTask(),
                 "poisson_2d": Poisson2DTask(),
@@ -1257,7 +1262,7 @@ class PINNArenaBenchmark:
 
         # 3. All pinneapple_environment presets
         try:
-            from pinneapple_physics.pde_environment.presets.registry import list_presets, get_preset
+            from pinneapple_physics.pde_environment.presets.registry import get_preset, list_presets
             for pid in list_presets():
                 if pid not in all_tasks:
                     try:

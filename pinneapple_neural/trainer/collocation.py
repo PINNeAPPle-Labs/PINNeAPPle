@@ -54,8 +54,8 @@ Usage
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import torch
@@ -142,8 +142,8 @@ class AdaptiveCollocationSampler:
     def __init__(
         self,
         pool: torch.Tensor,
-        config: Optional[AdaptiveCollocationConfig] = None,
-        residual_fn: Optional[Callable] = None,
+        config: AdaptiveCollocationConfig | None = None,
+        residual_fn: Callable | None = None,
     ) -> None:
         self.cfg = config or AdaptiveCollocationConfig()
         self.residual_fn = residual_fn
@@ -152,7 +152,7 @@ class AdaptiveCollocationSampler:
         self._n_pool = len(pool)
 
         # Residual magnitudes — shape (N_pool,), float32 numpy array
-        self._pool_residuals: Optional[np.ndarray] = None
+        self._pool_residuals: np.ndarray | None = None
 
         # Active indices into the pool
         self._active_idx: np.ndarray = np.random.choice(
@@ -163,7 +163,7 @@ class AdaptiveCollocationSampler:
 
         self._epoch_last_resample: int = -1
         self._resample_count: int = 0
-        self._history: List[Dict] = []   # log of resample events
+        self._history: list[dict] = []   # log of resample events
 
     # ------------------------------------------------------------------
     # Public interface
@@ -189,7 +189,7 @@ class AdaptiveCollocationSampler:
             self._pool_residuals = np.ones(self._n_pool, dtype=np.float32)
         self._pool_residuals[self._active_idx] = np.abs(r)
 
-    def step(self, epoch: int, model: Optional[nn.Module] = None) -> bool:
+    def step(self, epoch: int, model: nn.Module | None = None) -> bool:
         """Trigger resampling if the epoch condition is met.
 
         Parameters
@@ -215,7 +215,7 @@ class AdaptiveCollocationSampler:
         self._epoch_last_resample = epoch
         return True
 
-    def resample_now(self, model: Optional[nn.Module] = None) -> None:
+    def resample_now(self, model: nn.Module | None = None) -> None:
         """Force an immediate resample regardless of epoch schedule."""
         if self.residual_fn is not None and model is not None:
             self._eval_full_pool(model)
@@ -317,10 +317,10 @@ class AdaptiveCollocationSampler:
     def resample_count(self) -> int:
         return self._resample_count
 
-    def resample_history(self) -> List[Dict]:
+    def resample_history(self) -> list[dict]:
         return list(self._history)
 
-    def residual_stats(self) -> Dict[str, float]:
+    def residual_stats(self) -> dict[str, float]:
         """Summary statistics of current pool residuals."""
         if self._pool_residuals is None:
             return {}
@@ -341,8 +341,8 @@ def estimate_channel_scales(
     Y: torch.Tensor,
     quantile: float = 0.95,
     min_scale: float = 1e-6,
-    channel_names: Optional[List[str]] = None,
-) -> List[float]:
+    channel_names: list[str] | None = None,
+) -> list[float]:
     """Estimate per-channel output scales as the q-th quantile of |Y_i|.
 
     This is the "FIX 1" pattern from multi-scale PINN problems: when output
@@ -371,7 +371,7 @@ def estimate_channel_scales(
 
     if channel_names is not None:
         parts = "  ".join(
-            f"{name}={s:.4e}" for name, s in zip(channel_names, scales)
+            f"{name}={s:.4e}" for name, s in zip(channel_names, scales, strict=False)
         )
         logger.info(f"Channel scales (p{int(quantile*100)}): {parts}")
 
@@ -381,7 +381,7 @@ def estimate_channel_scales(
 def filter_nan_rows(
     *tensors: torch.Tensor,
     warn: bool = True,
-) -> Tuple[torch.Tensor, ...]:
+) -> tuple[torch.Tensor, ...]:
     """Remove rows where any tensor has NaN or Inf.
 
     Useful for cleaning supervised CFD/FEM datasets before training.

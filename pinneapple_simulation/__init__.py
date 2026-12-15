@@ -38,72 +38,94 @@ Usage
 >>> dataset = generate_data("ns_3d", n_samples=50)
 """
 from __future__ import annotations
+
 from typing import Any
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import numerical_solvers
-from . import particle_dynamics
-from . import external_solvers
-from . import granular
+from . import external_solvers, granular, numerical_solvers, particle_dynamics
 
-# backward-compat aliases
-solvers      = numerical_solvers
-dynamics     = particle_dynamics
-integrations = external_solvers
+# ── particle_dynamics re-exports ──────────────────────────────────────────────
+# ── external_solvers re-exports ───────────────────────────────────────────────
+from .external_solvers import (
+    CaseDesign,
+    CaseFamily,
+    DesignParameter,
+    FEniCSConfig,
+    FEniCSWorkflow,
+    FieldStatistics,
+    FMUSimConfig,
+    # Optional (may be None)
+    MATLABEngine,
+    OMSimConfig,
+    # OpenFOAM
+    OpenFOAMCaseTemplate,
+    OpenFOAMRunConfig,
+    TemplateError,
+    available_times,
+    dof_to_upd,
+    export_bundle,
+    field_statistics,
+    fmu_to_upd,
+    generate_case_family,
+    latest_time,
+    load_mat,
+    mat_to_upd,
+    modelica_result_to_upd,
+    om_to_upd,
+    openfoam_case_to_upd,
+    read_sampled_scalar_field,
+    run_matlab_function,
+    run_matlab_script,
+    run_openfoam_case,
+    run_sampling,
+    save_mat,
+    simulate_fmu,
+    simulate_openmodelica,
+    solve_and_package,
+    stage_case_for_scenario,
+    write_sample_dict_cloud,
+)
 
 # ── numerical_solvers re-exports ──────────────────────────────────────────────
 from .numerical_solvers import (
-    SolverBase, SolverOutput,
-    SolverRegistry, SolverSpec, register_all, SolverCatalog,
-    generate_pinn_dataset,
-    openfoam_available, fenics_available,
-    CFDMesh, NSFlowSolver, CADToCFDPipeline,
+    CADToCFDPipeline,
+    CFDMesh,
+    ChannelFlowConfig3D,
+    ChannelFlowSolver3D,
+    ElasticWave3D,
+    ElasticWaveConfig3D,
+    HeatConduction3D,
+    HeatConfig3D,
+    LidDrivenCavityConfig3D,
+    LidDrivenCavitySolver3D,
+    NavierStokes3D,
+    NavierStokesConfig3D,
+    NSFlowSolver,
+    SolverBase,
+    SolverCatalog,
+    SolverOutput,
     SolverOutput3D,
-    HeatConfig3D, HeatConduction3D,
-    NavierStokesConfig3D, NavierStokes3D,
-    ElasticWaveConfig3D, ElasticWave3D,
-    LidDrivenCavityConfig3D, LidDrivenCavitySolver3D,
-    ChannelFlowConfig3D, ChannelFlowSolver3D,
+    SolverRegistry,
+    SolverSpec,
+    fenics_available,
+    generate_pinn_dataset,
+    openfoam_available,
+    register_all,
 )
-
-try:
-    from .numerical_solvers import OpenFOAMBridge, generate_case, run_openfoam, extract_fields, openfoam_to_dataset
-except ImportError:
-    pass
-
-try:
-    from .numerical_solvers import FEnicsBridge
-except ImportError:
-    pass
-
-# ── particle_dynamics re-exports ──────────────────────────────────────────────
 from .particle_dynamics import (
-    RigidBody, RigidBodyState, RigidBodySystem,
-    MPMSimulator, MPMState,
-    ParticleSystem, SPHParticles,
-)
-
-# ── external_solvers re-exports ───────────────────────────────────────────────
-from .external_solvers import (
-    # OpenFOAM
-    OpenFOAMCaseTemplate, stage_case_for_scenario,
-    OpenFOAMRunConfig, run_openfoam_case,
-    write_sample_dict_cloud, run_sampling,
-    read_sampled_scalar_field, export_bundle, openfoam_case_to_upd,
-    generate_case_family, CaseFamily, CaseDesign, DesignParameter, TemplateError,
-    field_statistics, FieldStatistics, available_times, latest_time,
-    # Optional (may be None)
-    MATLABEngine, run_matlab_script, run_matlab_function,
-    load_mat, save_mat, mat_to_upd,
-    FMUSimConfig, simulate_fmu, fmu_to_upd,
-    OMSimConfig, simulate_openmodelica, om_to_upd, modelica_result_to_upd,
-    FEniCSConfig, solve_and_package, dof_to_upd, FEniCSWorkflow,
+    MPMSimulator,
+    MPMState,
+    ParticleSystem,
+    RigidBody,
+    RigidBodyState,
+    RigidBodySystem,
+    SPHParticles,
 )
 
 # ── FMI export (a surrogate or a closed-form engine as an FMI 2.0 Co-Simulation FMU) ──
 try:
     from . import fmi
-    from .fmi import ExportedFMU, Variable, Validity, export_fmu
+    from .fmi import ExportedFMU, Validity, Variable, export_fmu
 except ImportError:                      # pragma: no cover - the module itself only needs numpy
     fmi = None                          # type: ignore
     ExportedFMU = None                  # type: ignore
@@ -145,6 +167,28 @@ def generate_data(scenario: str, n_samples: int = 10, **kwargs) -> list:
     """Generate a list of simulation outputs for training data."""
     return [simulate(scenario, **kwargs) for _ in range(n_samples)]
 
+
+# Optional re-exports: the ``as`` alias is what tells a linter these are exported on purpose, and the guard is why
+# they are not in ``__all__`` -- a name that may be missing must not be in ``import *``.
+try:
+    from .numerical_solvers import OpenFOAMBridge as OpenFOAMBridge
+    from .numerical_solvers import extract_fields as extract_fields
+    from .numerical_solvers import generate_case as generate_case
+    from .numerical_solvers import openfoam_to_dataset as openfoam_to_dataset
+    from .numerical_solvers import run_openfoam as run_openfoam
+except ImportError:
+    pass
+
+try:
+    from .numerical_solvers import FEnicsBridge as FEnicsBridge
+except ImportError:
+    pass
+
+# backward-compat aliases: the sub-modules under their old names, assigned after the imports so that the import
+# block above stays one block
+solvers      = numerical_solvers
+dynamics     = particle_dynamics
+integrations = external_solvers
 
 __all__ = [
     # Sub-modules (new names)

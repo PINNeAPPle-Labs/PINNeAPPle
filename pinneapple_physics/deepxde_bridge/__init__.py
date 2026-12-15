@@ -43,8 +43,8 @@ a real ``import deepxde`` and raise a clear, actionable ``ImportError``
 from __future__ import annotations
 
 from pinneapple_physics.deepxde_bridge.adapter import (
-    DeepXDESolveResult,
     SUPPORTED_PDE_KINDS,
+    DeepXDESolveResult,
     is_deepxde_available,
     require_deepxde,
     solve_with_deepxde,

@@ -212,7 +212,10 @@ class GeometrySimilarity:
                  critical: bool = False):
         """A :class:`pinneapple_analysis.trust.trust_report.Check` for the evidence report."""
         from pinneapple_analysis.trust.trust_report import (
-            CONTRADICTS, NOT_RUN, SUPPORTS, Check,
+            CONTRADICTS,
+            NOT_RUN,
+            SUPPORTS,
+            Check,
         )
 
         if score is None or not np.isfinite(score):

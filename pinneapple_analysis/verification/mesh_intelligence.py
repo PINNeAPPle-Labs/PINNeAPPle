@@ -74,8 +74,9 @@ Formula references
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -138,12 +139,12 @@ class YPlusEstimate:
     computable: bool
     reason: str
     target_yplus: float
-    reynolds_length: Optional[float] = None
-    skin_friction_coefficient: Optional[float] = None
-    wall_shear_stress_over_density: Optional[float] = None  # tau_w/rho, units m^2/s^2 -- rho cancels out of u_tau, so no density input is needed/reported
-    friction_velocity: Optional[float] = None
-    required_first_cell_height: Optional[float] = None
-    actual_near_wall_cell_size: Optional[float] = None
+    reynolds_length: float | None = None
+    skin_friction_coefficient: float | None = None
+    wall_shear_stress_over_density: float | None = None  # tau_w/rho, units m^2/s^2 -- rho cancels out of u_tau, so no density input is needed/reported
+    friction_velocity: float | None = None
+    required_first_cell_height: float | None = None
+    actual_near_wall_cell_size: float | None = None
     actual_cell_size_source: str = ""
     verdict: str = "not computable"  # "likely OK" | "likely too coarse" | "not computable"
     formula: str = (
@@ -161,8 +162,8 @@ class MeshQualityReport:
     orthogonality: OrthogonalityResult
     yplus: YPlusEstimate
     is_good_enough: bool
-    failures: List[Dict[str, Any]] = field(default_factory=list)
-    thresholds_used: Dict[str, float] = field(default_factory=dict)
+    failures: list[dict[str, Any]] = field(default_factory=list)
+    thresholds_used: dict[str, float] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +304,7 @@ def estimate_required_first_cell_height(
     )
 
 
-def _near_wall_cell_size(mesh: MeshData, wall_region_face_ids: Optional[Sequence[int]]) -> tuple:
+def _near_wall_cell_size(mesh: MeshData, wall_region_face_ids: Sequence[int] | None) -> tuple:
     """The ACTUAL near-wall cell size proxy: the smallest triangle
     "altitude-like" length scale (here, the shortest triangle altitude --
     the perpendicular distance from a vertex to its opposite side) among
@@ -356,10 +357,10 @@ def assess_mesh_quality(
     aspect_ratio_threshold: float = 100.0,
     skewness_threshold: float = 0.95,
     max_bad_element_fraction: float = 0.0,
-    target_reynolds: Optional[float] = None,
+    target_reynolds: float | None = None,
     target_yplus: float = 1.0,
-    physical_parameters: Optional[Dict[str, float]] = None,
-    wall_region_face_ids: Optional[Sequence[int]] = None,
+    physical_parameters: dict[str, float] | None = None,
+    wall_region_face_ids: Sequence[int] | None = None,
 ) -> MeshQualityReport:
     """Assess whether ``mesh`` is "good enough" for the physics being
     asked about -- a structured report (which metric failed, by how much),
@@ -432,7 +433,7 @@ def assess_mesh_quality(
             ),
         )
 
-    failures: List[Dict[str, Any]] = []
+    failures: list[dict[str, Any]] = []
     if tri.fraction_faces_failing_aspect_ratio > max_bad_element_fraction:
         failures.append({
             "metric": "aspect_ratio", "threshold": aspect_ratio_threshold,

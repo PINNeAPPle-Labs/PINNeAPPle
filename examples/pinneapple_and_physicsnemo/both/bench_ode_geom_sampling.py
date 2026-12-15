@@ -3,16 +3,16 @@ from dataclasses import dataclass
 
 import torch
 import torch.optim as optim
+from physicsnemo.sym.geometry.primitives_1d import Line1D
 
 # the reference operator framework Sym (só para geometria/amostragem)
 from sympy import Symbol
-from physicsnemo.sym.geometry.primitives_1d import Line1D
+
+from pinneapple_neural.architectures.pinns.inverse import InversePINN
+from pinneapple_neural.architectures.pinns.vanilla import VanillaPINN
 
 # PINNeAPPle
-from pinneapple_physics.pinn_solver.factory.pinn_factory import PINNProblemSpec, PINNFactory
-
-from pinneapple_neural.architectures.pinns.vanilla import VanillaPINN
-from pinneapple_neural.architectures.pinns.inverse import InversePINN
+from pinneapple_physics.pinn_solver.factory.pinn_factory import PINNFactory, PINNProblemSpec
 
 
 # ---------
@@ -131,7 +131,7 @@ def main():
     cfg = Cfg()
 
     # the reference operator framework geometry (1D line). Em 2D/3D você reaproveita a mesma ideia. :contentReference[oaicite:7]{index=7}
-    x_sym = Symbol("x")
+    Symbol("x")
     geo = Line1D(cfg.domain_lo, cfg.domain_hi)
 
     x_col, x_bc = sample_points_line1d(geo, cfg.n_col, cfg.n_bc)

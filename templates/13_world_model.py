@@ -12,19 +12,19 @@ use_api=True to WorldModelConfig.
 """
 
 import math
+
+import matplotlib
 import torch
 import torch.nn as nn
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 from pinneapple_worldmodel.adapter import (
     CosmosAdapter,
-    WorldModelConfig,
     PhysicsVideoDataset,
     SimToRealAdapter,
+    WorldModelConfig,
 )
-
 
 # ---------------------------------------------------------------------------
 # Simple PINN for 2D heat diffusion (used as the "simulation" model)

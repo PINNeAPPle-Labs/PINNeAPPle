@@ -64,8 +64,8 @@ def test_build_journal_steady_minimal_case_file():
     assert read_idx < iterate_idx < write_idx < exit_idx
 
     # No BC lines and no dual-time-iterate for this steady, BC-free config.
-    assert not any("boundary-conditions" in l for l in lines)
-    assert not any("dual-time-iterate" in l for l in lines)
+    assert not any("boundary-conditions" in line for line in lines)
+    assert not any("dual-time-iterate" in line for line in lines)
 
 
 def test_build_journal_transient_uses_dual_time_iterate():
@@ -80,7 +80,7 @@ def test_build_journal_transient_uses_dual_time_iterate():
     lines = text.splitlines()
 
     assert "/solve/dual-time-iterate 40 15" in lines
-    assert not any(l.startswith("/solve/iterate ") for l in lines)
+    assert not any(line.startswith("/solve/iterate ") for line in lines)
 
 
 def test_build_journal_mesh_import_when_no_case_file():
@@ -91,7 +91,7 @@ def test_build_journal_mesh_import_when_no_case_file():
     text = build_journal(cfg)
     lines = text.splitlines()
     assert lines[0] == '/file/import/fluent-mesh "/data/duct.msh"'
-    assert not any(l.startswith("/file/read-case") for l in lines)
+    assert not any(line.startswith("/file/read-case") for line in lines)
 
 
 def test_build_journal_boundary_condition_overrides():

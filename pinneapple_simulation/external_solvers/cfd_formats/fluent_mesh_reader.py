@@ -98,7 +98,7 @@ def read_fluent_mesh_nodes(path: str):
             "first 4KB) -- only the ASCII encoding is supported by this reader."
         )
 
-    with open(path, "r", encoding="ascii", errors="ignore") as f:
+    with open(path, encoding="ascii", errors="ignore") as f:
         text = f.read()
 
     all_coords = []
@@ -131,7 +131,9 @@ def fluent_mesh_to_upd(path: str):
     ``domain={"type": "mesh"}`` / ``geometry.nodes``, same contract as
     ``openfoam.field_reader.openfoam_case_to_upd``."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     coords = read_fluent_mesh_nodes(path)

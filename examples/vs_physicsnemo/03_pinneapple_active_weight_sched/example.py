@@ -27,16 +27,17 @@ Uso:
 from __future__ import annotations
 
 import math
-import numpy as np
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 import torch
 import torch.nn as nn
 import torch.optim as optim
 
-from pinneapple_core import loss as ppl      # pp.loss: loss terms and the SA-PINN balancer
+from pinneapple_core import loss as ppl  # pp.loss: loss terms and the SA-PINN balancer
 from pinneapple_tools.visualization.style import use_theme
 
 use_theme("report")   # one theme for every figure of the library (#918)
@@ -103,7 +104,9 @@ def make_bc_batch(n_bc=400, device="cpu"):
     ])
     u_bc = np.vstack([u_bot, u_top, u_left, u_right])
 
-    T = lambda a: torch.from_numpy(a).to(device)
+    def T(a):
+        return torch.from_numpy(a).to(device)
+
     return T(xy_bc), T(u_bc)
 
 
@@ -255,8 +258,10 @@ def make_plots(res_uniform_fixed, res_rad_sa, save_path="active_weight_results.p
     snap_init = res_rad_sa["col_snapshots"][0]
     ax.scatter(snap_init[:, 0], snap_init[:, 1], s=2, alpha=0.4, color="steelblue")
     ax.set_title("C — Collocação inicial (uniforme)")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
 
     # D — Collocation points: after RAD
     ax = axes[0, 3]
@@ -266,8 +271,10 @@ def make_plots(res_uniform_fixed, res_rad_sa, save_path="active_weight_results.p
         snap_rad = snap_init
     ax.scatter(snap_rad[:, 0], snap_rad[:, 1], s=2, alpha=0.4, color="tomato")
     ax.set_title("D — Collocação após RAD\n(concentrada em y≈0 — alto gradiente)")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
 
     # E — SA-PINN weight history
     ax = axes[1, 0]
@@ -294,13 +301,15 @@ def make_plots(res_uniform_fixed, res_rad_sa, save_path="active_weight_results.p
     c = ax.contourf(XX, YY, u_pred, levels=25, cmap="RdBu_r")
     fig.colorbar(c, ax=ax)
     ax.set_title("F — u(x,y) predito (RAD + SA-PINN)")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
 
     ax = axes[1, 2]
     c2 = ax.contourf(XX, YY, np.abs(u_pred - u_true), levels=25, cmap="hot_r")
     fig.colorbar(c2, ax=ax)
     ax.set_title(f"G — |erro| RAD+SA-PINN\nmax={np.abs(u_pred-u_true).max():.2e}")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
 
     # H — Capability table
     ax = axes[1, 3]
@@ -361,7 +370,7 @@ def main():
 
     if baseline_err > 0 and improved_err > 0:
         reduction = (1 - improved_err / baseline_err) * 100
-        print(f"\n✓ Done. Output: active_weight_results.png")
+        print("\n✓ Done. Output: active_weight_results.png")
         print(f"\nREDUÇÃO DE ERRO: {reduction:.1f}%  (RAD + SA-PINN vs uniforme + fixo)")
         print("=" * 60)
         print("RESUMO:")

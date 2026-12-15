@@ -6,15 +6,15 @@ It is **not** the GPU vendor's DoMINO (arXiv:2501.13350), the 3-D external-aerod
 reaches the library through :mod:`pinneapple_data.ashton.physicsnemo_models`; the two shared a name until #562 and the
 docs of each one now say which is which.
 """
-from .compiler import LossWeights, AdaptiveWeights, compile_problem
-from .domino import DomainDecompositionPINN, Subdomain, SubdomainPINN, DoMINO
+from .compiler import AdaptiveWeights, LossWeights, compile_problem
+from .domino import DomainDecompositionPINN, DoMINO, Subdomain, SubdomainPINN
 from .stochastic import (
-    LatentConditionedModel,
-    sample_latent,
+    OPENFOAM_SYMM_TENSOR_PAIRS,
     CorrelatedLatentField,
+    LatentConditionedModel,
     ensemble_forward,
     mean_covariance_loss,
-    OPENFOAM_SYMM_TENSOR_PAIRS,
+    sample_latent,
 )
 
 __all__ = [

@@ -456,8 +456,8 @@ def render(scene, out: str, *, field: str | None = None, field_range: tuple[floa
 
     objs = _build_objects(bpy, bs, sc.surfaces, axes, getattr(sc, "materials", None))
     _smooth(objs)
-    mins = Vector((min(min((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3)))
-    maxs = Vector((max(max((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3)))
+    mins = Vector(min(min((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3))
+    maxs = Vector(max(max((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3))
     centre, size_l = (mins + maxs) / 2, (maxs - mins).length
 
     from . import scale as _scale

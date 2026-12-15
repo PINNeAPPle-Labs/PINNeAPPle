@@ -1,8 +1,8 @@
 """Convert a numerical-computing environment solver output (.mat file) to UPD PhysicalSample."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict, Optional, Sequence, Union
 
 import numpy as np
 
@@ -10,11 +10,11 @@ from .mat_io import load_mat
 
 
 def mat_to_upd(
-    mat_path: Union[str, Path],
+    mat_path: str | Path,
     *,
-    field_keys: Optional[Sequence[str]] = None,
-    coord_keys: Optional[Sequence[str]] = None,
-    units: Optional[Dict[str, str]] = None,
+    field_keys: Sequence[str] | None = None,
+    coord_keys: Sequence[str] | None = None,
+    units: dict[str, str] | None = None,
 ):
     """Load a .mat file and package its arrays as a UPD PhysicalSample.
 
@@ -31,13 +31,14 @@ def mat_to_upd(
     PhysicalSample
     """
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     data = load_mat(mat_path)
     coord_set = set(coord_keys or [])
 
-    fields: Dict[str, "torch.Tensor"] = {}
-    coords: Dict[str, np.ndarray] = {}
+    fields: dict[str, torch.Tensor] = {}
+    coords: dict[str, np.ndarray] = {}
 
     for k, v in data.items():
         arr = np.asarray(v)

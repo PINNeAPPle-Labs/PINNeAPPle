@@ -30,13 +30,12 @@ Workflow examples
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 import torch
 from torch.utils.data import Dataset as TorchDataset
-
 
 # ---------------------------------------------------------------------------
 # NoetherDatasetBridge — wrap a noether dataset as a plain PyTorch Dataset

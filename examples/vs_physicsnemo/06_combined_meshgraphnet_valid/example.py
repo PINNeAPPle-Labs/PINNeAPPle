@@ -12,16 +12,19 @@ Fields: u (velocidade x), v (velocidade y), p (pressão)
 
 import importlib.util
 
+import matplotlib
 import numpy as np
 import torch
 import torch.nn as nn
-import matplotlib
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.tri as tri
-from pathlib import Path
 import time
 import warnings
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import matplotlib.tri as tri
+
 from pinneapple_tools.visualization.style import use_theme
 
 use_theme("report")   # one theme for every figure of the library (#918)
@@ -553,7 +556,7 @@ def plot_results(nodes, node_types, u_true, v_true, p_true,
     ax11.tick_params(colors="#8b949e")
     for spine in ax11.spines.values():
         spine.set_color("#30363d")
-    for bar, v in zip(bars, checks_vals):
+    for bar, v in zip(bars, checks_vals, strict=False):
         label = "PASS" if v > 0.5 else "FAIL"
         ax11.text(0.05, bar.get_y() + bar.get_height() / 2,
                   label, va="center", fontsize=9, color="white", fontweight="bold")

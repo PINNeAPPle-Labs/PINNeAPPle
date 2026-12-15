@@ -34,14 +34,13 @@ not installed.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-
 
 # ===========================================================================
 # Optional-dependency handling (mirrors jax_backend.jax_available())

@@ -543,7 +543,7 @@ def compare_trained(case: AdvDiffCase | None = None, arch: FNOArch = PARITY_ARCH
                 t0 = time.perf_counter()
                 curve: list[float] = []
 
-                def _evaluate() -> float:
+                def _evaluate(curve: list[float] = curve, pred: object = pred) -> float:
                     curve.append(score(pred.predict(a_te), u_te)["rel_l2_mean"])
                     return curve[-1]
 

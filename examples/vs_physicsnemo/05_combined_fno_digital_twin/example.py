@@ -42,12 +42,13 @@ Uso:
 from __future__ import annotations
 
 import time
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.gridspec as gridspec
+import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -57,7 +58,7 @@ from pinneapple_physics.pinn_solver.compiler.autograd_ops import divergence
 
 # the reference operator framework (opcional)
 try:
-    from physicsnemo.models.fno import FNO as _PhysicsNemoFNO
+    from physicsnemo.models.fno import FNO as _PhysicsNemoFNO  # noqa: F401 -- probe: the ImportError is the answer
     PHYSICSNEMO = True
     print("[PhysicsNeMo] FNO carregado ✓")
 except ImportError:
@@ -65,23 +66,22 @@ except ImportError:
 
 # PINNeAPPle UQ
 try:
-    from pinneapple_analysis.uncertainty import MCDropoutWrapper, MCDropoutConfig
+    from pinneapple_analysis.uncertainty import MCDropoutConfig, MCDropoutWrapper
     UQ_OK = True
 except ImportError:
     UQ_OK = False
 
 # PINNeAPPle Digital Twin
 try:
-    from pinneapple_systems.digital_twin.twin import DigitalTwin, DigitalTwinConfig
     from pinneapple_systems.digital_twin.io.stream import MockStream
-    from pinneapple_systems.digital_twin.monitoring.anomaly import ThresholdDetector, AnomalyMonitor
+    from pinneapple_systems.digital_twin.monitoring.anomaly import AnomalyMonitor, ThresholdDetector
+    from pinneapple_systems.digital_twin.twin import DigitalTwin, DigitalTwinConfig
     DT_OK = True
 except ImportError:
     DT_OK = False
 
 # PINNeAPPle Validate
 try:
-    from pinneapple_analysis.validation import validate_against_solver
     VAL_OK = True
 except ImportError:
     VAL_OK = False
@@ -246,7 +246,6 @@ def run_digital_twin(model: nn.Module, device: str):
         print("  [SKIP] pinneapple_digital_twin não disponível")
         return []
 
-    anomaly_count = [0]
     call_count    = [0]
 
     def sensor_fn(t_wall: float) -> dict:
@@ -268,7 +267,7 @@ def run_digital_twin(model: nn.Module, device: str):
 
     cfg = DigitalTwinConfig(device=device, update_interval=0.15, anomaly_threshold=0.03)
     anomaly_det = ThresholdDetector(field="u", abs_threshold=0.03, name="velocity_spike")
-    monitor = AnomalyMonitor(detectors=[anomaly_det])
+    AnomalyMonitor(detectors=[anomaly_det])
 
     domain_pts = torch.tensor(
         [[0.5, x, y] for x in np.linspace(0, 1, 10) for y in np.linspace(0, 1, 10)],
@@ -325,7 +324,7 @@ def validate_physics(model: nn.Module, XX: np.ndarray, YY: np.ndarray, device: s
 
     print(f"  ∇·u máximo:  {max_div:.4f}  {'✅ PASS' if passed else '⚠️  HIGH'}")
     print(f"  ∇·u médio:   {mean_div:.4f}")
-    print(f"  Critério:    |∇·u| < 0.1 para fluido incompressível")
+    print("  Critério:    |∇·u| < 0.1 para fluido incompressível")
     print(f"  Resultado:   {'APROVADO — campo fisicamente consistente' if passed else 'ATENÇÃO — divergência elevada'}")
     return {"max_div": max_div, "mean_div": mean_div, "passed": passed, "div_field": div}
 
@@ -350,7 +349,7 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
     with torch.no_grad():
         pred = model(x_t).cpu().numpy()
     u_field = pred[:, 0].reshape(XX.shape)
-    v_field = pred[:, 1].reshape(XX.shape)
+    pred[:, 1].reshape(XX.shape)
     p_field = pred[:, 2].reshape(XX.shape)
 
     # A — u field
@@ -358,14 +357,16 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
     c = ax.contourf(XX, YY, u_field, levels=20, cmap="RdBu_r")
     fig.colorbar(c, ax=ax)
     ax.set_title("A — Campo u (velocidade x)\nFNO Surrogate (Fase 1)")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
 
     # B — p field
     ax = fig.add_subplot(gs[0, 1])
     c = ax.contourf(XX, YY, p_field, levels=20, cmap="viridis")
     fig.colorbar(c, ax=ax)
     ax.set_title("B — Campo p (pressão)\nFNO Surrogate (Fase 1)")
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
 
     # C — UQ: uncertainty on u
     if uq_result is not None:
@@ -374,7 +375,8 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
         c = ax.contourf(XX, YY, std_u, levels=15, cmap="hot_r")
         fig.colorbar(c, ax=ax)
         ax.set_title("C — Incerteza σ(u)\nMC Dropout (Fase 2 — PINNeAPPle)")
-        ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
 
     # D — Divergence field
     if val_result is not None:
@@ -384,7 +386,8 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
         fig.colorbar(c, ax=ax)
         passed_str = "✅ PASS" if val_result["passed"] else "⚠️ FAIL"
         ax.set_title(f"D — |∇·u| (conservação de massa)\n{passed_str} (Fase 4 — PINNeAPPle)")
-        ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
 
     # E — Pipeline diagram
     ax = fig.add_subplot(gs[1, :2])
@@ -420,7 +423,7 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
     ax = fig.add_subplot(gs[1, 2:])
     if anomaly_log:
         ax.axvline(x=5.0, color="tomato", lw=2, ls="--", label="Injeção de anomalia")
-        for i, ev in enumerate(anomaly_log):
+        for i, _ev in enumerate(anomaly_log):
             ax.axvline(x=5.0 + i * 0.3, color="red", lw=1, alpha=0.7)
         ax.set_title(f"F — Timeline de anomalias\n{len(anomaly_log)} detectadas (Fase 3)")
         ax.set_xlabel("Observação")
@@ -441,7 +444,7 @@ def make_plots(model, uq_result, val_result, anomaly_log, XX, YY, device,
         "  FASE 1 (PhysicsNeMo FNO)   : surrogate treinado, mapeando (Re, x, y) → (u, v, p)",
         f"  FASE 2 (PINNeAPPle UQ)     : {'✅ incerteza quantificada por MC Dropout' if uq_result else '⚠️ pinneapple_uq não disponível'}",
         f"  FASE 3 (PINNeAPPle DT)     : {'✅ digital twin rodando, anomalias detectadas' if anomaly_log is not None else '⚠️ pinneapple_digital_twin não disponível'}",
-        f"  FASE 4 (PINNeAPPle Val)    : {'✅ |∇·u| = %.4f — campo fisicamente consistente' % val_result['max_div'] if val_result else '⚠️ pinneapple_validate não disponível'}",
+        f"  FASE 4 (PINNeAPPle Val)    : {'✅ |∇·u| = {:.4f} — campo fisicamente consistente'.format(val_result['max_div']) if val_result else '⚠️ pinneapple_validate não disponível'}",
         "",
         "  MENSAGEM CHAVE: PhysicsNeMo e PINNeAPPle são COMPLEMENTARES.",
         "  PhysicsNeMo: velocidade e escala na GPU.",

@@ -24,15 +24,15 @@ from __future__ import annotations
 
 import copy
 import time
-import numpy as np
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 import torch
 import torch.nn as nn
 import torch.optim as optim
-
 
 # ---------------------------------------------------------------------------
 # Modelo base — VanillaPINN leve para treinamento rápido
@@ -100,7 +100,7 @@ def train_from_scratch(nu: float, n_epochs: int, device="cpu") -> tuple:
     history = []
 
     t0 = time.time()
-    for epoch in range(1, n_epochs + 1):
+    for _epoch in range(1, n_epochs + 1):
         opt.zero_grad()
         loss, _ = burgers_loss(model, batch, nu)
         loss.backward()
@@ -132,7 +132,7 @@ def reptile_outer_update(meta_model: nn.Module, task_model: nn.Module,
                          epsilon: float) -> None:
     """θ ← θ + ε(θ_task − θ)"""
     with torch.no_grad():
-        for p_meta, p_task in zip(meta_model.parameters(), task_model.parameters()):
+        for p_meta, p_task in zip(meta_model.parameters(), task_model.parameters(), strict=False):
             p_meta.data += epsilon * (p_task.data - p_meta.data)
 
 
@@ -166,9 +166,9 @@ def meta_train_reptile(n_meta_epochs=400, n_inner=10,
         if epoch % 50 == 0:
             batch = make_batch(device=device)
             with torch.no_grad():
-                l, _ = burgers_loss(meta_model, batch, 0.05)
-            history.append(float(l.item()))
-            print(f"  meta-epoch {epoch:4d}  eval_loss={l.item():.3e}")
+                loss, _ = burgers_loss(meta_model, batch, 0.05)
+            history.append(float(loss.item()))
+            print(f"  meta-epoch {epoch:4d}  eval_loss={loss.item():.3e}")
 
     elapsed = time.time() - t0
     return meta_model, history, elapsed
@@ -186,7 +186,7 @@ def meta_adapt(meta_model: nn.Module, nu: float,
     history = []
 
     t0 = time.time()
-    for step in range(1, n_steps + 1):
+    for _step in range(1, n_steps + 1):
         opt.zero_grad()
         loss, _ = burgers_loss(adapted, batch, nu)
         loss.backward()
@@ -234,7 +234,7 @@ def demo_transfer_learning(device="cpu") -> dict:
 
     print("[Transfer] Fine-tuning para nu=0.1 (300 épocas)...")
     t0 = time.time()
-    for epoch in range(1, 301):
+    for _epoch in range(1, 301):
         opt.zero_grad()
         loss, _ = burgers_loss(fine_tuned, batch, nu=0.1)
         loss.backward()
@@ -316,7 +316,7 @@ def make_plots(meta_history, scratch_history_long, adapted_history,
     x_grid = np.linspace(0, 1, 60)
     t_grid = np.linspace(0, 1, 60)
     XX, TT = np.meshgrid(x_grid, t_grid)
-    xt = torch.tensor(np.column_stack([XX.ravel(), TT.ravel()]).astype(np.float32))
+    torch.tensor(np.column_stack([XX.ravel(), TT.ravel()]).astype(np.float32))
 
     # Check if we have access to adapted model
     ax = axes[1, 1]

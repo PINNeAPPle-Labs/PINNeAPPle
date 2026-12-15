@@ -44,9 +44,9 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional, Sequence
 
 from .journal_builder import FluentCaseConfig, build_journal
 
@@ -59,8 +59,8 @@ class FluentRunConfig:
     executable: str = "fluent"          # name or full path of the fluent launcher
     precision: str = "3ddp"             # "2d" | "3d" | "2ddp" | "3ddp"
     n_procs: int = 1                    # -> "-t<n_procs>" if > 1
-    work_dir: Optional[str] = None      # defaults to a fresh temp dir
-    timeout_s: Optional[float] = None
+    work_dir: str | None = None      # defaults to a fresh temp dir
+    timeout_s: float | None = None
     extra_args: Sequence[str] = field(default_factory=tuple)
 
 
@@ -73,7 +73,7 @@ class FluentRunResult:
     stdout_log_path: str
     stderr_log_path: str
     journal_path: str
-    read_error: Optional[str] = None     # set if the run succeeded but reading the output failed
+    read_error: str | None = None     # set if the run succeeded but reading the output failed
 
 
 def _find_fluent_executable(executable: str) -> str:
@@ -103,7 +103,7 @@ def _find_fluent_executable(executable: str) -> str:
 
 def run_fluent_case(
     case_config: FluentCaseConfig,
-    run_config: Optional[FluentRunConfig] = None,
+    run_config: FluentRunConfig | None = None,
 ) -> FluentRunResult:
     """Build a journal from ``case_config``, launch a real Fluent batch
     process against it, and package the resulting case/data file via the

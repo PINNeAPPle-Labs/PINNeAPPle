@@ -16,7 +16,6 @@ unconditionally since they don't need the network.
 """
 from __future__ import annotations
 
-import socket
 import urllib.request
 
 import numpy as np
@@ -28,7 +27,7 @@ def _hf_hub_reachable(timeout: float = 5.0) -> bool:
     try:
         urllib.request.urlopen("https://huggingface.co", timeout=timeout)
         return True
-    except (urllib.error.URLError, socket.timeout, OSError):
+    except (TimeoutError, urllib.error.URLError, OSError):
         return False
 
 

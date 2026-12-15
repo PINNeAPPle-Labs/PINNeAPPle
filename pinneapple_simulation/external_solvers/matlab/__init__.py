@@ -12,9 +12,9 @@ Common utilities:
   mat_to_upd    — convert a numerical-computing environment solver output to a UPD PhysicalSample
 """
 from .engine import MATLABEngine
-from .runner import run_matlab_script, run_matlab_function
-from .mat_io import load_mat, save_mat
 from .field_reader import mat_to_upd
+from .mat_io import load_mat, save_mat
+from .runner import run_matlab_function, run_matlab_script
 
 __all__ = [
     "MATLABEngine",

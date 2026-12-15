@@ -56,18 +56,18 @@ an install hint) if the package is missing.
 """
 from __future__ import annotations
 
+from pinneapple_neural.physicsnemo_bridge.active_learning_bridge import (
+    ALRetrainResult,
+    ALRoundResult,
+    RetrainConfig,
+    active_learning_retrain_loop,
+)
 from pinneapple_neural.physicsnemo_bridge.adapters import (
     PhysicsNemoModelAdapter,
     build_digital_twin_for_model,
     is_physicsnemo_available,
     require_physicsnemo_model,
     wrap_for_uq,
-)
-from pinneapple_neural.physicsnemo_bridge.active_learning_bridge import (
-    ALRetrainResult,
-    ALRoundResult,
-    RetrainConfig,
-    active_learning_retrain_loop,
 )
 from pinneapple_neural.physicsnemo_bridge.mgn_compare import (
     compare_rollouts,

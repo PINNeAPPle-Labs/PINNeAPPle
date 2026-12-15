@@ -14,13 +14,12 @@ the native the imported operator framework ``HydraRunner``.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
 import torch
 import torch.nn as nn
-
 
 # ---------------------------------------------------------------------------
 # Config
@@ -325,7 +324,7 @@ class NoetherSurrogateTrainer:
         except ImportError:
             raise ImportError(
                 "emmiai-noether is required. Install with: pip install emmiai-noether"
-            )
+            ) from None
         runner = HydraRunner(config_path=config_path, overrides=overrides or [])
         return _HydraRunnerWrapper(runner)
 

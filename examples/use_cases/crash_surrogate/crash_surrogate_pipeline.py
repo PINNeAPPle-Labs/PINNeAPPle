@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """a commercial surrogate Inspired — Full-Vehicle Crashworthiness Physics AI
 =================================================================
 
@@ -68,10 +67,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import torch
 import torch.nn as nn
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -89,7 +89,6 @@ except ImportError:
         return m
 
 try:
-    from pinneapple_analysis.uncertainty import EnsembleUQ
     _UQ_AVAILABLE = True
 except ImportError:
     _UQ_AVAILABLE = False
@@ -222,7 +221,6 @@ def generate_dataset(prog: ProgramSpec, seed: int = 0) -> dict[str, np.ndarray]:
 
         P_scale   = sol["P_mean_N"][0]
         sig_scale = sy
-        eps_scale = 1.0
 
         Y_all[idx, 0] = (sol["P_N"]          / P_scale).astype(np.float32)
         Y_all[idx, 1] = (sol["sigma_vm_MPa"] / sig_scale).astype(np.float32)
@@ -304,7 +302,7 @@ def physics_residual(model: CrashPINN, x_batch: torch.Tensor) -> torch.Tensor:
     """
     x = x_batch.clone().requires_grad_(True)
     out = model(x)
-    P, sigma, eps = out[:, 0], out[:, 1], out[:, 2]
+    P, sigma, _eps = out[:, 0], out[:, 1], out[:, 2]
 
     grad_sigma = torch.autograd.grad(
         sigma.sum(), x, create_graph=True
@@ -509,13 +507,14 @@ def plot_training_history(history_suv, history_sedan, out_path):
         axes[0],
         [history_suv, history_sedan],
         ["SUV Base Model", "Sedan Transfer"],
-        [ACCENT, ACCENT2],
+        [ACCENT, ACCENT2], strict=False,
     ):
         e = np.arange(1, len(hist["total"]) + 1)
         ax.semilogy(e, hist["total"], color=color,       lw=1.5, label="total")
         ax.semilogy(e, hist["data"],  color=ACCENT3,     lw=1.0, ls="--", label="data MSE")
         ax.semilogy(e, hist["phys"],  color="#d29922",   lw=1.0, ls=":",  label="physics")
-        ax.set_xlabel("Epoch");  ax.set_ylabel("Loss")
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel("Loss")
         ax.set_title(label)
         ax.legend(facecolor=DARK_BG, labelcolor="white", fontsize=8)
     fig.tight_layout()
@@ -557,13 +556,13 @@ def plot_force_displacement(
     fig, axes = make_figure(1, 3, figsize=(15, 4), squeeze=False)
     x_mm = sol["x_m"] * 1e3
 
-    for ax, y_ref, y_pred, scale, ylabel, col in zip(
+    for ax, y_ref, y_pred, _scale, ylabel, col in zip(
         axes[0],
         [sol["P_N"] / P_mean, sol["sigma_vm_MPa"] / params.sigma_y, sol["eps_p"] / 1e-2],
         [pred[:, 0],          pred[:, 1],                            pred[:, 2]],
         [1.0, 1.0, 1.0],
         ["P / P_mean", "σ_vm / σ_y", "ε_p  (×10⁻²)"],
-        [ACCENT, ACCENT2, ACCENT3],
+        [ACCENT, ACCENT2, ACCENT3], strict=False,
     ):
         ax.plot(x_mm, y_ref,  color="white", lw=2,   label="AJ Analytical")
         ax.plot(x_mm, y_pred, color=col,     lw=1.5, ls="--", label="PINN Surrogate")
@@ -585,13 +584,14 @@ def plot_force_displacement(
 def plot_design_map(sweep: dict[str, np.ndarray], out_path: Path):
     use_cfd_style(dark=True)
     fig, axes = make_figure(1, 3, figsize=(15, 5), squeeze=False)
-    t_range = (1.0, 4.0);  b_range = (40.0, 100.0)
+    t_range = (1.0, 4.0)
+    b_range = (40.0, 100.0)
 
     for ax, zmap, title, cmap in zip(
         axes[0],
         [sweep["P_map"],     sweep["sigma_map"],  sweep["eps_map"]],
         ["P / P_mean",       "σ_vm / σ_y",        "ε_p  (×10⁻²)"],
-        ["plasma",           "inferno",            "viridis"],
+        ["plasma",           "inferno",            "viridis"], strict=False,
     ):
         t_phys = t_range[0] + sweep["T_grid"] * (t_range[1] - t_range[0])
         b_phys = b_range[0] + sweep["B_grid"] * (b_range[1] - b_range[0])
@@ -623,7 +623,8 @@ def plot_uq(uq: dict[str, np.ndarray], Y_test: np.ndarray, out_path: Path):
                     alpha=0.3, color=ACCENT, label="90% PI")
     ax.plot(xs, uq["mean"][:n, 0], color=ACCENT,  lw=1.5, label="Ensemble mean")
     ax.plot(xs, Y_test[:n, 0],     color="white",  lw=1.0, ls="--", label="Ground truth")
-    ax.set_xlabel("Sample index"); ax.set_ylabel("P / P_mean")
+    ax.set_xlabel("Sample index")
+    ax.set_ylabel("P / P_mean")
     ax.set_title("Ensemble UQ — Crush Force Prediction", color="white")
     ax.legend(facecolor=DARK_BG, labelcolor="white", fontsize=9)
     fig.tight_layout()

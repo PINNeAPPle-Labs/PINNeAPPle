@@ -142,7 +142,7 @@ def read_starccm_table(path: str, *, coord_names: Sequence[str] = ("X", "Y", "Z"
     if not os.path.exists(path):
         raise FileNotFoundError(path)
 
-    with open(path, "r", encoding="utf-8-sig", errors="ignore", newline="") as f:
+    with open(path, encoding="utf-8-sig", errors="ignore", newline="") as f:
         sample = f.read(4096)
         f.seek(0)
         delimiter = _sniff_delimiter(sample)
@@ -206,7 +206,9 @@ def starccm_table_to_upd(path: str, *, coord_names: Sequence[str] = ("X", "Y", "
     ``openfoam.field_reader.openfoam_case_to_upd``; no cell/face topology
     since a table export is a scattered point/sample set, not a mesh)."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     result = read_starccm_table(path, coord_names=coord_names)

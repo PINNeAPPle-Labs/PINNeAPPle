@@ -51,11 +51,10 @@ actions.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
-from collections.abc import Callable
-
 
 # ---------------------------------------------------------------------------
 # AutonomyLevel

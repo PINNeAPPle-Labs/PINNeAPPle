@@ -9,15 +9,15 @@ Demonstrates:
 - Training loop via domino.train
 """
 
+import matplotlib
+import numpy as np
 import torch
 import torch.nn as nn
-import numpy as np
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from pinneapple_physics.pinn_solver.domino import DomainDecompositionPINN
-
 
 # ---------------------------------------------------------------------------
 # Problem: 2D Laplace equation  Δu = 0  on [0,2]×[0,1]

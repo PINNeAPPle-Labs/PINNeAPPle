@@ -372,7 +372,7 @@ class GeometryOODGuardrail:
         score = float(chi2.sf(mahalanobis_sq, df=dof))
         status = self._classify(score)
 
-        z_scores = {name: float(zi) for name, zi in zip(FEATURE_NAMES, z)}
+        z_scores = {name: float(zi) for name, zi in zip(FEATURE_NAMES, z, strict=False)}
         top = sorted(z_scores.items(), key=lambda kv: abs(kv[1]), reverse=True)[:3]
 
         summary = (

@@ -36,14 +36,10 @@ References
 from __future__ import annotations
 
 import logging
-import os
-import textwrap
-import time
 import warnings
-from contextlib import contextmanager
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type
 
 import torch
 import torch.nn as nn
@@ -78,7 +74,7 @@ class FSDPConfig:
         adds latency).
     """
     sharding_strategy: str = "FULL_SHARD"
-    mixed_precision: Optional[str] = "bf16"
+    mixed_precision: str | None = "bf16"
     min_num_params: int = 1_000_000
     activation_checkpointing: bool = False
     cpu_offload: bool = False
@@ -86,7 +82,7 @@ class FSDPConfig:
 
 def wrap_fsdp(
     model: nn.Module,
-    cfg: Optional[FSDPConfig] = None,
+    cfg: FSDPConfig | None = None,
     *,
     process_group=None,
 ) -> nn.Module:
@@ -114,16 +110,19 @@ def wrap_fsdp(
     >>> model = wrap_fsdp(model, FSDPConfig(sharding_strategy="FULL_SHARD"))
     """
     try:
+        import functools
+
         from torch.distributed.fsdp import (
-            FullyShardedDataParallel as FSDP,
-            ShardingStrategy,
             CPUOffload,
             MixedPrecision,
+            ShardingStrategy,
+        )
+        from torch.distributed.fsdp import (
+            FullyShardedDataParallel as FSDP,
         )
         from torch.distributed.fsdp.wrap import size_based_auto_wrap_policy
-        import functools
     except ImportError:
-        warnings.warn("torch.distributed.fsdp not available. Returning unwrapped model.")
+        warnings.warn("torch.distributed.fsdp not available. Returning unwrapped model.", stacklevel=2)
         return model
 
     cfg = cfg or FSDPConfig()
@@ -174,10 +173,10 @@ def wrap_fsdp(
     # Optional activation checkpointing
     if cfg.activation_checkpointing:
         try:
-            from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
             from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
                 apply_activation_checkpointing,
             )
+            from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy  # noqa: F401 -- probe: the ImportError is the answer
             apply_activation_checkpointing(fsdp_model)
             logger.info("FSDP: activation checkpointing applied.")
         except ImportError:
@@ -195,7 +194,7 @@ def wrap_fsdp(
 # ──────────────────────────────────────────────────────────────────────────────
 
 def wrap_zero_optimizer(
-    optimizer_class: Type[torch.optim.Optimizer],
+    optimizer_class: type[torch.optim.Optimizer],
     params,
     **optimizer_kwargs,
 ) -> torch.optim.Optimizer:
@@ -280,9 +279,9 @@ class CUDAGraphModule(nn.Module):
         self.module = module.to(device)
         self.warmup_steps = int(warmup_steps)
         self.device = torch.device(device)
-        self._graph: Optional[torch.cuda.CUDAGraph] = None
-        self._static_x: Optional[torch.Tensor] = None
-        self._static_y: Optional[torch.Tensor] = None
+        self._graph: torch.cuda.CUDAGraph | None = None
+        self._static_x: torch.Tensor | None = None
+        self._static_y: torch.Tensor | None = None
         self._warmup_count = 0
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -353,13 +352,14 @@ def register_powersgd_hook(
     try:
         import torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook as powerSGD
     except ImportError:
-        warnings.warn("PowerSGD hook not available in this PyTorch version.")
+        warnings.warn("PowerSGD hook not available in this PyTorch version.", stacklevel=2)
         return
 
     if not hasattr(model, "register_comm_hook"):
         warnings.warn(
             "register_powersgd_hook: model must be wrapped in DDP. "
-            "Call torch.nn.parallel.DistributedDataParallel(model) first."
+            "Call torch.nn.parallel.DistributedDataParallel(model) first.",
+            stacklevel=2,
         )
         return
 
@@ -390,7 +390,7 @@ def register_topk_hook(model: nn.Module, *, compression_ratio: float = 0.1) -> N
         Fraction of gradients to communicate (0 < ratio <= 1).
     """
     if not hasattr(model, "register_comm_hook"):
-        warnings.warn("register_topk_hook: model must be DDP-wrapped.")
+        warnings.warn("register_topk_hook: model must be DDP-wrapped.", stacklevel=2)
         return
 
     def _topk_hook(state, bucket):
@@ -476,7 +476,7 @@ class SLURMConfig:
     partition: str = "gpu"
     account: str = ""
     memory_gb: int = 0
-    modules: List[str] = field(default_factory=list)
+    modules: list[str] = field(default_factory=list)
     conda_env: str = ""
 
 
@@ -507,7 +507,7 @@ def build_torchrun_cmd(
     >>> print(cmd)
     """
     parts = [
-        f"torchrun",
+        "torchrun",
         f"--nnodes={cfg.n_nodes}",
         f"--nproc_per_node={cfg.n_procs_per_node}",
         f"--master_addr={cfg.master_addr}",
@@ -649,11 +649,11 @@ class PINNeAPPleProfiler:
     >>> prof.print_summary()
     """
 
-    def __init__(self, config: Optional[ProfilerConfig] = None) -> None:
+    def __init__(self, config: ProfilerConfig | None = None) -> None:
         self.cfg = config or ProfilerConfig()
         self._prof = None
 
-    def __enter__(self) -> "PINNeAPPleProfiler":
+    def __enter__(self) -> PINNeAPPleProfiler:
         Path(self.cfg.trace_dir).mkdir(parents=True, exist_ok=True)
         sched = torch.profiler.schedule(
             wait=self.cfg.schedule_wait,
@@ -703,7 +703,7 @@ class PINNeAPPleProfiler:
         except Exception as e:
             print(f"[PINNeAPPleProfiler] Could not print summary: {e}")
 
-    def export_chrome_trace(self, path: Optional[str] = None) -> str:
+    def export_chrome_trace(self, path: str | None = None) -> str:
         """Export Chrome trace JSON to ``path`` and return the path."""
         if self._prof is None:
             raise RuntimeError("Profiler context has not been entered.")
@@ -768,7 +768,7 @@ class AutoBatchSizeFinder:
 
         # Quick sanity check: can we do the minimum?
         if not self.trial_fn(lo):
-            warnings.warn(f"AutoBatchSizeFinder: even batch_size={lo} failed.")
+            warnings.warn(f"AutoBatchSizeFinder: even batch_size={lo} failed.", stacklevel=2)
             return 0
 
         while lo <= hi:

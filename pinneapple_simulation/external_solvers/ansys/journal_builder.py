@@ -71,9 +71,8 @@ above.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Sequence
-
+from dataclasses import dataclass, field
 
 # Fixed prompt order assumed for the (medium-confidence, laminar-only)
 # convergence-criteria shortcut -- see FluentCaseConfig.residual_convergence.

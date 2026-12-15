@@ -17,15 +17,14 @@ raises a clear, actionable ``ImportError`` if the package is missing.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Sequence
+from typing import Any
 
 import torch
 import torch.nn as nn
 
 from pinneapple_analysis.uncertainty import MCDropoutConfig, MCDropoutWrapper
 from pinneapple_systems.digital_twin.twin import DigitalTwin, DigitalTwinConfig
-
 
 # ---------------------------------------------------------------------------
 # Optional physicsnemo import

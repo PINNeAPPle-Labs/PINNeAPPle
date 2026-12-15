@@ -27,11 +27,14 @@ import numpy as np
 import pytest
 
 from pinneapple_simulation.external_solvers.cfd_formats.cgns_reader import (
-    cgns_to_upd, read_cgns_mesh_and_fields,
+    cgns_to_upd,
+    read_cgns_mesh_and_fields,
 )
 from pinneapple_simulation.external_solvers.cfd_formats.starccm_reader import (
-    read_starccm_cgns, read_starccm_table,
-    starccm_cgns_to_upd, starccm_table_to_upd,
+    read_starccm_cgns,
+    read_starccm_table,
+    starccm_cgns_to_upd,
+    starccm_table_to_upd,
 )
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "cfd_formats")

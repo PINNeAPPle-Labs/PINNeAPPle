@@ -19,13 +19,11 @@ reference posteriors). Its datasets are on the Hugging Face Hub (``pinneapple_ca
 """
 from __future__ import annotations
 
-from typing import Dict, Optional
-
 import numpy as np
 from scipy.fft import idctn
 
 
-def normalize_weights(weights: Optional[np.ndarray], n: int) -> np.ndarray:
+def normalize_weights(weights: np.ndarray | None, n: int) -> np.ndarray:
     w = np.ones(n) if weights is None else np.asarray(weights, dtype=np.float64)
     if w.shape != (n,) or not np.all(np.isfinite(w)) or np.any(w < 0) or w.sum() <= 0:
         raise ValueError(f"weights must be {n} finite non-negative numbers with a positive sum")
@@ -42,7 +40,9 @@ def weighted_mmd(pred, ref, pred_weights=None, ref_weights=None) -> float:
     wx, wy = normalize_weights(pred_weights, len(x)), normalize_weights(ref_weights, len(y))
     dxx, dyy, dxy = _sq_dist(x, x), _sq_dist(y, y), _sq_dist(x, y)
     bw = float(np.median(dxy)) or 1.0
-    k = lambda d: sum(np.exp(-d / (s * bw)) for s in (0.2, 0.5, 1.0, 2.0, 5.0)) / 5.0
+    def k(d):
+        return sum(np.exp(-d / (s * bw)) for s in (0.2, 0.5, 1.0, 2.0, 5.0)) / 5.0
+
     v = wx @ k(dxx) @ wx + wy @ k(dyy) @ wy - 2 * wx @ k(dxy) @ wy
     return float(np.sqrt(max(v, 0.0)))
 
@@ -106,7 +106,7 @@ def spectral_relative_geomean(pred_spectrum, ref_spectrum, eps: float = 1e-10) -
 
 
 def evaluate_posterior(pred, ref, pred_weights=None, ref_weights=None, *, n_projections: int = 128,
-                       seed: int = 0, swd_mean: Optional[float] = None, swd_std: Optional[float] = None) -> Dict[str, float]:
+                       seed: int = 0, swd_mean: float | None = None, swd_std: float | None = None) -> dict[str, float]:
     """Compare a predicted posterior ensemble (N,H,W) with a reference one (M,H,W). Lower is better."""
     pred, ref = np.asarray(pred, np.float64), np.asarray(ref, np.float64)
     if pred.ndim != 3 or ref.ndim != 3 or pred.shape[1:] != ref.shape[1:]:

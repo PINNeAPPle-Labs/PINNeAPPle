@@ -50,9 +50,9 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch.nn as nn
@@ -67,7 +67,6 @@ from pinneapple_neural.trainer.adaptive_sweep import (
 from .config import ModelConfig, NetworkConfig, TrainingConfig
 from .problems import ArenaProblem
 from .trainer import evaluate_model, train_pinn
-
 
 # ── per-architecture hyperparameter search spaces ──────────────────────────
 #

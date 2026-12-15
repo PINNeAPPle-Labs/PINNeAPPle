@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """a commercial surrogate Inspired — Supersonic Missile Aerodynamics Physics AI
 ======================================================================
 
@@ -81,10 +80,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import matplotlib
 import numpy as np
 import torch
 import torch.nn as nn
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -101,7 +101,6 @@ except ImportError:
         return m
 
 try:
-    from pinneapple_analysis.uncertainty import EnsembleUQ, ConformalPredictor
     _UQ_AVAILABLE = True
 except ImportError:
     _UQ_AVAILABLE = False
@@ -487,11 +486,13 @@ def train_model(
 def build_aerodb(
     model:    AeroSurrogatePINN,
     device:   torch.device,
-    mach_pts: list[float] = [1.5, 2.0, 2.5, 3.0, 3.5],
-    alpha_pts: list[float] = [0.0, 2.0, 4.0, 6.0, 8.0],
+    mach_pts: list[float] | None = None,
+    alpha_pts: list[float] | None = None,
     n_s:      int = 50,
 ) -> dict[str, Any]:
     """Generate AeroDB table (CL, CD, L/D) via surrogate integration."""
+    mach_pts = [1.5, 2.0, 2.5, 3.0, 3.5] if mach_pts is None else mach_pts
+    alpha_pts = [0.0, 2.0, 4.0, 6.0, 8.0] if alpha_pts is None else alpha_pts
 
     def norm(v, lo, hi):
         return (v - lo) / (hi - lo)
@@ -633,8 +634,11 @@ def run_trajectory(
         h  += V * math.sin(gam) * dt
         t  += dt
 
-        t_hist.append(t);  x_hist.append(x);  h_hist.append(h)
-        V_hist.append(V);  M_hist.append(M_inf)
+        t_hist.append(t)
+        x_hist.append(x)
+        h_hist.append(h)
+        V_hist.append(V)
+        M_hist.append(M_inf)
 
     return {
         "t_s":  np.array(t_hist),
@@ -685,11 +689,13 @@ def plot_cp_distribution(
         axes[0, 1].plot(s_norm, ref_sol["Cf"]*1e3, color=color, lw=2)
         axes[0, 1].plot(s_norm, pred[:, 1],        color=color, lw=1.5, ls="--")
 
-    axes[0, 0].set_xlabel("s / L"); axes[0, 0].set_ylabel("Cp")
+    axes[0, 0].set_xlabel("s / L")
+    axes[0, 0].set_ylabel("Cp")
     axes[0, 0].set_title("Pressure Coefficient Distribution")
     axes[0, 0].legend(facecolor=DARK_BG, labelcolor="white", fontsize=7)
 
-    axes[0, 1].set_xlabel("s / L"); axes[0, 1].set_ylabel("Cf × 10³")
+    axes[0, 1].set_xlabel("s / L")
+    axes[0, 1].set_ylabel("Cf × 10³")
     axes[0, 1].set_title("Skin-Friction Coefficient Distribution")
 
     fig.tight_layout()
@@ -713,11 +719,13 @@ def plot_polar(aerodb: dict[str, Any], out_path: Path):
         axes[0, 0].plot(alphas, CD, color=col, lw=1.0, ls="--")
         axes[0, 1].plot(alphas, LD, color=col, lw=1.5, marker="o", ms=4, label=f"M={row['M']}")
 
-    axes[0, 0].set_xlabel("AoA [deg]"); axes[0, 0].set_ylabel("CL (solid)  /  CD (dashed)")
+    axes[0, 0].set_xlabel("AoA [deg]")
+    axes[0, 0].set_ylabel("CL (solid)  /  CD (dashed)")
     axes[0, 0].set_title("Lift & Drag Polars")
     axes[0, 0].legend(facecolor=DARK_BG, labelcolor="white", fontsize=8)
 
-    axes[0, 1].set_xlabel("AoA [deg]"); axes[0, 1].set_ylabel("L/D")
+    axes[0, 1].set_xlabel("AoA [deg]")
+    axes[0, 1].set_ylabel("L/D")
     axes[0, 1].set_title("Lift-to-Drag Ratio")
     axes[0, 1].legend(facecolor=DARK_BG, labelcolor="white", fontsize=8)
 
@@ -741,7 +749,8 @@ def plot_uq(uq, Y_test, out_path):
                         alpha=0.3, color=color, label="90% PI")
         ax.plot(xs, uq["mean"][:n, col_idx], color=color,   lw=1.5, label="Ensemble mean")
         ax.plot(xs, Y_test[:n, col_idx],     color="white", lw=1.0, ls="--", label="Truth")
-        ax.set_xlabel("Sample index"); ax.set_ylabel(ylabel)
+        ax.set_xlabel("Sample index")
+        ax.set_ylabel(ylabel)
         ax.set_title(f"Ensemble UQ — {ylabel}")
         ax.legend(facecolor=DARK_BG, labelcolor="white", fontsize=8)
 
@@ -756,7 +765,8 @@ def plot_trajectory(traj: dict[str, np.ndarray], out_path: Path):
     fig, axes = make_figure(1, 2, figsize=(14, 5), squeeze=False)
 
     axes[0, 0].plot(traj["x_km"], traj["h_km"], color=ACCENT, lw=2)
-    axes[0, 0].set_xlabel("Down-range [km]"); axes[0, 0].set_ylabel("Altitude [km]")
+    axes[0, 0].set_xlabel("Down-range [km]")
+    axes[0, 0].set_ylabel("Altitude [km]")
     axes[0, 0].set_title("Missile Trajectory")
 
     axes[0, 1].plot(traj["t_s"], traj["M"], color=ACCENT2, lw=1.5, label="Mach")
@@ -767,7 +777,8 @@ def plot_trajectory(traj: dict[str, np.ndarray], out_path: Path):
     ax2.spines["right"].set_edgecolor("#444")
     ax2.yaxis.label.set_color(ACCENT3)
     ax2.set_ylabel("Velocity [m/s]", color=ACCENT3)
-    axes[0, 1].set_xlabel("Time [s]"); axes[0, 1].set_ylabel("Mach number", color=ACCENT2)
+    axes[0, 1].set_xlabel("Time [s]")
+    axes[0, 1].set_ylabel("Mach number", color=ACCENT2)
     axes[0, 1].set_title("Mach & Velocity History")
     axes[0, 1].legend(facecolor=DARK_BG, labelcolor="white", fontsize=8, loc="upper right")
     ax2.legend(facecolor=DARK_BG, labelcolor="white", fontsize=8, loc="center right")

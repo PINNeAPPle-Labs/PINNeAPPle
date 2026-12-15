@@ -49,8 +49,9 @@ Honest scope limits, stated plainly rather than glossed over:
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Set
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,7 @@ class ExternalTool:
     license: str  # "open-source" | "commercial"
     typical_cost_tier: str  # "free" | "$" | "$$" | "$$$"
     pde_kinds: Sequence[str] = field(default_factory=tuple)
-    dims: Set[int] = field(default_factory=lambda: {2, 3})
+    dims: set[int] = field(default_factory=lambda: {2, 3})
     strengths: Sequence[str] = field(default_factory=tuple)
     caveats: Sequence[str] = field(default_factory=tuple)
     source: str = ""
@@ -87,7 +88,7 @@ class ExternalTool:
 # entry's pde_kinds/strengths/caveats are real, documented facts about that
 # tool, cited in `source` (the tool's own public documentation), the same
 # discipline `_CLASSICAL_SOLVER_SCOPE` in solver_orchestration.py uses.
-TOOL_CATALOG: Dict[str, ExternalTool] = {
+TOOL_CATALOG: dict[str, ExternalTool] = {
     "openfoam": ExternalTool(
         name="OpenFOAM", category="CFD", license="open-source", typical_cost_tier="free",
         pde_kinds=["navier_stokes", "channel_flow", "heat", "combustion", "multiphase"],
@@ -283,18 +284,18 @@ class ToolRecommendation:
     ``solver_orchestration.SolverRecommendation``'s shape/honesty
     contract, for the external-tool axis instead of PINNeAPPle's
     internal solver families."""
-    recommended: List[str]  # TOOL_CATALOG keys, ranked; [] if nothing in-catalog documents a scope match
+    recommended: list[str]  # TOOL_CATALOG keys, ranked; [] if nothing in-catalog documents a scope match
     reasoning: str
-    alternatives: List[Dict[str, Any]]  # [{"tool": key, "why_not_primary": str}, ...]
-    caveats: List[str] = field(default_factory=list)
+    alternatives: list[dict[str, Any]]  # [{"tool": key, "why_not_primary": str}, ...]
+    caveats: list[str] = field(default_factory=list)
 
 
 def recommend_tools(
     spec: Any,
-    dimensionless_numbers: Optional[Any] = None,
+    dimensionless_numbers: Any | None = None,
     *,
-    catalog: Optional[Dict[str, ExternalTool]] = None,
-    category: Optional[str] = None,
+    catalog: dict[str, ExternalTool] | None = None,
+    category: str | None = None,
 ) -> ToolRecommendation:
     """Recommend external tools whose documented scope matches *spec* (a
     ``pinneapple_physics.ProblemSpec``), ranked the same documented-scope
@@ -333,7 +334,7 @@ def recommend_tools(
     kind = str(getattr(spec.pde, "kind", "")).lower().replace("-", "_").replace(" ", "_")
     dim = int(getattr(spec, "dim", 2))
 
-    matches: List[str] = []
+    matches: list[str] = []
     for key, tool in catalog.items():
         if category is not None and tool.category != category:
             continue
@@ -350,7 +351,7 @@ def recommend_tools(
     # this module has no accuracy/performance signal to make that claim with.
     matches.sort(key=lambda k: (catalog[k].license != "open-source", catalog[k].name))
 
-    caveats: List[str] = []
+    caveats: list[str] = []
     if dimensionless_numbers is not None:
         re = getattr(dimensionless_numbers, "reynolds", None)
         if re is not None and re >= 4000 and any(catalog[m].category == "CFD" for m in matches):
@@ -401,7 +402,7 @@ def recommend_tools(
     )
 
 
-def get_tools_by_category(category: str, *, catalog: Optional[Dict[str, ExternalTool]] = None) -> List[str]:
+def get_tools_by_category(category: str, *, catalog: dict[str, ExternalTool] | None = None) -> list[str]:
     """List catalog tool keys in *category* -- the entry point for
     non-PDE-scoped categories (``"meshing"``, ``"visualization"``,
     ``"UQ"``) that :func:`recommend_tools` never scope-matches by design
@@ -433,7 +434,7 @@ class Player:
     notes: str = ""
 
 
-PLAYER_CATALOG: Dict[str, Player] = {
+PLAYER_CATALOG: dict[str, Player] = {
     "ansys": Player(
         name="ANSYS, Inc.", focus_areas=["CFD", "FEM", "multiphysics", "electromagnetics"],
         tool_keys=["ansys_fluent", "ansys_mechanical"],
@@ -504,7 +505,7 @@ PLAYER_CATALOG: Dict[str, Player] = {
 }
 
 
-def get_player_for_tool(tool_key: str, *, player_catalog: Optional[Dict[str, Player]] = None) -> Optional[str]:
+def get_player_for_tool(tool_key: str, *, player_catalog: dict[str, Player] | None = None) -> str | None:
     """Reverse lookup: which ``PLAYER_CATALOG`` key makes the given
     ``TOOL_CATALOG`` tool, if any (``None`` for a community/consortium
     project with no single corporate player behind it, e.g. FEniCSx/Gmsh/
@@ -522,7 +523,7 @@ def get_player_for_tool(tool_key: str, *, player_catalog: Optional[Dict[str, Pla
 # specific-vendor ranking with fabricated scores) -- see module docstring.
 # ═══════════════════════════════════════════════════════════════════════
 
-BUY_VS_BUILD_GUIDANCE: Dict[str, str] = {
+BUY_VS_BUILD_GUIDANCE: dict[str, str] = {
     "CFD_high_fidelity": (
         "Buy or use open-source, don't build: OpenFOAM (open-source) or ANSYS Fluent/Siemens "
         "STAR-CCM+ (commercial, regulated-industry validation/support) -- decades of validated "
@@ -584,7 +585,7 @@ BUY_VS_BUILD_GUIDANCE: Dict[str, str] = {
 }
 
 
-def buy_vs_build_recommendation(need: str, *, guidance: Optional[Dict[str, str]] = None) -> Optional[str]:
+def buy_vs_build_recommendation(need: str, *, guidance: dict[str, str] | None = None) -> str | None:
     """Look up qualitative buy-vs-build guidance for a named *need* (a key
     into :data:`BUY_VS_BUILD_GUIDANCE`, e.g. ``"CFD_high_fidelity"``).
     Returns ``None`` (not a guess) for a need this starter table doesn't
@@ -595,6 +596,6 @@ def buy_vs_build_recommendation(need: str, *, guidance: Optional[Dict[str, str]]
     return guidance.get(need)
 
 
-def list_buy_vs_build_needs(*, guidance: Optional[Dict[str, str]] = None) -> List[str]:
+def list_buy_vs_build_needs(*, guidance: dict[str, str] | None = None) -> list[str]:
     guidance = guidance if guidance is not None else BUY_VS_BUILD_GUIDANCE
     return sorted(guidance.keys())

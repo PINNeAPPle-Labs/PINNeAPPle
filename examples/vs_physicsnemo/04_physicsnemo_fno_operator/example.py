@@ -32,15 +32,16 @@ Instalação PhysicsNeMo (opcional):
 from __future__ import annotations
 
 import time
-import numpy as np
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 import torch
+import torch.fft as fft
 import torch.nn as nn
 import torch.optim as optim
-import torch.fft as fft
 
 from pinneapple_data.datasets.physics import burgers_periodic_pairs
 
@@ -112,7 +113,7 @@ class FNO1d(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:    # x: (B, N, in_ch)
         x = self.fc0(x)                                     # (B, N, width)
         x = x.permute(0, 2, 1)                              # (B, width, N)
-        for conv, w in zip(self.convs, self.ws):
+        for conv, w in zip(self.convs, self.ws, strict=False):
             x = torch.relu(conv(x) + w(x))
         x = x.permute(0, 2, 1)                              # (B, N, width)
         x = torch.relu(self.fc1(x))
@@ -361,11 +362,11 @@ def main():
     print("\n[3/3] Gerando gráficos...")
     make_plots(result, x_grid)
 
-    print(f"\n✓ Done. Output: fno_operator_results.png")
-    print(f"\nFNO aprendeu o operador: u₀ → u(·,T=1)")
-    print(f"Uma vez treinado, mapeia qualquer IC para a solução em <1ms")
-    print(f"\nPróximo passo: ver exemplo 05 — como adicionar UQ + Digital Twin")
-    print(f"ao FNO via PINNeAPPle (pipeline combinado)")
+    print("\n✓ Done. Output: fno_operator_results.png")
+    print("\nFNO aprendeu o operador: u₀ → u(·,T=1)")
+    print("Uma vez treinado, mapeia qualquer IC para a solução em <1ms")
+    print("\nPróximo passo: ver exemplo 05 — como adicionar UQ + Digital Twin")
+    print("ao FNO via PINNeAPPle (pipeline combinado)")
 
 
 if __name__ == "__main__":

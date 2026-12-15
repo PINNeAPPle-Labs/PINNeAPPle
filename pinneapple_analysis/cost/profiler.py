@@ -33,13 +33,14 @@ import math
 import os
 import platform
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
-from collections.abc import Callable, Sequence
 
 import numpy as np
 
 from pinneapple_core.errors import BadValue
+
 from .memory import measure_peak
 
 

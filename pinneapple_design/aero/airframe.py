@@ -77,13 +77,13 @@ class Airframe:
 
     @property
     def mac(self) -> float:
-        l = self.taper
-        return 2 / 3 * self.root_chord * (1 + l + l * l) / (1 + l)
+        taper = self.taper
+        return 2 / 3 * self.root_chord * (1 + taper + taper * taper) / (1 + taper)
 
     @property
     def mac_y(self) -> float:
-        l = self.taper
-        return self.span / 6 * (1 + 2 * l) / (1 + l)
+        taper = self.taper
+        return self.span / 6 * (1 + 2 * taper) / (1 + taper)
 
     @property
     def mac_le_x(self) -> float:
@@ -174,12 +174,16 @@ class Airframe:
                     m = "stripe"
                 mats += [m, m]
         # caps
-        nose_c = len(verts); verts = np.vstack([verts, [[0.0, 0.0, zc[0]]]])
-        tail_c = len(verts); verts = np.vstack([verts, [[L, 0.0, zc[-1]]]])
+        nose_c = len(verts)
+        verts = np.vstack([verts, [[0.0, 0.0, zc[0]]]])
+        tail_c = len(verts)
+        verts = np.vstack([verts, [[L, 0.0, zc[-1]]]])
         for j in range(nt):
-            F.append((nose_c, j, (j + 1) % nt)); mats.append("paint")
+            F.append((nose_c, j, (j + 1) % nt))
+            mats.append("paint")
             k = (ns - 1) * nt
-            F.append((tail_c, k + (j + 1) % nt, k + j)); mats.append("paint")
+            F.append((tail_c, k + (j + 1) % nt, k + j))
+            mats.append("paint")
         F, mats = np.array(F), np.array(mats, dtype=object)
         if _signed_volume(verts, F) < 0:
             F = F[:, ::-1]
@@ -315,7 +319,8 @@ class Airframe:
                 a, b = i * nt + j, i * nt + (j + 1) % nt
                 c, d = (i + 1) * nt + (j + 1) % nt, (i + 1) * nt + j
                 F += [(a, b, c), (a, c, d)]
-        cap = len(V); V = np.vstack([V, [[0.02, 0, zc]]])
+        cap = len(V)
+        V = np.vstack([V, [[0.02, 0, zc]]])
         k = (nx - 1) * nt
         F += [(cap, k + (j + 1) % nt, k + j) for j in range(nt)]
         F = np.array(F)

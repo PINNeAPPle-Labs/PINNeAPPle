@@ -46,7 +46,7 @@ class Subdomain:
         self._widths = [hi - lo for lo, hi in bounds]
         self._ext_bounds = [
             (lo - overlap * w, hi + overlap * w)
-            for (lo, hi), w in zip(bounds, self._widths)
+            for (lo, hi), w in zip(bounds, self._widths, strict=False)
         ]
 
     # ------------------------------------------------------------------
@@ -181,7 +181,7 @@ class DomainDecompositionPINN(nn.Module):
 
         # Build tick marks along each axis
         axis_edges: list[list[tuple[float, float]]] = []
-        for (lo, hi), ns in zip(bounds, n_splits):
+        for (lo, hi), ns in zip(bounds, n_splits, strict=False):
             width = (hi - lo) / ns
             edges = [(lo + i * width, lo + (i + 1) * width) for i in range(ns)]
             axis_edges.append(edges)
@@ -269,7 +269,7 @@ class DomainDecompositionPINN(nn.Module):
             mask_i = self.subdomains[i].contains(x_interface)
             if not mask_i.any():
                 continue
-            pred_i = self.pinn_list[i](x_interface[mask_i])
+            self.pinn_list[i](x_interface[mask_i])
 
             for j in range(i + 1, K):
                 mask_j = self.subdomains[j].contains(x_interface)

@@ -21,15 +21,14 @@ pytest.importorskip("trimesh")
 
 import numpy as np
 
-from pinneapple_design.geometry.gen.primitives import build_mesh
 from pinneapple_analysis.verification.geometry_ood_guardrail import (
     FEATURE_NAMES,
-    extract_geometry_features,
     GeometryOODGuardrail,
     GeometryOODResult,
     default_reference_meshes,
+    extract_geometry_features,
 )
-
+from pinneapple_design.geometry.gen.primitives import build_mesh
 
 # ---------------------------------------------------------------------------
 # Feature extraction

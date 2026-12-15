@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Physics Synthetic Data Factory -- Complete Pipeline Example
 =============================================================
 
@@ -35,40 +34,49 @@ import time
 
 # -- Path bootstrap: allow running directly from the examples directory --------
 from pathlib import Path as _Path
+
 _REPO_ROOT = _Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import shutil
+
 import matplotlib.gridspec as gridspec
+import matplotlib.pyplot as plt
 import numpy as np
+
+from pinneapple_tools.visualization.style import use_theme  # noqa: E402
 
 # -- PINNeAPPle world-model imports --------------------------------------------
 from pinneapple_worldmodel import (
+    # Stage 5
+    CameraSystem,
+    EnhancerConfig,
+    GroundTruthPackager,
+    MultiCameraArray,
+    # Stage 7
+    PhotorealisticEnhancer,
+    # Stage 4
+    PhysicsRenderer,
+    # Stages 2 + 3
+    PhysicsSolverBridge,
+    RandomizerConfig,
+    # Stage 6
+    RealityRandomizer,
+    RendererConfig,
     # Stage 1
     ScenarioGenerator,
-    # Stages 2 + 3
-    PhysicsSolverBridge, SolverBridgeConfig,
-    GroundTruthPackager,
-    # Stage 4
-    PhysicsRenderer, RendererConfig,
-    # Stage 5
-    CameraSystem, MultiCameraArray,
-    # Stage 6
-    RealityRandomizer, RandomizerConfig,
-    # Stage 7
-    PhotorealisticEnhancer, EnhancerConfig,
+    SolverBridgeConfig,
+    # Main factory (all-in-one)
+    SyntheticDataFactory,
+    SyntheticFactoryConfig,
     # Stage 8
     TrainingHooks,
-    # Main factory (all-in-one)
-    SyntheticDataFactory, SyntheticFactoryConfig,
 )
-
-import shutil
-from pinneapple_tools.visualization.style import use_theme  # noqa: E402
 
 use_theme("report")   # one theme for every figure of the library (#918)
 
@@ -222,7 +230,7 @@ def demo_stages_4_5(solver_out, spec_b):
         sensors    = ["rgb", "thermal", "depth"],
     ))
     render_result = renderer.render(states_np, field_names, sample_dir, "demo")
-    print(f"    frames generated per sensor:")
+    print("    frames generated per sensor:")
     for sensor, frames in render_result.frames.items():
         print(f"      {sensor:<10s}  shape={frames.shape}  "
               f"dtype={frames.dtype}")
@@ -439,7 +447,7 @@ def visualise_pipeline(solver_out, render_result, aug_frames, ds_no, factory_dir
     sensor_cols = [("rgb", "Stage 4 -- RGB render", "viridis"),
                    ("thermal", "Stage 4 -- Thermal", "inferno"),
                    ("depth",   "Stage 4 -- Depth", "gray")]
-    for c, (sensor, label, cmap) in enumerate(sensor_cols):
+    for c, (sensor, label, _cmap) in enumerate(sensor_cols):
         if sensor not in render_result.frames:
             continue
         ax = fig.add_subplot(gs[1, c])
@@ -496,7 +504,7 @@ def visualise_pipeline(solver_out, render_result, aug_frames, ds_no, factory_dir
     sample_dir = factory_dir / "sample_000000"
     if sample_dir.exists():
         lines = [f.name for f in sorted(sample_dir.iterdir())]
-        tree_text = "sample_000000/\n" + "\n".join(f"  {l}" for l in lines)
+        tree_text = "sample_000000/\n" + "\n".join(f"  {name}" for name in lines)
     else:
         tree_text = "sample_000000/\n  (no files)"
     ax_tree.text(0.05, 0.95, tree_text, transform=ax_tree.transAxes,
@@ -536,7 +544,7 @@ def print_dataset_summary(factory_dir: Path):
         print(f"  Fields per sample   : {list(entry.get('fields', {}).keys())}")
         print(f"  Videos per sample   : {list(entry.get('videos', {}).keys())}")
         print(f"  Disk size (sample 0): {total_bytes / 1024:.1f} KB")
-        print(f"\n  Canonical file layout (sample_000000/):")
+        print("\n  Canonical file layout (sample_000000/):")
         for f in files:
             size_str = f"{f.stat().st_size:>10,} B" if f.is_file() else "         dir"
             print(f"    {f.name:<45s} {size_str}")

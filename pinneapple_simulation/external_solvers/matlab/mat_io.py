@@ -15,7 +15,7 @@ def load_mat(path: str | Path) -> dict[str, np.ndarray]:
     try:
         import scipy.io as sio
     except ImportError:
-        raise ImportError("scipy is required for .mat I/O: pip install scipy")
+        raise ImportError("scipy is required for .mat I/O: pip install scipy") from None
     data = sio.loadmat(str(path), squeeze_me=True, struct_as_record=False)
     return {
         k: np.asarray(v)
@@ -29,5 +29,5 @@ def save_mat(path: str | Path, arrays: dict[str, Any]) -> None:
     try:
         import scipy.io as sio
     except ImportError:
-        raise ImportError("scipy is required for .mat I/O: pip install scipy")
+        raise ImportError("scipy is required for .mat I/O: pip install scipy") from None
     sio.savemat(str(path), arrays)

@@ -1,17 +1,18 @@
 """Prefetch IterableDataset for Zarr-backed UPD stores with background producer and optional GPU transfer."""
 from __future__ import annotations
 
+import queue
+import threading
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Iterator, Sequence
-import threading
-import queue
 
 import torch
 from torch.utils.data import IterableDataset, get_worker_info
 
-from .zarr_cached_store import ZarrCacheConfig
 from .device import pin_sample, to_device_sample
+from .zarr_cached_store import ZarrCacheConfig
+
 
 def _compat_fields(sample: Any) -> Any:
     """

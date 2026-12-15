@@ -58,8 +58,9 @@ import json
 import math
 import os
 import platform
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from .profiler import CostRecord
 
@@ -94,7 +95,7 @@ class MachineRecord:
     gpu: str | None = None
 
     @classmethod
-    def here(cls) -> "MachineRecord":
+    def here(cls) -> MachineRecord:
         """This machine, as the profile records it."""
         total = None
         try:                                                 # POSIX: the RAM the scheduler will be asked for
@@ -282,19 +283,19 @@ class JobProfileTable:
         self.profiles[record.name] = prof
         return prof
 
-    def from_records(self, records: Sequence[CostRecord], *, workers: int = 1) -> "JobProfileTable":
+    def from_records(self, records: Sequence[CostRecord], *, workers: int = 1) -> JobProfileTable:
         for rec in records:
             self.add(rec, workers=workers)
         return self
 
     @classmethod
     def from_ledger(cls, ledger, *, workers: int = 1, headroom: float = 1.25,
-                    measured_on: MachineRecord | None = None) -> "JobProfileTable":
+                    measured_on: MachineRecord | None = None) -> JobProfileTable:
         """A table from every record of a ``CostLedger`` (the ledger's own environment is kept next to it)."""
         table = cls(measured_on or MachineRecord.here(), headroom=headroom)
         if getattr(ledger, "environment", None):
             table.basis["ledger_environment"] = dict(ledger.environment)
-        for name, rec in getattr(ledger, "records", {}).items():
+        for _name, rec in getattr(ledger, "records", {}).items():
             table.add(rec, workers=workers)
         return table
 

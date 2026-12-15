@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -19,8 +20,8 @@ def _is_number(v: Any) -> bool:
         return False
 
 
-def _ensure_float_dict(d: Dict[str, Any]) -> Dict[str, float]:
-    out: Dict[str, float] = {}
+def _ensure_float_dict(d: dict[str, Any]) -> dict[str, float]:
+    out: dict[str, float] = {}
     for k, v in d.items():
         if isinstance(k, str) and _is_number(v):
             out[k] = float(v)
@@ -115,7 +116,7 @@ class FlowObstacle2DTask:
         v_true = sen["v"].to_numpy(dtype=np.float32)
         return float(np.sqrt(np.mean((u_hat - u_true) ** 2 + (v_hat - v_true) ** 2)))
 
-    def _compute_metrics_predict_fn(self, bundle: BundleData, predict_fn: Callable[[np.ndarray], np.ndarray]) -> Dict[str, float]:
+    def _compute_metrics_predict_fn(self, bundle: BundleData, predict_fn: Callable[[np.ndarray], np.ndarray]) -> dict[str, float]:
         bnd_df = bundle.points_boundary.sample(
             n=min(self.n_boundary_eval, len(bundle.points_boundary)), replace=False, random_state=0
         )
@@ -145,7 +146,7 @@ class FlowObstacle2DTask:
             "test_l2_uv": float(l2_uv),
         }
 
-    def compute_metrics(self, bundle: BundleData, backend_outputs: Dict[str, Any]) -> Dict[str, float]:
+    def compute_metrics(self, bundle: BundleData, backend_outputs: dict[str, Any]) -> dict[str, float]:
         backend_metrics = _ensure_float_dict(backend_outputs.get("metrics", {}) if isinstance(backend_outputs, dict) else {})
         required = {"test_pde_rms", "test_div_rms", "bc_mse", "test_l2_uv"}
 

@@ -28,12 +28,13 @@ from __future__ import annotations
 
 import math
 import time
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.gridspec as gridspec
+import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -45,7 +46,11 @@ from pinneapple_neural.architectures.pinns.base import PINNBase, PINNOutput
 
 # UQ
 try:
-    from pinneapple_analysis.uncertainty import MCDropoutWrapper, MCDropoutConfig, CalibrationMetrics, UQResult
+    from pinneapple_analysis.uncertainty import (
+        CalibrationMetrics,
+        MCDropoutConfig,
+        MCDropoutWrapper,
+    )
     UQ_AVAILABLE = True
 except ImportError:
     UQ_AVAILABLE = False
@@ -53,9 +58,13 @@ except ImportError:
 
 # Digital Twin
 try:
-    from pinneapple_systems.digital_twin.twin import DigitalTwin, DigitalTwinConfig
     from pinneapple_systems.digital_twin.io.stream import MockStream
-    from pinneapple_systems.digital_twin.monitoring.anomaly import ThresholdDetector, ZScoreDetector, AnomalyMonitor
+    from pinneapple_systems.digital_twin.monitoring.anomaly import (
+        AnomalyMonitor,
+        ThresholdDetector,
+        ZScoreDetector,
+    )
+    from pinneapple_systems.digital_twin.twin import DigitalTwin, DigitalTwinConfig
     DT_AVAILABLE = True
 except ImportError:
     DT_AVAILABLE = False
@@ -240,7 +249,6 @@ def demo_digital_twin(model: HeatPINN, device="cpu"):
 
     # Sensor stream: simulates a thermocouple at x=0.5
     # Normal behavior: u ≈ analytical value; inject anomaly at t=5s
-    anomaly_events = []
     call_count = [0]
 
     def sensor_generator(t_wall: float) -> dict:
@@ -281,11 +289,10 @@ def demo_digital_twin(model: HeatPINN, device="cpu"):
         z_threshold=2.5,
         name="temperature_zscore",
     )
-    monitor = AnomalyMonitor(detectors=[threshold_det, zscore_det])
+    AnomalyMonitor(detectors=[threshold_det, zscore_det])
 
     # Build digital twin
     field_names  = ["T"]
-    coord_names  = ["x", "t"]
     domain_pts   = torch.tensor(
         [[x, 0.5] for x in np.linspace(0, 1, 50)],
         dtype=torch.float32, device=device
@@ -302,7 +309,7 @@ def demo_digital_twin(model: HeatPINN, device="cpu"):
     print("[DT] Starting digital twin (runs 3 seconds)...")
     with dt:
         time.sleep(3.0)
-        history = dt.get_history_df() if hasattr(dt, "get_history_df") else None
+        dt.get_history_df() if hasattr(dt, "get_history_df") else None
 
     anomaly_log = dt.anomaly_log if hasattr(dt, "anomaly_log") else []
     print(f"[DT] Observations processed: {call_count[0]}")
@@ -318,7 +325,7 @@ def demo_digital_twin(model: HeatPINN, device="cpu"):
 # Step 6 — Plots
 # ---------------------------------------------------------------------------
 
-def make_plots(train_history, uq_result, save_path="heat_pinn_results.png"):
+def make_plots(train_history, uq_result, model, save_path="heat_pinn_results.png"):
     fig = plt.figure(figsize=(16, 10))
     gs  = gridspec.GridSpec(2, 3, figure=fig, hspace=0.4, wspace=0.35)
 
@@ -418,7 +425,7 @@ def main():
 
     # ---- Plot ----
     print("\n[4/4] Generating plots...")
-    make_plots(history, uq_result)
+    make_plots(history, uq_result, model)
 
     print("\n✓ Done. Output: heat_pinn_results.png")
     print("\n" + "=" * 60)

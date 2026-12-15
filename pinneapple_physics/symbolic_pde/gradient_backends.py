@@ -25,8 +25,9 @@ bookkeeping to (a) map SymPy coordinate names to grid tensor axes/extents and
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Literal, Sequence
+from typing import Literal
 
 import torch
 
@@ -79,7 +80,7 @@ class GridAxisSpec:
 
 def grid_derivative(
     field: torch.Tensor,
-    wrt: List[str],
+    wrt: list[str],
     *,
     grid: GridAxisSpec,
     method: GridGradMethod,

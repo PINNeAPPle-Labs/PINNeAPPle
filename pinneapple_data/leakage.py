@@ -204,6 +204,80 @@ def fidelity_split(
     return train, test
 
 
+def parameter_split(
+    rows: Sequence[Any], *, by: str = "parameter", hold_out: tuple[float, float]
+) -> tuple[list, list]:
+    """Hold out a **band** of a parameter: the test set is every row inside it, training is the rest.
+
+    This is the split an interpolation claim needs and a random one cannot make. A random split of a parameter
+    sweep puts the neighbours of every test point in the training set, so the model is asked to interpolate
+    between two rows it has seen and the score says nothing about the band between them. Holding the band out
+    makes the question explicit: what happens *inside* the interval the model was never shown.
+
+    ``hold_out=(lo, hi)`` is inclusive on both ends. It refuses an empty band (nothing to test), a band that
+    leaves nothing to train on, and rows whose parameter is not a number -- a band over strings is a name
+    match, which is :func:`split` with ``by`` set to that key.
+    """
+    low, high = (float(hold_out[0]), float(hold_out[1]))
+    if low > high:
+        raise ValueError(f"hold_out is (lo, hi) with lo <= hi; got ({low}, {high})")
+    inside: list[Any] = []
+    outside: list[Any] = []
+    for row in rows:
+        value = _key_of(row, by)
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            raise TypeError(
+                f"parameter_split holds out a numeric band, and {by!r} is {value!r} for one row; use "
+                "split(rows, by=...) for a categorical key"
+            ) from None
+        (inside if low <= number <= high else outside).append(row)
+    if not inside:
+        raise ValueError(f"no row has {by} in [{low}, {high}]: the test set would be empty")
+    if not outside:
+        raise ValueError(
+            f"every row has {by} in [{low}, {high}]: there would be nothing to train on, and the band has to "
+            "be smaller than the sweep"
+        )
+    return outside, inside
+
+
+def temporal_split(
+    rows: Sequence[Any], *, by: str = "time", fraction: float = 0.2, gap: int = 1
+) -> tuple[list, list]:
+    """Train on the earliest rows and test on the latest, **after checking the rows are in time order**.
+
+    ``split_indices(method="time")`` keeps the order it is given, which is the whole split when the rows arrive
+    ordered and a random split when they do not -- the failure is silent and the score looks fine. Here the
+    order is a precondition: a row earlier than its predecessor is refused rather than sorted, because sorting
+    inside the splitter would hide the same mistake one layer down.
+
+    ``gap`` is how many rows are dropped between the last training row and the first test row. Without it the
+    two are adjacent, and adjacent windows of one trajectory share their boundary: the first test prediction is
+    the continuation of an input the model has already been fitted on.
+    """
+    if not 0.0 < fraction < 1.0:
+        raise ValueError(f"fraction must be in (0, 1); got {fraction}")
+    if gap < 0:
+        raise ValueError(f"gap must be >= 0; got {gap}")
+    values = [float(_key_of(row, by)) for row in rows]
+    for position, (earlier, later) in enumerate(zip(values[:-1], values[1:], strict=True), start=1):
+        if later < earlier:
+            raise ValueError(
+                f"row {position} has {by}={later} after {by}={earlier}: the rows are not in time order, so a "
+                f"tail split would be a random one. Sort by {by!r} first, deliberately"
+            )
+    cut = int(len(rows) * (1.0 - fraction))
+    start = min(len(rows), cut + int(gap))
+    if cut <= 0 or start >= len(rows):
+        raise ValueError(
+            f"{len(rows)} row(s) with fraction={fraction} and gap={gap} leave {cut} to train and "
+            f"{max(0, len(rows) - start)} to test; both sides need at least one row"
+        )
+    return list(rows[:cut]), list(rows[start:])
+
+
 def _grouped(rows: Sequence[Any], by: str) -> dict[Any, list]:
     groups: dict[Any, list] = {}
     for row in rows:
@@ -211,9 +285,18 @@ def _grouped(rows: Sequence[Any], by: str) -> dict[Any, list]:
     return groups
 
 
+#: The names a fidelity ladder is written with, cheapest first. Alphabetical order puts "fine" before "medium"
+#: and would hold out the *cheapest* level as the expensive one -- the opposite of what the split claims.
+FIDELITY_LADDER: tuple[str, ...] = ("coarse", "low", "mid", "medium", "high", "fine", "dns", "experiment")
+
+
 def _level_order(value: Any) -> tuple[int, Any]:
-    """Sort levels numerically when they are numbers and by name otherwise, so "10" does not precede "9"."""
+    """Sort levels numerically when they are numbers, by the ladder when they are names, alphabetically otherwise."""
     try:
         return (0, float(value))
     except (TypeError, ValueError):
-        return (1, str(value))
+        pass
+    name = str(value).strip().lower()
+    if name in FIDELITY_LADDER:
+        return (1, FIDELITY_LADDER.index(name))
+    return (2, str(value))

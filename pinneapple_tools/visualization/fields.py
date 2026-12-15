@@ -10,17 +10,29 @@ plot_vectors(xc, yc, ux, uy, title="Velocity field")
 plot_streamlines(xc, yc, ux, uy)
 """
 from __future__ import annotations
-from dataclasses import dataclass
-from collections.abc import Sequence
 
-import numpy as np
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
-from matplotlib.figure import Figure
+import numpy as np
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from numpy.typing import ArrayLike
 
-from .style import (DEFAULT_CMAP, colorbar, field_cmap, get_cmap, label, make_figure, make_panel_figure,
-                    panel_letters, source_note)
+from .style import (
+    DEFAULT_CMAP,
+    colorbar,
+    field_cmap,
+    get_cmap,
+    label,
+    make_figure,
+    make_panel_figure,
+    panel_letters,
+    source_note,
+)
 
 
 def _to_np(t):
@@ -136,7 +148,8 @@ def plot_scalar_3d(
     triang = mtri.Triangulation(a_vals[mask], b_vals[mask])
     cf = ax.tricontourf(triang, f_[mask], levels=64, cmap=get_cmap(cmap))
     fig.colorbar(cf, ax=ax)
-    ax.set_xlabel(a_name); ax.set_ylabel(b_name)
+    ax.set_xlabel(a_name)
+    ax.set_ylabel(b_name)
     ax.set_title(f"{title}  |  {slice_axis}={sv:.3g}")
     if show:
         plt.show()
@@ -207,7 +220,8 @@ def plot_vectors(
 
     ax.set_aspect("equal", adjustable="box")
     ax.set_title(title)
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
     if show:
         plt.show()
     return fig
@@ -283,7 +297,8 @@ def plot_streamlines(
     ax.set_ylim(y_.min(), y_.max())
     ax.set_aspect("equal", adjustable="box")
     ax.set_title(title)
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
     if show:
         plt.show()
     return fig
@@ -317,8 +332,8 @@ def compare_fields(
     fig, axes = plt.subplots(n_rows, n_cols, figsize=(fw, fh))
     axes = np.array(axes).ravel()
 
-    for i, (label, field) in enumerate(fields):
-        plot_scalar(x, y, field, title=label, cmap=cmap, axes=axes[i], label=label)
+    for i, (name, field) in enumerate(fields):
+        plot_scalar(x, y, field, title=name, cmap=cmap, axes=axes[i], label=name)
 
     for j in range(n, len(axes)):
         axes[j].set_visible(False)
@@ -485,7 +500,6 @@ def compare_solutions(
         raise ValueError("fewer than two finite points: there is nothing to compare")
     m = field_error_metrics(ref, pred)
     l2, linf, r2, rel = m["l2"], m["linf"], m["r2"], m["l2_relative"]
-    rms = l2 / rel if rel > 0 else float("nan")
     err = np.abs(pred - ref)
     max_err = float(err[ok].max())
     hi_err = float(np.percentile(err[ok], percentile))
@@ -557,9 +571,11 @@ def write_vtu(path, points, fields, *, cells=None, title: str = "") -> str:
     """Write an unstructured grid in VTK XML format: ``points`` plus one data array per field.
 
     ``cells`` is omitted for a point cloud (one vertex cell per point, which is what a model evaluated on an arbitrary
-    domain produces); a mesh passes its connectivity instead, as a sequence of index sequences or as the three arrays
+    domain produces)
+    a mesh passes its connectivity instead, as a sequence of index sequences or as the three arrays
     VTK wants (``offsets``, ``connectivity``, ``types``). The file is ASCII so that it diffs and so that no optional
-    dependency is needed to write it; ParaView, VTK and meshio all read it.
+    dependency is needed to write it
+    ParaView, VTK and meshio all read it.
     """
     import os
     from xml.sax.saxutils import escape
@@ -648,19 +664,134 @@ def _grid(bounds: dict[str, tuple[float, float]], per_axis: int) -> tuple[np.nda
     return points, {name: axis for name, axis in zip(bounds, axes, strict=True)}
 
 
+_FIELD_KINDS = ("auto", "scalar", "vector", "tensor")
+
+
+def _field_kind(values: np.ndarray, kind: str) -> str:
+    """What the columns of ``values`` are: one scalar, a vector, or a tensor.
+
+    ``auto`` reads the width: 1 column is a scalar, 2 or 3 a vector, 6 or 9 a tensor (the components
+    of a 3-D symmetric and a full tensor). Any other width, or 4 columns (which is as likely to be two
+    vectors as a 2-D tensor), stays a scalar picture -- the VTU carries every column either way, and
+    guessing a shape would put a label on the colour bar that the data does not support.
+    """
+    if kind not in _FIELD_KINDS:
+        raise ValueError(f"kind must be one of {_FIELD_KINDS}, got {kind!r}")
+    if kind != "auto":
+        return kind
+    cols = int(values.shape[1])
+    if cols == 1:
+        return "scalar"
+    if cols in (2, 3):
+        return "vector"
+    if cols in (6, 9):
+        return "tensor"
+    return "scalar"
+
+
+def _magnitude(values: np.ndarray, kind: str) -> tuple[np.ndarray, str]:
+    """The single column a 2-D picture can draw, and the label that says what it is."""
+    if kind == "vector":
+        return np.linalg.norm(values, axis=1), "|u|"
+    if kind == "tensor":
+        return np.linalg.norm(values, axis=1), "||T||_F"
+    return values[:, 0], ""
+
+
+def _picture(kind: str, axes: dict[str, np.ndarray], X: np.ndarray, values: np.ndarray, names: list[str],
+             title: str, cmap: str | None):
+    """The figure for a 1-D profile, a 2-D map or a 3-D mid-plane. ``None`` when there is nothing to draw."""
+    drawn, label = _magnitude(values, kind)
+    caption = title or (f"{label} of {names[0]}" if label else names[0])
+    if not axes:
+        # an explicit point cloud brings no axes of its own. Drawing it against the point index is a real
+        # plot of the values in mesh order -- and the axis says so, so nobody reads it as a spatial profile.
+        if len(drawn) < 2:
+            return None
+        fig, ax = plt.subplots(figsize=(7.2, 4.4))
+        ax.plot(np.arange(len(drawn)), drawn, color="#0081be", lw=1.4)
+        ax.set_xlabel("point index")
+        ax.set_ylabel(f"{caption}{' [' + label + ']' if label else ''}")
+        ax.set_title(caption)
+        ax.grid(alpha=0.25)
+        return fig
+    if len(axes) == 1:
+        (x_name, x), = axes.items()
+        fig, ax = plt.subplots(figsize=(7.2, 4.4))
+        ax.plot(x, drawn[: len(x)], color="#0081be", lw=1.8)
+        ax.set_xlabel(x_name)
+        ax.set_ylabel(f"{caption}{' [' + label + ']' if label else ''}")
+        ax.set_title(caption)
+        ax.grid(alpha=0.25)
+        return fig
+    if len(axes) == 2:
+        (nx_name, x), (ny_name, y) = list(axes.items())
+        XX, YY = np.meshgrid(x, y, indexing="ij")
+        fig = plot_scalar(XX, YY, drawn.reshape(len(x), len(y)), title=caption,
+                          label=label or names[0], cmap=cmap or DEFAULT_CMAP)
+        fig.axes[0].set_xlabel(nx_name)
+        fig.axes[0].set_ylabel(ny_name)
+        if kind == "vector" and values.shape[1] >= 2:
+            ax = fig.axes[0]
+            sx, sy = max(1, len(x) // 18), max(1, len(y) // 18)
+            u = values[:, 0].reshape(len(x), len(y))
+            v = values[:, 1].reshape(len(x), len(y))
+            ax.quiver(XX[::sx, ::sy], YY[::sx, ::sy], u[::sx, ::sy], v[::sx, ::sy], color="white",
+                      alpha=0.75, angles="xy", scale_units="xy", scale=None)
+        return fig
+    if len(axes) >= 3:
+        from .style import use_theme
+
+        use_theme("report")
+        last = list(axes.values())[-1]
+        mid = np.argmin(np.abs(last - last[len(last) // 2]))
+        mask = np.isclose(X[:, -1], last[mid])
+        fig, ax = plt.subplots(figsize=(7.2, 5.4))
+        sc = ax.scatter(X[mask, 0], X[mask, 1], c=drawn[mask], cmap=cmap or DEFAULT_CMAP, s=6)
+        fig.colorbar(sc, ax=ax, label=label or names[0])
+        ax.set_xlabel(list(axes)[0])
+        ax.set_ylabel(list(axes)[1])
+        ax.set_title(f"{caption} on the mid-plane {list(axes)[-1]} = {last[mid]:g}")
+        ax.set_aspect("equal")
+        return fig
+    return None
+
+
 def render_field(model, domain=None, *, out: str = "field", field_names: Sequence[str] | None = None,
                  points=None, title: str = "", cmap: str | None = None,
-                 n: int = 4096, dpi: int = 200, image: bool = True) -> dict[str, str]:
+                 n: int = 4096, dpi: int = 200, image: bool = True, kind: str = "auto",
+                 trajectory: Sequence = None, times: Sequence[float] | None = None,
+                 fps: float = 12.0) -> dict[str, Any]:
     """Evaluate ``model`` on ``domain`` and write the picture and the VTU of the same numbers.
 
-    ``model`` is anything with ``predict`` (a ``Solution``, a trained network wrapper) or a callable taking the points.
-    ``domain`` is a ``PhysicalProblem`` (its bounds are used), ``{name: (low, high)}``, ``(lo, hi)`` or an explicit
-    array of points through ``points=``. ``n`` is the point budget of the grid it builds, shared between the axes. The VTU always carries every field on every point; the picture is drawn for a
-    2-D grid, and for a 3-D one it is the mid-plane slice in the last coordinate, which is the one a reader can look at
-    without a 3-D viewer.
+    This is the one entry point for a field: scalar, vector or tensor, on a 1-D, 2-D or 3-D domain,
+    as one instant or as a trajectory.
 
-    Returns ``{"image": ..., "vtu": ...}`` — the same numbers in the two forms the issue asks for.
+    ``model`` is anything with ``predict`` (a ``Solution``, a trained network wrapper) or a callable taking the
+    points. ``domain`` is a ``PhysicalProblem`` (its bounds are used), ``{name: (low, high)}``, ``(lo, hi)`` or an
+    explicit array of points through ``points=``. ``n`` is the point budget of the grid it builds, shared between
+    the axes. The VTU always carries every field on every point
+    the picture is drawn for a 1-D grid as a profile,
+    for a 2-D one as a map, and for a 3-D one as the mid-plane slice in the last coordinate, which is the one a
+    reader can look at without a 3-D viewer.
+
+    ``kind`` says what the columns are: ``"scalar"`` (the first column is drawn), ``"vector"`` (2 or 3 columns;
+    the magnitude is drawn and, on a 2-D grid, the arrows over it) or ``"tensor"`` (6 or 9 columns
+    the Frobenius
+    norm is drawn). ``"auto"`` reads it from the width, and a width it cannot interpret stays a scalar picture
+    rather than being given a label the data does not support.
+
+    ``trajectory`` makes it a time series: a sequence of models (or of arrays, one per instant) evaluated on the
+    same domain, each written as ``<out>-<i>.png`` and ``<out>-<i>.vtu``, then joined into ``<out>.gif`` and, when
+    ``ffmpeg`` is on ``PATH``, ``<out>.mp4``. ``times`` labels the frames
+    ``fps`` is the playback rate.
+
+    Returns ``{"vtu": ..., "image": ...}`` -- the same numbers in the two forms the issue asks for -- and, for a
+    trajectory, also ``{"frames": [...], "gif": ..., "mp4": ...}``.
     """
+    if trajectory is not None:
+        return _render_trajectory(trajectory, domain, out=out, field_names=field_names, points=points, title=title,
+                                  cmap=cmap, n=n, dpi=dpi, kind=kind, times=times, fps=fps)
     if points is not None:
         X, axes = np.asarray(points, dtype=float), {}
     else:
@@ -678,38 +809,69 @@ def render_field(model, domain=None, *, out: str = "field", field_names: Sequenc
                  [f"field_{i}" for i in range(values.shape[1])])
     if len(names) != values.shape[1]:
         raise ValueError(f"{len(names)} field names for {values.shape[1]} columns")
+    what = _field_kind(values, kind)
     stem = str(out)
-    vtu = write_vtu(f"{stem}.vtu", X, {name: values[:, i] for i, name in enumerate(names)}, title=title)
-    written = {"vtu": vtu}
+    # a 1-D domain is written as a mesh on the plane y = 0: a VTU has no 1-D points, and dropping the
+    # column instead would move the profile into a different file from the picture it belongs to
+    Xv = X if X.shape[1] >= 2 else np.column_stack([X, np.zeros(len(X))])
+    vtu = write_vtu(f"{stem}.vtu", Xv, {name: values[:, i] for i, name in enumerate(names)}, title=title)
+    written: dict[str, Any] = {"vtu": vtu, "kind": what, "n_points": int(len(X)),
+                               "range": {name: [float(np.nanmin(values[:, i])), float(np.nanmax(values[:, i]))]
+                                         for i, name in enumerate(names)}}
     if not image:
         return written
-    fig = None
-    if len(axes) == 2:
-        (nx_name, x), (ny_name, y) = list(axes.items())
-        XX, YY = np.meshgrid(x, y, indexing="ij")
-        fig = plot_scalar(XX, YY, values[:, 0].reshape(len(x), len(y)), title=title or names[0],
-                          label=names[0], cmap=cmap or DEFAULT_CMAP)
-        fig.axes[0].set_xlabel(nx_name)
-        fig.axes[0].set_ylabel(ny_name)
-    elif len(axes) >= 3:
-        from .style import use_theme
-
-        use_theme("report")
-        last = list(axes.values())[-1]
-        mid = np.argmin(np.abs(last - last[len(last) // 2]))
-        mask = np.isclose(X[:, -1], last[mid])
-        fig, ax = plt.subplots(figsize=(7.2, 5.4))
-        sc = ax.scatter(X[mask, 0], X[mask, 1], c=values[mask, 0], cmap=cmap or DEFAULT_CMAP, s=6)
-        fig.colorbar(sc, ax=ax, label=names[0])
-        ax.set_xlabel(list(axes)[0])
-        ax.set_ylabel(list(axes)[1])
-        ax.set_title(title or f"{names[0]} on the mid-plane {list(axes)[-1]} = {last[mid]:g}")
-        ax.set_aspect("equal")
+    fig = _picture(what, axes, X, values, names, title, cmap)
     if fig is not None:
         from .style import save_figure
 
         written["image"] = save_figure(fig, stem, formats=("png",))[0]
         plt.close(fig)
+    return written
+
+
+def _render_trajectory(trajectory, domain, *, out: str, field_names, points, title, cmap, n, dpi, kind, times,
+                       fps) -> dict[str, Any]:
+    """Every instant through :func:`render_field`, then the frames joined into a GIF and, if possible, an MP4."""
+    from pathlib import Path as _Path
+
+    frames_any = list(trajectory)
+    if not frames_any:
+        raise ValueError("a trajectory needs at least one instant")
+    times = list(times) if times is not None else list(range(len(frames_any)))
+    if len(times) != len(frames_any):
+        raise ValueError(f"{len(times)} times for {len(frames_any)} instants")
+    stem = _Path(str(out))
+    per_frame, written = [], {"frames": [], "vtu": [], "kind": None}
+    for i, (t, model) in enumerate(zip(times, frames_any, strict=True)):
+        one = render_field(model, domain, out=str(stem.with_name(f"{stem.name}-{i:03d}")),
+                           field_names=field_names, points=points,
+                           title=(title + " " if title else "") + f"t = {t:g}", cmap=cmap, n=n, dpi=dpi,
+                           image=True, kind=kind)
+        written["kind"] = one["kind"]
+        written["vtu"].append(one["vtu"])
+        if "image" in one:
+            per_frame.append(one["image"])
+            written["frames"].append(one["image"])
+    if len(per_frame) < 2:
+        raise ValueError("a trajectory needs at least two pictures to animate")
+    try:
+        from PIL import Image
+
+        frames = [Image.open(fp).convert("RGB") for fp in per_frame]
+        gif = stem.with_suffix(".gif")
+        frames[0].save(gif, save_all=True, append_images=frames[1:], duration=int(1000 / max(fps, 1e-6)), loop=0)
+        written["gif"] = str(gif)
+    except ImportError:  # pragma: no cover - Pillow ships with matplotlib
+        written["gif"] = None
+    from .orbit import _write_mp4
+
+    mp4 = stem.with_suffix(".mp4")
+    try:
+        _write_mp4(mp4, [np.asarray(Image.open(fp).convert("RGB")) for fp in per_frame], float(fps))
+        written["mp4"] = str(mp4)
+    except RuntimeError as exc:                      # no ffmpeg: the GIF is the record, and the reason is kept
+        written["mp4"] = None
+        written["mp4_note"] = str(exc)[:200]
     return written
 
 

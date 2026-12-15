@@ -222,11 +222,11 @@ import itertools
 import pytest
 import torch
 
-from test_full_library_matrix import (
+from .test_full_library_matrix import (
     _is_missing_optional_dep,
-    _looks_like_wrong_input_shape,
     _looks_like_incompatible_calling_convention,
     _looks_like_unfitted_model,
+    _looks_like_wrong_input_shape,
     _needs_real_geometry_for_tags,
 )
 
@@ -296,8 +296,8 @@ _IDS = [f"{a}-{p}" for a, p in _COMBOS]
 
 @pytest.mark.parametrize("architecture,preset", _COMBOS, ids=_IDS)
 def test_cartesian_architecture_preset_trains_meaningfully(architecture, preset):
-    import pinneapple_physics as pp
     import pinneapple_neural.architectures  # noqa: F401  registers the model zoo
+    import pinneapple_physics as pp
     from pinneapple_neural.architectures.registry import ModelRegistry
 
     preset_kwargs = PRESETS[preset]
@@ -341,7 +341,9 @@ def test_cartesian_architecture_preset_trains_meaningfully(architecture, preset)
     # different, unlocated tags -- see NOT_FIXABLE_WITHOUT_REAL_GEOMETRY)
     # and keeps skipping via _needs_real_geometry_for_tags below.
     from pinneapple_physics.pde_environment.presets.tag_geometry import (
-        TAG_GEOMETRY_FIXTURES, build_tag_batch, solve_pde_kwargs_from_batch,
+        TAG_GEOMETRY_FIXTURES,
+        build_tag_batch,
+        solve_pde_kwargs_from_batch,
     )
     extra_kwargs = {}
     if preset in TAG_GEOMETRY_FIXTURES:
@@ -388,7 +390,7 @@ def test_cartesian_architecture_preset_trains_meaningfully(architecture, preset)
 
     losses = result["history"]["loss"]
     assert len(losses) == EPOCHS, f"'{architecture}' x '{preset}': expected {EPOCHS} recorded losses, got {len(losses)}"
-    assert all(l == l and abs(l) != float("inf") for l in losses), (
+    assert all(value == value and abs(value) != float("inf") for value in losses), (
         f"'{architecture}' x '{preset}' produced a non-finite loss during a {EPOCHS}-epoch run: "
         f"{losses}"
     )

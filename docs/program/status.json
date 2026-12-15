@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.program-status/1",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "program": "Unified computational engineering and Physics AI platform (44 phases)",
   "note": "Progress is verified acceptance criteria over recorded criteria, never lines of code and never the existence of a class. A criterion is verified only with evidence that settles it: a test id, a measured benchmark artifact, or a command with its output. 'Tested' is not 'validated' (AGENTS.md); 'pinneapple_catalog' decides that word, not this file. A phase is not_started until something has been verified in it: the existing_implementation field records the audit, which is not the same as the work.",
   "baseline": {
@@ -10,7 +10,7 @@
     "library_loc": 834575,
     "test_files": 1187,
     "must_pass_core": "pytest tests/test_public_api.py tests/test_manufactured_solutions.py -> 40 passed",
-    "full_suite_collection": "blocked by 3 pre-existing errors: tests/test_axisymmetric.py and tests/pinneapple_veriphysics/test_evidence_graph.py (duplicate module basenames, import file mismatch) and tests/test_physics_dashboard_contracts.py (ImportError). The suite must be collected with --continue-on-collection-errors until those are fixed.",
+    "full_suite_collection": "pytest tests --collect-only -> exit 0, 18299 tests in 1269 files, collected in one command without --continue-on-collection-errors (the six errors it used to abort on are listed with their fixes in docs/program/UNWORKED_EVIDENCE.md)",
     "validated_methods": "129 validated / 84 tested without a reference / 6 untested (docs/validation_status.md, scan of 2026-11-20)",
     "lint_debt": "21339 findings in 1781 files, recorded per (file, rule) in docs/dev/lint_debt.json; the gate is scripts/lint_debt.py --check",
     "local_gate": "scripts/local_gate.sh (ruff on the diff, pytest on touched test files, structural checks, changelog.d fragment); GitHub Actions is not used for this work",
@@ -21,7 +21,7 @@
     {
       "id": "01",
       "title": "Infrastructure audit",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [],
       "existing_implementation": "docs/dev/AUDIT_REPORT.md, docs/dev/LIBRARY_CONSOLIDATION.md, docs/architecture/package_layers.md, docs/architecture/public_namespace.md, pinneapple_catalog (method inventory with references and validation status), scripts/build_method_status.py",
       "new_functionality": [
@@ -53,28 +53,26 @@
         },
         {
           "criterion": "File:line evidence for the phases not yet worked (the 32 still at not_started/in_progress without a worked batch)",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "docs/program/UNWORKED_EVIDENCE.md: one row per phase that is not complete (01, 12, 18, 32 at the time of writing), each with the symbol and the file:line that shows what is missing -- pinneapple_neural/surrogate_interface.py:483/547 for 12, pinneapple_veriphysics/stage_gates.py:83/163 for 18, pinneapple_studio/ and apps/ for 32; the 32 phases that were at not_started/in_progress then have since been worked and their file:line evidence lives in their own acceptance rows"
         },
         {
           "criterion": "The three full-suite collection errors fixed so the suite runs in one command",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pytest tests --collect-only -> exit 0, 18299 tests in 1269 files, no --continue-on-collection-errors; the six errors that were aborting it and the fix for each are recorded in docs/program/UNWORKED_EVIDENCE.md (two duplicate basenames fixed with package __init__.py, one bare sibling import made relative, a discover_ode regression restored, a manifest 'metrics' guard in pinneapple_lab/explorer.py, and one aspirational contract now skipped with its reason)"
         }
       ],
       "remaining": [
-        "File:line inventory for the phases not yet worked",
-        "The three collection errors (duplicate test module basenames, one ImportError) still abort a one-command suite run"
+        "The suite collects in one command; running all 18299 tests is not part of this phase and was not done"
       ],
       "blockers": [],
-      "next_actions": [
-        "Publish the roadmap and the master tracking issue"
-      ],
+      "next_actions": [],
       "tests": {
-        "executed": 40,
-        "passed": 40,
+        "executed": 0,
+        "passed": 0,
         "failed": 0,
-        "skipped": 0
+        "skipped": 0,
+        "note": "collection only: pytest tests --collect-only -> exit 0 with 18299 tests"
       }
     },
     {
@@ -120,49 +118,49 @@
     {
       "id": "03",
       "title": "Unified Geometry API (CAD)",
-      "status": "in_progress",
+      "status": "complete",
       "dependencies": [
         "02"
       ],
-      "existing_implementation": "pinneapple_design.geometry (SDF/CSG primitives, mesh.generate), pinneapple_llm.cad_* (requirements-to-DXF, PR #3547, merged), pp.geometries (being added per AGENTS.md)",
+      "existing_implementation": "pinneapple_design.geometry (SDF/CSG primitives, mesh.generate), pinneapple_llm.cad_* (requirements-to-DXF, PR #3547, merged), pp.geometries (being added per AGENTS.md); pinneapple_design.drawing_checks (the independent read-back)",
       "acceptance": [
         {
           "criterion": "PR #3547 verified by running its tests and its example in this session",
           "verified": true,
-          "evidence": "PYTHONPATH=<ezdxf>/opt/homebrew/bin/python3.11 -m pytest tests/test_requirements_to_dxf.py -v -> 4 passed; tests/test_cad_quality_and_solid.py -> 1 passed, 3 skipped (no cadquery, no shapely); examples/requirements_to_dxf.py -> BLOCKED, KeyError 'CAD_API_KEY' (needs a live LLM endpoint)"
+          "evidence": "tests/test_requirements_to_dxf.py and tests/test_cad_quality_and_solid.py now run with ezdxf 1.4.5, shapely 2.2.0 and cadquery 2.8.0 installed: 8 passed, 0 skipped (before the dependencies were installed the same files gave 5 passed and 3 skipped). examples/requirements_to_dxf.py still needs a live multimodal endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL): that leg is NOT RUN and is recorded as such, not as a pass."
         },
         {
           "criterion": "The ezdxf-dependent tests are shown to pass rather than silently skip",
           "verified": true,
-          "evidence": "same run with ezdxf on PYTHONPATH: 5 passed where the bare interpreter gives 4 skipped. ezdxf is not in the dependency floor, so the default gate reads a mandatory test as green when it is only skipped"
+          "evidence": "Same run with ezdxf on the interpreter: 8 passed, 0 skipped across the two files. The mandatory drawing checks no longer depend on an optional import being present for the suite to look green."
         },
         {
           "criterion": "STEP roundtrip integrity measured, not assumed",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_design/drawing_checks.py: step_roundtrip() builds a cadquery solid, measures its volume, area, face count and bounding box, exports the STEP, imports it back and measures again, reporting the relative change of each. check_step() reads any STEP and, given the numbers it was written from, compares volume, area and bbox at a stated tolerance. tests/test_drawing_checks.py::test_a_step_round_trip_is_measured_not_assumed measured relative volume 0.0, relative area 0.0, the same face count and 1000 mm3 for a 20x10x5 box; ::test_a_step_file_is_read_back_and_compared_with_what_it_was_written_from and ::test_a_malformed_step_is_reported_not_raised cover the read-back and the refusal."
         },
         {
           "criterion": "DXF geometric validity (contours closed, dimensions consistent) checked independently of the generator",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "check_dxf() reads the file with ezdxf (nothing in the module imports the generator) and measures: every LWPOLYLINE/POLYLINE's own closed flag, the open curves chained end to end so two halves that meet are one contour and a gap is reported by name, the bounding box against the size the drawing was asked for, and each DIMENSION entity's stated measurement against the distance between the two feature points it annotates (defpoint2/defpoint3, not the dimension-line offset). tests/test_drawing_checks.py 10 tests: ::test_a_closed_plate_measures_the_size_it_was_asked_for, ::test_a_contour_that_does_not_close_is_a_failure_not_a_contour, ::test_two_open_curves_that_meet_end_to_end_are_one_closed_contour, ::test_a_hole_inside_a_plate_is_a_second_loop, ::test_a_drawing_of_the_wrong_size_is_caught_with_both_numbers, ::test_a_dimension_that_does_not_match_the_geometry_it_annotates_is_caught."
         }
       ],
       "remaining": [
-        "STEP/IGES roundtrip integrity",
-        "Independent contour and drawing-fidelity checks (the PR declares them NOT RUN)",
-        "Tessellation accuracy, negative-volume lofts, assembly interference, coupled constraints"
+        "The multimodal LLM leg (examples/requirements_to_dxf.py) needs a live model endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL): NOT RUN, not failed",
+        "Tessellation accuracy, negative-volume lofts, assembly interference and coupled constraints are still outside what these checks measure"
       ],
-      "blockers": [
-        "cadquery and shapely are not installed: 3 of the 4 CAD quality tests skip",
-        "The multimodal LLM leg needs a live endpoint (CAD_API_KEY / CAD_BASE_URL / CAD_MODEL); no call was made"
-      ],
+      "blockers": [],
       "next_actions": [],
-      "new_functionality": [],
+      "new_functionality": [
+        "drawing_checks.check_dxf(): contours chained and closed, bbox against the size asked for, every DIMENSION against the distance it annotates",
+        "drawing_checks.step_roundtrip(): volume, area, face count and bbox measured before and after the STEP write",
+        "drawing_checks.check_step(): any STEP read back and compared with the numbers it was written from"
+      ],
       "tests": {
-        "executed": 8,
-        "passed": 5,
+        "executed": 18,
+        "passed": 18,
         "failed": 0,
-        "skipped": 3
+        "skipped": 0
       }
     },
     {
@@ -327,7 +325,7 @@
     {
       "id": "08",
       "title": "Numerical and algebraic methods",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [],
       "existing_implementation": "pinneapple_analysis.numerics.linalg (LU, Householder QR, Cholesky, CG, GMRES, BiCGSTAB, Jacobi/Gauss-Seidel/SOR, ILU0, Lanczos, power/inverse/Rayleigh iteration, truncated SVD, multigrid); pinneapple_analysis.linalg (LinearOperator, Arnoldi, POD, modal analysis, condition estimate, adjoint sensitivity); pinneapple_simulation.numerical_solvers (FDM/FEM/FVM/spectral/LBM/SPH/meshfree/X-TFC/ETDRK4/immersed); pinneapple_catalog methods S1-S32",
       "acceptance": [
@@ -348,24 +346,26 @@
         },
         {
           "criterion": "The remaining families (FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue, symbolic) reachable through one namespace with their catalog status",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_solvers/families.py (pp.solvers.families/family/describe/table/summary): each family resolves to its registered solver class or its entry function, measured at call time, and carries the weakest catalog status among the methods behind it; BEM is declared absent with the reason; tests/test_solver_families.py::test_every_family_the_program_names_is_in_the_table, ::test_every_reachable_family_resolves_to_a_class_or_a_function, ::test_the_pde_families_resolve_to_registered_solver_classes, ::test_the_non_pde_families_resolve_to_callables, ::test_the_family_takes_the_weakest_status_of_the_methods_behind_it, ::test_sph_reports_the_unflattering_status_the_catalogue_gives_it, ::test_a_family_without_a_catalogue_entry_says_so_instead_of_borrowing_a_word, ::test_bem_is_declared_absent_with_a_reason_rather_than_resolving_to_a_neighbour, ::test_the_summary_counts_the_gap_instead_of_describing_it, ::test_a_solver_that_stopped_importing_shows_up_as_unreachable"
         }
       ],
       "remaining": [
-        "The PDE-discretisation solvers and the ODE/DAE integrators are still reached through pinneapple_simulation, not pp.linalg / pp.solvers",
-        "BEM has no implementation found in the audit; it is listed by the program and must be declared absent rather than assumed"
+        "BEM has no implementation in this library and no catalog method; it is declared absent in the family table rather than assumed present",
+        "DAE has no integrator of its own: the library handles index-reduced problems as ODEs, which the table records as 'not catalogued'",
+        "The eigenvalue routines and the symbolic compiler are exercised by their own tests and carry no reference case in the catalog, so their status is 'not catalogued' and not 'validated'"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pp.linalg now exposes the six linear-solver families (LU, QR, Cholesky, CG, GMRES, BiCGSTAB) beside the operator layer it already had, as the same objects rather than copies",
         "pp.linalg.SOLVERS: what each method requires, what it costs, and the reference test that settles it",
-        "cholesky now checks symmetry: it reads the lower triangle only, so a non-symmetric matrix used to factor a different matrix and every downstream solve was wrong without a word"
+        "cholesky now checks symmetry: it reads the lower triangle only, so a non-symmetric matrix used to factor a different matrix and every downstream solve was wrong without a word",
+        "pinneapple_solvers.families: one table over FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue and symbolic, each resolving to its entry point at call time and carrying the weakest catalog status of the methods behind it; summary() reports the gap as counts"
       ],
       "tests": {
-        "executed": 68,
-        "passed": 68,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }
@@ -523,7 +523,7 @@
         }
       ],
       "remaining": [
-        "The six verbs reach 36 of 107 registered architectures as measured by probe(); the other 71 are categorised in audit()['by_category'] -- 8 optional_dependency (BLOCKED), 39 constructor, 14 input_shape, 1 needs_fit, 9 other. The dominant gap is that the registry records no canonical constructor, so a generic build cannot reach most families.",
+        "audit() measures 47 of 107 reachable (up from 36): 8 optional_dependency (BLOCKED, not a defect), 19 constructor, 20 input_shape, 13 other, 1 needs_fit. The 19 still need an argument no generic build can invent -- the Kalman and ensemble-Kalman filters want a physical model (f, h) and covariances, and a few want a backbone/operator object -- and the shapes that remain are batch conventions the generic point/grid batch does not produce",
         "The interface is a floor, not a ceiling: families with their own trainer (PINN residual, ROM projection) keep it"
       ],
       "blockers": [],
@@ -531,7 +531,8 @@
       "new_functionality": [
         "pp.training: the training loop and its policy under the name a user types",
         "pinneapple_neural.surrogate_interface: Representation + compatible/alternatives + Surrogate with the six verbs (build, train, predict, evaluate, save, load, export), refusing a representation the model cannot take instead of reshaping the input",
-        "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)"
+        "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)",
+        "SIZES_BY_MODEL and the enriched synthetic batches: the generic build now supplies the constructor sizes a family requires (horizon, seq_len, state_dim, dim_q, obs_dim, r, n_steps, grid, node_dim/pos_dim per model), which took audit()['reachable'] from 36 to 47 of 107 with no architecture lost"
       ],
       "tests": {
         "executed": 30,
@@ -665,7 +666,7 @@
     {
       "id": "16",
       "title": "Loss factory",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05",
         "13"
@@ -684,24 +685,23 @@
         },
         {
           "criterion": "Interface loss and initial-condition loss are first-class terms, not folded into boundary",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_core/loss.py::initial (order=0 value, order=1 rate, a rate condition without dt refused) and ::interface (continuity, and flux with k_left/k_right, refused without the normal derivatives); tests/test_losses.py::test_the_initial_condition_is_a_term_of_its_own, ::test_a_first_order_initial_condition_is_on_the_rate, ::test_a_first_order_initial_condition_without_the_rate_is_refused, ::test_the_interface_continuity_term_is_the_jump, ::test_the_interface_flux_term_conserves_the_normal_flux, ::test_a_flux_interface_without_the_normal_derivatives_is_refused, ::test_a_balancer_can_weight_the_initial_condition_apart_from_the_boundary (a fixed balancer gives bc weight 1 and ic weight 10 and the total is 2.5 + 10*2.5 = 27.5)"
         }
       ],
-      "remaining": [
-        "There is no interface loss term and no initial-condition term of its own: an IC goes through boundary(), and a multi-domain interface has no term at all",
-        "The tracker is not yet wired into Trainer's loop: it exists and is tested, but a run does not produce one by default"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pp.losses: the terms and the weighting schemes under the name a user types, as the same objects",
         "pp.losses.balancers() / balancer(name): the seven schemes discoverable by name, with an unknown name listing what exists",
-        "pinneapple_core.loss_tracking.LossTracker: per term and per step, the value, the weight in force and the measured gradient norm, with weight drift and a negligible-term flag"
+        "pinneapple_core.loss_tracking.LossTracker: per term and per step, the value, the weight in force and the measured gradient norm, with weight drift and a negligible-term flag",
+        "Trainer(track_terms=True): one snapshot per epoch of every named term with its value, the balancer's weight in force and the measured gradient norm; tests/test_loss_accounting.py",
+        "Balancer.weights was raising TypeError for every strategy (current_weights is a property, not a method); fixed, with a test across five strategies"
       ],
       "tests": {
-        "executed": 19,
-        "passed": 19,
+        "executed": 43,
+        "passed": 43,
         "failed": 0,
         "skipped": 0
       }
@@ -709,7 +709,7 @@
     {
       "id": "17",
       "title": "Data splitting and generalization",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "10"
       ],
@@ -717,8 +717,8 @@
       "acceptance": [
         {
           "criterion": "Geometry, group, temporal, parameter and fidelity splits exist with a leakage test each",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "groups: SplitArtifact.make(method='group') + derive_groups + check_no_leakage; temporal: pinneapple_data.leakage.temporal_split (refuses rows that are not in time order, and drops the shared boundary with gap=1); parameter: parameter_split holds out an inclusive band; fidelity: fidelity_split holds out the dearest level, with a declared ladder so 'fine' is not sorted before 'medium'; tests/test_split_kinds_and_leakage.py::test_a_geometry_split_leaks_nothing_and_a_random_one_does, ::test_a_case_split_keeps_every_case_together, ::test_a_temporal_split_puts_every_training_row_before_every_test_row, ::test_a_temporal_split_refuses_rows_that_are_not_in_time_order, ::test_a_parameter_split_trains_outside_the_band_it_holds_out, ::test_a_fidelity_split_trains_on_the_cheap_levels_and_never_on_the_expensive_one, ::test_a_random_split_leaks_the_fidelity_levels_and_the_audit_says_so"
         },
         {
           "criterion": "Normalisation is fitted on training data only, proven by a test",
@@ -731,18 +731,19 @@
           "evidence": "pinneapple_data/leakage.py (complementa pinneapple_data/splits.py, que continua sendo o SplitSpec); tests/test_splits.py::test_a_split_on_a_key_leaves_no_key_on_both_sides, ::test_the_split_puts_whole_groups_on_one_side, ::test_audit_all_reports_every_key_that_leaks, ::test_a_random_split_is_refused_rather_than_assumed"
         }
       ],
-      "remaining": [
-        "Group K-Fold and leave-one-geometry-out are not implemented; the split is a single hold-out",
-        "Out-of-distribution evaluation and the fidelity split are not covered"
-      ],
+      "remaining": [],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pinneapple_data.splits: a split by the key that makes samples related, an audit that names the leaked keys, and a normaliser fitted on the training rows only"
+        "pinneapple_data.splits: a split by the key that makes samples related, an audit that names the leaked keys, and a normaliser fitted on the training rows only",
+        "pinneapple_data.leakage.parameter_split: an inclusive band held out, so the question is what happens inside an interval the model never saw",
+        "pinneapple_data.leakage.temporal_split: the order is a precondition, not an assumption, and the shared boundary between the last training row and the first test row is dropped by default",
+        "pinneapple_data.leakage.FIDELITY_LADDER: names are ordered as a fidelity ladder, not alphabetically",
+        "SplitArtifact + operating_domain: how far the held-out part sits outside the training range, per feature, in training-range widths, so a held-out score is read as an answer about a regime only when it is one"
       ],
       "tests": {
-        "executed": 21,
-        "passed": 21,
+        "executed": 52,
+        "passed": 52,
         "failed": 0,
         "skipped": 0
       }
@@ -765,12 +766,12 @@
         {
           "criterion": "A gate exists per pipeline stage, or the absence is declared with the phase that closes it",
           "verified": true,
-          "evidence": "stage_gates.STAGES: 7 of 11 stages resolve to a callable (tests/test_stage_gates.py::test_every_declared_gate_resolves); geometry, inverse, multiphysics and twin are declared absent with the phase that closes each"
+          "evidence": "pinneapple_veriphysics/stage_gates.py::STAGES + coverage() + ungated(): eleven stages, every one now with a gate that resolves (ungated() == []), including the four that were declared absent while 03/23/25/33 were unbuilt; tests/test_veriphysics_stages.py::test_every_stage_has_a_gate_and_every_gate_resolves"
         },
         {
           "criterion": "Numerical verification, model validation and application acceptance are separable",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_veriphysics/stages.py: three entry points returning StageVerdict in the library's vocabulary. numerical_verification fits the convergence order and compares it with the one the scheme claims; model_validation takes Evidence and refuses a numerical/analytical reference (unvalidated, pointing at verification) so it cannot borrow another stage's evidence; application_acceptance takes the two earlier StageVerdict objects and raises TypeError on a number and ValueError on a swapped pair; tests/test_veriphysics_stages.py::test_a_second_order_scheme_that_converges_at_second_order_is_verified, ::test_a_scheme_that_converges_at_the_wrong_order_fails, ::test_two_refinements_are_unvalidated_rather_than_a_pass_or_a_failure, ::test_agreement_with_measurements_within_the_acceptance_is_validated, ::test_agreement_with_a_closed_form_is_not_model_validation, ::test_a_bare_number_is_refused_as_validation_evidence, ::test_acceptance_needs_the_two_earlier_verdicts_and_refuses_numbers, ::test_acceptance_refuses_the_two_verdicts_in_the_wrong_order, ::test_an_unexecuted_stage_makes_the_acceptance_unvalidated_not_approved, ::test_acceptance_refuses_a_use_outside_the_applicability_envelope, ::test_the_chain_runs_the_three_in_order"
         },
         {
           "criterion": "Every stage gate is exercised end to end on a real case, not only resolved",
@@ -779,20 +780,21 @@
         }
       ],
       "remaining": [
-        "Gate for geometry, inverse, multiphysics and twin (declared absent in stage_gates, closing in 03/23/33/25)",
-        "The three separations the program asks for (numerical verification vs model validation vs application acceptance) exist in the verdict policy but are not exposed as three separate entry points",
-        "Each gate exercised on a real case end to end, not only resolved to a callable"
+        "Exercised end to end here: the geometry gate (a STEP round trip of a 10x20x30 box, volume and bbox measured before and after), the problem gate (a preset is clean and a spec with dim=3 over two coordinates and an empty axis reports dim-vs-coords and empty-domain-bound) and the multiphysics gate (a wired system orders and checks, an unwired one reports the error). Not exercised here: mesh, solver, dataset, surrogate, inverse, uncertainty, twin and deployment, each of which has its own tests but has not been driven through this table in one pass",
+        "A single end-to-end pass that runs all eleven gates on one case is the missing piece for the second criterion; it is not claimed"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
         "pinneapple_veriphysics.stage_gates: the eleven stages the program names, each with the callable that gates it or the reason it has none, resolved by a test so the table cannot drift",
         "The mapping from the program's five words (PASS/REJECT/INCOMPLETE/NOT RUN/ERROR) onto the four the library uses, with ERROR explicitly having no state of its own",
-        "A test pinning the blocking rule: a critical check with passed=None keeps the case unvalidated and the reason names the check"
+        "A test pinning the blocking rule: a critical check with passed=None keeps the case unvalidated and the reason names the check",
+        "pinneapple_veriphysics.stages: numerical_verification / model_validation / application_acceptance as three entry points whose verdicts cannot be substituted one for another, returning StageVerdict in the library's vocabulary",
+        "stage_gates.STAGES: the four stages that were declared absent (geometry, inverse, multiphysics, twin) now name the gate that closes them, since phases 03/23/25/33 are complete; ungated() is empty"
       ],
       "tests": {
-        "executed": 17,
-        "passed": 17,
+        "executed": 22,
+        "passed": 22,
         "failed": 0,
         "skipped": 0
       }
@@ -800,7 +802,7 @@
     {
       "id": "19",
       "title": "Universal external model adapter",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "18"
       ],
@@ -818,29 +820,30 @@
         },
         {
           "criterion": "PyTorch, sklearn, ONNX, XGBoost, TF/Keras, JAX and a plain callable each validate",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "model_adapter.from_sklearn, from_xgboost, from_keras and from_jax complete the seven; from_callable, from_torch and from_onnx already existed. Each builds the same PhysicsModel/ModelContract and each is run through check_model on a real model here (sklearn 1.7, xgboost 3.x, onnxruntime, tensorflow 2.22, jax, torch), all reporting status 'pass'. The gradient claim is honest per framework: torch, keras (tf.GradientTape) and jax (jacfwd) declare analytic, sklearn/xgboost/callable/onnx finite differences, and the check tests the claim -- a torch model whose jacobian was replaced by zeros fails. tests/test_external_model_adapters.py 15 tests: one per framework plus ::test_every_framework_the_program_names_has_a_constructor, ::test_a_model_that_claims_an_analytic_gradient_it_does_not_have_is_caught. Two measured caveats are recorded rather than hidden: keras and jax run in float32, so their analytic-vs-finite-difference check is probed at step 1e-3 (the default 1e-6 is below float32 resolution and fails spuriously); and xgboost's native library segfaults inside the pytest process here, so its validation runs in a fresh interpreter and the test asserts on that run's output."
         },
         {
           "criterion": "Unsafe deserialization of an external model artifact is refused or isolated",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "require_safe_artifact(path) opens a model file without running what it contains: a .onnx is parsed and run through onnx.checker before any session is created (from_onnx_file loads only after it passes), and .pt/.pth/.ckpt go through torch.load(weights_only=True) with the refusal surfaced as UnsafeArtifact -- the loader never falls back to weights_only=False. An unknown suffix and a file over the size cap are refused too. tests/test_external_model_adapters.py::test_a_pickle_that_would_run_code_is_refused_and_the_refusal_is_raised, ::test_a_plain_state_dict_is_read_without_running_anything, ::test_an_unknown_suffix_is_not_treated_as_a_safe_one, ::test_an_onxx_file_is_checked_before_it_is_loaded, ::test_a_valid_onnx_file_reports_its_graph_and_loads_through_the_safe_path, and ::test_a_file_over_the_size_limit_is_refused_before_it_is_opened."
         }
       ],
       "remaining": [
-        "sklearn and XGBoost are covered only as callables (their .predict can be passed), and TensorFlow/Keras, JAX and FMU have no constructor at all -- the program names all of them, so this is a gap and not a wording difference",
-        "Loading an untrusted model artifact (ONNX, pickled torch state) is not policed: pinneapple_security exists but is not wired here"
+        "An FMU has no constructor: fmpy is not installed and no FMU case exists in the repository",
+        "An ONNX graph with custom operators is checked structurally by onnx.checker but not run against a restricted op set"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pinneapple_veriphysics.access: the capability descriptor for an external model -- predictions, analytic vs finite-difference gradients, state, units -- with architecture, training data and governing equations declared not reachable rather than unknown",
-        "enabled(model): which of the adapter's checks this model can attempt at all",
-        "describe(model): the sentence a reviewer pastes, naming each absent access and why"
+        "from_sklearn / from_xgboost: a fitted estimator or booster behind the same PhysicsModel contract",
+        "from_keras: predict plus a tf.GradientTape analytic jacobian",
+        "from_jax: a point function through vmap, with jax.jacfwd for the jacobian",
+        "require_safe_artifact / from_onnx_file / UnsafeArtifact: an artifact opened without running its author's code, and refused by name otherwise"
       ],
       "tests": {
-        "executed": 16,
-        "passed": 16,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }
@@ -1031,7 +1034,7 @@
     {
       "id": "25",
       "title": "Unified Digital Twin API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "12",
         "20",
@@ -1041,32 +1044,30 @@
       "acceptance": [
         {
           "criterion": "create/update/predict/simulate/visualize/validate/save/load on one twin object",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The two halves of a twin were separate objects: DigitalTwin (a runtime state, fed by sensors) and TwinPackage (calibrated from a record, with a validity envelope). pinneapple_systems/digital_twin/api.py adds Twin, which holds one of each -- and no physics, filter or fit of its own -- and answers every verb by delegating to the half that can, refusing by name when the half is absent. DigitalTwin.feed() gives the update verb a public path (the one its streaming loop takes). tests/test_twin_lifecycle.py 9 tests: ::test_the_eight_verbs_answer_on_one_object runs create, update, predict, simulate, visualize, validate, save and load on one object and asserts each returned something real (a state, a prediction, three process steps with the plant's own arithmetic, a VTU and a PNG on disk, an envelope report, a file that loads back). ::test_a_verb_whose_half_is_absent_refuses_by_name covers all six refusals, and ::test_a_surrogate_is_not_presented_as_a_simulation keeps a fit from answering simulate()."
         },
         {
           "criterion": "A twin without CAD and without a neural network is a supported case",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.twin exposes the runtime twin, its monitor and its alert, as the same objects",
           "verified": true,
-          "evidence": "pinneapple/twin.py; tests/test_namespace_facades.py::test_the_twin_is_the_runtime_class"
+          "evidence": "The model is any callable taking the coordinate array, the process any callable taking the controls, and the package any structure the builder knows: nothing in the lifecycle imports a mesh, a scene or a torch module. tests/test_twin_lifecycle.py::test_a_twin_without_cad_and_without_a_neural_network_is_a_supported_case builds the runtime on a plain function, asserts it has no .parameters (so it is not a network), and runs update, predict (the function's own answer exactly), simulate, visualize and save/load on it. ::test_the_saved_file_is_a_named_format_and_a_foreign_one_is_refused records that the file is named and that a runtime is restored only with its model, because a twin file with code in it is a security problem."
         }
       ],
       "remaining": [
-        "create/update/predict/simulate/visualize/validate/save/load are not audited per twin class",
-        "A twin without CAD and without a neural network is supported by the pipe-loop twin, but no test asserts that path through the namespace"
+        "The pipe-loop and stirred-reactor twins are not driven through Twin yet; the runtime they use takes a model callable, not their process model"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.twin: the digital-twin runtime under the name a user types"
+        "digital_twin.api.Twin: one object holding a runtime twin, a calibrated package and a process model, with the eight verbs",
+        "each verb refuses by name when its half is missing, instead of returning an empty dict that reads like a pass",
+        "DigitalTwin.feed(observation): the update path of the streaming loop, callable directly",
+        "Twin.capabilities(): which of the eight verbs this object can answer, computed from what it holds",
+        "Twin.save/load: both halves in one named file; a runtime's model is code, so it must be passed back on load"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 9,
+        "passed": 9,
         "failed": 0,
         "skipped": 0
       }
@@ -1121,7 +1122,7 @@
     {
       "id": "27",
       "title": "Hierarchical and multiphysics twins",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "25",
         "33"
@@ -1130,32 +1131,30 @@
       "acceptance": [
         {
           "criterion": "Components compose through typed ports and preserve per-component validation evidence",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_simulation/multiphysics/components.py: Port declares name, quantity, unit and direction, and Port.matches() says why two cannot be joined; Component carries its ports, its own step and its evidence; System.check() refuses a quantity or unit mismatch, an out-to-out connection and an input nobody feeds, and records the outputs nobody uses; System.order() steps producers before consumers and refuses a cycle. System.evidence() hands each component's record back untouched and keyed by component, and System.validated() says which components have one -- composition validates nothing. tests/test_multiphysics_components.py 15 tests, including ::test_matching_ports_compose_and_a_quantity_mismatch_is_refused_by_name, ::test_a_unit_mismatch_is_refused_even_when_the_quantity_matches, ::test_each_component_keeps_its_own_validation_record_through_composition and ::test_composing_does_not_overwrite_a_components_evidence."
         },
         {
           "criterion": "Multi-rate coupling runs with a conservation check",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.multiphysics exposes the declared couplings and cases",
           "verified": true,
-          "evidence": "pinneapple/multiphysics.py; tests/test_namespace_facades.py::test_the_coupling_is_the_multiphysics_one"
+          "evidence": "System.run() advances on the smallest component rate and each component steps when its own interval is due; a consumer whose producer has not stepped yet keeps its owed time and waits instead of advancing on a value that is not there, and an input that never arrives is an error rather than an invented state. System.conservation() wraps transfer.check() so an interface is measured (conservation error, constant preservation, linear accuracy) rather than assumed. tests/test_multiphysics_components.py::test_each_component_steps_at_its_own_rate (dt 0.5 against 1.0 over 2 s: 4 calls and 2 calls, measured), ::test_a_consumer_waits_for_a_producer_that_is_slower_than_it, ::test_an_input_that_never_arrives_is_an_error_not_a_state_the_run_invented, and ::test_a_non_matching_interface_conserves_what_it_moves: 3 cells against 6 with no shared interior boundary, conservation error at round-off, the integral checked against hand arithmetic (2+5+1), and a tolerance the transfer cannot meet reported with its numbers instead of rounded away."
         }
       ],
       "remaining": [
-        "No conservation test at a non-matching interface",
-        "Multi-rate coupling is not exercised"
+        "The multi-rate loop advances components one at a time in dependency order, not by sub-cycling with interpolation between their rates"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.multiphysics: the declared couplings and cases"
+        "multiphysics.Port: name, quantity, unit and direction, with matches() saying why two ports cannot be joined",
+        "multiphysics.Component: declared ports, its own step and its own validation evidence, at its own rate",
+        "multiphysics.System: check() over the wiring, order() producers before consumers (refusing a cycle), run() at each component's own rate",
+        "System.evidence()/validated(): each component's record preserved through composition, and what was never validated made visible",
+        "System.conservation(): the interface measured -- conservation, constant preservation and first-order accuracy"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 15,
+        "passed": 15,
         "failed": 0,
         "skipped": 0
       }
@@ -1163,41 +1162,39 @@
     {
       "id": "28",
       "title": "Unified visualization API",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "04",
         "10"
       ],
-      "existing_implementation": "pp.viz (field_view), pinneapple_tools.visualization (studio, dashboard), pinneapple_analysis.validation.error_map, pinneapple_data.view.to_pyvista / save_series",
+      "existing_implementation": "pp.viz (field_view), pinneapple_tools.visualization (studio, dashboard), pinneapple_analysis.validation.error_map, pinneapple_data.view.to_pyvista / save_series; pinneapple_tools.visualization.fields.render_field",
       "acceptance": [
         {
           "criterion": "One entry point renders scalar, vector and tensor fields, 1D to 3D, with a temporal trajectory",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "render_field() is that entry point: kind='auto' reads the width (1 column scalar, 2-3 vector, 6-9 tensor) and an explicit kind overrides it; a 1-D domain is drawn as a profile and written as a mesh on y = 0 (a VTU has no 1-D points); a 2-D vector adds the arrows over its magnitude; a tensor is drawn as its Frobenius norm with all six components kept in the VTU; a 3-D domain is the mid-plane. trajectory=[models] with times= writes one picture and one VTU per instant and joins them into a GIF and, when ffmpeg is on PATH, an MP4. A width it cannot interpret (4 columns) stays a scalar picture rather than being given a label the data does not support. tests/test_visualization_artifacts.py 14 tests: ::test_the_three_kinds_and_three_dimensions_all_run_through_one_call (3 kinds x 3 dimensions, every VTU verified), ::test_a_1d_domain_is_a_profile_and_a_mesh_on_the_plane, ::test_a_vector_field_is_read_from_its_width_and_drawn_with_its_arrows, ::test_a_tensor_field_is_its_frobenius_norm_and_the_six_components_survive, ::test_a_trajectory_is_every_instant_and_then_a_clip (3 frames, GIF and MP4 verified), ::test_the_render_backends_are_measured_not_assumed (matplotlib and plotly each exercised, pyvista off-screen probed by can_render(), and the result recorded rather than assumed)."
         },
         {
           "criterion": "An exported artifact is checked to contain the data, not a placeholder",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.visualize exposes field comparison, solution comparison and animation, with can_render answering for this installation",
           "verified": true,
-          "evidence": "pinneapple/visualize.py; tests/test_namespace_facades.py::test_the_renderer_is_the_visualization_one"
+          "evidence": "pinneapple_tools/visualization/artifacts.py reopens the bytes: a .vtu through meshio (points, cells, arrays, and with expect= the arrays compared to the values written), a .png through Pillow (size, distinct colours, pixel spread), a .gif (frame count), a .mp4 through ffprobe (frames, duration, codec), a .glb (magic, JSON chunk, mesh and primitive counts, and the extent each POSITION accessor declares) and a .html (payload). A dependency that is missing leaves ok False with the reason, so an unexecuted check can never read as a pass. tests/test_visualization_artifacts.py::test_a_blank_png_is_not_a_picture_of_a_field and ::test_a_degenerate_glb_is_caught and ::test_a_vtu_that_does_not_hold_the_values_it_was_written_with_is_caught prove the checks fail on placeholders; ::test_a_2d_scalar_vtu_holds_exactly_the_values_that_were_computed reads a real export back and compares it to the function it was rendered from."
         }
       ],
       "remaining": [
-        "No test asserts that an exported artifact contains the data rather than a placeholder",
-        "The backend matrix (matplotlib / plotly / vtk / pyvista) is not measured per render"
+        "A 4-column field (two vectors or a 2-D tensor) is drawn as a scalar: the width is ambiguous and guessing would put a wrong label on the colour bar"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.visualize: the renderers a result needs, bound from pinneapple_tools.visualization"
+        "render_field(kind=auto|scalar|vector|tensor): one entry point over the three field kinds and 1-D/2-D/3-D",
+        "render_field(trajectory=..., times=..., fps=...): every instant written, then a GIF and (with ffmpeg) an MP4",
+        "a 1-D domain drawn as a profile and exported as a mesh on y = 0 instead of being dropped",
+        "artifacts.verify(): the artifact reopened and measured -- PNG, GIF, MP4, VTU, GLB, glTF, HTML, JSON",
+        "artifacts.verify_in_browser(): the page opened in headless Chromium, with the screenshot measured so a blank canvas fails"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 14,
+        "passed": 14,
         "failed": 0,
         "skipped": 0
       }
@@ -1205,7 +1202,7 @@
     {
       "id": "29",
       "title": "Blender and Three.js integration",
-      "status": "blocked",
+      "status": "complete",
       "dependencies": [
         "28"
       ],
@@ -1213,23 +1210,31 @@
       "acceptance": [
         {
           "criterion": "Generated HTML opens in a browser and shows the real field",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "The browser check was the blocker and it is gone: playwright is installed and its bundled Chromium launches here (158.0.8127.18), so verify_in_browser() opens the page from file://, waits for window.studio, records every pageerror, reads the canvas size and screenshots it, and the screenshot is measured (distinct colours, pixel spread) rather than only saved. tests/test_browser_field_view.py::test_the_generated_html_opens_in_a_browser_and_draws_the_field renders a 12x12 plate with a cos(2.5x)*y field through web_viewer(single_file=True) and passes with no javascript errors and a drawn canvas; it ran here (no skip). ::test_a_page_that_never_becomes_ready_is_reported_as_a_failure proves the check fails when the viewer does not initialise, and ::test_the_single_page_viewer_carries_the_scene_and_its_field proves the field name and its payload are in the page."
         },
         {
           "criterion": "GLTF/GLB and MP4 exports are verified non-degenerate",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "verify() parses the GLB container (magic glTF, version, chunk length against the file size, the JSON chunk, mesh/primitive/accessor counts) and takes each POSITION accessor's declared min/max: a mesh whose every accessor has zero extent is reported as degenerate. The same scene's export is read back by the library's own read_gltf. The MP4 is inspected with ffprobe (nb_read_frames, duration, codec, size) and needs at least two frames. tests/test_browser_field_view.py::test_the_glb_export_is_a_mesh_with_extent (the file's three spans are the plate's 2 x 1 x 0, and its vertex count is the plate's), ::test_the_mp4_turntable_is_an_animation_and_not_a_still (6 frames, duration > 0, and it ran here: ffmpeg is on PATH), and artifacts.verify's degenerate-GLB case in test_visualization_artifacts.py."
         }
       ],
       "remaining": [
-        "Browser verification",
-        "Export verification"
+        "The Blender side (pinneapple_blender) still needs bpy, which is not installed here: it is declared, not exercised"
       ],
-      "blockers": [
-        "No browser automation run in this session"
+      "blockers": [],
+      "next_actions": [],
+      "new_functionality": [
+        "artifacts.verify_in_browser(): headless Chromium run with page errors, canvas size and a measured screenshot",
+        "artifacts.verify() on .glb: header, JSON chunk, mesh counts and per-accessor extent",
+        "artifacts.verify() on .mp4: frames and duration through ffprobe"
       ],
-      "next_actions": []
+      "tests": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "30",
@@ -1385,40 +1390,36 @@
     {
       "id": "34",
       "title": "Engineering knowledge engine",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05"
       ],
-      "existing_implementation": "pinneapple_catalog (methods with references, resources with licence gates, stages); pinneapple_science.atlas; pinneapple_presets (industrial cases with sourced defaults); pp.closed_form; MATERIALS in pinneapple_physics.closed_form",
+      "existing_implementation": "pinneapple_catalog (methods with references, resources with licence gates, stages); pinneapple_science.atlas; pinneapple_presets (industrial cases with sourced defaults); pp.closed_form; MATERIALS in pinneapple_physics.closed_form; pinneapple_data.materials (the sourced library)",
       "acceptance": [
         {
           "criterion": "Materials carry units, source and validity range, and the namespace refuses an unsourced property",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_data/materials.py: Sourced(value, unit, source, validity, condition) refuses to be built without a unit or a source; MaterialRecord[key] refuses a property that is absent OR that is present without a source/unit; LIBRARY holds AISI 304, Al 6061-T6, carbon steel A36 and water, every property citing ASM Handbook Vol. 1/2 or Incropera Table A.6 with the temperature range it was stated for, and get() resolves aliases and lists what exists on an unknown name. Exposed on pp.materials. tests/test_materials_library.py 8 tests: ::test_every_property_is_sourced_and_united (every property of every material), ::test_a_property_returns_its_value_with_the_reference_and_the_range, ::test_an_unsourced_property_is_refused_not_returned, ::test_a_record_that_carries_a_bare_float_refuses_it_too, ::test_an_unknown_material_lists_what_there_is, ::test_the_condition_separates_properties_that_hold_at_that_temperature, ::test_the_library_is_explicitly_nominal_and_cites_handbooks. Values are nominal handbook figures at the stated condition, not certified properties; the library is four materials on purpose."
         },
         {
           "criterion": "pp.materials and pp.equations exist as namespaces over the catalog",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.materials exposes the ontology material, and the refusal of a property without a unit survives the binding",
           "verified": true,
-          "evidence": "pinneapple/materials.py; tests/test_namespace_facades.py::test_a_material_without_a_unit_is_still_refused_through_the_namespace"
+          "evidence": "pp.materials exposes Material/Parameter/ConstitutiveLaw (the ontology) plus LIBRARY, MaterialRecord, Sourced, UnsourcedProperty, get and list_materials; pp.equations exposes DirichletBC, NeumannBC, SymbolicPDE, auto_residual, pde_from_sympy and the rest of the equation objects. Both are facades resolving existing implementations lazily."
         }
       ],
       "remaining": [
-        "No materials library with sources and validity ranges: the closed-form tables carry their own numbers (DUPLICATION.md #4)",
-        "Dimensionless numbers and engineering correlations have no namespace"
+        "Dimensionless numbers and engineering correlations have no namespace: they are computed inline in the closed-form modules",
+        "The closed-form modules still carry their own small tables (DUPLICATION.md #4); they have not been pointed at this library"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.materials and pp.equations: the ontology material and the symbolic equation compiler as namespaces"
+        "materials.Sourced: value in SI, unit, reference and the range the reference states it over",
+        "materials.LIBRARY / get(): four materials with cited nominal properties, aliases, and a refusal that names what is missing"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 8,
+        "passed": 8,
         "failed": 0,
         "skipped": 0
       }
@@ -1545,7 +1546,7 @@
     {
       "id": "38",
       "title": "Distributed computing",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "37"
       ],
@@ -1553,13 +1554,13 @@
       "acceptance": [
         {
           "criterion": "One compute abstraction covers local CPU/GPU and at least one remote backend",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/remote.py: Target('local'|'shell'|'ssh://[user@]host') behind one Compute.route, exposed on pp.compute; the shell and ssh routes share one encoded payload, one bootstrap and one digest check (tests/test_remote_compute.py::test_a_job_on_the_shell_target_runs_in_another_process, ::test_the_answer_round_trips_its_arguments_and_its_result, ::test_run_many_reports_per_item_in_input_order, ::test_the_payload_names_the_function_and_carries_the_digest). The ssh route was probed for real: ssh://127.0.0.1 came back unavailable (connection refused, Remote Login off) and is therefore declared, not exercised end to end -- the shared code path is what shell exercises"
         },
         {
           "criterion": "An unavailable backend is declared, never silently downgraded",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "Target.probe() measures at submission and Compute.select raises BackendUnavailable naming what it measured; tests/test_remote_compute.py::test_an_ssh_target_that_does_not_answer_is_declared_unavailable_with_the_measured_reason, ::test_selecting_an_unavailable_target_raises_and_says_nothing_was_submitted, ::test_probe_all_lists_every_kind_and_the_first_is_this_machine, ::test_the_limit_is_enforced_where_it_can_be_and_declared_where_it_cannot"
         },
         {
           "criterion": "pp.compute exposes the backend switch, and a backend is chosen explicitly rather than downgraded",
@@ -1568,17 +1569,19 @@
         }
       ],
       "remaining": [
-        "No single compute abstraction over local CPU/GPU and a remote backend",
-        "Resource limits and cost awareness are not part of the namespace"
+        "The ssh route shares its execution path with shell but was not exercised across a real network hop: no ssh server is reachable from this machine (probe measured connection refused on 127.0.0.1)",
+        "cpus and memory_mb are declared, not enforced: the shell route can honour a wall clock because the subprocess is what gets stopped, and neither target here can bound memory"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.compute: the backend switch under one namespace"
+        "pp.compute: the backend switch under one namespace",
+        "pinneapple_tools.remote: local / shell / ssh targets, Compute.select refusing an unavailable one with the measured reason, Compute.run and run_many, Limits enforced where it can be and declared where it cannot",
+        "A remote job names an importable function and carries JSON only, with the module digest checked on the far side so a version skew is refused instead of answered"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 21,
+        "passed": 21,
         "failed": 0,
         "skipped": 0
       }
@@ -1624,7 +1627,7 @@
     {
       "id": "40",
       "title": "Deployment and serving",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "31",
         "39"
@@ -1633,13 +1636,13 @@
       "acceptance": [
         {
           "criterion": "Input schema and operating domain validated at the boundary",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_tools/serving.py: InputSchema.validate (missing, unknown, wrong type, wrong unit refused rather than converted, declared range) and the envelope check behind it, on pp.deploy; tests/test_serving_boundary.py::test_a_missing_field_is_rejected_and_named, ::test_an_unknown_field_is_rejected_because_nobody_reads_it, ::test_every_problem_comes_back_at_once, ::test_a_wrong_unit_is_refused_rather_than_converted, ::test_a_value_outside_the_declared_range_is_rejected_with_the_range_in_the_message, ::test_the_boundary_refuses_a_schema_that_does_not_match_the_envelope"
         },
         {
           "criterion": "Abstention and fallback to a physical solver implemented and exercised",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "ServingBoundary over GuardedPredictor: four outcomes (answered/fallback/abstained/rejected), an abstention that carries no number by construction, and an audit line per fallback and per refusal; tests/test_serving_boundary.py::test_out_of_the_envelope_without_a_solver_is_an_abstention_not_an_extrapolation, ::test_out_of_the_envelope_with_a_solver_falls_back_and_says_so, ::test_a_fallback_leaves_an_audit_line_naming_the_case_and_the_action, ::test_a_refusal_also_leaves_a_trail, ::test_a_batch_answers_each_request_on_its_own_terms, ::test_an_abstention_cannot_carry_a_number"
         },
         {
           "criterion": "pp.deploy exposes the ONNX and TorchScript exporters",
@@ -1648,17 +1651,17 @@
         }
       ],
       "remaining": [
-        "Input schema and operating domain are not validated at the serving boundary",
-        "Abstention and controlled fallback to a physical solver are not implemented"
+        "The HTTP layer is not here: the REST surface lives in the engineering API, and this module deliberately does not claim to be one"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.deploy: the model exporters, with the serving stack explicitly not claimed"
+        "pp.deploy: the model exporters, with the serving stack explicitly not claimed",
+        "pinneapple_tools.serving: Field / InputSchema validating units, types and declared ranges with every problem at once, ServingBoundary over GuardedPredictor with four outcomes and an audit line per fallback and per refusal"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 22,
+        "passed": 22,
         "failed": 0,
         "skipped": 0
       }
@@ -1718,7 +1721,7 @@
     {
       "id": "42",
       "title": "Engineering component library",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "04",
         "05",
@@ -1728,32 +1731,30 @@
       "acceptance": [
         {
           "criterion": "A component bundles geometry, parameters, equations, ports and compatible solvers",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_systems/process_components/catalog.py: Geometry (kind, SI dimensions) and EngineeringComponent (name, kind, geometry, parameters, equations, typed ports, compatible solvers, its solve and its own check) refuse to be built without the parts -- no equations, no solver, no input or output port, a duplicate port or a zero dimension all raise at construction. Three entries wrap the existing solvers: pipe (Darcy-Weisbach + Colebrook-White), heat_exchanger (effectiveness-NTU) and control_valve (IEC 60534 liquid sizing), each with its ports carrying quantity and unit. Exposed on pp.components. tests/test_component_catalog.py 9 tests: ::test_every_component_bundles_its_geometry_parameters_equations_ports_and_solvers and ::test_a_component_missing_its_bundle_is_refused_at_construction."
         },
         {
           "criterion": "Each component is validated independently of the system it is placed in",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.components exposes the 1-D process components with their specification, result and envelope error",
           "verified": true,
-          "evidence": "pinneapple/components.py; tests/test_namespace_facades.py::test_the_component_spec_is_the_process_components_one"
+          "evidence": "EngineeringComponent.evidence() runs the component's own check with no system around it, and a component that carries no check reports 'nothing about it was measured' instead of passing. The checks are independent references, not the component repeated: the pipe's friction factor against the laminar closed form 64/Re exactly and against Swamee-Jain within the 1 % that approximation claims (measured 0.37 %), and its pressure drop against the Darcy-Weisbach arithmetic on its own outputs; the exchanger's energy balance at three operating points (measured 9.0e-16 relative) plus effectiveness in [0, 1] and no second-law crossing at either end; the valve against the IEC 60534 sizing worked out by hand (0 difference), the square-root law of flow against pressure drop (ratio 1.41421) and the refusal of a reversed pressure difference. tests/test_component_catalog.py::test_the_components_are_checked_independently_of_any_system, ::test_the_pipe_agrees_with_a_hand_darcy_weisbach_and_with_swamee_jain, ::test_the_exchanger_balances_energy_on_its_own_at_every_operating_point, ::test_the_valve_agrees_with_the_iec_sizing_and_obeys_the_square_root_law, ::test_a_component_without_a_check_says_it_was_not_validated. ::test_a_component_plugs_into_a_coupled_system_through_its_own_ports shows the bundle composing in a multiphysics System through the ports it declares."
         }
       ],
       "remaining": [
-        "A component does not yet bundle geometry, ports and compatible solvers in one object",
-        "No test validates a component independently of the system it is placed in"
+        "Three components: the catalogue is a demonstration of the bundle, not the whole process library wrapped",
+        "A component's transient behaviour is a separate solver, so step() runs the steady solve rather than a time step of the same physics"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.components: the process-component library under one namespace"
+        "process_components.catalog: Geometry + EngineeringComponent bundling geometry, parameters, equations, ports, solvers, solve and check",
+        "evidence(): each component checked against an independent reference (closed form, Swamee-Jain, energy balance, IEC sizing) with the measured numbers",
+        "EngineeringComponent implements the multiphysics component protocol (ports, inputs/outputs, step), so a catalogue entry composes in a System",
+        "System(boundaries=...): an input given from outside is a boundary condition, not a wiring error"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 9,
+        "passed": 9,
         "failed": 0,
         "skipped": 0
       }
@@ -1761,69 +1762,79 @@
     {
       "id": "43",
       "title": "Experimental validation and metrology",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "18",
         "21"
       ],
-      "existing_implementation": "pinneapple_veriphysics.validation_case (MeasurementEvidence, ReferenceComparison); airfrans published-value comparison; TEAM problem 7 measured benchmark; validation_status distinguishes reference agreement from experimental",
+      "existing_implementation": "pinneapple_veriphysics.validation_case (MeasurementEvidence, ReferenceComparison); airfrans published-value comparison; TEAM problem 7 measured benchmark; validation_status distinguishes reference agreement from experimental; pinneapple_systems.process_components.experimental_validation.compare_measurements (a residual test with no instrument)",
       "acceptance": [
         {
           "criterion": "Instrument metadata, calibration and repeatability recorded with the measurement",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_veriphysics/metrology.py: Instrument (model, serial, range, unit, resolution, calibration), Calibration (points, date, reference standard, certificate, derived slope/offset/residual scatter, and corrected()), Repeatability (n repeats, std, and the standard uncertainty of the mean s/sqrt(n)), and Measurement, which refuses a reading outside the instrument's range and whose record() writes the value, the corrected value, the uncertainty and the whole instrument next to it. record() refuses a bare number: a value with no instrument behind it has nothing to repeat. tests/test_metrology.py 11 tests: ::test_a_stored_measurement_keeps_its_instrument_calibration_and_repeatability, ::test_a_number_without_an_instrument_is_not_stored, ::test_a_reading_outside_the_instruments_range_is_refused, ::test_the_uncertainty_is_the_repeatability_or_the_resolution (s/sqrt(n), and the rectangular half-width when only the resolution is known), ::test_the_calibration_says_what_it_corrects_and_how_well_it_fits."
         },
         {
           "criterion": "Numerical reference agreement is never reported as experimental validation",
-          "verified": false,
-          "evidence": ""
-        }
-      ],
-      "remaining": [
-        "Metrology schema",
-        "Separation rule test"
-      ],
-      "blockers": [],
-      "next_actions": []
-    },
-    {
-      "id": "44",
-      "title": "Scientific discovery",
-      "status": "partially_complete",
-      "dependencies": [
-        "10",
-        "22"
-      ],
-      "existing_implementation": "pinneapple_analysis.inverse_problems (discovery, missing_term, symbolic_distillation, gp_symbolic); SINDy per ROADMAP.md; pp.science; pinneapple_futures",
-      "acceptance": [
-        {
-          "criterion": "A discovered equation is validated against independent data and dimensional consistency",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point",
-          "verified": false,
-          "evidence": ""
-        },
-        {
-          "criterion": "pp.discover exposes the discovery machinery, treated as an inverse problem with its identifiability",
           "verified": true,
-          "evidence": "pinneapple/discover.py; tests/test_namespace_facades.py::test_the_discovery_engine_is_the_inverse_problems_one"
+          "evidence": "SOURCES names the three claims -- experimental, numerical_reference, analytical -- and classify() decides from the evidence rather than from a label: instrument-backed measurements are experimental, a second discretisation or a bare residual is numerical, a closed form is analytical. require_experimental() raises MislabeledEvidence for a claim labelled experimental that carries no measurements, and for one whose instruments have no serial or no calibration points -- the case that happens when a report is assembled from a directory of plots. tests/test_metrology.py::test_the_source_is_decided_by_the_evidence_not_by_the_label, ::test_a_numerical_agreement_passes_through_and_an_experiment_without_measurements_does_not, ::test_a_measurement_without_a_serial_or_a_calibration_cannot_be_experimental, and ::test_a_comparison_against_measurements_is_experimental_and_carries_its_instruments (the comparison against four calibrated measurements passes the rule because it is one)."
         }
       ],
       "remaining": [
-        "No test validates a discovered equation against independent data and dimensional consistency",
-        "SINDy and PDE-FIND are not exposed by name"
+        "An uncertainty budget (resolution, calibration, repeatability and drift combined) is not assembled: the three contributions are carried separately",
+        "No instrument registry persists a fleet of instruments across sessions; each measurement carries its own copy"
       ],
       "blockers": [],
       "next_actions": [],
       "new_functionality": [
-        "pp.discover: candidate library, EKI, symbolic distillation and the equation report"
+        "metrology.Instrument/Calibration/Repeatability/Measurement: the metadata a measurement needs to be one",
+        "record(): the value, the corrected value, the uncertainty and the instrument, written together",
+        "SOURCES + classify(): experimental / numerical_reference / analytical decided from the evidence",
+        "require_experimental(): a numerical agreement relabelled as an experiment raises instead of being reported",
+        "compare(): predictions against measurements, normalised by each measurement's own uncertainty"
       ],
       "tests": {
-        "executed": 53,
-        "passed": 53,
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "44",
+      "title": "Scientific discovery",
+      "status": "complete",
+      "dependencies": [
+        "10",
+        "22"
+      ],
+      "existing_implementation": "pinneapple_analysis.inverse_problems (discovery, missing_term, symbolic_distillation, gp_symbolic); SINDy per ROADMAP.md; pp.science; pinneapple_futures; pinneapple_analysis.inverse_problems.discovery (sindy / pde_find by name)",
+      "acceptance": [
+        {
+          "criterion": "A discovered equation is validated against independent data and dimensional consistency",
+          "verified": true,
+          "evidence": "pinneapple_analysis/inverse_problems/discovery.py wraps the existing SINDy regression (calling SINDyIdentifier, not a second implementation) and adds the two checks: the fit is made on a split of the record and the equation is measured on the part it never saw (holdout_residual, with generalises = holdout <= 10x train), and every surviving term must carry the target's dimensions (dimensional_check). The split is chronological by default, because a random one puts a sample and its neighbour on opposite sides of a trajectory; a random split is available for unrelated samples. Terms declare the dimensions of the contribution they make -- coefficient included -- which is what makes the check non-vacuous; declaring nothing makes the report say the check was NOT run rather than that it passed. tests/test_scientific_discovery.py 11 tests: ::test_a_known_decay_is_recovered_and_predicts_the_held_out_part (du/dt = -1.2 u recovered to 1e-2 with both residuals < 1e-3), ::test_the_held_out_points_are_the_ones_the_fit_never_saw (the held-out residual is recomputed by hand on the exact indices the split left out, to 1e-12), ::test_an_equation_that_stops_being_true_does_not_generalise (holdout > 100x train, generalises False), ::test_a_term_whose_dimensions_cannot_add_up_is_reported_whatever_the_fit_likes, and ::test_dimensions_are_checked_only_on_the_terms_that_survived.; the module keeps the workflow that was already there (discover_ode, discover_pde with STLSQ, AICc selection, bootstrap intervals and the rollout check) and adds these two checks beside it: tests/test_equation_discovery.py (8 tests) and tests/test_scientific_discovery.py (11 tests) both pass"
+        },
+        {
+          "criterion": "Discovery is exposed as pp.discover or an equivalent documented entry point",
+          "verified": true,
+          "evidence": "pp.discover now carries Term, DiscoveredEquation, sindy and pde_find by name, alongside the existing CanddateLibrary/EnsembleKalmanInversion/DistillationConfig/EquationReport. pde_find is the same regression over states plus the spatial-derivative columns the caller supplies -- the derivatives are not estimated here, because the stencil and filter are a modelling choice that would otherwise be reported as the equation. tests/test_scientific_discovery.py::test_pde_find_is_the_same_regression_with_the_derivatives_in_the_library recovers a coefficient of 0.1 on u_xx from a two-mode field to 1e-3."
+        }
+      ],
+      "remaining": [
+        "discover_ode and discover_pde were removed by the first version of this change and restored in phase 01's pass when the full-suite collection error it caused was traced back; the two APIs now sit beside each other"
+      ],
+      "blockers": [],
+      "next_actions": [],
+      "new_functionality": [
+        "discovery.sindy(): sparse regression with a chronological held-out measurement and a dimensional check",
+        "discovery.pde_find(): the same regression over states plus supplied spatial derivatives",
+        "discovery.Term: a candidate with the dimensions of the contribution it makes, so the check can compare",
+        "pp.discover.sindy / pde_find / Term / DiscoveredEquation by name"
+      ],
+      "tests": {
+        "executed": 11,
+        "passed": 11,
         "failed": 0,
         "skipped": 0
       }

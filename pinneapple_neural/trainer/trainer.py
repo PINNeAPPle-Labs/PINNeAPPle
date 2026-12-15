@@ -116,6 +116,11 @@ class TrainConfig:
     # you know your loss_fn never needs a validation-time gradient.
     physics_aware_validation: bool = True
 
+    # Per-term accounting (``pp.loss``'s LossTracker). Off by default because it costs one extra backward per named
+    # term at the first step of every epoch; on, the run reports each term's value, weight and gradient norm, so a
+    # stalled run answers "which term" from its own record instead of from a rerun with instruments attached.
+    track_terms: bool = False
+
 
 class Trainer:
     """Trainer for PINNs and general supervised models."""
@@ -158,6 +163,24 @@ class Trainer:
             self.metrics_obj = MetricBundle(metrics)
         else:
             self.metrics_obj = metrics
+
+    def _weights_in_force(self) -> dict[str, float] | None:
+        """The balancer's weights at this point in the run, or ``None`` when there is no balancer.
+
+        ``None`` and ``{}`` are not the same answer: the tracker records 1.0 for a term it was given no weight
+        for, so an empty dict would claim every term weighs one, which is only true when nothing weighted them.
+        """
+        source = self.loss_balancer
+        if source is None:
+            return None
+        weights = getattr(source, "weights", None)
+        if weights is None:
+            return None
+        weights = weights() if callable(weights) else weights
+        try:
+            return {str(k): float(v) for k, v in dict(weights).items()}
+        except (TypeError, ValueError):
+            return None
 
     def _xy_batch(self, batch: Any) -> dict[str, Any]:
         if isinstance(batch, dict):
@@ -354,6 +377,14 @@ class Trainer:
         # RunLogger's own more detailed on-disk log.
         history: list[dict[str, float]] = []
 
+        # ----- per-term accounting (phase 16): what each named term is worth and what it actually pushes on
+        tracker = None
+        if cfg.track_terms:
+            from pinneapple_core.loss_tracking import LossTracker
+
+            tracker = LossTracker(parameters=list(self.model.parameters()))
+        self.loss_tracker = tracker
+
         # ----- resume (#76): weights, optimizer, RNG, scheduler, balancer, history and the epoch to continue from
         start_epoch = 0
         if cfg.resume_from:
@@ -424,6 +455,15 @@ class Trainer:
                     losses = self._parse_loss(loss_out)
                     losses = self._add_constraint_penalty(losses, y_hat, batch)
                     loss = losses["total"]
+
+                # One snapshot per epoch, before the backward that would free the graph: the terms and the norm of
+                # the gradient each one contributes. Recording every step would multiply the backward passes by the
+                # number of terms for a series nobody reads at that resolution.
+                if tracker is not None and step_index == 0:
+                    # the weight in force is the balancer's, when there is one: the trainer does not apply weights
+                    # itself, so reading them from the balancer is the only place they are knowable here
+                    tracker.record({k: v for k, v in losses.items() if k != "total"},
+                                   weights=self._weights_in_force())
 
                 # divided by the number of micro-batches, so accumulating k of them gives the gradient of one batch of
                 # k·b and the loss curve is the one the un-accumulated run would have drawn
@@ -597,4 +637,7 @@ class Trainer:
             dist.barrier()
 
         return {"best_val": best_val, "best_path": best_path, "ddp": cfg.ddp, "rank0": is_rank0,
-                "validated": validated, "history": history, "readiness": readiness_result}
+                "validated": validated, "history": history, "readiness": readiness_result,
+                # None, not an empty summary, when tracking was off: "no record" and "two terms that never moved"
+                # are different answers and an empty dict would read as the second
+                "loss_terms": None if tracker is None else tracker.summary()}

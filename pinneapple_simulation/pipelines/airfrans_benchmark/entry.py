@@ -39,6 +39,93 @@ def _split_order(split_file: str | None, cases: Mapping[str, Any]) -> list[str]:
     return sorted(cases)
 
 
+
+def _operator_architecture(training: Mapping[str, Any], parameters: int) -> dict[str, Any]:
+    """The methodology record of the boundary-panel operator, in the benchmark's schema-v3 shape.
+
+    It describes what actually ran: a boundary-integral operator whose field is the case's own inviscid panel solution
+    plus a piecewise-constant source/vortex sheet with learned per-panel strengths, blended through a no-slip wall layer
+    whose first derivative is a read-out slope. Nothing here is the coordinate network's text with different numbers."""
+    def parameter(identifier: str, name: str, key: str, description: str, components=("boundary-encoder",)):
+        return {"id": identifier, "component_ids": list(components), "name": name,
+                "value": str(training[key]), "description": description}
+
+    return {
+        "description": (
+            f"Boundary-integral neural operator, {parameters} trainable parameters. The velocity at any point is the "
+            f"case's own inviscid panel solution plus the flow induced by a piecewise-constant source/vortex sheet on "
+            f"the airfoil contour, u(x) = u_pot(x) + sum_j sigma_j K_source(x, j) + sum_j gamma_j K_vortex(x, j), with "
+            f"the Hess-Smith closed-form kernels of a constant-strength panel (Katz & Plotkin) evaluated exactly, not "
+            f"learned. The {training['panels']} per-panel source strengths and vortex strengths are predicted by a "
+            f"transformer over the contour's own segments from geometry, orientation and freestream alone; "
+            f"pressure follows from Bernoulli on the resulting inviscid field. A point-wise correction trunk reads the "
+            f"query features and the inviscid field, and the near-wall velocity is composed as "
+            f"U = A(d) U_outer + (1 - A(d)) s d with A(d) = 1 - exp(-(d/lambda)^2), which is exactly no slip at the wall "
+            f"and whose first derivative there is the read-out slope the evaluator reconstructs from the submitted "
+            f"velocity."),
+        "total_parameter_count": parameters, "parameter_count_basis": "exact",
+        "submitter_trainable_parameter_count": parameters,
+        "components": [
+            {"id": "boundary-encoder", "family": "transformer encoder over the airfoil's panels",
+             "role": "predicts the source and vortex strength of every panel of the contour",
+             "description": (f"{training['boundary_layers']} pre-norm transformer layers of width {training['hidden']} "
+                             f"with {training['heads']} heads over {training['panels']} panel tokens"),
+             "parameter_count": None},
+            {"id": "kernel-quadrature", "family": "closed-form panel kernel",
+             "role": "evaluates the induced velocity of the sheet at every query point",
+             "description": "the constant-strength source and vortex influence coefficients, evaluated in closed form",
+             "parameter_count": 0},
+            {"id": "correction-trunk", "family": "point-wise multilayer perceptron",
+             "role": "viscous correction on top of the inviscid field, and the near-wall slope read-out",
+             "description": (f"{training['depth']} hidden layers of width {training['width']} with SiLU activations"),
+             "parameter_count": None},
+        ],
+        "key_hyperparameters": [
+            parameter("panels", "panels on the contour", "panels", "segments the airfoil is resampled onto"),
+            parameter("hidden", "boundary encoder width", "hidden", "channels per panel token"),
+            parameter("layers", "boundary encoder layers", "boundary_layers", "pre-norm transformer layers"),
+            parameter("width", "correction width", "width", "units per hidden layer of the correction trunk"),
+            parameter("depth", "correction depth", "depth", "SiLU blocks before the output layer"),
+            parameter("points", "points per case per step", "points_per_case", "sampled native nodes per case"),
+            parameter("lr", "learning rate", "lr", "AdamW peak, cosine decay"),
+            parameter("epochs", "epochs", "epochs", "passes over the training case list"),
+            parameter("wall-share", "wall sampling share", "wall_fraction",
+                      "share of each sample taken from the wall and the boundary-layer band"),
+            parameter("wall-layer", "wall layer height", "wall_layer",
+                      "lambda of the no-slip layer, in chords"),
+        ],
+        "input_features": [
+            {"id": "position", "component_ids": ["correction-trunk"], "name": "point position",
+             "domain": "volume", "component_count": 2, "description": "x and y in metres, divided by the chord."},
+            {"id": "sdf", "component_ids": ["correction-trunk"], "name": "distance to the airfoil",
+             "domain": "volume", "component_count": 2,
+             "description": "the AirfRANS signed distance, divided by the chord, and its signed logarithm."},
+            {"id": "normals", "component_ids": ["correction-trunk"], "name": "wall normals", "domain": "volume",
+             "component_count": 2, "description": "the airfoil normal at the nearest wall point."},
+            {"id": "surface", "component_ids": ["correction-trunk"], "name": "wall mask", "domain": "volume",
+             "component_count": 1, "description": "1 on an airfoil node, 0 elsewhere."},
+            {"id": "freestream", "component_ids": ["correction-trunk"], "name": "freestream direction",
+             "domain": "global", "component_count": 2, "description": "unit inlet velocity, i.e. the incidence."},
+            {"id": "inlet-scale", "component_ids": ["correction-trunk"], "name": "inlet velocity", "domain": "global",
+             "component_count": 1, "description": "log of the inlet velocity magnitude."},
+            {"id": "inviscid", "component_ids": ["correction-trunk"], "name": "inviscid panel solution",
+             "domain": "volume", "component_count": 3,
+             "description": ("the case's own potential-flow velocity and pressure from the panel solve over its "
+                             "contour, in the units of the prediction; an input, never a correction target")},
+        ],
+        "predicted_fields": [
+            {"field_id": "two-dimensional-domain-native.U", "domain": "domain", "component_count": 2,
+             "component_ids": ["boundary-encoder", "kernel-quadrature", "correction-trunk"],
+             "production": "direct_model_output",
+             "description": "Cartesian velocity on every native 2D flow-domain point."},
+            {"field_id": "two-dimensional-domain-native.p", "domain": "domain", "component_count": 1,
+             "component_ids": ["boundary-encoder", "kernel-quadrature", "correction-trunk"],
+             "production": "direct_model_output",
+             "description": "Kinematic pressure on every native 2D flow-domain point."},
+        ],
+    }
+
+
 def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id: str, support_root: str,
                 training: Mapping[str, Any], prediction: Mapping[str, Any], training_hours: float,
                 model_name: str = "PINNeAPPle coordinate network",
@@ -57,10 +144,13 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
     curve_counts = _per_case([cases[c][SUPPORTS["curve"]] for c in cases])
     os.makedirs(entry_dir, exist_ok=True)
 
+    entry = {"schema": "fluidsbench-airfrans-entry-v1", "submission_id": submission_id,
+             "split_id": split_id, "force_prediction_source": "field_integrated"}
+    if submitted_at:
+        # the released validator refuses unknown keys, so the field appears only when it carries a date
+        entry["submitted_at"] = submitted_at
     with open(os.path.join(entry_dir, "entry.json"), "w") as handle:
-        json.dump({"schema": "fluidsbench-airfrans-entry-v1", "submission_id": submission_id,
-                   "split_id": split_id, "force_prediction_source": "field_integrated",
-                   "submitted_at": submitted_at}, handle, indent=1)
+        json.dump(entry, handle, indent=1)
 
     ordered = _split_order(split_file, cases)
     with open(os.path.join(entry_dir, "discretization-cases.jsonl"), "w") as handle:
@@ -114,7 +204,7 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
                                 f"{physics}. Predictions are made at the native internal points of every official "
                                 f"test case, so the mapping to the domain support is the identity and no interpolation "
                                 f"of the benchmark side occurs."),
-                "architecture": {
+                "architecture": (_operator_architecture(training, parameters) if "panels" in training else {
                     "description": (f"Point-wise multilayer perceptron: {training['depth']} hidden layers of width "
                                     f"{training['width']} with SiLU activations, {parameters} trainable parameters, "
                                     f"three outputs per point (u/U_inf, v/U_inf, p/U_inf^2)."),
@@ -173,7 +263,7 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
                          "component_ids": ["coordinate-mlp"], "production": "derived_from_model_output",
                          "description": "Curve pressure selected from the domain prediction at the wall, as the "
                                         "methodology contract allows."}],
-                },
+                }),
                 "data_handling": {
                     "normalization": ("per-point scaling by the chord and the inlet velocity: positions and distances "
                                       "divide by the chord, velocity by U_inf, pressure by U_inf^2. No dataset-wide "

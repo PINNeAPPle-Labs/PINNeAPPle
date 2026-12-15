@@ -83,10 +83,10 @@ class StageGate:
 STAGES: tuple[StageGate, ...] = (
     StageGate(
         stage="geometry",
-        reason="meshability is the only geometric property anything checks today "
-               "(pinneapple_design.geometry.mesh), and it answers a meshing question, not a "
-               "geometric one: no gate checks that the shape is the one that was meant",
-        closes_in="03",
+        entry="pinneapple_design.drawing_checks:check_step",
+        covers="the shape that comes out is the shape that went in: volume, area, face count and bounding box "
+               "against a reference, and the dimensions of the drawing measured independently of whoever wrote "
+               "the file (closing phase 03)",
     ),
     StageGate(
         stage="mesh",
@@ -117,9 +117,9 @@ STAGES: tuple[StageGate, ...] = (
     ),
     StageGate(
         stage="inverse",
-        reason="pinneapple_analysis.inverse_problems assesses identifiability before a fit, but a "
-               "non-unique inverse answer is not yet a gate that can refuse an approval",
-        closes_in="23",
+        entry="pinneapple_analysis.inverse_problems.contracts:identifiability_study",
+        covers="the Fisher rank against the parameter count, one PASS/FAIL per parameter, and the profile "
+               "likelihood, as the check records an approval is decided on (closing phase 23)",
     ),
     StageGate(
         stage="uncertainty",
@@ -128,15 +128,17 @@ STAGES: tuple[StageGate, ...] = (
     ),
     StageGate(
         stage="multiphysics",
-        reason="coupling conservation and interface residual are computed by pinneapple_systems."
-               "cosimulation for a run, but no gate turns them into a verdict that blocks an approval",
-        closes_in="33",
+        entry="pinneapple_simulation.multiphysics.components:System",
+        covers="whether the composed system is wired, ordered and conserving before it runs: a cycle, a port "
+               "that does not match and a component without evidence are refused by check(), order() and "
+               "validated() (closing phase 33)",
     ),
     StageGate(
         stage="twin",
-        reason="a twin is checked by whichever gate its components use; there is no twin-level gate "
-               "that asks whether the composition is still verified",
-        closes_in="25",
+        entry="pinneapple_systems.digital_twin.api:Twin",
+        covers="whether the composition is still verified: validate() puts the operating point against the "
+               "envelope the package was calibrated for, and capabilities() says which half is missing when a "
+               "twin claims a simulation it does not have (closing phase 25)",
     ),
     StageGate(
         stage="deployment",

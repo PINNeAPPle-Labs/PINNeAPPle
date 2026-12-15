@@ -818,3 +818,64 @@ def test_the_shape_correction_is_the_variation_and_not_the_level():
     assert channel.std() > 0.05, "and it must vary along the chord, or it multiplies the law by a constant"
 
 
+
+
+def test_the_toolchain_puts_the_subcommand_on_the_command_line(monkeypatch, tmp_path):
+    """Every step must carry the benchmark CLI's own subcommand token, or argparse reads the entry as the command."""
+    import subprocess
+
+    from pinneapple_simulation.pipelines.airfrans_benchmark import OfficialToolchain
+
+    seen = []
+
+    class Done:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(command, **kwargs):
+        seen.append(command)
+        return Done()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    toolchain = OfficialToolchain(str(tmp_path), python="python3")
+    toolchain.fetch_support(str(tmp_path / "support"), offline=True)
+    toolchain.validate_entry(str(tmp_path / "entry"), str(tmp_path / "data"), str(tmp_path / "support"))
+    toolchain.evaluate_entry(str(tmp_path / "entry"), str(tmp_path / "data"), str(tmp_path / "support"),
+                             str(tmp_path / "work"), resume=False)
+    toolchain.package(str(tmp_path / "work"), str(tmp_path / "config.json"), str(tmp_path / "cases.jsonl"),
+                      str(tmp_path / "out"))
+    toolchain.verify_package(str(tmp_path / "out"))
+    names = [command[2] for command in seen]
+    assert names == ["fetch-support", "validate-entry", "evaluate-entry", "package", "verify-package"]
+    assert all(command[1].endswith("airfrans.py") for command in seen)
+
+
+def test_an_operator_training_record_gets_its_own_methodology_not_the_coordinate_network_text(tmp_path, store):
+    """The record must describe what ran: a panel-strength encoder, not a point-wise MLP mislabelled."""
+    root, manifest = store
+    support = tmp_path / "support"
+    case_sets = support / "case-sets" / "standard"
+    case_sets.mkdir(parents=True)
+    from pinneapple_simulation.pipelines.airfrans_benchmark import SUPPORTS
+    counts_per_case = {SUPPORTS["domain"]: 10, SUPPORTS["curve"]: 4, SUPPORTS["forces"]: 1}
+    cases = {case: dict(counts_per_case) for case in manifest["full_test"]}
+    chunk = {"cases": [{"case_id": case, "support_instances": [{"support_id": key, "entity_count": value}
+                                                              for key, value in counts.items()]}
+                       for case, counts in cases.items()]}
+    (case_sets / "chunk-000.json").write_text(json.dumps(chunk))
+    entry = tmp_path / "entry"
+    (entry / "predictions").mkdir(parents=True)
+    training = {"parameters": 1000, "depth": 4, "width": 384, "batch": 32768, "per_case": 32768, "points_per_case": 32768, "lr": 1.2e-3,
+                "epochs": 60, "wall_fraction": 0.25, "train_cases": 720, "device": "mps", "seconds": 100.0,
+                "train_points": 720 * 32768, "seed": 0, "weights_sha256": "0" * 64,
+                "panels": 160, "hidden": 192, "heads": 4, "boundary_layers": 3, "wall_layer": 5e-5}
+    written = write_entry(str(entry), submission_id="pp-boundary-operator-full-v1",
+                          series_id="pp-boundary-operator-full", split_id="full", support_root=str(support),
+                          training=training, prediction={"cases": 2, "device": "mps", "seconds": 10.0},
+                          training_hours=0.1)
+    config = json.loads(open(written["package_config"]).read())
+    architecture = config["participant"]["methodology"]["architecture"]
+    assert "Boundary-integral neural operator" in architecture["description"]
+    assert any(component["id"] == "boundary-encoder" for component in architecture["components"])
+    assert not any("coordinate-mlp" in component["id"] for component in architecture["components"])

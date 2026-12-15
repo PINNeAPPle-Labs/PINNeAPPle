@@ -97,3 +97,56 @@ registry stale rather than wrong-by-guess:
 - <https://aiphysics.org/docs/faq> -- evaluation, metrics per problem, reference hardware
 - <https://aiphysics.org/governance> -- steering committee, benchmark contribution, partnership
 - <https://aiphysics.org/about#contact> -- the contact form (no published email address)
+
+## Reading a pack, and the first submission
+
+`pinneapple_arena.aiphysics.mixingtank` reads the published training export of the one problem the platform routes
+through the plugin layout, fits a POD-ROM on it and scores it the way `/docs/evaluation-protocol` does:
+
+```python
+from pinneapple_arena.aiphysics.mixingtank import read_pack, MixingTankROM, score
+
+pack = read_pack("mixingtank-scenario-holdout-train-v1")     # 225 cases, 4,096 shared nodes, mu and t per case
+rom = MixingTankROM.fit(pack)                                 # 30 modes, 99 % of the variance, 0.7 s
+field = rom.predict(mu=0.45, t=7.0)                           # registered and guarded
+print(rom.leave_one_out(pack))                                # rel-L2 and Density R2, case withheld
+```
+
+Two facts the data settles and the published pages do not: node 464 of the shared sample is **0 kg/m³ in all 225
+cases** (a void node, not a fluid one), and the volume-weighted mean is **not** `1000 + 150·mu` — it runs 5 to 10 kg/m³
+above it. The guard therefore clips the fluid nodes to the physical interval and restores the void node, instead of
+imposing an equal-mean law the data does not satisfy; both are reported rather than smoothed away.
+
+Measured on the training split, leave-one-out over the 163 interior cases (the case's own grid node withheld):
+
+| quantity | rel-L2 mean | median | p95 | Density R² |
+|---|---|---|---|---|
+| registration (what a new case sees) | 0.192 | 0.153 | 0.486 | 0.961 |
+| projection of the basis alone | 0.133 | 0.107 | 0.353 | 0.989 |
+
+The gap between the two rows is the registration, not the ROM: with frames two seconds apart in an unsteady mixing
+tank, interpolating between them costs more than the basis does. A cubic spline rather than PCHIP overshoots below
+1000 kg/m³ at hundreds of nodes between frames, which is why the shape-preserving interpolator is the one kept.
+
+## Watching the pages
+
+The registry is a transcription, so it can go stale. `pinneapple_arena.aiphysics.watch` re-reads the six published
+pages, extracts the ids and architecture names they carry, and compares them with the registry and with
+`pinneapple_arena/aiphysics/contract_snapshot.json` (the digests recorded on `CONTRACT_DATE`):
+
+```bash
+python -m pinneapple_arena.aiphysics.watch --check    # exit 1 when an id appeared, disappeared or moved page
+python -m pinneapple_arena.aiphysics.watch --record   # rewrite the snapshot once a change has been handled
+```
+
+An id that a page gained but the registry lacks, an id the registry still accepts that no page lists any more, or an
+architecture name a page stopped carrying is **drift** and fails the check. A page whose digest moved without changing
+its ids is reported as a **change** to read, not a failure — the registry is still right, but someone should look.
+A whole new problem family appears as a changed page rather than a named id, because the extraction is limited to the
+families the platform publishes today.
+
+## First submission
+
+`mixingtank-scenario-holdout`, model `PINNeAPPle POD-ROM`, organization CHORDIQ, Apache-2.0, code at
+<https://github.com/PINNeAPPle-Labs/PINNeAPPle>, archive `mixingtank-v1.tar.gz` (1.1 MB, 10 entries, sha256
+`fce5f3b1…`), packed by `pinneapple_arena.aiphysics.pack_directory` and checked by `check_archive` before upload.

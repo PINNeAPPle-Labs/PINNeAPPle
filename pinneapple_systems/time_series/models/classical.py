@@ -8,12 +8,44 @@ All follow a common ForecastModel interface:
 
 Window/lag features are expected to be pre-computed by the caller
 (see features/engineering.py and tuning/optuna_tuner.py).
+
+Multi-output models are fitted one target after another in this process: the
+wrapper's ``n_jobs`` is a constructor argument and defaults to ``None``. A
+per-target process pool buys nothing for the handful of outputs a forecaster
+has, and a process pool started from a process that has already imported
+torch is how these fits used to leave worker processes behind.
+
+XGBoost and LightGBM bring their own OpenMP runtime when they are imported,
+which on macOS can be the second one in the process -- the combination that
+segfaults on the first parallel region. :func:`_load_booster` refuses that
+case instead of letting the interpreter die.
 """
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from typing import Any
 
 import numpy as np
+
+
+def _load_booster(module: str, package: str):
+    """Import an OpenMP-backed booster, refusing a process that would crash.
+
+    ``import torch`` before a booster loads torch's own ``libomp``; the
+    booster's is then the second OpenMP runtime and the first thread team
+    kills the interpreter. ``check_openmp`` turns that bare segfault into a
+    named error, and does nothing on platforms where the copies coexist.
+    """
+    import importlib
+
+    try:
+        loaded = importlib.import_module(module)
+    except ImportError as exc:
+        raise ImportError(f"pip install {package}") from exc
+    from pinneapple_core.runtime_env import check_openmp
+
+    check_openmp(f"{package} on this model")
+    return loaded
 
 
 # ---------------------------------------------------------------------------
@@ -59,6 +91,7 @@ class XGBoostForecaster(ForecastModel):
         learning_rate: float = 0.05,
         subsample: float = 0.8,
         colsample_bytree: float = 0.8,
+        n_jobs: int | None = None,
         **kwargs: Any,
     ):
         self._params = dict(
@@ -69,20 +102,20 @@ class XGBoostForecaster(ForecastModel):
             colsample_bytree=colsample_bytree,
             **kwargs,
         )
+        # parallelism of the multi-output wrapper (one fit per target);
+        # None fits the targets in this process, one after another
+        self._n_jobs = n_jobs
         self._model = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> XGBoostForecaster:
-        try:
-            import xgboost as xgb
-        except ImportError:
-            raise ImportError("pip install xgboost")
+        xgb = _load_booster("xgboost", "xgboost")
         from sklearn.multioutput import MultiOutputRegressor
         base = xgb.XGBRegressor(**self._params, verbosity=0)
         if y.ndim == 1 or y.shape[1] == 1:
             self._model = base
             self._model.fit(X, y.ravel())
         else:
-            self._model = MultiOutputRegressor(base, n_jobs=-1)
+            self._model = MultiOutputRegressor(base, n_jobs=self._n_jobs)
             self._model.fit(X, y)
         return self
 
@@ -101,6 +134,7 @@ class LightGBMForecaster(ForecastModel):
         num_leaves: int = 31,
         learning_rate: float = 0.05,
         subsample: float = 0.8,
+        n_jobs: int | None = None,
         **kwargs: Any,
     ):
         self._params = dict(
@@ -111,20 +145,18 @@ class LightGBMForecaster(ForecastModel):
             verbose=-1,
             **kwargs,
         )
+        self._n_jobs = n_jobs
         self._model = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> LightGBMForecaster:
-        try:
-            import lightgbm as lgb
-        except ImportError:
-            raise ImportError("pip install lightgbm")
+        lgb = _load_booster("lightgbm", "lightgbm")
         from sklearn.multioutput import MultiOutputRegressor
         base = lgb.LGBMRegressor(**self._params)
         if y.ndim == 1 or y.shape[1] == 1:
             self._model = base
             self._model.fit(X, y.ravel())
         else:
-            self._model = MultiOutputRegressor(base, n_jobs=-1)
+            self._model = MultiOutputRegressor(base, n_jobs=self._n_jobs)
             self._model.fit(X, y)
         return self
 
@@ -209,8 +241,8 @@ class CatBoostForecaster(ForecastModel):
     def fit(self, X: np.ndarray, y: np.ndarray) -> CatBoostForecaster:
         try:
             from catboost import CatBoostRegressor
-        except ImportError:
-            raise ImportError("pip install catboost")
+        except ImportError as exc:
+            raise ImportError("pip install catboost") from exc
         from sklearn.multioutput import MultiOutputRegressor
         base = CatBoostRegressor(**self._params)
         if y.ndim == 1 or y.shape[1] == 1:
@@ -272,7 +304,8 @@ class GPRForecaster(ForecastModel):
         means, stds = [], []
         for m in self._models:
             mu, sigma = m.predict(X, return_std=True)
-            means.append(mu); stds.append(sigma)
+            means.append(mu)
+            stds.append(sigma)
         return np.stack(means, axis=1).squeeze(), np.stack(stds, axis=1).squeeze()
 
 
@@ -299,8 +332,8 @@ class MLPForecaster(ForecastModel):
         self._model = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> MLPForecaster:
-        from sklearn.neural_network import MLPRegressor
         from sklearn.multioutput import MultiOutputRegressor
+        from sklearn.neural_network import MLPRegressor
         base = MLPRegressor(**self._params)
         if y.ndim == 1 or y.shape[1] == 1:
             self._model = base

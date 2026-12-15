@@ -15,6 +15,7 @@ representation: ``grad, div, curl, laplacian, jacobian, hessian, integrate, flux
 Every field answers ``gradient()``, ``divergence()``, ``interpolate(x)`` and
 ``integrate()``, whatever it is discretised on.
 """
+from . import runtime_env
 from .domain import Domain
 from .field import Field, FunctionField, Grid, PointCloud
 from .geometry import Geometry
@@ -23,7 +24,7 @@ from .operators import curl, div, flux, grad, hessian, integrate, jacobian, lapl
 
 __all__ = ["Domain", "Geometry", "Mesh", "Field", "FunctionField", "Grid", "PointCloud",
            "grad", "div", "curl", "laplacian", "jacobian", "hessian", "integrate", "flux",
-           "tensor", "PhysicsTensor"]
+           "tensor", "PhysicsTensor", "runtime_env"]
 
 
 def __getattr__(name):

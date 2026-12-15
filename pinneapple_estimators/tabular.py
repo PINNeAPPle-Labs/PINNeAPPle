@@ -88,6 +88,10 @@ def make_backend(family: str, *, seed: int | None, categorical_features: Sequenc
 
     if family == "xgboost":
         import xgboost as xgb
+
+        from pinneapple_core.runtime_env import check_openmp
+
+        check_openmp("the xgboost family")
         kwargs = dict(n_estimators=400, learning_rate=0.03, max_depth=6, random_state=seed, n_jobs=-1)
         kwargs.update(params)
         return xgb.XGBRegressor(**kwargs)

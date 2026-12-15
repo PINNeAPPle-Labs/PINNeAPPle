@@ -187,6 +187,10 @@ def _fit_gbt(ctx: TrainContext) -> Fitted:
     models, engine, nodes = [], "", 0
     try:
         import xgboost as xgb
+
+        from pinneapple_core.runtime_env import check_openmp
+
+        check_openmp("the xgboost surrogate")
         engine = f"xgboost {xgb.__version__}"
         for j in range(Yn.shape[1]):
             m = xgb.XGBRegressor(n_estimators=600, learning_rate=0.05, max_depth=4, subsample=0.9,

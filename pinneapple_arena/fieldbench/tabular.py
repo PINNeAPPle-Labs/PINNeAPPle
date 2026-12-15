@@ -84,6 +84,10 @@ def _factories(seed: int) -> dict:
     }
     if importlib.util.find_spec("xgboost") is not None:
         import xgboost as xgb
+
+        from pinneapple_core.runtime_env import check_openmp
+
+        check_openmp("the xgboost benchmark model")
         out["xgboost"] = lambda: xgb.XGBRegressor(n_estimators=400, learning_rate=0.03, max_depth=6,
                                                   early_stopping_rounds=50, random_state=seed, n_jobs=-1)
     if importlib.util.find_spec("lightgbm") is not None:

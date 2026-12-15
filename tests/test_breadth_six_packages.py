@@ -1491,6 +1491,8 @@ def _build_classical_forecaster(name: str):
 
 @pytest.mark.parametrize("name", ["xgboost", "lightgbm", "random_forest", "catboost", "gpr", "mlp"])
 def test_breadth_classical_forecasters(name):
+    from pinneapple_core.runtime_env import OpenMPConflict
+
     rng = np.random.default_rng(0)
     X = rng.normal(size=(30, 4))
     y = rng.normal(size=(30, 2))
@@ -1498,6 +1500,16 @@ def test_breadth_classical_forecasters(name):
     model = _build_classical_forecaster(name)
     try:
         model.fit(X, y)
+    except OpenMPConflict as e:
+        # Not a gap in the forecaster: this interpreter holds two OpenMP
+        # runtimes and the booster's first parallel region would abort it
+        # (measured: bare segfault, exit 139, no traceback). The guard in
+        # pinneapple_core.runtime_env refuses before that happens.
+        pytest.skip(
+            f"'{name}' cannot be fitted in this process: {len(e.runtimes)} OpenMP runtimes are "
+            f"loaded ({'; '.join(e.runtimes)}), and this booster plus torch's bundled runtime "
+            "segfaults the interpreter. See pinneapple_core.runtime_env."
+        )
     except Exception as e:
         if _is_missing_optional_dep(e):
             pytest.skip(f"'{name}' forecaster needs an optional dependency not installed: {e}")
@@ -3020,6 +3032,8 @@ def test_breadth_fenics_workflow_solve_and_package():
 import dataclasses  # noqa: E402
 import importlib  # noqa: E402
 import pkgutil  # noqa: E402
+import re  # noqa: E402
+import types as _types  # noqa: E402
 import typing as _typing  # noqa: E402
 from pathlib import Path as _Path  # noqa: E402
 
@@ -3043,13 +3057,66 @@ def _iter_package_modules(package_name):
             continue
 
 
-def _generic_value_for_type(tp):
+import collections.abc as _abc  # noqa: E402
+
+_SEQUENCE_ORIGINS = (_abc.Sequence, _abc.MutableSequence, _abc.Iterable, _abc.Collection, set)
+_MAPPING_ORIGINS = (_abc.Mapping, _abc.MutableMapping)
+
+
+class _NoPlaceholder(Exception):
+    """No generic placeholder exists for a required field of this dataclass."""
+
+    def __init__(self, owner, field_name, tp):
+        self.owner = owner
+        self.field_name = field_name
+        self.type = tp
+        super().__init__(f"{owner}.{field_name} has type {tp!r} with no plausible generic placeholder")
+
+
+_MAX_NESTING = 2
+
+
+def _required_kwargs(klass, depth=0):
+    """Placeholders for the fields of ``klass`` that have no default.
+
+    ``f.type`` is the *source string* in any module that uses
+    ``from __future__ import annotations``, and reading a string as a type
+    mis-fires quietly ("float" in "Sequence[float]" used to produce 1.0, and
+    "int" in "<class '...internal_flow.Route'>" produced 1 for a Route). The
+    annotations are resolved once with ``get_type_hints``; whatever cannot be
+    resolved stays a string and the helper reads it conservatively.
+    """
+    try:
+        hints = _typing.get_type_hints(klass)
+    except Exception:  # noqa: BLE001 - a forward ref to a missing name is fine here
+        hints = {}
+    kwargs = {}
+    for f in dataclasses.fields(klass):
+        if not f.init:
+            continue
+        if f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING:  # type: ignore[misc]
+            continue
+        field_type = hints.get(f.name, f.type)
+        ok, val = _generic_value_for_type(field_type, depth)
+        if not ok:
+            raise _NoPlaceholder(klass.__name__, f.name, field_type)
+        kwargs[f.name] = val
+    return kwargs
+
+
+def _generic_value_for_type(tp, depth=0):
     """Best-effort generic placeholder value for a dataclass field type
     annotation -- returns (ok, value). Mirrors, in spirit,
     test_full_library_matrix.py's small generic-input philosophy
     (``in_dim=4`` etc.), just for dataclass field *types* instead of model
-    constructor kwargs."""
-    s = str(tp)
+    constructor kwargs.
+
+    Order matters: exact types first, then containers, then a dataclass field
+    type built out of its own placeholders (``InternalFlow(route=Route())`` is
+    a real input where ``route=1`` is not), and only then the string forms of
+    annotations that ``get_type_hints`` could not resolve -- matched as whole
+    names, never as substrings.
+    """
     origin = _typing.get_origin(tp)
     args = _typing.get_args(tp)
 
@@ -3067,49 +3134,82 @@ def _generic_value_for_type(tp):
         return True, {}
     if tp is tuple:
         return True, ()
+    if tp is type(None) or tp is None:
+        return True, None
+    if tp is np.ndarray:
+        return True, np.zeros(3)
+    if tp is torch.Tensor:
+        return True, torch.zeros(3)
+    if tp is _Path:
+        return True, _Path(".")
 
-    if origin is _typing.Union:
+    if origin in (_typing.Union, _types.UnionType):
         if type(None) in args:
             return True, None
         non_none = [a for a in args if a is not type(None)]
         if non_none:
-            return _generic_value_for_type(non_none[0])
+            return _generic_value_for_type(non_none[0], depth)
         return True, None
-    if origin in (list, list):
+    if origin in (list,):
         return True, []
-    if origin in (dict, dict):
+    if origin in (dict,):
         return True, {}
-    if origin in (tuple, tuple):
+    if origin in (tuple,):
         return True, ()
+    if origin in _SEQUENCE_ORIGINS:
+        inner_ok, inner = _generic_value_for_type(args[0], depth) if args else (False, None)
+        return (True, [inner]) if inner_ok else (False, None)
+    if origin in _MAPPING_ORIGINS:
+        if len(args) != 2:
+            return False, None
+        key_ok, key = _generic_value_for_type(args[0], depth)
+        val_ok, val = _generic_value_for_type(args[1], depth)
+        return (True, {key: val}) if key_ok and val_ok else (False, None)
 
-    if "Optional" in s or s == "None" or "NoneType" in s:
-        return True, None
-    if "List" in s or "list" in s:
-        return True, []
-    if "Dict" in s or "dict" in s:
-        return True, {}
-    if "Tuple" in s or "tuple" in s:
-        return True, ()
+    if isinstance(tp, type) and dataclasses.is_dataclass(tp):
+        if depth >= _MAX_NESTING:
+            return False, None
+        try:
+            return True, tp(**_required_kwargs(tp, depth + 1))
+        except Exception:  # noqa: BLE001 - its own validation refused the placeholders
+            return False, None
+
+    # unresolved annotation, still a string. Match whole names: "int" must not
+    # fire on "<class '...internal_flow.Route'>".
+    s = str(tp)
+    names = {part.strip("'\"") for part in re.split(r"[\[\],| ]+", s) if part}
     if "Callable" in s:
         return True, (lambda *a, **k: None)
     if "ndarray" in s:
         return True, np.zeros(3)
     if "Tensor" in s:
         return True, torch.zeros(3)
-    if "pathlib.Path" in s or s == "Path":
+    if "pathlib.Path" in s or s.strip("'\"") == "Path":
         return True, _Path(".")
     if "DataFrame" in s:
         import pandas as pd
+
         return True, pd.DataFrame()
-    if s in ("typing.Any", "Any"):
+    if "Any" in names:
+        # no information at all: a None placeholder is right for an optional
+        # slot and wrong for a required one (MCDropoutHead(model=None) dies on
+        # ``.modules()``). The sweep skips rather than guesses.
+        return False, None
+    if "None" in names or "NoneType" in names:
         return True, None
-    if "int" in s:
+    if "List" in names or "list" in names or "Sequence" in names or "Iterable" in names:
+        return True, []
+    if "Dict" in names or "dict" in names or "Mapping" in names:
+        return True, {}
+    if "Tuple" in names or "tuple" in names:
+        return True, ()
+    if "int" in names:
         return True, 1
-    if "float" in s:
+    if "float" in names:
         return True, 1.0
-    if "bool" in s:
+    if "bool" in names:
         return True, True
-    if "str" in s:
+    if "str" in names:
         return True, "test"
 
     return False, None
@@ -3160,21 +3260,13 @@ def test_breadth_dataclass_construction(pkg_name, mod_name, cls_name):
     mod = importlib.import_module(mod_name)
     klass = getattr(mod, cls_name)
 
-    kwargs = {}
-    for f in dataclasses.fields(klass):
-        if not f.init:
-            continue
-        if f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING:  # type: ignore[misc]
-            continue
-        ok, val = _generic_value_for_type(f.type)
-        if not ok:
-            pytest.skip(
-                f"{cls_name}.{f.name} has type {f.type!r} with no plausible "
-                f"generic placeholder (needs a real domain object, not a "
-                f"synthetic stand-in) and no default -- this generic sweep "
-                f"cannot construct {cls_name} at all."
-            )
-        kwargs[f.name] = val
+    try:
+        kwargs = _required_kwargs(klass)
+    except _NoPlaceholder as miss:
+        pytest.skip(
+            f"{miss} (needs a real domain object, not a synthetic stand-in) and no "
+            f"default -- this generic sweep cannot construct {cls_name} at all."
+        )
 
     try:
         inst = klass(**kwargs)

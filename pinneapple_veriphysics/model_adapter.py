@@ -369,6 +369,9 @@ def from_xgboost(model: Any, *, input_names: Sequence[str], output_names: Sequen
         else:
             import xgboost as xgb
 
+            from pinneapple_core.runtime_env import check_openmp
+
+            check_openmp("xgboost prediction on this model")
             raw = model.predict(xgb.DMatrix(features))
         return np.asarray(raw, dtype=float).reshape(len(x), -1)
 

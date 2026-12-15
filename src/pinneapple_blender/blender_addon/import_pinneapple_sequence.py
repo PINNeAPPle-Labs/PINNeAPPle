@@ -71,13 +71,10 @@ def main():
         # not just in vertex-paint view mode.
         if obj.data.color_attributes:
             mat = bpy.data.materials.new(name=f"pinneapple_mat_{i:04d}")
-            # A material's node_tree (with a default Principled BSDF
-            # already wired up) exists on creation in current Blender --
-            # explicitly setting `use_nodes = True` is a no-op here and
-            # raises "expected to be removed in Blender 6.0"
-            # DeprecationWarning (confirmed against a real Blender 5.2.1
-            # install), so it's dropped rather than kept for an
-            # already-true default.
+            # Blender 4.x creates materials without a node tree; 5.x
+            # enables nodes by default and deprecates setting use_nodes.
+            if mat.node_tree is None:
+                mat.use_nodes = True
             bsdf = mat.node_tree.nodes.get("Principled BSDF")
             attr_node = mat.node_tree.nodes.new("ShaderNodeVertexColor")
             attr_node.layer_name = obj.data.color_attributes[0].name

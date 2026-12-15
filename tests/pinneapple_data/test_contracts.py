@@ -204,7 +204,7 @@ def test_parameter_space_from_parameter_table(tmp_path):
 
 
 def test_committed_json_schemas_are_current(tmp_path):
-    committed = Path(__file__).resolve().parents[2] / "pinneapple_data" / "contracts" / "schemas"
+    committed = Path(__file__).resolve().parents[2] / "src" / "pinneapple_data" / "contracts" / "schemas"
     export_schemas(tmp_path)
     for kind in json_schemas():
         fresh = json.loads((tmp_path / f"{kind}.schema.json").read_text())

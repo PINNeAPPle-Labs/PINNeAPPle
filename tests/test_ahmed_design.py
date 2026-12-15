@@ -50,7 +50,7 @@ def test_the_node_is_in_the_ahmed_flow():
 
     from pinneapple_flow.registry import REGISTRY
     assert "study.design" in REGISTRY.types()
-    d = json.loads((Path(__file__).resolve().parents[1] / "pinneapple_flow" / "flows" /
+    d = json.loads((Path(__file__).resolve().parents[1] / "src" / "pinneapple_flow" / "flows" /
                     "ahmed_body_end_to_end.json").read_text())
     assert any(n["type"] == "study.design" for n in d["nodes"])
     assert any(e["source"] == "cfd" and e["target"] == "design" for e in d["edges"])

@@ -275,7 +275,7 @@ def _code_stamp() -> float:
     built before it. The airfoil and the exchanger went on showing a blank stage after the faces were oriented.
     """
     here = Path(__file__).resolve()
-    studio = here.parent.parent / "pinneapple_tools" / "visualization" / "studio"
+    studio = here.parent.parent / "src" / "pinneapple_tools" / "visualization" / "studio"
     files = [here, studio / "web.py", studio / "scene.py"]
     return max((p.stat().st_mtime for p in files if p.is_file()), default=0.0)
 

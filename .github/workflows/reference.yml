@@ -17,7 +17,7 @@ on:
     paths:
       - "scripts/reference/**"
       - "docs/org/reference/**"
-      - "pinneapple_*/**"
+      - "src/pinneapple_*/**"
       - ".github/workflows/reference.yml"
   schedule:
     - cron: "0 6 * * 1"      # Mondays 06:00 UTC: refresh the recorded example outputs
@@ -74,7 +74,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           changed=$(git diff --name-only "$BASE"...HEAD)
-          echo "$changed" | sed -n 's#^\(pinneapple_[a-z_]*\)/.*#\1#p' | sort -u > /tmp/touched.txt
+          echo "$changed" | sed -n 's#^src/\(pinneapple_[a-z_]*\)/.*#\1#p' | sort -u > /tmp/touched.txt
           echo "$changed" | grep -q '^scripts/reference/content.py$' && echo "__content__" >> /tmp/touched.txt
           packages=$(grep -v '^__content__$' /tmp/touched.txt | tr '\n' ' ')
           if grep -qx '__content__' /tmp/touched.txt; then packages=""; fi   # content.py: run them all

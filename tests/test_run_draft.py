@@ -116,7 +116,7 @@ def test_flow_node_bundled_flow_and_capability():
     from pinneapple_flow.planner.extensions import match
     from pinneapple_flow.registry import REGISTRY
     assert REGISTRY.get("problemdesign.run_draft") is not None
-    doc = json.loads((Path(__file__).resolve().parents[1] / "pinneapple_flow" / "flows" /
+    doc = json.loads((Path(__file__).resolve().parents[1] / "src" / "pinneapple_flow" / "flows" /
                       "run_drafted_model.json").read_text())
     assert [n["type"] for n in doc["nodes"]][0] == "problemdesign.run_draft"
     for text in ("rodar o modelo proposto pelo formulate", "run the drafted model as a job"):

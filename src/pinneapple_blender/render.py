@@ -38,7 +38,7 @@ def build_scene(
     RuntimeError
         If the Blender subprocess itself fails.
     """
-    args = [blender_executable, "--background", "--python", _ADDON_SCRIPT, "--", ply_dir]
+    args = [blender_executable, "--background", "--python-exit-code", "1", "--python", _ADDON_SCRIPT, "--", ply_dir]
     if output_blend:
         args.append(output_blend)
 
@@ -56,4 +56,6 @@ def build_scene(
             f"Blender scene build failed (exit code {proc.returncode}).\n"
             f"--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}"
         )
+    if output_blend and not os.path.isfile(output_blend):
+        raise RuntimeError(f"Blender did not write the requested scene: {output_blend}")
     return output_blend or ply_dir

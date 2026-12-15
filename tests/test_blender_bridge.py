@@ -46,7 +46,7 @@ import pytest
 from pinneapple_blender.export import _colormap, export_scene, export_trajectory
 from pinneapple_blender.render import build_scene
 
-_ADDON_SCRIPT = Path(__file__).resolve().parent.parent / "pinneapple_blender" / "blender_addon" / "import_pinneapple_sequence.py"
+_ADDON_SCRIPT = Path(__file__).resolve().parent.parent / "src" / "pinneapple_blender" / "blender_addon" / "import_pinneapple_sequence.py"
 
 
 # ---------------------------------------------------------------------------
@@ -132,13 +132,15 @@ def _list_scene_objects(blend_path: str) -> list:
 import bpy, sys
 bpy.ops.wm.open_mainfile(filepath={blend_path!r})
 for o in bpy.context.scene.objects:
+    if o.type == "MESH" and o.data.color_attributes:
+        assert o.data.materials and o.data.materials[0].node_tree is not None
     print("OBJ", o.name, o.type, o.hide_viewport, o.hide_render)
 """
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
         f.write(script)
         script_path = f.name
     proc = subprocess.run(
-        ["blender", "--background", "--python", script_path],
+        ["blender", "--background", "--python-exit-code", "1", "--python", script_path],
         capture_output=True, text=True, timeout=60,
     )
     assert proc.returncode == 0, proc.stderr
@@ -222,7 +224,7 @@ print("KEYFRAME_CHECK_OK")
         f.write(script)
         script_path = f.name
     proc = subprocess.run(
-        ["blender", "--background", "--python", script_path],
+        ["blender", "--background", "--python-exit-code", "1", "--python", script_path],
         capture_output=True, text=True, timeout=60,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -238,3 +240,13 @@ def test_render_sequence_missing_blender_executable_raises_filenotfounderror(tmp
 
     with pytest.raises(FileNotFoundError):
         build_scene(str(ply_dir), blender_executable="definitely_not_a_real_executable_xyz")
+
+
+def test_build_scene_rejects_missing_output_even_after_zero_exit(tmp_path, monkeypatch):
+    def pretend_success(args, **kwargs):
+        assert "--python-exit-code" in args
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", pretend_success)
+    with pytest.raises(RuntimeError, match="did not write"):
+        build_scene(str(tmp_path), output_blend=str(tmp_path / "missing.blend"))

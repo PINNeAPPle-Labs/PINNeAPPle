@@ -132,7 +132,7 @@ def test_the_flows_are_bundled_and_the_planner_proposes_them():
     from pinneapple_flow.planner.extensions import match
     from pinneapple_flow.registry import REGISTRY
     assert "reactor.design" in REGISTRY.types()
-    root = Path(__file__).resolve().parents[1] / "pinneapple_flow" / "flows"
+    root = Path(__file__).resolve().parents[1] / "src" / "pinneapple_flow" / "flows"
     for name in ("reactor_sizing_packed_bed", "reactor_sizing_cstr"):
         d = json.loads((root / f"{name}.json").read_text())
         assert d["nodes"][0]["type"] == "reactor.design"

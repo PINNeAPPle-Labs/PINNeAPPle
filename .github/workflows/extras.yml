@@ -4,9 +4,9 @@ name: Install extras
 on:
   push:
     branches: ["main"]
-    paths: ["pyproject.toml", "pinneapple/__init__.py", ".github/workflows/extras.yml"]
+    paths: ["pyproject.toml", "src/pinneapple/__init__.py", ".github/workflows/extras.yml"]
   pull_request:
-    paths: ["pyproject.toml", "pinneapple/__init__.py", ".github/workflows/extras.yml"]
+    paths: ["pyproject.toml", "src/pinneapple/__init__.py", ".github/workflows/extras.yml"]
   workflow_dispatch:
 
 jobs:

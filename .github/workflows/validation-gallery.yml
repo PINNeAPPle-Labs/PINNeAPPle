@@ -5,12 +5,12 @@ name: Validation gallery
 on:
   push:
     branches: ["main"]
-    paths: ["examples/validation/**", "pinneapple_analysis/validation/**", "pinneapple_neural/**",
-            "pinneapple_simulation/numerical_solvers/**", "pinneapple_data/audit.py",
+    paths: ["examples/validation/**", "src/pinneapple_analysis/validation/**", "src/pinneapple_neural/**",
+            "src/pinneapple_simulation/numerical_solvers/**", "src/pinneapple_data/audit.py",
             "tests/test_validation_gallery.py", ".github/workflows/validation-gallery.yml"]
   pull_request:
-    paths: ["examples/validation/**", "pinneapple_analysis/validation/**", "pinneapple_neural/**",
-            "pinneapple_simulation/numerical_solvers/**", "pinneapple_data/audit.py",
+    paths: ["examples/validation/**", "src/pinneapple_analysis/validation/**", "src/pinneapple_neural/**",
+            "src/pinneapple_simulation/numerical_solvers/**", "src/pinneapple_data/audit.py",
             "tests/test_validation_gallery.py", ".github/workflows/validation-gallery.yml"]
   workflow_dispatch:
 

@@ -1,0 +1,1 @@
+Keep interactive PINNeAPPle discovery focused on the 45 advertised names via `dir(pp)`, even after opening advanced modules. Discover legacy eager and lazy exports through `pp.advanced`; explicit old imports and the ten-step physics workflow remain unchanged.

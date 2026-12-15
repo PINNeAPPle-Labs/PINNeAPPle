@@ -1,6 +1,6 @@
 name: CalculiX image (multi-platform, real ccx case)
 
-# Builds pinneapple_simulation/external_solvers/calculix/Dockerfile for both architectures the project runs on and runs
+# Builds src/pinneapple_simulation/external_solvers/calculix/Dockerfile for both architectures the project runs on and runs
 # a real CalculiX case inside each image (a C3D20R cantilever whose tip deflection Timoshenko's theory fixes to 1 %).
 # This is roadmap item F3: an image nobody runs is a file, not a solver.
 #
@@ -13,12 +13,12 @@ name: CalculiX image (multi-platform, real ccx case)
 on:
   push:
     paths:
-      - "pinneapple_simulation/external_solvers/calculix/**"
+      - "src/pinneapple_simulation/external_solvers/calculix/**"
       - "scripts/calculix_docker_smoke.py"
       - ".github/workflows/calculix-image.yml"
   pull_request:
     paths:
-      - "pinneapple_simulation/external_solvers/calculix/**"
+      - "src/pinneapple_simulation/external_solvers/calculix/**"
       - "scripts/calculix_docker_smoke.py"
       - ".github/workflows/calculix-image.yml"
   schedule:

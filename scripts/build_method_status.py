@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 def _load_methods():
-    """pinneapple_catalog/methods.py on its own: the package __init__ pulls in torch, the catalog needs nothing."""
+    """src/pinneapple_catalog/methods.py on its own: the package __init__ pulls in torch, the catalog needs nothing."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("_catalog_methods", os.path.join(ROOT, "pinneapple_catalog", "methods.py"))
     mod = importlib.util.module_from_spec(spec)

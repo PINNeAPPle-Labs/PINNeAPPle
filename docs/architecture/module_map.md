@@ -83,11 +83,10 @@ PINNeAPPle
 
 ## What the folders are, and what they are not
 
-They are the map, not the disk. The packages still live side by side at the repository root — merging them physically
+They are the logical map. The packages now live side by side under `src/`, not at the repository root — merging individual packages
 is the second step of [the package surface proposal](package_surface_proposal.md), because 400-odd import sites depend
 on the names as they are, and the front door ([`pp.__all__`](public_namespace.md), 45 names) already carries the
-organisation a reader meets first. Moving files would rename import paths for everybody; drawing the folders costs
-nothing and can be undone.
+organisation a reader meets first. The source directory is stripped by the build, so moving files there preserves import paths.
 
 Two rows are directories rather than importable modules: `pinneapple_app` (the app's Dockerfiles and backend) and
 `pinneapple_integrations` (one package per integrated tool). They are in the map because they are in the repository.

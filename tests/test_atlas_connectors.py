@@ -23,8 +23,8 @@ def test_crossref_and_github_normalization():
 
 def test_inventory_never_asserts_implementation():
     client = PublicMetadataClient(fetch=lambda url: {"truncated": False, "tree": [
-        {"path": "pinneapple_neural/__init__.py", "type": "blob"},
-        {"path": "pinneapple_neural/model.py", "type": "blob"},
+        {"path": "src/pinneapple_neural/__init__.py", "type": "blob"},
+        {"path": "src/pinneapple_neural/model.py", "type": "blob"},
         {"path": "docs/readme.md", "type": "blob"}]})
     inventory = client.github_inventory()
     candidates = discover_candidates(inventory)

@@ -32,7 +32,7 @@ MIN_SEPARATION = 0.10
 # ---------------------------------------------------------------------------
 
 def test_theme_file_is_the_one_the_module_reads():
-    on_disk = json.loads((ROOT / "pinneapple_tools/visualization/theme.json").read_text(encoding="utf-8"))
+    on_disk = json.loads((ROOT / "src/pinneapple_tools/visualization/theme.json").read_text(encoding="utf-8"))
     assert theme.theme() == on_disk
     assert theme.THEME_PATH.name == "theme.json"
 
@@ -153,7 +153,7 @@ def test_the_apps_stylesheet_is_imported_where_the_apps_look_for_it():
 
 def test_the_studio_core_has_no_palette_of_its_own():
     """The scales are read from theme.js; a literal stop table here would be the second palette the issue forbids."""
-    core = (ROOT / "pinneapple_tools/visualization/studio/web/studio-core.js").read_text(encoding="utf-8")
+    core = (ROOT / "src/pinneapple_tools/visualization/studio/web/studio-core.js").read_text(encoding="utf-8")
     assert 'from "./theme.js"' in core
     literal = re.findall(r"export const (?:JET|COOLWARM|BWR|RDBU|MAGMA|ERR) = \[\[", core)
     assert literal == []

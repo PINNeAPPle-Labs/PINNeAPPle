@@ -13,16 +13,16 @@ on:
     branches: ["main"]
     paths:
       - "pyproject.toml"
-      - "pinneapple_neural/_licencas.py"
-      - "pinneapple_neural/architectures/neural_operators/noether_bridge.py"
+      - "src/pinneapple_neural/_licencas.py"
+      - "src/pinneapple_neural/architectures/neural_operators/noether_bridge.py"
       - "tests/test_noether_pin.py"
       - "tests/test_noether_research_only.py"
       - ".github/workflows/noether.yml"
   pull_request:
     paths:
       - "pyproject.toml"
-      - "pinneapple_neural/_licencas.py"
-      - "pinneapple_neural/architectures/neural_operators/noether_bridge.py"
+      - "src/pinneapple_neural/_licencas.py"
+      - "src/pinneapple_neural/architectures/neural_operators/noether_bridge.py"
       - "tests/test_noether_pin.py"
       - "tests/test_noether_research_only.py"
       - ".github/workflows/noether.yml"

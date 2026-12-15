@@ -164,7 +164,7 @@ def test_build_on_the_embedded_flow_studio_canvas(servers, context):
     import base64
     import json
     hub_url, _ = servers
-    flow = json.loads((ROOT / "pinneapple_flow" / "flows" / "antenna_vivaldi_limits.json").read_text())
+    flow = json.loads((ROOT / "src" / "pinneapple_flow" / "flows" / "antenna_vivaldi_limits.json").read_text())
     b64 = base64.urlsafe_b64encode(json.dumps(flow).encode()).decode().rstrip("=")
     pg = context.new_page()
     pg.goto(f"{hub_url}/create?mode=canvas&flow={b64}")

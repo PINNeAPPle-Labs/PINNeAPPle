@@ -59,7 +59,7 @@ _skip_no_kafka = pytest.mark.skipif(
 def test_mqtt_stream_receives_a_real_published_message():
     import paho.mqtt.client as mqtt
 
-    topic = "pinneapple/test/sensor1"
+    topic = "src/pinneapple/test/sensor1"
     q: queue.Queue = queue.Queue()
     stream = MQTTStream(_MQTT_HOST, topic, "sensor1", ["u", "v"], port=_MQTT_PORT)
     stream.start(q)
@@ -90,7 +90,7 @@ def test_mqtt_stream_ignores_malformed_payload_without_crashing():
     must still arrive."""
     import paho.mqtt.client as mqtt
 
-    topic = "pinneapple/test/sensor_malformed"
+    topic = "src/pinneapple/test/sensor_malformed"
     q: queue.Queue = queue.Queue()
     stream = MQTTStream(_MQTT_HOST, topic, "sensor_malformed", ["u"], port=_MQTT_PORT)
     stream.start(q)

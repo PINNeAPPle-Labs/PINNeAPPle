@@ -45,7 +45,7 @@ def _groups(tree: str) -> dict[str, list[str]]:
 
 
 def _packages() -> set[str]:
-    """Every ``pinneapple*`` directory at the root -- the thing a reader sees in the repository listing.
+    """Every ``pinneapple*`` directory under src/ -- the thing a reader sees in the repository listing.
 
     Two of them are not importable modules on their own: ``pinneapple_app`` holds the app's Dockerfiles and
     backend, and ``pinneapple_integrations`` holds one package per integrated tool. They are still rows of the map,
@@ -53,7 +53,7 @@ def _packages() -> set[str]:
     """
     return {
         path.name
-        for path in REPO.iterdir()
+        for path in (REPO / "src").iterdir()
         if path.is_dir() and path.name.startswith("pinneapple")
     }
 
@@ -92,3 +92,8 @@ def test_the_aliases_are_stated_rather_than_drawn_as_peers():
     note = (REPO / "docs" / "architecture" / "module_map.md").read_text(encoding="utf-8")
     for alias in ALIASES:
         assert alias in note, f"{alias} is not mentioned anywhere in the map document"
+
+
+def test_all_library_directories_are_under_src():
+    assert not any(p.is_dir() and p.name.startswith("pinneapple") for p in REPO.iterdir())
+    assert (REPO / "src" / "pinneapple" / "__init__.py").is_file()

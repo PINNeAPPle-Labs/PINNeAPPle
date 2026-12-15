@@ -1,6 +1,6 @@
 name: Publish zoo to the Hugging Face Hub
 
-# Uploads every model and dataset of pinneapple_hub/zoo/manifest.json to huggingface.co/PINNeAPPle-Labs (one repo per
+# Uploads every model and dataset of src/pinneapple_hub/zoo/manifest.json to huggingface.co/PINNeAPPle-Labs (one repo per
 # item, tagged with its revision) and the demo Space PINNeAPPle-Labs/zoo-demo (static), then checks what the Hub serves:
 # - datasets: the npz files of the manifest plus their Parquet copies (pinneapple_hub.zoo.parquet) and a card whose
 #   YAML (configs, dataset_info) the dataset viewer reads; Hub-only datasets that are not staged are converted from
@@ -17,7 +17,7 @@ name: Publish zoo to the Hugging Face Hub
 # publishing code; run it by hand (workflow_dispatch) to republish, e.g. with tags=false to try a branch without
 # creating the revision tags.
 # The second job publishes the geometry library (pp.geometries): it rebuilds every file of both levels of detail,
-# checks each against pinneapple_design/geometry_library/manifest.json, uploads them to the dataset
+# checks each against src/pinneapple_design/geometry_library/manifest.json, uploads them to the dataset
 # PINNeAPPle-Labs/geometry-library and verifies the published files by anonymous download.
 
 on:
@@ -44,17 +44,17 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "pinneapple_hub/zoo/manifest.json"
-      - "pinneapple_hub/zoo/assets/**"
-      - "pinneapple_hub/zoo/parquet.py"
-      - "pinneapple_hub/zoo/hub_cards.py"
-      - "pinneapple_hub/zoo/publish.py"
-      - "pinneapple_hub/zoo/demo.py"
-      - "pinneapple_hub/zoo/export.py"
+      - "src/pinneapple_hub/zoo/manifest.json"
+      - "src/pinneapple_hub/zoo/assets/**"
+      - "src/pinneapple_hub/zoo/parquet.py"
+      - "src/pinneapple_hub/zoo/hub_cards.py"
+      - "src/pinneapple_hub/zoo/publish.py"
+      - "src/pinneapple_hub/zoo/demo.py"
+      - "src/pinneapple_hub/zoo/export.py"
       - "apps/zoo_space/**"
       - "scripts/zoo/publish_to_hub.py"
       - ".github/workflows/publish-zoo.yml"
-      - "pinneapple_design/geometry_library/**"
+      - "src/pinneapple_design/geometry_library/**"
       - "data/geometries/**"
       - "scripts/geometry_library.py"
 
@@ -113,12 +113,12 @@ jobs:
       - name: Verify the dataset viewer (datasets-server is-valid, splits, first-rows of every split)
         if: ${{ !cancelled() && env.HAS_TOKEN == 'true' }}
         run: |
-          DATASETS=$(python -c "import json,os; m=json.load(open('pinneapple_hub/zoo/manifest.json')); o=os.environ.get('ONLY','').split(); print(' '.join(n for n in m['datasets'] if not o or n in o))")
+          DATASETS=$(python -c "import json,os; m=json.load(open('src/pinneapple_hub/zoo/manifest.json')); o=os.environ.get('ONLY','').split(); print(' '.join(n for n in m['datasets'] if not o or n in o))")
           if [ -n "$DATASETS" ]; then python scripts/zoo/publish_to_hub.py --verify-viewer --only $DATASETS; fi
       - name: Verify every model as downloaded anonymously (card metrics, example, safetensors, ONNX, How to use)
         if: ${{ !cancelled() && env.HAS_TOKEN == 'true' && env.NO_TAGS == '' }}
         run: |
-          MODELS=$(python -c "import json,os; m=json.load(open('pinneapple_hub/zoo/manifest.json')); o=os.environ.get('ONLY','').split(); print(' '.join(n for n in m['models'] if not o or n in o))")
+          MODELS=$(python -c "import json,os; m=json.load(open('src/pinneapple_hub/zoo/manifest.json')); o=os.environ.get('ONLY','').split(); print(' '.join(n for n in m['models'] if not o or n in o))")
           if [ -n "$MODELS" ]; then python scripts/zoo/publish_to_hub.py --verify-models --only $MODELS; fi
       - name: Verify the demo Space runs and serves its page and data
         if: ${{ !cancelled() && env.HAS_TOKEN == 'true' && steps.space.outcome == 'success' }}

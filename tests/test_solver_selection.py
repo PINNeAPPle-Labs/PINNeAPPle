@@ -302,6 +302,6 @@ def test_every_family_maps_to_a_module_that_exists():
 
     from pinneapple_physics.solver_selection import _MODULES
 
-    root = Path(__file__).resolve().parent.parent / "pinneapple_simulation" / "numerical_solvers"
+    root = Path(__file__).resolve().parent.parent / "src" / "pinneapple_simulation" / "numerical_solvers"
     missing = [module for module in _MODULES.values() if not (root / module).is_file()]
     assert missing == [], f"the family map names modules that are not there: {missing}"

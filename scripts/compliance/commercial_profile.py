@@ -75,7 +75,7 @@ def check_components(profile: dict[str, Any]) -> list[str]:
 def top_level_imports(root: Path, forbidden: list[str]) -> list[dict[str, Any]]:
     """Every module-level import of a forbidden package in library code and scripts."""
     violations: list[dict[str, Any]] = []
-    targets: list[Path] = [p for p in sorted(root.glob("pinneapple_*")) if p.is_dir()]
+    targets: list[Path] = [p for p in sorted((root / "src").glob("pinneapple_*")) if p.is_dir()]
     for name in ("scripts", "tools", "apps"):
         p = root / name
         if p.is_dir():
@@ -134,7 +134,7 @@ def check_pins(profile: dict[str, Any], root: Path) -> list[str]:
             if needle not in text:
                 problems.append(f"component {c['id']}: git pin {needle} not found in pyproject.toml")
         if "version" in pin and c["id"] == "emmiai-noether":
-            text = (root / "pinneapple_neural" / "_licencas.py").read_text(encoding="utf-8")
+            text = (root / "src" / "pinneapple_neural" / "_licencas.py").read_text(encoding="utf-8")
             if f'"{pin["version"]}"' not in text:
                 problems.append(f"component {c['id']}: version {pin['version']} not in _licencas.py")
     return problems
@@ -230,7 +230,7 @@ def runtime_probe(root: Path = ROOT, python: str | None = None) -> dict[str, Any
 
 def solver_interfaces(root: Path = ROOT) -> list[dict[str, Any]]:
     """External-solver backends and their declared licence requirement (AST, no import)."""
-    path = root / "pinneapple_simulation" / "external_solvers" / "backends.py"
+    path = root / "src" / "pinneapple_simulation" / "external_solvers" / "backends.py"
     out: list[dict[str, Any]] = []
     if not path.is_file():
         return out

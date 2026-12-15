@@ -34,7 +34,7 @@ from pinneapple_flow.nodes import analysis_cards
 from pinneapple_flow.registry import REGISTRY
 from pinneapple_flow.runtime import NodeContext, NotRun, run
 
-FLOW = "pinneapple_flow/flows/analysis_chain.json"
+FLOW = "src/pinneapple_flow/flows/analysis_chain.json"
 
 
 @pytest.fixture

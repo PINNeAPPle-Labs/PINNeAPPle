@@ -366,7 +366,7 @@ request conflict on the next merge):
 Run the command to see one locally (and `build` again after changing a Hub source: the cached index is not refreshed
 on its own). What is committed are the measurements they are built from: the Hub's recorded snippet runs, one file per
 item in `data/web/hub/snippet_runs/` (`python -m pinneapple_hub.library run --stale` records new or changed snippets),
-and the flow runs in `pinneapple_flow/flows/examples/measured.json`. The `generated` job of
+and the flow runs in `src/pinneapple_flow/flows/examples/measured.json`. The `generated` job of
 `.github/workflows/tests.yml` builds all three from a fresh clone and fails when a snippet has no passing run of its
 current code, a module has neither a flow node nor a reason, an example folder has neither a flow nor a reason, or the
 docs site does not build.

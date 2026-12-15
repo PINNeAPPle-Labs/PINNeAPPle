@@ -59,7 +59,8 @@ The signal this buys is the one the feedback is about: the front page cannot lie
 
 **Done, 2026-12-15:** `pp.__all__` is 45 names, `pp.advanced` forwards all 99 submodule aliases to the
 same objects (`pp.advanced.cfd is pp.cfd`), nothing was removed from `pp`, and `tests/test_front_door.py`
-freezes the list so it cannot grow back by accident. Phase 2 below is untouched.
+freezes the list so it cannot grow back by accident. The runtime discovery view (`dir(pp)`) is now also constrained to the front door;
+`pp.advanced.attributes()` includes the eager legacy exports as well as lazy objects. Physical source grouping under `src/` keeps the import paths intact; the more invasive package mergers below remain a separate proposal.
 
 ### Phase 2 — 52 distributions become 12 (weeks, mechanical, with shims)
 

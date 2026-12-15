@@ -259,7 +259,7 @@ def test_worldmodel_does_not_import_problemdesign():
     Checked on the AST, so a mention in a docstring or comment (or a stale .pyc) is not a false alarm."""
     import ast
 
-    root = Path(__file__).resolve().parents[1] / "pinneapple_worldmodel"
+    root = Path(__file__).resolve().parents[1] / "src" / "pinneapple_worldmodel"
     offenders = []
     for path in sorted(root.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):

@@ -320,6 +320,8 @@ ERA5 comes from the public WeatherBench2 bucket, no account needed. To finish tr
 
 ## Module map
 
+The Python source lives in [`src/`](src/). Install with `pip install -e .` from a checkout; the existing `import pinneapple as pp` and `pinneapple_*` imports are unchanged.
+
 Nine folders, each holding several modules, so the tree says what belongs with what before it says how many
 packages there are. The same tree, with the rules behind the grouping, is
 [docs/architecture/module_map.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/architecture/module_map.md),

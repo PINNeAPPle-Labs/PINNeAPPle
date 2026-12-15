@@ -97,7 +97,7 @@ def test_star_import_yields_exactly_the_front_door():
 
 def test_advanced_forwards_the_parents_own_tables():
     assert pp.advanced.namespaces() == sorted(pp._SUBMODULES)
-    assert pp.advanced.attributes() == sorted(pp._LAZY_ATTRS)
+    assert pp.advanced.attributes() == sorted(set(pp._LAZY_ATTRS) | pp._EAGER_ATTRS)
 
 
 def test_advanced_keeps_every_alias_reachable():
@@ -118,3 +118,22 @@ def test_dir_of_advanced_lists_what_it_forwards():
     listed = set(dir(pp.advanced))
     assert set(pp._SUBMODULES) <= listed
     assert set(pp._LAZY_ATTRS) <= listed
+
+
+def test_interactive_discovery_stays_small_after_opening_advanced_modules():
+    visible = set(pp.__all__) - {"__version__"}
+    assert {name for name in dir(pp) if not name.startswith("_")} == visible
+    # Opening a lazy module caches it in pp.__dict__. It must not grow the front door.
+    assert pp.advanced.train is pp.train
+    assert pp.advanced.Trainer is pp.Trainer
+    assert {name for name in dir(pp) if not name.startswith("_")} == visible
+
+
+def test_eager_legacy_exports_remain_reachable():
+    from pinneapple import Trainer, build_digital_twin
+    assert Trainer is pp.advanced.Trainer is pp.Trainer
+    assert build_digital_twin is pp.advanced.build_digital_twin is pp.build_digital_twin
+    for name in pp._EAGER_ATTRS:
+        assert getattr(pp.advanced, name) is getattr(pp, name), name
+    assert pp._EAGER_ATTRS <= set(dir(pp.advanced))
+    assert {"namespaces", "attributes"} <= set(dir(pp.advanced))

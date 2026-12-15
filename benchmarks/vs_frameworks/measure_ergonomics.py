@@ -56,7 +56,7 @@ def source_tree_mb() -> float:
     package directories in the checkout (without ``__pycache__``) is used instead (what a wheel would carry)."""
     root = HERE.parents[1]
     total = 0
-    for pkg in root.glob("pinneapple*"):
+    for pkg in (root / "src").glob("pinneapple*"):
         if pkg.is_dir() and (pkg / "__init__.py").exists():
             total += sum(f.stat().st_size for f in pkg.rglob("*") if f.is_file() and "__pycache__" not in f.parts)
     return total / 1e6

@@ -79,7 +79,7 @@ def test_model_upload_checks_sha(client):
 
 def test_live_twin_over_mqtt_and_rest(client):
     r = client.post("/api/live/start", json={"speed": 600}).json()
-    assert r["broker_port"] and r["topic"] == "pinneapple/tank-1/sensors"
+    assert r["broker_port"] and r["topic"] == "src/pinneapple/tank-1/sensors"
     deadline = time.time() + 15
     while time.time() < deadline:
         st = client.get("/api/assets/tank-1/state").json()

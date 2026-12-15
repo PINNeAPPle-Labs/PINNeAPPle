@@ -538,65 +538,69 @@ Changelog = "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/CHANGELOG.m
 # Removed rather than shipping a broken command; re-add once
 # pinneapple_pdb/cli.py with a real main() exists.
 
+[tool.hatch.metadata]
+# The direct JAX-Fluids reference is an existing optional research extra.
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
 packages = [
   # ── core ──────────────────────────────────────────────────────────────────
-  "pinneapple",
-  "pinneapple_data",
-  "pinneapple_pdb",
-  "pinneapple_problemdesign",
-  "pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
-  "pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
-  "pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
+  "src/pinneapple",
+  "src/pinneapple_data",
+  "src/pinneapple_pdb",
+  "src/pinneapple_problemdesign",
+  "src/pinneapple_advisor",       # a problem in words -> the study pipeline it needs (plan JSON + process diagram)
+  "src/pinneapple_core",         # Field, Mesh, Domain, Geometry primitives (gradient/divergence/interpolate/integrate)
+  "src/pinneapple_stability",    # what is core and what is experimental (toward 1.0); no dependencies
 
   # ── mega-modules ──────────────────────────────────────────────────────────
   # Each includes its nested sub-modules automatically.
-  "pinneapple_physics",      # pde_environment + pinn_solver + symbolic_pde
-  "pinneapple_neural",       # architectures + trainer + predictor
-  "pinneapple_analysis",     # uncertainty + validation + inverse_problems
-  "pinneapple_adaptation",   # transfer_learning + meta_learning
-  "pinneapple_simulation",   # numerical_solvers + particle_dynamics + external_solvers
-  "pinneapple_systems",      # time_series + cosimulation + digital_twin
-  "pinneapple_design",       # geometry + design_optimizer
-  "pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
-  "pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
+  "src/pinneapple_physics",      # pde_environment + pinn_solver + symbolic_pde
+  "src/pinneapple_neural",       # architectures + trainer + predictor
+  "src/pinneapple_analysis",     # uncertainty + validation + inverse_problems
+  "src/pinneapple_adaptation",   # transfer_learning + meta_learning
+  "src/pinneapple_simulation",   # numerical_solvers + particle_dynamics + external_solvers
+  "src/pinneapple_systems",      # time_series + cosimulation + digital_twin
+  "src/pinneapple_design",       # geometry + design_optimizer
+  "src/pinneapple_tools",        # visualization + model_export + hpo_experiments + benchmark_suite + compute_backends
+  "src/pinneapple_pipeline",     # SurrogatePipeline: problem -> data -> model -> verification -> export (pp.SurrogatePipeline)
 
   # ── extended packages ─────────────────────────────────────────────────────
-  "pinneapple_worldmodel",
-  "pinneapple_quantum",
-  "pinneapple_registry",     # local artifact registry: models, datasets, experiments
-  "pinneapple_lab",          # experiment runner + database: runs, metrics, validation, datasets, catalogue
-  "pinneapple_orchestration", # optional Prefect-based pipeline layer (data gen, training, benchmark, publish, twin prep)
-  "pinneapple_hub",          # push_to_hub/from_pretrained model hub
-  "pinneapple_catalog",      # public datasets/models catalog with license gate + method references
-  "pinneapple_twin3d",       # 3D digital-twin scene export (glTF + fields + sensors) and web viewer
-  "pinneapple_llm",          # LLM-assisted pipeline drafting + physics guardrail
-  "pinneapple_decision",     # probabilistic decision layer (which experiment next; L0-debiased)
-  "pinneapple_blender",      # Blender export/render bridge
-  "pinneapple_perception",   # extract physics from images/video/audio
-  "pinneapple_security",     # integrity, signatures, provenance, audit trail, privacy/DP, model scanning, OT anomaly detection
-  "pinneapple_mcp",         # MCP server for coding agents (stdio; tools: solve, benchmark, trust card, catalog)
-  "pinneapple_check",       # physics linter for CI: pinneapple check (conservation, units, BCs, residual, OOD, regression, integrity)
-  "pinneapple_veriphysics",  # Decision Record, evidence report, applicability map, robustness and recommendation (verification layer)
-  "pinneapple_flow",         # engineering flows: typed node graphs, planner, runtime on pinneapple_core.workflows, Flow Studio
-  "pinneapple_reason",       # chain of whys: naive concept -> computed failure modes -> countermeasures -> verified design
-  "pinneapple_presets",      # industrial presets: engineering cases set up, solved, validated (pp.presets)
-  "pinneapple_industrial",   # Industrial Intelligence: process optimisation (#1836) and multiobjective design (#1840)
-  "pinneapple_science",      # science by area: experiments in 0-D to 3-D + time, and the atlas (pp.science)
-  "pinneapple_futures",      # speculative physics and engineering: what-if engine, plausibility, demonstrators
-  "pinneapple_autolab",      # Autonomous Physics Lab: mission -> plan of controlled library calls -> evidence
-  "pinneapple_query",        # Physics Query Engine: query(quantity, where, time, conditions, accuracy) with a planner
-  "pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
-  "pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
-  "pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
-  "pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
-  "pinneapple_estimators",   # one estimator contract: sklearn/torch/tabular behind fit/predict/save/load (#1950)
+  "src/pinneapple_worldmodel",
+  "src/pinneapple_quantum",
+  "src/pinneapple_registry",     # local artifact registry: models, datasets, experiments
+  "src/pinneapple_lab",          # experiment runner + database: runs, metrics, validation, datasets, catalogue
+  "src/pinneapple_orchestration", # optional Prefect-based pipeline layer (data gen, training, benchmark, publish, twin prep)
+  "src/pinneapple_hub",          # push_to_hub/from_pretrained model hub
+  "src/pinneapple_catalog",      # public datasets/models catalog with license gate + method references
+  "src/pinneapple_twin3d",       # 3D digital-twin scene export (glTF + fields + sensors) and web viewer
+  "src/pinneapple_llm",          # LLM-assisted pipeline drafting + physics guardrail
+  "src/pinneapple_decision",     # probabilistic decision layer (which experiment next; L0-debiased)
+  "src/pinneapple_blender",      # Blender export/render bridge
+  "src/pinneapple_perception",   # extract physics from images/video/audio
+  "src/pinneapple_security",     # integrity, signatures, provenance, audit trail, privacy/DP, model scanning, OT anomaly detection
+  "src/pinneapple_mcp",         # MCP server for coding agents (stdio; tools: solve, benchmark, trust card, catalog)
+  "src/pinneapple_check",       # physics linter for CI: pinneapple check (conservation, units, BCs, residual, OOD, regression, integrity)
+  "src/pinneapple_veriphysics",  # Decision Record, evidence report, applicability map, robustness and recommendation (verification layer)
+  "src/pinneapple_flow",         # engineering flows: typed node graphs, planner, runtime on pinneapple_core.workflows, Flow Studio
+  "src/pinneapple_reason",       # chain of whys: naive concept -> computed failure modes -> countermeasures -> verified design
+  "src/pinneapple_presets",      # industrial presets: engineering cases set up, solved, validated (pp.presets)
+  "src/pinneapple_industrial",   # Industrial Intelligence: process optimisation (#1836) and multiobjective design (#1840)
+  "src/pinneapple_science",      # science by area: experiments in 0-D to 3-D + time, and the atlas (pp.science)
+  "src/pinneapple_futures",      # speculative physics and engineering: what-if engine, plausibility, demonstrators
+  "src/pinneapple_autolab",      # Autonomous Physics Lab: mission -> plan of controlled library calls -> evidence
+  "src/pinneapple_query",        # Physics Query Engine: query(quantity, where, time, conditions, accuracy) with a planner
+  "src/pinneapple_condense",     # Adaptive Physics Condensation: repeated-block static condensation, reduced interfaces
+  "src/pinneapple_studio",       # PINNeAPPle Studio: every public symbol as a tool (catalog, forms, status), gallery, jobs
+  "src/pinneapple_plugins",      # third-party plugins: the entry-point contract, the loader and `pinneapple plugins` (no deps)
+  "src/pinneapple_intent",       # PINNeAPPle Intelligence: sentence -> typed study contract -> verified, replayable run
+  "src/pinneapple_estimators",   # one estimator contract: sklearn/torch/tabular behind fit/predict/save/load (#1950)
 
   # ── arena + compatibility shims ───────────────────────────────────────────
-  "pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
-  "pinneapple_models",    # shim → pinneapple_neural.architectures
-  "pinneapple_train",     # shim → pinneapple_neural.trainer
-  "pinneapple_solvers",   # shim → pinneapple_simulation.numerical_solvers
+  "src/pinneapple_arena",     # YAML/JSON-driven multi-model benchmark runner
+  "src/pinneapple_models",    # shim → pinneapple_neural.architectures
+  "src/pinneapple_train",     # shim → pinneapple_neural.trainer
+  "src/pinneapple_solvers",   # shim → pinneapple_simulation.numerical_solvers
 ]
 include = [
   "data/bundles/**/*",
@@ -614,55 +618,55 @@ include = [
 # wheel, plus the essential metadata files.
 [tool.hatch.build.targets.sdist]
 include = [
-  "pinneapple/**",
-  "pinneapple_data/**",
-  "pinneapple_pdb/**",
-  "pinneapple_problemdesign/**",
-  "pinneapple_estimators/**",
-  "pinneapple_advisor/**",
-  "pinneapple_pipeline/**",
-  "pinneapple_core/**",
-  "pinneapple_stability/**",
-  "pinneapple_plugins/**",
-  "pinneapple_physics/**",
-  "pinneapple_neural/**",
-  "pinneapple_analysis/**",
-  "pinneapple_adaptation/**",
-  "pinneapple_simulation/**",
-  "pinneapple_systems/**",
-  "pinneapple_design/**",
-  "pinneapple_tools/**",
-  "pinneapple_worldmodel/**",
-  "pinneapple_quantum/**",
-  "pinneapple_registry/**",
-  "pinneapple_lab/**",
-  "pinneapple_orchestration/**",
-  "pinneapple_hub/**",
-  "pinneapple_catalog/**",
-  "pinneapple_twin3d/**",
-  "pinneapple_llm/**",
-  "pinneapple_decision/**",
-  "pinneapple_mcp/**",
-  "pinneapple_blender/**",
-  "pinneapple_perception/**",
-  "pinneapple_security/**",
-  "pinneapple_check/**",
-  "pinneapple_veriphysics/**",
-  "pinneapple_flow/**",
-  "pinneapple_studio/**",
-  "pinneapple_reason/**",
-  "pinneapple_presets/**",
-  "pinneapple_industrial/**",
-  "pinneapple_science/**",
-  "pinneapple_futures/**",
-  "pinneapple_autolab/**",
-  "pinneapple_condense/**",
-  "pinneapple_query/**",
-  "pinneapple_intent/**",
-  "pinneapple_arena/**",
-  "pinneapple_models/**",
-  "pinneapple_train/**",
-  "pinneapple_solvers/**",
+  "src/pinneapple/**",
+  "src/pinneapple_data/**",
+  "src/pinneapple_pdb/**",
+  "src/pinneapple_problemdesign/**",
+  "src/pinneapple_estimators/**",
+  "src/pinneapple_advisor/**",
+  "src/pinneapple_pipeline/**",
+  "src/pinneapple_core/**",
+  "src/pinneapple_stability/**",
+  "src/pinneapple_plugins/**",
+  "src/pinneapple_physics/**",
+  "src/pinneapple_neural/**",
+  "src/pinneapple_analysis/**",
+  "src/pinneapple_adaptation/**",
+  "src/pinneapple_simulation/**",
+  "src/pinneapple_systems/**",
+  "src/pinneapple_design/**",
+  "src/pinneapple_tools/**",
+  "src/pinneapple_worldmodel/**",
+  "src/pinneapple_quantum/**",
+  "src/pinneapple_registry/**",
+  "src/pinneapple_lab/**",
+  "src/pinneapple_orchestration/**",
+  "src/pinneapple_hub/**",
+  "src/pinneapple_catalog/**",
+  "src/pinneapple_twin3d/**",
+  "src/pinneapple_llm/**",
+  "src/pinneapple_decision/**",
+  "src/pinneapple_mcp/**",
+  "src/pinneapple_blender/**",
+  "src/pinneapple_perception/**",
+  "src/pinneapple_security/**",
+  "src/pinneapple_check/**",
+  "src/pinneapple_veriphysics/**",
+  "src/pinneapple_flow/**",
+  "src/pinneapple_studio/**",
+  "src/pinneapple_reason/**",
+  "src/pinneapple_presets/**",
+  "src/pinneapple_industrial/**",
+  "src/pinneapple_science/**",
+  "src/pinneapple_futures/**",
+  "src/pinneapple_autolab/**",
+  "src/pinneapple_condense/**",
+  "src/pinneapple_query/**",
+  "src/pinneapple_intent/**",
+  "src/pinneapple_arena/**",
+  "src/pinneapple_models/**",
+  "src/pinneapple_train/**",
+  "src/pinneapple_solvers/**",
   "LICENSE",
   "NOTICE",
   "README.md",
@@ -681,7 +685,7 @@ exclude = [
   "/scripts",
   "/templates",
   "/data",
-  "/pinneapple_app",
+  "/src/pinneapple_app",
   "/.github",
   "/.gitignore",
   # a local virtual environment is not part of the source distribution (1.0.0 and 1.0.1 shipped it)

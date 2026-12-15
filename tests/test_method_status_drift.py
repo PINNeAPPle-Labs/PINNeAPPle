@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_method_status.py"
-STATUS = ROOT / "pinneapple_catalog" / "method_status.json"
+STATUS = ROOT / "src" / "pinneapple_catalog" / "method_status.json"
 
 
 def _script():

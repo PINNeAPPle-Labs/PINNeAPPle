@@ -164,7 +164,7 @@ def build_rover_dataset() -> dict:
 
 
 def build_single_wheel() -> dict:
-    src = ROOT / "pinneapple_simulation/terramechanics/data/single_wheel_tests.csv"
+    src = ROOT / "src/pinneapple_simulation/terramechanics/data/single_wheel_tests.csv"
     lines = [ln for ln in src.read_text().splitlines() if ln and not ln.startswith("#")]
     rows = list(csv.DictReader(lines))
     text = ("dataset", "wheel", "soil")
@@ -348,7 +348,7 @@ def _need(path: Path | None, flag: str) -> Path:
 
 def _version() -> str:
     import re
-    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "pinneapple/__init__.py").read_text()).group(1)
+    return re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "src/pinneapple/__init__.py").read_text()).group(1)
 
 
 if __name__ == "__main__":

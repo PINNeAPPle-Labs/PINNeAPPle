@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'scripts/*physics_foundation.py'
-      - 'pinneapple_physics/library.py'
+      - 'src/pinneapple_physics/library.py'
       - 'tests/pinneapple_physics/test_physics_library.py'
       - '.github/workflows/physics-foundation-f0.yml'
 permissions:

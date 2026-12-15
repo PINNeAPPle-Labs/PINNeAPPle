@@ -224,7 +224,7 @@ def test_flow_nodes_match_library_and_run(tmp_path):
     for t in ("reason.requirement", "reason.concept", "reason.verify", "reason.failure_mode", "reason.countermeasure",
               "reason.chain", "reason.report"):
         assert t in pf.REGISTRY
-    f = pf.Flow.load("pinneapple_flow/flows/reason_roof.json")
+    f = pf.Flow.load("src/pinneapple_flow/flows/reason_roof.json")
     r = pf.run(f, workdir=tmp_path)
     assert all(n["status"] == "done" for n in r.nodes.values()), {k: n.get("error") for k, n in r.nodes.items()}
     assert r.output("ch", "metrics")["status"] == "resolved"

@@ -232,7 +232,7 @@ jobs:
         continue-on-error: true
 
       # The package declares Python >= 3.10, but CI runs 3.11 and nothing checked the *declared*
-      # floor: `pinneapple_tools/reporting/datasheet.py` shipped an f-string with a backslash in it,
+      # floor: `src/pinneapple_tools/reporting/datasheet.py` shipped an f-string with a backslash in it,
       # legal from 3.12 only, and every import of that module failed on 3.10 and 3.11. Ruff parses
       # at the declared target version, so E9 here is the syntax gate for the floor. This step must
       # stay in front of the suite: a module that does not parse also breaks collection.

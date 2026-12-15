@@ -9,6 +9,6 @@ benchmarks
 docs
 tests
 projects
-pinneapple_app/frontend
+src/pinneapple_app/frontend
 apps/field_lab/_out
 apps/*/artifacts/dataset_*

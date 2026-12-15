@@ -74,11 +74,11 @@ def test_the_build_and_the_run_say_which_platform_they_mean(monkeypatch):
         seen.append(cmd)
         return P(1 if cmd[:3] == ["docker", "image", "inspect"] else 0)   # the image is missing, then builds
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
-    runner.build_for("linux/amd64", image="pinneapple/calculix:test")
+    runner.build_for("linux/amd64", image="src/pinneapple/calculix:test")
     assert seen[-1][:2] == ["docker", "build"] and "linux/amd64" in seen[-1]
-    assert runner.platform_tag("linux/amd64", "pinneapple/calculix:test") in seen[-1]
+    assert runner.platform_tag("linux/amd64", "src/pinneapple/calculix:test") in seen[-1]
     seen.clear()
-    runner.run_ccx(str(DOCKERFILE.parent), "job", backend="docker", image="pinneapple/calculix:test-arm64",
+    runner.run_ccx(str(DOCKERFILE.parent), "job", backend="docker", image="src/pinneapple/calculix:test-arm64",
                    platform="linux/arm64")
     assert seen[-1][:2] == ["docker", "run"] and "--platform" in seen[-1]
     assert seen[-1][seen[-1].index("--platform") + 1] == "linux/arm64"

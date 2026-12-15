@@ -41,7 +41,7 @@ def test_service_hardening(name):
     assert s.get("mem_limit"), name
 
 
-DOCKERFILES = sorted(ROOT.glob("apps/*/Dockerfile")) + [ROOT / "pinneapple_lab" / "deploy" / "Dockerfile"]
+DOCKERFILES = sorted(ROOT.glob("apps/*/Dockerfile")) + [ROOT / "src" / "pinneapple_lab" / "deploy" / "Dockerfile"]
 
 
 @pytest.mark.parametrize("path", DOCKERFILES, ids=lambda p: str(p.relative_to(ROOT)))

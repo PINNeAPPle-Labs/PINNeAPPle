@@ -1,0 +1,1 @@
+- Move the Python package directories under `src/` while preserving their installed import names; keep documentation, examples, notebooks and templates discoverable at the repository root.

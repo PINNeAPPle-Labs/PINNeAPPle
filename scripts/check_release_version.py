@@ -17,11 +17,11 @@ def versions(tag: str) -> dict[str, str]:
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     m_py = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
     m_cff = re.search(r'^version:\s*"?([^"\s]+)"?', citation, re.M)
-    init = (ROOT / "pinneapple" / "__init__.py").read_text(encoding="utf-8")
+    init = (ROOT / "src" / "pinneapple" / "__init__.py").read_text(encoding="utf-8")
     m_init = re.search(r'^__version__\s*=\s*"([^"]+)"', init, re.M)
     return {"tag": tag.lstrip("v"), "pyproject.toml": m_py.group(1) if m_py else "?",
             "CITATION.cff": m_cff.group(1) if m_cff else "?",
-            "pinneapple/__init__.py": m_init.group(1) if m_init else "?"}
+            "src/pinneapple/__init__.py": m_init.group(1) if m_init else "?"}
 
 
 def check(tag: str) -> list[str]:

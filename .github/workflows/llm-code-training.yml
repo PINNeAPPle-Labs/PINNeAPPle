@@ -3,7 +3,7 @@ name: LLM code-training offline checks
 on:
   pull_request:
     paths:
-      - "pinneapple_llm/**"
+      - "src/pinneapple_llm/**"
       - "tests/pinneapple_llm/**"
       - ".github/workflows/llm-code-training.yml"
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       - name: Run focused tests
         run: python -m pytest -q tests/pinneapple_llm/test_code_training.py tests/pinneapple_llm/test_verified_examples.py tests/pinneapple_llm/test_corpus_benchmark.py
       - name: Compile pipeline modules
-        run: python -m py_compile pinneapple_llm/code_training.py pinneapple_llm/verified_examples.py pinneapple_llm/finetune.py pinneapple_llm/corpus.py pinneapple_llm/benchmark.py
+        run: python -m py_compile src/pinneapple_llm/code_training.py src/pinneapple_llm/verified_examples.py src/pinneapple_llm/finetune.py src/pinneapple_llm/corpus.py src/pinneapple_llm/benchmark.py
       - name: Generate source dataset and validate manifest
         run: |
           python -m pinneapple_llm.code_training generate --root . --output-dir /tmp/pinneapple-llm-sft --package pinneapple_llm --validation-fraction 0.1

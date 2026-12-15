@@ -562,9 +562,9 @@ def test_comsol_is_out_of_scope_and_the_absence_is_explicit():
     with pytest.raises(KeyError) as excinfo:
         get_solver("comsol")
     assert "openfoam" in str(excinfo.value) and "solid-fem" in str(excinfo.value)   # it lists what does exist
-    assert "COMSOL" in (contract.__doc__ or "")
+    assert "commercial multiphysics platform" in (contract.__doc__ or "")
     guide = HERE.parent / "docs" / "guides" / "external_solver_contract.md"
-    assert guide.is_file() and "COMSOL is out of scope" in guide.read_text()
+    assert guide.is_file() and "a commercial multiphysics platform is out of scope" in guide.read_text()
 
 
 def test_ansys_reports_the_licence_it_cannot_see(tmp_path, monkeypatch):

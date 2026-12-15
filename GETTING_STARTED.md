@@ -1,5 +1,7 @@
 # Getting started with PINNeAPPle
 
+**New: [From a drawing to a digital twin — ten-step guide](docs/program/walkthrough/README.md)** · [PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download all ten scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true).
+
 **Not sure this is the right page?** [START_HERE.md](START_HERE.md) takes two minutes and picks the
 door for you: an engineer with a problem and no Python, someone learning physics-AI, a researcher
 who wants pipelines and papers, or a team putting this behind a product.

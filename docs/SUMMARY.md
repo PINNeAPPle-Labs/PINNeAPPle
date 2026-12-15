@@ -9,6 +9,7 @@
   * [Public namespace](architecture/public_namespace.md)
   * [The seven planes](architecture/seven_planes.md)
 * [Getting Started](getting_started/start_here.md)
+  * [From a drawing to a digital twin](program/walkthrough/README.md)
   * [Installation](getting_started/installation.md)
   * [Quickstart](getting_started/quickstart.md)
   * [First PINN](getting_started/first_pinn.md)

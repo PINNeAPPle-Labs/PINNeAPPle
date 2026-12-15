@@ -12,6 +12,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23343062.svg)](https://doi.org/10.5281/zenodo.23343062)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
+**[Start with the 10-step guide](docs/program/walkthrough/README.md) · [Read the PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download the Python code](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true) · [44 use cases](docs/program/usage/README.md)**
+
 <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 </div>
 

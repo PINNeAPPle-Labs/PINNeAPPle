@@ -10,7 +10,8 @@ hide:
 know for every result whether it still holds: checked against references, baselines and physical laws, with its
 uncertainty and its limits written down.
 
-[Get started](getting_started/installation.md){ .md-button .md-button--primary }
+[10-step walkthrough](program/walkthrough/README.md){ .md-button .md-button--primary }
+[Get started](getting_started/installation.md){ .md-button }
 [Experiment catalogue](lab/index.html){ .md-button }
 [GitHub](https://github.com/PINNeAPPle-Labs/PINNeAPPle){ .md-button }
 

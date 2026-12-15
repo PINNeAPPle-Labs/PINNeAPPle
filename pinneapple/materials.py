@@ -11,6 +11,7 @@ reference states it -- with ``get(name)[property]`` refusing a property nobody s
 purpose: what it replaces is a handful of closed-form modules each carrying its own table
 (``docs/program/DUPLICATION.md`` #4), not a material database.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -26,8 +27,17 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         get,
         list_materials,
     )
-__all__ = ["Material", "Parameter", "ConstitutiveLaw", "LIBRARY", "MaterialRecord", "Sourced",
-           "UnsourcedProperty", "get", "list_materials"]
+__all__ = [
+    "Material",
+    "Parameter",
+    "ConstitutiveLaw",
+    "LIBRARY",
+    "MaterialRecord",
+    "Sourced",
+    "UnsourcedProperty",
+    "get",
+    "list_materials",
+]
 
 _EXPORTS = {
     "Material": ("pinneapple_core.ontology", "Material"),

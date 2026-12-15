@@ -1,4 +1,5 @@
 """Mesh representation utilities with explicit interpolation coverage."""
+
 import numpy as np
 
 
@@ -9,7 +10,20 @@ def mesh_edges(cells, *, n_points, cell_type):
         "triangle": [(0, 1), (1, 2), (2, 0)],
         "quad": [(0, 1), (1, 2), (2, 3), (3, 0)],
         "tetra": [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)],
-        "hexahedron": [(0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)],
+        "hexahedron": [
+            (0, 1),
+            (1, 2),
+            (2, 3),
+            (3, 0),
+            (4, 5),
+            (5, 6),
+            (6, 7),
+            (7, 4),
+            (0, 4),
+            (1, 5),
+            (2, 6),
+            (3, 7),
+        ],
     }
     if cell_type not in patterns:
         raise ValueError(f"Unsupported cell type: {cell_type}")
@@ -33,14 +47,23 @@ def interpolate_grid(points, values, axes, *, domain_mask):
     Invalid locations remain NaN and must be masked before model training.
     """
     from scipy.interpolate import LinearNDInterpolator
+
     points = np.asarray(points, dtype=float)
     values = np.asarray(values, dtype=float)
     axes = tuple(np.asarray(a, dtype=float) for a in axes)
     if points.ndim != 2 or points.shape[1] not in (2, 3) or len(axes) != points.shape[1]:
         raise ValueError("Expected 2D or 3D coordinates and matching axes")
-    if values.ndim != 2 or len(values) != len(points) or not np.isfinite(points).all() or not np.isfinite(values).all():
+    if (
+        values.ndim != 2
+        or len(values) != len(points)
+        or not np.isfinite(points).all()
+        or not np.isfinite(values).all()
+    ):
         raise ValueError("Expected aligned finite point fields")
-    if any(a.ndim != 1 or len(a) < 2 or not np.isfinite(a).all() or np.any(np.diff(a) <= 0) for a in axes):
+    if any(
+        a.ndim != 1 or len(a) < 2 or not np.isfinite(a).all() or np.any(np.diff(a) <= 0)
+        for a in axes
+    ):
         raise ValueError("Grid axes must be finite and strictly increasing")
     shape = tuple(map(len, axes))
     mask = np.asarray(domain_mask)
@@ -50,5 +73,9 @@ def interpolate_grid(points, values, axes, *, domain_mask):
     result = LinearNDInterpolator(points, values)(grid)
     valid = mask & np.isfinite(result).all(axis=-1)
     result[~valid] = np.nan
-    return {"fields": result, "valid_mask": valid,
-            "coverage": float(valid.sum() / mask.sum()), "axes": axes}
+    return {
+        "fields": result,
+        "valid_mask": valid,
+        "coverage": float(valid.sum() / mask.sum()),
+        "axes": axes,
+    }

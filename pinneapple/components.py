@@ -6,6 +6,7 @@ envelope (``OutOfEnvelopeError`` is raised rather than extrapolating silently). 
 specification plus a solve, which is what lets one be validated on its own before it is placed in a
 system.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -25,8 +26,17 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         EngineeringComponent,
         Geometry,
     )
-__all__ = ["PipeSpec", "HeatExchangerSpec", "PressureProfile", "GasState", "OutOfEnvelopeError",
-           "EngineeringComponent", "Geometry", "ComponentEvidence", "CATALOG"]
+__all__ = [
+    "PipeSpec",
+    "HeatExchangerSpec",
+    "PressureProfile",
+    "GasState",
+    "OutOfEnvelopeError",
+    "EngineeringComponent",
+    "Geometry",
+    "ComponentEvidence",
+    "CATALOG",
+]
 
 _EXPORTS = {
     "PipeSpec": ("pinneapple_systems.process_components", "PipeSpec"),
@@ -35,7 +45,10 @@ _EXPORTS = {
     "GasState": ("pinneapple_systems.process_components", "GasState"),
     "OutOfEnvelopeError": ("pinneapple_systems.process_components", "OutOfEnvelopeError"),
     # the bundle: geometry, parameters, equations, ports and compatible solvers on one object
-    "EngineeringComponent": ("pinneapple_systems.process_components.catalog", "EngineeringComponent"),
+    "EngineeringComponent": (
+        "pinneapple_systems.process_components.catalog",
+        "EngineeringComponent",
+    ),
     "Geometry": ("pinneapple_systems.process_components.catalog", "Geometry"),
     "ComponentEvidence": ("pinneapple_systems.process_components.catalog", "ComponentEvidence"),
     "CATALOG": ("pinneapple_systems.process_components.catalog", "CATALOG"),

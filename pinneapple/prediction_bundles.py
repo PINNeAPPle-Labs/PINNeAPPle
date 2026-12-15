@@ -1,5 +1,7 @@
 """Bridge physical predictions to VeriPhysics without guessing axes or physics."""
+
 from dataclasses import dataclass
+
 import numpy as np
 
 
@@ -30,24 +32,44 @@ def prediction_builder(*, metadata, channels):
         cases = []
         for row in records:
             if row["representation"] != "grid":
-                raise ValueError("Structured grid metadata required; mesh gates need a separate builder")
+                raise ValueError(
+                    "Structured grid metadata required; mesh gates need a separate builder"
+                )
             meta = metadata[row["case_id"]]
             axes = tuple(meta["axes"])
             coords = {a: np.asarray(meta["coordinates"][a], dtype=float) for a in axes}
-            if len(set(axes)) != len(axes) or not axes or any(
-                v.ndim != 1 or not v.size or not np.isfinite(v).all() or np.any(np.diff(v) <= 0)
-                for v in coords.values()):
+            if (
+                len(set(axes)) != len(axes)
+                or not axes
+                or any(
+                    v.ndim != 1 or not v.size or not np.isfinite(v).all() or np.any(np.diff(v) <= 0)
+                    for v in coords.values()
+                )
+            ):
                 raise ValueError("Invalid structured axes")
             p, y = adapter.predict_case(model, row, normalizer)
             if architecture != "unet":
                 p, y = np.moveaxis(p, 0, -1), np.moveaxis(y, 0, -1)
             shape = tuple(len(coords[a]) for a in axes) + (len(channels),)
-            if p.shape != shape or y.shape != shape or not np.isfinite(p).all() or not np.isfinite(y).all():
+            if (
+                p.shape != shape
+                or y.shape != shape
+                or not np.isfinite(p).all()
+                or not np.isfinite(y).all()
+            ):
                 raise ValueError("Prediction/reference mismatch with declared grid")
             for i, field in enumerate(channels):
                 pred = PredictionBundle(meta["manifest"], axes, coords, {field: p[..., i]})
                 ref = PredictionBundle(meta["manifest"], axes, coords, {field: y[..., i]})
-                cases.append({"case_id": row["case_id"], "field": field, "predicted": pred,
-                              "reference": ref, "options": meta.get("field_options", {}).get(field, {})})
+                cases.append(
+                    {
+                        "case_id": row["case_id"],
+                        "field": field,
+                        "predicted": pred,
+                        "reference": ref,
+                        "options": meta.get("field_options", {}).get(field, {}),
+                    }
+                )
         return cases
+
     return build

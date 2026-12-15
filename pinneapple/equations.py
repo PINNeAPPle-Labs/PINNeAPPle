@@ -4,6 +4,7 @@
 The parsing is deliberately not ``eval``: an equation from a user, a file or a model is untrusted
 input, and the parser accepts a restricted grammar rather than executing Python.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -19,7 +20,15 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         auto_residual,
         pde_from_sympy,
     )
-__all__ = ["SymbolicPDE", "HardBC", "PeriodicBC", "NeumannBC", "DirichletBC", "pde_from_sympy", "auto_residual"]
+__all__ = [
+    "SymbolicPDE",
+    "HardBC",
+    "PeriodicBC",
+    "NeumannBC",
+    "DirichletBC",
+    "pde_from_sympy",
+    "auto_residual",
+]
 
 _EXPORTS = {
     "SymbolicPDE": ("pinneapple_physics.symbolic_pde", "SymbolicPDE"),

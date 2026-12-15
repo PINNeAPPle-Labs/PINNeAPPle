@@ -36,6 +36,7 @@ The word "domain" appears in this module as the axes-with-units record of a syst
 mesh is ``pp.domain.Domain``; the two are different objects on purpose, and mixing them up is the
 error this namespace exists to prevent.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -97,16 +98,33 @@ __all__ = [
 ]
 
 _EXPORTS = {name: ("pinneapple_core.ontology", name) for name in __all__[:13]}
-_EXPORTS.update({
-    "check": ("pinneapple_physics.pde_environment.consistency", "check"),
-    "require_consistent": ("pinneapple_physics.pde_environment.consistency", "require_consistent"),
-    "Finding": ("pinneapple_physics.pde_environment.consistency", "Finding"),
-    "InconsistentProblem": ("pinneapple_physics.pde_environment.consistency", "InconsistentProblem"),
-    "Identifiability": ("pinneapple_physics.pde_environment.identifiability", "Identifiability"),
-    "UnderDetermined": ("pinneapple_physics.pde_environment.identifiability", "UnderDetermined"),
-    "analyse": ("pinneapple_physics.pde_environment.identifiability", "analyse"),
-    "require_identifiable": ("pinneapple_physics.pde_environment.identifiability", "require_identifiable"),
-})
+_EXPORTS.update(
+    {
+        "check": ("pinneapple_physics.pde_environment.consistency", "check"),
+        "require_consistent": (
+            "pinneapple_physics.pde_environment.consistency",
+            "require_consistent",
+        ),
+        "Finding": ("pinneapple_physics.pde_environment.consistency", "Finding"),
+        "InconsistentProblem": (
+            "pinneapple_physics.pde_environment.consistency",
+            "InconsistentProblem",
+        ),
+        "Identifiability": (
+            "pinneapple_physics.pde_environment.identifiability",
+            "Identifiability",
+        ),
+        "UnderDetermined": (
+            "pinneapple_physics.pde_environment.identifiability",
+            "UnderDetermined",
+        ),
+        "analyse": ("pinneapple_physics.pde_environment.identifiability", "analyse"),
+        "require_identifiable": (
+            "pinneapple_physics.pde_environment.identifiability",
+            "require_identifiable",
+        ),
+    }
+)
 
 
 def __getattr__(name: str) -> Any:

@@ -1,5 +1,7 @@
 """Read named simulation arrays without guessing units or field associations."""
+
 from pathlib import Path
+
 import numpy as np
 
 
@@ -41,8 +43,10 @@ def read_fields(path, *, fields, association="point"):
         mesh = meshio.read(path)
         if association != "point":
             raise ValueError("Only point-associated VTK fields are supported")
-        result = {name: np.asarray(mesh.points if key == "@points" else mesh.point_data[key])
-                  for name, key in fields.items()}
+        result = {
+            name: np.asarray(mesh.points if key == "@points" else mesh.point_data[key])
+            for name, key in fields.items()
+        }
     else:
         raise ValueError(f"Unsupported simulation format: {suffix}")
     for name, array in result.items():
@@ -53,6 +57,10 @@ def read_fields(path, *, fields, association="point"):
 
 def read_case(case, *, fields, association="point"):
     """Read simulation fields while retaining the manifest's case identity."""
-    return {"case_id": case.case_id, "geometry_id": case.geometry_id,
-            "geometry": case.geometry, "simulation": case.simulation,
-            "fields": read_fields(case.simulation, fields=fields, association=association)}
+    return {
+        "case_id": case.case_id,
+        "geometry_id": case.geometry_id,
+        "geometry": case.geometry,
+        "simulation": case.simulation,
+        "fields": read_fields(case.simulation, fields=fields, association=association),
+    }

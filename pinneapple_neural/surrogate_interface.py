@@ -541,6 +541,8 @@ def probe(name: str) -> dict[str, Any]:
 #: Why a probe failed, in the terms that decide what to do about it.
 CATEGORIES: dict[str, str] = {
     "optional_dependency": "an optional package is not installed here — BLOCKED, not a defect",
+    "state_estimator": "a filter that estimates the state of a model it is given (f, h, covariances), not a learned "
+                       "input→output map: it belongs to the twin API, not to this one",
     "needs_fit": "a fitted estimator: it answers only after fit(), which is a different lifecycle",
     "constructor": "the class needs a constructor argument the registry does not standardise",
     "input_shape": "the model reads a shape convention the generic batch does not produce",
@@ -548,8 +550,13 @@ CATEGORIES: dict[str, str] = {
 }
 
 
-def _classify(reason: str) -> str:
+def _classify(reason: str, name: str = "") -> str:
     lowered = reason.lower()
+    # a Kalman/particle filter is registered here because it was registered as a model, and calling its failure a
+    # "constructor" the registry does not standardise hides what it actually is: it needs the physical model it
+    # estimates the state of, which no generic build can invent and this interface should not pretend to
+    if any(word in name.lower() for word in ("kalman", "filter", "particle")):
+        return "state_estimator"
     if "import" in lowered and ("required" in lowered or "no module" in lowered):
         return "optional_dependency"
     if "not fitted" in lowered or "call fit" in lowered:
@@ -580,7 +587,7 @@ def audit() -> dict[str, Any]:
         if result["built"] and result["forward"]:
             reachable.append(name)
             continue
-        category = _classify(result["reason"])
+        category = _classify(result["reason"], result["name"])
         by_category[category].append(name)
         details[name] = {"category": category, "reason": result["reason"]}
     return {

@@ -523,7 +523,8 @@
         }
       ],
       "remaining": [
-        "audit() measures 47 of 107 reachable (up from 36): 8 optional_dependency (BLOCKED, not a defect), 19 constructor, 20 input_shape, 13 other, 1 needs_fit. The 19 still need an argument no generic build can invent -- the Kalman and ensemble-Kalman filters want a physical model (f, h) and covariances, and a few want a backbone/operator object -- and the shapes that remain are batch conventions the generic point/grid batch does not produce",
+        "audit() measures 47 of 107 reachable: 8 optional_dependency (BLOCKED, not a defect), 18 constructor, 18 input_shape, 11 other, 1 needs_fit and 4 state_estimator. The four filters (Kalman, EKF, UKF, EnKF) are now classified for what they are -- they estimate the state of a physical model they are given, so they belong to the twin API and no generic build can invent f, h, Q and R",
+        "The 18 constructor cases need an object or an argument no build can invent (a backbone, a projector, an operator), and the 18 input_shape cases read a batch convention the generic point/grid batch does not produce; each is named in audit()['by_category'] with the reason it failed",
         "The interface is a floor, not a ceiling: families with their own trainer (PINN residual, ROM projection) keep it"
       ],
       "blockers": [],

@@ -280,7 +280,9 @@ class UQPrediction:
 
     ``value``, ``std``, ``lower`` and ``upper`` keep the model's output shape after the leading case axis (a field
     surrogate returns ``(cases, points)``). ``in_domain`` / ``status`` / ``distance`` are per case and are ``None``
-    when the framework carries no applicability domain.
+    when the framework carries no applicability domain. ``note`` carries a measured statement the caller must read
+    together with the width -- the reason a width came out exactly zero, for instance -- and is ``None`` when there
+    is nothing to say.
     """
 
     value: np.ndarray
@@ -292,6 +294,7 @@ class UQPrediction:
     in_domain: np.ndarray | None = None
     status: np.ndarray | None = None
     distance: np.ndarray | None = None
+    note: str | None = None
 
     @property
     def n_cases(self) -> int:
@@ -305,6 +308,8 @@ class UQPrediction:
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"method": self.method, "level": self.level, "n_cases": self.n_cases,
                                "mean_half_width": float(np.mean(self.half_width))}
+        if self.note:
+            out["note"] = self.note
         if self.status is not None:
             out["status_counts"] = {s: int(np.sum(self.status == s)) for s in ("inside", "sparse", "outside")}
         return out
@@ -429,9 +434,10 @@ class UQFramework:
 
     # ---------------------------------------------------------------------------------------------- fitting
     @classmethod
-    def fit(cls, model: Any = None, *, method: str = "mc_dropout", X_cal: Any, y_cal: Any, X_ref: Any = None,
-            level: float = 0.9, recalibrate_width: str | None = None, names: Sequence[str] | None = None,
-            bounds: Mapping[str, tuple[float, float]] | None = None, k: int = 5, gate_level: float = 0.99,
+    def fit(cls, model: Any = None, *, method: str = "mc_dropout", X_cal: Any = None, y_cal: Any = None,
+            X_ref: Any = None, level: float = 0.9, recalibrate_width: str | None = None,
+            names: Sequence[str] | None = None, bounds: Mapping[str, tuple[float, float]] | None = None,
+            k: int = 5, gate_level: float = 0.99, head: MeanStdHead | None = None,
             **head_kwargs: Any) -> UQFramework:
         """Fit the head of ``method`` on ``(X_cal, y_cal)`` and, when ``X_ref`` is given, the domain on it.
 
@@ -444,35 +450,39 @@ class UQFramework:
         calibration split must be data the model was **not trained on**: it is what the conformal quantile and the
         recalibration are fitted to, and :meth:`assess` later measures on a third, independent split.
 
+        ``X_cal`` / ``y_cal`` are only needed by the methods that fit on them (``"conformal"``, ``"conformal_groups"``,
+        ``"laplace"``, ``"residual"``, and the recalibration): an ensemble or MC dropout needs no calibration data and
+        is fitted with nothing but the model. ``head=`` is a head built elsewhere -- a model whose estimator this
+        registry does not know, such as an external model's
+        (:class:`~pinneapple_analysis.uncertainty.external.ExternalUQ`) -- and the framework composes it like any
+        other; the head's own options are the head's, so ``head_kwargs`` must then be empty.
+
         ``recalibrate_width`` (``"variance"`` or ``"temperature"``) fits the one-parameter correction of
         :mod:`pinneapple_analysis.uncertainty.recalibration` on the calibration split; it is recorded in the fitted
         dictionary so that a reader knows the widths are no longer the model's own.
         """
         if method not in METHODS:
             raise ValueError(f"method must be one of {list(METHODS)}; got {method!r}")
-        head: MeanStdHead
-        if method == "aleatoric":
-            head = AleatoricMeanStdHead(model=model, level=level, **head_kwargs)
-        elif method == "ensemble":
-            members = head_kwargs.pop("members", None)
-            if members is None and isinstance(model, (list, tuple)):
-                members = list(model)
-            if members is None:
-                raise ValueError("method='ensemble' needs members=[...] (or a list as `model`)")
-            head = EnsembleHead(members=list(members), level=level, **head_kwargs)
-        elif method == "conformal":
-            head = ConformalHead(model=model, level=level, **head_kwargs).calibrate(X_cal, y_cal)
-        elif method == "gp":
-            head = GPHead(gp=head_kwargs.pop("gp", model), level=level, **head_kwargs)
-        elif method in ("laplace", "residual", "conformal_groups"):
-            # both are fitted on the calibration split, so it goes to the builder; "laplace" takes scope=,
-            # prior_precision= and output_scale=, "residual" takes residual_fn= and alpha=
-            head = build_head(method, model=model, level=level, X_cal=X_cal, y_cal=y_cal, **head_kwargs)
+        if head is not None and head_kwargs:
+            raise ValueError(f"head= was given, so {sorted(head_kwargs)} do not apply: they are the head's own "
+                             f"options and the head was built with them")
+        if head is None and method in ("conformal", "conformal_groups", "laplace", "residual") \
+                and (X_cal is None or y_cal is None):
+            raise ValueError(f"method={method!r} is fitted on a calibration split: pass X_cal= and y_cal= from data "
+                             f"the model was not trained on")
+        if head is not None:
+            given_head = True                                        # built elsewhere: the registry is not consulted
         else:
-            head = build_head(method, model=model, level=level, **head_kwargs)
+            given_head = False
+            head = _build_method_head(method, model, level, X_cal, y_cal, head_kwargs)
 
-        fitted: dict[str, Any] = {"n_cal": int(np.asarray(_np(y_cal)).shape[0]), "split": "calibration",
+        fitted: dict[str, Any] = {"n_cal": None if y_cal is None else int(np.asarray(_np(y_cal)).shape[0]),
+                                  "split": "calibration" if y_cal is not None else "none",
                                   "level": float(level), "method": method}
+        if given_head:
+            # the method name says what was asked for; this says what answered it
+            fitted["head"] = {"name": str(getattr(head, "name", type(head).__name__)),
+                              "type": type(head).__name__}
         recal: VarianceScaling | TemperatureScaling | None = None
         if recalibrate_width is not None:
             if recalibrate_width not in ("variance", "temperature"):
@@ -482,17 +492,17 @@ class UQFramework:
             fitted["calibration_before_recalibration"] = _calibration(mean, y_fit, _z(level) * std, level)
             recal = recalibrate(recalibrate_width, mean, y_fit, std, level=level)
             fitted["recalibration"] = recal.to_dict()
-        if method == "conformal":
+        if method == "conformal" and hasattr(head, "quantile_"):
             fitted["conformal"] = {"quantile": float(head.quantile_), "n_cal": int(head.n_cal),
                                    "guarantee": bool(head.guarantee),
                                    "exchangeability": "the calibration and the evaluation cases must be "
                                                       "exchangeable; a split by design or by geometry is what makes "
                                                       "that plausible, and a region they do not cover is unprotected"}
-        elif method == "laplace":
+        elif method == "laplace" and hasattr(head, "uq"):
             # what the posterior was fitted to, and whether the ansatz's scale was folded into the Jacobian
             fitted["laplace"] = {**head.uq.fit_record.to_dict(),
                                  "output_scale": head.uq.output_scale is not None}
-        elif method == "residual":
+        elif method == "residual" and hasattr(head, "to_dict"):
             fitted["residual"] = head.to_dict()
         domain = None
         if X_ref is not None:
@@ -737,6 +747,33 @@ class UQFramework:
 
 
 # ==================================================================================================== helpers
+def _build_method_head(method: str, model: Any, level: float, X_cal: Any, y_cal: Any,
+                       head_kwargs: dict[str, Any]) -> MeanStdHead:
+    """The head of ``method``, built from the registry of :mod:`pinneapple_analysis.uncertainty.heads`.
+
+    ``head_kwargs`` is the caller's dict and is consumed here (``members=`` is popped); a method that fits on a
+    calibration split gets ``X_cal`` / ``y_cal``, the ones that do not are built from the model alone.
+    """
+    if method == "aleatoric":
+        return AleatoricMeanStdHead(model=model, level=level, **head_kwargs)
+    if method == "ensemble":
+        members = head_kwargs.pop("members", None)
+        if members is None and isinstance(model, (list, tuple)):
+            members = list(model)
+        if members is None:
+            raise ValueError("method='ensemble' needs members=[...] (or a list as `model`)")
+        return EnsembleHead(members=list(members), level=level, **head_kwargs)
+    if method == "conformal":
+        return ConformalHead(model=model, level=level, **head_kwargs).calibrate(X_cal, y_cal)
+    if method == "gp":
+        return GPHead(gp=head_kwargs.pop("gp", model), level=level, **head_kwargs)
+    if method in ("laplace", "residual", "conformal_groups"):
+        # both are fitted on the calibration split, so it goes to the builder; "laplace" takes scope=,
+        # prior_precision= and output_scale=, "residual" takes residual_fn= and alpha=
+        return build_head(method, model=model, level=level, X_cal=X_cal, y_cal=y_cal, **head_kwargs)
+    return build_head(method, model=model, level=level, **head_kwargs)
+
+
 def _match_shape(a: np.ndarray, shape: tuple[int, ...], name: str) -> np.ndarray:
     """``a`` reshaped to ``shape`` when it holds the same number of values; a clear error when it does not."""
     a = np.asarray(a, dtype=float)

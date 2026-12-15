@@ -100,6 +100,14 @@ Post-hoc posteriors and physics-based scales (no retraining, no extra models)
     envelope, refusing or calling an attached solver for the cases outside it, with one audit record per fallback
     (``prediction``).
 
+A model trained elsewhere
+-------------------------
+``ExternalModel`` / ``ExternalUQ`` / ``external_uq`` / ``OutputSpec`` / ``MissingIngredient``
+    The same answers for a model this package did not train: any ``torch.nn.Module`` or plain callable, its output read
+    as the caller declares it, behind the framework's own ``UQPrediction`` / ``UQAssessment``. Each method names the
+    ingredient it is missing -- held-out residuals for conformal, a second model for an ensemble, dropout in train mode
+    for MC dropout -- instead of returning a width that looks calibrated (``external``).
+
 Quick start
 -----------
 >>> from pinneapple_analysis.uncertainty import uq_predict, AleatoricHead, decompose_uncertainty
@@ -139,6 +147,14 @@ from pinneapple_analysis.uncertainty.decomposition import decompose_uncertainty
 from pinneapple_analysis.uncertainty.distributions import UncertainParameter, as_space, sample_space
 from pinneapple_analysis.uncertainty.drift import DriftReport, DriftThresholds, assess_drift
 from pinneapple_analysis.uncertainty.ensemble import EnsembleConfig, EnsembleUQ
+from pinneapple_analysis.uncertainty.external import (
+    EXTERNAL_METHODS,
+    ExternalModel,
+    ExternalUQ,
+    MissingIngredient,
+    OutputSpec,
+    external_uq,
+)
 from pinneapple_analysis.uncertainty.framework import (
     AleatoricMeanStdHead,
     UQAcceptance,
@@ -356,4 +372,11 @@ __all__ = [
     "UQPrediction",
     "AleatoricMeanStdHead",
     "assess_uncertainty",
+    # A model trained elsewhere: any torch.nn.Module or plain callable, with the same answers
+    "ExternalModel",
+    "ExternalUQ",
+    "EXTERNAL_METHODS",
+    "MissingIngredient",
+    "OutputSpec",
+    "external_uq",
 ]

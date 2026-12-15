@@ -12,7 +12,7 @@ profile        for
 ``research``   PINNs, operators, uncertainty, JAX, publication figures
 ``enterprise`` serving, signatures, the physics linter in CI, the hub and the MCP server
 ``all``        every extra the package declares
-``gpu``        the NVIDIA simulation stack: Newton rigid bodies on Warp, and Warp itself
+``gpu``        the GPU vendor simulation stack: Newton rigid bodies on Warp, and Warp itself
 =============  ==========================================================================
 
 Every failure prints the exact command that fixes it, and nothing is reported as fine when it was

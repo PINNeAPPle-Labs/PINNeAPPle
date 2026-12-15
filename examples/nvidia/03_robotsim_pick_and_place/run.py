@@ -1,4 +1,4 @@
-"""Pick-and-place arm in PINNeAPPle Robot Sim (NVIDIA Newton on the CPU), verified and sized by PINNeAPPle.
+"""Pick-and-place arm in PINNeAPPle Robot Sim (the GPU vendor Newton on the CPU), verified and sized by PINNeAPPle.
 
 A two-link arm (6061-T6 square tubes 50 x 50 x 3 mm, 0.6 m and 0.5 m, a 1.5 kg elbow motor, a 5 kg part in the
 gripper) moves the part in 0.8 s. The arm is described once (``TwoLinkArm``) and handed to Newton as URDF and to

@@ -1,4 +1,4 @@
-"""PhysicsNeMo FNO / MeshGraphNet on a grid as PINNeAPPle predictors (pinneapple_neural.physicsnemo_bridge)."""
+"""the reference operator framework FNO / MeshGraphNet on a grid as PINNeAPPle predictors (pinneapple_neural.physicsnemo_bridge)."""
 import importlib.util
 
 import numpy as np

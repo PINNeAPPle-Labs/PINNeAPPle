@@ -128,6 +128,49 @@ def test_html_safe_json_and_digest_order(tmp_path: Path):
     assert other.digest() != bundle.digest()
 
 
+def test_the_digest_is_a_content_address_and_not_the_moment_of_writing():
+    """Two bundles built from the same arrays at different moments are the same dataset: one address, not two.
+
+    ``Provenance.created_at`` records who wrote when, which is not what the data *is*; hashing it made a content
+    address change while nothing had changed."""
+    first = make_bundle()
+    later = first.manifest.provenance.model_copy(update={"created_at": "2031-12-31T23:59:59Z"})
+    assert later.created_at != first.manifest.provenance.created_at
+    second = PhysicsDataBundle(manifest=first.manifest.model_copy(update={"provenance": later}),
+                               arrays=dict(first.arrays))
+    assert second.digest() == first.digest()
+    assert second == first                                       # equality follows the same rule
+
+
+def test_a_saved_bundle_reloads_intact_after_its_timestamp_is_rewritten(tmp_path: Path):
+    """The address must survive the timestamp, including through a file written at another time."""
+    path = make_bundle().save(tmp_path / "b")
+    manifest = json.loads((path / "bundle.json").read_text())
+    manifest["provenance"]["created_at"] = "2031-12-31T23:59:59Z"      # as another process, another day, would write it
+    (path / "bundle.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    loaded = PhysicsDataBundle.load(path)                              # verify_digest=True, and it agrees
+    assert loaded.manifest.provenance.created_at == "2031-12-31T23:59:59Z"
+
+
+@pytest.mark.parametrize("digest_path, value", [
+    (("provenance", "license"), "proprietary"),      # the licence is a fact about the data, not a timestamp
+    (("provenance", "source"), "another source"),
+    (("geometry", "units"), "mm"),
+    (("title",), "a different title"),
+])
+def test_a_changed_manifest_field_is_still_a_broken_digest(tmp_path: Path, digest_path, value):
+    """Leaving the timestamp out of the address must not leave anything else out of it."""
+    path = make_bundle().save(tmp_path / "b")
+    manifest = json.loads((path / "bundle.json").read_text())
+    node = manifest
+    for key in digest_path[:-1]:
+        node = node[key]
+    node[digest_path[-1]] = value
+    (path / "bundle.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    with pytest.raises(ValueError, match="not intact"):
+        PhysicsDataBundle.load(path)
+
+
 def test_pack_and_unpack(tmp_path: Path):
     bundle = make_bundle()
     archive = bundle.pack(tmp_path / "b.zip")

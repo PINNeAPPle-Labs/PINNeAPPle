@@ -2,7 +2,7 @@
 
 Two sources, one table. The models this repository implements live in ``pinneapple_neural`` and are turned into rows
 by :func:`models.build_model_specs`; the published architectures that already have a maintained implementation
-elsewhere are bridged from **PhysicsNeMo** by :mod:`external`, not reimplemented. A row says which source it is, so a
+elsewhere are bridged from **the reference operator framework** by :mod:`external`, not reimplemented. A row says which source it is, so a
 leaderboard never has to be trusted about it:
 
 * ``transolver`` — **pinneapple**: slice attention over the point set (our implementation).
@@ -11,7 +11,7 @@ leaderboard never has to be trusted about it:
 * ``transolver_lite`` — **pinneapple**: the small slice-attention variant kept for reproduction studies.
 * ``transolver_large`` — **pinneapple**: the width the vehicle-aerodynamics benchmark reports (paper scale only).
 * ``geo_transolver`` — **pinneapple**: the geometry-aware Transolver of #1501 (clean-room, ball-query slicing). The
-  bare name ``geotransolver`` stays the PhysicsNeMo row above, so a reader of a leaderboard can tell the two apart.
+  bare name ``geotransolver`` stays the reference operator framework row above, so a reader of a leaderboard can tell the two apart.
 * ``pointnet``, ``pointnet_wide``, ``edgeconv`` — **pinneapple**: point baselines (Qi 2017, Wang 2019).
 * ``part_pointnet`` — **pinneapple**: PointNet with a learned embedding per semantic part.
 * ``crash_solver`` — **pinneapple**: per-part attention, part tokens, interface messages.
@@ -38,7 +38,7 @@ SCALES = ("small", "paper")
 #:
 #: ``ab_upt`` is the Anchored-Branched Universal Physics Transformer (arXiv:2502.09692), which the industrial
 #: benchmarks put near the top. PINNeAPPle has it through ``pinneapple_neural.architectures.neural_operators
-#: .noether_bridge`` (``NoetherABUPT``), behind the research-only guard: the framework is under the Emmi AI
+#: .noether_bridge`` (``NoetherABUPT``), behind the research-only guard: the framework is under an external vendor
 #: Non-Production Licence and the AB-UPT weights are CC BY-NC 4.0, so it is refused outright when
 #: ``PINNEAPPLE_COMMERCIAL_MODE=1``. It is not a buildable row here for a second reason too — the bridge forwards
 #: ``**kwargs`` to the upstream model, and this machine does not have ``emmiai-noether`` installed, so the call its

@@ -1,8 +1,10 @@
 """One-call orchestration over the existing case workflow."""
-from dataclasses import dataclass, field
-from pathlib import Path
+
 import json
 import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
 import numpy as np
 
 
@@ -17,6 +19,7 @@ class ExperimentResult:
 
     def show(self):
         import matplotlib.pyplot as plt
+
         successful = [r for r in self.records if r["status"] == "COMPLETED"]
         fig, axes = plt.subplots(1, 2, figsize=(11, 4))
         names = [r["architecture"] for r in successful]
@@ -31,11 +34,16 @@ class ExperimentResult:
 
     def show_fields(self, architecture):
         import matplotlib.pyplot as plt
+
         ref, pred = self.fields[architecture]
         fig, axes = plt.subplots(1, 3, figsize=(12, 4))
         lo, hi = min(ref.min(), pred.min()), max(ref.max(), pred.max())
-        for ax, values, title in zip(axes, (ref, pred, abs(pred-ref)),
-                                     ("Reference", "Prediction", "Absolute error")):
+        for ax, values, title in zip(
+            axes,
+            (ref, pred, abs(pred - ref)),
+            ("Reference", "Prediction", "Absolute error"),
+            strict=True,
+        ):
             limits = {} if title == "Absolute error" else dict(vmin=lo, vmax=hi)
             im = ax.imshow(values.T, origin="lower", **limits)
             ax.set_title(title)
@@ -46,6 +54,7 @@ class ExperimentResult:
 
     def export_video(self, destination, **kwargs):
         from .surrogate_video import export_video
+
         return export_video(self, destination, **kwargs)
 
     def save_models(self, destination):
@@ -71,14 +80,25 @@ class ExperimentResult:
         return path
 
 
-def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
-        budget=120, seed=0, reference=None, verification_builder=None, reference_grid=False, physical_checks=None):
+def run(
+    data,
+    *,
+    workflows,
+    models=("mlp", "fno", "unet", "gnn", "deeponet"),
+    budget=120,
+    seed=0,
+    reference=None,
+    verification_builder=None,
+    reference_grid=False,
+    physical_checks=None,
+):
     """Train candidates on identical held-out case IDs, with explicit representations.
 
     reference(row) returns the independent physical reference in prediction shape.
     Without verification_builder no physical approval is claimed.
     """
     from .surrogate import fit
+
     if isinstance(models, str) or not models or len(set(models)) != len(models):
         raise ValueError("Provide distinct architecture names")
     if not np.isfinite(budget) or budget <= 0:
@@ -90,10 +110,12 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
         try:
             dataset = data[name] if isinstance(data, dict) else data
             workflow = workflows[name]
-            model = fit(dataset, architecture=name, workflow=workflow,
-                        seed=seed, budget_seconds=budget)
-            partitions = {k: {r["case_id"] for r in rows}
-                          for k, rows in model.dataset.partitions.items()}
+            model = fit(
+                dataset, architecture=name, workflow=workflow, seed=seed, budget_seconds=budget
+            )
+            partitions = {
+                k: {r["case_id"] for r in rows} for k, rows in model.dataset.partitions.items()
+            }
             if expected is not None and partitions != expected:
                 raise ValueError("Candidate partitions differ")
             expected = partitions
@@ -109,11 +131,15 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
                     if example is None and ref.ndim == 2:
                         example = (ref.copy(), pred.reshape(ref.shape).copy())
                     ref = ref.reshape(pred.shape)
-                if pred.shape != ref.shape or not np.isfinite(pred).all() or not np.isfinite(ref).all():
+                if (
+                    pred.shape != ref.shape
+                    or not np.isfinite(pred).all()
+                    or not np.isfinite(ref).all()
+                ):
                     raise ValueError("Invalid prediction/reference contract")
                 if physical_checks is not None:
                     checks.append(physical_checks(row, pred, ref))
-                errors.append(np.mean((pred-ref)**2))
+                errors.append(np.mean((pred - ref) ** 2))
             rmse = float(np.sqrt(np.mean(errors)))
             if not np.isfinite(rmse):
                 raise ValueError("Nonfinite RMSE")
@@ -122,14 +148,30 @@ def run(data, *, workflows, models=("mlp", "fno", "unet", "gnn", "deeponet"),
             result.models[name] = model
             if example is not None:
                 result.fields[name] = example
-            result.records.append(dict(architecture=name, status="COMPLETED",
-                rmse=rmse, seconds=time.monotonic()-start,
-                verification=model.verification_status,
-                physical_checks=checks,
-                physical_status=("REJECTED" if any(c["status"]=="REJECTED" for c in checks)
-                    else "CHECKS_PASSED" if checks and all(c["status"]=="CHECKS_PASSED" for c in checks)
-                    else "NOT_EVALUATED")))
+            result.records.append(
+                dict(
+                    architecture=name,
+                    status="COMPLETED",
+                    rmse=rmse,
+                    seconds=time.monotonic() - start,
+                    verification=model.verification_status,
+                    physical_checks=checks,
+                    physical_status=(
+                        "REJECTED"
+                        if any(c["status"] == "REJECTED" for c in checks)
+                        else "CHECKS_PASSED"
+                        if checks and all(c["status"] == "CHECKS_PASSED" for c in checks)
+                        else "NOT_EVALUATED"
+                    ),
+                )
+            )
         except Exception as exc:
-            result.records.append(dict(architecture=name, status="FAILED",
-                error=f"{type(exc).__name__}: {exc}", seconds=time.monotonic()-start))
+            result.records.append(
+                dict(
+                    architecture=name,
+                    status="FAILED",
+                    error=f"{type(exc).__name__}: {exc}",
+                    seconds=time.monotonic() - start,
+                )
+            )
     return result

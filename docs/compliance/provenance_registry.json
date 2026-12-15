@@ -1,0 +1,2636 @@
+{
+  "schema": "pinneapple.provenance_registry/1",
+  "generated_at": "2026-12-15T15:51:42+00:00",
+  "sources": [
+    {
+      "project": "APEBench",
+      "url": "https://github.com/tum-pbs/apebench",
+      "commit": "f30d95779797",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Procedural datasets + difficulty normalization",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/024-procedural-pde-datasets.md",
+              "path": "docs/dev/issues/024-procedural-pde-datasets.md",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Corrected stepper",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/025-neural-corrected-stepper.md",
+              "path": "docs/dev/issues/025-neural-corrected-stepper.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Ansys (Fluent, Mechanical, SimAI, optiSLang)",
+      "url": "https://www.ansys.com",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Cloud surrogate from existing simulations (SimAI) + DOE/optimisation (optiSLang)",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_design/design_optimizer",
+              "path": "pinneapple_design/design_optimizer",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "Basilisk",
+      "url": "http://basilisk.fr",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "GPL-3.0"
+      ],
+      "licence_categories": {
+        "GPL-3.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Wavelet AMR, geometric VOF",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/007-solution-adaptive-amr.md",
+              "path": "docs/dev/issues/007-solution-adaptive-amr.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Out-of-process data source only."
+    },
+    {
+      "project": "COMSOL Multiphysics",
+      "url": "https://www.comsol.com/release/6.4",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Surrogate model training (GP/PCE/DNN), Model Manager",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/035-comsol-mph-bridge.md",
+              "path": "docs/dev/issues/035-comsol-mph-bridge.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs only; no reverse engineering."
+    },
+    {
+      "project": "Clawpack",
+      "url": "https://github.com/clawpack/clawpack",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Riemann-solver library, GeoClaw AMR",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Code_Saturne",
+      "url": "https://github.com/code-saturne/code_saturne",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "GPL-2.0"
+      ],
+      "licence_categories": {
+        "GPL-2.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Polyhedral FV, RANS/LES suite, user hooks",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Dassault SIMULIA (Abaqus, Isight, 3DEXPERIENCE AI)",
+      "url": "https://docs.software.vt.edu/abaqusv2025/English/SIMACAECMDRefMap/simacmd-m-IntPythonandacl-sb.htm",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Isight approximation models; LEO/AURA companions",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/032-rbf-kriging-surrogates-outliers.md",
+              "path": "docs/dev/issues/032-rbf-kriging-surrogates-outliers.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs only; no reverse engineering."
+    },
+    {
+      "project": "Dedalus",
+      "url": "https://github.com/DedalusProject/dedalus",
+      "commit": "2a2ad15108f2",
+      "commit_is_hash": true,
+      "licences": [
+        "GPL-3.0"
+      ],
+      "licence_categories": {
+        "GPL-3.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Exponential / IMEX integrators for stiff spectral PDEs",
+          "status": "reimplemented",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+              "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "DeepXDE",
+      "url": "https://github.com/lululxvi/deepxde",
+      "commit": "99b6620386d1",
+      "commit_is_hash": true,
+      "licences": [
+        "LGPL-2.1"
+      ],
+      "licence_categories": {
+        "LGPL-2.1": "weak-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Residual-based resampling, hard constraints, MC-dropout UQ",
+          "status": "exists",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_data",
+              "path": "pinneapple_data",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_analysis/uncertainty",
+              "path": "pinneapple_analysis/uncertainty",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Earth-2 Studio",
+      "url": "https://github.com/NVIDIA/earth2studio",
+      "commit": "159298b00fc3",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Weather/climate model zoo and data sources",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_worldmodel",
+              "path": "pinneapple_worldmodel",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_catalog/resources.py",
+              "path": "pinneapple_catalog/resources.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Earth2Studio CRPS",
+      "url": "https://github.com/NVIDIA/earth2studio",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Ensemble scoring (CRPS)",
+          "status": "reimplemented",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_analysis/uncertainty/posterior_metrics.py",
+              "path": "pinneapple_analysis/uncertainty/posterior_metrics.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Exponax",
+      "url": "https://github.com/Ceyron/exponax",
+      "commit": "849f2c487398",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Independent ETDRK reference for cross-validation",
+          "status": "exists",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+              "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Firedrake",
+      "url": "https://github.com/firedrakeproject/firedrake",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "LGPL-3.0"
+      ],
+      "licence_categories": {
+        "LGPL-3.0": "weak-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "NN inside UFL forms (fem_operator/ml_operator), pyadjoint",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/030-nn-in-weak-forms.md",
+              "path": "docs/dev/issues/030-nn-in-weak-forms.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Godela",
+      "url": "https://www.ycombinator.com/launches/NcV-godela-ai-powered-physics-engine-for-engineers",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "NL question + CAD/test/sim data -> physics-informed model (YC S25)",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_problemdesign",
+              "path": "pinneapple_problemdesign",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_analysis/data_assimilation",
+              "path": "pinneapple_analysis/data_assimilation",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "Isaac Lab",
+      "url": "https://github.com/isaac-sim/IsaacLab",
+      "commit": "32fea6be38e3",
+      "commit_is_hash": true,
+      "licences": [
+        "BSD-3-Clause",
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive",
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Robot-learning environments on Isaac Sim",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_worldmodel",
+              "path": "pinneapple_worldmodel",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Repo BSD-3-Clause (+Apache-2.0 Mimic); the PyPI 'isaaclab' package declares NVIDIA proprietary terms and needs Isaac Sim."
+    },
+    {
+      "project": "Isaac Sim",
+      "url": "https://github.com/isaac-sim/IsaacSim",
+      "commit": "2469084bc328",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Open-source Isaac Sim",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_twin3d/usd.py",
+              "path": "pinneapple_twin3d/usd.py",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_worldmodel",
+              "path": "pinneapple_worldmodel",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "JAX-Fluids",
+      "url": "https://github.com/tumaer/JAXFLUIDS",
+      "commit": "819edcd2f496",
+      "commit_is_hash": true,
+      "licences": [
+        "GPL-3.0"
+      ],
+      "licence_categories": {
+        "GPL-3.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Differentiable compressible two-phase solver",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/028-jaxfluids-bridge.md",
+              "path": "docs/dev/issues/028-jaxfluids-bridge.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Luminary Cloud",
+      "url": "https://app.luminarycloud.com/docs/api/",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Python SDK: Project/Geometry/Mesh/Simulation/Solution, pipelines, explorations, surrogates",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_app/backend",
+              "path": "pinneapple_app/backend",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_registry",
+              "path": "pinneapple_registry",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "MOOSE",
+      "url": "https://github.com/idaholab/moose",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "LGPL-2.1"
+      ],
+      "licence_categories": {
+        "LGPL-2.1": "weak-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Stochastic Tools (GP/POD surrogates, active learning), MultiApps",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/002-active-simulation-loop.md",
+              "path": "docs/dev/issues/002-active-simulation-loop.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "MathWorks (Reduced Order Modeler, exportToFMU)",
+      "url": "https://www.mathworks.com/help/fmuexport/ref/exporttofmu.html",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "AI ROMs + FMU 2/3 export",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/004-rom-fmu-export.md",
+              "path": "docs/dev/issues/004-rom-fmu-export.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs only; no reverse engineering."
+    },
+    {
+      "project": "Modelica Reference-FMUs",
+      "url": "https://github.com/modelica/Reference-FMUs",
+      "commit": "86ca571ec1ed",
+      "commit_is_hash": true,
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "licence_categories": {
+        "BSD-2-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Required FMI function sets",
+          "status": "adapted",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+              "path": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": "Built locally (FMI 2 + FMI 3, 15 FMUs). REA inspect-artifact on VanDerPol.so; deep analysis needs a native provider (Ghidra download blocked in the sandbox). inspect-binary-layout evidence ev_14dd031686922159402f2a24ea7cc29af14c3d9c5e2d763fb619627fd4254ad5 (VanDerPol.so); REA and fmu_inspect agree on the exported set for all 15 binaries."
+    },
+    {
+      "project": "NVIDIA Warp",
+      "url": "https://github.com/NVIDIA/warp",
+      "commit": "9dd7ced34dc1",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Differentiable GPU kernels in Python",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/particle_dynamics",
+              "path": "pinneapple_simulation/particle_dynamics",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_tools/compute_backends",
+              "path": "pinneapple_tools/compute_backends",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "NVIDIA Warp (fem)",
+      "url": "https://github.com/NVIDIA/warp",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "warp.fem + zero-copy torch",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/031-warp-backend.md",
+              "path": "docs/dev/issues/031-warp-backend.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "NekRS",
+      "url": "https://github.com/Nek5000/nekRS",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "GPU spectral element, OIFS, in-situ",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Nektar++",
+      "url": "https://www.nektar.info",
+      "commit": "n/a (GitLab not reachable from the sandbox)",
+      "commit_is_hash": false,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Spectral/hp element reference solver",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/027-nektar-bridge.md",
+              "path": "docs/dev/issues/027-nektar-bridge.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "License and features from public pages; source not fetched."
+    },
+    {
+      "project": "Neural Concept",
+      "url": "https://www.neuralconcept.com/press-release/neural-concept-ai-design-copilot",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "AI Design Copilot (CES 2026): CAD-ready geometry from design intent + multi-physics evaluation",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_llm/cad_draft.py",
+              "path": "pinneapple_llm/cad_draft.py",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_design",
+              "path": "pinneapple_design",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "Newton",
+      "url": "https://github.com/newton-physics/newton",
+      "commit": "4e1ef8c51d08",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Warp-based multibody engine",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/newton_physics",
+              "path": "pinneapple_simulation/external_solvers/newton_physics",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Oceananigans.jl",
+      "url": "https://github.com/CliMA/Oceananigans.jl",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "GPU ocean FV, immersed boundaries",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Omniverse Kit (kit-app-template)",
+      "url": "https://github.com/NVIDIA-Omniverse/kit-app-template",
+      "commit": "9cc43b764e6d",
+      "commit_is_hash": true,
+      "licences": [
+        "NVIDIA-Software-License"
+      ],
+      "licence_categories": {
+        "NVIDIA-Software-License": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Kit extension as a PINNeAPPle viewer",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_app/backend",
+              "path": "pinneapple_app/backend",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_twin3d",
+              "path": "pinneapple_twin3d",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Onshape",
+      "url": "https://onshape-public.github.io/docs/api-adv/configs/",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Configuration REST API",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/033-onshape-configuration-sampler.md",
+              "path": "docs/dev/issues/033-onshape-configuration-sampler.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs only; no reverse engineering."
+    },
+    {
+      "project": "OpenFOAM",
+      "url": "https://github.com/OpenFOAM/OpenFOAM-dev",
+      "commit": "4f997b48f475",
+      "commit_is_hash": true,
+      "licences": [
+        "GPL-3.0"
+      ],
+      "licence_categories": {
+        "GPL-3.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Case I/O, mesh quality, function objects",
+          "status": "exists",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/openfoam",
+              "path": "pinneapple_simulation/external_solvers/openfoam",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "OpenUSD",
+      "url": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "dd6886c0085e",
+      "commit_is_hash": true,
+      "licences": [
+        "LicenseRef-TOST-1.0"
+      ],
+      "licence_categories": {
+        "LicenseRef-TOST-1.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "UsdPhysics schemas",
+          "status": "reimplemented",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_twin3d/usd.py",
+              "path": "pinneapple_twin3d/usd.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": "Tomorrow Open Source Technology License 1.0: Apache-2.0 with a modified section 6 (trademarks); permissive. The UsdPhysics export writes USDA text and copies no OpenUSD code."
+    },
+    {
+      "project": "PDEBench",
+      "url": "https://github.com/pdebench/PDEBench",
+      "commit": "4ff3e3a4aa15",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Benchmark metric suite",
+          "status": "adapted",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_analysis/validation/field_metrics.py",
+              "path": "pinneapple_analysis/validation/field_metrics.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "PINNacle",
+      "url": "https://github.com/i207M/PINNacle",
+      "commit": "6f8d69c9c84c",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "MultiAdam optimizer",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_train",
+              "path": "pinneapple_train",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "NTK weighting, Adam->L-BFGS",
+          "status": "exists",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_train",
+              "path": "pinneapple_train",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "ParaView",
+      "url": "https://github.com/Kitware/ParaView",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Catalyst 2 in-situ",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/029-paraview-catalyst-insitu.md",
+              "path": "docs/dev/issues/029-paraview-catalyst-insitu.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "License in Copyright.txt (no LICENSE file)."
+    },
+    {
+      "project": "PhiFlow",
+      "url": "https://github.com/tum-pbs/PhiFlow",
+      "commit": "7569231f0604",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Linear solves with traced matrices and implicit gradients",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/026-differentiable-linear-solves.md",
+              "path": "docs/dev/issues/026-differentiable-linear-solves.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "PhysX 5",
+      "url": "https://github.com/NVIDIA-Omniverse/PhysX",
+      "commit": "6dc53585d7db",
+      "commit_is_hash": true,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Rigid/soft body, particles, Flow",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/particle_dynamics",
+              "path": "pinneapple_simulation/particle_dynamics",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "PhysicsNeMo",
+      "url": "https://github.com/NVIDIA/physicsnemo",
+      "commit": "20db7584096d",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Discrete curvature on meshes",
+          "status": "reimplemented",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_design/geometry/ops/curvature.py",
+              "path": "pinneapple_design/geometry/ops/curvature.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Models absent from PINNeAPPle",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_neural/architectures",
+              "path": "pinneapple_neural/architectures",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "ShardTensor domain parallelism",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_tools/compute_backends",
+              "path": "pinneapple_tools/compute_backends",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Agent skills shipped in the repo",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": ".agent/",
+              "path": ".agent/",
+              "exists": true
+            },
+            {
+              "ref": ".mcp.json",
+              "path": ".mcp.json",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": "REA import-reference-source: 5489 entries, git HEAD pinned; REA has no Python analyser, study done by reading the source."
+    },
+    {
+      "project": "PhysicsNeMo-CFD",
+      "url": "https://github.com/NVIDIA/physicsnemo-cfd",
+      "commit": "0612ec4ed544",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Surface drag/lift error metrics",
+          "status": "exists",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_tools/aero_coefficients.py::integrate_surface_forces",
+              "path": "pinneapple_tools/aero_coefficients.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "DrivAerML / DrivAerStar / Ahmed adapters",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_catalog/resources.py",
+              "path": "pinneapple_catalog/resources.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "PhysicsX",
+      "url": "https://www.physicsx.ai/newsroom/physicsx-announces-advancement-to-open-standards-for-physics-ai-powered-by-nvidia",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Opora: configuration-driven architectures + open standards with NVIDIA (GTC 2026)",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_arena",
+              "path": "pinneapple_arena",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_hub/model_card.py",
+              "path": "pinneapple_hub/model_card.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "PyAnsys (pymapdl-reader, pyfluent)",
+      "url": "https://github.com/ansys",
+      "commit": "7535352ec7f7/9b2bda4bd175",
+      "commit_is_hash": false,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "MAPDL .rst result reader without an Ansys license",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/cfd_formats",
+              "path": "pinneapple_simulation/external_solvers/cfd_formats",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "PyFluent gRPC session API",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/ansys",
+              "path": "pinneapple_simulation/external_solvers/ansys",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "PyFR",
+      "url": "https://github.com/PyFR/PyFR",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "licence_categories": {
+        "BSD-3-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Flux reconstruction, kernel codegen, P-multigrid",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Rescale",
+      "url": "https://engineering.rescale.com/api-docs/",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Jobs REST API, AI Physics",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/034-rescale-job-connector.md",
+              "path": "docs/dev/issues/034-rescale-job-connector.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs only; no reverse engineering."
+    },
+    {
+      "project": "SU2",
+      "url": "https://github.com/su2code/SU2",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "LGPL-2.1"
+      ],
+      "licence_categories": {
+        "LGPL-2.1": "weak-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Discrete adjoint (CoDiPack), FFD",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/019-adjoint-mma-bspline.md",
+              "path": "docs/dev/issues/019-adjoint-mma-bspline.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Siemens Simcenter (STAR-CCM+, HEEDS, Amesim)",
+      "url": "https://plm.sw.siemens.com/en-US/simcenter/",
+      "commit": "n/a (proprietary)",
+      "commit_is_hash": false,
+      "licences": [
+        "proprietary"
+      ],
+      "licence_categories": {
+        "proprietary": "proprietary"
+      },
+      "policy": "reference_only",
+      "findings": [
+        {
+          "title": "Design-space exploration and system simulation",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/external_solvers/cfd_formats/starccm_reader.py",
+              "path": "pinneapple_simulation/external_solvers/cfd_formats/starccm_reader.py",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_systems",
+              "path": "pinneapple_systems",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Public docs/press only. EULAs prohibit reverse engineering; REA was not run on these."
+    },
+    {
+      "project": "The Well",
+      "url": "https://github.com/PolymathicAI/the_well",
+      "commit": "e63dec8ded51",
+      "commit_is_hash": true,
+      "licences": [
+        "BSD-2-Clause"
+      ],
+      "licence_categories": {
+        "BSD-2-Clause": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "VRMSE and Pearson metrics",
+          "status": "adapted",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_analysis/validation/field_metrics.py",
+              "path": "pinneapple_analysis/validation/field_metrics.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Binned spectral MSE, Wasserstein-1, windowed DTW",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/023-the-well-adapter.md",
+              "path": "docs/dev/issues/023-the-well-adapter.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "Trixi.jl",
+      "url": "https://github.com/trixi-framework/Trixi.jl",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Entropy-stable DGSEM, shock capturing",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "path": "docs/dev/ANALISE_FEATURES_COMERCIAIS.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "VisualPDE",
+      "url": "https://github.com/Pecnut/visual-pde",
+      "commit": "54b832c9374c",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT",
+        "CC-BY-4.0",
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "MIT": "permissive",
+        "CC-BY-4.0": "permissive",
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Blow-up detector",
+          "status": "adapted",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/etdrk4.py::check_finite",
+              "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Timestepping menu",
+          "status": "exists",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/fdm.py",
+              "path": "pinneapple_simulation/numerical_solvers/fdm.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Robin BCs via ghost points",
+          "status": "exists",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/fdm.py",
+              "path": "pinneapple_simulation/numerical_solvers/fdm.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Auto steps-per-frame",
+          "status": "idea",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_app/frontend",
+              "path": "pinneapple_app/frontend",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Equation string -> GPU shader, shareable URL state",
+          "status": "idea",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_app/frontend",
+              "path": "pinneapple_app/frontend",
+              "exists": true
+            },
+            {
+              "ref": "pinneapple_physics/symbolic_pde",
+              "path": "pinneapple_physics/symbolic_pde",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": "REA run on sim/scripts/RD (12 modules, 492 functions, 1131 call edges)."
+    },
+    {
+      "project": "WebGL-Fluid-Simulation",
+      "url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+      "commit": "a2d292931f19",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Stable-fluids step order and kernels",
+          "status": "reimplemented",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+              "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Vorticity confinement",
+          "status": "adapted",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/stable_fluids.py::StableFluids2D.confine",
+              "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Scalar dissipation rule",
+          "status": "adapted",
+          "method": "rea",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/stable_fluids.py::StableFluids2D.step",
+              "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "title": "Pressure warm start",
+          "status": "rejected",
+          "method": "rea",
+          "refs": []
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "deal.II",
+      "url": "https://github.com/dealii/dealii",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Matrix-free, hp-AMR, DWR estimators",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/007-solution-adaptive-amr.md",
+              "path": "docs/dev/issues/007-solution-adaptive-amr.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "Dual Apache-2.0 WITH LLVM-exception OR LGPL-2.1-or-later."
+    },
+    {
+      "project": "jax-cfd",
+      "url": "https://github.com/google/jax-cfd",
+      "commit": "469d78997cb2",
+      "commit_is_hash": true,
+      "licences": [
+        "Apache-2.0"
+      ],
+      "licence_categories": {
+        "Apache-2.0": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Stable time step",
+          "status": "adapted",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_simulation/numerical_solvers/stable_fluids.py::stable_time_step",
+              "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": true,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "neuraloperator",
+      "url": "https://github.com/neuraloperator/neuraloperator",
+      "commit": "c1c981b84765",
+      "commit_is_hash": true,
+      "licences": [
+        "MIT"
+      ],
+      "licence_categories": {
+        "MIT": "permissive"
+      },
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Incremental FNO (iFNO)",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "pinneapple_neural/architectures/neural_operators/fno.py",
+              "path": "pinneapple_neural/architectures/neural_operators/fno.py",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": ""
+    },
+    {
+      "project": "waLBerla / lbmpy / pystencils",
+      "url": "https://github.com/lssfau/walberla",
+      "commit": "see docs (license verified 2026-10-12)",
+      "commit_is_hash": false,
+      "licences": [
+        "GPL-3.0"
+      ],
+      "licence_categories": {
+        "GPL-3.0": "strong-copyleft"
+      },
+      "policy": "clean_room",
+      "findings": [
+        {
+          "title": "Symbolic stencil codegen, cumulant LBM",
+          "status": "idea",
+          "method": "manual",
+          "refs": [
+            {
+              "ref": "docs/dev/issues/012-lbm-d3q27-cumulant-voxel.md",
+              "path": "docs/dev/issues/012-lbm-d3q27-cumulant-voxel.md",
+              "exists": true
+            }
+          ]
+        }
+      ],
+      "has_adapted_or_code_finding": false,
+      "studied_on": "2026-10-12",
+      "note": "No import; out-of-process only."
+    }
+  ],
+  "adapted_implementations": [
+    {
+      "file": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+      "text": "Vorticity-confinement and scalar-dissipation rules adapted from WebGL-Fluid-Simulation, Copyright (c) 2017 Pavel Dobryakov, MIT License. stable_time_step() follows jax-cfd (google/jax-cfd), Copyright Google LLC, Apache License 2.0.",
+      "has_copyright": true,
+      "licences": [
+        "MIT"
+      ],
+      "exists": true
+    },
+    {
+      "file": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+      "text": "check_finite() follows the blow-up check of VisualPDE (VisualPDE.com, Copyright (c) Benjamin Walker, Adam Townsend and Andrew Krause), MIT License.",
+      "has_copyright": true,
+      "licences": [
+        "MIT"
+      ],
+      "exists": true
+    },
+    {
+      "file": "pinneapple_analysis/validation/field_metrics.py",
+      "text": "Metric definitions adapted from PDEBench (pdebench/PDEBench), Copyright 2022 NEC Labs Europe GmbH, Stuttgart University, CSIRO and PDEBench contributors, MIT License. vrmse / pearson follow The Well (PolymathicAI/the_well), Copyright (c) Polymathic AI, BSD 2-Clause License.",
+      "has_copyright": true,
+      "licences": [
+        "MIT",
+        "BSD-3-Clause"
+      ],
+      "exists": true
+    },
+    {
+      "file": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+      "text": "Required FMI function names taken from the FMI standard headers (fmi2FunctionTypes.h, fmi3FunctionTypes.h), Copyright (C) 2011 MODELISAR consortium, 2012-2023 Modelica Association Project \"FMI\", BSD 2-Clause License.",
+      "has_copyright": true,
+      "licences": [
+        "BSD-3-Clause"
+      ],
+      "exists": true
+    }
+  ],
+  "scientific_implementations": [
+    {
+      "name": "Stable-fluids vorticity confinement and scalar dissipation",
+      "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+      "source_project": "WebGL-Fluid-Simulation",
+      "source_url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+      "source_commit": "a2d292931f19",
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2017 Pavel Dobryakov",
+      "attribution": "NOTICE block; module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "Vorticity-confinement and scalar-dissipation rules adapted; pressure warm start was rejected (ledger).",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Stable-fluids time step (jax-cfd)",
+      "path": "pinneapple_simulation/numerical_solvers/stable_fluids.py",
+      "source_project": "jax-cfd",
+      "source_url": "https://github.com/google/jax-cfd",
+      "source_commit": "469d78997cb2",
+      "licence": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "attribution": "NOTICE block (stable_fluids.py); module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "stable_time_step() follows jax-cfd's diffusion stability bound.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "ETDRK4 blow-up check",
+      "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+      "source_project": "VisualPDE",
+      "source_url": "https://github.com/Pecnut/visual-pde",
+      "source_commit": "54b832c9374c",
+      "licence": "MIT",
+      "copyright": "Benjamin Walker, Adam Townsend and Andrew Krause",
+      "attribution": "NOTICE block; module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "check_finite() follows the blow-up check of VisualPDE.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "ETDRK4 stepper cross-validation reference",
+      "path": "pinneapple_simulation/numerical_solvers/etdrk4.py",
+      "source_project": "Exponax",
+      "source_url": "https://github.com/Ceyron/exponax",
+      "source_commit": "849f2c487398",
+      "licence": "MIT",
+      "copyright": "Exponax contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (Exponax); no code copied",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Independent reference for cross-validation only (ledger status: exists); the implementation is this repository's own.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Finite-difference timestepping menu and Robin ghost points",
+      "path": "pinneapple_simulation/numerical_solvers/fdm.py",
+      "source_project": "VisualPDE",
+      "source_url": "https://github.com/Pecnut/visual-pde",
+      "source_commit": "54b832c9374c",
+      "licence": "MIT",
+      "copyright": "Benjamin Walker, Adam Townsend and Andrew Krause",
+      "attribution": "docs/dev/rea_harvest/ledger.json (VisualPDE); no code copied",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Ledger status: exists (concept match); no VisualPDE source copied.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Validation field metrics",
+      "path": "pinneapple_analysis/validation/field_metrics.py",
+      "source_project": "PDEBench",
+      "source_url": "https://github.com/pdebench/PDEBench",
+      "source_commit": "4ff3e3a4aa15",
+      "licence": "MIT",
+      "copyright": "Copyright 2022 NEC Labs Europe GmbH, Stuttgart University, CSIRO and PDEBench contributors",
+      "attribution": "NOTICE block; module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "Metric definitions adapted from PDEBench.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "VRMSE and Pearson metrics",
+      "path": "pinneapple_analysis/validation/field_metrics.py",
+      "source_project": "The Well",
+      "source_url": "https://github.com/PolymathicAI/the_well",
+      "source_commit": "e63dec8ded51",
+      "licence": "BSD-2-Clause",
+      "copyright": "Copyright (c) Polymathic AI",
+      "attribution": "NOTICE block; module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "vrmse / pearson follow The Well.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "FMI function-name inspection",
+      "path": "pinneapple_simulation/external_solvers/modelica/fmu_inspect.py",
+      "source_project": "Modelica Reference-FMUs (FMI standard headers)",
+      "source_url": "https://github.com/modelica/Reference-FMUs",
+      "source_commit": "86ca571ec1ed",
+      "licence": "BSD-2-Clause",
+      "copyright": "Copyright (C) 2011 MODELISAR consortium, 2012-2023 Modelica Association Project FMI",
+      "attribution": "NOTICE block; module docstring",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "Required FMI function names taken from the FMI standard headers.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": [
+          "retain copyright notice and licence text",
+          "ship NOTICE for substantial portions"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "JAX-Fluids solver bridge",
+      "path": "pinneapple_simulation/external_solvers/jaxfluids.py",
+      "source_project": "JAX-Fluids",
+      "source_url": "https://github.com/tumaer/JAXFLUIDS",
+      "source_commit": "b9774a1",
+      "licence": "GPL-3.0-only",
+      "copyright": "JAX-Fluids authors (Deniz A. Bezgin, Aaron B. Buhendwa, Nikolaus A. Adams); see upstream LICENSE",
+      "attribution": "module docstring; docs/guides/jaxfluids.md; docs/licensing.md (GPL-3.0 decision)",
+      "usage": "optional-dependency",
+      "requires_notice": false,
+      "notes": "Optional git extra pinned to b9774a1; imports jaxfluids inside functions only; no upstream code copied or redistributed. GPL component stays in its own distribution.",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-3.0-only (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Noether model bridge",
+      "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
+      "source_project": "Noether framework",
+      "source_url": "https://github.com/Emmi-AI/noether",
+      "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
+      "commit_note": "upstream refs/heads/main recorded 2026-12-15; package pin 2026.4.0 and licence read in pinneapple_neural/_licencas.py (NOETHER_LICENCE)",
+      "licence": "LicenseRef-ENPL",
+      "copyright": "Emmi AI",
+      "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring",
+      "usage": "optional-dependency",
+      "requires_notice": false,
+      "notes": "Emmi AI Non-Production License (ENPL, adapted from Mistral MNPL): research/testing/evaluation only; blocked in commercial mode by require_research_use().",
+      "licence_category": "non-commercial",
+      "commercial": {
+        "decision": "blocked",
+        "category": "non-commercial",
+        "reasons": [
+          "LicenseRef-ENPL (non-commercial) forbids commercial use"
+        ],
+        "obligations": [
+          "research, testing and evaluation only",
+          "no commercial activity or client delivery"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Noether trainer",
+      "path": "pinneapple_neural/trainer/noether_trainer.py",
+      "source_project": "Noether framework",
+      "source_url": "https://github.com/Emmi-AI/noether",
+      "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
+      "commit_note": "same upstream commit and pin as noether_bridge.py (recorded 2026-12-15)",
+      "licence": "LicenseRef-ENPL",
+      "copyright": "Emmi AI",
+      "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring",
+      "usage": "optional-dependency",
+      "requires_notice": false,
+      "notes": "require_research_use('NoetherSurrogateTrainer') blocks commercial mode before noether is imported.",
+      "licence_category": "non-commercial",
+      "commercial": {
+        "decision": "blocked",
+        "category": "non-commercial",
+        "reasons": [
+          "LicenseRef-ENPL (non-commercial) forbids commercial use"
+        ],
+        "obligations": [
+          "research, testing and evaluation only",
+          "no commercial activity or client delivery"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "AB-UPT pretrained weights",
+      "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
+      "source_project": "Emmi AI AB-UPT",
+      "source_url": "https://huggingface.co/mistralai/AB-UPT",
+      "source_commit": "9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a",
+      "commit_note": "Hugging Face model revision 9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a, read 2026-12-15; model card declares cc-by-nc-4.0 (the repository is served as mistralai/AB-UPT)",
+      "licence": "CC-BY-NC-4.0",
+      "copyright": "Emmi AI",
+      "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE.weights_url); module docstring",
+      "usage": "model-weights",
+      "requires_notice": false,
+      "notes": "Non-commercial weights: blocked for commercial distribution and for training client-facing models. A recorded revision proves origin only; it does not grant commercial rights.",
+      "licence_category": "non-commercial",
+      "commercial": {
+        "decision": "blocked",
+        "category": "non-commercial",
+        "reasons": [
+          "CC-BY-NC-4.0 (non-commercial) forbids commercial use"
+        ],
+        "obligations": [
+          "research, testing and evaluation only",
+          "no commercial activity or client delivery"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Gmsh mesher bindings",
+      "path": "pinneapple_design/geometry/mesh/generate.py",
+      "source_project": "Gmsh",
+      "source_url": "https://gmsh.info",
+      "source_commit": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
+      "commit_note": "source tag gmsh_4_15_2 recorded 2026-12-15; wheel SHA-256 recorded; not vendored and not redistributed; research-only extra installed by the user",
+      "licence": "GPL-2.0-or-later",
+      "copyright": "the copyright holders of Gmsh (see upstream LICENSE.txt)",
+      "attribution": "docs/licensing.md (copyleft decision); backend licence requirement; NOTICE for the repo",
+      "usage": "optional-dependency",
+      "requires_notice": false,
+      "notes": "Review 2026-12-15 and ADR-0001: the Python bindings load libgmsh into the process when called. In-process use is research/development only; commercial deployments use the out-of-process CLI adapter and never install this extra.",
+      "artifact_sha256": "f6649b3e59f49272e7ee8ab282ecb4d1a6e0d627e86cf3e3b1a83fd07417e4f8",
+      "artifact_source": "PyPI wheel gmsh-4.15.2-py2.py3-none-macosx_12_0_arm64.whl (source tag gmsh_4_15_2)",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-2.0-or-later (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "OpenFOAM external solver backend",
+      "path": "pinneapple_simulation/external_solvers/backends.py",
+      "source_project": "OpenFOAM",
+      "source_url": "https://github.com/OpenFOAM/OpenFOAM-dev",
+      "source_commit": "4f997b48f475",
+      "licence": "GPL-3.0-only",
+      "copyright": "The OpenFOAM Foundation and contributors",
+      "attribution": "docs/licensing.md (copyleft decision); backend LICENCE requirement; separate process",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Separate executables (blockMesh, simpleFoam, foamRun, interFoam); decks and results are data; never linked or bundled.",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-3.0-only (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "CalculiX external solver backend",
+      "path": "pinneapple_simulation/external_solvers/calculix/inp.py",
+      "source_project": "CalculiX",
+      "source_url": "http://www.dhondt.de/",
+      "source_commit": "",
+      "commit_note": "separate executable ccx 2.23 with a recorded SHA-256; not distributed with the package",
+      "licence": "GPL-2.0-or-later",
+      "copyright": "Guido Dhondt and contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json; backend LICENCE requirement; separate process",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Single-file Fortran executable invoked as a child process; .inp/.frd files are data. The hash identifies the binary observed in the recording environment, not a binary redistributed by PINNeAPPle.",
+      "artifact_sha256": "beb2d9b51407f1fb459fd6774932ccaa85a53af97639e7675c1b7203a90b89c3",
+      "artifact_source": "local ccx 2.23 binary at ~/ccx-env/bin/ccx (macOS arm64), measured 2026-12-15",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-2.0-or-later (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "SU2 external solver backend",
+      "path": "pinneapple_simulation/external_solvers/backends.py",
+      "source_project": "SU2",
+      "source_url": "https://github.com/su2code/SU2",
+      "source_commit": "",
+      "commit_note": "separate executable; ledger records commit as 'see docs (license verified 2026-10-12)'; not distributed",
+      "licence": "LGPL-2.1-only",
+      "copyright": "SU2 contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Separate executable; LGPL strong enough to keep at arm's length.",
+      "artifact_source": "separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed",
+      "licence_category": "weak-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "weak-copyleft",
+        "reasons": [
+          "LGPL-2.1-only (weak-copyleft) is acceptable only as an unmodified, replaceable separate process"
+        ],
+        "obligations": [
+          "keep the library unmodified and replaceable",
+          "provide the library's licence text",
+          "allow the recipient to relink/replace the library"
+        ]
+      },
+      "provenance_status": "documented",
+      "missing_fields": []
+    },
+    {
+      "name": "FEniCSx / dolfinx backend",
+      "path": "pinneapple_simulation/numerical_solvers/fenics_bridge.py",
+      "source_project": "FEniCSx (dolfinx)",
+      "source_url": "https://github.com/FEniCS/dolfinx",
+      "source_commit": "b8375fa9fb932cbfce43005eeb4a3d52293f428b",
+      "commit_note": "dolfinx 0.10.0 source tag recorded 2026-12-15; the bridge was measured with dolfinx 0.10 on 2026-12-01; optional Python package, never distributed",
+      "licence": "LGPL-3.0-only",
+      "copyright": "FEniCS Project contributors",
+      "attribution": "docs/licensing.md; backend LICENCE requirement",
+      "usage": "optional-dependency",
+      "requires_notice": false,
+      "notes": "Optional dependency imported at call time; LGPL library kept unmodified and replaceable.",
+      "licence_category": "weak-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "weak-copyleft",
+        "reasons": [
+          "LGPL-3.0-only (weak-copyleft) is acceptable only as an unmodified, replaceable dependency"
+        ],
+        "obligations": [
+          "keep the library unmodified and replaceable",
+          "provide the library's licence text",
+          "allow the recipient to relink/replace the library"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Elmer external solver backend",
+      "path": "pinneapple_simulation/external_solvers/elmer.py",
+      "source_project": "Elmer",
+      "source_url": "https://github.com/ElmerCSC/elmerfem",
+      "source_commit": "ab1ecf1b846f5f4e577434e6195153e3581304ed",
+      "commit_note": "Elmer release-26.2 source tag recorded 2026-12-15; measured in the openeuler/elmer image on 2026-11-30; separate executable, never distributed",
+      "licence": "GPL-2.0-or-later",
+      "copyright": "CSC - IT Center for Science and Elmer contributors",
+      "attribution": "backend LICENCE requirement ('Elmer is free software (GPL)')",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Separate executable invoked as a child process.",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-2.0-or-later (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "MOOSE external solver backend",
+      "path": "pinneapple_simulation/external_solvers/backends.py",
+      "source_project": "MOOSE",
+      "source_url": "https://github.com/idaholab/moose",
+      "source_commit": "",
+      "commit_note": "ledger records commit as 'see docs (license verified 2026-10-12)'; separate executable, not distributed",
+      "licence": "LGPL-2.1-only",
+      "copyright": "Idaho National Laboratory and MOOSE contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Separate executable; not linked.",
+      "artifact_source": "separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed",
+      "licence_category": "weak-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "weak-copyleft",
+        "reasons": [
+          "LGPL-2.1-only (weak-copyleft) is acceptable only as an unmodified, replaceable separate process"
+        ],
+        "obligations": [
+          "keep the library unmodified and replaceable",
+          "provide the library's licence text",
+          "allow the recipient to relink/replace the library"
+        ]
+      },
+      "provenance_status": "documented",
+      "missing_fields": []
+    },
+    {
+      "name": "MBDyn external solver backend",
+      "path": "pinneapple_simulation/external_solvers/mbdyn.py",
+      "source_project": "MBDyn",
+      "source_url": "https://www.mbdyn.org",
+      "source_commit": "",
+      "commit_note": "separate executable; not distributed",
+      "licence": "GPL-2.0-or-later",
+      "copyright": "MBDyn contributors (Politecnico di Milano)",
+      "attribution": "backend LICENCE requirement ('MBDyn is GPL-2.0+')",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Separate executable invoked as a child process.",
+      "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed",
+      "licence_category": "strong-copyleft",
+      "commercial": {
+        "decision": "conditional",
+        "category": "strong-copyleft",
+        "reasons": [
+          "GPL-2.0-or-later (strong-copyleft) is acceptable only as an unmodified, separately installed component - never bundled or redistributed with the product"
+        ],
+        "obligations": [
+          "do not bundle or link into the proprietary product",
+          "if shipped as a separate program, provide its corresponding source and licence"
+        ]
+      },
+      "provenance_status": "documented",
+      "missing_fields": []
+    },
+    {
+      "name": "Ansys Fluent backend",
+      "path": "pinneapple_simulation/external_solvers/ansys/runner.py",
+      "source_project": "Ansys Fluent",
+      "source_url": "https://www.ansys.com",
+      "source_commit": "",
+      "commit_note": "commercial licensed software; never distributed; the backend refuses without a live licence",
+      "licence": "LicenseRef-Commercial",
+      "copyright": "ANSYS, Inc.",
+      "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence.",
+      "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed",
+      "licence_category": "proprietary",
+      "commercial": {
+        "decision": "blocked",
+        "category": "proprietary",
+        "reasons": [
+          "LicenseRef-Commercial (proprietary) is not licensed for redistribution"
+        ],
+        "obligations": [
+          "use only under a written agreement with the rightsholder",
+          "no redistribution"
+        ]
+      },
+      "provenance_status": "documented",
+      "missing_fields": []
+    },
+    {
+      "name": "MATLAB backend",
+      "path": "pinneapple_simulation/external_solvers/matlab/runner.py",
+      "source_project": "MathWorks MATLAB",
+      "source_url": "https://www.mathworks.com",
+      "source_commit": "",
+      "commit_note": "commercial licensed software; never distributed; launcher checks the licence",
+      "licence": "LicenseRef-Commercial",
+      "copyright": "The MathWorks, Inc.",
+      "attribution": "backend LICENCE requirement; docs/dev/rea_harvest/ledger.json (reference_only)",
+      "usage": "separate-process",
+      "requires_notice": false,
+      "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence.",
+      "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed",
+      "licence_category": "proprietary",
+      "commercial": {
+        "decision": "blocked",
+        "category": "proprietary",
+        "reasons": [
+          "LicenseRef-Commercial (proprietary) is not licensed for redistribution"
+        ],
+        "obligations": [
+          "use only under a written agreement with the rightsholder",
+          "no redistribution"
+        ]
+      },
+      "provenance_status": "documented",
+      "missing_fields": []
+    },
+    {
+      "name": "UsdPhysics schema export",
+      "path": "pinneapple_twin3d/usd.py",
+      "source_project": "OpenUSD",
+      "source_url": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "source_commit": "dd6886c0085e",
+      "licence": "LicenseRef-TOST-1.0",
+      "copyright": "Pixar Animation Studios",
+      "attribution": "docs/dev/rea_harvest/ledger.json (OpenUSD); schema names only, no OpenUSD code copied",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Ledger: reimplemented from the UsdPhysics schema names; TOST-1.0 approved for commercial use with conditions on 2026-12-15 (docs/compliance/LEGAL_DECISIONS.md). No OpenUSD code is copied; PINNeAPPle original code remains Apache-2.0.",
+      "legal_review": {
+        "decision": "approved-with-conditions",
+        "date": "2026-12-15",
+        "reference": "docs/compliance/LEGAL_DECISIONS.md section 2",
+        "conditions": [
+          "preserve LICENSE, NOTICE and attributions on redistribution",
+          "use technical schema identifiers only for interoperability; no trademark misuse",
+          "no third-party logos or trademarks without authorisation",
+          "no implication of Pixar/OpenUSD certification, partnership or endorsement",
+          "verify assets, extensions and additional dependencies separately"
+        ]
+      },
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Discrete curvature on meshes",
+      "path": "pinneapple_design/geometry/ops/curvature.py",
+      "source_project": "PhysicsNeMo",
+      "source_url": "https://github.com/NVIDIA/physicsnemo",
+      "source_commit": "20db7584096d",
+      "licence": "Apache-2.0",
+      "copyright": "NVIDIA Corporation and PhysicsNeMo contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (PhysicsNeMo, reimplemented); no code copied",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Ledger status: reimplemented; no NVIDIA code copied.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Surface force coefficients",
+      "path": "pinneapple_tools/aero_coefficients.py",
+      "source_project": "PhysicsNeMo-CFD",
+      "source_url": "https://github.com/NVIDIA/physicsnemo-cfd",
+      "source_commit": "0612ec4ed544",
+      "licence": "Apache-2.0",
+      "copyright": "NVIDIA Corporation and PhysicsNeMo-CFD contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (PhysicsNeMo-CFD); metric definitions",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Ledger status: exists (metric definition match).",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    },
+    {
+      "name": "Ensemble CRPS metrics",
+      "path": "pinneapple_analysis/uncertainty/posterior_metrics.py",
+      "source_project": "Earth2Studio CRPS",
+      "source_url": "https://github.com/NVIDIA/earth2studio",
+      "source_commit": "159298b00fc3",
+      "licence": "Apache-2.0",
+      "copyright": "NVIDIA Corporation and Earth2Studio contributors",
+      "attribution": "docs/dev/rea_harvest/ledger.json (Earth2Studio CRPS, reimplemented); no code copied",
+      "usage": "own",
+      "own": true,
+      "requires_notice": false,
+      "notes": "Ledger status: reimplemented.",
+      "licence_category": "permissive",
+      "commercial": {
+        "decision": "allowed",
+        "category": "permissive",
+        "reasons": [
+          "licence allows commercial use with the listed obligations"
+        ],
+        "obligations": []
+      },
+      "provenance_status": "verified",
+      "missing_fields": []
+    }
+  ],
+  "summary": {
+    "ledger_sources": 53,
+    "by_policy": {
+      "adapt": 31,
+      "reference_only": 12,
+      "clean_room": 10
+    },
+    "sources_with_code_level_findings": 15,
+    "sources_commit_is_hash": 25,
+    "notice_blocks": 4,
+    "scientific_implementations": 26,
+    "verified": 21,
+    "documented": 5,
+    "unverified": 0,
+    "commercial_allowed": 12,
+    "commercial_conditional": 9,
+    "commercial_blocked": 5
+  },
+  "problems": [],
+  "reviews": [
+    "ledger Earth2Studio CRPS: commit is not a hash ('see docs (license verified 2026-10-12)')",
+    "scientific implementation Noether model bridge: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
+    "scientific implementation Noether trainer: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
+    "scientific implementation AB-UPT pretrained weights: blocked for commercial distribution (CC-BY-NC-4.0 (non-commercial) forbids commercial use)",
+    "scientific implementation SU2 external solver backend: provenance documented (commit separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation MOOSE external solver backend: provenance documented (commit separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation MBDyn external solver backend: provenance documented (commit separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed)",
+    "scientific implementation Ansys Fluent backend: provenance documented (commit licensed vendor installation; the backend refuses without a live licence and nothing is distributed)",
+    "scientific implementation Ansys Fluent backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)",
+    "scientific implementation MATLAB backend: provenance documented (commit licensed vendor installation; the launcher checks the licence and nothing is distributed)",
+    "scientific implementation MATLAB backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)"
+  ],
+  "compliant": true
+}

@@ -27,9 +27,9 @@ root.
 The 10.2 process-hours of cross-framework runs behind `results/*.json` are recorded, not repeated:
 each record carries its configuration, the versions of every package, the thread count, the load
 average before and after, and the driver's return code. Re-running them needs a machine with
-DeepXDE 1.15.0, PhysicsNeMo 2.2.2, PhysicsNeMo-Sym 2.4.0 and neuraloperator 2.0.0 installed side by
-side; `benchmarks/vs_frameworks/PROTOCOL.md` records how, including the CUDA-compiler workaround that
-PhysicsNeMo-Sym needs on a CPU-only host. The commands are in Appendix C of the manuscript
+a reference PINN library 1.15.0, the reference operator framework 2.2.2, the reference operator framework-Sym 2.4.0 and a reference operator library 2.0.0 installed side by
+side; `benchmarks/vs_frameworks/PROTOCOL.md` records how, including the GPU-compiler workaround that
+the reference operator framework-Sym needs on a CPU-only host. The commands are in Appendix C of the manuscript
 (`paper.tex`) and below.
 
 ## Re-running one track of the benchmark

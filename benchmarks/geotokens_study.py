@@ -39,15 +39,17 @@ from pinneapple_arena.fieldbench.metrics import mean_relative_l2
 from pinneapple_arena.fieldbench.physics_corpus import FAMILIES, build_family, evaluate_on_grid
 from pinneapple_arena.fieldbench.protocol import FieldDataset, FieldSample, normalize_geometry
 
-#: The rows the comparison puts on the table: this repository's own point and operator models, one PhysicsNeMo row
-#: when the package is installed, and the geometry-token operator in the two configurations this study is about — the
-#: one the module documents, and the one its own ablation selects (`geotokens_tuned`: one block, plain bands). Both
-#: are rows like any other, so the tuned configuration is ranked by the same trainer on the same split and budget,
-#: which is what makes its rank a measurement instead of an extrapolation from the ablation (#3491).
+#: The rows the comparison puts on the table: this repository's own point and operator models, one the reference
+#: operator framework row when the package is installed, and the geometry-token operator in the two configurations this
+#: study is about — the one the module documents, and the one its own ablation selects (`geotokens_tuned`: one block,
+#: plain bands). Both are rows like any other, so the tuned configuration is ranked by the same trainer on the same
+#: split and budget, which is what makes its rank a measurement instead of an extrapolation from the ablation (#3491).
+#: The three families a study is usually asked about (spectral, graph, branch/trunk) are in it — see
+#: ``fieldbench.point_operators`` for what each bridge costs.
 COMPARISON = ("geotokens", "geotokens_tuned", "transolver", "geotransolver", "pointnet", "edgeconv", "gno",
               "deeponet", "fno")
 
-#: The comparison without the PhysicsNeMo rows, for a machine that does not have it.
+#: The comparison without the reference operator framework rows, for a machine that does not have it.
 COMPARISON_NATIVE = ("geotokens", "geotokens_tuned", "transolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
 

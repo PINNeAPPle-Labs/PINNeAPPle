@@ -14,7 +14,7 @@ The page walks the three steps of an experiment:
    [`docs/guides/open_surrogate_experiments.md`](../../docs/guides/open_surrogate_experiments.md)) and press
    *Check*: the manifest, or every problem that keeps it from being a run, one per line. A `dataset.json` sent on its
    own is read as a description — its cases name files that live next to it, so those come back as *missing files*.
-2. **The experiment** — pick the architectures (the same table the CLI lists, PhysicsNeMo's rows included), the epoch
+2. **The experiment** — pick the architectures (the same table the CLI lists, the reference operator framework's rows included), the epoch
    cap, the wall-clock budget per model, the seeds and the accuracy tolerance. Every architecture is trained on the
    same data under the same budget and scored on the test split; a row that cannot run says why instead of vanishing.
 3. **The result and the verification** — the leaderboard, then the accuracy gate of `pinneapple_veriphysics` per output

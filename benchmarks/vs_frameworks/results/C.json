@@ -38,7 +38,7 @@
    "nu_param": "dde.Variable (linear)",
    "collocation": "the 10000 shared A1 Burgers interior points (fixed)"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
   "nu_hat": 0.009235911071300507,
   "process_wall_s": 397.2599776820007,
   "driver": {
@@ -96,7 +96,7 @@
    "nu_param": "dde.Variable (linear)",
    "collocation": "the 10000 shared A1 Burgers interior points (fixed)"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
   "nu_hat": 0.011912407353520393,
   "process_wall_s": 429.64126940200185,
   "driver": {
@@ -154,7 +154,7 @@
    "nu_param": "dde.Variable (linear)",
    "collocation": "the 10000 shared A1 Burgers interior points (fixed)"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
   "nu_hat": 0.009999437257647514,
   "process_wall_s": 408.9665338449995,
   "driver": {
@@ -212,7 +212,7 @@
    "nu_param": "dde.Variable (linear)",
    "collocation": "the 10000 shared A1 Burgers interior points (fixed)"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
   "nu_hat": 0.010055074468255043,
   "process_wall_s": 387.8214518120003,
   "driver": {
@@ -270,7 +270,7 @@
    "nu_param": "dde.Variable (linear)",
    "collocation": "the 10000 shared A1 Burgers interior points (fixed)"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py",
   "nu_hat": 0.010541793890297413,
   "process_wall_s": 395.6951141979989,
   "driver": {
@@ -329,7 +329,7 @@
    "nu_param": "invert network output, mean over the data points",
    "collocation": "the 2000 data points (as in the example) + the 10000 shared A1 Burgers interior points"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
+  "source": "the reference operator framework-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
   "nu_hat": -0.0010160341626033187,
   "nu_field_std": 0.002900939667597413,
   "nu_field_min": -0.010378016158938408,
@@ -391,7 +391,7 @@
    "nu_param": "invert network output, mean over the data points",
    "collocation": "the 2000 data points (as in the example) + the 10000 shared A1 Burgers interior points"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
+  "source": "the reference operator framework-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
   "nu_hat": -0.00012716716446448117,
   "nu_field_std": 0.004488579463213682,
   "nu_field_min": -0.015981007367372513,
@@ -453,7 +453,7 @@
    "nu_param": "invert network output, mean over the data points",
    "collocation": "the 2000 data points (as in the example) + the 10000 shared A1 Burgers interior points"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
+  "source": "the reference operator framework-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
   "nu_hat": -0.00265585002489388,
   "nu_field_std": 0.0054311566054821014,
   "nu_field_min": -0.015501897782087326,
@@ -515,7 +515,7 @@
    "nu_param": "invert network output, mean over the data points",
    "collocation": "the 2000 data points (as in the example) + the 10000 shared A1 Burgers interior points"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
+  "source": "the reference operator framework-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
   "nu_hat": 0.0024289176799356937,
   "nu_field_std": 0.006489401683211327,
   "nu_field_min": -0.008915560320019722,
@@ -577,7 +577,7 @@
    "nu_param": "invert network output, mean over the data points",
    "collocation": "the 2000 data points (as in the example) + the 10000 shared A1 Burgers interior points"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
+  "source": "the reference operator framework-Sym 2.4.0 docs/user_guide/foundational/inverse_problem.rst, examples/three_fin_2d/heat_sink_inverse.py",
   "nu_hat": -0.0011629783548414707,
   "nu_field_std": 0.008001552894711494,
   "nu_field_min": -0.01851850375533104,

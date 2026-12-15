@@ -5,13 +5,13 @@ published centreline profiles of Ghia, Ghia and Shin (*J. Comput. Phys.* **48** 
 
 PINNeAPPle runs it here with the **local engine** of `pinneapple_simulation.external_solvers.pict` — a
 vorticity–streamfunction solver in numpy/scipy — so this example needs **no GPU**. The same call with `--engine pict`
-runs PICT (multi-block PISO on CUDA) when it is installed, and says what is missing when it is not; the output always
+runs PICT (multi-block PISO on GPU) when it is installed, and says what is missing when it is not; the output always
 names the engine that produced the numbers.
 
 ```bash
 python examples/pict_cavity/run.py            # 64x64 at Re=100 and 128x128 at Re=1000: ~23 s on one core
 python examples/pict_cavity/run.py --smoke    # 32x32 at Re=100: a tenth of a second (CI)
-python examples/pict_cavity/run.py --engine pict --re 100 1000   # on a machine with PICT and an NVIDIA GPU
+python examples/pict_cavity/run.py --engine pict --re 100 1000   # on a machine with PICT and a GPU
 ```
 
 ## What is measured

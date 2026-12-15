@@ -2,7 +2,7 @@
 
 AIPhysics.org (NAFEMS-led steering committee; Rescale operates the platform) scores a submitted model on hidden
 holdout cases. The submitter never sees the test set: the archive is uploaded through ``/submit``, an automatic job
-runs on 1 node with 1x NVIDIA A10G (24 GB), 32 GB RAM, 4 vCPU, and the score is published. Two layouts are accepted:
+runs on 1 node with 1x the GPU vendor A10G (24 GB), 32 GB RAM, 4 vCPU, and the score is published. Two layouts are accepted:
 
 ``byom``            ``submission.json`` + ``plugin/__init__.py`` (one ``AIPhysicsModel`` subclass) + ``plugin/model/``
                     + optional ``requirements.txt``. Required for models that are not an exported training job (the

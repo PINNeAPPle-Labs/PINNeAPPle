@@ -1,5 +1,5 @@
-"""Open-format CFD/FEM readers beyond OpenFOAM: CGNS, Exodus II, Fluent
-mesh (ASCII, geometry-only), an Abaqus .inp/.odb bridge, and STAR-CCM+
+"""Open-format CFD/FEM readers beyond OpenFOAM: CGNS, Exodus II, a commercial CFD solver
+mesh (ASCII, geometry-only), an Abaqus .inp/.odb bridge, and a commercial CFD platform
 (CGNS export delegation + table/CSV export).
 
 Validation status differs sharply by module -- read each one's own
@@ -20,7 +20,7 @@ docstring before trusting its output for anything important:
 - ``starccm_reader``'s CGNS path: delegates entirely to ``cgns_reader``
   (no separate implementation to validate). Its table/CSV parser is a
   real, implemented parser tested against a hand-constructed synthetic
-  fixture (no real STAR-CCM+ file was available); its ``.sim``/``.ccm``
+  fixture (no real a commercial CFD platform file was available); its ``.sim``/``.ccm``
   native binary format is explicitly NOT supported -- see the module
   docstring for why.
 """

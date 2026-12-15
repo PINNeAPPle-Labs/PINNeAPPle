@@ -1,10 +1,10 @@
-"""Lid-driven cavity against Ghia et al. (1982), on a machine without CUDA.
+"""Lid-driven cavity against Ghia et al. (1982), on a machine without GPU.
 
 The cavity is the benchmark every incompressible solver is asked for: a square box, three still walls, a lid moving at
 U = 1, and the published centreline profiles of Ghia, Ghia and Shin (J. Comput. Phys. 48 (1982) 387-411) to compare
 with. PINNeAPPle runs it here with the local engine of
 :mod:`pinneapple_simulation.external_solvers.pict` -- a vorticity-streamfunction solver in numpy/scipy, so this script
-needs no GPU. The same call with ``--engine pict`` runs PICT (multi-block PISO on CUDA) when it is installed, and says
+needs no GPU. The same call with ``--engine pict`` runs PICT (multi-block PISO on GPU) when it is installed, and says
 what is missing when it is not; the output always names the engine that produced the numbers.
 
 What is measured, per Reynolds number:
@@ -16,7 +16,7 @@ What is measured, per Reynolds number:
 
     python examples/pict_cavity/run.py              # 64x64 at Re = 100 and 128x128 at Re = 1000: ~25 s
     python examples/pict_cavity/run.py --smoke      # 32x32 at Re = 100: a tenth of a second (CI)
-    python examples/pict_cavity/run.py --engine pict --re 100 1000    # on a machine with PICT and an NVIDIA GPU
+    python examples/pict_cavity/run.py --engine pict --re 100 1000    # on a machine with PICT and a GPU
 """
 from __future__ import annotations
 

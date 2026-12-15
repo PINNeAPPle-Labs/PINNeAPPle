@@ -12,7 +12,7 @@ Solvers clássicos (FDM, FEM, FVM, espectral, SPH, LBM), pontes para solvers ext
 
 ### Objetivo
 
-`pinneapple_simulation` reúne os back-ends de simulação física da biblioteca e a geração de dados a partir deles. É onde ficam os solvers clássicos (diferenças finitas, elementos finitos, volumes finitos, lattice Boltzmann, métodos espectrais, partículas), as pontes para ferramentas externas (OpenFOAM, FEniCS, CalculiX, MATLAB, Modelica) e simuladores de domínio como dinâmica de partículas, multicorpos, terramecânica, veículos, eletromagnetismo e geofísica.
+`pinneapple_simulation` reúne os back-ends de simulação física da biblioteca e a geração de dados a partir deles. É onde ficam os solvers clássicos (diferenças finitas, elementos finitos, volumes finitos, lattice Boltzmann, métodos espectrais, partículas), as pontes para ferramentas externas (OpenFOAM, FEniCS, CalculiX, a numerical-computing environment, Modelica) e simuladores de domínio como dinâmica de partículas, multicorpos, terramecânica, veículos, eletromagnetismo e geofísica.
 
 O problema que resolve é duplo. Primeiro, dar soluções de referência confiáveis para conferir modelos aprendidos (PINNs, operadores neurais, surrogates); muitos módulos trazem verificações contra formas fechadas ou estudos de convergência. Segundo, gerar dados de treino: `generate_pinn_dataset` monta pontos de colocação, contorno e dados a partir de um `ProblemSpec`, e módulos como `operator_datasets`, `cylinder_wake` e `thermal_channel_datasets` geram os datasets do zoo.
 
@@ -22,9 +22,9 @@ Ligações com o resto: o pacote de topo `pinneapple` reexporta símbolos daqui 
 
 Esta parte cobre três submódulos de `pinneapple_simulation`. `accelerated_foam` acelera as soluções de pressão do OpenFOAM trocando só o chute inicial do solver linear (plugin C++ `pinneWarmStart`, projeção/POD/rede aprendida em Python) e compara com o OpenFOAM puro na mesma tolerância. `electromagnetics` é uma biblioteca de eletromagnetismo em SI: referências em forma fechada, FEM 2-D em A_z, eletrostática, correntes parasitas, FDTD, ondas, Mie, máquinas elétricas (SPM e IPM, acionamento, térmica), antenas Vivaldi com solver externo, células periódicas e compact ranges por óptica física, com suítes de verificação. `geophysics` traz blocos do sistema terrestre verificados contra soluções conhecidas: águas rasas na esfera, equação de Richards e balanço de energia de duas camadas.
 
-Esta parte cobre quatro submódulos de `pinneapple_simulation`. `external_solvers` liga o PINNeAPPle a programas de simulação de fora (OpenFOAM, CalculiX, OpenRadioss, ANSYS Fluent, FEniCS, MATLAB, Modelica/FMI, MuJoCo, Genesis, NVIDIA Newton, FluidX3D, GeoTaichi, TurboDesigner) e lê formatos abertos de CFD/FEM; quase tudo termina num `PhysicalSample` (UPD) para treino e checagem. `flight` é um simulador de voo 6-DOF com aerodinâmica de vortex lattice, trim, piloto automático, decolagem e turbulência. `meshless` compara métodos sem malha (Kansa, RBF-FD, PINN) com FD e FEM no mesmo problema 2-D. `pipelines` encadeia FreeCAD, malha e OpenFOAM num fluxo reproduzível, com validação contra correlações publicadas, varredura e surrogate.
+Esta parte cobre quatro submódulos de `pinneapple_simulation`. `external_solvers` liga o PINNeAPPle a programas de simulação de fora (OpenFOAM, CalculiX, OpenRadioss, a commercial CAE platform, FEniCS, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, the GPU vendor Newton, FluidX3D, GeoTaichi, TurboDesigner) e lê formatos abertos de CFD/FEM; quase tudo termina num `PhysicalSample` (UPD) para treino e checagem. `flight` é um simulador de voo 6-DOF com aerodinâmica de vortex lattice, trim, piloto automático, decolagem e turbulência. `meshless` compara métodos sem malha (Kansa, RBF-FD, PINN) com FD e FEM no mesmo problema 2-D. `pipelines` encadeia FreeCAD, malha e OpenFOAM num fluxo reproduzível, com validação contra correlações publicadas, varredura e surrogate.
 
-Esta parte cobre a física de corpos e partículas do `pinneapple_simulation`: dinâmica multicorpo própria (`multibody`), simuladores de partículas em PyTorch (`particle_dynamics`: corpos rígidos, MPM, GeoMPM, SPH, dinâmica molecular), robôs no NVIDIA Newton com checagens independentes (`robot_sim`), terramecânica de rodas planetárias (`terramechanics`) e o rover completo em terreno deformável (`vehicle`, com o VIPER). O fio comum é sempre ter uma referência independente para checar o resultado: modelo analítico, balanço de energia, dados publicados ou substituto PINN comparado com o modelo de origem.
+Esta parte cobre a física de corpos e partículas do `pinneapple_simulation`: dinâmica multicorpo própria (`multibody`), simuladores de partículas em PyTorch (`particle_dynamics`: corpos rígidos, MPM, GeoMPM, SPH, dinâmica molecular), robôs no the GPU vendor Newton com checagens independentes (`robot_sim`), terramecânica de rodas planetárias (`terramechanics`) e o rover completo em terreno deformável (`vehicle`, com o VIPER). O fio comum é sempre ter uma referência independente para checar o resultado: modelo analítico, balanço de energia, dados publicados ou substituto PINN comparado com o modelo de origem.
 
 ### Números do inventário
 
@@ -48,7 +48,7 @@ Pasta de testes dedicada: `tests/pinneapple_simulation` (16 funções de teste).
 | `numerical_solvers` | Solvers numéricos registráveis (FDM, FEM, FVM, LBM, espectral, SPH, X-TFC, decomposições de sinal), pontes OpenFOAM/FEniCS, casos prontos de escoamento e estruturas, e geradores de datasets. | 73 | 295 | 206 |
 | `particle_dynamics` | Simuladores de partículas diferenciáveis em PyTorch: corpos rígidos, MPM, GeoMPM, SPH e dinâmica molecular. | 8 | 21 | 151 |
 | `pipelines` | Pipelines de ponta a ponta que encadeiam CAD (FreeCAD), malhador e solver (OpenFOAM) num fluxo checado e reproduzível. | 14 | 59 | 14 |
-| `robot_sim` | Robôs simulados no NVIDIA Newton (com backend Isaac Sim) e checados contra o modelo multicorpo próprio. | 6 | 17 | 39 |
+| `robot_sim` | Robôs simulados no the GPU vendor Newton (com backend a robotics simulator) e checados contra o modelo multicorpo próprio. | 6 | 17 | 39 |
 | `rover` | Rover lunar rocker-bogie com terreno, contato Bekker-Wong, simulador quase-estático, verificações e visualização, mais a demo de laboratório autônomo em `rover.autolab`. | 17 | 88 | 21 |
 | `terramechanics` | Contato roda-solo para rovers: solos, Wong-Reece, terreno deformável, bancada e substitutos PINN. | 8 | 38 | 34 |
 | `vehicle` | Veículo planetário com rodas (VIPER) do spec ao CAD, simulação, dashboard e animação. | 8 | 28 | 38 |
@@ -577,7 +577,7 @@ Verificação cruzada independente da FEA da máquina com gmsh e GetDP, chamados
 
 #### `pinneapple_simulation.electromagnetics.machines.interop`
 
-Interoperabilidade dos modelos de máquina: pyleecan, FEMM (script Lua), MATLAB, DXF, ElmerFEM e os contratos de dados do PINNeAPPle; FEMM e Elmer não são executados aqui.
+Interoperabilidade dos modelos de máquina: pyleecan, FEMM (script Lua), a numerical-computing environment, DXF, ElmerFEM e os contratos de dados do PINNeAPPle; FEMM e Elmer não são executados aqui.
 
 <small>`pinneapple_simulation/electromagnetics/machines/interop.py` · 357 linhas · testes: 8</small>
 
@@ -588,8 +588,8 @@ Interoperabilidade dos modelos de máquina: pyleecan, FEMM (script Lua), MATLAB,
 | `cross_section_polygons` | função | `(geometry, h=0.001) -> list[tuple[str, np.ndarray, float \| None]]` | Todos os polígonos da seção completa com região e ângulo de magnetização. |
 | `femm_lua` | função | `(geometry, steel, magnet, layout, turns_per_slot, currents=(0.0, 0.0, 0.0), magnet_temper…)` | Gera um script Lua do FEMM 4.2 para a máquina completa. |
 | `read_femm_lua_polygons` | função | `(script) -> list[np.ndarray]` | Relê os polígonos traçados por um script de `femm_lua` (usado para checá-lo). |
-| `to_mat` | função | `(path, **arrays) -> Path` | Grava arrays nomeados num arquivo `.mat` do MATLAB. |
-| `from_mat` | função | `(path) -> dict` | Lê um arquivo `.mat` do MATLAB como dict. |
+| `to_mat` | função | `(path, **arrays) -> Path` | Grava arrays nomeados num arquivo `.mat` do a numerical-computing environment. |
+| `from_mat` | função | `(path) -> dict` | Lê um arquivo `.mat` do a numerical-computing environment como dict. |
 | `to_dxf` | função | `(path, geometry, h=0.001, unit_scale=1000.0) -> Path` | Grava a seção como polilinhas fechadas em DXF R12, uma camada por tipo de região. |
 | `read_dxf_polylines` | função | `(path, unit_scale=1000.0) -> dict[str, list[np.ndarray]]` | Lê as polilinhas fechadas de um DXF R12 por camada. |
 | `rotor_parameter_space` | função | `(name='v-ipm-rotor')` | `ParameterSpace` das variáveis de projeto do rotor. |
@@ -1025,38 +1025,38 @@ Eletromagnetismo de ondas em forma fechada (convenção `exp(+j omega t)`): Fres
 
 #### `pinneapple_simulation.external_solvers`
 
-Ponto de entrada das integrações externas: reexporta OpenFOAM e, com imports opcionais (`try/except`), os leitores CFD, MATLAB, Modelica, FEniCS, MuJoCo, Genesis e Newton, para o pacote importar mesmo sem as ferramentas instaladas.
+Ponto de entrada das integrações externas: reexporta OpenFOAM e, com imports opcionais (`try/except`), os leitores CFD, a numerical-computing environment, Modelica, FEniCS, MuJoCo, Genesis e Newton, para o pacote importar mesmo sem as ferramentas instaladas.
 
 <small>`pinneapple_simulation/external_solvers/__init__.py` · 226 linhas · testes: 16</small>
 
 #### `pinneapple_simulation.external_solvers.ansys`
 
-Pacote do acoplamento com ANSYS Fluent em modo batch (journal `.jou`); reexporta `journal_builder` e `runner`. [sem teste]
+Pacote do acoplamento com a commercial CAE platform em modo batch (journal `.jou`); reexporta `journal_builder` e `runner`. [sem teste]
 
 <small>`pinneapple_simulation/external_solvers/ansys/__init__.py` · 23 linhas · **sem teste direto**</small>
 
 #### `pinneapple_simulation.external_solvers.ansys.journal_builder`
 
-Gera o texto de um journal TUI do Fluent (ler caso/malha, condições de contorno simples, inicializar, iterar, gravar) a partir de `FluentCaseConfig`. O docstring separa comandos de alta e média confiança e lista o que não foi implementado; nunca foi rodado contra um Fluent real.
+Gera o texto de um journal TUI do a commercial CFD solver (ler caso/malha, condições de contorno simples, inicializar, iterar, gravar) a partir de `FluentCaseConfig`. O docstring separa comandos de alta e média confiança e lista o que não foi implementado; nunca foi rodado contra um a commercial CFD solver real.
 
 <small>`pinneapple_simulation/external_solvers/ansys/journal_builder.py` · 188 linhas · testes: 15 · palavras-chave no código (heurística; o texto acima diz o status real): placeholder/stub citado no docstring</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `FluentCaseConfig` | classe | `(output_case_file, case_file, mesh_file, steady, iterations, time_steps, max_iterations_p…)` | Configuração de uma rodada batch do Fluent: caso ou malha de entrada, regime permanente/transiente, iterações e condições de velocity-inlet/pressure-outlet. |
-| `build_journal` | função | `(config) -> str` | Gera o texto do journal TUI do Fluent para uma `FluentCaseConfig`, na ordem ler, contorno, inicializar, resolver, gravar e sair. |
+| `FluentCaseConfig` | classe | `(output_case_file, case_file, mesh_file, steady, iterations, time_steps, max_iterations_p…)` | Configuração de uma rodada batch do a commercial CFD solver: caso ou malha de entrada, regime permanente/transiente, iterações e condições de velocity-inlet/pressure-outlet. |
+| `build_journal` | função | `(config) -> str` | Gera o texto do journal TUI do a commercial CFD solver para uma `FluentCaseConfig`, na ordem ler, contorno, inicializar, resolver, gravar e sair. |
 
 #### `pinneapple_simulation.external_solvers.ansys.runner`
 
-Lança o executável `fluent` real com o journal gerado, guarda logs e entrega o resultado ao leitor `fluent_mesh_to_upd`. Só os caminhos de geração de journal e de 'executável não encontrado' são testados (não há Fluent licenciado no ambiente).
+Lança o executável `fluent` real com o journal gerado, guarda logs e entrega o resultado ao leitor `fluent_mesh_to_upd`. Só os caminhos de geração de journal e de 'executável não encontrado' são testados (não há a commercial CFD solver licenciado no ambiente).
 
 <small>`pinneapple_simulation/external_solvers/ansys/runner.py` · 182 linhas · testes: 15</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `FluentRunConfig` | classe | `(executable, precision, n_procs, work_dir, timeout_s, extra_args)` | Como invocar o executável do Fluent (nome, precisão, número de processos, pasta, timeout), sem dizer o que simular. |
-| `FluentRunResult` | classe | `(success, upd_result, exit_code, wall_time_s, stdout_log_path, stderr_log_path, journal_p…)` | Resultado de uma rodada do Fluent: sucesso, `PhysicalSample` lido, código de saída, tempo, caminhos de log e journal, e erro de leitura. |
-| `run_fluent_case` | função | `(case_config, run_config=None) -> FluentRunResult` | Monta o journal, lança o Fluent em batch e empacota o resultado com `fluent_mesh_to_upd`; falha explicitamente se o executável não existir. |
+| `FluentRunConfig` | classe | `(executable, precision, n_procs, work_dir, timeout_s, extra_args)` | Como invocar o executável do a commercial CFD solver (nome, precisão, número de processos, pasta, timeout), sem dizer o que simular. |
+| `FluentRunResult` | classe | `(success, upd_result, exit_code, wall_time_s, stdout_log_path, stderr_log_path, journal_p…)` | Resultado de uma rodada do a commercial CFD solver: sucesso, `PhysicalSample` lido, código de saída, tempo, caminhos de log e journal, e erro de leitura. |
+| `run_fluent_case` | função | `(case_config, run_config=None) -> FluentRunResult` | Monta o journal, lança o a commercial CFD solver em batch e empacota o resultado com `fluent_mesh_to_upd`; falha explicitamente se o executável não existir. |
 
 #### `pinneapple_simulation.external_solvers.calculix`
 
@@ -1160,7 +1160,7 @@ Escreve os arquivos de uma campanha de simulação planejada: tabelas de casos, 
 
 #### `pinneapple_simulation.external_solvers.cfd_formats`
 
-Pacote de leitores de formatos abertos CFD/FEM além do OpenFOAM: CGNS, Exodus II, malha Fluent (só nós), ponte Abaqus `.inp`/`.odb` e exportações do STAR-CCM+. [sem teste direto do `__init__`]
+Pacote de leitores de formatos abertos CFD/FEM além do OpenFOAM: CGNS, Exodus II, malha a commercial CFD solver (só nós), ponte Abaqus `.inp`/`.odb` e exportações do a commercial CFD platform. [sem teste direto do `__init__`]
 
 <small>`pinneapple_simulation/external_solvers/cfd_formats/__init__.py` · 48 linhas · **sem teste direto**</small>
 
@@ -1225,27 +1225,27 @@ Lê coordenadas e campos nodais de Exodus II clássico (NetCDF-3) via `scipy.io.
 
 #### `pinneapple_simulation.external_solvers.cfd_formats.fluent_mesh_reader`
 
-Lê só as coordenadas de nós (seção 10, ASCII) de malhas `.msh` do Fluent/Gambit; células, faces, zonas e seções binárias levantam `NotImplementedError` de propósito.
+Lê só as coordenadas de nós (seção 10, ASCII) de malhas `.msh` do a commercial CFD solver/Gambit; células, faces, zonas e seções binárias levantam `NotImplementedError` de propósito.
 
 <small>`pinneapple_simulation/external_solvers/cfd_formats/fluent_mesh_reader.py` · 162 linhas · testes: 5 · palavras-chave no código (heurística; o texto acima diz o status real): levanta `NotImplementedError` em algum caminho</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `read_fluent_mesh_nodes` | função | `(path)` | Lê as coordenadas de nós das seções 10 de um `.msh` ASCII do Fluent/Gambit. |
-| `fluent_mesh_to_upd` | função | `(path)` | Empacota os nós de um `.msh` do Fluent como `PhysicalSample` sem campos. |
+| `read_fluent_mesh_nodes` | função | `(path)` | Lê as coordenadas de nós das seções 10 de um `.msh` ASCII do a commercial CFD solver/Gambit. |
+| `fluent_mesh_to_upd` | função | `(path)` | Empacota os nós de um `.msh` do a commercial CFD solver como `PhysicalSample` sem campos. |
 
 #### `pinneapple_simulation.external_solvers.cfd_formats.starccm_reader`
 
-Lê exportações do STAR-CCM+: CGNS (reaproveita `cgns_reader`) e tabelas texto/CSV (parser próprio). O formato nativo `.sim`/`.ccm` não é suportado, por ser binário proprietário.
+Lê exportações do a commercial CFD platform: CGNS (reaproveita `cgns_reader`) e tabelas texto/CSV (parser próprio). O formato nativo `.sim`/`.ccm` não é suportado, por ser binário proprietário.
 
 <small>`pinneapple_simulation/external_solvers/cfd_formats/starccm_reader.py` · 243 linhas · testes: 9 · palavras-chave no código (heurística; o texto acima diz o status real): placeholder/stub citado no docstring</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `read_starccm_cgns` | função | `(path, *, fields=None, zone_index=0)` | Lê uma exportação CGNS do STAR-CCM+, delegando a `read_cgns_mesh_and_fields`. |
-| `starccm_cgns_to_upd` | função | `(path, *, fields=None, zone_index=0)` | Empacota uma exportação CGNS do STAR-CCM+ como `PhysicalSample`, delegando a `cgns_to_upd`. |
-| `read_starccm_table` | função | `(path, *, coord_names=('X', 'Y', 'Z'))` | Lê uma tabela texto/CSV exportada do STAR-CCM+, com cabeçalhos que podem ter unidades. |
-| `starccm_table_to_upd` | função | `(path, *, coord_names=('X', 'Y', 'Z'))` | Empacota uma tabela exportada do STAR-CCM+ como `PhysicalSample` com as coordenadas como nós. |
+| `read_starccm_cgns` | função | `(path, *, fields=None, zone_index=0)` | Lê uma exportação CGNS do a commercial CFD platform, delegando a `read_cgns_mesh_and_fields`. |
+| `starccm_cgns_to_upd` | função | `(path, *, fields=None, zone_index=0)` | Empacota uma exportação CGNS do a commercial CFD platform como `PhysicalSample`, delegando a `cgns_to_upd`. |
+| `read_starccm_table` | função | `(path, *, coord_names=('X', 'Y', 'Z'))` | Lê uma tabela texto/CSV exportada do a commercial CFD platform, com cabeçalhos que podem ter unidades. |
+| `starccm_table_to_upd` | função | `(path, *, coord_names=('X', 'Y', 'Z'))` | Empacota uma tabela exportada do a commercial CFD platform como `PhysicalSample` com as coordenadas como nós. |
 
 #### `pinneapple_simulation.external_solvers.fenics`
 
@@ -1339,23 +1339,23 @@ Ponte para o GeoTaichi (MPM, DEM, FEM, IGA; licença GPL-3.0), rodado como progr
 
 #### `pinneapple_simulation.external_solvers.matlab`
 
-Pacote da integração MATLAB: Engine API, runner por subprocesso e E/S de `.mat`.
+Pacote da integração a numerical-computing environment: Engine API, runner por subprocesso e E/S de `.mat`.
 
 <small>`pinneapple_simulation/external_solvers/matlab/__init__.py` · 27 linhas · **sem teste direto**</small>
 
 #### `pinneapple_simulation.external_solvers.matlab.engine`
 
-Invólucro fino sobre `matlab.engine.MatlabEngine` (chamar funções, rodar scripts, avaliar, trocar variáveis). Requer a Engine API do MATLAB.
+Invólucro fino sobre `matlab.engine.MatlabEngine` (chamar funções, rodar scripts, avaliar, trocar variáveis). Requer a Engine API do a numerical-computing environment.
 
 <small>`pinneapple_simulation/external_solvers/matlab/engine.py` · 88 linhas · testes: 151</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `MATLABEngine` | classe | `(start_options=None) -> None` | Invólucro da Engine do MATLAB com `run_function`, `run_script`, `eval`, `get`, `put` e `quit`. |
+| `MATLABEngine` | classe | `(start_options=None) -> None` | Invólucro da Engine do a numerical-computing environment com `run_function`, `run_script`, `eval`, `get`, `put` e `quit`. |
 
 #### `pinneapple_simulation.external_solvers.matlab.field_reader`
 
-Converte a saída `.mat` de um solver MATLAB em `PhysicalSample`. [sem teste]
+Converte a saída `.mat` de um solver a numerical-computing environment em `PhysicalSample`. [sem teste]
 
 <small>`pinneapple_simulation/external_solvers/matlab/field_reader.py` · 61 linhas · **sem teste direto**</small>
 
@@ -1376,14 +1376,14 @@ Lê e grava arquivos `.mat` com `scipy.io`. [sem teste]
 
 #### `pinneapple_simulation.external_solvers.matlab.runner`
 
-Roda scripts e funções MATLAB por subprocesso em modo `-batch`, trocando dados por `.mat`. [sem teste]
+Roda scripts e funções a numerical-computing environment por subprocesso em modo `-batch`, trocando dados por `.mat`. [sem teste]
 
 <small>`pinneapple_simulation/external_solvers/matlab/runner.py` · 89 linhas · **sem teste direto**</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `run_matlab_script` | função | `(script_path, *, matlab_executable='matlab', timeout=300, extra_flags=None) -> subprocess…)` | Roda um script MATLAB por subprocesso em modo `-batch`. |
-| `run_matlab_function` | função | `(func_name, args, out_mat_path, *, matlab_executable='matlab', timeout=300) -> None` | Chama uma função MATLAB por um script-invólucro gerado e grava a saída num `.mat`. |
+| `run_matlab_script` | função | `(script_path, *, matlab_executable='matlab', timeout=300, extra_flags=None) -> subprocess…)` | Roda um script a numerical-computing environment por subprocesso em modo `-batch`. |
+| `run_matlab_function` | função | `(func_name, args, out_mat_path, *, matlab_executable='matlab', timeout=300) -> None` | Chama uma função a numerical-computing environment por um script-invólucro gerado e grava a saída num `.mat`. |
 
 #### `pinneapple_simulation.external_solvers.modelica`
 
@@ -1528,7 +1528,7 @@ Roda um modelo MuJoCo com controlador opcional e coleta a trajetória (qpos, qve
 
 #### `pinneapple_simulation.external_solvers.newton_physics`
 
-Pacote do backend de corpos rígidos NVIDIA Newton (XPBD, semi-implícito, Featherstone, MuJoCo-Warp) com checagens analíticas.
+Pacote do backend de corpos rígidos the GPU vendor Newton (XPBD, semi-implícito, Featherstone, MuJoCo-Warp) com checagens analíticas.
 
 <small>`pinneapple_simulation/external_solvers/newton_physics/__init__.py` · 28 linhas · testes: 8</small>
 
@@ -2649,7 +2649,7 @@ SPH incompressível (ISPH, Cummins & Rudman) por projeção de pressão prediç�
 
 #### `pinneapple_simulation.numerical_solvers.jax_cfd_solver`
 
-Adaptador para o jax-cfd do Google: Navier-Stokes 2D incompressível diferenciável, com condições iniciais Taylor-Green ou camada de cisalhamento. Dependência opcional (jax, jax_cfd).
+Adaptador para o jax-cfd do an external provider: Navier-Stokes 2D incompressível diferenciável, com condições iniciais Taylor-Green ou camada de cisalhamento. Dependência opcional (jax, jax_cfd).
 
 <small>`pinneapple_simulation/numerical_solvers/jax_cfd_solver.py` · 358 linhas · testes: 9</small>
 
@@ -3427,13 +3427,13 @@ Varreduras/DoE sobre as entradas de uma `PipelineSpec` e um surrogate dos result
 
 #### `pinneapple_simulation.robot_sim`
 
-Robot Sim do PINNeAPPle: robôs no NVIDIA Newton com as checagens do PINNeAPPle (torques contra um modelo multicorpo independente, energia, convergência em dt, cargas estruturais) e um backend Isaac Sim com a mesma interface.
+Robot Sim do PINNeAPPle: robôs no the GPU vendor Newton com as checagens do PINNeAPPle (torques contra um modelo multicorpo independente, energia, convergência em dt, cargas estruturais) e um backend a robotics simulator com a mesma interface.
 
 <small>`pinneapple_simulation/robot_sim/__init__.py` · 18 linhas · testes: 39</small>
 
 #### `pinneapple_simulation.robot_sim.arms`
 
-Braços prontos para o robot sim (o `TwoLinkArm` de tubos de alumínio), montados com os dados de material e modelos de elo do PINNeAPPle, para que as mesmas massas vão ao Newton (URDF), ao Isaac Sim (UsdPhysics) e à árvore multicorpo própria. [sem teste direto]
+Braços prontos para o robot sim (o `TwoLinkArm` de tubos de alumínio), montados com os dados de material e modelos de elo do PINNeAPPle, para que as mesmas massas vão ao Newton (URDF), ao a robotics simulator (UsdPhysics) e à árvore multicorpo própria. [sem teste direto]
 
 <small>`pinneapple_simulation/robot_sim/arms.py` · 74 linhas · **sem teste direto**</small>
 
@@ -3464,7 +3464,7 @@ Pequeno laço de aprendizado em CPU (método da entropia cruzada, CEM) contra ro
 
 #### `pinneapple_simulation.robot_sim.sim`
 
-Simulação de robôs com NVIDIA Newton (`SolverFeatherstone`, CPU ou GPU via Warp), gravando torques, energia, poses e IMU; o `IsaacSimBackend` só escreve um script e levanta NotImplementedError/RuntimeError fora do Isaac Sim. [sem teste direto]
+Simulação de robôs com the GPU vendor Newton (`SolverFeatherstone`, CPU ou GPU via Warp), gravando torques, energia, poses e IMU; o `IsaacSimBackend` só escreve um script e levanta NotImplementedError/RuntimeError fora do a robotics simulator. [sem teste direto]
 
 <small>`pinneapple_simulation/robot_sim/sim.py` · 275 linhas · **sem teste direto** · palavras-chave no código (heurística; o texto acima diz o status real): levanta `NotImplementedError` em algum caminho</small>
 
@@ -3472,15 +3472,15 @@ Simulação de robôs com NVIDIA Newton (`SolverFeatherstone`, CPU ou GPU via Wa
 |---|---|---|---|
 | `RobotRun` | classe | `(t, q, qd, tau, body_pos, body_quat, body_vel, body_omega, body_names, joint_names, masse…)` | Registro de uma corrida (tempo, q, qd, torques, poses e velocidades dos corpos, saturação) com energia, trabalho do atuador e IMU. |
 | `RobotSim` | classe | `(builder_fn, *, gravity=9.81, ground=True, device='cpu', name='robot')` | Modelo Newton de um robô (base fixa ou flutuante) construído de URDF, MJCF, USD ou spec, com `run` e controladores. |
-| `IsaacSimBackend` | classe | `(usd_path, robot_prim)` | Mesma interface `run` para o Isaac Sim; aqui só escreve o script autônomo e levanta erro fora do Isaac Sim. |
-| `newton_available` | função | `() -> bool` | Diz se o NVIDIA Newton (e Warp) pode ser importado. |
+| `IsaacSimBackend` | classe | `(usd_path, robot_prim)` | Mesma interface `run` para o a robotics simulator; aqui só escreve o script autônomo e levanta erro fora do a robotics simulator. |
+| `newton_available` | função | `() -> bool` | Diz se o the GPU vendor Newton (e Warp) pode ser importado. |
 | `torque_trajectory` | função | `(fn)` | Controlador em malha aberta com torques `fn(t)`. |
 | `pd_tracking` | função | `(reference, kp, kd, feedforward=None)` | Controlador PD de rastreamento com feedforward opcional. |
 | `convergence_order` | função | `(errors, dts) -> float` | Ordem observada de precisão: inclinação de log(erro) contra log(dt) por mínimos quadrados. |
 
 #### `pinneapple_simulation.robot_sim.spec`
 
-Robô como dados simples (elos, juntas, acionamentos), exportável como URDF e como UsdPhysics para Omniverse/Isaac Sim. [sem teste direto]
+Robô como dados simples (elos, juntas, acionamentos), exportável como URDF e como UsdPhysics para a simulation platform/a robotics simulator. [sem teste direto]
 
 <small>`pinneapple_simulation/robot_sim/spec.py` · 108 linhas · **sem teste direto**</small>
 
@@ -3983,7 +3983,7 @@ def main(days: float = 4.0, out: str = "sphere_and_assimilation.png") -> dict:
     drift = {k: (d1[k] - d0[k]) / d0[k] for k in ("mass", "energy", "potential_enstrophy")}
 ```
 
-**Corpos rígidos com NVIDIA Newton: validar o solver e rodar uma cena** — `examples/rigid_body/newton_quickstart.py`
+**Corpos rígidos com the GPU vendor Newton: validar o solver e rodar uma cena** — `examples/rigid_body/newton_quickstart.py`
 
 ```python
 from pinneapple_simulation.external_solvers.newton_physics import RigidScene, simulate, validate
@@ -4057,7 +4057,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 | S16 | N-body (REBOUND) | validated | 1 | 2 |
 | S17 | JAX-CFD | tested | 0 | 3 |
 | S18 | Particle dynamics: rigid body, MPM, molecular dynamics | tested | 0 | 13 |
-| S24 | External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 |
+| S24 | External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 |
 | S26 | 2D shallow-water finite volumes (MUSCL + HLL, wet/dry, walls, gates, virtual sensors, health checks) | validated | 1 | 3 |
 | S27 | ETDRK4 exponential integrator for stiff semilinear PDEs (contour phi-functions, blow-up guard) | validated | 5 | 1 |
 | S28 | Stable fluids 2D (semi-Lagrangian advection, spectral projection, vorticity confinement) | validated | 2 | 4 |
@@ -4083,10 +4083,10 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 - Dados de aço e ímã (`machines.steel`) e as dimensões do Prius 2004 vêm do pyleecan; `materials.illustrative_steel` e os dados térmicos padrão de `machines.thermal` são ilustrativos/hipóteses, não dados de um fornecedor.
 - `electrostatics` é só planar (sem peso axisimétrico); `eddy` assume meios lineares.
 - Vários módulos não têm teste direto: `accelerated_foam.benchmark`, `antenna.plots`, `eddy`, `machines.mesher`, `machines.pmsm`, `machines.steel`, `reflector.study_report_figures`, `reflector.study_report_text`, `geophysics.energy_balance` e `geophysics.richards`.
-- Quase todas as pontes de `external_solvers` dependem de programas externos ou pacotes opcionais (OpenFOAM, CalculiX/Docker, Fluent, Abaqus, MATLAB, fmpy/OMPython/omc, MuJoCo/JAX, Genesis, Newton/Warp, FluidX3D com OpenCL, GeoTaichi/Taichi, FEniCS, turbodesigner); o `__init__` importa com `try/except` e deixa os nomes como None quando falta a dependência.
-- ANSYS Fluent nunca foi rodado de verdade: só a geração do journal e o erro de executável ausente são testados, e o journal cobre só velocity-inlet e pressure-outlet, sem seleção de modelos físicos.
-- Leitores de formato com escopo estreito: Fluent `.msh` só lê nós ASCII (resto levanta `NotImplementedError`), Exodus só NetCDF clássico e sem conectividade, STAR-CCM+ nativo `.sim`/`.ccm` não é suportado, e o leitor binário OpenFOAM recusa formato ASCII.
-- Vários módulos não têm teste direto: Genesis, MuJoCo, MATLAB (exceto via import amplo), TurboDesigner, OpenRadioss (deck, runner, vtk), boa parte de `openfoam` (runner, sampling, case_builder, export_bundle, binary_reader), `flight.aero/gear/mass/propulsion/encounter/verification` e grande parte de `pipelines.freecad_openfoam`.
+- Quase todas as pontes de `external_solvers` dependem de programas externos ou pacotes opcionais (OpenFOAM, CalculiX/Docker, a commercial CFD solver, Abaqus, a numerical-computing environment, fmpy/OMPython/omc, MuJoCo/JAX, Genesis, Newton/Warp, FluidX3D com OpenCL, GeoTaichi/Taichi, FEniCS, turbodesigner); o `__init__` importa com `try/except` e deixa os nomes como None quando falta a dependência.
+- a commercial CAE platform nunca foi rodado de verdade: só a geração do journal e o erro de executável ausente são testados, e o journal cobre só velocity-inlet e pressure-outlet, sem seleção de modelos físicos.
+- Leitores de formato com escopo estreito: a commercial CFD solver `.msh` só lê nós ASCII (resto levanta `NotImplementedError`), Exodus só NetCDF clássico e sem conectividade, a commercial CFD platform nativo `.sim`/`.ccm` não é suportado, e o leitor binário OpenFOAM recusa formato ASCII.
+- Vários módulos não têm teste direto: Genesis, MuJoCo, a numerical-computing environment (exceto via import amplo), TurboDesigner, OpenRadioss (deck, runner, vtk), boa parte de `openfoam` (runner, sampling, case_builder, export_bundle, binary_reader), `flight.aero/gear/mass/propulsion/encounter/verification` e grande parte de `pipelines.freecad_openfoam`.
 - `openfoam.export_bundle` e `openfoam.case_builder` têm nomes de arquivo e campos fixos de um projeto específico (canal com cilindro, problema térmico), não são genéricos.
 - `turbodesigner.run_turbodesigner` cai num cálculo analítico simplificado quando o pacote `turbodesigner` falta (`fallback_if_missing=True` por padrão), o que pode passar despercebido.
 - FluidX3D tem licença que proíbe uso comercial e militar, e GeoTaichi é GPL-3.0; o PINNeAPPle só os chama como programas separados, sem distribuir o código.
@@ -4099,7 +4099,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 - `SolverCatalog.get` chama `self.registry.get`, mas `SolverRegistry` não define `get` (tem `spec`).
 - `particles` é feito para tendências de processo, não para números de projeto calibrados (docstring). O rover é quase-estático e usa parâmetros genéricos; em `autolab`, os ruídos de sensor são hipóteses declaradas e o recuo após travar não é simulado.
 - Muitos módulos não têm teste que os importe diretamente (por exemplo SPH/ISPH/DFSPH, decomposições de sinal, `xtfc_ivp`, `thermal_channel_2d`, `ns3d_spectral` e os submódulos do rover e do `autolab` fora de `estimation`).
-- `robot_sim` depende do NVIDIA Newton/Warp (`newton_available`); o `IsaacSimBackend` só escreve um script e levanta erro fora de uma máquina com Isaac Sim e GPU RTX.
+- `robot_sim` depende do the GPU vendor Newton/Warp (`newton_available`); o `IsaacSimBackend` só escreve um script e levanta erro fora de uma máquina com a robotics simulator e GPU RTX.
 - `ParticleSystem.forward` levanta NotImplementedError (classe base); o docstring de `particles` cita DEM, mas só o SPH está implementado.
 - Vários módulos centrais não têm teste direto: `multibody.tree`, `terramechanics.wong_reece`, `terramechanics.soils`, `vehicle.sim`, `vehicle.build`, `vehicle.spec`, `vehicle.dashboard`, `robot_sim.sim`, `robot_sim.spec`.
 - Os solos em `terramechanics.soils` trazem valores 'secondary' (não conferidos com a tabela original) ou 'estimate' (estimativa de engenharia), segundo o próprio docstring.

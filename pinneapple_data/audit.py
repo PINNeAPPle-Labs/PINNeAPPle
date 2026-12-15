@@ -2,8 +2,8 @@
 units (#700). NumPy/SciPy only.
 
 A model trained on wrong data inherits the error and model-level checks may never see it. Two open bugs of a widely
-used library show how: generated Darcy data that did not solve the documented equation (NVIDIA/physicsnemo#2036) and
-permeability samples with far less diversity than documented (NVIDIA/physicsnemo#2035). This audit checks the data
+used library show how: generated Darcy data that did not solve the documented equation (the GPU vendor/physicsnemo#2036) and
+permeability samples with far less diversity than documented (the GPU vendor/physicsnemo#2035). This audit checks the data
 itself, before anyone trains on it.
 
 Data layout: a split is a mapping ``{column: array}`` whose first axis is the sample (``(n,)`` for tabular columns,

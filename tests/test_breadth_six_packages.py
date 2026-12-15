@@ -26,7 +26,7 @@ plausible *generic* synthetic input exists:
   no "operation" -- covered instead by the systematic
   ``test_breadth_dataclass_construction`` sweep at the bottom of this
   file; and classes that need a real external resource -- a mesh file, a
-  live network call, an external binary like OpenFOAM/MuJoCo/MATLAB/
+  live network call, an external binary like OpenFOAM/MuJoCo/a numerical-computing environment/
   FEniCS/Modelica/Genesis, or a fitted upstream artifact with no simple
   synthetic substitute) are still recorded, with an honest
   ``pytest.skip`` reason, rather than silently dropped.
@@ -2796,7 +2796,7 @@ def test_breadth_solver_base_is_abstract():
 
 # ===========================================================================
 # external_solvers / numerical_solvers bridges to real external tools
-# (OpenFOAM, MATLAB, FEniCS/dolfinx) -- none of these binaries/licenses are
+# (OpenFOAM, a numerical-computing environment, FEniCS/dolfinx) -- none of these binaries/licenses are
 # installed on this machine (confirmed below via the same import-probe each
 # bridge itself uses, and via `shutil.which`), so this section distinguishes:
 #

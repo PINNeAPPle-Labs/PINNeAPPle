@@ -4,7 +4,7 @@
 What this script shows:
 
   [1/6] the data        a folder of simulations described by a dataset.json (units, fields, design, split)
-  [2/6] architectures   the table of available models, with the source of each one (PINNeAPPle / PhysicsNeMo)
+  [2/6] architectures   the table of available models, with the source of each one (PINNeAPPle / the reference operator framework)
   [3/6] the training    several architectures, the same wall-clock budget, repeated seeds, the leaderboard
   [4/6] the geometry the model never saw
   [5/6] the verification  the VeriPhysics gates on the prediction (and what cannot be asked)

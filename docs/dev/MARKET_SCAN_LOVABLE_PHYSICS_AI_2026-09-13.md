@@ -1,9 +1,9 @@
 # Pesquisa: Physics AI / Simulação / CAE / Digital Twin em lovable.app
 
 Data da pesquisa: 2026-09-13
-Método: Google Search (via WebSearch, operador `site:lovable.app` + variações) e leitura de páginas (WebFetch) para os achados mais relevantes. Nenhum código foi escrito; apenas pesquisa.
+Método: an external provider Search (via WebSearch, operador `site:lovable.app` + variações) e leitura de páginas (WebFetch) para os achados mais relevantes. Nenhum código foi escrito; apenas pesquisa.
 
-> Nota geral honesta sobre metodologia: o índice do Google para `lovable.app` é parcial e ruidoso — muitas queries retornam matches por coincidência de string (ex: "FEA" = New Jersey Education Association; "FEM" = "cinco" em dinamarquês/sueco; "N-body" = "real-body-vibe"). Só reporto abaixo apps que verifiquei terem relação real com o tema, e marco explicitamente as buscas que não retornaram nada útil.
+> Nota geral honesta sobre metodologia: o índice do an external provider para `lovable.app` é parcial e ruidoso — muitas queries retornam matches por coincidência de string (ex: "FEA" = New Jersey Education Association; "FEM" = "cinco" em dinamarquês/sueco; "N-body" = "real-body-vibe"). Só reporto abaixo apps que verifiquei terem relação real com o tema, e marco explicitamente as buscas que não retornaram nada útil.
 
 ---
 
@@ -63,7 +63,7 @@ Método: Google Search (via WebSearch, operador `site:lovable.app` + variações
 - Categoria: CAE/CFD (serviço)
 - O que faz: Empresa (baseada em Dubai, sob "Strawhat Data Acquisition Services") que oferece soluções de CFD sob demanda para pequenas e médias empresas — simulações customizadas, otimização de design, consultoria e treinamento de equipes, com integração ao workflow do cliente.
 - Feature notável: posicionamento explícito como "CFD acessível para SMBs" (alternativa a grandes consultorias).
-- Relevância: **concorrente/complementar direto** — é literalmente "CAE-as-a-service" para quem não tem orçamento para ANSYS/Fluent. Modelo de negócio replicável pelo PINNeAPPle com PINNs no lugar de CFD tradicional (mais rápido/barato).
+- Relevância: **concorrente/complementar direto** — é literalmente "CAE-as-a-service" para quem não tem orçamento para a commercial CAE platform/a commercial CFD solver. Modelo de negócio replicável pelo PINNeAPPle com PINNs no lugar de CFD tradicional (mais rápido/barato).
 
 **DrivAerNet++ Leaderboard**
 - URL: https://drivaernet-leaderboard.lovable.app/
@@ -89,8 +89,8 @@ Método: Google Search (via WebSearch, operador `site:lovable.app` + variações
 - URL: https://digital-twin-forge-platform.lovable.app/
 - Categoria: Digital Twin (manufatura/engenharia) — **achado mais relevante da pesquisa**
 - O que faz: Plataforma que usa IA para criar digital twins que identificam falhas de design antes da manufatura, visando evitar recalls caros e acelerar ciclos de desenvolvimento. Direcionado a empresas Fortune 500 / programas de US$100M–10B+.
-- Feature notável: (1) predição de falhas via ML analisando padrões de design; (2) otimização automática de design (peso, distribuição de tensão, eficiência de material); (3) colaboração em tempo real entre engenheiros no mesmo digital twin; (4) integração CAD "one-click" com SolidWorks, CATIA e ANSYS; (5) workflows paralelos (CAD + simulação + validação simultâneos, não sequenciais). Reivindica ~90% de redução em falhas de design e 6+ meses de redução em time-to-market.
-- Relevância p/ PINNeAPPle: **concorrente/complementar direto** — é essencialmente o "produto de digital twin físico" que o PINNeAPPle poderia mirar, mas sem deixar claro (no site) se usa física real (PINN/FEM) ou é um wrapper de ML genérico sobre ANSYS. Ponto de diferenciação: PINNeAPPle pode vender "física garantida" (residual de PDE, não só correlação estatística).
+- Feature notável: (1) predição de falhas via ML analisando padrões de design; (2) otimização automática de design (peso, distribuição de tensão, eficiência de material); (3) colaboração em tempo real entre engenheiros no mesmo digital twin; (4) integração CAD "one-click" com a commercial CAD platform, CATIA e a commercial CAE platform; (5) workflows paralelos (CAD + simulação + validação simultâneos, não sequenciais). Reivindica ~90% de redução em falhas de design e 6+ meses de redução em time-to-market.
+- Relevância p/ PINNeAPPle: **concorrente/complementar direto** — é essencialmente o "produto de digital twin físico" que o PINNeAPPle poderia mirar, mas sem deixar claro (no site) se usa física real (PINN/FEM) ou é um wrapper de ML genérico sobre a commercial CAE platform. Ponto de diferenciação: PINNeAPPle pode vender "física garantida" (residual de PDE, não só correlação estatística).
 
 **DataTwin Labs**
 - URL: https://datatwinlabs-nl.lovable.app/
@@ -156,7 +156,7 @@ Tentei múltiplas variações de busca para cada um:
 - O único resultado próximo a "ThermoSync" foi um produto físico não relacionado (thermowells industriais da Parker) e apps de nome parecido (ThermoSynth, HeatSync) que não têm relação.
 - Para "Codec Nerds", o único resultado real foi uma página de empresa no LinkedIn (`linkedin.com/company/codec-nerds`), sem conteúdo suficiente indexado para confirmar se é o app descrito, e nada em lovable.app.
 
-**Conclusão honesta:** não posso confirmar que esses dois apps existem publicamente em lovable.app com esse nome exato, ou eles não estão indexados pelo Google, ou o nome/grafia está um pouco diferente do que foi passado. Recomendo ao Yan verificar o link direto (se ele tiver) para eu poder analisar o conteúdo real via fetch direto da URL.
+**Conclusão honesta:** não posso confirmar que esses dois apps existem publicamente em lovable.app com esse nome exato, ou eles não estão indexados pelo an external provider, ou o nome/grafia está um pouco diferente do que foi passado. Recomendo ao Yan verificar o link direto (se ele tiver) para eu poder analisar o conteúdo real via fetch direto da URL.
 
 ---
 
@@ -196,11 +196,11 @@ Sintetizando os padrões observados (não é só "copiar apps", é extrair o mec
 
 1. **Demo de solver rodando 100% no browser, em tempo real** (inspirado no Kármán Vortex Lab). Um PINN/neural operator pré-treinado exportado para rodar client-side (WebGL/WASM), deixando o usuário mudar Reynolds/geometria e ver o campo de escoamento mudar instantaneamente — vira o "gancho" de marketing/onboarding do PINNeAPPle, sem precisar de backend GPU.
 
-2. **"CAE-as-a-service" acessível para PMEs** (inspirado no Strawhat CFD). Oferecer análises de CFD/estrutural via PINN a uma fração do custo/tempo de um solver tradicional, empacotado como serviço de consultoria + self-serve, mirando empresas que não têm orçamento para ANSYS/Fluent.
+2. **"CAE-as-a-service" acessível para PMEs** (inspirado no Strawhat CFD). Oferecer análises de CFD/estrutural via PINN a uma fração do custo/tempo de um solver tradicional, empacotado como serviço de consultoria + self-serve, mirando empresas que não têm orçamento para a commercial CAE platform/a commercial CFD solver.
 
 3. **Leaderboard público de benchmarks de PINN/Neural Operators** (inspirado no DrivAerNet++ Leaderboard). Publicar datasets de referência (Navier-Stokes, condução de calor, elasticidade) com métricas padronizadas e submissão via PR — constrói autoridade científica e comunidade, e vira canal de aquisição de talento/pesquisa.
 
-4. **Digital twin de manufatura com integração CAD nativa** (inspirado no Digital Twin Forge Platform). Plugins "one-click" para SolidWorks/CATIA/ANSYS que rodam um PINN como camada de predição de falha/otimização de design — diferencial: usar física real (residual de PDE) em vez de ML puramente estatístico, com selo de "verificação física" no resultado.
+4. **Digital twin de manufatura com integração CAD nativa** (inspirado no Digital Twin Forge Platform). Plugins "one-click" para a commercial CAD platform/CATIA/a commercial CAE platform que rodam um PINN como camada de predição de falha/otimização de design — diferencial: usar física real (residual de PDE) em vez de ML puramente estatístico, com selo de "verificação física" no resultado.
 
 5. **Forecasting fisicamente informado com métricas de precisão publicadas** (inspirado no DataTwin Labs). Em vez de anunciar apenas "IA prevê X", publicar métricas comparativas (MAPE, erro vs. física real) mostrando que o PINN é mais preciso/consistente do que forecasting puramente estatístico — vira argumento de venda B2B.
 

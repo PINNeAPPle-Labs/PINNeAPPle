@@ -1,9 +1,9 @@
-"""What a run used: versions of the NVIDIA and PINNeAPPle packages, the hardware, and step timings.
+"""What a run used: versions of the GPU vendor and PINNeAPPle packages, the hardware, and step timings.
 
     info = RunInfo()
     with info.step("train"):
         ...
-    info.mark("Isaac Sim", ran=False, why="needs an RTX GPU")
+    info.mark("a robotics simulator", ran=False, why="needs an RTX GPU")
     info.save("results/run_info.json")
 
 Every example in ``examples/nvidia`` writes one, so each figure can be traced to the machine and the versions that

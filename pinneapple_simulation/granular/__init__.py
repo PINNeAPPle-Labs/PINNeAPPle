@@ -31,7 +31,7 @@ Layers, bottom up:
     True
 
 What it is not: a GPU solver.  The kernels are plain NumPy (see ``docs/granular_dem.md`` for the measured speed and
-for what a CUDA port would have to replace), and the fluid coupling is one-way -- the fluid pushes the particles,
+for what a GPU port would have to replace), and the fluid coupling is one-way -- the fluid pushes the particles,
 the particles do not yet push the fluid back.
 """
 from __future__ import annotations

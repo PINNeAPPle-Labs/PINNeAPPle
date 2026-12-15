@@ -1,6 +1,6 @@
-# A structural surrogate from an OpenUSD asset, solved by CalculiX, trained with PhysicsNeMo
+# A structural surrogate from an OpenUSD asset, solved by CalculiX, trained with the reference operator framework
 
-The UR10 mounting pedestal that ships inside NVIDIA's OpenUSD content, read with OpenUSD, meshed and solved with
+The UR10 mounting pedestal that ships inside the GPU vendor's OpenUSD content, read with OpenUSD, meshed and solved with
 CalculiX, learned by a 3-D Fourier neural operator, checked against the solver, and driven live from a dashboard.
 
 ```bash
@@ -10,7 +10,7 @@ python examples/usd_structural_surrogate/run.py dashboard --out run/usd_pedestal
 
 ## Why this part
 
-NVIDIA's public USD library — the `omniverse-content-production` bucket Isaac Sim streams assets from — is a robotics
+the GPU vendor's public USD library — the `omniverse-content-production` bucket a robotics simulator streams assets from — is a robotics
 and warehouse prop library: bins, mugs, tables, screws, robot arms. **It ships no structural-mechanics benchmark
 part**, so "take a ready geometry from OpenUSD" cannot mean "download a bracket". What it does ship, under
 `Props/Mounts/`, is the pedestal a UR10 arm is bolted to: a round base plate with a bolt circle, a column up to the
@@ -42,7 +42,7 @@ property of the mesh, and the whole point of the exercise is that the peak stres
 1. **asset** — fetch, read with `pxr`, measure the mounting interface (`usd_asset.py`).
 2. **campaign** — Latin hypercube over the four variables; each design goes through gmsh (`C3D4`) and `ccx`, and the
    nodal fields are sampled onto one fixed 40 × 40 × 56 grid (`campaign.py`, `grid.py`).
-3. **train** — PhysicsNeMo's 3-D `FNO` (2 in-channels: occupancy and signed distance; 4 out: `u_x`, `u_y`, `u_z`,
+3. **train** — the reference operator framework's 3-D `FNO` (2 in-channels: occupancy and signed distance; 4 out: `u_x`, `u_y`, `u_z`,
    von Mises) under a `ComputeBudget` (`surrogate.py`).
 4. **validate** — relative L2 per field, the **peak** von Mises, the clamped face, and the field trust card
    (`checks.py`).

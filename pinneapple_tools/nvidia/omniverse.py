@@ -1,13 +1,13 @@
-"""PINNeAPPle results as OpenUSD stages for NVIDIA Omniverse (authored and checked with ``usd-core``).
+"""PINNeAPPle results as OpenUSD stages for a simulation platform (authored and checked with ``usd-core``).
 
-Omniverse apps (USD Composer, Kit, Isaac Sim) open OpenUSD files. This module writes a result as a USD stage with the
+a simulation platform apps (USD Composer, Kit, a robotics simulator) open OpenUSD files. This module writes a result as a USD stage with the
 physics fields kept as data, not only as colours, and checks the file before anyone opens it:
 
 ``FieldStage``
     ``/World`` (Z up, metres) with meshes (``add_mesh``), curves (``add_curves``, pipes, streamlines) and points
     (``add_points``, sensors). Every field is a ``primvars:<name>`` float array (vertex interpolation) with its unit
     in ``pinneapple:unit:<name>``; one field per prim is also baked into ``primvars:displayColor`` so any USD viewer
-    shows it. ``add_time_samples`` keys a field (and its colours) over time, so the Omniverse timeline plays a
+    shows it. ``add_time_samples`` keys a field (and its colours) over time, so a simulation platform timeline plays a
     transient result. ``set_trust`` stores a trust decision and its checks on a prim (``pinneapple:trust:*``), so the
     scene carries the verdict of the numbers it shows.
 ``validate_stage``
@@ -16,10 +16,10 @@ physics fields kept as data, not only as colours, and checks the file before any
     sample), extents are set, and the ``UsdUtils.ComplianceChecker`` result.
 ``render_stage_png``
     a preview: the meshes and curves read back from the file, drawn with matplotlib in their ``displayColor``. It is
-    a check that the file holds what was written, not an Omniverse RTX render.
+    a check that the file holds what was written, not a simulation platform RTX render.
 ``kit_render_script``
-    the script to run inside Omniverse Kit / USD Composer (``omni.usd``, ``omni.kit.viewport.utility``) to open the
-    stage and capture an RTX viewport image. Needs an Omniverse install with an RTX GPU.
+    the script to run inside a simulation platform Kit / USD Composer (``omni.usd``, ``omni.kit.viewport.utility``) to open the
+    stage and capture an RTX viewport image. Needs a simulation platform install with an RTX GPU.
 ``grid_surface`` / ``extrude_profile`` / ``tube``
     triangle meshes for the common cases (a plate with a field on it, an extruded section, a pipe along a path).
 """
@@ -419,7 +419,7 @@ def read_stage_geometry(path: str, time: float | None = None, exclude: Sequence[
     for prim in stage.Traverse():
         if any(str(prim.GetPath()).startswith(e) for e in exclude):
             continue
-        if prim.IsA(UsdGeom.Cube):                              # boxes (Isaac Sim colliders / visuals)
+        if prim.IsA(UsdGeom.Cube):                              # boxes (a robotics simulator colliders / visuals)
             xf = np.asarray(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(when), float)
             h = UsdGeom.Cube(prim).GetSizeAttr().Get() / 2.0
             c = np.array([[x, y, z] for x in (-h, h) for y in (-h, h) for z in (-h, h)])
@@ -430,7 +430,7 @@ def read_stage_geometry(path: str, time: float | None = None, exclude: Sequence[
             out.append({"path": str(prim.GetPath()), "kind": "mesh", "points": P, "faces": F,
                         "colors": None if col is None else np.asarray(col, float)})
             continue
-        if prim.IsA(UsdGeom.Cylinder):                          # wheels (Isaac Sim colliders / visuals)
+        if prim.IsA(UsdGeom.Cylinder):                          # wheels (a robotics simulator colliders / visuals)
             cy = UsdGeom.Cylinder(prim)
             r, h, ax = cy.GetRadiusAttr().Get(), cy.GetHeightAttr().Get(), cy.GetAxisAttr().Get()
             a = np.linspace(0, 2 * np.pi, 24, endpoint=False)

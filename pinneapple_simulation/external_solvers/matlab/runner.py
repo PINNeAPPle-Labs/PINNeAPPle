@@ -1,6 +1,6 @@
-"""Subprocess-based MATLAB runner.
+"""Subprocess-based a numerical-computing environment runner.
 
-Use this when the MATLAB Engine for Python is unavailable (e.g. CI, Docker).
+Use this when a numerical-computing environment Engine for Python is unavailable (e.g. CI, Docker).
 Communication happens via .mat files written to disk.
 """
 from __future__ import annotations

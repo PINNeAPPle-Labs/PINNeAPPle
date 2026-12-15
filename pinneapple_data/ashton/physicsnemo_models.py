@@ -1,6 +1,6 @@
-"""PhysicsNeMo's DoMINO and X-MeshGraphNet as members of the Ashton benchmark and of the trust layer.
+"""the reference operator framework's DoMINO and X-MeshGraphNet as members of the Ashton benchmark and of the trust layer.
 
-NVIDIA's PhysicsNeMo (formerly Modulus) publishes two external-aerodynamics surrogates trained on DrivAerML: DoMINO,
+the GPU vendor's the reference operator framework (formerly the reference operator framework) publishes two external-aerodynamics surrogates trained on DrivAerML: DoMINO,
 a local multi-scale point-cloud model, and X-MeshGraphNet, MeshGraphNet scaled with halo regions. This module is
 how they enter PINNeAPPle -- as *members*, on the same splits and the same metrics as the library's own models,
 and on data the reader already serves (:mod:`pinneapple_data.ashton.loader`), never as a separate pipeline.
@@ -13,15 +13,15 @@ families in the same file layout -- and every row it fills says so. A number pro
 statement about the adapter and the trust layer, not about DoMINO's accuracy on DrivAerML, and the row's ``model``
 and ``note`` carry the step budget and the fixture it was trained on.
 
-**The mesh model needs a wheel this install does not have.** X-MeshGraphNet is a PhysicsNeMo *recipe* -- a
+**The mesh model needs a wheel this install does not have.** X-MeshGraphNet is the reference operator framework *recipe* -- a
 halo-sharded MeshGraphNet built on ``physicsnemo.domain_parallel`` and on PyTorch Geometric -- rather than a model
 class that the installed ``physicsnemo`` 2.2.2 ships, and PyG (``torch-geometric`` with ``torch-scatter``) is not
 installed here. :class:`XMeshGraphNetMember` therefore raises at construction, naming what to install and what is
 merely absent, and the benchmark table gets a row that says ``awaiting_data`` with that reason -- never a number.
 
-**No retraining to join.** A PhysicsNeMo model is a ``torch.nn.Module``. All a member needs is the case-to-inputs
+**No retraining to join.** the reference operator framework model is a ``torch.nn.Module``. All a member needs is the case-to-inputs
 mapping (:meth:`DoMINOMember.inputs`), the output-to-field mapping (:meth:`DoMINOMember.predict`) and, for the
-trust layer, an embedding (:meth:`DoMINOMember.embedding`). Weights trained anywhere -- PhysicsNeMo's own recipe,
+trust layer, an embedding (:meth:`DoMINOMember.embedding`). Weights trained anywhere -- the reference operator framework's own recipe,
 a checkpoint, this module's ``fit`` -- plug in unchanged.
 
     >>> from pinneapple_data.ashton.physicsnemo_models import availability
@@ -49,16 +49,16 @@ __all__ = ["PHYSICSNEMO_LICENCE", "DEFAULT_GRID", "DEFAULT_NEIGHBORS", "availabi
            "x_meshgraphnet_availability", "require_domino", "DoMINOMember", "XMeshGraphNetMember",
            "SurfaceResidual", "admissibility_residual", "physicsnemo_table"]
 
-#: PhysicsNeMo is Apache-2.0 -- the licence that travels with a member's provenance, next to the data's CC BY-SA.
+#: the reference operator framework is Apache-2.0 -- the licence that travels with a member's provenance, next to the data's CC BY-SA.
 PHYSICSNEMO_LICENCE = {"spdx": "Apache-2.0", "name": "Apache License 2.0",
                        "url": "https://github.com/NVIDIA/physicsnemo/blob/main/LICENSE"}
 
-#: The grid DoMINO's geometry encoder evaluates the body on. PhysicsNeMo's default is ``[128, 64, 64]``, sized for a
+#: The grid DoMINO's geometry encoder evaluates the body on. the reference operator framework's default is ``[128, 64, 64]``, sized for a
 #: 160-million-cell DrivAerML volume; on a fixture case whose whole body is 728 faces it only costs time, so the
 #: adapter's default is small and stated in every row it writes.
 DEFAULT_GRID = (24, 16, 16)
 
-#: Neighbours per surface point in DoMINO's local geometry encoding (PhysicsNeMo's default is 7).
+#: Neighbours per surface point in DoMINO's local geometry encoding (the reference operator framework's default is 7).
 DEFAULT_NEIGHBORS = 6
 
 

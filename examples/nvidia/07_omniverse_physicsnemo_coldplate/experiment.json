@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/07_omniverse_physicsnemo_coldplate",
- "title": "Cold plate: conjugate coolant model, PhysicsNeMo FNO and FullyConnected, PINNeAPPle checks, OpenUSD scene",
+ "title": "Cold plate: conjugate coolant model, the reference operator framework FNO and FullyConnected, PINNeAPPle checks, OpenUSD scene",
  "description": "",
  "domain": "heat transfer",
  "methods": [
-  "FNO (PhysicsNeMo)",
-  "FullyConnected (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
+  "FullyConnected (the reference operator framework)",
   "FVM"
  ],
  "modules": [

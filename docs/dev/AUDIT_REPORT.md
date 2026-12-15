@@ -67,12 +67,12 @@ direct result, confirmed by re-running the full suite).
 `lane_emden_polytrope`'s astrophysically-standard n=1.5/n=3 both lacked
 any check beyond the instantaneous-residual level. Both are now
 independently validated (see "Follow-up pass" below). The CGNS/Exodus/
-Fluent/Abaqus readers' "not validated against a real writer's file"
+a commercial CFD solver/Abaqus readers' "not validated against a real writer's file"
 caveat is now closed for three of the four formats (see
-"Real-writer validation of the CGNS/Exodus/Fluent/Abaqus readers" below);
+"Real-writer validation of the CGNS/Exodus/a commercial CFD solver/Abaqus readers" below);
 unrelated to this specialization either way.
 
-### Real-writer validation of the CGNS/Exodus/Fluent/Abaqus readers
+### Real-writer validation of the CGNS/Exodus/a commercial CFD solver/Abaqus readers
 
 Follow-up to the caveat above: each reader was run against a file from an
 independent, real writer (a different program than the one being tested),
@@ -115,7 +115,7 @@ tests are `tests/test_cfd_format_readers.py` (5/5 pass).
   `NotImplementedError` naming the actual problem and the `netCDF4`/
   `h5netcdf` fallback, instead of letting scipy's internal message leak
   through unexplained.
-- **Fluent/Gambit mesh: validated for real.** `meshio`'s `ansys` writer
+- **a commercial CFD solver/Gambit mesh: validated for real.** `meshio`'s `ansys` writer
   targets the same TGrid `.msh` format `fluent_mesh_reader.py` implements
   (both cite the same TGrid user-guide appendix); written in ASCII mode
   (`binary=False`) since that's the only encoding the reader supports.
@@ -826,7 +826,7 @@ full list with file locations): `solve_pde()`, `UPDDataset.save(zarr)`,
 `Trainer.fit`'s no-grad validation, the `33_rans_turbulence.py` template,
 `PeriodicBC` multi-axis chaining, plus new capability additions (WALE LES,
 NS body-force hook, `AdaptiveWeights`, stochastic/latent PINN utilities,
-binary OpenFOAM + CGNS/Exodus/Fluent/Abaqus readers, model hub,
+binary OpenFOAM + CGNS/Exodus/a commercial CFD solver/Abaqus readers, model hub,
 `pipeline()`, adaptive hyperparameter search, Blender bridge, `pinneapple
 _llm`).
 
@@ -1763,9 +1763,9 @@ touched nothing in the pre-existing failure/error set.
 
 ## Fifth pass: pluggable gradient backend for `SymbolicPDE` (2026-09-17)
 
-**New feature, not a bugfix** -- imported from a PhysicsNeMo insights note
+**New feature, not a bugfix** -- imported from the reference operator framework insights note
 (`physicsnemo-notes/insights-to-import-into-pinneapple.md`, sections 2-3):
-PhysicsNeMo separates "what is the PDE" (`PDE`, a symbolic dict) from "how
+the reference operator framework separates "what is the PDE" (`PDE`, a symbolic dict) from "how
 is a derivative computed given the data's shape" (`PhysicsInformer(
 grad_method=...)`, pluggable autodiff/finite-difference/spectral/mesh
 backends). The insights note claimed PINNeAPPle's `pinneapple_physics/
@@ -1935,11 +1935,11 @@ failed / 163 skipped / 1 xfail / 0 error counts are bit-for-bit identical
 before and after, and the actual failing test names match exactly, not
 just the counts.
 
-## Geometry OOD guardrail: a real gap from the PhysicsNeMo comparison, closed (2026-09-18)
+## Geometry OOD guardrail: a real gap from the reference operator framework comparison, closed (2026-09-18)
 
 **The finding this closes**, from a separate cross-repo research pass
 (`physicsnemo-notes/insights-to-import-into-pinneapple.md`, section 7a,
-real code read on both sides, no code ported): NVIDIA PhysicsNeMo ships an
+real code read on both sides, no code ported): the reference operator framework ships an
 experimental geometry guardrail
 (`physicsnemo/experimental/guardrails/geometry/`, ~3561 lines, Apache-2.0)
 that flags a CAD/mesh geometry as out-of-distribution (OOD) relative to
@@ -1947,7 +1947,7 @@ the shapes a model was trained on -- shape-feature extraction + a density
 model (GMM or Polynomial Chaos Expansion) + OK/WARN/REJECT percentile
 classification. PINNeAPPle's trust/verification stack
 (`trust_gate.py`/`physics_confidence_score.py`/`evidence_graph.py`, 6969
-lines, larger than PhysicsNeMo's own guardrails module) had no equivalent
+lines, larger than the reference operator framework's own guardrails module) had no equivalent
 signal -- `pinneapple_analysis.verification.geometry_intelligence` sounds
 adjacent but solves a different problem (semantic region/BC
 classification, not whole-shape anomaly detection). This was a real,

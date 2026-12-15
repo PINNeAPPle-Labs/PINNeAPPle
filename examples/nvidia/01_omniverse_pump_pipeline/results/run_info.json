@@ -15,9 +15,9 @@
    "how": "270 time samples, validated"
   },
   {
-   "component": "Omniverse Kit timeline / RTX render",
+   "component": "a simulation platform Kit timeline / RTX render",
    "ran": false,
-   "why": "needs Omniverse Kit and an RTX GPU",
+   "why": "needs a simulation platform Kit and an RTX GPU",
    "how": ""
   }
  ],

@@ -65,7 +65,7 @@ Measured on one core of an M-series laptop, a mill with six lifters running at 3
 
 That is a few hundred bodies and roughly 0.02 s of simulated time per wall second. It is enough for a process
 picture and for validating the machinery, and it is **not** a GPU solver: the kernels are plain NumPy, and the
-neighbour search and the contact kernels are the two places a CUDA port would replace. The arrays are already in
+neighbour search and the contact kernels are the two places a GPU port would replace. The arrays are already in
 the flat form a GPU upload wants.
 
 ## Limits worth knowing before trusting a number

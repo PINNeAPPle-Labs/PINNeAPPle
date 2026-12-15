@@ -1,25 +1,25 @@
-"""pinneapple_physics.deepxde_bridge -- DeepXDE <-> PINNeAPPle integration glue.
+"""pinneapple_physics.deepxde_bridge -- a reference PINN library <-> PINNeAPPle integration glue.
 
 Bridges a real PINNeAPPle
 :class:`~pinneapple_physics.pde_environment.spec.ProblemSpec` (as produced by
 e.g. ``pinneapple_physics.pde_environment.presets.get_preset``) to real
-DeepXDE (Lu Lu, Xuhui Meng, Zhiping Mao, George Em Karniadakis, "DeepXDE: A
+a reference PINN library (Lu Lu, Xuhui Meng, Zhiping Mao, George Em Karniadakis, "a reference PINN library: A
 Deep Learning Library for Solving Differential Equations," SIAM Review,
 63(1):208-228, 2021; https://github.com/lululxvi/deepxde) training, so a
-PINNeAPPle problem can be solved with DeepXDE as an alternative solving
+PINNeAPPle problem can be solved with a reference PINN library as an alternative solving
 backend to PINNeAPPle's own native compiler
 (``pinneapple_physics.pinn_solver.compiler``) -- without reimplementing any
-of DeepXDE's geometry sampling, network, optimizer loop, or loss bookkeeping.
+of a reference PINN library's geometry sampling, network, optimizer loop, or loss bookkeeping.
 
 Sub-modules
 -----------
 adapter
     :func:`~pinneapple_physics.deepxde_bridge.adapter.solve_with_deepxde`
     translates ``spec.coords``/``spec.domain_bounds`` into a real
-    ``dde.geometry`` geometry, ``spec.pde`` into a real DeepXDE residual
+    ``dde.geometry`` geometry, ``spec.pde`` into a real a reference PINN library residual
     callable, ``spec.conditions`` into real ``dde.icbc.DirichletBC`` /
     ``NeumannBC`` / ``IC`` objects, builds a real ``dde.nn.FNN`` and
-    ``dde.Model``, and actually calls DeepXDE's own
+    ``dde.Model``, and actually calls a reference PINN library's own
     ``model.compile()``/``model.train()`` -- returning the trained model
     wrapped in :class:`~pinneapple_physics.deepxde_bridge.adapter.DeepXDESolveResult`.
 

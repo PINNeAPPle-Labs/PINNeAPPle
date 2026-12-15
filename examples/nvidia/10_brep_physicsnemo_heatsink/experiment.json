@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/10_brep_physicsnemo_heatsink",
- "title": "Heat-sink design: USD BRep geometry, PhysicsNeMo surrogate, PINNeAPPle network + 3-D verification",
+ "title": "Heat-sink design: USD BRep geometry, the reference operator framework surrogate, PINNeAPPle network + 3-D verification",
  "description": "",
  "domain": "heat transfer",
  "methods": [
   "B-rep (SMLib)",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "closed-form heat sink",
   "FVM 3-D"
  ],

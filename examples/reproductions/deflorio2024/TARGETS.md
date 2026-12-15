@@ -42,7 +42,7 @@ Written and committed **before any run**. Our settings and the scoring rule are 
   - PINN and Deep-TFC: 2e1 for ν = 1 and 0.1; 2e2 for 0.01; 1e3 for 0.001 and 1e-4.
   - PIELM and X-TFC: 1e2, 1e2, 1e3, 1e4 and 1e4.
 - **Weight sampling** for PIELM and X-TFC (p. 4): "sampled according to the sampling technique proposed in [9]".
-- The authors ran MATLAB R2022a on an i7-9700 with 64 GB.
+- The authors ran a numerical-computing environment R2022a on an i7-9700 with 64 GB.
 
 ## Targets: the PIELM and X-TFC columns (Tables 2-6, p. 5-6)
 
@@ -126,7 +126,7 @@ Also quoted (reported, not scored):
 4. **Test points:** 20 001 equispaced points on [0, 1], endpoints included. max, mean and std of |u* − u| are
    taken there.
 5. **Least squares:**
-   - `scipy.linalg.lstsq` with the LAPACK `gelsy` driver (complete orthogonal factorisation, like MATLAB's
+   - `scipy.linalg.lstsq` with the LAPACK `gelsy` driver (complete orthogonal factorisation, like a numerical-computing environment's
      backslash on a rectangular system).
    - The system is unweighted: one row per collocation point, plus the BC rows for PIELM.
    - Times on our CPU are reported, not scored.

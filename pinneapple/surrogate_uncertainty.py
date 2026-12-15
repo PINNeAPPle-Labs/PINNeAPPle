@@ -1,4 +1,5 @@
 """Ensemble spread, not calibrated predictive intervals."""
+
 import numpy as np
 
 
@@ -21,7 +22,11 @@ def ensemble_predict(models, inputs, **kwargs):
     predictions = np.stack([m.predict(inputs, **kwargs) for m in models])
     if not np.isfinite(predictions).all():
         raise ValueError("Nonfinite ensemble predictions")
-    return {"mean": predictions.mean(axis=0),
-            "std": predictions.std(axis=0, ddof=1),
-            "members": len(models), "method": "ensemble_disagreement",
-            "calibrated": False, "physics_verified": False}
+    return {
+        "mean": predictions.mean(axis=0),
+        "std": predictions.std(axis=0, ddof=1),
+        "members": len(models),
+        "method": "ensemble_disagreement",
+        "calibrated": False,
+        "physics_verified": False,
+    }

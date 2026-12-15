@@ -5,7 +5,7 @@ Read from the code, never generated:
 - ``"declared"``: the module's ``X_OUTPUTS`` dict, written by the author for a tool whose code says too little
   (``X_OUTPUTS = {"step": [{"name": "u", "type": "ndarray", "unit": "m/s", "description": "velocity"}]}``);
 - ``"annotation"``: the return annotation; a ``NamedTuple`` or a dataclass gives one output per field;
-- ``"docstring"``: the ``Returns`` section, numpy or Google style, with the unit in brackets after the type
+- ``"docstring"``: the ``Returns`` section, numpy or an external provider style, with the unit in brackets after the type
   (``tau : float [s]``);
 - ``"none"``: nothing says what it returns, and ``outputs`` is empty.
 
@@ -67,7 +67,7 @@ def _sections(doc: str) -> dict[str, list[str]]:
                 if ln.strip() and body and not body[-1].strip() and len(ln) - len(ln.lstrip()) <= indent:
                     break
             elif ln.strip() and len(ln) - len(ln.lstrip()) <= indent:
-                break                                   # Google: ends where the indentation comes back
+                break                                   # an external provider: ends where the indentation comes back
             body.append(ln)
             j += 1
         out.setdefault(head, body)
@@ -98,7 +98,7 @@ def _entries(body: list[str]) -> list[dict[str, str]]:
             group = len(names)
             continue
         g = _GOOGLE.match(text)
-        if g:                                                           # Google: "name (type) [unit]: text"
+        if g:                                                           # an external provider: "name (type) [unit]: text"
             typ = (g.group("ptype") or g.group("type") or "").strip()
             typ, unit = _unit(typ)
             entries.append(_out(g.group("name") or "", typ, unit, g.group("desc").strip()))

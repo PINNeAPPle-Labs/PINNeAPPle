@@ -1,8 +1,8 @@
-"""Isaac Sim-ready robots in OpenUSD (``UsdPhysics``), their checks, and the Isaac Sim script that replays a motion.
+"""a robotics simulator-ready robots in OpenUSD (``UsdPhysics``), their checks, and a robotics simulator script that replays a motion.
 
-Isaac Sim simulates articulations described with the ``UsdPhysics`` schemas (rigid bodies with mass properties,
+a robotics simulator simulates articulations described with the ``UsdPhysics`` schemas (rigid bodies with mass properties,
 colliders, revolute joints with drives, an articulation root, a physics scene). This module writes those from a
-plain description, so the masses and inertias Isaac Sim uses are the ones PINNeAPPle computed with:
+plain description, so the masses and inertias a robotics simulator uses are the ones PINNeAPPle computed with:
 
 ``Link`` / ``Joint`` / ``ArticulationSpec`` (from :mod:`pinneapple_simulation.robot_sim.spec`)
     links as boxes or cylinders (visual + collider) with mass, centre of mass and principal inertia; revolute
@@ -16,12 +16,12 @@ plain description, so the masses and inertias Isaac Sim uses are the ones PINNeA
     (the USD physics parser) finds every body, joint and articulation; masses positive; inertias physical
     (triangle inequality); every joint between rigid bodies; a gravity direction and magnitude.
 ``isaac_replay_script(...)``
-    a standalone Isaac Sim script (``isaacsim.SimulationApp``, ``isaacsim.core.api.World``,
+    a standalone a robotics simulator script (``isaacsim.SimulationApp``, ``isaacsim.core.api.World``,
     ``isaacsim.core.prims.SingleArticulation``) that opens the stage, applies the joint torques PINNeAPPle computed
     (or tracks the positions with the drives), and saves the joint positions and measured efforts to ``.npz``.
-    Needs Isaac Sim (RTX GPU); written against the 5.x API, which 6.x still ships (deprecated).
+    Needs a robotics simulator (RTX GPU); written against the 5.x API, which 6.x still ships (deprecated).
 ``compare_replay(npz, t, q, tau)``
-    tracking and effort errors of an Isaac Sim replay against PINNeAPPle's trajectory.
+    tracking and effort errors of a robotics simulator replay against PINNeAPPle's trajectory.
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/vs_physicsnemo",
- "title": "PINNeAPPle vs PhysicsNeMo \u2014 Comparison & Integration Guide",
+ "title": "PINNeAPPle vs the reference operator framework \u2014 Comparison & Integration Guide",
  "description": "---",
  "domain": "validation and benchmarks",
  "methods": [],

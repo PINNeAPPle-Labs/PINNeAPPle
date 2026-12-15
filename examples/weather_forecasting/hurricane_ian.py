@@ -21,7 +21,7 @@ Data, all public and cited in ``summary.json``:
 
 * **HURDAT2** — NOAA/NHC best track, US Government work, public domain, downloaded from the NHC.
 * **ERA5** — Copernicus Climate Change Service reanalysis (Hersbach et al., 2020), read from the ARCO-ERA5 bucket of
-  Google Research (``mean_sea_level_pressure``, hourly, 0.25 degrees).
+  an external provider Research (``mean_sea_level_pressure``, hourly, 0.25 degrees).
 * **IFS HRES and Pangu-Weather** — the 0.25-degree and 5.625-degree forecast archives of WeatherBench2 (Rasp et al.,
   2024), initialised 00/12 UTC. Read over HTTPS and cached outside the repository.
 

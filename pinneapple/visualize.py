@@ -12,6 +12,7 @@ picture and the VTU of the same numbers. ``verify`` and ``verify_in_browser`` re
 say whether it holds the data: a blank PNG, a zero-extent GLB, a one-frame MP4 and a VTU whose arrays are
 not the ones written all open, and all are reported as failures instead of as pictures of a result.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -28,8 +29,18 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         write_vtu,
     )
     from pinneapple_tools.visualization.artifacts import ArtifactCheck, verify, verify_in_browser
-__all__ = ["compare_fields", "compare_solutions", "animate_scalar_field", "can_render", "SolutionComparison",
-           "render_field", "write_vtu", "verify", "verify_in_browser", "ArtifactCheck"]
+__all__ = [
+    "compare_fields",
+    "compare_solutions",
+    "animate_scalar_field",
+    "can_render",
+    "SolutionComparison",
+    "render_field",
+    "write_vtu",
+    "verify",
+    "verify_in_browser",
+    "ArtifactCheck",
+]
 
 _EXPORTS = {
     "compare_fields": ("pinneapple_tools.visualization", "compare_fields"),

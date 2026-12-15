@@ -1,4 +1,4 @@
-"""FNO-2D: PINNeAPPle's :class:`~pinneapple_neural.architectures.neural_operators.fno.FNO2d` against PhysicsNeMo's
+"""FNO-2D: PINNeAPPle's :class:`~pinneapple_neural.architectures.neural_operators.fno.FNO2d` against the reference operator framework's
 ``physicsnemo.models.fno.FNO``, on the same weights and on the same problem (#2529).
 
 A comparison of two libraries by architecture name is not a parity measurement: two models both called "FNO" differ
@@ -6,7 +6,7 @@ in the lifting, in whether the last Fourier block is activated, in the decoder h
 initialisation, so "FNO versus FNO, which is better" conflates the implementation with the architecture. This module
 measures the two things separately.
 
-**Do the two implement the same function?** :func:`transplant_fno2d_weights` copies a PhysicsNeMo FNO's weights into
+**Do the two implement the same function?** :func:`transplant_fno2d_weights` copies the reference operator framework FNO's weights into
 an :class:`~pinneapple_neural.architectures.neural_operators.fno.FNO2d` built in the *parity configuration*
 (:func:`pinneapple_fno2d`, :data:`PARITY_ARCH`: two-step lifting, no activation after the last Fourier block, a
 pointwise MLP decoder, uniform spectral init), and :func:`fno2d_forward_parity` reports the relative L2 between the
@@ -378,7 +378,7 @@ def fno2d_gradient_parity(n: int, arch: FNOArch = PARITY_ARCH, *, seed: int = 0,
     num = den = 0.0
     for dest, src, transform in fno2d_weight_map(native_net):
         if dest not in grads["pinneapple"] or src not in grads["physicsnemo"]:
-            continue                                        # frozen on one side (PhysicsNeMo's lifting biases)
+            continue                                        # frozen on one side (the reference operator framework's lifting biases)
         mine = grads["pinneapple"][dest]
         theirs = grads["physicsnemo"][src]
         if transform == "complex":

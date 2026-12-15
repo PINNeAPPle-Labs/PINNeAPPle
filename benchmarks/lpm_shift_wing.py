@@ -1,4 +1,4 @@
-"""O SHIFT-Wing da Luminary como experimento: baixar, compactar, ajustar e medir — o pipeline contra um CFD que não é nosso.
+"""O SHIFT-Wing da a commercial physics-AI platform como experimento: baixar, compactar, ajustar e medir — o pipeline contra um CFD que não é nosso.
 
 O que este módulo faz, em três passos que rodam separados:
 

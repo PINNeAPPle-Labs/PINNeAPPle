@@ -1,4 +1,4 @@
-"""Pointwise field benchmarks: the problems, reference data, losses, model adapters and training protocol of the
+"""a commercial mesher field benchmarks: the problems, reference data, losses, model adapters and training protocol of the
 PINNeAPPle Arena app (``apps/pinn_arena``).
 
 An arena problem is a field regression on coordinates: ``(N, in_dim)`` points in, ``(N, out_dim)`` field values

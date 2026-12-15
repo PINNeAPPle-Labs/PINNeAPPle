@@ -1,8 +1,8 @@
-# 03 Pick-and-place arm: PINNeAPPle + PINNeAPPle Robot Sim (NVIDIA Newton)
+# 03 Pick-and-place arm: PINNeAPPle + PINNeAPPle Robot Sim (the GPU vendor Newton)
 
 **What.** A two-link arm (6061-T6 square tubes 50 x 50 x 3 mm, 0.6 m and 0.5 m, a 1.5 kg elbow motor, a 5 kg part
 in the gripper) moves the part in 0.8 s along a rest-to-rest quintic. Stack I only: the robot sim is
-`pinneapple_simulation.robot_sim.RobotSim` on NVIDIA Newton's `SolverFeatherstone` (CPU).
+`pinneapple_simulation.robot_sim.RobotSim` on the GPU vendor Newton's `SolverFeatherstone` (CPU).
 
 **Why.** Before a simulator's torques size a motor or a link, check that the simulator gets the arm right. PINNeAPPle
 describes the arm once (`TwoLinkArm`: masses from the material density, lumped motor and payload), hands it to
@@ -15,7 +15,7 @@ feed the structural checks.
 | free swing, torque replay at three time steps, final tracking run with joint-torque sensors and IMU | Robot Sim (Newton 1.7, Warp 1.18, CPU) | yes |
 | learning loop: cross-entropy method over 49 Newton rollouts to tune the PD gains around the feedforward | Robot Sim (`robot_sim.learn.cem`) | yes |
 | energy and convergence checks, link-root stress against yield and fatigue, forearm deflection (beam FD), motor limits | PINNeAPPle | yes |
-| the same `run()` on Isaac Sim (`IsaacSimBackend`) | Isaac Sim | **no** (needs Isaac Sim and an RTX GPU) |
+| the same `run()` on a robotics simulator (`IsaacSimBackend`) | a robotics simulator | **no** (needs a robotics simulator and an RTX GPU) |
 
 ```bash
 pip install newton

@@ -2,7 +2,7 @@
 
 The point of the example is the shape of the work, not the numbers: a person outside the project writes a data
 description (units, design parameters, fields, split), picks architectures by name — including the ones bridged from
-PhysicsNeMo, which are used, not reimplemented — and gets a leaderboard, a config, the raw trials and a report on
+the reference operator framework, which are used, not reimplemented — and gets a leaderboard, a config, the raw trials and a report on
 disk. Here the corpus is generated, so the example runs anywhere and in seconds; the same code reads a real one.
 
     python examples/open_surrogate_lab/01_bring_your_own_dataset.py

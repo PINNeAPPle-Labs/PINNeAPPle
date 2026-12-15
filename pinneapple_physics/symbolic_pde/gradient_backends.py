@@ -1,6 +1,6 @@
 """Pluggable derivative backends for :class:`SymbolicPDE`.
 
-Design note -- this mirrors a pattern found in PhysicsNeMo's
+Design note -- this mirrors a pattern found in the reference operator framework's
 ``PhysicsInformer(grad_method=...)`` (see ``physicsnemo/sym/eq/phy_informer.py``
 upstream, Apache-2.0; this module reimplements the *architecture pattern*,
 not their code): separate "what is the PDE" (the SymPy expression, unchanged)

@@ -31,7 +31,7 @@ Runtime: AMD EPYC 9V74 80-Core Processor, one thread, Python 3.12.16, PyTorch 2.
 NumPy 2.5.5. POD fit **0.080 s**; seed 42 neural training
 **2.431 s**; median prediction for all 400 inputs
 **9.943 ms** across ten repeats. This excludes
-data download/loading and is not a comparison against Fluent runtime.
+data download/loading and is not a comparison against a commercial CFD solver runtime.
 
 Evidence checks: `split_integrity`: passed, `temperature_sanity`: passed, `published_rmse_reference`: failed. The published RMSE comparison is a reproduction
 diagnostic, not a signed engineering tolerance. No valid evidence for full 3D

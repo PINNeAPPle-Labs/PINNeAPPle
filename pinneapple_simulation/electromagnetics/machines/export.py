@@ -1,4 +1,4 @@
-"""Export of machine meshes and fields: VTK unstructured grids (ParaView), CSV, HDF5, MATLAB, DXF.
+"""Export of machine meshes and fields: VTK unstructured grids (ParaView), CSV, HDF5, a numerical-computing environment, DXF.
 
 * :func:`write_vtu` -- XML VTK unstructured grid (ASCII) of triangles (2-D) or wedges (3-D) with cell data.
 * :func:`solution_to_vtu` -- an :class:`~.pmsm.IPMMachine` solution: regions, A_z (point data), B and |B| (cells).

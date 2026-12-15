@@ -129,7 +129,7 @@ def warp_status() -> dict[str, Any]:
     device = wp.get_device()
     try:
         cuda_build = len(wp.get_cuda_devices()) > 0
-    except Exception:            # pragma: no cover - a build without the CUDA runtime
+    except Exception:            # pragma: no cover - a build without the GPU runtime
         cuda_build = False
     status.update(
         available=True,

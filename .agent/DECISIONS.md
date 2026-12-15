@@ -2,7 +2,7 @@
 
 Decisions already taken on this branch/session. Don't re-open without a new reason. "Owner" = Yan
 Barros, communicates in Brazilian Portuguese, wants pt-BR replies. See the other `.agent/` package
-(main checkout) for ecosystem-wide decisions (compatibility shims, Noether licensing, the Arena
+(main checkout) for ecosystem-wide decisions (compatibility shims, the imported operator framework licensing, the Arena
 data-leakage fix, etc.) — not repeated here.
 
 | # | Decision | Rationale | Where |

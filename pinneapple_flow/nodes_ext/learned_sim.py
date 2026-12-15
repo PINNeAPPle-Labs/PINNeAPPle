@@ -1,5 +1,5 @@
 """Learned mesh simulators on public data (``examples/meshgraphnet/02_cylinder_flow_deepmind``): MeshGraphNet on a
-byte prefix of DeepMind's ``cylinder_flow`` TFRecords (:mod:`pinneapple_data.datasets.deepmind_mgn`), trained and
+byte prefix of an external research lab's ``cylinder_flow`` TFRecords (:mod:`pinneapple_data.datasets.deepmind_mgn`), trained and
 rolled out with :mod:`pinneapple_neural.architectures.graphnn.mgn_dynamics`."""
 from __future__ import annotations
 

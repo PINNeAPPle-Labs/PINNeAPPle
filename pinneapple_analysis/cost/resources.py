@@ -19,7 +19,7 @@ measured memory, ``time_s`` the median wall time of one run:
 =================================  ==========================================================================
 kind                               rule
 =================================  ==========================================================================
-``gpu_preferred``                  the peak was measured on a CUDA allocator (``mem_source == "cuda"``), or the
+``gpu_preferred``                  the peak was measured on a GPU allocator (``mem_source == "cuda"``), or the
                                    measured work rate is at least 10 GFLOP/s (``flops / time_s``), which is where a
                                    CPU stops being the sensible device for the same bytes
 ``io_bound``                       nothing computes and nothing is held: no countable FLOPs **and** the peak is
@@ -126,7 +126,7 @@ class JobProfile:
     memory_bytes: int                        # host memory per run
     wall_time_s: float                       # expected wall time at ``workers``
     measured_on: MachineRecord
-    device_memory_bytes: int = 0             # GPU memory per run, when the peak came from a CUDA device
+    device_memory_bytes: int = 0             # GPU memory per run, when the peak came from a GPU device
     efficiency: float | None = None          # measured speedup per added core, when a curve exists
     memory_is_floor: bool = False            # the peak it came from was a lower bound (sampled RSS)
     basis: dict[str, Any] = field(default_factory=dict)

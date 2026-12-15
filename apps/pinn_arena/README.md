@@ -32,7 +32,7 @@ Imported from the private `PINNeAPPle-Labs/PINNeAPPle-arena` repository (FastAPI
 
 **External catalog** (`/external-catalog`, logic: `pinneapple_arena.external`)
 
-- 95 third-party libraries (DeepXDE, PINA, NeuralOperator, PhiFlow, JAX-MD, MACE, NetKet, PyBaMM, Brax, ...) in 41
+- 95 third-party libraries (a reference PINN library, PINA, a reference operator library, PhiFlow, JAX-MD, MACE, NetKet, PyBaMM, Brax, ...) in 41
   physical domains, each a reference: name, organisation, repository, licence (read from the repository's licence
   file or PyPI metadata on 2026-10-24, with the source recorded), citation and install instructions. No third-party
   code is in this repository; the glue runner of each library imports it at run time.
@@ -113,7 +113,7 @@ The session token travels in `X-Arena-Token`, so GitHub sign-in works behind the
   were a fallback MLP trained under the architecture's name (54 architectures `pp.build_model` can not build for
   pointwise data, including the 9 entries renamed in the arena's catalog). The port reports those as failures:
   46 constructors need inputs a pointwise problem does not have (sequences, graphs, a backbone, filters), 8 renamed
-  Noether wrappers need the optional `emmiai-noether` package, 2 models (`koopman_rom`, `neural_rom`) return a
+  the imported operator framework wrappers need the optional `emmiai-noether` package, 2 models (`koopman_rom`, `neural_rom`) return a
   non-pointwise shape, `gno` fails on its input shape; 5 trajectory models are not applicable (SKIP).
 - Started the app (`uvicorn`, Basic login set) and hit `/health` (200 without login), `/api/*` (401 without, 200
   with), the SPA routes and its CSP. The Docker image was not built here (no Docker daemon).
@@ -147,7 +147,7 @@ The session token travels in `X-Arena-Token`, so GitHub sign-in works behind the
   falls back to generated data; an unknown problem no longer gets a synthetic field; a cancelled experiment no longer
   flips to completed.
 - Removed: the unauthenticated `POST /api/experiments/reset`; the `.pt` upload (`torch.load(weights_only=False)` on an
-  unauthenticated upload, and the uploaded model was never trained); the stored GitHub access token; Google Fonts
+  unauthenticated upload, and the uploaded model was never trained); the stored GitHub access token; an external provider Fonts
   (blocked by the CSP); `slowapi` (appkit's rate limits and metering instead); the materialized leaderboard table.
 - Not brought: `docker-compose.yml`, `Caddyfile`, `setup.sh`, `setup.ps1`, `dev.ps1`, `backend/entrypoint.sh`,
   `frontend/Dockerfile` + `nginx.conf` (folded into this Dockerfile and apps/deploy), `fix_db.py` and

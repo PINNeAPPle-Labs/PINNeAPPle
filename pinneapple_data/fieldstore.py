@@ -173,8 +173,9 @@ class FieldStore(abc.ABC):
 def _manifest_for(bundle: PhysicsDataBundle) -> BundleManifest:
     """The manifest with its digest filled in, leaving the caller's bundle untouched.
 
-    The digest covers the manifest *without* the digest field (``canonical_json`` excludes it), so filling it here
-    cannot change the value it is being compared with -- which is why writing a store from a fresh bundle is safe."""
+    The digest covers the manifest *without* the digest field (``content_json`` excludes it, along with the
+    provenance timestamp), so filling it here cannot change the value it is being compared with -- which is why
+    writing a store from a fresh bundle is safe."""
     return bundle.manifest.model_copy(update={"digest": bundle.digest()})
 
 

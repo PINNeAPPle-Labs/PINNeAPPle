@@ -1,10 +1,10 @@
 """Domain-decomposition PINN: one network per overlapping subdomain, blended at the interfaces.
 
-**This is not NVIDIA's DoMINO.** The class here was called ``DoMINO`` until #562, and the name was a mistake worth
-undoing: NVIDIA's DoMINO (Ranade et al., "DoMINO: A Decomposable Multi-scale Operator Neural Operator for 3D Geometric
+**This is not the GPU vendor's DoMINO.** The class here was called ``DoMINO`` until #562, and the name was a mistake worth
+undoing: the GPU vendor's DoMINO (Ranade et al., "DoMINO: A Decomposable Multi-scale Operator Neural Operator for 3D Geometric
 Learning", arXiv:2501.13350) is an operator that reads a 3-D body as a signed-distance grid and returns the surface and
 volume fields of an external-aerodynamics run; it decomposes the *geometry*, not the domain, and it has nothing to do
-with a PINN. That DoMINO is a PhysicsNeMo model, reached through
+with a PINN. That DoMINO is the reference operator framework model, reached through
 :mod:`pinneapple_data.ashton.physicsnemo_models` and, behind the pipeline's interface,
 :class:`pinneapple_neural.lpm_stages.training.DoMINOMember`. What is implemented here is the older idea: split the
 computational domain into overlapping boxes, train one small network per box, and penalise the disagreement between

@@ -96,7 +96,7 @@ def test_clean_darcy_set_passes(darcy_set):
     assert "| leakage | pass |" in card.to_markdown()
 
 
-def test_cross_term_scaled_wrongly_fails_the_residual_check():          # NVIDIA/physicsnemo#2036
+def test_cross_term_scaled_wrongly_fails_the_residual_check():          # the GPU vendor/physicsnemo#2036
     rng = [np.random.default_rng(s) for s in range(12)]
     ag = [smooth_coefficient(r, ghost=True) for r in rng]
     a = np.stack([g[1:-1, 1:-1] for g in ag])
@@ -111,7 +111,7 @@ def test_cross_term_scaled_wrongly_fails_the_residual_check():          # NVIDIA
     assert cb["physics.solve"].evidence["failing_samples"][0]["split"] == "train"
 
 
-def test_collapsed_fourier_coefficients_fail_the_diversity_check():     # NVIDIA/physicsnemo#2035
+def test_collapsed_fourier_coefficients_fail_the_diversity_check():     # the GPU vendor/physicsnemo#2035
     a = collapsed_generator(60, 1)
     card = audit_dataset({"train": {"a": a, "u": solve(a)}}, physics="darcy", generator=generator)
     assert card["diversity.effective"].status == "fail"

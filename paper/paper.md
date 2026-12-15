@@ -69,23 +69,23 @@ bounds, conservation and the validity conditions that each model declares.
 
 # State of the field
 
-Several mature libraries cover parts of this space. DeepXDE [@lu2021deepxde] is
+Several mature libraries cover parts of this space. a reference PINN library [@lu2021deepxde] is
 the reference implementation for PINNs and DeepONet, with a wide range of
-geometries, boundary conditions and training strategies. NVIDIA PhysicsNeMo
+geometries, boundary conditions and training strategies. the reference operator framework
 [@physicsnemo2023] targets large-scale, GPU-accelerated training of PINNs,
 operators and graph networks. NeuralPDE.jl [@zubov2021neuralpde] generates
 PINNs from symbolic PDE descriptions in Julia. PINA [@coscia2023pina] offers a
 PyTorch Lightning interface for PINNs and neural operators. SciANN
 [@haghighat2021sciann] wraps Keras/TensorFlow for physics-informed learning,
 IDRLnet [@peng2021idrlnet] provides a PINN library built on PyTorch, and
-neuraloperator [@kossaifi2024neuraloperator] is the reference library for FNO
+a reference operator library [@kossaifi2024neuraloperator] is the reference library for FNO
 and related operators.
 
 PINNeAPPle does not try to replace these libraries in their core tasks: for a
-large PINN, DeepXDE or PhysicsNeMo will usually be the more mature choice, and
-neuraloperator for operator learning at scale. Instead of rebuilding them,
-PINNeAPPle provides bridges: a DeepXDE adapter that turns a PINNeAPPle problem
-into a DeepXDE model and trains it with DeepXDE itself, and a PhysicsNeMo bridge
+large PINN, a reference PINN library or the reference operator framework will usually be the more mature choice, and
+a reference operator library for operator learning at scale. Instead of rebuilding them,
+PINNeAPPle provides bridges: a reference PINN library adapter that turns a PINNeAPPle problem
+into a reference PINN library model and trains it with a reference PINN library itself, and the reference operator framework bridge
 for models trained there. What the libraries above do not provide, and the
 reason PINNeAPPle was built as a separate package rather than as a contribution
 to one of them, is a layer that sits across model families: online selection
@@ -117,7 +117,7 @@ overfit the evaluation data; point-wise intervals are calibrated online by
 adaptive conformal inference. The trade-off is that the ensemble does not exploit
 model internals, such as gradients, that a single-family library could use.
 
-Heavy dependencies (OpenFOAM, CalculiX, FEniCS, DeepXDE, PhysicsNeMo and 3-D
+Heavy dependencies (OpenFOAM, CalculiX, FEniCS, a reference PINN library, the reference operator framework and 3-D
 viewers) are optional extras, so the core installs with NumPy, SciPy and
 PyTorch, and tests that need an optional backend are skipped when it is absent.
 
@@ -142,7 +142,7 @@ PyTorch, and tests that need an optional backend are skipped when it is absent.
   attributes failures to a probable cause.
 - **Classical solvers and bridges:** finite differences, finite elements, finite
   volumes, spectral and lattice Boltzmann methods, with interfaces to OpenFOAM,
-  CalculiX, FEniCS, DeepXDE and PhysicsNeMo.
+  CalculiX, FEniCS, a reference PINN library and the reference operator framework.
 - **Experiment records:** the PINNeAPPle Lab stores each run with its code,
   data, checks against references and figures, and builds an HTML catalogue.
 

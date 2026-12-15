@@ -1,4 +1,4 @@
-"""Result figures shared by the NVIDIA examples: field panels, check tables, training curves.
+"""Result figures shared by the GPU vendor examples: field panels, check tables, training curves.
 
 ``field_panels``  a row of 2-D fields with their own colour bars (``imshow``, x right, y up).
 ``checks_figure`` the checks of a result as a horizontal bar chart of value / limit (green pass, red fail) with the

@@ -1896,7 +1896,7 @@ Checagens de simetria (reflexão e rotação 2D) de uma PINN treinada.
 
 #### `pinneapple_analysis.verification`
 
-Reexporta os blocos de verificação física trazidos do produto `physics_verification_engine`; o serviço HTTP sobre eles é `apps/verified_physics`. (A flag 'experimental' vem de uma citação ao guardrail experimental do PhysicsNeMo, não do status.) [sem teste direto do pacote; os submódulos têm testes]
+Reexporta os blocos de verificação física trazidos do produto `physics_verification_engine`; o serviço HTTP sobre eles é `apps/verified_physics`. (A flag 'experimental' vem de uma citação ao guardrail experimental do the reference operator framework, não do status.) [sem teste direto do pacote; os submódulos têm testes]
 
 <small>`pinneapple_analysis/verification/__init__.py` · 366 linhas · **sem teste direto** · palavras-chave no código (heurística; o texto acima diz o status real): experimental</small>
 
@@ -2005,7 +2005,7 @@ Rotulagem semântica de regiões de uma malha de superfície (entrada, saída, p
 
 #### `pinneapple_analysis.verification.geometry_ood_guardrail`
 
-Sinaliza quando uma geometria de entrada está fora da distribuição das geometrias de referência, por distância de Mahalanobis sobre descritores de forma. (A flag 'experimental' vem da citação ao PhysicsNeMo.)
+Sinaliza quando uma geometria de entrada está fora da distribuição das geometrias de referência, por distância de Mahalanobis sobre descritores de forma. (A flag 'experimental' vem da citação ao the reference operator framework.)
 
 <small>`pinneapple_analysis/verification/geometry_ood_guardrail.py` · 456 linhas · testes: 39 · palavras-chave no código (heurística; o texto acima diz o status real): experimental</small>
 
@@ -2832,7 +2832,7 @@ Validation Lab: roda as checagens do `pinneapple check` sobre predições, resul
 
 ### Exemplos de uso reais do repositório
 
-**Escopo de uso e Evidence Report para modelos PhysicsNeMo** — `examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks/run.py`
+**Escopo de uso e Evidence Report para modelos the reference operator framework** — `examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks/run.py`
 
 ```python
     from pinneapple_veriphysics.decision import DecisionRecord
@@ -2842,7 +2842,7 @@ Validation Lab: roda as checagens do `pinneapple check` sobre predições, resul
             verdicts = [dc.use_verdicts(data["a"][i], preds[(r, m)][i], DARCY["f"], envelope=envelope)
                         for i in range(len(data["a"]))]
             label = {"in_distribution": "test set"}.get(r, SHIFTS.get(r, {}).get("label", r))
-            scopes[r] = scope_from_batch(f"PhysicsNeMo {LABEL[m]}, {label}", verdicts, evidence=evidence)
+            scopes[r] = scope_from_batch(f"the reference operator framework {LABEL[m]}, {label}", verdicts, evidence=evidence)
 ```
 
 **Validation Lab na API do app** — `apps/validation_lab/validation_lab/api.py`

@@ -1,5 +1,5 @@
-"""PINNeAPPle Robot Sim: robots on NVIDIA Newton with the checks PINNeAPPle adds (torques against an independent
-multibody model, energy balance, convergence in the time step, structural loads), and an Isaac Sim backend with
+"""PINNeAPPle Robot Sim: robots on the GPU vendor Newton with the checks PINNeAPPle adds (torques against an independent
+multibody model, energy balance, convergence in the time step, structural loads), and a robotics simulator backend with
 the same interface. See :mod:`.sim` and :mod:`.spec`."""
 from .arms import TwoLinkArm
 from .sim import (

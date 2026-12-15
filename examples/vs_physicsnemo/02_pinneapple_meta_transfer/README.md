@@ -3,7 +3,7 @@
 
 ## O que este exemplo demonstra
 
-| Capacidade | PINNeAPPle | PhysicsNeMo |
+| Capacidade | PINNeAPPle | the reference operator framework |
 |---|---|---|
 | Reptile meta-learning | ✅ `pinneapple_meta.ReptileTrainer` | ❌ |
 | MAML meta-learning | ✅ `pinneapple_meta.MAMLTrainer` | ❌ |
@@ -20,7 +20,7 @@ Na indústria (acoplamentos rotativos, turbinas, reatores), o mesmo tipo de PDE 
 - Navier-Stokes com Reynolds `Re ∈ {100, 500, 1000, 5000}`
 - Condução com condutividade `k ∈ {1, 10, 100}` W/m·K
 
-**Abordagem ingênua** (PhysicsNeMo / sem meta-aprendizado):
+**Abordagem ingênua** (the reference operator framework / sem meta-aprendizado):
 ```
 Para cada nu: treinar do zero → ~2000 épocas × 5 valores = 10.000 épocas
 ```
@@ -116,14 +116,14 @@ RESUMO — Speedup do Reptile:
 
 Output: `meta_transfer_results.png`
 
-## Código PhysicsNeMo equivalente — não existe
+## Código the reference operator framework equivalente — não existe
 
 ```python
-# PhysicsNeMo NÃO tem:
+# the reference operator framework NÃO tem:
 from physicsnemo.meta import ReptileTrainer    # ← ModuleNotFoundError
 from physicsnemo.transfer import TransferTrainer  # ← ModuleNotFoundError
 
-# Para obter resultado equivalente em PhysicsNeMo,
+# Para obter resultado equivalente em the reference operator framework,
 # você precisaria implementar Reptile do zero:
 # - Gestão de cópias de modelo por tarefa
 # - Loop de meta-atualização

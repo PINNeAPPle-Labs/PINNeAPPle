@@ -1,6 +1,6 @@
-# O pipeline da Luminary e o nosso: o que eles fazem, o que fazemos, e onde está a diferença
+# O pipeline da a commercial physics-AI platform e o nosso: o que eles fazem, o que fazemos, e onde está a diferença
 
-Documento de comparação, escrito em 2026-11-28. Lado deles: o que a Luminary Cloud publica (links na §1). Lado nosso:
+Documento de comparação, escrito em 2026-11-28. Lado deles: o que a commercial physics-AI platform publica (links na §1). Lado nosso:
 o que está no código, com arquivo e linha, e o que a campanha mediu até 28/11 (7 de 11 espaços de projeto com card).
 Nada aqui é estimativa nossa sobre eles: onde não há publicação, está dito que não há.
 
@@ -11,7 +11,7 @@ Nada aqui é estimativa nossa sobre eles: onde não há publicação, está dito
 | 2025-03-25 | [Open Sourcing a 50x Speed Up in Physics AI Model Training](https://luminary.ai/resources/open-sourcing-a-50x-speed-up-in-physics-ai-model-training/) | o gargalo real do treino deles era o pré-processamento: cache de índices de vizinhança, 50× por época, 8× no carregamento |
 | 2025-07-17 | [Physics AI Factory: the end-to-end platform](https://luminary.ai/resources/luminarys-physics-ai-factory-the-end-to-end-platform-to-build-deploy-physics-ai-models/) | o pipeline completo deles, estágio por estágio — a fonte principal deste documento |
 | 2026-04-08 | [Demystifying Physics AI: the five stages to scale](https://luminary.ai/resources/demystifying-physics-ai-the-five-stages-to-scale/) | os "cinco estágios" deles são de **adoção organizacional**, não de treino (ver §2.8) |
-| 2026-07-28 | [Luminary-SMART](https://luminary.ai/resources/luminary-smart-the-new-state-of-the-art-model-architecture-for-large-physics-models/) | arquitetura própria, benchmark interno contra DoMINO e GeoTransolver |
+| 2026-07-28 | [a commercial physics-AI platform-SMART](https://luminary.ai/resources/luminary-smart-the-new-state-of-the-art-model-architecture-for-large-physics-models/) | arquitetura própria, benchmark interno contra DoMINO e GeoTransolver |
 | 2026-08-11 | [Quantifying the Unknown: OOD & UQ](https://luminary.ai/resources/quantifying-the-unknown-ood-detection-and-uncertainty-quantification-for-large-physics-models/) | o mecanismo de confiança deles, com tabela de shifts medidos |
 | — | [Modelos e datasets SHIFT](https://luminary.ai/models/) | tamanho publicado de cada modelo: 700 a 5 000 simulações de alta fidelidade |
 
@@ -21,7 +21,7 @@ Nada aqui é estimativa nossa sobre eles: onde não há publicação, está dito
 
 O pipeline começa na **geração**, não no treino. Eles definem a estratégia de amostragem do espaço de projeto —
 variações geométricas *e* condições de operação — e produzem as geometrias por **parametrização, morfismo de
-superfície e troca de configuração**, com integrações diretas a CAD (Onshape, nTop, Blender, SolidWorks) além dos
+superfície e troca de configuração**, com integrações diretas a CAD (Onshape, nTop, Blender, a commercial CAD platform) além dos
 formatos de intercâmbio. Daí:
 
 - solver CFD **GPU-native próprio**, com *geometry healing* e *adaptive mesh*;
@@ -33,7 +33,7 @@ formatos de intercâmbio. Daí:
 Tudo cai num **data lake centralizado e versionado**, para rastreabilidade.
 
 Escala publicada por modelo: SHIFT-SUV >1 000 DES transientes; SHIFT-Truck >700 DDES em malhas de 122 M células;
-SHIFT-Crash ~5 000 simulações de impacto; SHIFT-Battery >1 300 CHT; SHIFT-Wing >3 000 RANS.
+a commercial surrogate ~5 000 simulações de impacto; SHIFT-Battery >1 300 CHT; SHIFT-Wing >3 000 RANS.
 
 ### 2.2 Pré-processamento: um cache que valeu 50×
 
@@ -41,13 +41,13 @@ O achado mais útil de todos, e o mais fácil de subestimar: **o preparo e o car
 100× o recurso do treino em si**. A causa era o cálculo das relações espaciais entre pontos vizinhos — que **não muda
 durante o treino** e era recalculado a cada passo. Eles passaram a pré-processar uma vez, guardar os índices de
 vizinhança e carregar em paralelo com múltiplos workers: **épocas até 50× mais rápidas**, carregamento 8× mais rápido,
-um caso de 5 dias virou 2 horas. Contribuído de volta ao PhysicsNeMo.
+um caso de 5 dias virou 2 horas. Contribuído de volta ao the reference operator framework.
 
 ### 2.3 Configuração e arquitetura
 
 - **Arquiteturas suportadas**: convolucionais, grafos, recorrentes (séries temporais) e, como recomendação para
-  aerodinâmica externa, **DoMINO** (PhysicsNeMo, point-cloud multi-escala com SDF e encodings posicionais) e
-  **GeoTransolver**; mais a própria **Luminary-SMART**, com benchmark interno contra DoMINO e GeoTransolver.
+  aerodinâmica externa, **DoMINO** (the reference operator framework, point-cloud multi-escala com SDF e encodings posicionais) e
+  **GeoTransolver**; mais a própria **a commercial physics-AI platform-SMART**, com benchmark interno contra DoMINO e GeoTransolver.
 - **Templates de hiperparâmetros** por aplicação, com controle total exposto; o *input pipeline* (dado → tensor) é
   gerenciado pela plataforma, sem I/O manual.
 - **Pesos pré-treinados**: os SHIFT models inicializam novos treinos, e o *fine-tune* com dado do cliente parte daí em

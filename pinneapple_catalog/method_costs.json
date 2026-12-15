@@ -1408,7 +1408,7 @@
     },
     "S24": {
       "blocker": "needs_external_solver",
-      "reason": "external solvers (OpenFOAM, FEniCS, ANSYS, MATLAB, Modelica, MuJoCo) are not installed here",
+      "reason": "external solvers (OpenFOAM, FEniCS, a commercial CAE platform, a numerical-computing environment, Modelica, MuJoCo) are not installed here",
       "status": "unmeasured"
     },
     "S25": {
@@ -2821,7 +2821,7 @@
     },
     "S47": {
       "blocker": "needs_cuda",
-      "reason": "NVIDIA Newton needs the Warp stack and a GPU",
+      "reason": "the GPU vendor Newton needs the Warp stack and a GPU",
       "status": "unmeasured"
     },
     "S48": {
@@ -2831,7 +2831,7 @@
     },
     "S49": {
       "blocker": "needs_cuda",
-      "reason": "PICT needs CUDA",
+      "reason": "PICT needs GPU",
       "status": "unmeasured"
     },
     "S5": {
@@ -2841,7 +2841,7 @@
     },
     "S50": {
       "blocker": "needs_cuda",
-      "reason": "NVIDIA Warp kernels need the warp package and a GPU",
+      "reason": "the GPU vendor Warp kernels need the warp package and a GPU",
       "status": "unmeasured"
     },
     "S6": {
@@ -3140,7 +3140,7 @@
     },
     "T16": {
       "blocker": "needs_input",
-      "reason": "the Noether trainer needs a symmetry declaration and the residual it is applied to",
+      "reason": "the imported operator framework trainer needs a symmetry declaration and the residual it is applied to",
       "status": "unmeasured"
     },
     "T17": {

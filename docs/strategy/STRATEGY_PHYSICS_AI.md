@@ -1,6 +1,6 @@
 # Physics AI Strategy — structure and first implementation
 
-> **Status:** structured from the owner's research (October 2026), which covers the public PINNeAPPle repository, recent Physics AI / Scientific ML / CAE job postings, and public moves by NVIDIA, Siemens, Dassault, SimScale, PhysicsX, PTC, Blue Origin, Periodic Labs and Engineering AI startups.
+> **Status:** structured from the owner's research (October 2026), which covers the public PINNeAPPle repository, recent Physics AI / Scientific ML / CAE job postings, and public moves by the GPU vendor, a commercial CAE platform, Dassault, a commercial simulation platform, a commercial physics-AI company, PTC, Blue Origin, Periodic Labs and Engineering AI startups.
 >
 > **Verification status:** this document does **not** verify the market facts quoted in the research (company launches, customer counts, dataset sizes, pricing, marketing claims). Treat them as working hypotheses until checked against primary sources.
 >
@@ -18,7 +18,7 @@ Evolution proposed by the research:
 Solver → Surrogate → Physics AI → Design AI → Digital Twin → Engineering Agent → Autonomous Engineering
 ```
 
-Recommended positioning: **an open, vendor-neutral infrastructure layer between physical models and engineering applications.** PINNeAPPle does not replace solvers (OpenFOAM, FEniCS, Ansys, Siemens). It sits above them and composes them.
+Recommended positioning: **an open, vendor-neutral infrastructure layer between physical models and engineering applications.** PINNeAPPle does not replace solvers (OpenFOAM, FEniCS, a commercial CAE platform, a commercial CAE platform). It sits above them and composes them.
 
 Recommended one-line description:
 
@@ -155,7 +155,7 @@ The research's rule for the sequence: each stage feeds the next, forming a close
 
 - Do not add more architectures without an industrial problem that needs them.
 - Do not try to build a new general-purpose solver or a new CAE platform.
-- Do not compete head-on with SimScale on CFD/FEA.
+- Do not compete head-on with a commercial simulation platform on CFD/FEA.
 - Do not build a generic "ChatGPT for CFD": it is easy to copy.
 
 ## 9. Decisions the owner must take

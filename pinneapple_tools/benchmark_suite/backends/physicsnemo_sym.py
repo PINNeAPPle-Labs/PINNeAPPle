@@ -203,7 +203,7 @@ class PhysicsNeMoSymBackend:
             )
             domain.add_constraint(c, "bc_outlet")
 
-        # config: PhysicsNeMo-Sym's registered default plus the groups its examples select
+        # config: the reference operator framework-Sym's registered default plus the groups its examples select
         import tempfile
         out_dir = str(run_cfg.get("output_dir") or tempfile.mkdtemp(prefix="physicsnemo_sym_"))
         overrides = ["+optimizer=adam", "+scheduler=tf_exponential_lr", "+loss=sum", f"optimizer.lr={lr}",

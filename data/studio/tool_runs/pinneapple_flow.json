@@ -1374,7 +1374,7 @@
  },
  "pinneapple_flow.wrappers:newton_validate": {
   "code_hash": "25d4e715de106923",
-  "error": "StepFailed: needs NVIDIA Newton (pip install newton)",
+  "error": "StepFailed: needs the GPU vendor Newton (pip install newton)",
   "inputs": {},
   "ok": false,
   "recorded": "2026-10-31",

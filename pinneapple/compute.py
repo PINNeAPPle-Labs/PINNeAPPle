@@ -11,6 +11,7 @@ Two questions live here, and they are different ones:
 
 The two are not interchangeable: choosing the ssh target says nothing about the array engine inside the job.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -29,9 +30,21 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         probe_all,
         worker_report,
     )
-__all__ = ["get_backend", "set_backend", "Backend", "JAXBackend",
-           "Compute", "Target", "Limits", "probe_all", "worker_report", "KINDS",
-           "RemoteError", "BackendUnavailable", "JobRefused"]
+__all__ = [
+    "get_backend",
+    "set_backend",
+    "Backend",
+    "JAXBackend",
+    "Compute",
+    "Target",
+    "Limits",
+    "probe_all",
+    "worker_report",
+    "KINDS",
+    "RemoteError",
+    "BackendUnavailable",
+    "JobRefused",
+]
 
 _EXPORTS = {
     "get_backend": ("pinneapple_tools.compute_backends", "get_backend"),

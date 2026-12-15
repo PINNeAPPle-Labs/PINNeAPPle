@@ -14,7 +14,7 @@
    "how": "6 services on http://127.0.0.1:43543/v1"
   },
   {
-   "component": "NVIDIA NIM (build.nvidia.com)",
+   "component": "an inference microservice (build.nvidia.com)",
    "ran": false,
    "why": "needs NVIDIA_API_KEY",
    "how": "ModelServiceClient('https://integrate.api.nvidia.com/v1', api_key=...)"

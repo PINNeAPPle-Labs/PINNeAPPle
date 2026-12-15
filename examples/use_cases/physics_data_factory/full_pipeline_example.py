@@ -14,7 +14,7 @@ Demonstrates the full 9-stage Physical AI data generation pipeline:
   Stage 7  PhotorealisticEnhancer                      ->  (stub here; hooks for diffusion/Cosmos)
   Stage 8  DatasetPackager      everything             ->  canonical dataset structure
   Stage 9  TrainingHooks        dataset                ->  PyTorch DataLoaders
-           (NeuralOperator | InversePINN | CosmosEncoder | PhysicsDecoder)
+           (a reference operator library | InversePINN | CosmosEncoder | PhysicsDecoder)
 
 Three scenarios are generated:
   A. Heat conduction      (built-in "heat_2d")

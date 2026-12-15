@@ -15,7 +15,7 @@
  ],
  "versions": {
   "deepxde": "1.15.0",
-  "neuraloperator": "2.0.0",
+  "a reference operator library": "2.0.0",
   "nvidia-physicsnemo": "2.2.2",
   "nvidia-physicsnemo.sym": "2.4.0",
   "pinneapple": "0.7.0"

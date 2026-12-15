@@ -16,7 +16,7 @@ recalcula o bloco a partir do modelo salvo, sem retreinar.
 ## O que este índice **não** publica, e por quê
 
 Pesos (`model.pt`), datasets e campos `.npy` **não** entram no repositório para acervo de uso não comercial
-(o SHIFT-Wing da Luminary é CC-BY-NC-4.0). Números, cartões e figuras entram. A regra é executável, não
+(o SHIFT-Wing da a commercial physics-AI platform é CC-BY-NC-4.0). Números, cartões e figuras entram. A regra é executável, não
 editorial: `pinneapple_neural/_licencas.py` recusa o resto, e `tests/test_lpm_licencas.py` cobre os dois
 lados. Quem quiser o peso de um modelo de acervo livre treina de novo — a receita está em
 `benchmarks/lpm_recipes.json` e o cartão diz a semente.

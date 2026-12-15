@@ -1,6 +1,6 @@
-### O corpus da Luminary entra como validação externa, e a fila passa a ser um comando
+### O corpus da a commercial physics-AI platform entra como validação externa, e a fila passa a ser um comando
 
-`pp_shift_wing` lê o `SHIFT-Wing` da Luminary Cloud — oito variantes do CRM da NASA, M = 0,5, pressão de parede na
+`pp_shift_wing` lê o `SHIFT-Wing` da a commercial physics-AI platform — oito variantes do CRM da NASA, M = 0,5, pressão de parede na
 malha adaptada — e mede o modelo contra um solver que não é nosso. O corpus é `cc-by-nc-4.0`: o cartão diz
 `validation-only`, e `require_validation_usage` recusa outra declaração.
 

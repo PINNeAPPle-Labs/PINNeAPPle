@@ -98,7 +98,7 @@ a graph below ~1 ms**, which is also the thread budget an embedded core has.
 
 ## What this is not
 
-Not a quantised or pruned graph — the arithmetic is the model's own. Not a CUDA graph, not the PX4/ROS 2 bridge: that
+Not a quantised or pruned graph — the arithmetic is the model's own. Not a GPU graph, not the PX4/ROS 2 bridge: that
 needs a board with the flight stack on it, and the drone of issue #335 is a separate piece of work. What ships here is
 the graph and the runtime that calls it, with the two flags a flight controller acts on.
 

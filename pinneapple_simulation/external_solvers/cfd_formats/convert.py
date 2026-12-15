@@ -1,11 +1,11 @@
 """Format dispatch for CFD / FEM / CAD files: a portable point bundle from any supported file, a triangle surface
 from the formats that carry connectivity, and repair / simplification on the way out.
 
-* :func:`detect_format` -- file suffix to format name (``.cgns``, ``.exo``/``.e``, ``.inp``, ``.msh`` (Fluent),
+* :func:`detect_format` -- file suffix to format name (``.cgns``, ``.exo``/``.e``, ``.inp``, ``.msh`` (a commercial CFD solver),
   ``.step``/``.stp``, ``.stl``, ``.obj``, ``.ply``).
 * :func:`read_point_bundle` -- node coordinates + every field array + the reader's provenance string, for the
-  volume formats (CGNS, Exodus II, Abaqus ``.inp``, Fluent ASCII mesh), through the readers of this package. The
-  CGNS, Exodus and Fluent readers were written to the published specs and not yet checked against a file from
+  volume formats (CGNS, Exodus II, Abaqus ``.inp``, a commercial CFD solver ASCII mesh), through the readers of this package. The
+  CGNS, Exodus and a commercial CFD solver readers were written to the published specs and not yet checked against a file from
   the real writers (see the package docstring); their element connectivity is not returned, so these files give
   points, not surfaces.
 * :func:`read_surface_mesh` -- a ``MeshData`` triangle surface for STL / OBJ / PLY (trimesh), STEP (CadQuery

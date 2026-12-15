@@ -1,7 +1,7 @@
 # Preregistered benchmark protocol (draft)
 
 ## Questions
-RQ1: For matched PINN architectures, does the PINNeAPPle execution path yield comparable accuracy and resource cost to DeepXDE and PhysicsNeMo?
+RQ1: For matched PINN architectures, does the PINNeAPPle execution path yield comparable accuracy and resource cost to a reference PINN library and the reference operator framework?
 RQ2: Can VeriPhysics detect intentionally invalid or out-of-domain predictions better than residual-only checks?
 RQ3: What is the reproducibility variance across hardware, seeds and framework versions?
 
@@ -31,9 +31,9 @@ RQ3: What is the reproducibility variance across hardware, seeds and framework v
 - Bibliography references primary framework publications and current documentation.
 
 ## Official starting points
-- DeepXDE: https://github.com/lululxvi/deepxde
-- PhysicsNeMo: https://github.com/NVIDIA/physicsnemo
-- NeuralOperator: https://github.com/neuraloperator/neuraloperator
+- a reference PINN library: https://github.com/lululxvi/deepxde
+- the reference operator framework: https://github.com/the GPU vendor/physicsnemo
+- a reference operator library: https://github.com/a reference operator library/a reference operator library
 - PINNeAPPle: https://github.com/PINNeAPPle-Labs/PINNeAPPle
 
 ---

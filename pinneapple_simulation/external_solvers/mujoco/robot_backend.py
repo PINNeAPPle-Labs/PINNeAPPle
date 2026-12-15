@@ -1,7 +1,7 @@
 """MuJoCo as a PINNeAPPle robot simulator.
 
 :class:`MuJoCoRobotSim` gives MuJoCo 4.0 the same interface as
-:class:`~pinneapple_simulation.robot_sim.sim.RobotSim` (NVIDIA Newton) and
+:class:`~pinneapple_simulation.robot_sim.sim.RobotSim` (the GPU vendor Newton) and
 :class:`~pinneapple_simulation.robot_sim.sim.IsaacSimBackend`: build a robot from an :class:`ArticulationSpec`, an
 MJCF file, a URDF file or an XML string, run it with a torque controller, and get back the same
 :class:`~pinneapple_simulation.robot_sim.sim.RobotRun` — joint positions, velocities, delivered torques, body poses,

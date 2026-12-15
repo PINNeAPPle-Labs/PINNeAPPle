@@ -6,7 +6,13 @@
 #   make test-full    everything, the same selection the full-suite workflow runs
 #   make lint         the ruff selection the pre-push hook enforces, over the files the branch touches
 #   make lint-backlog the whole tree under that same selection, as a statistic (a backlog, not a gate)
-#   make gates        the repository's own checks: changelog, module reference, licensing, supply chain
+#   make gates        the repository's own checks: changelog, module reference, licensing, supply chain, compliance
+#   make compliance   scan, provenance, commercial profile, SBOM and third-party registry, offline
+#   make compliance-commercial  the stricter profile before a commercial release (EXTRAS=...)
+#   make compliance-records     regenerate the compliance records (INVENTORY_PYTHON=... for the resolved set)
+#   make compliance-scan        normalise a ScanCode run into docs/compliance/license_scan.json (SCANCODE_INPUT=...)
+#   make compliance-release     the release blocker (EXTRA=commercial for a commercial release)
+#   make compliance-audit       audit every repository in the workspace (ECOSYSTEM_ROOT=...)
 #   make generated    reproduce the `generated` CI job locally (needs requirements-docs.txt)
 #   make cost-table   remeasure the catalog cost table (#52, about two minutes) and refresh the module reference
 #   make cost-gate    the cost regression gate (#53): measure again and fail if an operation got more expensive
@@ -25,6 +31,15 @@ PIP ?= $(PY) -m pip
 # Point this at the CPU wheel on a machine without a GPU, or in a container, to avoid the CUDA build of torch:
 #     make setup TORCH_INDEX=https://download.pytorch.org/whl/cpu
 TORCH_INDEX ?=
+# The interpreter whose installed set is the resolvable dependency closure for the inventory/SBOM. A dedicated
+# environment with the extras installed gives a fuller SBOM; the default is the development interpreter.
+INVENTORY_PYTHON ?=
+# Where the ScanCode JSON (one file or a directory of shards) is; `make compliance-scan` normalises it.
+SCANCODE_INPUT ?=
+# Extras a commercial artifact installs, for `make compliance-commercial` and `make compliance-release`.
+EXTRAS ?=
+# The workspace whose sibling repositories `make compliance-audit` walks.
+ECOSYSTEM_ROOT ?= ..
 
 # The fast suite: the tests that answer "is this checkout working" -- the public surface, the front door, the
 # documentation that is executed, the changelog and licensing rules, the module reference scripts. Anything that
@@ -34,7 +49,8 @@ FAST = tests/test_public_api.py tests/test_front_door.py tests/test_onboarding.p
        tests/test_stability.py tests/test_solve_guide.py tests/test_dev_environment.py \
        tests/test_turntable.py tests/test_supply_chain_audit.py
 
-.PHONY: help setup test e2e test-full lint lint-backlog gates audit generated cost-table cost-gate docs clean
+.PHONY: help setup test e2e test-full lint lint-backlog gates audit compliance compliance-commercial \
+        compliance-records compliance-scan compliance-release compliance-audit generated cost-table cost-gate docs clean
 
 help:
 	@grep -E '^[a-z-]+:' $(MAKEFILE_LIST) | grep -v '^\.' | awk -F: '{printf "  make %-13s\n", $$1}'
@@ -80,6 +96,39 @@ gates:
 	$(PY) scripts/reference/build.py --check
 	$(PY) scripts/licensing/dependency_licenses.py --fail-on-copyleft
 	$(PY) scripts/licensing/supply_chain.py --check
+	$(PY) scripts/compliance/gate.py --check $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),)
+
+# F0-F6: the compliance gate over the committed records, offline. It reads the licence scan, the provenance
+# registry, the commercial profile, the SBOMs and the third-party registry; nothing here needs the network.
+compliance:
+	$(PY) scripts/compliance/gate.py --check $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),)
+
+# The stricter profile for a commercial artifact: the interpreter must not have a conditional/blocked component
+# installed and every extra in EXTRAS must be commercial-ready.
+compliance-commercial:
+	$(PY) scripts/compliance/gate.py --check --commercial --extras "$(EXTRAS)" $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),)
+
+# Regenerate the records from the tree and from INVENTORY_PYTHON's installed set. The scan is separate because
+# ScanCode is an external, slow dependency: run it, then `make compliance-scan SCANCODE_INPUT=...`.
+compliance-records:
+	$(PY) scripts/compliance/inventory.py $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),) --write
+	$(PY) scripts/compliance/provenance.py --write
+	$(PY) scripts/compliance/commercial_profile.py $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),) --write
+	$(PY) scripts/compliance/sbom.py $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),) --write
+	$(PY) scripts/compliance/third_party.py --write
+
+compliance-scan:
+	@test -n "$(SCANCODE_INPUT)" || { echo "set SCANCODE_INPUT=<scancode JSON file or shard directory>"; exit 1; }
+	$(PY) scripts/compliance/scan_report.py --scancode "$(SCANCODE_INPUT)" --write --check
+
+# Refuse the tag: a missing/invalid SBOM, an untriaged blocked finding, a provenance problem, or a commercial
+# artifact carrying a conditional/blocked component.
+compliance-release:
+	$(PY) scripts/compliance/release_gate.py $(if $(filter commercial,$(EXTRA)),--commercial --extras "$(EXTRAS)",) $(if $(INVENTORY_PYTHON),--python $(INVENTORY_PYTHON),)
+
+# F8: the same checks over every repository in the workspace (read-only for the siblings).
+compliance-audit:
+	$(PY) scripts/compliance/audit_ecosystem.py --root "$(ECOSYSTEM_ROOT)" --write
 
 # #96: the dependency and licence audit on its own -- the floors every declaration promises are tested
 # (constraints/floors.txt, installed by .github/workflows/floors.yml) and the licence of each one is on record.

@@ -1476,7 +1476,7 @@ res.save("my_lpm_shift_wing")     # reload with pp.zoo.load_dir("my_lpm_shift_wi
 
 # lpm_shift_wing
 
-CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 2048 to 2048 points per design). Domain: aerodinâmica externa subsônica/transônica, dataset SHIFT-Wing (Luminary Cloud).
+CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui. A Large Physics Model over the design space: the geometry and the operating point in, the field on the body's surface out (cp on 2048 to 2048 points per design). Domain: aerodinâmica externa subsônica/transônica, dataset SHIFT-Wing (a commercial physics-AI platform).
 
 **Task:** CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui
 
@@ -1510,7 +1510,7 @@ CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvi
 ## Known limitations
 
 - gate accuracy: failed -- relative L2 against the reference on the held-out points
-- the reference itself: solver — SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5, with the assumptions it lists
+- the reference itself: solver — SHIFT-Wing (a commercial physics-AI platform): CRM da NASA, RANS, M = 0,5, with the assumptions it lists
 - agreement with a solver or with measured data for any geometry of this family
 - whether the ensemble spread is calibrated: it is the spread between bootstrap heads
 - behaviour outside the declared geometry and operating bounds of the family
@@ -1526,7 +1526,7 @@ CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvi
 - \nabla\cdot\left(\rho\mathbf{u}\right)=0,\quad \nabla\cdot\left(\rho\mathbf{u}\otimes\mathbf{u}\right)=-\nabla p+\nabla\cdot\left[\left(\mu+\mu_t\right)\left(\nabla\mathbf{u}+\nabla\mathbf{u}^{T}-\frac{2}{3}\nabla\cdot\mathbf{u}\,\mathbf{I}\right)\right],\quad C_p=\frac{p-p_\infty}{\frac{1}{2}\rho_\infty U_\infty^{2}}
 
 ## Validation
-Reference: SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5 -- Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/. Assumptions: os oitenta e dois casos são a amostra publicada do SHIFT-Wing, não o repositório completo: o número medido vale para estes corpos, e um modelo treinado neles não viu o resto do espaço de projeto; todos os casos são M = 0,5 e variam em ângulo de ataque (0,02 a 3,99 graus) e em seis parâmetros de asa e fuselagem; o Mach entra na condição como constante; o alvo é o Cp de superfície que o solver deles escreveu na malha adaptada final, amostrado uniformemente em área: a densidade da amostra é a do corpo, não a da malha adaptada, que é mais fina onde o escoamento interessa; a divisão treino/validação/held-out é nossa (um caso em cada seis, sistemático) porque a Luminary não publica uma para a amostra; ela é por geometria; a licença é cc-by-nc-4.0: o modelo ajustado aqui é evidência de que o pipeline funciona, e nunca um produto — ver pinneapple_neural.lpm_stages.shift
+Reference: SHIFT-Wing (a commercial physics-AI platform): CRM da NASA, RANS, M = 0,5 -- a commercial physics-AI platform, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/. Assumptions: os oitenta e dois casos são a amostra publicada do SHIFT-Wing, não o repositório completo: o número medido vale para estes corpos, e um modelo treinado neles não viu o resto do espaço de projeto; todos os casos são M = 0,5 e variam em ângulo de ataque (0,02 a 3,99 graus) e em seis parâmetros de asa e fuselagem; o Mach entra na condição como constante; o alvo é o Cp de superfície que o solver deles escreveu na malha adaptada final, amostrado uniformemente em área: a densidade da amostra é a do corpo, não a da malha adaptada, que é mais fina onde o escoamento interessa; a divisão treino/validação/held-out é nossa (um caso em cada seis, sistemático) porque a commercial physics-AI platform não publica uma para a amostra; ela é por geometria; a licença é cc-by-nc-4.0: o modelo ajustado aqui é evidência de que o pipeline funciona, e nunca um produto — ver pinneapple_neural.lpm_stages.shift
 
 | Metric | Value |
 |---|---|
@@ -1567,7 +1567,7 @@ License: apache-2.0
 
 ## Citation
 ```
-Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
+a commercial physics-AI platform, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
 ```
 
 <a id="rover-contact-grc1-viper"></a>
@@ -2860,11 +2860,11 @@ LPM campaign (/Users/yanbarros/lpm-campaign)
 
 ## Verification
 
-generated by the family's own reference: SHIFT-Wing (Luminary Cloud): CRM da NASA, RANS, M = 0,5
+generated by the family's own reference: SHIFT-Wing (a commercial physics-AI platform): CRM da NASA, RANS, M = 0,5
 
 ## Citation
 
-Luminary Cloud, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
+a commercial physics-AI platform, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/
 
 
 <a id="navier-stokes-2d-li2021-nu1e-3"></a>

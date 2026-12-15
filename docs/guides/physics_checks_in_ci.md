@@ -374,13 +374,13 @@ checker loads them without the package `__init__` files that do, so it starts in
 
 #### PC451
 
-**`dataset-physics`** (error). Samples of a dataset (`[[dataset]]`) differ from the solution of their own discrete problem (or their boundary values or flux balance are off), or rows break a relation declared between columns. A model trained on such data inherits the error, and model-level checks may never see it (NVIDIA/physicsnemo#2036: Darcy data generated with a wrongly scaled cross term). Guide: [Dataset physics audit](dataset_audit.md).
+**`dataset-physics`** (error). Samples of a dataset (`[[dataset]]`) differ from the solution of their own discrete problem (or their boundary values or flux balance are off), or rows break a relation declared between columns. A model trained on such data inherits the error, and model-level checks may never see it (the GPU vendor/physicsnemo#2036: Darcy data generated with a wrongly scaled cross term). Guide: [Dataset physics audit](dataset_audit.md).
 
 *Fix:* Regenerate the data with the documented equation and discretisation; the failing samples are listed in the evidence.
 
 #### PC452
 
-**`dataset-diversity`** (error). The effective number of distinct samples (participation ratio of the principal components) collapses, or samples are exact or near copies of each other (NVIDIA/physicsnemo#2035: every Fourier coefficient of a permeability sample shared one value).
+**`dataset-diversity`** (error). The effective number of distinct samples (participation ratio of the principal components) collapses, or samples are exact or near copies of each other (the GPU vendor/physicsnemo#2035: every Fourier coefficient of a permeability sample shared one value).
 
 *Fix:* Check the sampler: independent random coefficients per mode and per sample, a fresh seed per sample.
 

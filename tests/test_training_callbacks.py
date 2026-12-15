@@ -1,5 +1,5 @@
-"""Physics checks during training (#704). The same PhysicsNeMo FNO on Darcy is trained in plain Lightning and in a
-PhysicsNeMo training loop: both log identical physics metrics (the checks of pp.validate against reference solutions
+"""Physics checks during training (#704). The same the reference operator framework FNO on Darcy is trained in plain Lightning and in a
+the reference operator framework training loop: both log identical physics metrics (the checks of pp.validate against reference solutions
 of `operator_benchmarks.darcy_2d`). A physics loss with the wrong sign makes the residual grow while the loss falls:
 the early warning fires long before the end of training; the correct weight raises none."""
 from __future__ import annotations

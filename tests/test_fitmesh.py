@@ -6,8 +6,24 @@ import shutil
 import numpy as np
 import pytest
 
-from pinneapple_design.fitmesh import (TEMPLATES, FitMeshSession, LLMAssist, fit_table, fit_template, fit_templates,
-                                       gci, load_part, parse, plan_mesh)
+from pinneapple_design.fitmesh import (
+    TEMPLATES,
+    FitMeshSession,
+    LLMAssist,
+    fit_table,
+    fit_template,
+    fit_templates,
+    gci,
+    load_part,
+    parse,
+    plan_mesh,
+)
+from pinneapple_design.fitmesh.cad import (
+    BUILD_PACKAGES,
+    CadBackendMissing,
+    build_variant,
+    missing_packages,
+)
 from pinneapple_design.fitmesh.context import wall_unit_height
 from pinneapple_design.fitmesh.llm import (
     check_code,
@@ -146,8 +162,10 @@ def test_model_code_is_checked_before_it_runs(tmp_path):
 
 
 # ---------------------------------------------------------------- end to end
-needs_gmsh = pytest.mark.skipif(importlib.util.find_spec("gmsh") is None or importlib.util.find_spec("cadquery") is None,
-                                reason="gmsh or cadquery not installed")
+needs_gmsh = pytest.mark.skipif(
+    importlib.util.find_spec("gmsh") is None or missing_packages(),
+    reason="gmsh is not installed, or the CAD build path is missing a package (cadquery and trimesh both build and "
+           "check a variant, so a machine with only one cannot reach a mesh)")
 
 
 @needs_gmsh
@@ -322,3 +340,26 @@ def test_without_opencascade_the_template_mesh_must_come_from_the_caller():
         load_part([1, 2, 3])
     with pytest.raises(ValueError, match="no parameter"):
         fit_template(TEMPLATES["sphere"], _sphere({"diameter": 0.1}), sampler=_sphere, vary=["length"])
+
+
+# ---------------------------------------------------------------- the build path's own answer
+def test_a_machine_that_can_build_but_not_mesh_is_named_not_raised_from_inside_the_build(monkeypatch, tmp_path):
+    """``cadquery`` there and ``trimesh`` not is a machine that builds a solid it cannot check, and the build used to
+    die on the ``import trimesh`` line: a ``ModuleNotFoundError`` from the middle of the mesh path, after the caller
+    had been told the geometry could be prepared. The list of what the path imports lives here, so the build answers
+    with a named error that says what to install, and :func:`missing_packages` answers the same question before a run.
+    """
+    present, real = object(), importlib.util.find_spec
+
+    def fake(name, package=None):
+        if name in BUILD_PACKAGES:
+            return None if name == "trimesh" else present
+        return real(name, package)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake)
+    assert missing_packages() == ["trimesh"]
+    with pytest.raises(CadBackendMissing) as raised:
+        build_variant(TEMPLATES["sphere"], {"diameter": 0.1}, str(tmp_path), 0)
+    assert raised.value.missing == ("trimesh",)
+    assert isinstance(raised.value, RuntimeError) and not isinstance(raised.value, ModuleNotFoundError)
+    assert "trimesh" in str(raised.value) and "not installed" in str(raised.value)

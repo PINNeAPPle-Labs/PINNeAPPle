@@ -3,7 +3,7 @@ title: "Solution-adaptive mesh refinement (quadtree, wavelet/gradient criterion)
 labels: [enhancement, meshing, solvers]
 ---
 
-**Who has it:** CONVERGE (AMR every step), Basilisk (`adapt_wavelet`), Luminary SDK.
+**Who has it:** CONVERGE (AMR every step), Basilisk (`adapt_wavelet`), a commercial physics-AI platform SDK.
 
 **What PINNeAPPle already has:** Static refinement only (boundary layers, curvature, snappy levels).
 

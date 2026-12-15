@@ -6,7 +6,7 @@ and appears as a row of the field-surrogate benchmark (`pinneapple_arena.fieldbe
 `geotokens_tuned` — the same operator at the configuration its own ablation selects, which this guide measures beside
 it rather than in place of it.
 
-It is an independent implementation of the four ideas published for Luminary-SMART (Hagnberger & Niepert, *SMART:
+It is an independent implementation of the four ideas published for a commercial physics-AI platform-SMART (Hagnberger & Niepert, *SMART:
 Scalable Mesh-free Aerodynamic Simulations from Raw Geometries*, arXiv:2601.18707), re-derived from the paper's
 equations and its ablation tables. No code from that paper's reference implementation was read or used, and no
 weights of it are involved; the reference implementation is under a noncommercial licence, and this one is this

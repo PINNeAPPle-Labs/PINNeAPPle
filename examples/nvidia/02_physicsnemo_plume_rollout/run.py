@@ -1,11 +1,11 @@
-"""Pollutant plume forecast: a PhysicsNeMo FNO steps the field forward, PINNeAPPle decides how far to trust it.
+"""Pollutant plume forecast: the reference operator framework FNO steps the field forward, PINNeAPPle decides how far to trust it.
 
 A positive concentration field is carried by a steady wind and diffused on a periodic 1 km x 1 km domain:
 c_t + w . grad c = kappa lap c. PINNeAPPle's spectral solver (exact in time) makes the training pairs
 c(t) -> c(t + dt); ``physicsnemo.models.fno.FNO`` learns the one-step map and is rolled out autoregressively for 60
 steps. PINNeAPPle's rollout validation (``validate_rollout``) gives the trust horizon against the reference and checks
 the physics a forecaster must keep without any reference: total mass conserved, variance never growing (diffusion
-only removes it), concentration non-negative. PhysicsNeMo only, no Omniverse.
+only removes it), concentration non-negative. the reference operator framework only, no a simulation platform.
 
     python examples/nvidia/02_physicsnemo_plume_rollout/run.py           # about 3 min on 4 CPU cores
     python examples/nvidia/02_physicsnemo_plume_rollout/run.py --smoke

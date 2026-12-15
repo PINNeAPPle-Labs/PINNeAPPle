@@ -2,7 +2,7 @@
 
 [AIPhysics.org](https://aiphysics.org) is the NAFEMS-led benchmark platform for AI models of engineering simulation.
 The training data is public, the holdout cases are not, and the score comes from an automatic job on the platform's
-own hardware -- one node with 1x NVIDIA A10G (24 GB), 32 GB RAM, 4 vCPU, with a 1 GB ceiling on the compressed
+own hardware -- one node with 1x the GPU vendor A10G (24 GB), 32 GB RAM, 4 vCPU, with a 1 GB ceiling on the compressed
 archive. The 11 problems cover structural mechanics (NAFEMS plate with hole), external aerodynamics (AirfRANS,
 DrivAerML, HiLiftAeroML, AhmedML, WindsorML, BlendedNet, Mixing Tank), turbomachinery (VKI-LS59, Rotor 37) and crash
 (OpenRadioss Car).

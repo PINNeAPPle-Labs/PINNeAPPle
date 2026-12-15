@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/03_robotsim_pick_and_place",
- "title": "Pick-and-place arm in the PINNeAPPle robot sim (NVIDIA Newton), verified and sized",
+ "title": "Pick-and-place arm in the PINNeAPPle robot sim (the GPU vendor Newton), verified and sized",
  "description": "",
  "domain": "robotics",
  "methods": [

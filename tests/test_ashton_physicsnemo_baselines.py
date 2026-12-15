@@ -1,4 +1,4 @@
-"""PhysicsNeMo's DoMINO and X-MeshGraphNet on the Ashton fixture: the adapter, the table and the trust layer.
+"""the reference operator framework's DoMINO and X-MeshGraphNet on the Ashton fixture: the adapter, the table and the trust layer.
 
 What is checked here is everything that would be wrong silently if it were wrong: the case-to-inputs mapping on a
 real fixture case, the field coming back on the quadrature the dataset publishes, the residual on a physical and on

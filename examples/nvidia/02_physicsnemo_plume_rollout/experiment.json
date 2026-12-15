@@ -1,11 +1,11 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/02_physicsnemo_plume_rollout",
- "title": "Plume forecast: PhysicsNeMo FNO rollout with PINNeAPPle rollout validation",
+ "title": "Plume forecast: the reference operator framework FNO rollout with PINNeAPPle rollout validation",
  "description": "",
  "domain": "transport",
  "methods": [
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "spectral"
  ],
  "modules": [

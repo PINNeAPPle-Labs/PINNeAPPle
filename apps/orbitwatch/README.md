@@ -5,7 +5,7 @@ self-contained HTML report.**
 
 Imported from PINNeAPPle-apps (`satellite_change_monitoring`), which extracted it from an older notebook of the
 author. The maths and the report are `pinneapple_perception.change_detection` (`band_difference`, `compute_ndvi`,
-`analyze_pair`, `render_comparison_figure`, `render_html_report`); the Sentinel-2 fetch from Google Earth Engine is
+`analyze_pair`, `render_comparison_figure`, `render_html_report`); the Sentinel-2 fetch from an external provider Earth Engine is
 `pinneapple_perception.sentinel2`. No other app does remote sensing.
 
 ## Run
@@ -19,7 +19,7 @@ curl -F images=@2024-01.png -F images=@2024-06.png -F dates=2024-01-01 -F dates=
 
 `POST /v1/detect_changes {"lon": ..., "lat": ..., "buffer_m": 5000}` fetches Sentinel-2 surface reflectance (B4, B3,
 B2 and the real NIR band B8) and needs **Earth Engine credentials in the environment only**: `EE_PROJECT_ID` (a
-Google Cloud project registered for Earth Engine, with the API enabled) and either `EE_SERVICE_ACCOUNT_EMAIL` +
+an external provider Cloud project registered for Earth Engine, with the API enabled) and either `EE_SERVICE_ACCOUNT_EMAIL` +
 `EE_SERVICE_ACCOUNT_KEY_FILE` (path to the JSON key, mounted read-only from outside the repository and the image) or a
 one-time `earthengine authenticate` on the host. Without them it answers 503 with these steps and never invents
 imagery. `earthengine-api` and `geemap` are optional requirements. Logins `ORBITWATCH_USER` /

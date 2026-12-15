@@ -94,8 +94,10 @@ def _require_gmsh():
     try:
         import gmsh
     except ImportError:
-        raise RuntimeError("generate_mesh needs gmsh, which is not installed: pip install gmsh "
-                           "(or pip install \"pinneapple[cfd]\")") from None
+        raise RuntimeError("generate_mesh needs the Gmsh Python bindings, which are a research-only extra: "
+                           "pip install \"pinneapple[gmsh]\" (GPL-2.0-or-later, in-process). For a commercial "
+                           "deployment use a separately installed gmsh executable with "
+                           "PINNEAPPLE_GMSH_BACKEND=cli; see docs/adr/ADR-0001-gmsh-license-boundary.md") from None
     return gmsh
 
 
@@ -586,6 +588,17 @@ def generate_mesh(geometry: str = "box", dimensions: list[float] | None = None, 
         raise ValueError(f"geometry must be one of {sorted(PRIMITIVES)}, 'polygon' or a {'/'.join(FILE_TYPES)} file")
     if box is not None and ext in FILE_TYPES and box.shape[1] != 3:
         raise ValueError("the enclosure of a geometry file is a 3-D box: [[x0, y0, z0], [x1, y1, z1]]")
+
+    if os.environ.get("PINNEAPPLE_GMSH_BACKEND", "").strip().lower() == "cli":
+        from .gmsh_cli import generate_mesh_cli
+        if shape == "polygon":
+            raise ValueError("the out-of-process Gmsh adapter does not mesh polygons; use a STEP/IGES file or the "
+                             "in-process research path")
+        if ext == ".stl" or refine or boundary_layer or box is not None:
+            raise ValueError("the out-of-process Gmsh adapter supports primitives and STEP/IGES files with uniform "
+                             "h only; STL, refine, boundary_layer and enclosure need the in-process research path")
+        return generate_mesh_cli(shape, dimensions, float(h), out_dir, origin=o, scale=float(scale),
+                                 timeout=float(os.environ.get("PINNEAPPLE_GMSH_TIMEOUT", 600)))
 
     _require_gmsh()
     backend = "gmsh-occ"

@@ -32,6 +32,7 @@ evidence that "reachable" is true.
 """
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,11 @@ GEOMETRIES: tuple[str, ...] = (
 
 #: The six verbs this interface promises, in the order a run uses them.
 VERBS: tuple[str, ...] = ("build", "train", "predict", "evaluate", "save", "load", "export")
+
+#: How far a traced file may sit from the eager model on the same input, absolute, before the trace is called a
+#: failure. The two run the same ops, so the distance is float noise; the tolerance is there to say that out loud
+#: rather than to allow a different answer.
+_TRACE_AGREEMENT = 1e-5
 
 
 class IncompatibleRepresentation(TypeError):
@@ -380,7 +386,12 @@ class Surrogate:
         return surrogate
 
     def export(self, path: str | Path) -> Path:
-        """TorchScript the model, so it can be served without this package."""
+        """TorchScript the model, so it can be served without this package.
+
+        Scripting is tried first and tracing second, and a trace is kept only once it has answered the model's own
+        canonical input the way the model does (:meth:`_answers_canonical_input`): a file that is writable but answers
+        a different function is worse than a refusal, because it fails at the far end where nobody is looking.
+        """
         import torch
 
         if self.representation.geometry not in ("structured_grid", "function_space", "point_cloud",
@@ -414,29 +425,92 @@ class Surrogate:
         through a wrapper that unwraps the prediction. The input is the part that varies: the representation says what
         shape *the data* is, the canonical batch says what shape *this architecture* reads, and a dual-input operator
         reads several tensors at once — three attempts, each one a shape the interface can defend.
-        """
-        import torch
 
+        All three run inside :func:`_deterministic_tracing`, so the graph a model records does not depend on the grad
+        mode ``torch.jit.trace`` happens to be called in, and each result is held to the model's own canonical input
+        by :meth:`_answers_canonical_input`: a trace bakes the branch the model took for the example it was handed, so
+        a file that cannot answer the shape the interface itself calls the model with is a file that answers a
+        different function, and it is reported as that attempt failing rather than returned.
+        """
         attempts: list[tuple[str, Any]] = [
-            ("traced with the representation's input", lambda: torch.jit.trace(
-                _TensorForward(self.model), self._example_input(), strict=False)),
-            ("traced with the canonical batch's tensor", lambda: torch.jit.trace(
-                _TensorForward(self.model), self._canonical_input(), strict=False)),
+            ("traced with the representation's input", lambda: self._traced_on(self._example_input())),
+            ("traced with the canonical batch's tensor", lambda: self._traced_on(self._canonical_input())),
             ("traced with the whole canonical call", self._traced_call),
         ]
-        for label, attempt in attempts:
-            try:
-                return attempt()
-            except Exception as exc:  # noqa: BLE001 - all of them reported below
-                failures.append(f"{label}: {type(exc).__name__}: {exc}")
+        with _deterministic_tracing():
+            for label, attempt in attempts:
+                try:
+                    return attempt()
+                except Exception as exc:  # noqa: BLE001 - all of them reported below
+                    failures.append(f"{label}: {type(exc).__name__}: {exc}")
         raise RuntimeError("export failed — " + " | ".join(failures))
+
+    def _traced_on(self, example: Any) -> Any:
+        """Trace the model over one tensor, keeping the file only if it answers the model's canonical input."""
+        import torch
+
+        traced = torch.jit.trace(_TensorForward(self.model), example, strict=False)
+        self._answers_canonical_input(traced)
+        return traced
 
     def _traced_call(self) -> Any:
         """Trace the model over every tensor its ``forward`` names, which is what a dual-input operator needs."""
         import torch
 
         values, keywords = self._canonical_arguments()
-        return torch.jit.trace(_TensorForward(self.model, keywords), tuple(values), strict=False)
+        traced = torch.jit.trace(_TensorForward(self.model, keywords), tuple(values), strict=False)
+        self._answers_canonical_input(traced, values, keywords)
+        return traced
+
+    def _answers_canonical_input(
+        self, traced: Any, values: list[Any] | None = None, keywords: list[str] | None = None
+    ) -> None:
+        """Raise unless ``traced`` answers what the model answers on the model's own canonical batch.
+
+        A trace records the branch the model took for the example in front of it: PINNsFormer takes ``(N, in_dim)``
+        and ``(N, k, in_dim)`` and branches on the rank, so a file traced on the second shape answers nothing at the
+        first, which is the shape this interface calls the model with. There is no way to see that from the trace's
+        success, so the two answers are compared. When the model cannot answer its own canonical batch the comparison
+        proves nothing and the attempt stands; when the file cannot, that is the defect being reported.
+
+        The two calls are made from the same seed, and the caller's generator state is put back afterwards: a model
+        that samples — a VAE draws its latent in ``forward`` — answers a different number on every call, and two
+        different draws are not evidence of anything.
+        """
+        import torch
+
+        if values is None:
+            try:
+                values = [self._canonical_input()]
+            except IncompatibleRepresentation:
+                return
+        names = list(keywords or ())
+        head = values[: len(values) - len(names)]
+        keyword_arguments = dict(zip(names, values[len(head):], strict=True))
+        generator = torch.random.get_rng_state()
+        try:
+            torch.manual_seed(0)
+            try:
+                with torch.enable_grad():
+                    eager = self._as_tensor(self.model(*head, **keyword_arguments)).detach()
+            except Exception:  # noqa: BLE001 - a model that cannot answer its own batch gives nothing to compare
+                return
+            torch.manual_seed(0)
+            try:
+                written = self._as_tensor(traced(*values)).detach()
+            except Exception as exc:  # noqa: BLE001 - a file that refuses that batch is the thing being caught
+                raise RuntimeError(
+                    f"the traced file cannot answer the canonical input {tuple(values[0].shape)}: "
+                    f"{type(exc).__name__}: {exc}") from None
+        finally:
+            torch.random.set_rng_state(generator)
+        if tuple(written.shape) != tuple(eager.shape):
+            raise RuntimeError(
+                f"the traced file answers {tuple(written.shape)} where the model answers {tuple(eager.shape)}")
+        if not torch.allclose(written, eager, atol=_TRACE_AGREEMENT, rtol=1e-4):
+            raise RuntimeError(
+                f"the traced file differs from the model by {float((written - eager).abs().max()):.2e} on the "
+                "canonical input; a file that answers a different function is worse than no file")
 
     def _canonical_arguments(self) -> tuple[list[Any], list[str]]:
         """The canonical call's tensors, and which of ``forward``'s parameters they are keyword-only for."""
@@ -519,6 +593,34 @@ class Surrogate:
             f"export needs a tensor input, and a {geometry} representation is not one; export the "
             "state dict with save() and serve the model where its inputs are built."
         )
+
+
+@contextlib.contextmanager
+def _deterministic_tracing() -> Any:
+    """Hold the runtime's kernel choices fixed while tracing, so the recorded graph is the model and not the mode.
+
+    ``torch.jit.trace`` runs the model twice — once to record the graph, once to check that a second run records the
+    same one — and the checking run happens under ``torch.no_grad()``. ``nn.MultiheadAttention`` picks its fused
+    kernel with a check that is false whenever grad is enabled and one of its weights wants a gradient, so a model
+    holding an attention block records the explicit softmax path the first time and the fused path the second, and
+    the check fails on two graphs that really are different. Pinning the fused path off for the length of the trace
+    makes both runs record the softmax attention the model computes when it is trained, which is also the path that
+    supports the second derivatives a PDE residual needs. The previous setting is restored, so tracing here changes
+    nothing outside this call.
+    """
+    import torch
+
+    mha = getattr(torch.backends, "mha", None)
+    read, write = getattr(mha, "get_fastpath_enabled", None), getattr(mha, "set_fastpath_enabled", None)
+    if not callable(read) or not callable(write):     # older torch: nothing to pin, the trace is what it is
+        yield
+        return
+    was_enabled = read()
+    write(False)
+    try:
+        yield
+    finally:
+        write(was_enabled)
 
 
 class _TensorForward:

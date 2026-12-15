@@ -6,7 +6,7 @@ training inputs (so a later query can be placed against it), the git commit, the
 the calibrated confidence knots, and the gates that ran with the ones that did not.
 
 The licence field is not decoration. A model validated on a dataset published under a non-commercial licence — the
-SHIFT datasets from Luminary are `cc-by-nc-4.0` — has to say so on its own face, because a card travels further than
+SHIFT datasets from a commercial physics-AI platform are `cc-by-nc-4.0` — has to say so on its own face, because a card travels further than
 the person who wrote it.
 """
 from __future__ import annotations

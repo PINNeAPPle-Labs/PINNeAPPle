@@ -1,4 +1,5 @@
 """Prediction-local physical checks; custom residuals must declare physical meaning."""
+
 import numpy as np
 
 
@@ -20,13 +21,26 @@ def verify_prediction(prediction, *, checks):
             if not residual.size or not np.isfinite(residual).all():
                 raise ValueError("Missing or nonfinite residual")
             value = float(np.max(np.abs(residual)))
-            reports.append({"name": name, "value": value, "tolerance": tolerance,
-                            "status": "PASS" if value <= tolerance else "FAIL"})
+            reports.append(
+                {
+                    "name": name,
+                    "value": value,
+                    "tolerance": tolerance,
+                    "status": "PASS" if value <= tolerance else "FAIL",
+                }
+            )
         except Exception as exc:
-            reports.append({"name": name, "status": "NOT_EVALUATED",
-                            "error": f"{type(exc).__name__}: {exc}"})
+            reports.append(
+                {"name": name, "status": "NOT_EVALUATED", "error": f"{type(exc).__name__}: {exc}"}
+            )
     statuses = {r["status"] for r in reports}
-    return {"status": "REJECTED" if "FAIL" in statuses else
-            "NOT_EVALUATED" if "NOT_EVALUATED" in statuses else "CHECKS_PASSED",
-            "checks": reports, "reference_accuracy_evaluated": False,
-            "approved_for_prediction": False}
+    return {
+        "status": "REJECTED"
+        if "FAIL" in statuses
+        else "NOT_EVALUATED"
+        if "NOT_EVALUATED" in statuses
+        else "CHECKS_PASSED",
+        "checks": reports,
+        "reference_accuracy_evaluated": False,
+        "approved_for_prediction": False,
+    }

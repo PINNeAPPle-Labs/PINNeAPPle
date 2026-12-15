@@ -37,12 +37,12 @@ Formula references
   1.0 under this convention -- stated explicitly since other aspect-ratio
   conventions, e.g. longest-edge/shortest-altitude, normalize
   differently); a degenerate sliver triangle's ratio grows without bound.
-- **Equiangular skewness** (per triangle): the ANSYS Meshing/Fluent
+- **Equiangular skewness** (per triangle): a commercial CAE platform Meshing/a commercial CFD solver
   convention, ``max((theta_max - theta_e)/(180 - theta_e), (theta_e -
   theta_min)/theta_e)`` with ``theta_e = 60 deg`` (the equilateral-
   triangle interior angle) -- 0 for an equilateral triangle, 1 for a
   fully degenerate one. Typical accepted-quality ranges commonly cited in
-  CFD meshing guides (e.g. ANSYS Meshing documentation): 0.00-0.25
+  CFD meshing guides (e.g. a commercial CAE platform Meshing documentation): 0.00-0.25
   excellent, 0.25-0.50 good, 0.50-0.80 acceptable, 0.80-0.95 bad/sliver,
   0.95-1.00 degenerate -- this module's default ``skewness_threshold``
   (0.95) marks the "degenerate" cutoff.

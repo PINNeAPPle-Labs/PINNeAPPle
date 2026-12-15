@@ -6,7 +6,7 @@ One scene, three outputs, all through the library's own Twin3D layer -- nothing 
 * **Blender**, ``Scene.render_blender(path, field=...)`` (``pinneapple_blender``), one image per design or a frame
   sequence over the sweep;
 * **OpenUSD**, ``Scene.export(folder, usd=True)``: ``.usda`` with the field as a per-vertex ``primvars`` time sample,
-  so the sweep opens in usdview, Omniverse or Isaac Sim and reads as an animation rather than a still.
+  so the sweep opens in usdview, a simulation platform or a robotics simulator and reads as an animation rather than a still.
 
 Two scenes are built here:
 

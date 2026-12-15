@@ -1,8 +1,8 @@
 {
  "schema": "pinneapple-flow/1",
  "id": "example.meshgraphnet.02_cylinder_flow_deepmind",
- "name": "MeshGraphNet on DeepMind cylinder_flow",
- "description": "MeshGraphNet on a 400 MB prefix of DeepMind's cylinder_flow TFRecords (11 train / 2 valid trajectories), the committed configuration (3000 steps, hidden 64, 6 message-passing layers, 50-step rollout) against the velocity frozen at t = 0 (examples/meshgraphnet/02_cylinder_flow_deepmind.py).",
+ "name": "MeshGraphNet on an external research lab cylinder_flow",
+ "description": "MeshGraphNet on a 400 MB prefix of an external research lab's cylinder_flow TFRecords (11 train / 2 valid trajectories), the committed configuration (3000 steps, hidden 64, 6 message-passing layers, 50-step rollout) against the velocity frozen at t = 0 (examples/meshgraphnet/02_cylinder_flow_deepmind.py).",
  "nodes": [
   {
    "id": "mgn",

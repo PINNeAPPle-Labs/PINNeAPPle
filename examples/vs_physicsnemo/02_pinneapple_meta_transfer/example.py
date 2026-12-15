@@ -2,15 +2,15 @@
 PINNeAPPle Exclusivo — Meta-aprendizado Reptile + Transfer Learning
 ====================================================================
 
-Demonstra capacidades que NÃO existem no PhysicsNeMo:
+Demonstra capacidades que NÃO existem no the reference operator framework:
 
   1. Reptile meta-learning para famílias paramétricas de PDEs
-     → No PhysicsNeMo: treinar do zero para cada nu ≈ 2000 épocas
+     → No the reference operator framework: treinar do zero para cada nu ≈ 2000 épocas
      → Com Reptile: adaptar em 20 passos (~1% do custo)
 
   2. Transfer Learning entre domínios físicos
      → Reusa modelo Burgers nu=0.01 para nu=0.1 com fine-tuning parcial
-     → PhysicsNeMo não tem módulo de transfer learning
+     → the reference operator framework não tem módulo de transfer learning
 
 Problema: Família de equações de Burgers
     u_t + u · u_x = nu · u_xx,   (x,t) ∈ [0,1] × [0,1]

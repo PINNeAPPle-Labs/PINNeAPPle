@@ -1,5 +1,5 @@
-# Track C (inverse Burgers: nu from 2000 noisy samples), PhysicsNeMo-Sym 2.4.0 runner.
-# Follows the documented inverse approach of NVIDIA/physicsnemo-sym v2.4.0, docs/user_guide/foundational/
+# Track C (inverse Burgers: nu from 2000 noisy samples), the reference operator framework-Sym 2.4.0 runner.
+# Follows the documented inverse approach of the GPU vendor/physicsnemo-sym v2.4.0, docs/user_guide/foundational/
 # inverse_problem.rst and examples/three_fin_2d/heat_sink_inverse.py: the unknown coefficient is the output of its own
 # network ("invert network", inputs (x, t), output nu); the PDE node is built with detach_names for the field and its
 # derivatives, so the residual trains only the invert network and the data train the field network; the data
@@ -9,7 +9,7 @@
 # no weight norm); the invert network is the same size (Sym's default init) with its last layer set to output 0.05
 # everywhere at the start (the protocol's initial nu); an extra residual constraint on the 10000 shared A1 Burgers
 # interior points; per-point weight 1/N (each term a mean); Adam lr 1e-3 constant, no gradient clipping; no IC / BC.
-"""PhysicsNeMo-Sym runner of track C."""
+"""the reference operator framework-Sym runner of track C."""
 from __future__ import annotations
 
 import tempfile

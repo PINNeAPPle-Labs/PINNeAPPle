@@ -1,8 +1,8 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/rigid_body",
- "title": "Rigid bodies with NVIDIA Newton: check the solver, then run a small scene",
- "description": "Rigid bodies with NVIDIA Newton: check the solver, then run a small scene. pip install newton",
+ "title": "Rigid bodies with the GPU vendor Newton: check the solver, then run a small scene",
+ "description": "Rigid bodies with the GPU vendor Newton: check the solver, then run a small scene. pip install newton",
  "domain": "system dynamics",
  "methods": [],
  "modules": [

@@ -80,7 +80,7 @@ examples. Cross-cutting: ~60 files insert the repo root in `sys.path` and 71 lin
 
 | Where | What it does | In the library | Verdict | Target |
 |---|---|---|---|---|
-| `meshgraphnet/_common.py` (5 scripts + a test) | DeepMind meshgraphnets TFRecord download and reader, conversion to `MeshGraph`, one-step training, rollout RMSE | none (`pick_device` = `pp.best_device`) | move | `pinneapple_data.datasets.deepmind_mgn`, `pinneapple_neural.architectures.graphnn.mgn_dynamics.train_dynamics` / `eval_rollout` |
+| `meshgraphnet/_common.py` (5 scripts + a test) | an external research lab meshgraphnets TFRecord download and reader, conversion to `MeshGraph`, one-step training, rollout RMSE | none (`pick_device` = `pp.best_device`) | move | `pinneapple_data.datasets.deepmind_mgn`, `pinneapple_neural.architectures.graphnn.mgn_dynamics.train_dynamics` / `eval_rollout` |
 | `_pred`, `unwrap_pred`, `FactoryTensorAdapter`, `TensorOut` (~12 files) | model output (`PINNOutput` / `ModelOutput`) to a tensor | 8 private copies | move | `pinneapple_neural.utils.as_tensor` |
 | `use_cases/heated_channel_twin/...` `shape_step`, `prbs`, `chirp`, `sawtooth`, `smoothed_random_walk`, ... | actuator excitation signals for system identification | none | move | `pinneapple_systems.excitation` |
 | `use_cases/solid_mechanics/*`, `drill_pipe_rotating_pipeline.py`, `run_simulations_rotating.py` | axisymmetric strains / stresses / equilibrium residual / von Mises (with torsion) by autograd, 3 copies | partial (preset residual, Voigt von Mises) | move | `pinneapple_physics.solid.axisymmetric` |
@@ -210,7 +210,7 @@ All merged, each with its tests (against closed forms, published values or indep
 | Satellite helpers: resampling CIs, `score_against_reference`, `DMDc`, rollout L2, `fetch_cached`, OpenRadioss energy error | [#655](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/655) |
 | Closed forms (pipe flow, compressible, heat, inviscid Burgers), `dominant_frequency`, layer sizing, FV Courant / wall distance, `.dat` reader, LPM designs, one Sod and one Colebrook | [#657](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/657) |
 | `pinneapple_tools.reporting.paperkit` | [#658](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/658) |
-| Example helpers: `as_tensor`, DeepMind MGN reader and training, excitation signals, NASA POWER / Open-Meteo, axisymmetric elasticity, periodic Burgers pairs | [#659](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/659) |
+| Example helpers: `as_tensor`, an external research lab MGN reader and training, excitation signals, NASA POWER / Open-Meteo, axisymmetric elasticity, periodic Burgers pairs | [#659](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/659) |
 | Aero optimizer: training, dataset, verification, Pareto representatives, case zip | [#660](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/660) |
 | Examples, benchmarks, scripts and a notebook switched to existing library helpers | [#678](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/678) |
 | Drift monitoring, tolerance propagation, GP sensor placement | [#679](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/679) |

@@ -25,7 +25,7 @@ NON_CONSEQUENTIAL_TOOL = "run_fdm_solver"
 
 # A real consequential action: the function name actually used by
 # pinneapple_simulation.external_solvers.ansys.runner.run_fluent_case,
-# which shells out to a licensed ANSYS Fluent installation to drive an
+# which shells out to a licensed a commercial CAE platform installation to drive an
 # actual paid-license solver run. Not (yet) registered in
 # PhysicsToolRegistry, which is exactly why the classifier works by
 # pattern, not by allowlisting only currently-registered tool names.

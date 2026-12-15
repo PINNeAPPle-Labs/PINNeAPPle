@@ -78,7 +78,7 @@ Critérios, na ordem da checklist: 1 implementação real sem mocks · 2 testes 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Núcleo do pipeline** (`lpm.py`, `lpm_stages/`) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ◐ | ✖ | ◐ | ◐ | ✖ |
 | **Catálogo de 70 famílias** (7 módulos) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
-| **Referências e solvers** (OpenFOAM, CalculiX, OPM, Elmer, Luminary) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | ✖ | ✖ | ◐ | ✖ |
+| **Referências e solvers** (OpenFOAM, CalculiX, OPM, Elmer, a commercial physics-AI platform) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | ✖ | ✖ | ◐ | ✖ |
 | **Dados e acervos** (publicado, nosso, não comercial) | ✔ | ✔ | ✔ | ✔ | ◐ | ✔ | ✖ | ✔ | ◐ | ◐ | ◐ | ✖ |
 | **Treino e protocolo** (split, locked, réplicas, checkpoint) | ✔ | ✔ | ✔ | ✔ | ◐ | ✔ | ✖ | ✔ | ✖ | ◐ | ◐ | ✖ |
 | **VeriPhysics** (portões, âncoras, confiança) | ✔ | ✔ | ◐ | ✔ | ◐ | ✔ | ✖ | ✔ | — | ◐ | ◐ | ✖ |
@@ -113,7 +113,7 @@ Não é pouco, e é tudo executado, não escrito:
   vira cache nem referência (`CaseNotConverged`, mesma função).
 - **Referência de solver de verdade, com verificação contra terceiro.** `pp_cavity_ghia` contra Ghia (1982),
   `pp_channelbump` com convergência de malha declarada, `pp_contact2d` com equilíbrio medido contra a reação que o
-  `ccx` imprimiu, `pp_reservoir_opm` lendo a campanha SPE10 do OPM Flow, `pp_shift_wing` contra a Luminary.
+  `ccx` imprimiu, `pp_reservoir_opm` lendo a campanha SPE10 do OPM Flow, `pp_shift_wing` contra a commercial physics-AI platform.
 - **Protocolo experimental que se sustenta:** `--replicates`, `--locked`, `--refine-control`, o estudo de
   profundidade (120 → 480 corpos, expoente mediano p = 0,04), o break-even com solver isolado do cache.
 - **O alarme de fora da faixa foi reconstruído e medido** — e as três falhas que ele tinha (calibrar no conjunto

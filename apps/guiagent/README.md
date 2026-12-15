@@ -71,7 +71,7 @@ are handled, and are recorded in the evidence (see the guide).
 ## Integrations
 
 - **Tools companies already use:** FreeCAD, CfdOF, OpenFOAM, ParaView. A Playwright adapter covers web UIs. A
-  pywinauto adapter interface is documented for Windows tools (Ansys Workbench, Abaqus/CAE); it does not run in this
+  pywinauto adapter interface is documented for Windows tools (a commercial CAE platform, Abaqus/CAE); it does not run in this
   Linux container.
 - **PINNeAPPle:** the criteria use `pinneapple_check`'s finite-volume reader, and the logs are read by
   `pinneapple_data.simulation_metadata`. Results go out as a StudyResult for the Evidence Report app, and the run

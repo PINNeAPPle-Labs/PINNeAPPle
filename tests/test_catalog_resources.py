@@ -1,4 +1,4 @@
-"""Public-resource catalog: consistent entries and the same license gate as the Noether bridge."""
+"""Public-resource catalog: consistent entries and the same license gate as the imported operator framework bridge."""
 import re
 import warnings
 

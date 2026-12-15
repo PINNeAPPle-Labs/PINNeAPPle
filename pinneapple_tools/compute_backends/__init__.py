@@ -61,7 +61,7 @@ __all__ = [
     "jax_pinn",
     "jit_pinn",
     "vmap_residual",
-    # NVIDIA Warp: zero-copy tensors, warp.fem weak forms, a differentiable rigid-body step
+    # the GPU vendor Warp: zero-copy tensors, warp.fem weak forms, a differentiable rigid-body step
     "WarpBackend",
     "FemPoissonSolution",
     "warp_available",

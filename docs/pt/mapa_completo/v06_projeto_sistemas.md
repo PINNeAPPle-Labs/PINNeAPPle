@@ -18,7 +18,7 @@ Geometria, otimização de projeto, projeto a partir de intenção, sistemas din
 
 `geometry` (antigo `pinneapple_geom`) dá a base geométrica de todo o PINNeAPPle: SDFs 2D/3D, CSG, domínios físicos prontos (canal, cavidade, tubo, L, anel, junção T), malhadores 2D/3D com gmsh, limpeza e reparo de malhas, curvatura discreta, voxelização, importação STL/STEP/IGES/meshio/CadQuery, amostradores de pontos de colocação (`MeshCollocator`, construtores de lote por tags usados pelas presets de `pinneapple_physics.pde_environment`) e CAD paramétrico de veículos e peças para CFD e render.
 
-`bricks` é um estudo completo com blocos de montar: catálogo e massas, estática por programação linear, FEA em voxels, replay de corpo rígido com o NVIDIA Newton, metas (balanço, ponte, torre), busca evolutiva NSGA-II ou guiada por surrogate GP, validação contra fórmulas fechadas e saídas visuais (LDraw, glTF, Blender, GIF/MP4).
+`bricks` é um estudo completo com blocos de montar: catálogo e massas, estática por programação linear, FEA em voxels, replay de corpo rígido com o the GPU vendor Newton, metas (balanço, ponte, torre), busca evolutiva NSGA-II ou guiada por surrogate GP, validação contra fórmulas fechadas e saídas visuais (LDraw, glTF, Blender, GIF/MP4).
 
 `thermal` traz o motor do app HeatSink Sizer (`apps/heatsink_sizer` reexporta estes módulos), com rede de fórmulas fechadas, base em volumes finitos e surrogates MLP só para triagem, e o estudo `board_cooling`, um agente (via `pinneapple_autolab`) que lê um pedido, amostra, aprende um surrogate POD+GP, otimiza, verifica numa malha fina e entrega relatório de confiança.
 
@@ -120,7 +120,7 @@ Geometria paramétrica 3D de aeronave leve (fuselagem, asa com o perfil otimizad
 | `Airframe` | classe | `(length, width, height, wing_area, aspect_ratio, taper, sweep_le, dihedral, twist, incide…)` | Aeronave leve paramétrica (fuselagem, asa, caudas por coeficiente de volume) que gera suas peças com `build` e expõe envergadura, corda média e dados das caudas. |
 | `vertex_normals` | função | `(V, F) -> np.ndarray` | Normais por vértice somando as normais das faces vizinhas. |
 | `to_glb` | função | `(parts, scalars=None, fields=None) -> bytes` | Escreve glTF 2.0 binário com materiais PBR e, opcionalmente, campos por vértice (ex.: pressão de superfície). |
-| `to_usda` | função | `(parts, title='aircraft') -> str` | Escreve OpenUSD em texto, uma Mesh por peça com materiais UsdPreviewSurface (Omniverse, usdview). |
+| `to_usda` | função | `(parts, title='aircraft') -> str` | Escreve OpenUSD em texto, uma Mesh por peça com materiais UsdPreviewSurface (a simulation platform, usdview). |
 | `to_stl` | função | `(parts, solid='aircraft') -> bytes` | STL binário das peças dadas, uma superfície fechada por peça. |
 
 #### `pinneapple_design.aero.airliner`
@@ -424,7 +424,7 @@ Fórmulas fechadas de referência (tombamento, empilhamento harmônico, balanço
 
 #### `pinneapple_design.bricks.dynamics`
 
-Reprodução de corpo rígido de uma montagem com o NVIDIA Newton (`pinneapple_simulation.external_solvers.newton_physics`): blocos presos viram um corpo, juntas quebradas são soltas. Depende do Newton estar instalado.
+Reprodução de corpo rígido de uma montagem com o the GPU vendor Newton (`pinneapple_simulation.external_solvers.newton_physics`): blocos presos viram um corpo, juntas quebradas são soltas. Depende do Newton estar instalado.
 
 <small>`pinneapple_design/bricks/dynamics.py` · 239 linhas · testes: 24</small>
 
@@ -2074,7 +2074,7 @@ Suporte em L sob carga na ponta: teoria de viga, modelo de elementos finitos hex
 
 #### `pinneapple_design.intent.physics.loop_track`
 
-Pista de loop para um carrinho: curva da pista (com clotoides), modelo 1-D do carro ao longo dela, forma fechada e a cena de corpo rígido no NVIDIA Newton.
+Pista de loop para um carrinho: curva da pista (com clotoides), modelo 1-D do carro ao longo dela, forma fechada e a cena de corpo rígido no the GPU vendor Newton.
 
 <small>`pinneapple_design/intent/physics/loop_track.py` · 390 linhas · testes: 21</small>
 
@@ -2088,7 +2088,7 @@ Pista de loop para um carrinho: curva da pista (com clotoides), modelo 1-D do ca
 | `track_meshes` | função | `(track, thickness=0.003, rail=0.008, n=600)` | Malhas fechadas da tira e dos dois trilhos laterais da pista. |
 | `car_mesh` | função | `(length, width, height, wheel_r)` | Carrinho simples (corpo arredondado + quatro rodas) para desenhos e arquivos. |
 | `newton_scene` | função | `(track, mass, v0, *, radius=0.006, mu=0.0, thickness=0.003, rail=0.008, n=900)` | Monta a cena de corpo rígido: pista como malha estática e carro como esfera lançada em +x. |
-| `newton_check` | função | `(track, mass, v0, *, dt=2.5e-05, duration=None, iterations=12, record_every=None, radius=…)` | Roda o carro no loop no NVIDIA Newton e mede se fica na pista, velocidade no topo e folga máxima. |
+| `newton_check` | função | `(track, mass, v0, *, dt=2.5e-05, duration=None, iterations=12, record_every=None, radius=…)` | Roda o carro no loop no the GPU vendor Newton e mede se fica na pista, velocidade no topo e folga máxima. |
 
 #### `pinneapple_design.intent.pipeline`
 
@@ -2198,7 +2198,7 @@ Template de dissipador de aletas planas (passivo ou com ventilador), reaproveita
 
 #### `pinneapple_design.intent.templates.loop_car`
 
-Template do carrinho no loop: raio, entrada em clotoide, velocidade de lançamento, massa e tira da pista; modelos balanço de energia, EDO 1-D e NVIDIA Newton. [sem teste]
+Template do carrinho no loop: raio, entrada em clotoide, velocidade de lançamento, massa e tira da pista; modelos balanço de energia, EDO 1-D e the GPU vendor Newton. [sem teste]
 
 <small>`pinneapple_design/intent/templates/loop_car.py` · 469 linhas · **sem teste direto**</small>
 
@@ -2851,13 +2851,13 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 - Dependências opcionais mudam o que roda: `pymoo-nsga2` exige pymoo, o otimizador evolutivo usa `cma` se houver, o bayesiano e o `GPSurrogate` usam scikit-learn; métodos impossíveis voltam com status `skipped`.
 - `Evaluator.torch` e os avaliadores não diferenciáveis levantam `NotImplementedError` (métodos por gradiente só funcionam com avaliadores diferenciáveis, como a fidelidade surrogate do dissipador).
 - `meshops.union` exige `manifold3d`; `exporters.step_check` exige `cadquery` (OpenCASCADE); o carregamento do Hub depende de rede (há modo offline e reconstrução pelo código).
-- A verificação completa do `intent` depende de programas externos: CalculiX e gmsh para o suporte, NVIDIA Newton para o loop; sem eles o relatório de confiança diz que a checagem completa não rodou.
+- A verificação completa do `intent` depende de programas externos: CalculiX e gmsh para o suporte, the GPU vendor Newton para o loop; sem eles o relatório de confiança diz que a checagem completa não rodou.
 - No template da asa de planador, a fidelidade 'full' é um vortex lattice fino; o docstring diz que um modelo RANS seria o próximo passo e não roda aqui.
 - Os cinco casos usam fórmulas de livro texto com hipóteses declaradas; o docstring do pacote diz que nenhum foi validado contra medições.
 - `sample_domain` chama `domain.sample_boundary`, mas `PhysicsDomain2D`/`PhysicsDomain3D` só têm `sample_boundary_region`; com os domínios de `build_domain` a chamada deve falhar (o exemplo da documentação usa exatamente esse caminho).
 - `geometry.io.__init__` tenta importar `build_parametric_part` de `cadquery_bridge`, que não define esse nome; o valor fica sempre `None`.
 - `gen.primitives.project_points_to_surface` é marcado como placeholder; o docstring diz que deveria levantar erro, mas devolve uma tupla `(pontos, distâncias)` em vez de um array.
-- Muitas partes dependem de pacotes opcionais: trimesh, meshio, gmsh, CadQuery/OCC, pymeshlab, open3d, NVIDIA Newton (`bricks.dynamics`), Blender/`bpy` e ffmpeg (renders), `pinneapple_autolab` (agente). Os `__init__` usam imports tolerantes que viram `None` em silêncio.
+- Muitas partes dependem de pacotes opcionais: trimesh, meshio, gmsh, CadQuery/OCC, pymeshlab, open3d, the GPU vendor Newton (`bricks.dynamics`), Blender/`bpy` e ffmpeg (renders), `pinneapple_autolab` (agente). Os `__init__` usam imports tolerantes que viram `None` em silêncio.
 - Vários módulos não têm teste direto: os construtores de lote (`builders`), `core.geometry`, `core.registry`, `io.*` (exceto IGES e trimesh), `mesh.mesher_2d`/`mesher_3d`, `ops.clean`, `ops.voxelize`, `sample.*`, `threaded_connection`, `genetic_sdf` e quase todo `thermal.board_cooling` e `thermal.heatsink.surrogate`/`monotone`/`trust`.
 - `bricks.parts.JointModel` usa encaixe de 0,98 N por pino com faixa assumida (0,5 a 1,5 vez); os resultados da estática dependem dessa hipótese, e `bricks.report.sensitivity` existe para medi-la. `dynamics.friction_creep` documenta um artefato do atrito XPBD.
 - `domains3d.get_pinn_batch` devolve alvos de contorno zerados (marcação), não valores físicos; o `STLDomainBatchBuilder` recentraliza a malha, o que quebra funções de valor que assumem coordenadas literais (motivo de existir `analytic_domain_batch_builder`).
@@ -4858,14 +4858,14 @@ Protocolo de avaliação: fixa primeiro o período de teste, faz tuning em dobra
 
 #### `pinneapple_systems.time_series.foundation_models`
 
-Wrappers de modelos fundacionais pré-treinados reais (Amazon Chronos e Google TimesFM) baixados do HuggingFace Hub, para previsão zero-shot; dependem de `chronos-forecasting` e `timesfm`.
+Wrappers de modelos fundacionais pré-treinados reais (Amazon Chronos e an external provider TimesFM) baixados do HuggingFace Hub, para previsão zero-shot; dependem de `chronos-forecasting` e `timesfm`.
 
 <small>`pinneapple_systems/time_series/foundation_models.py` · 379 linhas · testes: 14 · palavras-chave no código (heurística; o texto acima diz o status real): levanta `NotImplementedError` em algum caminho</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
 | `ChronosForecaster` | classe | `(model_id='amazon/chronos-t5-tiny', device_map='cpu', dtype=None, **pipeline_kwargs)` | Wrapper do Chronos pré-treinado da Amazon (pacote `chronos-forecasting`), com previsão por quantis e amostras. |
-| `TimesFMForecaster` | classe | `(model_id=…, max_context=512, max_horizon=128, torch_compile=False, **forecast_config_kwa…)` | Wrapper do TimesFM pré-treinado do Google (pacote `timesfm`), com contexto e horizonte máximos. |
+| `TimesFMForecaster` | classe | `(model_id=…, max_context=512, max_horizon=128, torch_compile=False, **forecast_config_kwa…)` | Wrapper do TimesFM pré-treinado do an external provider (pacote `timesfm`), com contexto e horizonte máximos. |
 
 #### `pinneapple_systems.time_series.losses`
 
@@ -5410,7 +5410,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 
 `pinneapple_twin3d` é a camada de visualização 3D de gêmeos digitais do PINNeAPPle. Você monta uma `Scene` em Python (partes de malha, campos por vértice ao longo do tempo, movimentos, visibilidade, propriedades físicas e sensores com séries e envelopes de alarme) e exporta para uma pasta estática: `scene.json`, `geometry.glb`, `fields.bin` e o visualizador web embutido (pasta `viewer/`). `serve` abre essa pasta por HTTP.
 
-O pacote resolve o problema de mostrar resultados de simulação e de monitoramento sobre a geometria real, com o tempo como eixo. Há várias entradas de geometria: primitivas (`primitives`), a biblioteca de geometrias de `pinneapple_design` (`library`), casos OpenFOAM com valores por face (`openfoam`), scans limpos e cenas MuJoCo (`scan`). Além do glTF, `usd` exporta OpenUSD com campos como time samples e física `UsdPhysics`, para Omniverse e Isaac Sim; a cena também vira cena de `pp.viz` (`to_studio`) e pode ser renderizada no Blender.
+O pacote resolve o problema de mostrar resultados de simulação e de monitoramento sobre a geometria real, com o tempo como eixo. Há várias entradas de geometria: primitivas (`primitives`), a biblioteca de geometrias de `pinneapple_design` (`library`), casos OpenFOAM com valores por face (`openfoam`), scans limpos e cenas MuJoCo (`scan`). Além do glTF, `usd` exporta OpenUSD com campos como time samples e física `UsdPhysics`, para a simulation platform e a robotics simulator; a cena também vira cena de `pp.viz` (`to_studio`) e pode ser renderizada no Blender.
 
 O subpacote `wear` é um gerador completo de gêmeos de desgaste de revestimento (refratário, liner, tubo): especificação do vaso por zonas de revolução, dataset de espessura, previsão linear de vida restante com intervalo e confiança, backtest, otimização de paradas de manutenção (apoio à decisão), calibração a partir de registros e campanhas sintéticas claramente rotuladas. Segundo o docstring do pacote, o visualizador fica na biblioteca para ser reaproveitado pelo PINNeAPPle-CFD, pelos apps e por `pinneapple_systems.digital_twin`.
 
@@ -5556,7 +5556,7 @@ Serve por HTTP a pasta exportada (o visualizador precisa de HTTP, não `file://`
 
 #### `pinneapple_twin3d.usd`
 
-Exporta a cena como OpenUSD texto (`.usda`) com campos por vértice como time samples, sensores como esferas e propriedades `UsdPhysics`, para Omniverse/Isaac Sim/usdview.
+Exporta a cena como OpenUSD texto (`.usda`) com campos por vértice como time samples, sensores como esferas e propriedades `UsdPhysics`, para a simulation platform/a robotics simulator/usdview.
 
 <small>`pinneapple_twin3d/usd.py` · 209 linhas · testes: 5</small>
 

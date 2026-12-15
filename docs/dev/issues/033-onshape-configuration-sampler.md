@@ -3,7 +3,7 @@ title: "Onshape connector: sample configuration parameters and export geometry f
 labels: [enhancement, cad, interop]
 ---
 
-**Who has it:** Onshape REST API (configurations, encodeConfigurationMap, STL/STEP/Parasolid export); Luminary × Onshape partner app generating SHIFT-Wing variants.
+**Who has it:** Onshape REST API (configurations, encodeConfigurationMap, STL/STEP/Parasolid export); a commercial physics-AI platform × Onshape partner app generating SHIFT-Wing variants.
 
 **What PINNeAPPle already has:** STEP via gmsh, CadQuery; Onshape appears only in the resource catalog.
 

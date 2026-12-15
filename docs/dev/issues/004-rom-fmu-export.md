@@ -3,7 +3,7 @@ title: "Export ROMs and surrogates as FMUs (co-simulation)"
 labels: [enhancement, rom, digital-twin, fmi]
 ---
 
-**Who has it:** Ansys Twin Builder, Simcenter ROM Builder (FMI + ONNX), Altair/Siemens romAI.
+**Who has it:** a commercial CAE platform Twin Builder, Simcenter ROM Builder (FMI + ONNX), Altair/a commercial CAE platform romAI.
 
 **What PINNeAPPle already has:** ROMs (POD, DMD, OpInf, neural ROM), ONNX/TorchScript export; `modelica/fmi_runner.py` only imports FMUs; the new `fmu_inspect.py` validates them.
 

@@ -1,4 +1,4 @@
-"""Learned robot dynamics: PINNeAPPle Robot Sim (NVIDIA Newton) generates the data, a PhysicsNeMo network learns the
+"""Learned robot dynamics: PINNeAPPle Robot Sim (the GPU vendor Newton) generates the data, the reference operator framework network learns the
 arm's inverse dynamics, PINNeAPPle checks the network's physics before it is used as a feedforward controller.
 
 Newton runs the two-link arm through random smooth motions (PD tracking of random multi-sine references) and records

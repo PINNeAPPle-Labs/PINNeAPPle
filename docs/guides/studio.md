@@ -47,7 +47,7 @@ strongest:
 |---|---|
 | `declared` | a module-level `X_OUTPUTS = {"tool_name": [{"name": ..., "type": ..., "unit": ..., "description": ...}]}` written by the author, or the outputs of a preset's card |
 | `annotation` | the return annotation: a `NamedTuple` or dataclass gives one output per field (units from the docstring entries with the same names, or the class's `Attributes`), a plain type gives one unnamed output, `-> None` gives none |
-| `docstring` | the `Returns` section, numpy (`tau : float [s]`) or Google (`float [s]: the time constant`) style |
+| `docstring` | the `Returns` section, numpy (`tau : float [s]`) or an external provider (`float [s]: the time constant`) style |
 | `none` | nothing says what it returns; `outputs` is empty |
 
 When there is no record class, the docstring's entries name the outputs, and a plain annotation fills the types the

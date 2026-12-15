@@ -56,7 +56,7 @@ published, so the sensitivity study scales it by an assumed 0.5x to 1.5x. Limits
   builds onto a knife edge (centre of mass exactly over a table edge), which the statics accepts with zero margin
   and Newton tips; the closed-form checks use sharp edges (`edge_inset_mm=0`).
 
-**Dynamics** (`dynamics.replay`). NVIDIA Newton replays a build: every cluster held together by intact studs is one
+**Dynamics** (`dynamics.replay`). the GPU vendor Newton replays a build: every cluster held together by intact studs is one
 rigid body made of its boxes, released joints become box-box contacts with friction, tables have edges and a floor
 below, and vertical loads are dead weights. Newton has no breakable joints, so the statics decides which joints let
 go and Newton shows what happens next.

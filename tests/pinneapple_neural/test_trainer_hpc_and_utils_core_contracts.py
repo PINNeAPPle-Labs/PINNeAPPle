@@ -3,7 +3,7 @@ inference, metric configuration and history plot.
 
 The distributed helpers run for real in a single-process ``gloo`` group on CPU (world size 1). There, a ZeRO
 optimizer step must equal a plain optimizer step; PowerSGD must leave the gradients unchanged during its warm-up;
-and the Top-K hook must keep exactly k gradient entries. FSDP and CUDA graphs need an accelerator, so on CPU only
+and the Top-K hook must keep exactly k gradient entries. FSDP and GPU graphs need an accelerator, so on CPU only
 their documented refusals are checked.
 """
 import math

@@ -3,18 +3,18 @@
 Subpackages
 -----------
 openfoam  — case staging, execution, field sampling, and UPD packaging
-matlab    — MATLAB Engine API wrapper, subprocess runner, .mat I/O
+matlab    — a numerical-computing environment Engine API wrapper, subprocess runner, .mat I/O
 modelica  — FMU simulation (fmpy) and OpenModelica (OMPython)
 fenics    — workflow layer on top of pinneapple_solvers.fenics_bridge
 mujoco    — MuJoCo 4.0 (google-deepmind/mujoco): trajectories + UPD, analytic checks, mujoco.batch
             thread-pool rollouts, MJX (mujoco-mjx) and a robot backend for pinneapple_simulation.robot_sim
 genesis   — Genesis AI (Genesis-Embodied-AI/Genesis) multi-physics robotics simulation
-newton_physics — NVIDIA Newton rigid-body solvers (XPBD, Featherstone, MuJoCo-Warp) with analytic checks
-pict      — PICT (tum-pbs), a differentiable multi-block PISO solver on CUDA: cavity case, runner, Ghia checks
+newton_physics — the GPU vendor Newton rigid-body solvers (XPBD, Featherstone, MuJoCo-Warp) with analytic checks
+pict      — PICT (tum-pbs), a differentiable multi-block PISO solver on GPU: cavity case, runner, Ghia checks
 
 contract  — one interface every external solver is reached through (``check_environment``, ``prepare``, ``run``,
             ``status``, ``results``, ``cancel``) and ``backends``: the ten implementations of it (OpenFOAM, CalculiX,
-            FEniCSx, ANSYS Fluent, MATLAB, the in-process hexahedral FEM, MBDyn, SU2, Elmer and MOOSE), so a solver is
+            FEniCSx, a commercial CAE platform, a numerical-computing environment, the in-process hexahedral FEM, MBDyn, SU2, Elmer and MOOSE), so a solver is
             added by writing one class instead of reading the previous one's case layout. See :mod:`.contract`.
 
 All subpackages use lazy / optional imports so that the base package remains
@@ -43,7 +43,7 @@ from .openfoam import (
     write_sample_dict_cloud,
 )
 
-# CFD/FEM open-format readers beyond OpenFOAM (CGNS, Exodus, Fluent mesh,
+# CFD/FEM open-format readers beyond OpenFOAM (CGNS, Exodus, a commercial CFD solver mesh,
 # Abaqus .inp/.odb bridge). See cfd_formats/__init__.py for per-format
 # validation status -- these were not all checked against a real file from
 # a real writer, unlike the OpenFOAM readers above.
@@ -72,7 +72,7 @@ except Exception:
     export_odb_fields = None            # type: ignore
     load_exported_odb_npz = None        # type: ignore
 
-# MATLAB (optional: matlab.engine or scipy)
+# a numerical-computing environment (optional: matlab.engine or scipy)
 try:
     from .matlab import (
         MATLABEngine,
@@ -208,9 +208,9 @@ except Exception:
     genesis_traj_to_upd = None    # type: ignore
     genesis_trajs_to_upd = None   # type: ignore
 
-# PICT multi-block PISO on CUDA (optional, from source: PISOtorch + a CUDA device). Everything except the solver
+# PICT multi-block PISO on GPU runtime (optional, from source: PISOtorch + a GPU device). Everything except the solver
 # import runs without it, including the grid, the case validation and the Ghia et al. (1982) comparison.
-# NVIDIA Newton rigid bodies (optional: newton; the scene description imports without it)
+# the GPU vendor Newton rigid bodies (optional: newton; the scene description imports without it)
 # The one interface over the external solvers, and its implementations. Importing them registers the backends, so
 # ``get_solver("calculix")`` works with no other import; nothing here imports an external tool.
 from .backends import (
@@ -299,7 +299,7 @@ __all__ = [
     "read_fluent_mesh_nodes", "fluent_mesh_to_upd",
     "read_abaqus_inp_mesh", "abaqus_inp_to_upd",
     "export_odb_fields", "load_exported_odb_npz",
-    # MATLAB
+    # a numerical-computing environment
     "MATLABEngine",
     "run_matlab_script",
     "run_matlab_function",
@@ -336,7 +336,7 @@ __all__ = [
     "GenesisRunner",
     "genesis_traj_to_upd",
     "genesis_trajs_to_upd",
-    # NVIDIA Newton
+    # the GPU vendor Newton
     "RigidScene",
     "RigidTrajectory",
     "pict_available",

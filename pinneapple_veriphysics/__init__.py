@@ -24,6 +24,9 @@ of its own):
 ``surrogate_gates``        accuracy, conservation, boundary conditions and the PDE residual of a *trained model*
 ``model_adapter``          bring your own model: one adapter for torch / ONNX / remote / callable / stateful models,
                            and the audit of what the adapter declares
+``external_model``         a model with no dataset and no record behind it: a declared input/output schema, a batch
+                           built from it, every check the model alone can decide, and NOT RUN with its reason for
+                           every check it cannot
 ``history_domain``         a validated domain for models with memory: states, paths and admissible transitions
 ``thermodynamics``         the laws checked from outside the model: dissipation, entropy production, tangent, and a
                            residual map along a path
@@ -56,7 +59,8 @@ import importlib as _importlib
 
 __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness", "recommend", "execution_log",
            "example_cases", "ledger", "validation_lab", "evidence_package", "usecase", "findings", "maturity",
-           "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "history_domain",
+           "validation_case", "dossier", "surrogate_gates", "validated_domain", "model_adapter", "external_model",
+           "history_domain",
            "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
            "constitutive_reference", "check_record", "structural_dynamics", "evidence_graph", "verifiers",
            "metrology", "stages"]

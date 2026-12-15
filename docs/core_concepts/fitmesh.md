@@ -78,8 +78,8 @@ Calls can be logged with `pinneapple_llm.ConversationStore`. Without a model eve
 
 ## How this compares with the tools in use today
 
-Commercial meshers (Fluent watertight and fault-tolerant workflows, STAR-CCM+ automated meshing, Fidelity
-Pointwise, ANSA batch meshing) and open ones (Gmsh, snappyHexMesh, cfMesh, Netgen) size meshes from curvature,
+Commercial meshers (a commercial CFD solver watertight and fault-tolerant workflows, a commercial CFD platform automated meshing, Fidelity
+a commercial mesher, ANSA batch meshing) and open ones (Gmsh, snappyHexMesh, cfMesh, Netgen) size meshes from curvature,
 proximity and gaps, but the first-layer height still comes from a y+ target the user supplies, and none checks the
 resolution against the quantity of interest before solving. Design-space tools (CAESES, optiSLang, HEEDS, Dakota,
 SALib) sample the ranges the engineer sets; none says where a range came from. Text-to-CAD (Zoo, Text2CAD,

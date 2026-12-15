@@ -50,7 +50,7 @@ concept, meant to be read top-to-bottom as a reference.
 Operational runbook scripts for a specific end-to-end MVP flow (a 2D flow-
 past-obstacle case), documented in `scripts/README.md`: `cosmos/` (optional
 scene-to-spec generation via a Cosmos endpoint), `omniverse/` (USD
-generation and point sampling, run inside Omniverse Kit), `mvp/` (bundle
+generation and point sampling, run inside a simulation platform Kit), `mvp/` (bundle
 validation and local Arena matrix runs), `arena/` (benchmark run +
 leaderboard), and `dev/` for miscellaneous development helpers, plus two
 top-level utilities: `update_imports.py` and `validate_model_card.py`. This

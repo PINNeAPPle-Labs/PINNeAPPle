@@ -1,4 +1,4 @@
-"""Convert MATLAB solver output (.mat file) to UPD PhysicalSample."""
+"""Convert a numerical-computing environment solver output (.mat file) to UPD PhysicalSample."""
 from __future__ import annotations
 
 from pathlib import Path

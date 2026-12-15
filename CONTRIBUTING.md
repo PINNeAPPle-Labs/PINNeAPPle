@@ -186,12 +186,32 @@ python scripts/build_method_status.py --check              # what a fresh scan s
 command that refreshes it. `--report` prints the same and exits 0, which is what the CI step does: the divergence
 is visible while it is small, instead of arriving as a red build for whoever regenerates the file.
 
-## Licensing
+## Licensing and compliance
 
 Apache-2.0, no CLA and no required DCO sign-off: a contribution is accepted under the licence the project ships
 under. GPL code is never copied into this repository, only the idea; an adapted file gets an entry in `NOTICE`; and
 a new dependency is permissive unless its copyleft licence was decided in [`docs/licensing.md`](docs/licensing.md)
 first. Details, and the command that prints the licence of every declared dependency, are in that page.
+
+The formal policy and its acceptance criteria are [`docs/compliance/POLICY.md`](docs/compliance/POLICY.md). A
+contribution is accepted only when it satisfies them:
+
+- **own work or compatible licence** — permissive, or a copyleft decision already recorded; GPL/AGPL code is never
+  copied. A method may be reimplemented from a paper, an expression may not be copied from another program;
+- **adapted material** names source, URL, commit, copyright and licence in `NOTICE`, and adds the ledger entry
+  (`docs/dev/rea_harvest/ledger.json`) and the curated record
+  (`docs/compliance/scientific_implementations.json`);
+- **a new dependency** has a tested floor, a licence on record (`python scripts/licensing/supply_chain.py --record`,
+  in an interpreter that has it installed) and a verdict in `docs/compliance/commercial_profile.json` — an
+  unknown or unobserved licence cannot enter a commercial-ready extra;
+- **a new scientific implementation** states its source (paper/repository/commit) in the pull request; a
+  reimplementation says so and is recorded in the provenance registry;
+- **the compliance gate passes**: `make compliance` (scan, provenance, commercial profile, SBOM, supply chain).
+  `make compliance-commercial` is the stricter profile used before a commercial release.
+
+The policy's commercial boundary is part of the acceptance criteria: a GPL/AGPL dependency is allowed only as an
+optional extra that is imported lazily and never bundled; Noether (ENPL) and the AB-UPT weights (CC-BY-NC) are
+research-only and blocked when `PINNEAPPLE_COMMERCIAL_MODE=1`.
 
 ## Changelog
 Every user-visible change (new feature, bug fix, behavior change, removal) needs one entry, in the same pull

@@ -1,25 +1,25 @@
-"""PhysicsNeMo field operators on a structured grid -> PINNeAPPle predictors (pattern 1: PhysicsNeMo trains,
+"""the reference operator framework field operators on a structured grid -> PINNeAPPle predictors (pattern 1: the reference operator framework trains,
 PINNeAPPle checks).
 
 A neural operator maps a coefficient field on an ``n x n`` grid to a solution field on the same grid (Darcy,
-heat conduction with a variable conductivity, ...). This module builds such a model from PhysicsNeMo's own
+heat conduction with a variable conductivity, ...). This module builds such a model from the reference operator framework's own
 implementations, trains it under a :class:`pinneapple_analysis.cost.equal_budget.ComputeBudget`, and exposes it as a
 NumPy predictor ``predict(a) -> u`` that PINNeAPPle's checks (``pinneapple_physics.darcy_checks``, ``pp.trust_card``,
-``pinneapple check``) consume. Nothing here re-implements a PhysicsNeMo model:
+``pinneapple check``) consume. Nothing here re-implements the reference operator framework model:
 
 ``physicsnemo_fno(n, ...)``
-    ``physicsnemo.models.fno.FNO`` (2-D, one input channel, coordinate features added by PhysicsNeMo).
+    ``physicsnemo.models.fno.FNO`` (2-D, one input channel, coordinate features added by the reference operator framework).
 ``physicsnemo_meshgraphnet(n, ...)``
     ``physicsnemo.models.meshgraphnet.MeshGraphNet`` on the graph of the grid (:func:`grid_graph`: one node per
     cell, edges to the four neighbours, edge features ``dx, dy, |d|`` in cell units; node features: normalised
     coefficient, cell-centre coordinates, boundary flag). Needs PyTorch Geometric and ``torch_scatter``, as
-    PhysicsNeMo's MeshGraphNet does.
+    the reference operator framework's MeshGraphNet does.
 ``pinneapple_fno(n, ...)``
-    the library's own ``FNO2d`` (no PhysicsNeMo needed), with domain padding for the non-periodic boundary, behind
+    the library's own ``FNO2d`` (no the reference operator framework needed), with domain padding for the non-periodic boundary, behind
     the same predictor, training and checks, so the two FNOs are compared on equal terms.
 ``GridFieldPredictor``
     the trained model plus its input / output normalisation; ``predict`` takes and returns NumPy arrays
-    ``(batch, n, n)``; ``save`` / ``load`` keep the PhysicsNeMo constructor arguments with the weights.
+    ``(batch, n, n)``; ``save`` / ``load`` keep the reference operator framework constructor arguments with the weights.
 ``train_grid_operator``
     supervised training (per-sample relative L2 loss, Adam, cosine learning rate over the budget) driven by
     ``train_within_budget``, so two models trained with the same ``ComputeBudget`` got the same compute.

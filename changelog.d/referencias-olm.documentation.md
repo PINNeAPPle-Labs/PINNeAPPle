@@ -1,0 +1,1 @@
+- `REFERENCIAS.md` at the repository root: the single registry of links used here, in the same shape as the PINNeAPPle-CFD one. It opens with the Operator Language Model of arXiv:2612.22806 (Toscano, Jiang & Karniadakis) and the five issues triaged out of it (#3609-#3613), each line saying which part of the paper the entry stands for.

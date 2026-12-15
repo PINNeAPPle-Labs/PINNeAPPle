@@ -3,7 +3,7 @@ title: "Return a 0–1 geometric similarity score with every surrogate predictio
 labels: [enhancement, surrogate, uq]
 ---
 
-**Who has it:** Simcenter/Altair PhysicsAI return a *geometric similarity score*; Ansys SimAI returns a *confidence level* telling whether a new design lies inside the training domain.
+**Who has it:** Simcenter/Altair PhysicsAI return a *geometric similarity score*; a commercial CAE platform SimAI returns a *confidence level* telling whether a new design lies inside the training domain.
 
 **What PINNeAPPle already has:** `GeometryOODGuardrail`, `analysis/trust/trust_gate.py`, conformal/ensemble UQ in `pinneapple_analysis/uncertainty`.
 

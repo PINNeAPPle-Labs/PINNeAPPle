@@ -1,7 +1,7 @@
 """The #562 acceptance run: a Transolver trained on AhmedML surfaces, and the Cd error it reports against a published number.
 
 The pipeline under test is :mod:`pinneapple_neural.case_surrogate`: a folder of cases -> a dataset (surface + volume)
--> a Transolver (or PhysicsNeMo's DoMINO) -> the surface field and the Cd/Cl integrated from it -> a report. What this
+-> a Transolver (or the reference operator framework's DoMINO) -> the surface field and the Cd/Cl integrated from it -> a report. What this
 case adds is the only thing a pipeline cannot supply: an outside dataset and an outside number.
 
 The dataset

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""SHIFT-Crash Inspired — Full-Vehicle Crashworthiness Physics AI
+"""a commercial surrogate Inspired — Full-Vehicle Crashworthiness Physics AI
 =================================================================
 
 Demonstrates how PINNeAPPle can replicate the key capabilities of
-physics-informed crash surrogate systems (e.g. Luminary's SHIFT-Crash):
+physics-informed crash surrogate systems (e.g. a commercial physics-AI platform's a commercial surrogate):
 
   1. Abramowicz-Jones thin-walled tube crush model → synthetic dataset
   2. Parameter-conditioned PINN surrogate training
@@ -56,7 +56,7 @@ References
 ----------
   Abramowicz & Jones (1984) Int. J. Impact Eng. 2, 263–281
   Wierzbicki & Abramowicz (1983) J. Appl. Mech. 50, 727–734
-  Luminary Cloud SHIFT-Crash (2024) — physics-AI crash surrogate
+  a commercial Crash surrogate (2024) — physics-AI crash surrogate
   Jones (2011) Structural Impact, Cambridge University Press
 """
 

@@ -1,6 +1,6 @@
 {
  "name": "meshgraphnet",
- "description": "MeshGraphNet rollouts (synthetic diffusion, DeepMind cylinder flow) vs frozen baseline",
+ "description": "MeshGraphNet rollouts (synthetic diffusion, an external research lab cylinder flow) vs frozen baseline",
  "scripts": [
   "examples/meshgraphnet/01_synthetic_diffusion.py",
   "examples/meshgraphnet/02_cylinder_flow_deepmind.py"

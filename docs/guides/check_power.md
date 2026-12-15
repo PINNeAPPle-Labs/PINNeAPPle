@@ -68,8 +68,8 @@ near-duplicate inputs, train/test leakage and the worst sample of every case che
 | `source_sign_flip` | model | Darcy: f → -f on x < m; Burgers: advection sign flipped for the last fraction m of time |
 | `out_of_range` | model | inputs beyond the training range; the model saturates (Darcy) or scales linearly (Burgers) |
 | `stale_model` | model | trained on an older configuration (Darcy: low permeability × (1 + m); Burgers: ν × (1 + m)) |
-| `coefficient_drift` | data | every sample solved with a coefficient off by (1 + m), modelled on NVIDIA/physicsnemo#2036 |
-| `duplicates`, `low_diversity` | data | training samples replaced by copies or near-copies (NVIDIA/physicsnemo#2035) |
+| `coefficient_drift` | data | every sample solved with a coefficient off by (1 + m), modelled on the GPU vendor/physicsnemo#2036 |
+| `duplicates`, `low_diversity` | data | training samples replaced by copies or near-copies (the GPU vendor/physicsnemo#2035) |
 | `leakage` | data | test samples copied from training |
 | `unit_mixup` | data | outputs in mm instead of m |
 | `swapped_channels` | data | Darcy: input and output swapped; Burgers: snapshots in reverse time order |

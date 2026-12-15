@@ -146,7 +146,7 @@ Gap: `physics.governing` is text with its symbols defined; nothing here turns th
 | JAX-CFD | Apache-2.0 | wired | solvers, physics_ai |
 | Kratos Multiphysics | BSD-4-Clause (Kratos licence, per application) | candidate | solvers |
 | MuJoCo | Apache-2.0 | wired | solvers, twin |
-| NVIDIA Warp | Apache-2.0 | named | solvers, physics_ai |
+| the GPU vendor Warp | Apache-2.0 | named | solvers, physics_ai |
 | Newton Physics | Apache-2.0 | wired | solvers, physics_ai |
 | OpenRadioss | AGPL-3.0-or-later | wired | solvers |
 | Project Chrono | BSD-3-Clause | candidate | solvers |
@@ -171,18 +171,18 @@ Gap: The bridges are per product (CFD, structural), not one backend contract: a 
 |---|---|---|---|
 | Diffrax | Apache-2.0 | candidate | physics_ai, solvers |
 | JAX-CFD | Apache-2.0 | wired | solvers, physics_ai |
-| NVIDIA Warp | Apache-2.0 | named | solvers, physics_ai |
+| the GPU vendor Warp | Apache-2.0 | named | solvers, physics_ai |
 | Newton Physics | Apache-2.0 | wired | solvers, physics_ai |
 | Taichi | Apache-2.0 | wired | solvers, physics_ai |
 | Φ-Flow | MIT | candidate | solvers, physics_ai |
 | DGL | Apache-2.0 | candidate | physics_ai |
-| DeepXDE | LGPL-2.1 | named | physics_ai |
+| a reference PINN library | LGPL-2.1 | named | physics_ai |
 | Equinox | Apache-2.0 | candidate | physics_ai |
 | PINA | MIT | candidate | physics_ai |
-| PhysicsNeMo (Modulus) | Apache-2.0 | wired | physics_ai, surrogates |
+| the reference operator framework (the reference operator framework) | Apache-2.0 | wired | physics_ai, surrogates |
 | PySINDy | MIT | wired | physics_ai, inverse |
 | PyTorch Geometric | MIT | wired | physics_ai |
-| neuraloperator | MIT | named | physics_ai, surrogates |
+| a reference operator library | MIT | named | physics_ai, surrogates |
 | torchdiffeq | MIT | candidate | physics_ai |
 
 Datasets: cfdbench, pdebench, spe10, the_well, airfrans, deepmind_mgn, flowbench, pdearena
@@ -195,8 +195,8 @@ Gap: No common training interface: the user picks the architecture, and each fam
 
 | Tool | Licence | State | Serves |
 |---|---|---|---|
-| PhysicsNeMo (Modulus) | Apache-2.0 | wired | physics_ai, surrogates |
-| neuraloperator | MIT | named | physics_ai, surrogates |
+| the reference operator framework (the reference operator framework) | Apache-2.0 | wired | physics_ai, surrogates |
+| a reference operator library | MIT | named | physics_ai, surrogates |
 | EZyRB | MIT | candidate | surrogates |
 | GPy | BSD-3-Clause | candidate | surrogates |
 | GPyTorch | MIT | candidate | surrogates, validation |
@@ -324,7 +324,7 @@ Gap: Bayesian optimisation is present but not connected to the trust layer: a ca
 | FMPy | BSD-2-Clause | wired | twin |
 | FilterPy | MIT | candidate | twin |
 | InfluxDB (open-source core) | Apache-2.0 | candidate | twin |
-| NVIDIA Triton Inference Server | BSD-3-Clause | candidate | export, twin |
+| the GPU vendor Triton Inference Server | BSD-3-Clause | candidate | export, twin |
 | pykalman | BSD-3-Clause | candidate | twin |
 
 Datasets: norne, era5, nrel_wind
@@ -362,14 +362,14 @@ Gap: PyVista is wired for the schema's bundles; the CAE readers' own results sti
 | OpenCASCADE (OCCT) | LGPL-2.1 | candidate | problem, export |
 | CGNS | Zlib-style (CGNS licence, derived from zlib/libpng) | candidate | export, data |
 | VTK | BSD-3-Clause | wired | viz, export, data |
-| NVIDIA Triton Inference Server | BSD-3-Clause | candidate | export, twin |
+| the GPU vendor Triton Inference Server | BSD-3-Clause | candidate | export, twin |
 | Blender | GPL-2.0-or-later | wired | viz, export |
 | Matplotlib | Matplotlib (PSF-based, no SPDX id) | wired | viz, export |
 | OpenUSD | TOST-1.0 (Tomorrow Open Source Technology License) | named | export, viz |
 | PyVista | MIT | wired | viz, export |
 | ONNX | Apache-2.0 | wired | export |
 | ONNX Runtime | MIT | wired | export |
-| OpenVINO | Apache-2.0 | candidate | export |
+| a CPU inference runtime | Apache-2.0 | candidate | export |
 | Pandoc | GPL-2.0 | candidate | export |
 | WeasyPrint | BSD-3-Clause | candidate | export |
 | XlsxWriter | BSD-2-Clause | candidate | export |
@@ -434,7 +434,7 @@ in its `license_source`, and `license_verified` is now `True` on all of them, so
 | FluidX3D | custom: research, education and personal use, "Commercial use is not allowed" | **not usable in delivery**: nothing may be sold, nor a paid service whose value derives from it; no military use, no AI training on the source |
 | Genesis | Apache-2.0 | commercial use and redistribution fine, notice kept and changes stated |
 | Newton Physics | Apache-2.0 | the same |
-| OpenRadioss | AGPL-3.0-or-later, (C) 2026 SISW Siemens | the strictest here: a modified version offered as a network service must publish its source; Siemens withdrew the open distribution in 2026-10 |
+| OpenRadioss | AGPL-3.0-or-later, (C) 2026 SISW a commercial CAE platform | the strictest here: a modified version offered as a network service must publish its source; a commercial CAE platform withdrew the open distribution in 2026-10 |
 | REBOUND | GPL-3.0-or-later | shipped inside a product, the product becomes GPL: usable in a study, a decision before it is a dependency |
 | CGNS | the CGNS licence, borrowed from zlib/libpng and superseding the LGPL | permissive with no copyleft: shippable, notice kept and changes marked |
 | Blender | GPL-2.0-or-later | the GPL covers the application and the add-ons inside it, not the image it renders |

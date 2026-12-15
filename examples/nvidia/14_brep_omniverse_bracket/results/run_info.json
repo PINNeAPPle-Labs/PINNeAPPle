@@ -5,19 +5,19 @@
  "steps_s": {
   "USD BRep: solid, tessellation, curvature, native USD": 1.508,
   "wall thickness (ray casting)": 27.321,
-  "OpenUSD stage for Omniverse": 0.056
+  "OpenUSD stage for a simulation platform": 0.056
  },
  "components": [
   {
-   "component": "NVIDIA USD BRep",
+   "component": "the GPU vendor USD BRep",
    "ran": true,
    "why": "",
    "how": "usd-brep 1.0.1 (CPython 3.12 worker)"
   },
   {
-   "component": "Omniverse Kit RTX render",
+   "component": "a simulation platform Kit RTX render",
    "ran": false,
-   "why": "needs Omniverse Kit and an RTX GPU",
+   "why": "needs a simulation platform Kit and an RTX GPU",
    "how": ""
   }
  ],

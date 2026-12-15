@@ -11,7 +11,7 @@ de conclusão de cada uma. O que ele **não** é: um plano de execução computa
 **De onde vêm os números.** Levantamento por leitura de código no checkout de `origin/main` `c47802c80`
 (`~/Documents/GitHub/lpm-main`). Executado de fato: 94 testes em CPU (27 de `tests/pinneapple_train/` e
 contratos do trainer, 67 de contratos de modelo, operadores, ROM e registry) — todos verdes; e a sonda de
-ambiente (torch 2.15.0, MPS disponível, CUDA ausente, 10 núcleos, 16 GB). **Não executado**: nenhum
+ambiente (torch 2.15.0, MPS disponível, GPU ausente, 10 núcleos, 16 GB). **Não executado**: nenhum
 benchmark, nenhuma suíte LPM completa, nenhuma medição de tempo. Os números do repositório (70 famílias,
 89 cartões, 557 testes) são lidos de `prontidao-lpm.md` e `evidencia-lpm.md`, não remedidos aqui.
 
@@ -90,7 +90,7 @@ e **o critério de conclusão** — um comando e um artefato, nunca "código esc
 | | |
 |---|---|
 | **existe** | `Trainer` canônico (`trainer/trainer.py:78`) com `TrainConfig` (`:39`); **retomada forte e testada** (pesos, otimizador, scheduler, scaler, RNG, `start_epoch`, e a curva comparada epoch a epoch com `atol=1e-10`: `:314-333`, `checkpoint.py:28,51`, `tests/pinneapple_train/test_trainer_resume.py`); early stopping configurável (`callbacks.py:11`); DDP fiado (`:184-219`: `init_process_group`, `DistributedSampler`, `all_reduce`, `no_sync`, `barrier`); launchers torchrun/SLURM (`hpc.py:483,526`); `best_device` cuda→mps→cpu (`parallel.py:34`) |
-| **falta** | (a) **gradient accumulation ausente do `TrainConfig`** — existe em dois componentes soltos (`parallel.py:241`, `distributed.py:85`) que, usados, fazem perder checkpoint/early-stopping/RNG; (b) **AMP só em CUDA** (`enabled=... and device.type=="cuda"`, `trainer.py:282`) e na **API depreciada** `torch.cuda.amp` (`:282,362`, o pytest emite `FutureWarning`); (c) o `Trainer` **nunca escolhe MPS** — `best_device` existe e não é chamado; (d) `save_best` grava só `meta`, sem RNG/scheduler/scaler → retomar de `.best.pt` **reinicia LR e RNG em silêncio**; (e) `Checkpoint.normalizers` nunca preenchido; (f) **DDP sem teste** — o único grupo que os testes abrem é `gloo` com `world_size=1`; (g) `lpm.fit` (`lpm.py:631`) tem laço, otimizador, scheduler, checkpoint e retomada próprios: **as melhorias do `Trainer` não chegam ao pipeline** |
+| **falta** | (a) **gradient accumulation ausente do `TrainConfig`** — existe em dois componentes soltos (`parallel.py:241`, `distributed.py:85`) que, usados, fazem perder checkpoint/early-stopping/RNG; (b) **AMP só em GPU** (`enabled=... and device.type=="cuda"`, `trainer.py:282`) e na **API depreciada** `torch.cuda.amp` (`:282,362`, o pytest emite `FutureWarning`); (c) o `Trainer` **nunca escolhe MPS** — `best_device` existe e não é chamado; (d) `save_best` grava só `meta`, sem RNG/scheduler/scaler → retomar de `.best.pt` **reinicia LR e RNG em silêncio**; (e) `Checkpoint.normalizers` nunca preenchido; (f) **DDP sem teste** — o único grupo que os testes abrem é `gloo` com `world_size=1`; (g) `lpm.fit` (`lpm.py:631`) tem laço, otimizador, scheduler, checkpoint e retomada próprios: **as melhorias do `Trainer` não chegam ao pipeline** |
 | **entregável** | `accumulate_grad_batches` no `TrainConfig` e no laço; `torch.amp` + bf16 em CPU + MPS selecionável; paridade `save_best`/`save_last`; normalizadores no checkpoint; teste DDP de 2 ranks em `gloo`; `lpm.fit` **delegando** ao `Trainer` |
 | **concluído quando** | `pytest -k "grad_accum or amp or ddp or resume_best or lpm_fit_delegates"` passa: acumular 4 × batch *b* ≡ um passo com 4*b* (allclose nos pesos); bf16 em CPU e MPS medidos e registrados; `torchrun --nproc_per_node 2` converge e os pesos batem com 1 rank; retomar de `.best.pt` reproduz LR e RNG; o pipeline LPM chama o `Trainer` (verificado por spy) e o cartão continua saindo |
 
@@ -213,7 +213,7 @@ Nomear isto é parte da entrega — a campanha já aprendeu que o que não é de
 |---|---|
 | **GINO implementado** | exige `torch-scatter`/`torch-geometric` (que o repo evitou de propósito, escrevendo message passing à mão) ou um regridding próprio. É **decisão de dependência**, não tarefa. Fica a recusa declarada, com a razão no catálogo — que já existe (`geometry.py:187`) |
 | **migrar as 70 famílias para o contrato novo** | em 2026, **três famílias-piloto** provam o contrato (uma de grade, uma de nuvem de pontos, uma de malha irregular). Migrar 70 sem prova é o que gera a quarta implementação |
-| **DDP multi-nó e em GPU** | nesta máquina não há CUDA (torch 2.15, MPS, 10 núcleos): o que se prova é `gloo` de 2 ranks em CPU. Dizer "DDP funciona" a partir disso seria mentira |
+| **DDP multi-nó e em GPU** | nesta máquina não há GPU runtime (torch 2.15, MPS, 10 núcleos): o que se prova é `gloo` de 2 ranks em CPU. Dizer "DDP funciona" a partir disso seria mentira |
 | **export ONNX do LPM** | o FNO recusa trace por desenho (`fno.py:217`). Fica `safetensors + config`, que cobre inferência e não promete o que não entrega |
 | **baselines para as 70 famílias** | POD e k-NN entram no piloto de E6; rodar nas 70 é execução em larga escala |
 | **consistência física nas 51 famílias sem gancho** | ~1 h por família, e antes disso é **decisão de quais famílias importam** — está em `retomada-2027.md` |

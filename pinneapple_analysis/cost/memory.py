@@ -30,7 +30,7 @@ Two findings shaped the design:
   threading in combination with fork-based multiprocessing"*). So the fork method is offered as an independent
   cross-check for forward-only work, never as the default for training.
 
-Hence ``auto``: CUDA when a GPU is present (its allocator reports the peak exactly), otherwise the PyTorch
+Hence ``auto``: GPU when a GPU is present (its allocator reports the peak exactly), otherwise the PyTorch
 profiler plus ``tracemalloc``, summed. The sum is exact when both allocators are live at the same time (the
 common case: the data arrays are resident while the network runs) and an upper bound when they take turns.
 
@@ -100,7 +100,7 @@ def unavailable(reason: str) -> PeakMemory:
     return PeakMemory(bytes=None, source="unknown", exact=False, notes=reason)
 
 
-# --------------------------------------------------------------------------- CUDA
+# --------------------------------------------------------------------------- GPU
 def cuda_peak(fn: Callable[[], Any]) -> int | None:
     """Peak allocated by the CUDA caching allocator during ``fn``; ``None`` when there is no GPU."""
     try:

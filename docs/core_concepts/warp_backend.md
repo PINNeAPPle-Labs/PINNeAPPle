@@ -1,9 +1,9 @@
-# NVIDIA Warp as a compute backend
+# the GPU vendor Warp as a compute backend
 
 `pinneapple_tools.compute_backends` reaches a third engine, next to PyTorch (the default) and JAX:
-[Warp](https://github.com/NVIDIA/warp) (Apache-2.0). Warp compiles `@wp.kernel` functions to CUDA or to the CPU and
+[Warp](https://github.com/the GPU vendor/warp) (Apache-2.0). Warp compiles `@wp.kernel` functions to GPU or to the CPU and
 carries a reverse-mode tape (`wp.Tape`) through them. PINNeAPPle already used Warp *indirectly*, through the Newton
-rigid-body backend ([Rigid bodies with NVIDIA Newton](newton_rigid_body.md)); this module is the direct entry point,
+rigid-body backend ([Rigid bodies with the GPU vendor Newton](newton_rigid_body.md)); this module is the direct entry point,
 for the three things a PinT or JAX engine does not give you.
 
 ```bash
@@ -90,7 +90,7 @@ Three traps are worth knowing before writing a kernel of your own, because each 
 
 Warp compiles one kernel per concrete type, so the step kernels exist twice — `precision="float64"` (the default, the
 precision every gradient check here is made at) and `precision="float32"` (roughly 32x the throughput of float64 on a
-consumer NVIDIA card).
+consumer the GPU vendor card).
 
 ```python
 from pinneapple_tools.compute_backends import WarpBackend
@@ -103,8 +103,8 @@ print(drift["drift"]["pos"]["relative_drift"])    # 2.8e-7 over 20 steps: roundi
 
 Measured, 3 bodies, 4 steps, 2-D and 3-D, against `torch.autograd`: the state agrees to 8.7e-19 (float64) and 8.7e-11
 (float32); the gradients to 1.5e-16 and 2.4e-7 relative. The drift over 20 steps is 2.8e-7 relative on position — the
-number that says whether a precision swap is a rounding decision or a different trajectory. A CUDA build is selected
-automatically on an NVIDIA machine; the checks above run on the CPU.
+number that says whether a precision swap is a rounding decision or a different trajectory. A GPU build is selected
+automatically on a GPU vendor machine; the checks above run on the CPU.
 
 ## Where it is checked
 

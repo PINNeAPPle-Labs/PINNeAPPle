@@ -1,4 +1,4 @@
-"""Physics checks during training in PyTorch Lightning, PhysicsNeMo and Hugging Face (#704).
+"""Physics checks during training in PyTorch Lightning, the reference operator framework and Hugging Face (#704).
 
 Most models are trained outside PINNeAPPle and validated once, at the end. These callbacks run the checks of
 ``pp.validate`` on a fixed validation batch every N steps, log them to the framework's logger, warn (or stop) when a
@@ -13,7 +13,7 @@ The core, :class:`PhysicsMonitor`, is framework-free; the adapters are thin:
 * ``PhysicsTrainerCallback(monitor)`` -- a ``transformers.TrainerCallback``: logs through ``trainer.log`` (its
   ``report_to`` integrations) when attached with ``.attach(trainer)``, else into ``state.log_history``; sets
   ``control.should_training_stop``.
-* :class:`PhysicsNeMoHook` -- for a PhysicsNeMo training loop (PhysicsNeMo has no trainer class): call
+* :class:`the reference operator frameworkHook` -- for the reference operator framework training loop (the reference operator framework has no trainer class): call
   ``hook(model, step, loss, log=launch_logger)``; metrics go to a ``physicsnemo.utils.logging.LaunchLogger`` (which
   forwards to W&B / MLflow when initialised) or any callable.
 
@@ -162,7 +162,7 @@ class PhysicsMonitor:
         return self.report
 
 
-# ---------------------------------------------------------------------------------------------- PhysicsNeMo
+# ---------------------------------------------------------------------------------------------- the reference operator framework
 class PhysicsNeMoHook:
     """For a PhysicsNeMo training loop: ``hook(model, step, loss, log=...)`` after each optimiser step.
 

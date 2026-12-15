@@ -20,6 +20,7 @@ The formats are the ones the program names: NumPy, PyTorch, HDF5, Zarr, NetCDF, 
 VTK, VTU and OpenFOAM results. CSV and NumPy need nothing beyond the core dependencies; the rest each
 name the package that would provide them.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -79,7 +80,10 @@ def formats() -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for name, reader in _FORMATS.items():
         if not reader:
-            found[name] = {"available": True, "reader": "pinneapple" if name == "openfoam" else "core"}
+            found[name] = {
+                "available": True,
+                "reader": "pinneapple" if name == "openfoam" else "core",
+            }
             continue
         available = importlib.util.find_spec(reader) is not None
         found[name] = {"available": available, "reader": reader}

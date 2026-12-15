@@ -7,6 +7,6 @@
  "seconds": 0.85,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Heat-sink design: USD BRep geometry, PhysicsNeMo surrogate, PINNeAPPle rating and verification | heat transfer | not curated\nproposal_mass 195.09650445308407 g\nproposal_t_source 74.20348259023478 C",
+ "stdout": "Heat-sink design: USD BRep geometry, the reference operator framework surrogate, PINNeAPPle rating and verification | heat transfer | not curated\nproposal_mass 195.09650445308407 g\nproposal_t_source 74.20348259023478 C",
  "timed_out": false
 }

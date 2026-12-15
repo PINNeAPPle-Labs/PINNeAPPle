@@ -1,18 +1,97 @@
 {
- "environment": "CPython 3.11.16 on darwin",
- "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove classifier, else the short License field. `unobserved` names the dependencies this environment did not have installed; `unreadable` the ones it had, whose metadata declares no licence. Neither is guessed.",
+ "environment": "CPython 3.12.13 on darwin",
+ "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove classifier, else the short License field. Entries marked `source: pypi` were read from the release metadata because no recording environment had the dependency installed; `unobserved` names the dependencies neither source could name; `unreadable` the installed ones whose metadata declares no licence. Neither is guessed.",
  "packages": {
+  "CoolProp": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "8.1.0"
+  },
+  "PyWavelets": {
+   "licence": "MIT AND BSD-3-Clause",
+   "source": "pypi",
+   "version": "1.10.0"
+  },
+  "accelerate": {
+   "licence": "Apache",
+   "source": "pypi",
+   "version": "1.16.0"
+  },
   "anthropic": {
    "licence": "Apache Software License",
    "version": "2.14.0"
+  },
+  "argon2-cffi": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "25.1.0"
+  },
+  "astroML": {
+   "licence": "BSD 3-Clause License",
+   "source": "pypi",
+   "version": "1.0.2.post1"
+  },
+  "astropy": {
+   "licence": "BSD-3-Clause",
+   "source": "pypi",
+   "version": "8.0.3"
+  },
+  "asyncua": {
+   "licence": "GNU Lesser General Public License v3 or later",
+   "source": "pypi",
+   "version": "2.2.0"
+  },
+  "basyx-python-sdk": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "2.2.0"
+  },
+  "build": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "1.6.1"
+  },
+  "cadquery": {
+   "licence": "Apache Public License 2.0",
+   "source": "pypi",
+   "version": "2.8.0"
+  },
+  "catboost": {
+   "licence": "Apache License, Version 2.0",
+   "source": "pypi",
+   "version": "1.2.10"
   },
   "cryptography": {
    "licence": "Apache-2.0 OR BSD-3-Clause",
    "version": "50.0.2"
   },
+  "datasets": {
+   "licence": "Apache 2.0",
+   "source": "pypi",
+   "version": "5.2.0"
+  },
+  "earthaccess": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "1.0.0"
+  },
+  "emmiai-noether": {
+   "licence": "LicenseRef-ENPL",
+   "source": "pypi",
+   "version": "2026.4.0"
+  },
+  "fast-simplification": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "0.2.0"
+  },
   "fastapi": {
    "licence": "MIT",
    "version": "0.162.4"
+  },
+  "galpy": {
+   "licence": "BSD License",
+   "version": "1.12.1"
   },
   "gmsh": {
    "licence": "GNU General Public License v2 or later (GPLv2+)",
@@ -29,6 +108,11 @@
   "huggingface_hub": {
    "licence": "Apache Software License",
    "version": "2.4.0"
+  },
+  "imageio": {
+   "licence": "BSD-2-Clause",
+   "source": "pypi",
+   "version": "2.38.2"
   },
   "ipykernel": {
    "licence": "BSD-3-Clause",
@@ -54,17 +138,91 @@
    "licence": "MIT License",
    "version": "0.9.36"
   },
+  "jupyter": {
+   "licence": "BSD",
+   "source": "pypi",
+   "version": "1.1.1"
+  },
+  "kafka-python": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "3.0.13"
+  },
+  "kaleido": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "1.5.2"
+  },
+  "lightgbm": {
+   "licence": "MIT",
+   "version": "4.7.0"
+  },
+  "manifold3d": {
+   "licence": "Apache Software License",
+   "source": "pypi",
+   "version": "4.0.0"
+  },
+  "mapbox-earcut": {
+   "licence": "ISC License (ISCL)",
+   "source": "pypi",
+   "version": "2.1.0"
+  },
   "matplotlib": {
    "licence": "Python Software Foundation License",
    "version": "3.11.2"
+  },
+  "mcp": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "2.3.0"
   },
   "meshio": {
    "licence": "MIT License",
    "version": "5.3.5"
   },
+  "miepython": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "3.4.0"
+  },
+  "mlflow": {
+   "licence": "Apache Software License",
+   "source": "pypi",
+   "version": "3.18.1"
+  },
+  "mpi4py": {
+   "licence": "BSD-3-Clause",
+   "source": "pypi",
+   "version": "4.1.2"
+  },
+  "mujoco": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "4.1.0"
+  },
+  "mujoco-mjx": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "4.1.0"
+  },
+  "mypy": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "2.4.1"
+  },
+  "newton": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "1.9.0"
+  },
+  "numba": {
+   "licence": "BSD",
+   "source": "pypi",
+   "version": "0.68.1"
+  },
   "numpy": {
    "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
-   "version": "2.4.6"
+   "version": "2.5.4"
   },
   "onnx": {
    "licence": "Apache-2.0",
@@ -74,9 +232,44 @@
    "licence": "MIT License",
    "version": "1.32.0"
   },
+  "open3d": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "0.20.0"
+  },
+  "openai": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "3.69.1"
+  },
+  "optuna": {
+   "licence": "MIT License",
+   "source": "pypi",
+   "version": "5.1.0"
+  },
+  "paho-mqtt": {
+   "licence": "EPL-2.0 OR BSD-3-Clause",
+   "source": "pypi",
+   "version": "2.2.0"
+  },
   "pandas": {
-   "licence": "BSD License",
-   "version": "3.0.5"
+   "licence": "BSD-3-Clause",
+   "version": "3.1.1"
+  },
+  "pdfminer.six": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "20260107"
+  },
+  "peft": {
+   "licence": "Apache",
+   "source": "pypi",
+   "version": "0.22.0"
+  },
+  "petsc4py": {
+   "licence": "BSD-2-Clause",
+   "source": "pypi",
+   "version": "3.26.2"
   },
   "pillow": {
    "licence": "MIT-CMU",
@@ -86,17 +279,52 @@
    "licence": "MIT",
    "version": "7.1.0"
   },
+  "pmdarima": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "2.1.1"
+  },
+  "prefect": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "3.9.8"
+  },
   "psutil": {
    "licence": "BSD-3-Clause",
    "version": "7.2.2"
+  },
+  "psycopg": {
+   "licence": "LGPL-3.0-only",
+   "source": "pypi",
+   "version": "3.3.10"
+  },
+  "pyarrow": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "26.0.1"
   },
   "pydantic": {
    "licence": "MIT",
    "version": "2.14.3"
   },
+  "pymodbus": {
+   "licence": "BSD-3-Clause",
+   "source": "pypi",
+   "version": "3.16.3"
+  },
+  "pymsis": {
+   "licence": "MIT License",
+   "source": "pypi",
+   "version": "0.13.0"
+  },
   "pytest": {
    "licence": "MIT",
-   "version": "9.1.1"
+   "version": "9.2.0"
+  },
+  "pytest-cov": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "7.1.0"
   },
   "pythonfmu": {
    "licence": "MIT License",
@@ -120,7 +348,7 @@
   },
   "ruff": {
    "licence": "MIT",
-   "version": "0.17.5"
+   "version": "0.17.4"
   },
   "safetensors": {
    "licence": "Apache Software License",
@@ -132,7 +360,12 @@
   },
   "scipy": {
    "licence": "BSD License",
-   "version": "1.17.1"
+   "version": "1.18.1"
+  },
+  "sentence-transformers": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "6.3.0"
   },
   "sgp4": {
    "licence": "MIT",
@@ -146,9 +379,19 @@
    "licence": "MIT License",
    "version": "7.0.0"
   },
+  "smlibpy": {
+   "licence": "MIT AND Apache-2.0 AND OFL-1.1",
+   "source": "pypi",
+   "version": "0.6.2"
+  },
   "sqlalchemy": {
    "licence": "MIT",
    "version": "2.1.8"
+  },
+  "statsmodels": {
+   "licence": "BSD-3-Clause",
+   "source": "pypi",
+   "version": "0.15.0"
   },
   "sympy": {
    "licence": "BSD License",
@@ -166,6 +409,35 @@
    "licence": "MPL-2.0 AND MIT",
    "version": "4.70.1"
   },
+  "trame": {
+   "licence": "Apache License 2.0",
+   "source": "pypi",
+   "version": "4.0.0"
+  },
+  "trame-vtk": {
+   "licence": "BSD License",
+   "source": "pypi",
+   "version": "2.11.17"
+  },
+  "trame-vuetify": {
+   "licence": "MIT",
+   "source": "pypi",
+   "version": "3.3.0"
+  },
+  "transformers": {
+   "licence": "Apache 2.0 License",
+   "source": "pypi",
+   "version": "5.27.1"
+  },
+  "trimesh": {
+   "licence": "MIT License",
+   "version": "5.2.0"
+  },
+  "twine": {
+   "licence": "Apache-2.0",
+   "source": "pypi",
+   "version": "7.0.0"
+  },
   "typing-extensions": {
    "licence": "PSF-2.0",
    "version": "4.16.0"
@@ -174,85 +446,40 @@
    "licence": "BSD-3-Clause",
    "version": "0.54.0"
   },
+  "wandb": {
+   "licence": "MIT License",
+   "source": "pypi",
+   "version": "0.31.3"
+  },
   "warp-lang": {
    "licence": "Apache-2.0",
    "version": "1.19.0"
   },
   "xarray": {
    "licence": "Apache-2.0",
-   "version": "2026.7.0"
+   "version": "2026.9.0"
+  },
+  "xgboost": {
+   "licence": "Apache-2.0",
+   "version": "3.4.1"
+  },
+  "yt": {
+   "licence": "BSD-3-Clause",
+   "source": "pypi",
+   "version": "4.4.4"
   },
   "zarr": {
    "licence": "MIT",
-   "version": "3.1.6"
-  },
-  "galpy": {
-   "licence": "BSD License",
-   "version": "1.12.1"
+   "version": "3.4.2"
   }
  },
- "recorded": "2026-12-02",
+ "recorded": "2026-12-15",
  "schema": "pinneapple.supply_chain/1",
  "unobserved": [
-  "CoolProp",
-  "PyWavelets",
-  "accelerate",
-  "argon2-cffi",
-  "astroML",
-  "astropy",
-  "asyncua",
-  "basyx-python-sdk",
-  "build",
-  "cadquery",
-  "datasets",
-  "earthaccess",
-  "emmiai-noether",
-  "fast-simplification",
   "fenics-dolfinx",
   "fmpy",
-  "galpy",
   "genesis-world",
-  "imageio",
-  "jupyter",
-  "kafka-python",
-  "kaleido",
-  "manifold3d",
-  "mapbox-earcut",
-  "mcp",
-  "miepython",
-  "mlflow",
-  "mpi4py",
-  "mujoco",
-  "mujoco-mjx",
-  "mypy",
-  "newton",
-  "numba",
-  "open3d",
-  "openai",
-  "optuna",
-  "paho-mqtt",
-  "pdfminer.six",
-  "peft",
-  "petsc4py",
-  "pmdarima",
-  "prefect",
-  "psycopg",
-  "pyarrow",
-  "pymodbus",
-  "pymsis",
-  "pytest-cov",
-  "rerun-sdk",
-  "sentence-transformers",
-  "smlibpy",
-  "statsmodels",
-  "trame",
-  "trame-vtk",
-  "trame-vuetify",
-  "transformers",
-  "trimesh",
-  "twine",
-  "wandb",
-  "yt"
+  "rerun-sdk"
  ],
  "unreadable": {}
 }

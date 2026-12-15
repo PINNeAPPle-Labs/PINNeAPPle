@@ -1,4 +1,4 @@
-"""Robot perception data from the robot sim: arm motions simulated by PINNeAPPle Robot Sim (NVIDIA Newton), written
+"""Robot perception data from the robot sim: arm motions simulated by PINNeAPPle Robot Sim (the GPU vendor Newton), written
 as OpenUSD timelines with a camera, seen by a randomized synthetic camera, labelled with the simulator's exact joint
 angles, and checked for what a perception model of a robot must respect.
 

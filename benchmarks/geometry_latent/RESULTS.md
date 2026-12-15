@@ -174,6 +174,6 @@ for this task.
   out-of-distribution geometry (a van, a motorbike, a badly exported CAD part) is not represented, and the
   saturation above means these AUCs are an upper bound on what either score would show at a realistic distance.
 * **3-D was not attempted.** The issue's second half needs a shape dataset and GPU training; this machine has
-  no CUDA and the repository has no such archive, so only the 2-D `car2d` half is measured.
+  no GPU and the repository has no such archive, so only the 2-D `car2d` half is measured.
 * **The 0.1-length prism thickness is a modelling choice.** It is identical for every body of both families, so
   it cannot separate them, but the descriptor guardrail's absolute p-values do depend on it.

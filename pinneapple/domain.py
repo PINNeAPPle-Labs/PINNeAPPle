@@ -41,6 +41,7 @@ Two more things a region needs before it can be solved on, and both are here bec
     pp.domain.Interface("fluid", "solid", fields=("T",), kind="flux",
                         tags={"fluid": "wall", "solid": "hot"})
 """
+
 from __future__ import annotations
 
 import importlib
@@ -51,7 +52,10 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_core.domain import Domain
     from pinneapple_core.interfaces import Interface
 
-__all__ = ["CoordinateSystem", "Domain", "Interface"]
+__all__ = ["CoordinateSystem", "Domain", "Interface", "check"]
+
+if TYPE_CHECKING:  # resolved lazily below; this is what the names are
+    from pinneapple_core.interfaces import check
 
 #: name -> (module, attribute). Lazy, so ``import pinneapple`` stays cheap and a missing optional
 #: dependency in one namespace cannot break the others.
@@ -59,6 +63,9 @@ _EXPORTS = {
     "CoordinateSystem": ("pinneapple_core.coordinate_systems", "CoordinateSystem"),
     "Domain": ("pinneapple_core.domain", "Domain"),
     "Interface": ("pinneapple_core.interfaces", "Interface"),
+    # the check that closes a set of interfaces: acceptance criterion of phase 02 promises it from this namespace,
+    # and a promise in the acceptance list is a specification, not a note
+    "check": ("pinneapple_core.interfaces", "check"),
 }
 
 

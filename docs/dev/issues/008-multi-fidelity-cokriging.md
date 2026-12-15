@@ -3,7 +3,7 @@ title: "Multi-fidelity surrogate (Kennedy–O'Hagan co-kriging)"
 labels: [enhancement, surrogate]
 ---
 
-**Who has it:** optiSLang AI+, HEEDS data reuse, COMSOL.
+**Who has it:** optiSLang AI+, HEEDS data reuse, a commercial multiphysics platform.
 
 **What PINNeAPPle already has:** Transfer/meta-learning exist; explicit multi-fidelity does not.
 

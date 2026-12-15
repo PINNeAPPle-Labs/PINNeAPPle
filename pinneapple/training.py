@@ -5,6 +5,7 @@
 namespace names the *act* rather than the package, which is what a user is looking for when they ask
 how to train something.
 """
+
 from __future__ import annotations
 
 import importlib

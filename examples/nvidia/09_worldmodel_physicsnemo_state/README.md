@@ -1,4 +1,4 @@
-# 09 A world model that keeps the physics: PINNeAPPle + PINNeAPPle World Model + PhysicsNeMo
+# 09 A world model that keeps the physics: PINNeAPPle + PINNeAPPle World Model + the reference operator framework
 
 **What.** The same synthetic bouncing-ball videos as example 04 (exact ballistics, event-exact bounces, randomized
 camera and appearance), used for their exact labels. A small CNN (`StateEncoder`) reads the ball's position from each
@@ -12,9 +12,9 @@ same video physics checks (they read only the pixels) judge the result.
 |---|---|---|
 | 200 training and 20 test videos with exact labels | PINNeAPPle World Model | yes |
 | StateEncoder CNN, 1 500 steps (440 s) | PINNeAPPle World Model | yes |
-| FullyConnected 4 x 128, 20 000 Adam steps (1 684 s) | PhysicsNeMo 2.2.2 (CPU) | yes |
+| FullyConnected 4 x 128, 20 000 Adam steps (1 684 s) | the reference operator framework 2.2.2 (CPU) | yes |
 | render the rollouts, video physics checks, decision | PINNeAPPle | yes |
-| NVIDIA Cosmos (same interface, `CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
+| a video world model (same interface, `CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install nvidia-physicsnemo

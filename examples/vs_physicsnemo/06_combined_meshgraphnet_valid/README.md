@@ -1,9 +1,9 @@
-# Exemplo 06 — Pipeline Combinado: PhysicsNeMo MeshGraphNet + PINNeAPPle Validação + Export
+# Exemplo 06 — Pipeline Combinado: the reference operator framework MeshGraphNet + PINNeAPPle Validação + Export
 
 ## O que este exemplo demonstra
 
 O modelo é o `MeshGraphNet` do próprio PINNeAPPle (`pinneapple_neural.architectures.graphnn`), a mesma arquitetura
-encoder–processador–decoder do PhysicsNeMo; o PhysicsNeMo não é necessário para rodar o exemplo.
+encoder–processador–decoder do the reference operator framework; o the reference operator framework não é necessário para rodar o exemplo.
 
 O pipeline mais próximo de um sistema CFD de produção real:
 
@@ -12,9 +12,9 @@ Malha CFD não-estruturada (aerofólio NACA 0012)
          │
          ▼
 ┌─────────────────────────────────────────┐
-│  PhysicsNeMo MeshGraphNet              │  ← PhysicsNeMo strength
+│  the reference operator framework MeshGraphNet              │  ← the reference operator framework strength
 │  • Message Passing GNN em malha real   │
-│  • cuDNN graph kernels, DDP multi-GPU  │
+│  • the GPU kernels graph kernels, DDP multi-GPU  │
 │  • Suporte a 1M+ nós via mini-batch    │
 │  • Prediz (u, v, p) em cada nó         │
 └──────────────────┬──────────────────────┘
@@ -40,7 +40,7 @@ Malha CFD não-estruturada (aerofólio NACA 0012)
 
 ## Por que MeshGraphNet para CFD?
 
-### Quando usar PhysicsNeMo MeshGraphNet
+### Quando usar the reference operator framework MeshGraphNet
 
 | Situação | MeshGraphNet | FNO |
 |---|---|---|
@@ -85,7 +85,7 @@ report = validator.validate(model, mesh_data)
 | Formato | Caso de uso |
 |---|---|
 | TorchScript | Inferência em C++ (libtorch), sem Python |
-| ONNX | ONNX Runtime, TensorRT, deploy multiplataforma |
+| ONNX | ONNX Runtime, an inference runtime, deploy multiplataforma |
 | Original `.pt` | Só Python, com PyTorch instalado |
 
 **Exemplo de uso do TorchScript em C++:**
@@ -99,13 +99,13 @@ auto output = model.forward({node_feats, edge_index, edge_feats}).toTensor();
 
 O PINNeAPPle verifica que `max(|output_orig − output_exported|) < 1e-5` antes de considerar o export válido.
 
-## A chave: PhysicsNeMo treina, PINNeAPPle valida e exporta
+## A chave: the reference operator framework treina, PINNeAPPle valida e exporta
 
 ```python
-# PhysicsNeMo: treina em malhas reais com performance máxima
+# the reference operator framework: treina em malhas reais com performance máxima
 from physicsnemo.models.meshgraphnet import MeshGraphNet
 model = MeshGraphNet(node_in=7, edge_in=4, hidden=128, out_fields=3)
-train_distributed(model, cfd_dataset)          # DDP, cuDNN, fp16
+train_distributed(model, cfd_dataset)          # DDP, the GPU kernels, fp16
 
 # PINNeAPPle: valida física — sem alterar o modelo
 from pinneapple_validate import PhysicsValidator
@@ -123,8 +123,8 @@ export_onnx(model, example_inputs, "mgn.onnx", dynamic_axes={"N": 0, "E": 0})
 
 | Tarefa | Ferramenta ideal | Motivo |
 |---|---|---|
-| GNN em malha com 500k nós | PhysicsNeMo | CUDA graph kernels, DDP automático |
-| Training com data from OpenFOAM | PhysicsNeMo | Integração nativa com solvers NVIDIA |
+| GNN em malha com 500k nós | the reference operator framework | GPU graph kernels, DDP automático |
+| Training com data from OpenFOAM | the reference operator framework | Integração nativa com solvers the GPU vendor |
 | Verificar ∇·u = 0 na predição | PINNeAPPle | `ConservationCheck` pronto |
 | Detectar violação de BC no-slip | PINNeAPPle | `BoundaryCheck` pronto |
 | Export TorchScript com verificação | PINNeAPPle | `export_torchscript(verify=True)` |
@@ -139,7 +139,7 @@ python example.py
 
 **Output esperado:**
 ```
-[INFO] PhysicsNeMo não instalado: não é necessário, o MeshGraphNet vem do PINNeAPPle
+[INFO] the reference operator framework não instalado: não é necessário, o MeshGraphNet vem do PINNeAPPle
 
 [1/4] Gerando malha não-estruturada (aerofólio NACA 0012)...
   Nós: 734  |  Arestas: 5,630
@@ -192,7 +192,7 @@ Output: `meshgraphnet_valid_results.png` com:
 ## Instalação opcional
 
 ```bash
-# PhysicsNeMo (para MeshGraphNet real com cuDNN)
+# the reference operator framework (para MeshGraphNet real com the GPU kernels)
 pip install nvidia-physicsnemo
 
 # ONNX export

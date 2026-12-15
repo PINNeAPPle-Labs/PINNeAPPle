@@ -7,7 +7,7 @@ Demonstrates:
 - Visualizing generated frames
 
 Note: By default this template uses the physics-based fallback generator.
-To use the NVIDIA NIM API, set COSMOS_API_KEY in your environment and pass
+To use an inference microservice API, set COSMOS_API_KEY in your environment and pass
 use_api=True to WorldModelConfig.
 """
 
@@ -70,7 +70,7 @@ def main():
         n_frames=12,
         resolution=(64, 64),
         use_api=False,           # True requires COSMOS_API_KEY
-        use_huggingface=False,   # True requires transformers + NVIDIA license
+        use_huggingface=False,   # True requires transformers + the GPU vendor license
     )
 
     adapter = CosmosAdapter(config=config)

@@ -1,4 +1,4 @@
-# Exemplo 05 — Pipeline Combinado: PhysicsNeMo FNO + PINNeAPPle UQ + Digital Twin
+# Exemplo 05 — Pipeline Combinado: the reference operator framework FNO + PINNeAPPle UQ + Digital Twin
 
 ## Este é o exemplo mais importante
 
@@ -11,8 +11,8 @@ Dados CFD (simulações, experimentos)
          │
          ▼
 ┌─────────────────────────────────────────┐
-│  FASE 1: PhysicsNeMo FNO               │  ← PhysicsNeMo strength
-│  • cuDNN kernels, fp16, multi-GPU       │
+│  FASE 1: the reference operator framework FNO               │  ← the reference operator framework strength
+│  • the GPU kernels kernels, fp16, multi-GPU       │
 │  • Aprende (Re, x, y) → (u, v, p)      │
 │  • Checkpoint salvo como nn.Module      │
 └──────────────────┬──────────────────────┘
@@ -43,8 +43,8 @@ Dados CFD (simulações, experimentos)
 
 | Tarefa | Ferramenta ideal | Motivo |
 |---|---|---|
-| Treinar surrogate em 100k samples | PhysicsNeMo | cuDNN, fp16, DDP |
-| Inferir campo completo em <1ms | PhysicsNeMo | TensorRT, Triton |
+| Treinar surrogate em 100k samples | the reference operator framework | the GPU kernels, fp16, DDP |
+| Inferir campo completo em <1ms | the reference operator framework | an inference runtime, Triton |
 | Quantificar incerteza da predição | PINNeAPPle | MCDropout, Conformal |
 | Monitorar sensores de campo | PINNeAPPle | DigitalTwin, streams |
 | Detectar comportamento anômalo | PINNeAPPle | AnomalyMonitor |
@@ -53,13 +53,13 @@ Dados CFD (simulações, experimentos)
 
 ## A chave: ambos usam `nn.Module`
 
-O modelo PhysicsNeMo é um `nn.Module` padrão do PyTorch. O PINNeAPPle trabalha com qualquer `nn.Module`:
+O modelo the reference operator framework é um `nn.Module` padrão do PyTorch. O PINNeAPPle trabalha com qualquer `nn.Module`:
 
 ```python
-# Fase 1: PhysicsNeMo treina
+# Fase 1: the reference operator framework treina
 from physicsnemo.models.fno import FNO
 model = FNO(in_channels=3, out_channels=3, ...)
-train(model, cfd_data)                    # PhysicsNeMo faz isso bem
+train(model, cfd_data)                    # the reference operator framework faz isso bem
 torch.save(model.state_dict(), "fno.pt")
 
 # Fase 2: PINNeAPPle adiciona UQ
@@ -79,7 +79,7 @@ with dt:
 ## Caso de uso industrial típico
 
 **Digital twin de turbina eólica**:
-1. PhysicsNeMo FNO: treina em 50.000 simulações CFD de escoamento ao redor de pá
+1. the reference operator framework FNO: treina em 50.000 simulações CFD de escoamento ao redor de pá
 2. PINNeAPPle UQ: quantifica incerteza em cada ponto do campo de pressão
 3. PINNeAPPle DT: consome dados de 200 anemômetros em tempo real
 4. PINNeAPPle Validate: verifica conservação de energia a cada atualização

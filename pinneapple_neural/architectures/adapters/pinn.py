@@ -28,7 +28,7 @@ class PINNAdapter:
         if x is None:
             raise KeyError("PINNAdapter requires 'x' or 'x_col' in batch.")
         # XPINN.forward(x_list, ...) takes a list of per-subdomain tensors —
-        # BiaML has no subdomain decomposition, so treat the whole domain as
+        # a legacy internal project has no subdomain decomposition, so treat the whole domain as
         # a single subdomain.
         if type(model).__name__ == "XPINN":
             return model([x])

@@ -4,7 +4,7 @@
  "wall_s": 1967.403,
  "steps_s": {
   "designs: USD BRep + closed form": 57.194,
-  "surrogate (PhysicsNeMo FullyConnected)": 1877.089,
+  "surrogate (the reference operator framework FullyConnected)": 1877.089,
   "model service query (HTTP /v1/infer)": 0.284,
   "verify proposals (USD BRep + closed form)": 0.555,
   "robot sim: shortest passing move (Newton)": 24.108,
@@ -12,13 +12,13 @@
  },
  "components": [
   {
-   "component": "NVIDIA USD BRep",
+   "component": "the GPU vendor USD BRep",
    "ran": true,
    "why": "",
    "how": ""
   },
   {
-   "component": "PhysicsNeMo FullyConnected",
+   "component": "the reference operator framework FullyConnected",
    "ran": true,
    "why": "",
    "how": ""
@@ -30,7 +30,7 @@
    "how": ""
   },
   {
-   "component": "PINNeAPPle Robot Sim on NVIDIA Newton",
+   "component": "PINNeAPPle Robot Sim on the GPU vendor Newton",
    "ran": true,
    "why": "",
    "how": ""
@@ -48,13 +48,13 @@
    "how": ""
   },
   {
-   "component": "Omniverse Kit RTX / Isaac Sim",
+   "component": "a simulation platform Kit RTX / a robotics simulator",
    "ran": false,
    "why": "needs an RTX GPU",
    "how": ""
   },
   {
-   "component": "NVIDIA NIM / Cosmos",
+   "component": "an inference microservice / Cosmos",
    "ran": false,
    "why": "need NVIDIA_API_KEY or a GPU",
    "how": ""

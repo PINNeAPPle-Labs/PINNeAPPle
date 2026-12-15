@@ -64,5 +64,5 @@ After completing these examples, you are ready for **Tier 2 (Experimenter)**:
 - [`templates/20_deeponet_surrogate.py`](../../templates/20_deeponet_surrogate.py) — parametric surrogates
 - [`templates/28_arena_benchmark.py`](../../templates/28_arena_benchmark.py) — compare architectures systematically
 
-Or go directly to **NVIDIA PhysicsNeMo** for production-scale problems:
+Or go directly to **the reference operator framework** for production-scale problems:
 - https://docs.nvidia.com/deeplearning/physicsnemo/physicsnemo-core/index.html

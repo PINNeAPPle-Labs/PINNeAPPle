@@ -1,4 +1,4 @@
-"""Robot perception from synthetic camera data: PINNeAPPle Robot Sim (NVIDIA Newton) moves the arm, OpenUSD holds
+"""Robot perception from synthetic camera data: PINNeAPPle Robot Sim (the GPU vendor Newton) moves the arm, OpenUSD holds
 each motion as a timeline with a camera, PINNeAPPle World Model renders randomized camera frames from it with the
 simulator's exact joint angles as labels, and PINNeAPPle checks what the trained perception model claims.
 

@@ -1,6 +1,6 @@
-# PhysicsNeMo trains, PINNeAPPle says when to trust
+# the reference operator framework trains, PINNeAPPle says when to trust
 
-PhysicsNeMo's `FNO` and `MeshGraphNet` are trained on the zoo dataset `darcy_2d_li2021`
+the reference operator framework's `FNO` and `MeshGraphNet` are trained on the zoo dataset `darcy_2d_li2021`
 (`-div(a grad u) = 1`, `u = 0` on the boundary, `a ∈ {3, 12}`, 1000 train / 200 test pairs on 128 × 128).
 Both models get the same wall-clock budget. PINNeAPPle trains nothing. It checks every prediction against the
 physics, without the reference solution, and gives a deploy decision per model and per input regime:
@@ -25,7 +25,7 @@ python run.py data                                   # shifted test sets (contra
 python run.py train --model fno --budget-s 3600
 python run.py train --model meshgraphnet --budget-s 3600
 python run.py evaluate                               # results.json, trust cards, figure, GIF, check/predictions
-python run.py datapipe                               # the same kind of checks on PhysicsNeMo's Darcy2D datapipe
+python run.py datapipe                               # the same kind of checks on the reference operator framework's Darcy2D datapipe
 python run.py report                                 # Veriphysics Decision Record + Evidence Report PDF (scope of use)
 pinneapple check --config check/pinneapple-check.toml check/predictions/contrast   # exit code 1: out of range
 ```

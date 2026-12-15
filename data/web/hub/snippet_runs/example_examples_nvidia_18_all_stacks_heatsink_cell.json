@@ -7,6 +7,6 @@
  "seconds": 0.86,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Heat-sink work cell: B-rep design, PhysicsNeMo surrogate served as a model service, Newton robot move, synthetic camera, USD scene | engineering design | not curated\npart_mass 0.20063699999999995 kg\nmove_time 0.5 s",
+ "stdout": "Heat-sink work cell: B-rep design, the reference operator framework surrogate served as a model service, Newton robot move, synthetic camera, USD scene | engineering design | not curated\npart_mass 0.20063699999999995 kg\nmove_time 0.5 s",
  "timed_out": false
 }

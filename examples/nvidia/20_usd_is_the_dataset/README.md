@@ -5,7 +5,7 @@ in 12 variants (position, speed, power, and one wavy path). PINNeAPPle solves ea
 finite-cell transient solver — no conforming mesh of the plate is ever built: the geometry is a box cut by a
 background grid. Each scan is written as an **OpenUSD stage** whose `temperature` primvar is keyed over the timeline.
 That folder of `.usda` files is the dataset: the training pairs are read back **out of the files** with `pxr`, a
-PhysicsNeMo FNO learns the one-step map, is rolled out over a scan it never saw, and the prediction is written
+the reference operator framework FNO learns the one-step map, is rolled out over a scan it never saw, and the prediction is written
 **back into that same stage** as a second mesh with its own time samples, next to the reference and a trust decision.
 
 **Why.** A result that lives in a notebook cannot be reviewed, and a `.usda` that only holds a picture cannot be
@@ -18,9 +18,9 @@ wrote), so what a reviewer opens in USD Composer is the same number the checks w
 | transient conduction, moving source, no conforming mesh | PINNeAPPle `pinneapple_simulation.immersed.solve_transient_heat` | yes |
 | one `.usda` per scan, `temperature` keyed over the timeline, spot track as curves | OpenUSD (`usd-core`) | yes |
 | training pairs read back from the stages | `pxr` (`read_stage_field`) | yes |
-| one-step operator, 32 x 32, trained from the files | PhysicsNeMo `FNO` (CPU) | yes |
-| rollout on 2 held-out scans, written back into the stage | PhysicsNeMo + OpenUSD | yes |
-| timeline playback / RTX in Omniverse Kit, USD Composer | Omniverse | **no** (needs an Omniverse install and an RTX GPU) |
+| one-step operator, 32 x 32, trained from the files | the reference operator framework `FNO` (CPU) | yes |
+| rollout on 2 held-out scans, written back into the stage | the reference operator framework + OpenUSD | yes |
+| timeline playback / RTX in a simulation platform Kit, USD Composer | a simulation platform | **no** (needs a simulation platform install and an RTX GPU) |
 
 ```bash
 pip install usd-core nvidia-physicsnemo
@@ -33,7 +33,7 @@ python examples/nvidia/20_usd_is_the_dataset/run.py --smoke    # seconds (CI)
 (this run: laptop, CPU only, background load from other work)
 
 - 10 training scans x 9 frames = **90 (energy, temperature) pairs**, all read back from the `.usda` files, plus 2
-  held-out scans. 32 x 32 grid, 1400 Adam steps, batch 8, 362 s; PhysicsNeMo FNO with 2.37 M parameters.
+  held-out scans. 32 x 32 grid, 1400 Adam steps, batch 8, 362 s; the reference operator framework FNO with 2.37 M parameters.
 - **The file holds what the solver wrote**: max |field in the file - solver field| = **0.0** K and 0.0 J/m3 over
   every pair (the stages store float32, so the check compares against the same cast).
 - Reference first law, worst frame of any scan: **0.44 %** of the deposited energy — the immersed solver stores every

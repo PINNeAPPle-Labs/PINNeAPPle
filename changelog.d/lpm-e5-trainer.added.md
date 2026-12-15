@@ -6,7 +6,7 @@
   parallel trainers that lose the checkpoint, the early stopping and the RNG, so "train properly" and "have a large
   effective batch" were a choice.
 - **Mixed precision by device, not by accident.** `amp_settings`/`autocast_context` replace the deprecated
-  `torch.cuda.amp` calls in the training loop: `float16` with a loss scaler on CUDA, `bfloat16` without one on CPU,
+  `torch.cuda.amp` calls in the training loop: `float16` with a loss scaler on GPU, `bfloat16` without one on CPU,
   and nothing on MPS -- `torch.autocast("mps")` still refuses the operators a physics model is made of, and a
   half-precision path that falls back per operator is a measurement nobody can reproduce. The old test asserted that
   AMP stayed *off* on CPU; now CPU training with `amp=True` runs and is checked to stay finite.

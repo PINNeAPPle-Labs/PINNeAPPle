@@ -1,4 +1,4 @@
-"""Heat-sink design from exact geometry: NVIDIA USD BRep builds the candidate, PINNeAPPle rates it two ways, PhysicsNeMo
+"""Heat-sink design from exact geometry: the GPU vendor USD BRep builds the candidate, PINNeAPPle rates it two ways, the reference operator framework
 learns the design space, PINNeAPPle checks the surrogate and verifies the design it proposes.
 
 An extruded aluminium plate-fin heat sink, 100 x 100 mm, 1 mm fin-root fillets, with **two** chips on its base -- an

@@ -180,7 +180,7 @@ class PrefetchZarrUPDIterable(IterableDataset):
         th = threading.Thread(target=producer, daemon=True)
         th.start()
 
-        # Consumer side: optional CUDA transfer
+        # Consumer side: optional GPU transfer
         target = self.prefetch_cfg.target_device.lower()
         do_cuda = target.startswith("cuda")
 

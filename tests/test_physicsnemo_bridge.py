@@ -11,7 +11,7 @@ tests therefore always cover:
   * every non-physicsnemo-specific code path (the output-normalizing
     adapter, the UQ/digital-twin wiring, and the full active-learning
     retrain loop) exercised for real against plain ``torch.nn.Module``
-    stand-ins -- these are genuine PhysicsNeMo-shaped models from
+    stand-ins -- these are genuine the reference operator framework-shaped models from
     PINNeAPPle's point of view (a trained physicsnemo model is, by the time
     it reaches this bridge, just an ``nn.Module``), so this is real
     coverage of the bridge logic, not a mock of it.

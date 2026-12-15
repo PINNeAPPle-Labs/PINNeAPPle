@@ -383,7 +383,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[F10] More connectors (Abaqus, Elmer, SU2, MOOSE, ANSYS)",
+   "title": "[F10] More connectors (Abaqus, Elmer, SU2, MOOSE, a commercial CAE platform)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/73"
   },
   {
@@ -405,7 +405,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[G2] Backend per problem (PyTorch, JAX, PhysicsNeMo)",
+   "title": "[G2] Backend per problem (PyTorch, JAX, the reference operator framework)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/75"
   },
   {
@@ -691,7 +691,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[K13] Compression and deployment (quantization, distillation, pruning, TensorRT)",
+   "title": "[K13] Compression and deployment (quantization, distillation, pruning, an inference runtime)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/112"
   },
   {
@@ -1571,7 +1571,7 @@
    "priority": "priority: P1",
    "scope": "escopo: futuro",
    "state": "open",
-   "title": "Run the MeshGraphNet vs PhysicsNeMo parity scripts (vortex shedding, Stokes, Lagrangian)",
+   "title": "Run the MeshGraphNet vs the reference operator framework parity scripts (vortex shedding, Stokes, Lagrangian)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/228"
   },
   {
@@ -1582,7 +1582,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "CANTO (NVIDIA): evaluate integrating the CAD-native transformer operator",
+   "title": "CANTO (the GPU vendor): evaluate integrating the CAD-native transformer operator",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/229"
   },
   {
@@ -1593,7 +1593,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Port Stokes-MGN physics fine-tuning and vortex_shedding_mesh_reduced from PhysicsNeMo",
+   "title": "Port Stokes-MGN physics fine-tuning and vortex_shedding_mesh_reduced from the reference operator framework",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/230"
   },
   {
@@ -3155,7 +3155,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Related work to build on: X-TFC line (Schiassi, De Florio, Furfaro, Mortari), Ashton's open CFD datasets, NVIDIA PhysicsNeMo / Earth-2",
+   "title": "Related work to build on: X-TFC line (Schiassi, De Florio, Furfaro, Mortari), Ashton's open CFD datasets, the reference operator framework / Earth-2",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/403"
   },
   {
@@ -3210,7 +3210,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA Earth-2: score Earth2Studio models (FourCastNet/SFNO, CorrDiff, StormCast) with the PINNeAPPle trust horizon",
+   "title": "the GPU vendor Earth-2: score Earth2Studio models (FourCastNet/SFNO, CorrDiff, StormCast) with the PINNeAPPle trust horizon",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/408"
   },
   {
@@ -3221,7 +3221,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA PhysicsNeMo DoMINO and X-MeshGraphNet as baselines on the Ashton datasets, with the trust layer on top",
+   "title": "the reference operator framework DoMINO and X-MeshGraphNet as baselines on the Ashton datasets, with the trust layer on top",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/409"
   },
   {
@@ -3232,7 +3232,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA Warp kernels for the library's finite-volume solvers (GPU and differentiable), starting with the black-hole hydro",
+   "title": "the GPU vendor Warp kernels for the library's finite-volume solvers (GPU and differentiable), starting with the black-hole hydro",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/410"
   },
   {
@@ -3243,7 +3243,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA Omniverse live link and Cosmos / Isaac: Twin3D scenes in Omniverse, world models and robot training with physics checks",
+   "title": "a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411"
   },
   {
@@ -3738,7 +3738,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Multi-cloud interoperability: run and publish PINNeAPPle twins, models and results on Azure, AWS and Google Cloud",
+   "title": "Multi-cloud interoperability: run and publish PINNeAPPle twins, models and results on Azure, AWS and an external provider Cloud",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/466"
   },
   {
@@ -4222,7 +4222,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "PINNeAPPle from MATLAB: a toolbox (.mltbx) that trains and runs surrogates through MATLAB's Python interface",
+   "title": "PINNeAPPle from a numerical-computing environment: a toolbox (.mltbx) that trains and runs surrogates through a numerical-computing environment's Python interface",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/511"
   },
   {
@@ -4244,7 +4244,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "GNU Octave back-end for the MATLAB runner (no licence needed)",
+   "title": "GNU Octave back-end for a numerical-computing environment runner (no licence needed)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/513"
   },
   {
@@ -4255,7 +4255,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "MATLAB research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox",
+   "title": "a numerical-computing environment research toolboxes as reference solvers: MRST (porous media), Chebfun (spectral) and the PDE Toolbox",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/514"
   },
   {
@@ -4585,7 +4585,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Solver setup from text: CalculiX FEModel, FEniCS config, OpenFOAM Campaign plans, Fluent cases",
+   "title": "Solver setup from text: CalculiX FEModel, FEniCS config, OpenFOAM Campaign plans, a commercial CFD solver cases",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/546"
   },
   {
@@ -4838,7 +4838,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "PhysicsNeMo models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix",
+   "title": "the reference operator framework models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/576"
   },
   {
@@ -4992,7 +4992,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA Warp backend: warp.fem weak forms + zero-copy torch interop",
+   "title": "the GPU vendor Warp backend: warp.fem weak forms + zero-copy torch interop",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/590"
   },
   {
@@ -5036,7 +5036,7 @@
    "priority": "priority: P3",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "COMSOL bridge through MPh (parameter sweeps \u2192 dataset)",
+   "title": "a commercial multiphysics platform bridge through MPh (parameter sweeps \u2192 dataset)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/594"
   },
   {
@@ -5608,7 +5608,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Epic: what PINNeAPPle can take from NVIDIA Cosmos 3 (physics judge, physics data, adapter)",
+   "title": "Epic: what PINNeAPPle can take from a video world model 3 (physics judge, physics data, adapter)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903"
   },
   {
@@ -8842,7 +8842,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Epic: dam-break VOF surrogate, reproduced in PINNeAPPle and compared with PhysicsNeMo",
+   "title": "Epic: dam-break VOF surrogate, reproduced in PINNeAPPle and compared with the reference operator framework",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1375"
   },
   {
@@ -8886,7 +8886,7 @@
    "priority": "",
    "scope": "escopo: futuro",
    "state": "open",
-   "title": "Dam-break benchmark 4/4: PINNeAPPle vs PhysicsNeMo comparison report (benchmarks/vs_frameworks)",
+   "title": "Dam-break benchmark 4/4: PINNeAPPle vs the reference operator framework comparison report (benchmarks/vs_frameworks)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1379"
   },
   {
@@ -8897,7 +8897,7 @@
    "priority": "",
    "scope": "escopo: futuro",
    "state": "open",
-   "title": "Epic: cross-framework benchmark v2, PINNeAPPle vs PhysicsNeMo and other players",
+   "title": "Epic: cross-framework benchmark v2, PINNeAPPle vs the reference operator framework and other players",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1380"
   },
   {
@@ -9414,7 +9414,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Epic: lessons from Emmi AI (AB-UPT, NeuralDEM, multi-fidelity scaling): large-mesh surrogates, CAD-direct inference, CFD\u2013DEM",
+   "title": "Epic: lessons from an external vendor (AB-UPT, NeuralDEM, multi-fidelity scaling): large-mesh surrogates, CAD-direct inference, CFD\u2013DEM",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1428"
   },
   {
@@ -9425,7 +9425,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 1/8: native anchor-token, branched transformer surrogate (clean-room, under the library licence)",
+   "title": "the external vendor 1/8: native anchor-token, branched transformer surrogate (clean-room, under the library licence)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1429"
   },
   {
@@ -9436,7 +9436,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 2/8: scaling surrogates to very large meshes (memory-bounded training and inference, streaming mesh I/O)",
+   "title": "the external vendor 2/8: scaling surrogates to very large meshes (memory-bounded training and inference, streaming mesh I/O)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1430"
   },
   {
@@ -9447,7 +9447,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 3/8: divergence-free and conservative output heads for flow surrogates (measured)",
+   "title": "the external vendor 3/8: divergence-free and conservative output heads for flow surrogates (measured)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1431"
   },
   {
@@ -9458,7 +9458,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 4/8: surrogate inference directly from CAD (STEP / B-rep), without a volume mesh",
+   "title": "the external vendor 4/8: surrogate inference directly from CAD (STEP / B-rep), without a volume mesh",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1432"
   },
   {
@@ -9469,7 +9469,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 5/8: multi-fidelity scaling laws for neural surrogates (budget versus fidelity mix), reproduced on PINNeAPPle data",
+   "title": "the external vendor 5/8: multi-fidelity scaling laws for neural surrogates (budget versus fidelity mix), reproduced on PINNeAPPle data",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1433"
   },
   {
@@ -9480,7 +9480,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 6/8: neural surrogate for CFD\u2013DEM particle-laden and granular flows (NeuralDEM-style)",
+   "title": "the external vendor 6/8: neural surrogate for CFD\u2013DEM particle-laden and granular flows (NeuralDEM-style)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1434"
   },
   {
@@ -9491,7 +9491,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 7/8: public automotive and aerospace surrogate benchmarks (DrivAerML, AhmedML, transonic wing) as #1380 problems",
+   "title": "the external vendor 7/8: public automotive and aerospace surrogate benchmarks (DrivAerML, AhmedML, transonic wing) as #1380 problems",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1435"
   },
   {
@@ -9502,7 +9502,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Emmi 8/8: Noether bridge upkeep (licence re-check after the Mistral acquisition, version pin, CI, docs)",
+   "title": "the external vendor 8/8: the imported operator framework bridge upkeep (licence re-check after the Mistral acquisition, version pin, CI, docs)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1436"
   },
   {
@@ -9524,7 +9524,7 @@
    "priority": "",
    "scope": "escopo: futuro",
    "state": "open",
-   "title": "GPU validation pending: Newton, Warp (float32 and float64) and PICT are untested on CUDA",
+   "title": "GPU validation pending: Newton, Warp (float32 and float64) and PICT are untested on GPU",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1440"
   },
   {
@@ -9601,7 +9601,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Run PICT for real on an NVIDIA GPU: layout check, Ghia on the same grids, and a differentiable run",
+   "title": "Run PICT for real on a GPU: layout check, Ghia on the same grids, and a differentiable run",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447"
   },
   {
@@ -9645,7 +9645,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "F1: Abaqus and Simcenter STAR-CCM+ campaign drivers (case from parameters, run, results to a dataset), licence-gated",
+   "title": "F1: Abaqus and Simcenter a commercial CFD platform campaign drivers (case from parameters, run, results to a dataset), licence-gated",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1451"
   },
   {
@@ -9788,7 +9788,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, ANSYS, COMSOL, MATLAB)",
+   "title": "[E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, a commercial CAE platform, a commercial multiphysics platform, a numerical-computing environment)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476"
   },
   {
@@ -9799,7 +9799,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[E6] One model provider interface (PyTorch, JAX, ONNX, TorchScript, PhysicsNeMo, Hugging Face)",
+   "title": "[E6] One model provider interface (PyTorch, JAX, ONNX, TorchScript, the reference operator framework, Hugging Face)",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1477"
   },
   {
@@ -9986,7 +9986,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "Epic: NVIDIA's structural-analysis use case, rebuilt end to end in PINNeAPPle \u2014 GPU linear solvers, explicit-FEA ingestion, structural surrogates, time-varying visualisation",
+   "title": "Epic: the GPU vendor's structural-analysis use case, rebuilt end to end in PINNeAPPle \u2014 GPU linear solvers, explicit-FEA ingestion, structural surrogates, time-varying visualisation",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1498"
   },
   {
@@ -9997,7 +9997,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 1/7: GPU sparse linear algebra backends (cuDSS, AmgX, cuSOLVER) behind one factor-and-solve contract",
+   "title": "the GPU vendor structural 1/7: GPU sparse linear algebra backends (cuDSS, AmgX, cuSOLVER) behind one factor-and-solve contract",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1499"
   },
   {
@@ -10008,7 +10008,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 2/7: explicit-FEA ingestion \u2014 LS-DYNA and OpenRadioss into one structural run, and the normalisation that makes it a training set",
+   "title": "the GPU vendor structural 2/7: explicit-FEA ingestion \u2014 LS-DYNA and OpenRadioss into one structural run, and the normalisation that makes it a training set",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1500"
   },
   {
@@ -10019,7 +10019,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 3/7: GeoTransolver, the geometry-aware Transolver, clean-room, benchmarked against Transolver and MeshGraphNet",
+   "title": "the GPU vendor structural 3/7: GeoTransolver, the geometry-aware Transolver, clean-room, benchmarked against Transolver and MeshGraphNet",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1501"
   },
   {
@@ -10030,7 +10030,7 @@
    "priority": "priority: P1",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 4/7: contact pressure as a field, and MeshGraphNet vs Transolver vs GeoTransolver on the structural field benchmark",
+   "title": "the GPU vendor structural 4/7: contact pressure as a field, and MeshGraphNet vs Transolver vs GeoTransolver on the structural field benchmark",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1502"
   },
   {
@@ -10041,7 +10041,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 5/7: drop test \u2014 gravity, a floor, the sweep and its surrogate",
+   "title": "the GPU vendor structural 5/7: drop test \u2014 gravity, a floor, the sweep and its surrogate",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1503"
   },
   {
@@ -10052,7 +10052,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 6/7: NVH \u2014 modal extraction and harmonic response on the library's own FE meshes, and a surrogate on the FRF",
+   "title": "the GPU vendor structural 6/7: NVH \u2014 modal extraction and harmonic response on the library's own FE meshes, and a surrogate on the FRF",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1504"
   },
   {
@@ -10063,7 +10063,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA structural 7/7: time-varying structural visualisation \u2014 deforming points as USD time samples, each frame traceable to its solver frame",
+   "title": "the GPU vendor structural 7/7: time-varying structural visualisation \u2014 deforming points as USD time samples, each frame traceable to its solver frame",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1505"
   },
   {
@@ -10074,7 +10074,7 @@
    "priority": "priority: P2",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "NVIDIA use-case index: a verified coverage matrix \u2014 what is covered, what is in progress, what is out of scope",
+   "title": "the GPU vendor use-case index: a verified coverage matrix \u2014 what is covered, what is in progress, what is out of scope",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1506"
   },
   {
@@ -10415,7 +10415,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P0] GPU-native mesh discrete calculus and differentiable topology",
+   "title": "[the reference operator framework gap][P0] GPU-native mesh discrete calculus and differentiable topology",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1541"
   },
   {
@@ -10426,7 +10426,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P0] True domain-parallel field/mesh ShardTensor abstraction",
+   "title": "[the reference operator framework gap][P0] True domain-parallel field/mesh ShardTensor abstraction",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1542"
   },
   {
@@ -10437,7 +10437,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P0] PhysicsNeMo-scale CAE datapipes: VTK, Zarr, HDF5, meshes and GPU prefetch",
+   "title": "[the reference operator framework gap][P0] the reference operator framework-scale CAE datapipes: VTK, Zarr, HDF5, meshes and GPU prefetch",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1543"
   },
   {
@@ -10448,7 +10448,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] Diffusion physics toolkit: schedulers, samplers, preconditioners and guidance",
+   "title": "[the reference operator framework gap][P1] Diffusion physics toolkit: schedulers, samplers, preconditioners and guidance",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1544"
   },
   {
@@ -10459,7 +10459,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] Rectified flow and multi-diffusion tiled field generation",
+   "title": "[the reference operator framework gap][P1] Rectified flow and multi-diffusion tiled field generation",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1545"
   },
   {
@@ -10470,7 +10470,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] Conformal predictive intervals for spatially correlated physical fields",
+   "title": "[the reference operator framework gap][P1] Conformal predictive intervals for spatially correlated physical fields",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1546"
   },
   {
@@ -10481,7 +10481,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] LoRA / PEFT for pretrained physical neural operators and GNNs",
+   "title": "[the reference operator framework gap][P1] LoRA / PEFT for pretrained physical neural operators and GNNs",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1547"
   },
   {
@@ -10492,7 +10492,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] AeroJEPA and GLOBE exploratory geometry representations",
+   "title": "[the reference operator framework gap][P1] AeroJEPA and GLOBE exploratory geometry representations",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1548"
   },
   {
@@ -10503,7 +10503,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] DPOT and autoregressive PDE transformer with stable unrolled rollout",
+   "title": "[the reference operator framework gap][P1] DPOT and autoregressive PDE transformer with stable unrolled rollout",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1549"
   },
   {
@@ -10514,7 +10514,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] GPU model parallelism and distributed FFT for neural operators",
+   "title": "[the reference operator framework gap][P1] GPU model parallelism and distributed FFT for neural operators",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1550"
   },
   {
@@ -10525,7 +10525,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P1] Restartable simulation-in-the-loop active learning orchestration",
+   "title": "[the reference operator framework gap][P1] Restartable simulation-in-the-loop active learning orchestration",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1551"
   },
   {
@@ -10536,7 +10536,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Mesh geometry repair, remeshing, BVH and differentiable deformation parity",
+   "title": "[the reference operator framework gap][P2] Mesh geometry repair, remeshing, BVH and differentiable deformation parity",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1552"
   },
   {
@@ -10547,7 +10547,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Physics generative topology design baseline: TopoDiff parity",
+   "title": "[the reference operator framework gap][P2] Physics generative topology design baseline: TopoDiff parity",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1553"
   },
   {
@@ -10558,7 +10558,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Physics AI model lifecycle: metadata, checkpoint migration and architecture contracts",
+   "title": "[the reference operator framework gap][P2] Physics AI model lifecycle: metadata, checkpoint migration and architecture contracts",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1554"
   },
   {
@@ -10569,7 +10569,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Spatial OOD guardrails and variational GP uncertainty heads",
+   "title": "[the reference operator framework gap][P2] Spatial OOD guardrails and variational GP uncertainty heads",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1555"
   },
   {
@@ -10580,7 +10580,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Atmospheric graph and HEALPix operators compatibility track",
+   "title": "[the reference operator framework gap][P2] Atmospheric graph and HEALPix operators compatibility track",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1556"
   },
   {
@@ -10591,7 +10591,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[PhysicsNeMo gap][P2] Structured physics-native profiling and fused GPU kernel benchmark suite",
+   "title": "[the reference operator framework gap][P2] Structured physics-native profiling and fused GPU kernel benchmark suite",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1557"
   },
   {
@@ -10602,7 +10602,7 @@
    "priority": "",
    "scope": "escopo: futuro",
    "state": "open",
-   "title": "[Epic] External SciML capability gap closure: SimulAI, PhysicsNeMo, Google, Microsoft, Meta and others",
+   "title": "[Epic] External SciML capability gap closure: SimulAI, the reference operator framework, an external provider, Microsoft, Meta and others",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1558"
   },
   {
@@ -10712,7 +10712,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[External SciML][NeuralOperator][P0] Local integral/spectral hybrid neural operator kernels",
+   "title": "[External SciML][a reference operator library][P0] Local integral/spectral hybrid neural operator kernels",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1568"
   },
   {
@@ -10723,7 +10723,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[External SciML][NeuralOperator][P1] Neural operator field losses and spectral reliability diagnostics",
+   "title": "[External SciML][a reference operator library][P1] Neural operator field losses and spectral reliability diagnostics",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1569"
   },
   {
@@ -10734,7 +10734,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[External SciML][NeuralOperator][P1] Composable recurrent and U-shaped neural operator mechanisms",
+   "title": "[External SciML][a reference operator library][P1] Composable recurrent and U-shaped neural operator mechanisms",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1570"
   },
   {
@@ -10745,7 +10745,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[External SciML][DeepXDE][P1] Geometry-aware residual adaptive refinement and anchors in PINN collocation",
+   "title": "[External SciML][a reference PINN library][P1] Geometry-aware residual adaptive refinement and anchors in PINN collocation",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1571"
   },
   {
@@ -10756,7 +10756,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[External SciML][DeepXDE][P1] Integral/operator and multi-fidelity PDE constraints in PINN factory",
+   "title": "[External SciML][a reference PINN library][P1] Integral/operator and multi-fidelity PDE constraints in PINN factory",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1572"
   },
   {
@@ -14078,7 +14078,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[Runtime][P0] Hardware capability probing and explicit CPU/MPS/CUDA execution policies",
+   "title": "[Runtime][P0] Hardware capability probing and explicit CPU/MPS/GPU execution policies",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1957"
   },
   {
@@ -14122,7 +14122,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[Interoperability][P1] Optional PhysicsNeMo model and training adapter",
+   "title": "[Interoperability][P1] Optional the reference operator framework model and training adapter",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1961"
   },
   {
@@ -14254,7 +14254,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[Luminary-inspired][P0] Standardize interactive parametric field inference contract",
+   "title": "[a commercial physics-AI platform-inspired][P0] Standardize interactive parametric field inference contract",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1973"
   },
   {
@@ -14265,7 +14265,7 @@
    "priority": "",
    "scope": "escopo: 2026",
    "state": "open",
-   "title": "[Luminary-inspired][P1] Reference Physics AI demo packs with reproducible model cards",
+   "title": "[a commercial physics-AI platform-inspired][P1] Reference Physics AI demo packs with reproducible model cards",
    "url": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1974"
   },
   {

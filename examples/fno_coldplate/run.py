@@ -1,6 +1,6 @@
 """Cold plate with the library's own FNO: PINNeAPPle generates, trains and checks (#1163).
 
-The problem of ``examples/nvidia/07_omniverse_physicsnemo_coldplate``, without PhysicsNeMo:
+The problem of ``examples/nvidia/07_omniverse_physicsnemo_coldplate``, without the reference operator framework:
 - the plate is 100 mm x 100 mm, with copper inserts (k = 400 W/m/K) in an aluminium base (k = 100 W/m/K);
 - a uniform volumetric heat load, and the edges held at the coolant temperature;
 - steady conduction ``-div(k grad T) = q``, ``T = T_c`` on the edges.

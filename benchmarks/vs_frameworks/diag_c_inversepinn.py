@@ -7,11 +7,11 @@
 The baseline is the recipe the benchmark ran first, with ``weighting="adaptive"`` (InversePINN's default then).
 Variants (early stopping off in all, ``patience=None``, so each has the full budget of the other frameworks):
 * ``equalw``: the adaptive PDE weight (``100 * clamp(ema_data / ema_pde, 0.01, 100)``) replaced by a fixed weight
-  equal to the data weight (100), i.e. equal fixed weights as in DeepXDE's and Sym's runs (``weighting="equal"``,
+  equal to the data weight (100), i.e. equal fixed weights as in a reference PINN library's and Sym's runs (``weighting="equal"``,
   InversePINN's default since; the recorded runs replaced the module's ``min`` by ``lambda *a: 1.0``, the same
   arithmetic).
 * ``linear``: nu as a linear parameter instead of log space.
-* ``lrp3``: lr_params 1e-3 (the network's lr, as DeepXDE uses for its variable) instead of 1e-2.
+* ``lrp3``: lr_params 1e-3 (the network's lr, as a reference PINN library uses for its variable) instead of 1e-2.
 * ``equalw_linear_lrp3``: all three.
 This is a diagnosis, not tuning: none of these is reported as a PINNeAPPle result.
 """

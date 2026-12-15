@@ -1,5 +1,5 @@
 - `pp.viz.render` / `render_headless` now render on the GPU: `device="auto"` (the new default) takes the first
-  Cycles backend the machine exposes — Metal on Apple silicon, OptiX or CUDA on NVIDIA, HIP on AMD, oneAPI on Intel —
+  Cycles backend the machine exposes — Metal on Apple silicon, the ray-tracing backend or GPU on the GPU vendor, HIP on AMD, oneAPI on Intel —
   and falls back to the CPU when there is none, so the same script runs on a laptop and on a headless node;
   `device="cpu"`, `"gpu"` or a backend name force the choice. On an M5, the centrifugal impeller of the geometry
   library (13 744 triangles, 1600x900, 96 samples, denoised, dark stage with a floor) takes 62.3 s on the CPU and

@@ -1,9 +1,9 @@
 ---
-title: "PhysicsNeMo models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix"
+title: "the reference operator framework models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix"
 labels: [enhancement, neural-operators]
 ---
 
-**Who has it:** NVIDIA PhysicsNeMo (Apache-2.0).
+**Who has it:** the reference operator framework (Apache-2.0).
 
 **What PINNeAPPle already has:** `physicsnemo_bridge` exists; these models are not exposed.
 
@@ -11,4 +11,4 @@ labels: [enhancement, neural-operators]
 
 **Acceptance (rule D1 — independent reference):** Forward smoke test + one small training case per model.
 
-**Origin:** ledger: PhysicsNeMo
+**Origin:** ledger: the reference operator framework

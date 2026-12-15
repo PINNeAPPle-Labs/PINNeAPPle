@@ -359,7 +359,7 @@ trainer = Trainer(model, loss_fn, cfg)
 trainer.fit(train_loader)
 ```
 
-**HPC infrastructure:** supports `FSDP`, `DeepSpeed ZeRO`, `CUDA Graphs`, gradient compression (`PowerSGD`, `TopK`), SLURM scripts, and integrated profiling.
+**HPC infrastructure:** supports `FSDP`, `DeepSpeed ZeRO`, `GPU Graphs`, gradient compression (`PowerSGD`, `TopK`), SLURM scripts, and integrated profiling.
 
 ### 3.3 Inference (`predictor`)
 
@@ -488,7 +488,7 @@ best = loop.run()
 
 ## 5. `pinneapple_simulation` — Numerical Simulation and Particles
 
-**Purpose:** Generate reference data for PINN training — using built-in solvers (FDM/FEM) or bridges to external tools (OpenFOAM, FEniCS, MATLAB, etc.).
+**Purpose:** Generate reference data for PINN training — using built-in solvers (FDM/FEM) or bridges to external tools (OpenFOAM, FEniCS, a numerical-computing environment, etc.).
 
 ### 5.1 Numerical Solvers (`numerical_solvers`)
 
@@ -574,7 +574,7 @@ samples = wf.sweep({"pressure_ratio": [2.0, 3.0, 4.0]}, as_upd=True)
 
 | Bridge | Required package |
 |--------|------------------|
-| MATLAB | `matlab.engine` |
+| a numerical-computing environment | `matlab.engine` |
 | OpenModelica / FMU | `fmpy`, `OMPython` |
 | MuJoCo | `mujoco >= 4.0` (3.17 on Python 3.10) |
 | Genesis AI | `genesis-world` |

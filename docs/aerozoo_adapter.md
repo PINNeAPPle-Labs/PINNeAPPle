@@ -1,5 +1,5 @@
 # AeroZoo adapter (experimental)
-Source: NVIDIA AeroZoo v1.3, https://huggingface.co/datasets/nvidia/AeroZoo; CC BY 4.0. Preserve NOTICE and third-party attribution.
+Source: the GPU vendor AeroZoo v1.3, https://huggingface.co/datasets/nvidia/AeroZoo; CC BY 4.0. Preserve NOTICE and third-party attribution.
 Use Python 3.12+ with `pip install 'nvidia-physicsnemo>=2.1.0' 'huggingface_hub>=1.7.1'`.
 Resolve the v1.3 release to an immutable Hugging Face commit SHA before running.
 ```python

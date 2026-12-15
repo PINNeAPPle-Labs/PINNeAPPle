@@ -10,6 +10,6 @@
   every refinement). `external_solvers.fenics.solve_and_package` -- which imported `FEniCSBridge`, a class that never
   existed, and called it with keyword arguments it does not take -- now translates `FEniCSConfig` into the problem spec
   the bridge reads (`problem_spec()`), packages the fields with their points and raises `FEniCSUnavailable` with the
-  install command when FEniCS is missing; the strict `xfail` that recorded the bug is now a passing test. COMSOL is
+  install command when FEniCS is missing; the strict `xfail` that recorded the bug is now a passing test. a commercial multiphysics platform is
   declared out of scope in the contract, in the code and in `docs/guides/external_solver_contract.md`: no
   implementation exists here and one that cannot be licensed and exercised would only move the failure into the run.

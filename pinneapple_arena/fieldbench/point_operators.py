@@ -1,6 +1,6 @@
 """Operator-family rows of a field benchmark: the architectures that are not "attention over a point set".
 
-``models.py`` brings the point operators and ``external.py`` the PhysicsNeMo ones. This module adds the three families
+``models.py`` brings the point operators and ``external.py`` the reference operator framework ones. This module adds the three families
 a field-surrogate study is normally asked about and that were missing from the table — the spectral operator (FNO), the
 Galerkin/kernel operator (GNO) and the branch/trunk operator (DeepONet) — plus the row of this repository's geometry
 token operator, which is the one the study is about.

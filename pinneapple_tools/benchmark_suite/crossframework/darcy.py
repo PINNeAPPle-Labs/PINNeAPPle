@@ -1,6 +1,6 @@
 """Track B of the cross-framework benchmark: the Darcy data, its normalisation and the one training loop.
 
-The three FNO implementations (PINNeAPPle, PhysicsNeMo, neuraloperator) are trained by the same loop on the same
+The three FNO implementations (PINNeAPPle, the reference operator framework, a reference operator library) are trained by the same loop on the same
 data in the same order, so the comparison measures the model implementations and their speed, not three different
 trainers. Protocol (``benchmarks/vs_frameworks/PROTOCOL.md``, track B):
 

@@ -849,7 +849,7 @@ def _evaluate_batch(
 
     # Mirrors BenchmarkTaskBase.evaluate()'s capture point for pointwise
     # models — lets tasks that want a real-vs-predicted sample for plots
-    # (e.g. BiaML's BiaMLProblemTask) get one here too, keeping any
+    # (e.g. a legacy internal project's BiaMLProblemTask) get one here too, keeping any
     # per-result capture list in the same order/cardinality regardless of
     # which path (pointwise vs batch) produced each successful result.
     if hasattr(task, "on_batch_evaluated"):

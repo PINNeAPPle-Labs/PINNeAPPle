@@ -23,6 +23,7 @@ Only geometry is bound here. A file format reader (STEP, DXF, STL) is bound as i
 claiming one before it round-trips is how a library ends up with an importer nobody can trust.
 The current state per format is in ``docs/program/status.json`` (phase 03).
 """
+
 from __future__ import annotations
 
 import importlib

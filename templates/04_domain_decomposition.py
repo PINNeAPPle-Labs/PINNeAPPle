@@ -1,6 +1,6 @@
 """04_domain_decomposition.py — domain-decomposition PINN (``DomainDecompositionPINN``).
 
-(The model was called ``DoMINO`` until #562; that is NVIDIA's 3-D operator, not this PINN.)
+(The model was called ``DoMINO`` until #562; that is the GPU vendor's 3-D operator, not this PINN.)
 
 Demonstrates:
 - Splitting a 2D domain into overlapping subdomains with DomainDecompositionPINN.partition

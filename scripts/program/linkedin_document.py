@@ -37,35 +37,59 @@ ORANGE_DEEP = "#a23a00"
 #: ``(template id, chapter title, block index, the sentence that earns the chapter)``. The block index picks which
 #: example a chapter shows; the templates carry more than one.
 CHAPTERS: list[tuple[str, str, int, str]] = [
-    ("12", "Train a surrogate model",
-     0, "One doorway to every registered architecture: build, train, predict, evaluate, save, load, export. You do "
-        "not learn each family's convention to get one, and a model that cannot take your data is refused before it "
-        "is built."),
-    ("07", "Run a simulation, and read what it wrote",
-     1, "OpenFOAM, CalculiX and FEniCSx behind one contract of six methods, with the fields coming back in one schema "
-        "and provenance naming the backend. A solver that is not installed reports blocked in the probe's own words."),
-    ("20", "Put an uncertainty on the prediction",
-     2, "A model someone else trained — no dataset, no wrapper, no record — behind the same framework: conformal "
-        "intervals, coverage measured, and a verdict that refuses when the lower bound is under the level asked for."),
-    ("18", "Use VeriPhysics to decide whether to trust it",
-     0, "Verification, validation and application acceptance, stage by stage, each stage reporting what it could and "
-        "could not decide. A check that did not run is NOT RUN, never a pass."),
-    ("03", "Generate CAD",
-     0, "A parametric drawing with its own drawing check: contours closed end to end, dimensions compared with the "
-        "distance they annotate, and a STEP round trip that must measure the same."),
+    ("03", "Start with the geometry",
+     0, "A parametric drawing that checks itself: contours closed end to end, dimensions compared with the distance "
+        "they annotate, and a STEP round trip that must measure the same."),
     ("03", "Read a drawing that arrived from somewhere else",
-     1, "The same check run the other way: a DXF arrives with a contour that never closes and the answer names the "
-        "entity, instead of a mesher failing an hour later."),
-    ("04", "Build a mesh, and read one back",
+     1, "The same check the other way round: the DXF arrives with a contour that never closes and the answer names "
+        "the entity, instead of a mesher failing an hour later."),
+    ("04", "Mesh it, and read the mesh back",
      0, "The container and gmsh behind one name, with quality and conversion between formats, so a case does not "
         "depend on which mesher the machine happens to have."),
-    ("25", "Create a digital twin",
+    ("07", "Run the case, and read what the solver wrote",
+     1, "OpenFOAM, CalculiX and FEniCSx behind one contract of six methods, with the fields coming back in one "
+        "schema and provenance naming the backend. A solver that is not installed reports blocked, never a run."),
+    ("12", "Train the surrogate on that data",
+     0, "One doorway to every registered architecture: build, train, predict, evaluate, save, load, export — the "
+        "same six verbs whether the model is a Fourier operator or a graph network, and a refusal when the model "
+        "cannot take your data."),
+    ("20", "Put an uncertainty on the prediction",
+     2, "A model someone else trained — no dataset, no wrapper, no record — behind the same framework: conformal "
+        "intervals, coverage measured, and a verdict that refuses when the lower bound is under the level asked."),
+    ("18", "Verify before you sign",
+     0, "Verification, validation and application acceptance, stage by stage, each stage reporting what it could and "
+        "could not decide. A check that did not run is NOT RUN, never a pass."),
+    ("25", "Keep it alive as a digital twin",
      0, "The state, the prediction and the assimilation in one object: observations arrive, the state moves, and the "
         "history it keeps is what the next step reads."),
-    ("29", "Send the result to Blender, or to a browser",
-     0, "Two ways out of the library into a viewer — a Blender scene and a self-contained Three.js page — carrying "
-        "the field and the palette, so a figure is a file someone else can open rather than a screenshot."),
+    ("40", "Put it behind a boundary, then deploy it",
+     0, "A request is checked against the fields, their units and the fitted envelope, and comes back as one of four "
+        "outcomes — answered, fallback to the solver, abstained, rejected. A wrong unit is refused, never converted "
+        "quietly, and an abstention cannot carry a number."),
+    ("29", "Show the result: Blender, a browser, or Unity",
+     0, "Ways out of the library into a viewer — a Blender scene, a self-contained Three.js page and a Unity project "
+        "— carrying the field and the palette, so a figure is a file someone else can open rather than a screenshot."),
 ]
+
+
+#: Which figure goes with which chapter when the two orders differ: the deployment log is figure 10 and the Unity
+#: export is figure 9, and the deployment chapter comes first.
+FIGURE_ORDER = {9: "10", 10: "09"}
+
+#: What each figure is, said in one line under it. The figure is drawn by ``walkthrough_figures`` from an object the
+#: library returned; the caption says which object.
+CAPTIONS = {
+    "01": "The plate as the geometry API left it: two surfaces, coloured by the field they carry.",
+    "02": "check_dxf reading a drawing that arrived with a gap: the contour and the verdict are the library's.",
+    "03": "The mesh the mesh API built: every cell, coloured by the area it measured, with the quality report.",
+    "04": "What the run wrote: the temperature field after the solve and its centreline, read back from the result.",
+    "05": "A surrogate trained here: the loss `train` reported per epoch, and what it predicts against the target.",
+    "06": "A conformal interval on a model this package did not train, with the coverage it delivered.",
+    "07": "VeriPhysics on an external model: one row per check, in the status it returned.",
+    "08": "A twin assimilating: prediction, observations, correction — the history it keeps.",
+    "09": "The Unity export's own log, captured while it ran.",
+    "10": "The serving boundary's own log: answered, fallback, rejected, abstained.",
+}
 
 
 def chapter_source(phase_id: str) -> dict:
@@ -101,16 +125,19 @@ def _prose(text: str) -> str:
 
 
 def render(out: Path) -> Path:
+    import tempfile
+
     from reportlab.lib import colors
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import cm
     from reportlab.platypus import HRFlowable, Paragraph, Spacer, Table, TableStyle
+    from walkthrough_figures import build as build_figures
 
     from pinneapple_tools.reporting.paperkit import Paper
 
     paper = Paper(
-        title="PINNeAPPle — nine things it does, with the code",
-        subtitle="Surrogates, simulation, uncertainty, verification, CAD, meshing, digital twins, visualisation",
+        title="PINNeAPPle — a guide to start",
+        subtitle="From a drawing to a digital twin: nine steps, each with the code that runs it",
         authors="PINNeAPPle Labs",
         report_id="PINNEAPPLE-WALKTHROUGH",
         footer="PINNeAPPle Labs · pinneapple-labs.github.io",
@@ -148,6 +175,9 @@ def render(out: Path) -> Path:
     paper.story[0:6] = masthead()
 
     # code sits on the site's paper colour, with a hairline rule, so a long block reads as one object
+    paper.S["code"].fontName = "Courier"   # a standard font: no subsetting, renders everywhere the PDF is opened
+    paper.S["code"].fontSize = 8.4
+    paper.S["code"].leading = 10.6
     paper.S["code"].backColor = colors.HexColor(PAPER)
     paper.S["code"].borderColor = colors.HexColor("#dcdcdc")
     paper.S["code"].borderWidth = 0.4
@@ -159,10 +189,12 @@ def render(out: Path) -> Path:
                                       spaceBefore=before, spaceAfter=after))
 
     paper.abstract(
-        "Nine things the library does today, each with the code that does it and the output that code prints on this "
-        "machine. Every block is executed by <b>scripts/program/usage_check.py</b> before it is allowed into a "
-        "template, so what follows is measured rather than illustrated. The full reference — 44 use cases — is the "
-        "README of <b>docs/program/usage/</b>."
+        "A guide to start: ten steps from a drawing to a digital twin, in the order a case actually goes — geometry, "
+        "mesh, the solver's output, the surrogate, its uncertainty, the verification, the twin, the boundary in front "
+        "of it and the viewer at the end. Every block is executed by <b>scripts/program/usage_check.py</b> before it "
+        "is allowed into a template, and every figure is drawn from an object the library returned, so what follows "
+        "is measured rather than illustrated. The full reference — 44 use cases — is the README of "
+        "<b>docs/program/usage/</b>."
     )
 
     paper.story.append(Paragraph("What this is", paper.S["h1"]))   # unnumbered: the chapters start at one
@@ -182,27 +214,33 @@ def render(out: Path) -> Path:
         [["#", "Chapter", "What it answers"]]
         + [[str(i), title, phase["summary"]] for i, (phase_id, title, _, _) in
            enumerate(CHAPTERS, start=1) for phase in [chapter_source(phase_id)]],
-        caption="The nine chapters",
+        caption="The path: ten steps, in the order a case goes",
         col_widths_cm=[0.9, 6.0, 9.1],
     )
+
+    figures = build_figures(Path(tempfile.mkdtemp()) / "figures")
 
     for number, (phase_id, title, block_index, hook) in enumerate(CHAPTERS, start=1):
         phase = chapter_source(phase_id)
         pairs = blocks_with_output(phase_id)
         code, printed = pairs[min(block_index, len(pairs) - 1)]
-        paper.pagebreak()
-        rule(orange if number % 2 == 0 else blue, thickness=2.2, before=0, after=10)
+        # no forced page break: a chapter that is shorter than a page would leave the rest of it blank, and this is
+        # read as a document, not as slides. The coloured rule and the eyebrow are the break.
+        rule(orange if number % 2 == 0 else blue, thickness=2.2, before=16, after=10)
         paper.story.append(Paragraph(
             f'<font color="{ORANGE if number % 2 == 0 else BLUE}"><b>CHAPTER {paper.n_sec + 1}</b></font>',
             ParagraphStyle("eyebrow", parent=paper.S["cap"], fontSize=8.5, spaceBefore=0, spaceAfter=2)))
         paper.section(title)
         paper.p(f"<b>{hook}</b>")
+        figure = figures.get(FIGURE_ORDER.get(number, f"{number:02d}"))
+        if figure is not None:
+            paper.figure(str(figure), CAPTIONS.get(FIGURE_ORDER.get(number, f"{number:02d}"), ""), width_cm=15.8)
         paper.code(wrap_code(code))
         Spacer(1, 0.2 * cm)
         rule(muted, thickness=0.6, before=2, after=6)
         paper.p(f"<b>What it printed.</b> {markdown_to_markup(printed) or 'the block runs without output.'}")
         if phase["lives"]:
-            paper.bullets([markdown_to_markup(line) for line in phase["lives"]][:3])
+            paper.bullets([markdown_to_markup(line) for line in phase["lives"]][:2])
 
     paper.pagebreak()
     rule(blue, thickness=2.2, before=0, after=10)

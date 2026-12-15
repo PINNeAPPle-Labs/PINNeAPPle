@@ -45,7 +45,7 @@ from .view_cache import cached_view, prune_views, save_view, view_paths
 
 __all__ = ["Scene", "Surface", "Lines", "Slice", "MATERIALS", "read_stl", "read_obj", "scalar_of", "JET", "jet",
            "magma", "CMAPS", "stops", "colorbar", "render", "render_headless", "blender_executable",
-           "web_viewer", "serve", "export_unreal", "cinematic_page",
+           "web_viewer", "serve", "export_unreal", "export_unity", "cinematic_page",
            "web_viewer", "serve", "turntable", "headless", "figure_caption",
            "web_viewer", "serve", "turntable", "headless",
            "LIGHTING_PRESETS", "LightingPreset", "Dashboard", "field_view", "FieldView", "VIEW_MAX_FACES",
@@ -202,6 +202,12 @@ def serve(*a, **kw):
 def export_unreal(*a, **kw):
     """A folder Unreal Engine imports, the field as vertex colours; see :func:`.unreal.export_unreal`."""
     from .unreal import export_unreal as _u
+    return _u(*a, **kw)
+
+
+def export_unity(*a, **kw):
+    """A Unity project that opens on the result, the field as vertex colours; see :func:`.unity.export_unity`."""
+    from .unity import export_unity as _u
     return _u(*a, **kw)
 
 

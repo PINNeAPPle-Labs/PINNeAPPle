@@ -4,7 +4,7 @@ A usage guide for the whole library: one case per page, the code that uses it, t
 where the code lives. Every Python block here was **executed** before it was written down — the checker in
 `scripts/program/usage_check.py` runs all of them and fails when the code moves and the documentation does not.
 
-44 use cases · 77 blocks run on this machine · none declares software this machine does not have
+44 use cases · 78 blocks run on this machine · none declares software this machine does not have
 
 The templates are the source: one file per phase in this directory. This README and the PDF are both built
 from them, so an edit to a template reaches all three.
@@ -1978,6 +1978,26 @@ if shutil.which("blender"):                        # the second half of the brid
     print(blend.name, blend.stat().st_size > 10_000)
 else:
     print("blender is not on PATH here: build_scene() is the step this machine cannot run")
+```
+
+```python
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from pinneapple_tools.visualization.studio import Scene, export_unity
+
+grid = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], float)
+scene = Scene.from_arrays(grid, np.array([[0, 1, 2], [0, 2, 3]]), name="plate")
+scene.surfaces[0].fields["PRESSURE"] = np.array([0.0, 250.0, 500.0, 750.0])
+scene.labels["PRESSURE"] = "wall pressure (Pa)"
+
+folder = Path(tempfile.mkdtemp()) / "unity"
+export_unity(scene, str(folder), field="PRESSURE")
+for path in sorted(folder.rglob("*")):
+    if path.is_file():
+        print(path.relative_to(folder))
 ```
 
 **What to expect.** `True` for the page (three.js and the `pressure` payload are in it), then `True 144 [[0.0, 1.0, 2.0]]` — the file's vertex count is the plate's and its three spans are the plate's 2 x 1 x 0, which is what a degenerate export would fail — and `['plate']` from reading the GLB back.

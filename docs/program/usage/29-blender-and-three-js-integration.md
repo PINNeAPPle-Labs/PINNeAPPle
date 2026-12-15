@@ -125,6 +125,51 @@ then, Blender 5.2 being on `PATH` here, `scene.blend True` — a real `.blend` o
 without Blender the same call raises `FileNotFoundError` naming the executable, and the branch above prints
 `blender is not on PATH here: build_scene() is the step this machine cannot run`.
 
+## The third viewer: a Unity project
+
+Blender and the browser both open a file. Unity opens a *project*, so the exporter writes one: an `Assets/` tree with
+the mesh, the numbers and a menu item, the package manifest that lets Unity read a `.glb`, and the project version it
+was written for.
+
+```python
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from pinneapple_tools.visualization.studio import Scene, export_unity
+
+grid = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], float)
+scene = Scene.from_arrays(grid, np.array([[0, 1, 2], [0, 2, 3]]), name="plate")
+scene.surfaces[0].fields["PRESSURE"] = np.array([0.0, 250.0, 500.0, 750.0])
+scene.labels["PRESSURE"] = "wall pressure (Pa)"
+
+folder = Path(tempfile.mkdtemp()) / "unity"
+export_unity(scene, str(folder), field="PRESSURE")
+for path in sorted(folder.rglob("*")):
+    if path.is_file():
+        print(path.relative_to(folder))
+```
+
+**What to expect.**
+
+```
+Assets/PINNeAPPle/Editor/PINNeAPPleImporter.cs
+Assets/PINNeAPPle/PINNeAPPleField.shader
+Assets/PINNeAPPle/field.json
+Assets/PINNeAPPle/geometry.glb
+Assets/PINNeAPPle/manifest.json
+Packages/manifest.json
+ProjectSettings/ProjectVersion.txt
+README.md
+```
+
+Open the folder with *Open Project* and pick `PINNeAPPle/Import field scene`: the mesh arrives, `field.json` paints
+the vertex colours through the same colormap the report and the Blender render use, the material is created beside the
+assets and the scene view frames the result. The `.cs` compiles only inside a Unity install, so it is **not run by
+this repository's tests** — the export half is (`tests/test_studio_unity.py`), and the test holds the script to the
+file names and payload keys it reads rather than to a compile this machine cannot do.
+
 ## Where it lives
 
 - `pinneapple_tools/visualization/studio/web.py` — `web_viewer(..., single_file=True)`, the one-page Three.js

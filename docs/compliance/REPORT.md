@@ -82,7 +82,9 @@ and transitive) and 252 dependency relationships; the CycloneDX document has 72 
 dependency graph. Both validate against `spdx-tools` (0 messages) and `cyclonedx-python-lib` (no errors). The 58
 declared dependencies the recording environment did not have are named in the completeness block, not invented; 54
 of them now carry a licence read from their PyPI release metadata, marked `source: pypi`.
-The Studio's inventory now emits SPDX as well as CycloneDX; its SPDX document validates with 0 messages.
+The Studio's inventory now emits SPDX as well as CycloneDX; its SPDX document validates with 0 messages. The
+PINNeAPPle-CFD SBOM (118 packages) has no `NOASSERTION` left: `casadi` is LGPL-3.0-only, `embreex` BSD-2-Clause and
+`vhacdx` MIT, read from their installed licence files rather than guessed.
 
 ### 2.5 Ecosystem (F8)
 

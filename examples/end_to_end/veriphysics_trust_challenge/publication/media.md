@@ -18,6 +18,9 @@ Every background in every cut is a file that `05_visuals.py` wrote: a 3-D still 
 B or of model C, or a figure whose numbers came from the checks. The streamlines are trajectories of a **steady**
 solution and the caption says so; no particle animation pretends to be a time series of a field that has none.
 
+Scenes built on a figure put it in a panel on the right and set the type on a quiet ground on the left: a check matrix
+laid edge to edge under a sentence puts its own numbers on top of the words reading them.
+
 ## Stills (`results/stills/`)
 
 | file | view | source |

@@ -81,6 +81,46 @@ def _scrim(img: Image.Image, side: str = "left", strength: float = 0.82) -> Imag
     return Image.fromarray(out.astype(np.uint8), "RGB")
 
 
+def _panel(img: Image.Image, side: str = "left", alpha: float = 0.62) -> Image.Image:
+    """A translucent panel under the type, for backgrounds that are dense (a figure is not a photograph).
+
+    A gradient alone is enough over a dark render; over a plot with a bright colour field the type needs its own
+    ground, or the numbers of the figure show through the sentence that is reading them.
+    """
+    W, H = img.size
+    w = int(W * (0.52 if side == "left" else 0.46))
+    x0 = 0 if side == "left" else W - w
+    box = (x0, int(H * 0.40), x0 + w, int(H * 0.96))
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.rectangle(box, fill=(int(GROUND[0]), int(GROUND[1]), int(GROUND[2]), int(255 * alpha)))
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+def _inset(img: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Put a dense figure on one side as a clean inset instead of using it as wallpaper.
+
+    A plot full of numbers is not a photograph: laid edge to edge under type, the numbers of the figure and the words
+    of the sentence land on top of each other. The figure keeps the right (or left) of the frame at full contrast and
+    the type gets a quiet ground that still carries a ghost of it.
+    """
+    from PIL import ImageFilter
+
+    W, H = size
+    ground = Image.eval(img.filter(ImageFilter.GaussianBlur(W * 0.012)), lambda v: int(v * 0.16))
+    d = ImageDraw.Draw(ground)
+    x0, x1 = int(W * 0.50), int(W * 0.985)
+    y0, y1 = int(H * 0.10), int(H * 0.90)
+    box_w, box_h = x1 - x0, y1 - y0
+    scale = min(box_w / img.width, box_h / img.height)
+    panel_img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))), Image.LANCZOS)
+    px = x0 + (box_w - panel_img.width) // 2
+    py = y0 + (box_h - panel_img.height) // 2
+    ground.paste(panel_img, (px, py))
+    d.rectangle((px - 2, py - 2, px + panel_img.width + 1, py + panel_img.height + 1), outline=(38, 48, 64), width=2)
+    return ground
+
+
 def frame(sc: Scene, size: tuple[int, int], t: float) -> Image.Image:
     """Render one frame of a scene at time ``t`` in [0, 1] (the zoom makes the still move)."""
     W, H = size
@@ -88,7 +128,12 @@ def frame(sc: Scene, size: tuple[int, int], t: float) -> Image.Image:
         base = Image.open(sc.background).convert("RGB")
         z = sc.zoom[0] + (sc.zoom[1] - sc.zoom[0]) * t
         img = _fit(base, size, z, (0.5, 0.45))
-        img = _scrim(img, "left" if sc.align == "left" else "right")
+        side = "left" if sc.align == "left" else "right"
+        dense = os.path.basename(os.path.dirname(sc.background)) in ("figures",)
+        if dense:
+            img = _inset(img, size)          # the type is set on the left, so the figure keeps the right
+        else:
+            img = _scrim(img, side)
     else:
         img = _gradient(size)
     d = ImageDraw.Draw(img)

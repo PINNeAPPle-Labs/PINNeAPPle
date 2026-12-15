@@ -11,7 +11,7 @@ Implementation:
 | Script | What it checks | Data |
 |---|---|---|
 | `01_synthetic_diffusion.py` | MGN learns heat diffusion on random Delaunay meshes and beats the "frozen state" baseline in rollout on unseen meshes | generated on the fly |
-| `02_cylinder_flow_deepmind.py` | Transient flow around a cylinder (DeepMind `cylinder_flow`, Pfaff et al. 2021), on a reduced budget | download of a TFRecord prefix |
+| `02_cylinder_flow_deepmind.py` | Transient flow around a cylinder (an external research lab `cylinder_flow`, Pfaff et al. 2021), on a reduced budget | download of a TFRecord prefix |
 
 `tests/test_mesh_dynamics_mgn.py` runs a reduced `01_synthetic_diffusion.run(...)`, which takes about 12 s and
 checks that MGN beats the baseline. It also tests the TFRecord reader of `_common.py` on a file the test writes.
@@ -38,7 +38,7 @@ converge in 1000 steps (normalized loss about 5) and was stopped.
 
 | Package | Needed by |
 |---|---|
-| `tfrecord` (`pip install tfrecord`) | `02_cylinder_flow_deepmind.py`, `physicsnemo_parity/vortex_shedding_mgn.py`, `physicsnemo_parity/lagrangian_mgn.py` (DeepMind TFRecords) |
+| `tfrecord` (`pip install tfrecord`) | `02_cylinder_flow_deepmind.py`, `physicsnemo_parity/vortex_shedding_mgn.py`, `physicsnemo_parity/lagrangian_mgn.py` (an external research lab TFRecords) |
 | `pyvista` (`pip install "pinneapple[pyvista]"`) | `physicsnemo_parity/stokes_mgn.py` (`.vtp` meshes) |
 | `scipy` | `01_synthetic_diffusion.py` (Delaunay meshes) |
 
@@ -57,15 +57,15 @@ Downloads (`_data/`) and logs (`_out/*.log`) are in `.gitignore`.
   airfoil, flag, deforming_plate. Code and data: github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets
 - Sanchez-Gonzalez et al., ICML 2020, *Learning to Simulate Complex Physics with Graph Networks* (arXiv 2002.09405):
   Water/Sand/Goop (the basis of `lagrangian_mgn`).
-- PhysicsNeMo examples (`examples/cfd/{vortex_shedding_mgn,stokes_mgn,lagrangian_mgn}`).
+- the reference operator framework examples (`examples/cfd/{vortex_shedding_mgn,stokes_mgn,lagrangian_mgn}`).
 
-## Parity scripts with PhysicsNeMo (written, **not run**): `physicsnemo_parity/`
+## Parity scripts with the reference operator framework (written, **not run**): `physicsnemo_parity/`
 
-| PhysicsNeMo | PINNeAPPle | Dataset |
+| the reference operator framework | PINNeAPPle | Dataset |
 |---|---|---|
-| `vortex_shedding_mgn` | `vortex_shedding_mgn.py` | full DeepMind cylinder_flow (13.6 GB) |
+| `vortex_shedding_mgn` | `vortex_shedding_mgn.py` | full an external research lab cylinder_flow (13.6 GB) |
 | `stokes_mgn` | `stokes_mgn.py` | NGC `physicsnemo_datasets_stokes_flow` (FEniCS, .vtp) |
-| `lagrangian_mgn` | `lagrangian_mgn.py` | DeepMind Learning-to-Simulate (Water etc.) |
+| `lagrangian_mgn` | `lagrangian_mgn.py` | an external research lab Learning-to-Simulate (Water etc.) |
 
 Out of scope:
 - `vortex_shedding_mesh_reduced`: the reduced model with a transformer;
@@ -74,7 +74,7 @@ Out of scope:
 `examples/vs_physicsnemo/06_combined_meshgraphnet_valid` also trains PINNeAPPle's `MeshGraphNet`. The example runs
 the whole chain: MGN on an airfoil mesh, then physical checks, then TorchScript/ONNX export.
 
-## CANTO (NVIDIA, arXiv 2609.36806)
+## CANTO (the GPU vendor, arXiv 2609.36806)
 
 CANTO is a *CAD-native* transformer operator:
 - **Input:** it tokenizes NURBS patches (control points, weights, knots).

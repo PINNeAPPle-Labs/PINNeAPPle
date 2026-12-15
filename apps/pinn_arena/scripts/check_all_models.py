@@ -159,7 +159,7 @@ def test_architecture(
             result["duration_s"] = round(time.perf_counter() - t0, 2)
             return result
 
-        # ── 2. Warmup forward (triggers lazy init for Noether wrappers) ───────
+        # ── 2. Warmup forward (triggers lazy init for the imported operator framework wrappers) ───────
         model_dev = model.to(device) if hasattr(model, "to") else model
         with torch.no_grad():
             try:

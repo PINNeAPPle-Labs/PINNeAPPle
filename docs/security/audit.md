@@ -23,7 +23,7 @@ requests, read from the code (summarised below), plus the tools in the next sect
 | trivy 0.69 image | base images | `python:3.11-slim`: 0 critical, 46 high (2 with a fix); `caddy:2`: 0 critical, 4 high; **`caddy:2.8.4-alpine` (Playground): 7 critical, 86 high**, 92 % fixable |
 
 Not run here: Trivy on the built app images. `download.pytorch.org` (the CPU torch wheel every app image installs)
-is blocked from this environment and the CUDA wheel from PyPI exceeded the disk; the base images and the resolved
+is blocked from this environment and the GPU wheel from PyPI exceeded the disk; the base images and the resolved
 Python dependencies were scanned instead, and the `Security` workflow's weekly `image` job builds and scans one app
 image in CI.
 

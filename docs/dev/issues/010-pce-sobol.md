@@ -3,7 +3,7 @@ title: "Polynomial chaos expansion + Sobol indices for UQ and sensitivity"
 labels: [enhancement, uq]
 ---
 
-**Who has it:** optiSLang, COMSOL Uncertainty Quantification Module.
+**Who has it:** optiSLang, a commercial multiphysics platform Uncertainty Quantification Module.
 
 **What PINNeAPPle already has:** Conformal / ensemble / MC-dropout; no PCE.
 

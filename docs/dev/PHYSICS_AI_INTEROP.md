@@ -301,18 +301,18 @@ the VeriPhysics evidence ledger.
   without fine-tuning is not** — it is fast and it destroys the answer, and the report says so instead of the
   module only offering the fast half. int8 wins on *batched* inference and loses on a single row (batch 1 measured
   0.90x), so the report records the batch it measured and puts the single-row numbers in `details`: a "3x faster"
-  claim with the batch hidden is what this module exists to prevent. TensorRT is not executed — there is no NVIDIA
+  claim with the batch hidden is what this module exists to prevent. an inference runtime is not executed — there is no the GPU vendor
   GPU here — and `tensorrt_status()` says that in the report rather than leaving a gap.
 
-## 8. PhysicsNeMo bridge (INT-014) — the dictionary, not the package
+## 8. the reference operator framework bridge (INT-014) — the dictionary, not the package
 
-PhysicsNeMo's datapipes yield a plain dictionary of named tensors (`yield {"permeability": ..., "darcy": ...}`,
+the reference operator framework's datapipes yield a plain dictionary of named tensors (`yield {"permeability": ..., "darcy": ...}`,
 read from its own `Darcy2D` datapipe), so `pinneapple_data.schema.physicsnemo.to_dict(bundle)` returns exactly that,
 one key per field plus `pos` when coordinates are wanted, and `from_dict` goes back. `BundleDictDataset` is the
 iterable a loop consumes (torch tensors when torch is installed).
 
 `to_physicsnemo_dataset` returns a real `Datapipe` subclass **when the package is installed** and raises an
-`ImportError` naming `nvidia-physicsnemo` when it is not. PhysicsNeMo is a multi-gigabyte CUDA-first dependency; this
+`ImportError` naming `nvidia-physicsnemo` when it is not. the reference operator framework is a multi-gigabyte GPU-first dependency; this
 repository converts the data and tests the conversion, and does not claim to have run a training loop it did not run.
 
 ## 9. Engineering API (INT-006, INT-012) — catalogue, schema, capability records, telemetry
@@ -428,16 +428,16 @@ found because both implementations had it. After the fix both backends land on t
 | INT-005 | VeriPhysics integration gates | **done** — `schema.gates` (data) + `pinneapple_veriphysics.surrogate_gates` (model) |
 | INT-006 | Capability registry sync | **done** — one record per catalogued dataset, never above `tested` |
 | INT-007 | Benchmark harness | **done** — `pinneapple_arena.bundle_bench` |
-| INT-008 | NeuralOperator adapter | **done for the data side** — `datasets.operator`; the FNO itself is the arena's |
+| INT-008 | a reference operator library adapter | **done for the data side** — `datasets.operator`; the FNO itself is the arena's |
 | INT-009 | Geometry → graph pipeline | **done** — `pinneapple_data.graph`; FlowBench, read here, turned out to be structured grids (its "triangulated domains" were a wrong note in the catalogue, now corrected), so the graph adapters cover everything the archives publish |
 | INT-010 | UQ + design optimisation | **done** — `bundle_uq.seed_ensemble`, `bundle_uq.design_optimize` |
 | INT-011 | Scientific visualisation adapters | **done** — `schema.view` (PyVista, VTU, PVD) |
 | INT-012 | Digital twin telemetry bridge | **done** — telemetry routes in the API, bundles through the same storage path |
 | INT-013 | ONNX serving benchmarks | **done** — three export attempts; an FNO's complex tensors are served from the real-arithmetic copy of its spectral layers (agreement 3e-08) |
-| INT-014 | PhysicsNeMo training bridge | **done for the data contract** — `schema.physicsnemo`; the package itself is not installed here |
+| INT-014 | the reference operator framework training bridge | **done for the data contract** — `schema.physicsnemo`; the package itself is not installed here |
 | INT-015 | Native execution backends | **done for C** — `pinneapple_core.native`: a versioned C ABI, ctypes loader, three kernels in C and NumPy, agreement at machine epsilon, 3-93x measured; Rust and Fortran speak the same header and are not built here |
 
-What is *not* done, said plainly: no pretrained PhysicsNeMo model runs in this repository, the ONNX runtime leg is
+What is *not* done, said plainly: no pretrained the reference operator framework model runs in this repository, the ONNX runtime leg is
 measured only where `onnxruntime` is installed, an FNO is served from the real-arithmetic copy of its spectral layers
 rather than from its own FFT graph (same outputs, fixed input size), and none of the imported archives is
 redistributed — the adapters read them where they live.
@@ -467,8 +467,8 @@ algebra are the next candidates, and each one moves the same way.
 - Li et al. (2021), *Fourier Neural Operator for Parametric Partial Differential Equations*, ICLR — the family used
   in the harness.
 - HDF5 file driver `fileobj`: <https://docs.h5py.org/en/stable/high/file.html>.
-- Krumbiegel et al. (2024), *PhysicsNeMo* (formerly Modulus), NVIDIA — the datapipe contract the bridge follows:
-  <https://github.com/NVIDIA/physicsnemo>.
+- Krumbiegel et al. (2024), *the reference operator framework* (formerly the reference operator framework), the GPU vendor — the datapipe contract the bridge follows:
+  <https://github.com/the GPU vendor/physicsnemo>.
 - PyVista and the VTK XML formats (`UnstructuredGrid`, `.vtu`, `.pvd`): <https://docs.pyvista.org>.
 - ONNX export of PyTorch models and the opset operator list: <https://pytorch.org/docs/stable/onnx.html>.
 - PyTorch Geometric `Data`, the object `to_torch_geometric` produces: <https://pytorch-geometric.readthedocs.io>.

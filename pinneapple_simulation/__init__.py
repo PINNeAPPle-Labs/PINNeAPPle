@@ -19,7 +19,7 @@ particle_dynamics  (was pinneapple_dynamics)
     PyTorch for autograd compatibility.
 
 external_solvers   (was pinneapple_integrations)
-    External tool bridges: OpenFOAM case staging & field extraction, MATLAB
+    External tool bridges: OpenFOAM case staging & field extraction, a numerical-computing environment
     engine wrapper, Modelica / FMU simulation (via fmpy / OMPython), FEniCS
     workflow. All optional — graceful degradation when tool not installed.
 

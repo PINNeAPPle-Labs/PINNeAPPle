@@ -1,15 +1,15 @@
-"""MATLAB integration for PINNeAPPle.
+"""a numerical-computing environment integration for PINNeAPPle.
 
 Two execution modes:
-  MATLABEngine  — direct in-process calls via the MATLAB Engine for Python API.
-                  Fastest; requires a licensed MATLAB installation.
+  MATLABEngine  — direct in-process calls via a numerical-computing environment Engine for Python API.
+                  Fastest; requires a licensed a numerical-computing environment installation.
   runner        — subprocess-based execution via ``matlab -batch``.
                   Works in environments without the Engine API; uses .mat files
                   for data exchange.
 
 Common utilities:
   mat_io        — load/save .mat files (scipy-based)
-  mat_to_upd    — convert MATLAB solver output to a UPD PhysicalSample
+  mat_to_upd    — convert a numerical-computing environment solver output to a UPD PhysicalSample
 """
 from .engine import MATLABEngine
 from .runner import run_matlab_script, run_matlab_function

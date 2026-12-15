@@ -27,7 +27,7 @@ Page numbers are the PDF's printed page numbers.
 - Linear problems: one linear least-squares solve. Non-linear problems: iterative least squares (§2.1, p. 6).
 - **ODEs (§3.1, p. 8):** "the activation function used in the ELM was a logistic activation function, and the
   weights and biases of the ELM were randomly sampled from a uniform distribution, (w_j, b_j) ∼ unif(−10, 10)".
-  The paper ran "10^3 Monte Carlo simulations" per problem. It solved the ODEs in MATLAB.
+  The paper ran "10^3 Monte Carlo simulations" per problem. It solved the ODEs in a numerical-computing environment.
 - **PDEs (§3.2, p. 14):** "All input weights and biases for all problems were randomly sampled from a uniform
   distribution, (w_j, b_j) ∼ unif(−1, 1)". The activation was tanh, and every solve used NumPy's `lstsq`. The
   PDEs were solved in Python with autograd.
@@ -153,7 +153,7 @@ set, "average" the mean of |error|. The paper never defines its test sets (see A
   8.082 × 10−7".
 - **Target: test max 2.978e-5, test mean 8.082e-7.**
 
-Run times (ms for `lstsq`, seconds in total) are reported for context only. Their hardware (MATLAB on an i7-9700
+Run times (ms for `lstsq`, seconds in total) are reported for context only. Their hardware (a numerical-computing environment on an i7-9700
 for the ODEs, autograd on a 2016 MacBook Pro for the PDEs) differs from ours, so times are not a target.
 
 ## Ambiguities and how we resolve them (fixed before any run)

@@ -64,7 +64,7 @@ list_presets()  # -> all registered preset names
 Custom presets register the same way, via
 `pinneapple_physics.pde_environment.presets.registry.register_preset`.
 
-## Fluent construction and identification
+## a commercial CFD solver construction and identification
 
 `ProblemBuilder` offers a chained, imperative alternative to constructing a
 `ProblemSpec` directly (used throughout the Arena API):

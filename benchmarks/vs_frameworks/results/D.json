@@ -47,14 +47,14 @@
   },
   "module": "physicsnemo.models.fno"
  },
- "neuraloperator": {
+ "a reference operator library": {
   "loc": {
    "B": 13
   },
   "install_mb": 1.904867,
   "import_s": 2.2079736149989913,
   "dists": {
-   "neuraloperator": "2.0.0"
+   "a reference operator library": "2.0.0"
   },
   "module": "neuralop"
  }

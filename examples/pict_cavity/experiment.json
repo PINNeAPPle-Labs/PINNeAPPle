@@ -2,7 +2,7 @@
  "schema": "pinneapple.experiment/1",
  "id": "examples/pict_cavity",
  "title": "Lid-driven cavity vs Ghia et al. (1982)",
- "description": "A lid-driven cavity solved with PINNeAPPle's local vorticity-streamfunction engine (numpy/scipy, no GPU) and checked against the centreline profiles of Ghia, Ghia & Shin (1982): 64x64 at Re = 100 and 128x128 at Re = 1000, in about 23 s on one CPU core. `--engine pict` runs the same case on PICT (CUDA) when it is installed; the output names the engine that produced the numbers.",
+ "description": "A lid-driven cavity solved with PINNeAPPle's local vorticity-streamfunction engine (numpy/scipy, no GPU) and checked against the centreline profiles of Ghia, Ghia & Shin (1982): 64x64 at Re = 100 and 128x128 at Re = 1000, in about 23 s on one CPU core. `--engine pict` runs the same case on PICT (GPU) when it is installed; the output names the engine that produced the numbers.",
  "domain": "fluid dynamics",
  "methods": [
   "Vorticity-streamfunction FDM (local engine)",

@@ -1,4 +1,4 @@
-"""Noether integrations are research only: warned in normal use, refused in commercial mode."""
+"""the imported operator framework integrations are research only: warned in normal use, refused in commercial mode."""
 import warnings
 
 import pytest

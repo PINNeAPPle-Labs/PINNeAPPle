@@ -1,8 +1,8 @@
-# Track A (PINN forward problems), DeepXDE runner. DeepXDE 1.15.0, PyTorch backend (DDE_BACKEND=pytorch).
-# Follows the official examples of DeepXDE v1.15.0 (github.com/lululxvi/deepxde/tree/v1.15.0/examples):
+# Track A (PINN forward problems), a reference PINN library runner. a reference PINN library 1.15.0, PyTorch backend (DDE_BACKEND=pytorch).
+# Follows the official examples of a reference PINN library v1.15.0 (github.com/lululxvi/deepxde/tree/v1.15.0/examples):
 #   burgers    -> examples/pinn_forward/Burgers.py: FNN [2] + [20] * 3 + [1], tanh, Glorot normal; TimePDE with
 #                 num_domain=2540, num_boundary=80, num_initial=160 on t in [0, 0.99]; Adam lr 1e-3 for 15000
-#                 iterations, then L-BFGS (DeepXDE defaults).
+#                 iterations, then L-BFGS (a reference PINN library defaults).
 #   poisson    -> examples/pinn_forward/Poisson_Lshape.py (the 2-D Poisson example; here on the unit square with the
 #                 manufactured source): FNN [2] + [50] * 4 + [1], tanh, Glorot uniform, num_domain=1200,
 #                 num_boundary=120, Adam lr 1e-3 for 50000 iterations, then L-BFGS.
@@ -17,7 +17,7 @@
 # 100 inner iterations (LBFGS_options["iter_per_step"] = 100 instead of 1000, so the cap is not overshot).
 # A1 uses the shared point sets (anchors + PointSetBC), FNN [2] + [50] * 4 + [1] tanh with the shared Xavier weights,
 # Adam lr 1e-3, loss weights 1, a fixed number of iterations.
-"""DeepXDE runner of track A (see the comment above and PROTOCOL.md)."""
+"""a reference PINN library runner of track A (see the comment above and PROTOCOL.md)."""
 from __future__ import annotations
 
 import os

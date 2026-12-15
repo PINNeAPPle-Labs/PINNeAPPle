@@ -39,12 +39,12 @@ from pinneapple_arena.fieldbench.metrics import mean_relative_l2
 from pinneapple_arena.fieldbench.physics_corpus import FAMILIES, build_family, evaluate_on_grid
 from pinneapple_arena.fieldbench.protocol import FieldDataset, FieldSample, normalize_geometry
 
-#: The rows the comparison puts on the table: this repository's own point and operator models, one PhysicsNeMo row
+#: The rows the comparison puts on the table: this repository's own point and operator models, one the reference operator framework row
 #: when the package is installed, and the geometry-token operator. The three families a study is usually asked about
 #: (spectral, graph, branch/trunk) are in it — see ``fieldbench.point_operators`` for what each bridge costs.
 COMPARISON = ("geotokens", "transolver", "geotransolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
-#: The comparison without the PhysicsNeMo rows, for a machine that does not have it.
+#: The comparison without the reference operator framework rows, for a machine that does not have it.
 COMPARISON_NATIVE = ("geotokens", "transolver", "pointnet", "edgeconv", "gno", "deeponet", "fno")
 
 

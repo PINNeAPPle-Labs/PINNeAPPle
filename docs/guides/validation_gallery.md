@@ -26,7 +26,7 @@ Everything runs on a CPU. CI runs the whole gallery at smoke size (`.github/work
 | 08 | Gaussian process | convection-cooled plate | tabular spec with relations | raw-feature GP: hotter with a better conductor, power linearity broken by 36 % (`metamorphic`) |
 | 09 | Neural ODE vs Hamiltonian NN | molecular dynamics (Lennard-Jones, NVE) | `{"rollout": ..., "invariants": {"energy": E}}` | plain neural ODE: energy drifts 19 % although its training loss is lower (`rollout.invariant.energy`) |
 | 10 | Diffusion model | porous flow, a sample per draw | `{"generative": {"physics": "darcy"}}` | joint (a, u) generator: pressures that do not solve the PDE for their permeability (`data.physics`) |
-| 11 | PhysicsNeMo FNO (external) | 2-D magnetostatics, `-div(ν grad A) = J` | `{"pde": "darcy", "f": J}` | iron with μr = 1000, outside the training envelope (`applicability.envelope`) |
+| 11 | the reference operator framework FNO (external) | 2-D magnetostatics, `-div(ν grad A) = J` | `{"pde": "darcy", "f": J}` | iron with μr = 1000, outside the training envelope (`applicability.envelope`) |
 | 12 | Least squares vs MLP | structural dynamics (cantilever modes) | tabular spec with scaling laws | MLP breaks f ∝ √(E/ρ) by 6 % (`metamorphic`); the power law recovers the exponents exactly |
 
 `examples/validation/pinneapple-check.toml` runs two of the models (12 and the zoo model of 07) through

@@ -13,6 +13,7 @@ Checks per variant (each a row with value, limit and verdict):
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -20,6 +21,47 @@ from .catalog import Template
 
 # tessellation: chord tolerance as a fraction of the smallest feature, and accepted STL/CAD volume difference
 TESSELLATION = {"screening": (0.005, 1e-2), "design": (0.001, 3e-3), "verification": (0.0005, 1e-3)}
+
+#: Everything :func:`build_variant` imports: ``cadquery`` builds the solid and writes STEP/STL, ``trimesh`` reads the
+#: STL back to check it is watertight and to compare its volume with the solid's. Both are needed before a template
+#: can be *meshed*, so both are part of the one question a caller asks first -- "can this design be built here?" --
+#: and a machine with one and without the other cannot finish a variant.
+BUILD_PACKAGES = ("cadquery", "trimesh")
+
+
+class CadBackendMissing(RuntimeError):
+    """The CAD build path cannot run here: a package :func:`build_variant` imports is not installed.
+
+    Raised instead of the bare ``ModuleNotFoundError`` the import would produce, because the absence of an optional
+    extra is a state a caller is told about up front (:func:`missing_packages` answers the same question before the
+    run), not a crash from the middle of a build. ``missing`` names the packages, in import order.
+    """
+
+    def __init__(self, missing: Sequence[str]):
+        self.missing: tuple[str, ...] = tuple(missing)
+        names = ", ".join(self.missing)
+        verb = "is" if len(self.missing) == 1 else "are"
+        super().__init__(f"the CAD build path needs {names}, which {verb} not installed: pip install "
+                         f"\"pinneapple[cfd]\" (or pip install {' '.join(self.missing)})")
+
+
+def missing_packages() -> list[str]:
+    """The packages the build path imports that this machine does not have, in import order (empty when it can run).
+
+    This is the question to ask *before* a run, and it is wider than "is cadquery installed": a variant is built and
+    then meshed, and the mesh path reads the STL back with ``trimesh``, so a machine with the kernel and without the
+    reader can build a solid it cannot check. Answering with the kernel alone tells a caller the geometry can be
+    prepared and then raises from inside the build.
+    """
+    import importlib.util
+    return [name for name in BUILD_PACKAGES if importlib.util.find_spec(name) is None]
+
+
+def require_packages() -> None:
+    """Raise :class:`CadBackendMissing` naming what is missing; return when the build path can run."""
+    missing = missing_packages()
+    if missing:
+        raise CadBackendMissing(missing)
 
 
 @dataclass
@@ -46,6 +88,7 @@ def _row(name, status, value, limit, note=""):
 
 def build_variant(tpl: Template, params: dict[str, float], out_dir: str, index: int, accuracy: str = "design"
                   ) -> CadVariant:
+    require_packages()
     import cadquery as cq
     import trimesh
 

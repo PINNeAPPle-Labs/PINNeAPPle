@@ -12,6 +12,7 @@ fallback to the physical solver, abstained, or rejected before the model was rea
 
 What this module still does not claim is a serving stack: the HTTP layer lives in the engineering API, not here.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -20,8 +21,15 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_tools.model_export import export_onnx, export_torchscript
     from pinneapple_tools.serving import OUTCOMES, Answer, Field, InputSchema, ServingBoundary
-__all__ = ["export_onnx", "export_torchscript",
-           "Field", "InputSchema", "ServingBoundary", "Answer", "OUTCOMES"]
+__all__ = [
+    "export_onnx",
+    "export_torchscript",
+    "Field",
+    "InputSchema",
+    "ServingBoundary",
+    "Answer",
+    "OUTCOMES",
+]
 
 _EXPORTS = {
     "export_onnx": ("pinneapple_tools.model_export", "export_onnx"),

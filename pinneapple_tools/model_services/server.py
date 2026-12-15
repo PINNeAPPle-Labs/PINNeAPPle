@@ -1,4 +1,4 @@
-"""HTTP front end of the model services (standard library only), with the routes of NVIDIA NIM."""
+"""HTTP front end of the model services (standard library only), with the routes of an inference microservice."""
 from __future__ import annotations
 
 import json

@@ -4,12 +4,12 @@
  "wall_s": 164.734,
  "steps_s": {
   "data (Newton excitation runs)": 65.909,
-  "train (PhysicsNeMo FullyConnected)": 88.953,
-  "tracking runs (PD, PD + rigid-body ff, PD + PhysicsNeMo ff)": 1.957
+  "train (the reference operator framework FullyConnected)": 88.953,
+  "tracking runs (PD, PD + rigid-body ff, PD + the reference operator framework ff)": 1.957
  },
  "components": [
   {
-   "component": "PhysicsNeMo FullyConnected training",
+   "component": "the reference operator framework FullyConnected training",
    "ran": true,
    "why": "",
    "how": "CPU, 40000 steps, 120000 samples"

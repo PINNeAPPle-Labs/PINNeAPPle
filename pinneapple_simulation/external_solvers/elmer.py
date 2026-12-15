@@ -27,7 +27,7 @@ do ``.sif`` vem de uma fonte declarada, e não de memória:
 
 O que **não** vem de uma rodada é o resto: as palavras-chave do calor (``HeatSolve``/``HeatSolver``,
 ``Heat Conductivity``, ``Heat Source``, ``Temperature``) e as da elasticidade (``StressSolve``/``StressSolver``,
-``Youngs Modulus``, ``Poisson Ratio``, ``Stress Bodyforce 1``, ``Displacement 1``) são as do Elmer tal como a
+``Youngs the reference operator framework``, ``Poisson Ratio``, ``Stress Bodyforce 1``, ``Displacement 1``) são as do Elmer tal como a
 documentação do projeto as nomeia, e é o primeiro a rodar que as confirma ou as corrige. Um ``.sif`` errado não falha
 com erro de sintaxe: ele roda e devolve um campo plausível e errado, então quem rodar primeiro confira o resultado
 contra a forma fechada antes de acreditar nele — é para isso que o perfil amostrado sai no ``SolverResults``.

@@ -1,6 +1,6 @@
 """The PICT bridge without PICT: the grid it builds, the reference data it compares against, the checks it applies.
 
-PICT needs Linux, an NVIDIA GPU and its own compiled CUDA extensions, none of which exist on a test runner, so what
+PICT needs Linux, a GPU and its own compiled GPU extensions, none of which exist on a test runner, so what
 is tested here is everything that does not need the solver -- and the fact that the solver path refuses to invent
 numbers when it is missing.
 """
@@ -57,7 +57,7 @@ def test_validate_names_the_engine_that_ran():
     if pict_available():
         assert report["available"] and report["engine"] == "pict"
     else:
-        # no CUDA here: validate falls back to the local engine and says so, instead of reporting a PICT number
+        # no GPU here: validate falls back to the local engine and says so, instead of reporting a PICT number
         assert report["available"] is True and report["engine"] == "local"
         assert report["rows"] and report["rows"][0]["engine"] == "local"
     report = validate(reynolds=(100,), nx=24, ny=24, iterations=1, engine="pict")
@@ -290,7 +290,7 @@ def test_result_exposes_components_centres_and_a_physical_sample():
 
 
 # ---------------------------------------------------------------------------
-# The local engine: the cavity on a machine without CUDA
+# The local engine: the cavity on a machine without GPU
 # ---------------------------------------------------------------------------
 
 

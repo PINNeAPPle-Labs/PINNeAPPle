@@ -117,8 +117,8 @@ provenance
 tool_recommendation
     The sibling of ``solver_orchestration`` for tools OUTSIDE PINNeAPPle:
     a small, explicitly-cited starter catalog of real, named CFD/FEM/
-    multiphysics/meshing/visualization/UQ software (OpenFOAM, ANSYS,
-    FEniCSx, COMSOL, Siemens STAR-CCM+, SU2, MOOSE, CalculiX, Gmsh,
+    multiphysics/meshing/visualization/UQ software (OpenFOAM, a commercial CAE platform,
+    FEniCSx, a commercial multiphysics platform, a commercial CFD platform, SU2, MOOSE, CalculiX, Gmsh,
     ParaView/PyVista, OpenTURNS), ranked against a ``ProblemSpec`` by
     documented scope match (never a live availability/license probe,
     never an accuracy claim -- see the module's own docstring for the
@@ -165,7 +165,7 @@ geometry_ood_guardrail
     (``geometry_ood``). Distinct from ``geometry_intelligence`` -- that
     module does semantic region/BC classification of a mesh's surfaces;
     this one asks whether the whole shape is anomalous. Concept adapted
-    (not copied) from NVIDIA PhysicsNeMo's experimental geometry guardrail
+    (not copied) from the reference operator framework's experimental geometry guardrail
     -- see the module's own docstring for the full design and its
     documented scope decision (diagonal Mahalanobis, not a full GMM/PCE).
 

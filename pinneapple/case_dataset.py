@@ -1,9 +1,12 @@
 """High-level case dataset composition for already discretized simulation fields."""
+
 from dataclasses import dataclass
-from .case_manifest import load_manifest, split_cases
-from .simulation_fields import read_fields
-from .field_preprocessing import Normalizer, prepare_fields
+
 import numpy as np
+
+from .case_manifest import load_manifest, split_cases
+from .field_preprocessing import Normalizer, prepare_fields
+from .simulation_fields import read_fields
 
 
 @dataclass(frozen=True)
@@ -13,6 +16,7 @@ class CaseDataset:
 
     def __iter__(self):
         from .simulation_fields import read_case
+
         for case in self.cases:
             yield read_case(case, fields=self.fields)
 
@@ -21,10 +25,20 @@ class CaseDataset:
 
     def audit(self, *, hashes=False):
         from .ingestion_audit import audit
+
         return audit(self, hashes=hashes)
 
-    def preprocess(self, *, architecture, targets, coordinates=None, edges=None,
-                   physics=None, fractions=(0.7, 0.15, 0.15), seed=0):
+    def preprocess(
+        self,
+        *,
+        architecture,
+        targets,
+        coordinates=None,
+        edges=None,
+        physics=None,
+        fractions=(0.7, 0.15, 0.15),
+        seed=0,
+    ):
         if not targets or isinstance(targets, str):
             raise ValueError("Provide a sequence of target field names")
         partitions = split_cases(self.cases, fractions=fractions, seed=seed)
@@ -43,11 +57,19 @@ class CaseDataset:
         prepared = {}
         for name, records in raw.items():
             prepared[name] = tuple(
-                dict(prepare_fields(architecture, normalizer.transform(values),
-                     coordinates=arrays[coordinates] if coordinates else None,
-                     edges=arrays[edges] if edges else None, physics=physics),
-                     case_id=case.case_id, geometry_id=case.geometry_id)
-                for case, arrays, values in records)
+                dict(
+                    prepare_fields(
+                        architecture,
+                        normalizer.transform(values),
+                        coordinates=arrays[coordinates] if coordinates else None,
+                        edges=arrays[edges] if edges else None,
+                        physics=physics,
+                    ),
+                    case_id=case.case_id,
+                    geometry_id=case.geometry_id,
+                )
+                for case, arrays, values in records
+            )
         return PreparedDataset(prepared, normalizer, architecture)
 
 
@@ -58,7 +80,15 @@ class PreparedDataset:
     architecture: str
 
 
-def load(manifest=None, *, fields, geometry=None, simulations=None, geometry_key=None, simulation_key=None):
+def load(
+    manifest=None,
+    *,
+    fields,
+    geometry=None,
+    simulations=None,
+    geometry_key=None,
+    simulation_key=None,
+):
     """Load a manifest or strictly paired file globs, without reading field arrays."""
     if not fields:
         raise ValueError("Provide a logical-to-source field mapping")
@@ -70,5 +100,8 @@ def load(manifest=None, *, fields, geometry=None, simulations=None, geometry_key
         if geometry is None or simulations is None:
             raise ValueError("Provide both geometry and simulations")
         from .case_discovery import discover
-        cases = discover(geometry, simulations, geometry_key=geometry_key, simulation_key=simulation_key)
+
+        cases = discover(
+            geometry, simulations, geometry_key=geometry_key, simulation_key=simulation_key
+        )
     return CaseDataset(cases, dict(fields))

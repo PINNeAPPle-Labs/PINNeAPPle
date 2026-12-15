@@ -20,8 +20,8 @@ differential-geometry operators for triangulated 2-manifolds":
 - :func:`principal_curvatures` ``k1,2 = H +- sqrt(max(H^2 - K, 0))``
 
 Harvest note: the operator choice (mixed Voronoi areas, angle defect, the
-discrete Gauss-Bonnet identity as the acceptance test) follows NVIDIA
-PhysicsNeMo's ``physicsnemo.mesh.curvature`` (Apache-2.0), studied for this
+discrete Gauss-Bonnet identity as the acceptance test) follows the GPU vendor
+the reference operator framework's ``physicsnemo.mesh.curvature`` (Apache-2.0), studied for this
 module; this is an independent NumPy implementation, not a copy of that
 PyTorch code. See ``docs/dev/rea_harvest/ledger.json``.
 """

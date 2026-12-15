@@ -1,10 +1,12 @@
 """Versioned, strict campaign configuration for Large Physics Models."""
+
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 
 class CampaignValidationError(ValueError):
@@ -34,10 +36,11 @@ class Campaign:
     gates: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def load(cls, path: str | Path) -> "Campaign":
+    def load(cls, path: str | Path) -> Campaign:
         path = Path(path)
         if path.suffix.lower() in {".yaml", ".yml"}:
             import yaml
+
             raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         elif path.suffix.lower() == ".json":
             raw = json.loads(path.read_text(encoding="utf-8"))
@@ -58,19 +61,21 @@ class Campaign:
     def validate(self) -> None:
         expected = _SUPPORTED.get((self.domain, self.solver))
         if expected is None:
-            raise CampaignValidationError(
-                f"Unsupported domain/solver: {self.domain}/{self.solver}"
-            )
+            raise CampaignValidationError(f"Unsupported domain/solver: {self.domain}/{self.solver}")
         if self.family != expected:
             raise CampaignValidationError(
                 f"Family {self.family!r} incompatible with {self.domain}/{self.solver}; expected {expected}"
             )
         if isinstance(self.samples, bool) or not isinstance(self.samples, int) or self.samples < 3:
             raise CampaignValidationError("samples must be an integer >= 3")
-        if len(self.split) != 3 or any(
-            not isinstance(x, (int, float)) or x <= 0 for x in self.split
-        ) or abs(sum(self.split) - 1) > 1e-8:
-            raise CampaignValidationError("split must contain three positive fractions summing to 1")
+        if (
+            len(self.split) != 3
+            or any(not isinstance(x, (int, float)) or x <= 0 for x in self.split)
+            or abs(sum(self.split) - 1) > 1e-8
+        ):
+            raise CampaignValidationError(
+                "split must contain three positive fractions summing to 1"
+            )
         for group in (self.geometry, self.parameters):
             for name, bounds in group.items():
                 if not isinstance(bounds, (tuple, list)) or len(bounds) != 2:
@@ -79,8 +84,12 @@ class Campaign:
                 if not all(isinstance(v, (int, float)) for v in bounds) or hi < lo:
                     raise CampaignValidationError(f"{name}: invalid bounds")
         dimensions = ("nx", "ny") if self.domain == "cfd" else ("nx", "ny", "nz")
-        if any(not isinstance(self.numerical.get(k), int) or self.numerical[k] < 2 for k in dimensions):
-            raise CampaignValidationError(f"numerical must specify positive grid dimensions {dimensions}")
+        if any(
+            not isinstance(self.numerical.get(k), int) or self.numerical[k] < 2 for k in dimensions
+        ):
+            raise CampaignValidationError(
+                f"numerical must specify positive grid dimensions {dimensions}"
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {key: getattr(self, key) for key in self.__dataclass_fields__}

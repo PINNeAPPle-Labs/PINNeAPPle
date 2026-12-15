@@ -1,13 +1,13 @@
-"""PhysicsNeMo trains, PINNeAPPle says when to trust: FNO and MeshGraphNet on 2-D Darcy, then the trust layer.
+"""the reference operator framework trains, PINNeAPPle says when to trust: FNO and MeshGraphNet on 2-D Darcy, then the trust layer.
 
     python run.py data                       # shifted test sets (reference solver), ~3 min on 4 cores
     python run.py train --model fno --budget-s 3600
     python run.py train --model meshgraphnet --budget-s 3600
     python run.py evaluate                   # checks, trust cards, results.json, figure, GIF, `pinneapple check` files
-    python run.py datapipe                   # the same checks on a batch of PhysicsNeMo's Darcy2D datapipe
+    python run.py datapipe                   # the same checks on a batch of the reference operator framework's Darcy2D datapipe
     python run.py report                     # Veriphysics Decision Record + Evidence Report (PDF) per model
 
-Both models are PhysicsNeMo's own (``physicsnemo.models.fno.FNO``, ``physicsnemo.models.meshgraphnet.MeshGraphNet``),
+Both models are the reference operator framework's own (``physicsnemo.models.fno.FNO``, ``physicsnemo.models.meshgraphnet.MeshGraphNet``),
 trained on ``darcy_2d_li2021`` (1000 train / 200 test, 128 x 128) with the same wall-clock budget
 (``ComputeBudget``). PINNeAPPle trains nothing: it checks every prediction against the physics
 (``pinneapple_physics.darcy_checks``) without the reference solution, and gives a deploy decision per model and
@@ -351,7 +351,7 @@ def cmd_datapipe(args) -> None:
         fouriers.append(pipe.rand_fourier.numpy().copy())   # (4, batch, n_freq, n_freq) amplitudes of this batch
     k, u = np.concatenate(ks), np.concatenate(us)
     # residual of the documented equation; for comparison, of the stencil with grad k . grad u divided by 2 dx
-    # (the Jacobi kernel of this version, NVIDIA/physicsnemo#2036)
+    # (the Jacobi kernel of this version, the GPU vendor/physicsnemo#2036)
     report = dc.check_nodal_darcy_batch(k, u, f=1.0, dx=pipe.dx,
                                         alt_cross_denominators={"grad k . grad u over 2 dx": 2 * pipe.dx})
     per_sample = np.concatenate([fo.transpose(1, 0, 2, 3).reshape(args.batch, -1) for fo in fouriers])

@@ -9,6 +9,7 @@ without its identifiability and its residual is a curve fit with a story attache
 library of candidates, with a held-out measurement of whether the equation predicts data it never saw, and a
 dimensional check of whether the terms that survived can possibly be added together.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -28,8 +29,17 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         pde_find,
         sindy,
     )
-__all__ = ["EnsembleKalmanInversion", "CandidateLibrary", "DistillationConfig", "EquationReport",
-           "AmbiguityResult", "Term", "DiscoveredEquation", "sindy", "pde_find"]
+__all__ = [
+    "EnsembleKalmanInversion",
+    "CandidateLibrary",
+    "DistillationConfig",
+    "EquationReport",
+    "AmbiguityResult",
+    "Term",
+    "DiscoveredEquation",
+    "sindy",
+    "pde_find",
+]
 
 _EXPORTS = {
     "EnsembleKalmanInversion": ("pinneapple_analysis.inverse_problems", "EnsembleKalmanInversion"),

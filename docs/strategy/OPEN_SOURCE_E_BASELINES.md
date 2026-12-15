@@ -1,15 +1,15 @@
-# O que usar do PhysicsNeMo em vez de reescrever, e o que a Luminary publica de aberto
+# O que usar do the reference operator framework em vez de reescrever, e o que a commercial physics-AI platform publica de aberto
 
 Levantamento de 2026-11-28, feito por verificação — cada linha de "existe" foi checada com `import` no ambiente
 local, não copiada de documentação.
 
-## 1. PhysicsNeMo: instalado e importável aqui
+## 1. the reference operator framework: instalado e importável aqui
 
 `physicsnemo 2.2.2` já está no `/opt/homebrew/bin/python3.11`. Modelos que **importam hoje**:
 
 | módulo | classes | serve para |
 |---|---|---|
-| `physicsnemo.models.domino` | `DoMINO` | a arquitetura de aerodinâmica externa que a Luminary recomenda; opera em STL direto, prevê Cp e WSS na superfície e campos no volume |
+| `physicsnemo.models.domino` | `DoMINO` | a arquitetura de aerodinâmica externa que a commercial physics-AI platform recomenda; opera em STL direto, prevê Cp e WSS na superfície e campos no volume |
 | `physicsnemo.models.geotransolver` | `GeoTransolver`, `GALE`, `GALEStructuredMesh3D` | o transformer geométrico, o segundo que eles usam |
 | `physicsnemo.models.transolver` | `Transolver` | a base do nosso `PointAttention` — vale comparar contra a implementação de referência |
 | `physicsnemo.models.meshgraphnet` | `MeshGraphNet`, `HybridMeshGraphNet`, `BiStrideMeshGraphNet` | malha → campo; é o que o nosso `physicsnemo_bridge` já usa |
@@ -18,7 +18,7 @@ local, não copiada de documentação.
 
 O que o `pinneapple_neural/physicsnemo_bridge/` já faz — e portanto **não se reescreve**:
 
-- `active_learning_bridge.py`: o padrão "PINNeAPPle escolhe os pontos por incerteza, PhysicsNeMo retreina";
+- `active_learning_bridge.py`: o padrão "PINNeAPPle escolhe os pontos por incerteza, the reference operator framework retreina";
 - `adapters.py`: conversão de dados/estado entre os dois;
 - `field_operators.py`: operadores de campo compartilhados;
 - `fno_compare.py`, `mgn_compare.py`: comparações já escritas contra FNO e MeshGraphNet.
@@ -46,7 +46,7 @@ O `.vtp`/`.vtu` são VTK com `numpy`/`meshio` (já temos `pinneapple_design/geom
 `trimesh_bridge.py`, `stl.py`). Um carregador de 1 arquivo põe qualquer dataset SHIFT dentro do nosso formato de
 design space — é o que viabiliza o comparativo da §3.
 
-## 2. O que a Luminary publica de aberto
+## 2. O que a commercial physics-AI platform publica de aberto
 
 Organização **`luminary-shift` no Hugging Face**, verificada pela API: **15 datasets, 0 modelos** (os pesos ficam na
 plataforma deles, não são baixáveis).
@@ -56,7 +56,7 @@ plataforma deles, não são baixáveis).
 | `WING`, `Wing-sample` | asa transônica (CRM), 3 000+ RANS no completo; o `-sample` traz poucas amostras |
 | `SUV`, `SUV-sample` | aerodinâmica de SUV, >1 000 DES transientes |
 | `Truck` | picape, >700 DDES em malhas de 122 M células |
-| `SHIFT-Crash`, `SHIFT-Crash-sample` | impacto frontal, ~5 000 simulações |
+| `a commercial surrogate`, `a commercial surrogate-sample` | impacto frontal, ~5 000 simulações |
 | `Battery`, `Battery-sample` | placa fria de bateria, >1 300 CHT |
 | `Pump`, `Pump-sample` | bomba |
 | `CCA`, `CCA-sample` | aerodinâmica de caça |
@@ -75,7 +75,7 @@ Mesmo dado, três modelos, mesmos gates:
 
 1. **Entrada**: `Wing-sample` (ou `SUV-sample`) → carregador → o nosso formato de design space
    (`points`, `normals`, `query`, `params`, `target`), com split **por geometria** e manifesto com SHA-256.
-2. **Modelos**: (a) o nosso LPM, (b) DoMINO do PhysicsNeMo, (c) GeoTransolver do PhysicsNeMo — os dois últimos pelo
+2. **Modelos**: (a) o nosso LPM, (b) DoMINO do the reference operator framework, (c) GeoTransolver do the reference operator framework — os dois últimos pelo
    `physicsnemo_bridge`, treinados onde houver GPU.
 3. **Prova**: os mesmos quatro gates do VeriPhysics (accuracy, conservation, boundary, residual), mais o baseline de
    campo constante, mais o OOD calibrado.

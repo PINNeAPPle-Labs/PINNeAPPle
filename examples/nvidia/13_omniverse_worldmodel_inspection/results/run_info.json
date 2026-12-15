@@ -29,13 +29,13 @@
    "how": ""
   },
   {
-   "component": "Omniverse Replicator / Kit RTX render",
+   "component": "a simulation platform Replicator / Kit RTX render",
    "ran": false,
-   "why": "needs an NVIDIA RTX GPU",
+   "why": "needs a GPU vendor RTX GPU",
    "how": ""
   },
   {
-   "component": "NVIDIA Cosmos Transfer",
+   "component": "a video world model Transfer",
    "ran": false,
    "why": "needs a GPU or NVIDIA_API_KEY",
    "how": ""

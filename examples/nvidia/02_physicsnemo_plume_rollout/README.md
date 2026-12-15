@@ -1,17 +1,17 @@
-# 02 Plume forecast: PINNeAPPle + PhysicsNeMo (FNO rollout, trust horizon)
+# 02 Plume forecast: PINNeAPPle + the reference operator framework (FNO rollout, trust horizon)
 
 **What.** A positive pollutant concentration on a periodic 1 km x 1 km domain, carried by a steady wind and
-diffused: `c_t + w . grad c = kappa lap c`. A PhysicsNeMo FNO learns the one-step map `c(t) -> c(t + dt)` and is
+diffused: `c_t + w . grad c = kappa lap c`. the reference operator framework FNO learns the one-step map `c(t) -> c(t + dt)` and is
 rolled out for 60 steps.
 
 **Why.** An autoregressive surrogate is usually judged on its one-step error; what matters is how many steps it can
 be chained before it drifts, and whether it keeps the physics a forecaster must keep without any reference (mass,
-variance decay, positivity). PhysicsNeMo only: no Omniverse.
+variance decay, positivity). the reference operator framework only: no a simulation platform.
 
 | Step | Who | Ran here |
 |---|---|---|
 | initial plumes, spectral solver exact in time (`operator_benchmarks.advection_diffusion_2d`) | PINNeAPPle | yes |
-| FNO training, autoregressive rollout | PhysicsNeMo `FNO` (no padding: periodic) | yes (CPU) |
+| FNO training, autoregressive rollout | the reference operator framework `FNO` (no padding: periodic) | yes (CPU) |
 | `validate_rollout` (trust horizon: error, high-frequency spectrum, invariants), mass, variance, positivity | PINNeAPPle | yes |
 
 ```bash
@@ -19,7 +19,7 @@ pip install nvidia-physicsnemo
 python examples/nvidia/02_physicsnemo_plume_rollout/run.py           # ~2 min on 4 CPU cores
 ```
 
-## Results (this run: 4-core Xeon 2.1 GHz, no GPU, PhysicsNeMo 2.2.2)
+## Results (this run: 4-core Xeon 2.1 GHz, no GPU, the reference operator framework 2.2.2)
 
 - FNO (0.93 M parameters), 2400 Adam steps (batch 16, 112 s) on 1920 pairs (96 trajectories x 20 steps), 32 x 32.
 - One-step relative L2 on 8 held-out plumes: **1.80 %**.

@@ -13,7 +13,7 @@ from .geotokens import GeometryTokenOperator, ModulatedPositionalEncoding
 from .registry import NeuralOperatorCatalog
 from .transolver import PhysicsAttention, Transolver, TransolverLite
 
-# Noether (Emmi AI) — optional; None if emmiai-noether is not installed
+# the imported operator framework (an external vendor) — optional; None if emmiai-noether is not installed
 try:
     from .noether_bridge import (
         NoetherABUPT,
@@ -59,7 +59,7 @@ __all__ = [
     "ModulatedPolynomialLayer",
     "chebyshev_basis",
     "chebyshev_features",
-    # Noether
+    # the imported operator framework
     "NoetherUPT",
     "NoetherABUPT",
     "NoetherTransformer",

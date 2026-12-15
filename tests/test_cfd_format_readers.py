@@ -1,4 +1,4 @@
-"""Validates the CGNS / Exodus / Fluent-mesh / Abaqus-``.inp`` readers in
+"""Validates the CGNS / Exodus / a commercial CFD solver-mesh / Abaqus-``.inp`` readers in
 ``pinneapple_simulation/external_solvers/cfd_formats/`` against real files
 produced by independent, real writers -- not just the self-consistent
 synthetic files those readers were originally tested against (see each

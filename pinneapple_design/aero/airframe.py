@@ -1,6 +1,6 @@
 """Parametric light aircraft in 3D: fuselage, wing (the optimized airfoil, span, taper, sweep, dihedral, twist),
 tails sized by volume coefficient, propeller, landing gear. Exports glTF binary (.glb, PBR materials: Blender, Unreal,
-Unity, three.js), OpenUSD (.usda, UsdPreviewSurface: Omniverse) and STL (CFD).
+Unity, three.js), OpenUSD (.usda, UsdPreviewSurface: a simulation platform) and STL (CFD).
 
 Axes: x aft from the nose, y to the right wing, z up; metres.
 """

@@ -15,6 +15,6 @@ Each JSON file must contain case, framework, metric, value, unit, seed, hardware
 | De Florio 2024 | Pending extraction | Pending | Pending | Pending |
 | Schiassi 2020 | Pending extraction | Pending | Pending | Pending |
 
-Cross-framework targets: PhysicsNeMo, PhysicsNeMo-Sym, DeepXDE and neuraloperator. Run five matched seeds with held-out cases and identical data splits; report failures and baseline wins. No measurements are asserted here.
+Cross-framework targets: the reference operator framework, the reference operator framework-Sym, a reference PINN library and a reference operator library. Run five matched seeds with held-out cases and identical data splits; report failures and baseline wins. No measurements are asserted here.
 
 JOSS pre-review #11407 was declined at editorial screening; independent research adoption and documented impact are needed before resubmission.

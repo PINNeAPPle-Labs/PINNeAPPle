@@ -25,6 +25,7 @@ elements are checked is a mesh a result can be trusted on. ``Mesh2D`` / ``Mesh3D
 structured/semi-structured containers the design layer builds on; they are bound here so that
 ``pp.mesh`` covers what the library actually produces, and not a subset of it.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -37,8 +38,17 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_design.geometry.mesh.generate import generate_mesh
 
 __all__ = [
-    "Mesh", "generate_mesh", "Mesh2D", "Mesh3D", "MeshData",
-    "formats", "read", "write", "convert", "quality", "check",
+    "Mesh",
+    "generate_mesh",
+    "Mesh2D",
+    "Mesh3D",
+    "MeshData",
+    "formats",
+    "read",
+    "write",
+    "convert",
+    "quality",
+    "check",
 ]
 
 _EXPORTS = {

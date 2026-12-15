@@ -3,7 +3,7 @@ title: "Design study as a first-class object (Study → Designs → Scenarios + 
 labels: [enhancement, ux, orchestration]
 ---
 
-**Who has it:** Autodesk CFD Design Study Automation, COMSOL Model Manager, Simcenter Studio.
+**Who has it:** Autodesk CFD Design Study Automation, a commercial multiphysics platform Model Manager, Simcenter Studio.
 
 **What PINNeAPPle already has:** `pinneapple_lab`, `pinneapple_registry`.
 

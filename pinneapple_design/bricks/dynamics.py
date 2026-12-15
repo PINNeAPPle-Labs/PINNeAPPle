@@ -1,4 +1,4 @@
-"""Rigid-body replay of a brick build with NVIDIA Newton (:mod:`pinneapple_simulation.external_solvers.newton_physics`).
+"""Rigid-body replay of a brick build with the GPU vendor Newton (:mod:`pinneapple_simulation.external_solvers.newton_physics`).
 
 Every cluster of parts held together by intact stud joints is one rigid body made of the parts' boxes (welded to the
 world when a baseplate holds it); released joints become ordinary box-box contacts with friction.

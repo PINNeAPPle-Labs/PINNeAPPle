@@ -11,7 +11,7 @@ Inverse Problems in Sharp-Gradient PDEs", arXiv:2510.01039 (2025), Sec. 3:
   ("endpoint grids") and a nominal width ``k * spacing``; widths are blended across each split by a logistic gate
   of scale ``eps_b = max(eps_scale * min(adjacent spacings), 5 nu)``;
 - forward: ridge least squares on the strong-form residual, the gate parameters chosen by the residual energy on
-  an independent validation grid (nested bounded Brent search, as MATLAB ``fminbnd``);
+  an independent validation grid (nested bounded Brent search, as a numerical-computing environment ``fminbnd``);
 - inverse: data and physics rows whitened and stacked, the coefficient prior precision set by evidence
   maximisation, and the (parameter, gate) triple chosen by maximising the evidence.
 

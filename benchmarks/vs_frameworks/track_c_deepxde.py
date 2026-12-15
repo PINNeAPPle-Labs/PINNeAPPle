@@ -1,11 +1,11 @@
-# Track C (inverse Burgers: nu from 2000 noisy samples), DeepXDE 1.15.0 runner (PyTorch backend).
-# Follows DeepXDE v1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py: the unknown coefficient is a dde.Variable
+# Track C (inverse Burgers: nu from 2000 noisy samples), a reference PINN library 1.15.0 runner (PyTorch backend).
+# Follows a reference PINN library v1.15.0 examples/pinn_inverse/diffusion_1d_inverse.py: the unknown coefficient is a dde.Variable
 # (here started at 0.05) used inside the PDE, the observations are a dde.icbc.PointSetBC passed as anchors, and
 # model.compile("adam", lr=1e-3, external_trainable_variables=nu); dde.callbacks.VariableValue records nu.
 # As in Raissi et al. (2019) and in the PINNeAPPle runner, no initial / boundary condition is imposed: data + PDE.
 # Network: the A1 network (tanh 2 -> 50 x 4 -> 1) with the shared Xavier weights; collocation: the 10000 shared
 # interior points of the A1 Burgers point set (fixed).
-"""DeepXDE runner of track C."""
+"""a reference PINN library runner of track C."""
 from __future__ import annotations
 
 import os

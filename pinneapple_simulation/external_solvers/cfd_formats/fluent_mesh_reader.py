@@ -1,9 +1,9 @@
-"""ANSYS Fluent / Gambit neutral mesh (``.msh``) reader -- node coordinates
+"""a commercial CAE platform / Gambit neutral mesh (``.msh``) reader -- node coordinates
 only.
 
 Validation status
 ------------------
-**Validated against a real ASCII Fluent/TGrid ``.msh`` file.** Written by
+**Validated against a real ASCII a commercial CFD solver/TGrid ``.msh`` file.** Written by
 ``meshio`` 5.3.5's ``ansys`` writer (``binary=False``) -- meshio's own
 module docstring for that writer cites the same TGrid user-guide appendix
 this reader implements section 10 (node coordinates) from. Read
@@ -17,12 +17,12 @@ tested against a real binary file).
 
 Scope, deliberately narrow
 ---------------------------
-A full Fluent case (``.cas``/``.dat``) is a much larger, partly
+A full a commercial CFD solver case (``.cas``/``.dat``) is a much larger, partly
 undocumented format: dozens of section types (nodes, faces, cells, zones,
 periodic-shadow face pairs, boundary condition records, solver settings,
 ...), an optional binary encoding per section, and no publicly published
 authoritative specification (what's known comes from reverse-engineering
-by third-party tools, e.g. meshio's Fluent reader, and Gambit/Fluent's own
+by third-party tools, e.g. meshio's a commercial CFD solver reader, and Gambit/a commercial CFD solver's own
 older public neutral-format docs). Writing a *complete, correct* reader
 for that is a multi-week reverse-engineering effort in its own right (the
 same scale of work this repository's OpenFOAM binary reader took, and that
@@ -32,7 +32,7 @@ file available here).
 
 What is implemented, and kept deliberately small so it can actually be
 trusted: **ASCII-encoded node coordinates only** (section index ``10``,
-Fluent/Gambit's mesh-node section) -- the single most immediately useful
+a commercial CFD solver/Gambit's mesh-node section) -- the single most immediately useful
 piece for a PINN training pipeline that just needs a spatial point cloud,
 and the one section whose ASCII grammar is simple enough to parse
 correctly without a reference file to check against. Cells (section
@@ -44,7 +44,7 @@ plausible but is missing all its topology.
 
 Format background (section 10 only)
 ------------------------------------
-A Fluent/Gambit ``.msh`` file is ASCII text, structured as parenthesised
+a commercial CFD solver/Gambit ``.msh`` file is ASCII text, structured as parenthesised
 sections ``(<section-id> ...)``. A node section looks like::
 
     (10 (zone-id first-index last-index type nd)

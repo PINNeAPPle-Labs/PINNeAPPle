@@ -1,6 +1,6 @@
-"""A local incompressible solver, so the cavity runs without an NVIDIA GPU (this MacBook, CI, any CPU box).
+"""A local incompressible solver, so the cavity runs without a GPU (this MacBook, CI, any CPU box).
 
-PICT cannot run here: its kernels are CUDA, Apple Silicon has no CUDA. This module is **not** PICT and does not
+PICT cannot run here: its kernels are GPU, Apple Silicon has no GPU. This module is **not** PICT and does not
 pretend to be -- it is a vorticity-streamfunction solver written for this repository, run by numpy/scipy, and every
 result it produces is labelled ``engine="local"``. It exists for two reasons: a Mac or a CI machine can then exercise
 the whole bridge end to end (case, run, checks, ``PhysicalSample``), and the Ghia et al. (1982) comparison that

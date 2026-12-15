@@ -8,7 +8,7 @@ the states are the weighted mean of their points, attention runs among the ``M``
 back with the same weights. The assignment is learnt from the point features alone — the mesh, the neighbourhood and
 the shape play no part in it.
 
-GeoTransolver is the variant NVIDIA names beside MeshGraphNet for crash and transient structural dynamics: the
+GeoTransolver is the variant the GPU vendor names beside MeshGraphNet for crash and transient structural dynamics: the
 slicing gains a *second reading*, geometric rather than learned. A point's neighbourhood is named by a ball query
 over the mesh (a radius and a scale are inputs, not learnt), the contents of that ball are encoded by a cheap
 permutation-invariant geometry encoder, and the attention mixes the physics-token reading with the geometric

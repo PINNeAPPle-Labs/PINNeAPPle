@@ -35,11 +35,11 @@ Glossário em português e os números do inventário.
 | **MCP** | Model Context Protocol: protocolo para expor ferramentas a agentes de IA; pinneapple_mcp é o servidor do PINNeAPPle. |
 | **NSGA-II** | Algoritmo genético multiobjetivo que encontra uma frente de Pareto. |
 | **OOD (fora do domínio)** | Entrada fora da região onde o modelo foi treinado ou validado; os resultados ali não são confiáveis. |
-| **OpenUSD / Omniverse** | Formato de cena 3-D da Pixar e plataforma da NVIDIA que o usa; o PINNeAPPle exporta campos e decisões de confiança para ele. |
+| **OpenUSD / a simulation platform** | Formato de cena 3-D da Pixar e plataforma da the GPU vendor que o usa; o PINNeAPPle exporta campos e decisões de confiança para ele. |
 | **Operador neural** | Rede que aprende um mapa entre funções (por exemplo, condição de contorno → campo solução). Exemplos: FNO, DeepONet, AFNO. |
 | **Otimização bayesiana** | Otimização com um modelo probabilístico (em geral processo gaussiano) que escolhe o próximo ponto a avaliar. |
 | **PhysicalProblem** | Classe única do PINNeAPPle que descreve um problema físico para todas as partes da biblioteca. |
-| **PhysicsNeMo** | Framework da NVIDIA para IA física; o PINNeAPPle confere surrogates feitos com ele. |
+| **the reference operator framework** | Framework da the GPU vendor para IA física; o PINNeAPPle confere surrogates feitos com ele. |
 | **PINN** | Physics-Informed Neural Network: rede neural treinada para satisfazer a equação diferencial (resíduo na perda), além de dados e condições de contorno. |
 | **Ponto de colocação (collocation point)** | Ponto do domínio onde o resíduo da equação é avaliado durante o treino de uma PINN. |
 | **Predição conformal** | Método que produz intervalos com cobertura garantida a partir de um conjunto de calibração. |
@@ -365,7 +365,7 @@ Projeto `pinneapple` versão `0.7.0`, Python `>=3.10`. Dependências obrigatóri
 | S21 | Digital twin state estimation: KF/EKF/UKF/EnKF, prognostics, signal reconstruction | tested | 2 | 39 | pinneapple_systems/digital_twin/, pinneapple_neural/architectures/classical_ts/ |
 | S22 | 1D process components (pipe network, transient pipe, heat exchanger, valve, reaction, polytropic path, compressor map) | tested | 0 | 3 |  |
 | S23 | Explicit equation-system solver (evaluation order) | tested | 0 | 1 | pinneapple_systems/process_components/explicit_equation_system.py |
-| S24 | External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 | pinneapple_simulation/external_solvers/ |
+| S24 | External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner | validated | 1 | 80 | pinneapple_simulation/external_solvers/ |
 | S25 | Causal telemetry conditioning (Hampel one-step, rate limit, first-order filter, gaps) | validated | 1 | 6 | pinneapple_systems/digital_twin/conditioning.py |
 | S26 | 2D shallow-water finite volumes (MUSCL + HLL, wet/dry, walls, gates, virtual sensors, health checks) | validated | 1 | 3 | pinneapple_simulation/numerical_solvers/shallow_water_fv.py |
 | S27 | ETDRK4 exponential integrator for stiff semilinear PDEs (contour phi-functions, blow-up guard) | validated | 5 | 1 | pinneapple_simulation/numerical_solvers/etdrk4.py |
@@ -383,7 +383,7 @@ Projeto `pinneapple` versão `0.7.0`, Python `>=3.10`. Dependências obrigatóri
 | S39 | Density-based topology optimisation (SIMP, filter, projection, OC, MMA; compliance, thermal, Stokes-Brinkman, machine rotor) | validated | 1 | 2 | pinneapple_design/topology/ |
 | S40 | Yee FDTD in 1-D/2-D/3-D (CPML, Courant check, Drude/Lorentz/Debye ADE, PEC/PMC/periodic/Bloch, TF/SF plane waves, DFT monitors, sub-cell averaging) | validated | 4 | 6 | pinneapple_simulation/electromagnetics/fdtd.py |
 | S41 | Near-to-far-field transform on a closed box (FDTD radiation patterns) | validated | 1 | 0 | pinneapple_simulation/electromagnetics/fdtd.py |
-| T1 | Base trainer: AMP, gradient accumulation, auto batch size, CUDA graphs, profiler | tested | 0 | 9 | pinneapple_neural/trainer/trainer.py, pinneapple_neural/trainer/hpc.py |
+| T1 | Base trainer: AMP, gradient accumulation, auto batch size, GPU graphs, profiler | tested | 0 | 9 | pinneapple_neural/trainer/trainer.py, pinneapple_neural/trainer/hpc.py |
 | T2 | Distributed: DDP, FSDP, SLURM, torchrun, PowerSGD | untested | 0 | 0 | pinneapple_neural/trainer/distributed.py, pinneapple_neural/trainer/hpc.py |
 | T3 | Causal training | untested | 0 | 0 | pinneapple_neural/trainer/causal.py |
 | T4 | Time marching | untested | 0 | 0 | pinneapple_neural/trainer/time_marching.py |
@@ -398,7 +398,7 @@ Projeto `pinneapple` versão `0.7.0`, Python `>=3.10`. Dependências obrigatóri
 | T13 | Uncertainty: heteroscedastic, B-PINN, MC Dropout, deep ensembles | tested | 0 | 20 | pinneapple_neural/trainer/heteroscedastic.py, pinneapple_neural/architectures/pinns/bpinn.py, pinneapple_systems/component_modeling/ |
 | T14 | SINDy | tested | 0 | 2 | pinneapple_neural/architectures/rom/sindy.py |
 | T15 | Adaptive hyperparameter sweep / architecture search (arena NAS) | untested | 0 | 0 | pinneapple_neural/trainer/adaptive_sweep.py, pinneapple_arena/nas.py |
-| T16 | Noether trainer (research only) | tested | 0 | 1 | pinneapple_neural/trainer/noether_trainer.py |
+| T16 | the imported operator framework trainer (research only) | tested | 0 | 1 | pinneapple_neural/trainer/noether_trainer.py |
 | T17 | Post-training advisor / audit | untested | 0 | 0 | pinneapple_neural/trainer/advisor.py, pinneapple_neural/trainer/audit.py |
 | T18 | Meta-learning: MAML, Reptile | tested | 0 | 6 | pinneapple_adaptation/meta_learning/ |
 | T19 | Transfer learning (freeze, adapters, parametric) | tested | 0 | 3 | pinneapple_adaptation/transfer_learning/ |

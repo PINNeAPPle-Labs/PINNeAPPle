@@ -4,7 +4,7 @@ The parts of this were all in the library and the pipe between them was not: :mo
 AhmedML/DrivAerML/WindsorML cases and integrates a drag from a surface pressure, :mod:`pinneapple_data.cae.foam` reads
 an OpenFOAM case and its fields, :class:`pinneapple_analysis.surrogate.geometry.GeometrySurrogate` trains a Transolver
 or a PointNet on a point set and integrates an answer from its own field, and
-:mod:`pinneapple_neural.lpm_stages.training` puts PhysicsNeMo's DoMINO behind the same three calls. What a user had to
+:mod:`pinneapple_neural.lpm_stages.training` puts the reference operator framework's DoMINO behind the same three calls. What a user had to
 write, and what this module now does once, is the eight lines in between: scan the folder, read every case into one
 shape, write the dataset, split it by case, fit, predict, integrate, report — with the licence, the attribution, the
 budget and the limitations travelling in the report instead of in somebody's head.
@@ -54,9 +54,9 @@ compared against, and only when a run actually read the data.
 
 What this does not do: it does not fetch anything, it does not train a model worth shipping (the benchmark's budget is
 in every report), it does not predict the volume field unless asked (``points="volume"``), and it does not put
-PhysicsNeMo's DoMINO behind the surface pipeline unless asked (``family="domino"``) — which needs ``physicsnemo``
+the reference operator framework's DoMINO behind the surface pipeline unless asked (``family="domino"``) — which needs ``physicsnemo``
 installed, and says so with the install line when it is not. That DoMINO goes through
-:class:`pinneapple_neural.lpm_stages.training.DoMINOMember`, the library's point-cloud bridge to PhysicsNeMo's model;
+:class:`pinneapple_neural.lpm_stages.training.DoMINOMember`, the library's point-cloud bridge to the reference operator framework's model;
 :mod:`pinneapple_neural.physicsnemo_bridge` is the *grid* bridge (FNO and MeshGraphNet on a regular lattice) and has
 nothing to say about a car's surface. And ``DoMINO`` is not ``pinneapple_physics.pinn_solver.domino``, which was a
 domain-decomposition PINN called ``DomainDecompositionPINN`` since #562 — the name is the only thing the two ever

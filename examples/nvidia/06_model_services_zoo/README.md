@@ -1,20 +1,20 @@
 # 06 Zoo models as NIM-style services: PINNeAPPle + PINNeAPPle Model Services
 
 **What.** `pinneapple_tools.model_services` serves the PINNeAPPle zoo (airfoil, heat sinks, rover wheel contact),
-a physics-check service (`pp.trust_card`) and the intent extractor on NVIDIA NIM's routes: `GET /v1/health/ready`,
+a physics-check service (`pp.trust_card`) and the intent extractor on an inference microservice's routes: `GET /v1/health/ready`,
 `GET /v1/models` (OpenAI list format with the model card), `POST /v1/infer`, `POST /v1/chat/completions` (with
 `nvext.guided_json`). Every answer carries PINNeAPPle's trust report for *that* query. A client sweeps the airfoil
 surrogate (NACA 2412, Re 4e6) from -6 to 20 degrees, beyond its validity range on purpose.
 
 **Why.** A model endpoint that only returns numbers hides when it is extrapolating. These services answer with the
 checks of their own answer (card metrics reproduced, physics checks, validity range), standard library only, CPU,
-no key. The same `ModelServiceClient` talks to NVIDIA NIM on build.nvidia.com with `NVIDIA_API_KEY`.
+no key. The same `ModelServiceClient` talks to an inference microservice on build.nvidia.com with `NVIDIA_API_KEY`.
 
 | Step | Who | Ran here |
 |---|---|---|
 | zoo models, `pp.zoo.validate` per query | PINNeAPPle | yes |
 | server (NIM routes), client | PINNeAPPle Model Services | yes |
-| the same client against NVIDIA NIM (`ModelServiceClient(NIM_URL, api_key=...)`) | NVIDIA NIM | **no** (needs `NVIDIA_API_KEY`) |
+| the same client against an inference microservice (`ModelServiceClient(NIM_URL, api_key=...)`) | an inference microservice | **no** (needs `NVIDIA_API_KEY`) |
 
 ```bash
 python examples/nvidia/06_model_services_zoo/run.py                                  # ~7 s

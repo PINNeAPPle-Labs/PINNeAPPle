@@ -209,7 +209,7 @@
   "pinneapple_physics.darcy_checks:darcy_trust_report": "Roda `darcy_checks` e devolve `(TrustReport, checks)`.",
   "pinneapple_physics.darcy_checks:save_darcy_npz": "Grava um campo de Darcy no formato de grade que `pinneapple check` lê.",
   "pinneapple_physics.darcy_checks:check_config_entry": "Gera uma tabela `[[result]]` de `pinneapple-check.toml` para uma previsão de Darcy salva.",
-  "pinneapple_physics.darcy_checks:nodal_darcy_residual": "Resíduo da forma nodal (diferenças finitas, layout `Darcy2D` do PhysicsNeMo) nos nós com vizinhos conhecidos.",
+  "pinneapple_physics.darcy_checks:nodal_darcy_residual": "Resíduo da forma nodal (diferenças finitas, layout `Darcy2D` do the reference operator framework) nos nós com vizinhos conhecidos.",
   "pinneapple_physics.darcy_checks:nodal_boundary_values": "Valores de contorno extrapolados até os nós fantasmas nulos, no layout nodal.",
   "pinneapple_physics.darcy_checks:nodal_flux_balance": "Desequilíbrio relativo de um balanço de volume de controle em torno dos nós armazenados.",
   "pinneapple_physics.darcy_checks:solve_nodal_darcy": "Resolve diretamente a forma nodal; serve de referência para `nodal_darcy_residual`.",
@@ -495,7 +495,7 @@
   "`compile_problem` só aceita os tipos de EDP implementados em `compile.py`/`em_kinds.py`; um tipo desconhecido levanta `ValueError(\"Unsupported PDE kind\")`. Nos tipos eletromagnéticos diferenciais, saltos dos mapas de material não são derivados (interfaces só são impostas pelos tipos integrais).",
   "A fábrica SymPy (`pinn_solver.factory`) é caminho legado: `NeuralNetwork`, `PINN` e `SympyBackend` são shims de compatibilidade, e `SympyTorchCompiler` usa `lambdify`, opaco ao autograd.",
   "Vários módulos não têm teste direto: `pinn_solver.domino`, `pinn_solver.io`, `pinn_solver.schemas`, `factory.autodiff/signals/sympy_backend`, `compiler.dataset/em_kinds`, `multiscale.consistency/residuals/scales/viz`, `non_hermitian.pt_dimer`, `weather.data/train` e os submódulos de `physics_audit` (testados só via o `__init__`).",
-  "Dependências opcionais: `multiscale.learned`, `pinn_solver` e `weather` precisam de PyTorch; `weather` e `pinn_solver.io` usam xarray/Zarr e acesso aos buckets públicos do Google Cloud; as figuras usam matplotlib (e scipy em `weather.viz`); `non_hermitian.ep_tuning` usa sympy.",
+  "Dependências opcionais: `multiscale.learned`, `pinn_solver` e `weather` precisam de PyTorch; `weather` e `pinn_solver.io` usam xarray/Zarr e acesso aos buckets públicos do an external provider Cloud; as figuras usam matplotlib (e scipy em `weather.viz`); `non_hermitian.ep_tuning` usa sympy.",
   "`weather` trabalha na grade grossa 64 x 32 do WeatherBench2; as previsões publicadas para comparação existem só nas inicializações 00 e 12 UTC.",
   "As correlações de `closed_form` valem nas faixas citadas nos docstrings e emitem avisos fora delas (por exemplo `particle_drag`, `pipe_flow`, `plate_fin_heatsink`); o `__init__` de `closed_form` não importa todos os módulos.",
   "As classes de fechamento de `multiscale.closures` herdam de uma base interna cujo `nu_t` levanta `NotImplementedError`; `schema_adapter` declara premissas de MVP no próprio docstring."

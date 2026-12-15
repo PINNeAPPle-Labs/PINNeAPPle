@@ -4,7 +4,7 @@
  "wall_s": 2153.098,
  "steps_s": {
   "state encoder (CNN, exact labels)": 440.451,
-  "state dynamics (PhysicsNeMo FullyConnected)": 1684.132
+  "state dynamics (the reference operator framework FullyConnected)": 1684.132
  },
  "components": [
   {
@@ -14,7 +14,7 @@
    "how": ""
   },
   {
-   "component": "PhysicsNeMo FullyConnected",
+   "component": "the reference operator framework FullyConnected",
    "ran": true,
    "why": "",
    "how": "20000 steps on CPU"

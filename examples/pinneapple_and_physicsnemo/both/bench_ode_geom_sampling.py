@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import torch
 import torch.optim as optim
 
-# PhysicsNeMo Sym (só para geometria/amostragem)
+# the reference operator framework Sym (só para geometria/amostragem)
 from sympy import Symbol
 from physicsnemo.sym.geometry.primitives_1d import Line1D
 
@@ -51,7 +51,7 @@ class TensorOut(torch.nn.Module):
 
 
 # ---------
-# Sampling via PhysicsNeMo Sym geometry
+# Sampling via the reference operator framework Sym geometry
 # ---------
 def sample_points_line1d(geo: Line1D, n_interior: int, n_boundary: int) -> tuple[torch.Tensor, torch.Tensor]:
     """
@@ -130,7 +130,7 @@ def train_one(name: str, model: torch.nn.Module, loss_fn, cfg: Cfg, x_col: torch
 def main():
     cfg = Cfg()
 
-    # PhysicsNeMo geometry (1D line). Em 2D/3D você reaproveita a mesma ideia. :contentReference[oaicite:7]{index=7}
+    # the reference operator framework geometry (1D line). Em 2D/3D você reaproveita a mesma ideia. :contentReference[oaicite:7]{index=7}
     x_sym = Symbol("x")
     geo = Line1D(cfg.domain_lo, cfg.domain_hi)
 

@@ -1,4 +1,4 @@
-# NVIDIA SimReady assets in PINNeAPPle
+# the GPU vendor SimReady assets in PINNeAPPle
 
 Three pieces, each one opt-in and none of them downloading anything at import time:
 
@@ -32,7 +32,7 @@ if assets:
 ```
 
 This downloads the selected folder and records `pinneapple_provenance.json` (dataset, revision, asset, licence)
-next to it. The dataset is CC BY 4.0; retain attribution to NVIDIA and check each package's own licence and
+next to it. The dataset is CC BY 4.0; retain attribution to the GPU vendor and check each package's own licence and
 third-party dependencies before redistribution. Do not commit large assets to the PINNeAPPle repository.
 
 ## Inspect the package: manifest, closure, physics
@@ -71,7 +71,7 @@ What each part guarantees:
   physics material they bind; joints carry type, `body0`/`body1`, axis, DOF and the limit authored for that DOF
   (`lower_limit`/`upper_limit`, degrees for a rotation). Materials carry friction, restitution and the colliders
   bound to them.
-- **Unknown schemas are preserved.** `PhysxSchema:*` and vendor schemas are applied by NVIDIA's runtime, which
+- **Unknown schemas are preserved.** `PhysxSchema:*` and vendor schemas are applied by the GPU vendor's runtime, which
   plain `usd-core` does not register, so they are read from the authored `apiSchemas` metadata and kept in
   `unknown_schemas`; namespaced attributes (`physxRigidBody:linearDamping`, `omni:*`, `simready:*`) are kept with
   their values in `unmapped_attributes`.
@@ -93,7 +93,7 @@ Three verdicts that are never merged into a compliance statement:
 1. `openusd` -- every validator OpenUSD registers (`pxr.UsdValidation`, 30 of them in usd-core 26.11: stage
    metadata, composition, shading, geometry subsets and the `UsdPhysics` rigid-body / collider / joint /
    articulation checkers), with each error's validator name, type and message. Persisted verbatim.
-2. `simready` -- the official SimReady Foundation profiles. They ship with NVIDIA's Omniverse Kit `omni.simready`
+2. `simready` -- the official SimReady Foundation profiles. They ship with the GPU vendor's a simulation platform Kit `omni.simready`
    extension and have no pip package. `simready_validator_available()` says whether one is here; when it is not,
    the evidence records `{"run": False, "reason": <why>}` and `compliant: None`. A standalone validator CLI can be
    named with `PINNEAPPLE_SIMREADY_VALIDATOR`; `run_simready_profile` runs it, and a non-zero exit is a failure

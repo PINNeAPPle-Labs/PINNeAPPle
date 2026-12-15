@@ -82,7 +82,7 @@ The NOAA servers that publish the usual index files cannot be reached from the e
 * PMEL's WWV file.
 
 The same NOAA data were taken instead from NOAA's open-data buckets on AWS. ERA5 came from WeatherBench 2 on
-Google Cloud.
+an external provider Cloud.
 
 Every file is hashed. Its SHA-256 and URL are in a manifest, committed as `results/manifests/*.json.gz`. Passing
 those manifests (the script does) makes a download that does not reproduce a recorded hash fail. Raw files are

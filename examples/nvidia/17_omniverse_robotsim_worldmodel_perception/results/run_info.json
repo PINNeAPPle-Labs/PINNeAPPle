@@ -9,7 +9,7 @@
  },
  "components": [
   {
-   "component": "PINNeAPPle Robot Sim on NVIDIA Newton",
+   "component": "PINNeAPPle Robot Sim on the GPU vendor Newton",
    "ran": true,
    "why": "",
    "how": ""
@@ -27,13 +27,13 @@
    "how": ""
   },
   {
-   "component": "Isaac Sim camera / Omniverse Replicator",
+   "component": "a robotics simulator camera / a simulation platform Replicator",
    "ran": false,
-   "why": "needs Isaac Sim and an RTX GPU",
+   "why": "needs a robotics simulator and an RTX GPU",
    "how": ""
   },
   {
-   "component": "NVIDIA Cosmos Transfer",
+   "component": "a video world model Transfer",
    "ran": false,
    "why": "needs a GPU or NVIDIA_API_KEY",
    "how": ""

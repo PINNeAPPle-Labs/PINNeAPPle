@@ -2290,7 +2290,7 @@
    "target": "pinneapple_neural.trainer.parallel:best_device",
    "module": "pinneapple_neural.trainer.parallel",
    "title": "best device",
-   "description": "Return the best available device: CUDA, then Apple MPS (unless ``allow_mps=False``), then CPU.",
+   "description": "Return the best available device: GPU, then Apple MPS (unless ``allow_mps=False``), then CPU.",
    "params": [
     {
      "name": "prefer_cuda",
@@ -2314,7 +2314,7 @@
    "target": "pinneapple_neural.trainer.parallel:count_gpus",
    "module": "pinneapple_neural.trainer.parallel",
    "title": "count gpus",
-   "description": "Return the number of available CUDA GPUs.",
+   "description": "Return the number of available GPUs.",
    "params": [],
    "check": "runs with its defaults (returns int)"
   },
@@ -8761,7 +8761,7 @@
    "target": "pinneapple_tools.compute_backends:warp_device",
    "module": "pinneapple_tools.compute_backends",
    "title": "warp device",
-   "description": "The Warp device kernels will run on: ``\"cuda:0\"`` on an NVIDIA GPU, otherwise ``\"cpu\"``.",
+   "description": "The Warp device kernels will run on: ``\"cuda:0\"`` on a GPU, otherwise ``\"cpu\"``.",
    "params": [],
    "check": "needs input: with its defaults, timeout after 30 s"
   },
@@ -9317,7 +9317,7 @@
   "pinneapple_neural.architectures.rom.sindy": "no public functions: its API is classes (ROMBase, ROMOutput, SINDy) that Python code builds and composes",
   "pinneapple_neural.architectures.rom.trusted": "no public functions: its API is classes (TrustedLatentSurrogate) that Python code builds and composes",
   "pinneapple_neural.architectures.rom.views": "no form-callable function: 3 with argument takes an object (_empty)",
-  "pinneapple_neural.callbacks": "no public functions: its API is classes (PhysicsMonitor, PhysicsNeMoHook, PhysicsWarning) that Python code builds and composes",
+  "pinneapple_neural.callbacks": "no public functions: its API is classes (PhysicsMonitor, the reference operator frameworkHook, PhysicsWarning) that Python code builds and composes",
   "pinneapple_neural.lpm": "no form-callable function: 1 with argument takes an object (LargePhysicsModel); 1 with argument takes an object (_empty)",
   "pinneapple_neural.predictor": "no form-callable function: 20 with evaluates text, runs processes or touches files; 2 with argument takes an object (Module); 2 with argument takes an object (ndarray); 1 with argument names a file, address or code",
   "pinneapple_neural.trainer.advisor": "no public functions: its API is classes (Any, DiagnosticReport, Suggestion, TrainingAdvisor) that Python code builds and composes",

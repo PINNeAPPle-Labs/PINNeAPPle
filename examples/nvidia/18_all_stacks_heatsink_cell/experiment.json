@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/18_all_stacks_heatsink_cell",
- "title": "Heat-sink work cell: B-rep design, PhysicsNeMo surrogate served as a model service, Newton robot move, synthetic camera, USD scene",
+ "title": "Heat-sink work cell: B-rep design, the reference operator framework surrogate served as a model service, Newton robot move, synthetic camera, USD scene",
  "description": "",
  "domain": "engineering design",
  "methods": [
   "B-rep (SMLib)",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "model service",
   "Newton Featherstone",
   "synthetic camera",

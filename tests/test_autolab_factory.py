@@ -79,6 +79,24 @@ class MetaSim(Simulator):
 
 
 # ---------------------------------------------------------------------------------------------- geometry
+#: The geometry tests below assert what the *parametric* definition gives, which is the documented answer on a machine
+#: without the CAD build path. What decides that answer is ``pinneapple_design.fitmesh.cad.missing_packages``, and it
+#: asks the import machinery, so the import machinery is what this fixture fakes: the answer is then the same on a
+#: machine with ``cadquery`` and ``trimesh`` installed and on the gate machine, which has the kernel and not the mesh
+#: reader. Without it these tests would be measuring the laptop they run on ("parameters only" here, a real STEP build
+#: with the extra installed) instead of the factory.
+@pytest.fixture(autouse=True)
+def no_cad_build_path(monkeypatch):
+    """Answer "can a template be built *and meshed* here?" with no, the way a core install answers it."""
+    import importlib.util
+
+    from pinneapple_design.fitmesh import cad as cad_module
+    absent = set(cad_module.BUILD_PACKAGES)
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec",
+                        lambda name, package=None: None if name in absent else real(name, package))
+
+
 def test_the_pipe_bend_geometry_carries_what_a_solver_needs():
     art = TemplateGeometry("pp.geometries:pipe_bend_90").prepare({"diameter": 0.0762, "bend_ratio": 1.5})
     d, r = 0.0762, 1.5 * 0.0762
@@ -90,7 +108,7 @@ def test_the_pipe_bend_geometry_carries_what_a_solver_needs():
     assert art.metrics["min_feature_m"] == pytest.approx(d)                       # what drives the mesh
     assert art.metrics["ports"] == {"inlet": "<X", "outlet": ">Y"}
     assert art.metrics["inside"][0] == pytest.approx(-art.params["inlet_length"] / 2)
-    assert art.ok and art.status == "parameters only"                             # no CAD kernel in this gate
+    assert art.ok and art.status == "parameters only"                             # no build path, as faked above
 
 
 def test_the_derived_development_lengths_are_the_ones_built():
@@ -100,12 +118,40 @@ def test_the_derived_development_lengths_are_the_ones_built():
     assert art.status == "parameters only"
 
 
-def test_without_the_cad_kernel_the_solid_checks_are_not_run_and_say_so():
+def test_without_the_cad_build_path_the_solid_checks_are_not_run_and_say_what_is_missing():
+    from pinneapple_design.fitmesh import cad as cad_module
     art = TemplateGeometry("pipe_bend_90").prepare({"diameter": 0.0762, "bend_ratio": 1.5})
     by_name = {c.name: c for c in art.checks}
     assert by_name["parameters within the template's validity limits"].status == "supports"
+    named = " and ".join(cad_module.BUILD_PACKAGES)         # both absent: what the fixture above reports
     for name in ("CAD build", "solid volume against the closed form", "STL watertight"):
-        assert by_name[name].status == "not_run" and "cadquery" in by_name[name].reason
+        assert by_name[name].status == "not_run"
+        assert named in by_name[name].reason and "not installed" in by_name[name].reason
+
+
+@pytest.mark.parametrize("absent", ["trimesh", "cadquery"])
+def test_the_build_check_asks_whether_the_geometry_can_be_meshed_not_only_built(monkeypatch, absent):
+    """The defect this covers: ``cadquery`` installed and ``trimesh`` not is a machine that builds a solid and cannot
+    check it, and the factory used to be told it could prepare the geometry and then raise ``ModuleNotFoundError``
+    from inside the mesh path. The check now asks the question it is asked -- build *and* mesh -- so the answer is the
+    documented parameters-only artifact, naming the package that is missing and only that one."""
+    import importlib.util
+
+    from pinneapple_design.fitmesh import cad as cad_module
+    present, real = object(), importlib.util.find_spec
+
+    def fake(name, package=None):
+        if name in cad_module.BUILD_PACKAGES:
+            return None if name == absent else present
+        return real(name, package)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake)
+    geometry = TemplateGeometry("pipe_bend_90")
+    assert geometry.describe()["build"].startswith("cadquery+trimesh (")     # both are what the build path needs
+    art = geometry.prepare({"diameter": 0.0762, "bend_ratio": 1.5})
+    assert art.ok and art.status == "parameters only"
+    assert f"{absent} is not installed" in art.note
+    assert [p for p in cad_module.BUILD_PACKAGES if p != absent][0] not in art.note
 
 
 def test_a_design_outside_the_template_limits_is_refused_with_the_limit():

@@ -1,8 +1,8 @@
 {
  "schema": "pinneapple-flow/1",
  "id": "example-physicsnemo-check-replay",
- "name": "PhysicsNeMo models through pinneapple check (07, replay)",
- "description": "The committed predictions of the FNO and MeshGraphNet trained with PhysicsNeMo on Darcy, replayed through pinneapple check: each sample breaks exactly the rules in check/expected.json (examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks; training needs PhysicsNeMo).",
+ "name": "the reference operator framework models through pinneapple check (07, replay)",
+ "description": "The committed predictions of the FNO and MeshGraphNet trained with the reference operator framework on Darcy, replayed through pinneapple check: each sample breaks exactly the rules in check/expected.json (examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks; training needs the reference operator framework).",
  "nodes": [
   {
    "id": "check",

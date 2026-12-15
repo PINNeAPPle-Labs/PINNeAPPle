@@ -1,4 +1,5 @@
 """Explicit held-out prediction verification; no approval from missing gates."""
+
 import math
 from dataclasses import dataclass
 
@@ -16,6 +17,7 @@ def verify_cases(cases, *, required=("accuracy", "boundary", "residual"), option
     and tolerances. APPROVED means only the declared checks passed.
     """
     from pinneapple_veriphysics.surrogate_gates import run_surrogate_gates
+
     cases, required = tuple(cases), tuple(required)
     if not cases or not required or len(set(required)) != len(required):
         raise ValueError("Nonempty cases and unique required gates are necessary")
@@ -43,7 +45,13 @@ def verify_cases(cases, *, required=("accuracy", "boundary", "residual"), option
             reports.append({"case_id": case["case_id"], **report.to_dict()})
         except Exception as exc:
             missing = True
-            reports.append({"case_id": case["case_id"], "field": case["field"],
-                            "error": f"{type(exc).__name__}: {exc}"})
-    return CaseVerification("REJECTED" if failed else "NOT_EVALUATED" if missing else "APPROVED",
-                            tuple(reports))
+            reports.append(
+                {
+                    "case_id": case["case_id"],
+                    "field": case["field"],
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
+    return CaseVerification(
+        "REJECTED" if failed else "NOT_EVALUATED" if missing else "APPROVED", tuple(reports)
+    )

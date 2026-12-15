@@ -2,7 +2,7 @@
 
 ``DomainDecompositionPINN`` (exported here as itself, and under the deprecated name ``DoMINO``) splits a domain into
 overlapping subdomains and penalises the disagreement between their networks -- D3M, Li, Xiang & Xu (arXiv:1909.12236).
-It is **not** NVIDIA's DoMINO (arXiv:2501.13350), the 3-D external-aerodynamics operator that lives in PhysicsNeMo and
+It is **not** the GPU vendor's DoMINO (arXiv:2501.13350), the 3-D external-aerodynamics operator that lives in the reference operator framework and
 reaches the library through :mod:`pinneapple_data.ashton.physicsnemo_models`; the two shared a name until #562 and the
 docs of each one now say which is which.
 """
@@ -21,7 +21,7 @@ __all__ = [
     "LossWeights",
     "AdaptiveWeights",
     "compile_problem",
-    # Domain decomposition PINN (not NVIDIA's DoMINO -- see the module docstring)
+    # Domain decomposition PINN (not the GPU vendor's DoMINO -- see the module docstring)
     "DomainDecompositionPINN",
     "Subdomain",
     "SubdomainPINN",

@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/usd_structural_surrogate",
- "title": "Structural surrogate of an OpenUSD asset: CalculiX + PhysicsNeMo FNO",
- "description": "The UR10 mounting pedestal of NVIDIA's OpenUSD content, read with OpenUSD and measured for its mounting interface, a four-variable design family solved by CalculiX, a 3-D FNO trained on the grid, the physics checks it passes, and a dashboard that answers the sliders live.",
+ "title": "Structural surrogate of an OpenUSD asset: CalculiX + the reference operator framework FNO",
+ "description": "The UR10 mounting pedestal of the GPU vendor's OpenUSD content, read with OpenUSD and measured for its mounting interface, a four-variable design family solved by CalculiX, a 3-D FNO trained on the grid, the physics checks it passes, and a dashboard that answers the sliders live.",
  "domain": "structural mechanics",
  "methods": [
   "FEM (CalculiX)",
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "OpenUSD"
  ],
  "modules": [
@@ -93,7 +93,7 @@
  },
  "links": {},
  "references": [
-  "USD: NVIDIA Isaac Sim asset Props/Mounts/ur10_mount.usd (omniverse-content-production)",
+  "USD: a robotics simulator asset Props/Mounts/ur10_mount.usd (omniverse-content-production)",
   "CalculiX User's Manual, G. Dhondt",
   "Li et al., Fourier Neural Operator for parametric PDEs"
  ],

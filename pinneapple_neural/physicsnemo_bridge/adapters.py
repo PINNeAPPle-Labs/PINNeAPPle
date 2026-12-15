@@ -1,6 +1,6 @@
-"""PhysicsNeMo -> PINNeAPPle model adapters (UQ + Digital Twin).
+"""the reference operator framework -> PINNeAPPle model adapters (UQ + Digital Twin).
 
-Promotes the real "PhysicsNeMo trains, PINNeAPPle operates" glue code from
+Promotes the real "the reference operator framework trains, PINNeAPPle operates" glue code from
 ``examples/vs_physicsnemo/05_combined_fno_digital_twin/example.py`` (FASE 2,
 ``add_uq()``: wrap a trained surrogate in ``MCDropoutWrapper``; FASE 3,
 ``run_digital_twin()``: wrap the same surrogate in ``DigitalTwin``) into a
@@ -46,7 +46,7 @@ def _require_physicsnemo() -> Any:
     except ImportError:
         pass
     try:
-        import modulus  # type: ignore  # pre-rename package name (NVIDIA Modulus)
+        import modulus  # type: ignore  # pre-rename package name (the reference operator framework)
         return modulus
     except ImportError as e:
         raise ImportError(

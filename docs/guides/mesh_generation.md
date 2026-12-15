@@ -228,7 +228,7 @@ tool reports it as an error — `generate_mesh` returns it successfully.
 
 The thresholds are not new numbers. They are `pinneapple_data.cae.quality.METRICS`, the table that already states
 each threshold *and its source*: non-orthogonality 70 / 85° and skewness 4 / 20 from OpenFOAM `checkMesh`, element
-skewness 0.9 / 0.98 from the ANSYS meshing guideline, scaled Jacobian 0.2 / 0 from the Verdict library, edge ratio 20
+skewness 0.9 / 0.98 from a commercial CAE platform meshing guideline, scaled Jacobian 0.2 / 0 from the Verdict library, edge ratio 20
 from the common FEA guideline. Two entries are added because that table has nothing for them: gmsh's `minSICN`, whose
 threshold is `generate.SICN_WARN` — the same number `generate_mesh` already uses — and checkMesh's failed-check count.
 A gate with its own opinion of what "good" is would be worse than no gate: it would let the library disagree with

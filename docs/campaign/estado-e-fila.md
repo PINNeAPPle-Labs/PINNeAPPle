@@ -16,7 +16,7 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 
 | # | o que é | por que está nesta posição | quanto custa | estado |
 |---|---|---|---|---|
-| 0 | Treino da asa (Luminary) — FEITO | produziu o número da comparação: erro de **0,368** fora da amostra contra 0,911 de quem só repete a média — aprendeu 60 % do que havia para aprender, e **não** chegou ao padrão de 0,15 | 3,4 h de máquina (concluído em 29/11, 20:23) | **feito** |
+| 0 | Treino da asa (a commercial physics-AI platform) — FEITO | produziu o número da comparação: erro de **0,368** fora da amostra contra 0,911 de quem só repete a média — aprendeu 60 % do que havia para aprender, e **não** chegou ao padrão de 0,15 | 3,4 h de máquina (concluído em 29/11, 20:23) | **feito** |
 | 1 | Alarme da asa — FEITO | medido calibrando na validação e medindo no teste: acusa **5 dos 14** desenhos, e são exatamente os cinco que têm uma condição de operação fora da faixa treinada — nenhum falso alarme e nenhum caso de fora passando | 5 min de máquina (feito) | **feito** |
 | 2 | Alarme religado no carro e no reservatório — FEITO | no carro, acusa **os 4 de 10** que estão fora (60 m/s contra o máximo treinado de 59,75) e nenhum dos que estão dentro; no reservatório, acusa **os 98 de 98**, e a razão é medida: o conjunto de teste inteiro está fora da caixa treinada, então o número publicado dele é erro de extrapolação, não de interpolação | 15 min de máquina (feito) | **feito** |
 | 3 | Divisão reconstruída nos quatro manifestos — FEITO | `benchmarks/lpm_split_backfill.py` recalcula a divisão pela mesma regra do treino (geometria, fração, semente) e **prova** que é ela antes de gravar: as contagens batem com o cartão e o erro fora da amostra sai idêntico ao publicado — diferenças de 1,9e-7, 2,2e-7, 3,3e-8 e 1,1e-7 nos quatro. Os sete modelos têm alarme reconstruído | meio dia de trabalho (feito) | **feito** |
@@ -33,7 +33,7 @@ documento e o PDF (`estado-e-fila.pdf`) são desenhados a partir dela.
 | 14 | Converter a aeronave inteira (5ª de 6) | entra aqui porque o míssil deles é o mesmo programa com outro corpo — converter esta família resolve dois nomes da comparação de uma vez | 5 a 8 horas de máquina | na fila |
 | 15 | Converter a colisão (6ª de 6) | é o mais caro e o menos parecido com os outros: dinâmica explícita, não escoamento nem estrutura estática | 8 a 12 horas de máquina | na fila |
 | 16 | Criar a família do míssil | depende da família da aeronave, que empresta a malha e o caso de verificação | 1 dia de trabalho + 2 a 6 horas por caso | na fila |
-| 17 | O que se publica do acervo de uso não comercial — decidido: números sim, pesos não | sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da Luminary | feito (meia hora) | **feito** |
+| 17 | O que se publica do acervo de uso não comercial — decidido: números sim, pesos não | sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da a commercial physics-AI platform | feito (meia hora) | **feito** |
 
 São cerca de 48 horas de simulação somando as conversões que já têm tamanho conhecido.
 

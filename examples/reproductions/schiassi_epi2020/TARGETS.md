@@ -8,7 +8,7 @@ Written and committed **before any run**. Every number is quoted from the PDF na
   Connections Applied to Data-Driven Parameters Discovery of Epidemiological Compartmental Models",
   arXiv:2008.05554v1 (12 Aug 2020), 14 pages.
 - Downloaded from `https://arxiv.org/pdf/2008.05554` on 2026-10-30.
-- No code is linked. The authors used MATLAB: `ode113` for the data, and the MATLAB Deep Learning Toolbox for
+- No code is linked. The authors used a numerical-computing environment: `ode113` for the data, and a numerical-computing environment Deep Learning Toolbox for
   automatic differentiation.
 
 ## Method as the paper states it (§2, p. 2-4; §4, p. 8-9)
@@ -138,7 +138,7 @@ reported, not scored.
      in the parameters.
 6. **Stopping.** Eq. (9) is applied with ε = 1e−12 on the RMS of L, and at most 200 iterations.
 7. **"Exact" data.** We use `scipy.integrate.solve_ivp` with method `DOP853`, rtol 1e−13 and atol 1e−13,
-   instead of MATLAB's ode113.
+   instead of a numerical-computing environment's ode113.
    - The clean-data targets are "0". An error of zero can only be met to the accuracy of the data and the
      least-squares solve.
 

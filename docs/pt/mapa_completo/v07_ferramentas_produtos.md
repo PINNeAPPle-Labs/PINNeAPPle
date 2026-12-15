@@ -2,7 +2,7 @@
 
 > Parte do [Mapa completo do PINNeAPPle](../mapa_completo.md). Gerado por `docs/pt/_mapa/gerar.py` a partir do inventário do commit `e53cdcfb04`.
 
-Ferramentas (benchmarks, exportação, visualização, automação de GUIs de engenharia, NVIDIA), o Flow, o Hub, o Lab, os LLMs, o servidor MCP, o laboratório autônomo e o app web.
+Ferramentas (benchmarks, exportação, visualização, automação de GUIs de engenharia, the GPU vendor), o Flow, o Hub, o Lab, os LLMs, o servidor MCP, o laboratório autônomo e o app web.
 
 ## Sumário
 
@@ -24,11 +24,11 @@ Ferramentas (benchmarks, exportação, visualização, automação de GUIs de en
 
 Além disso, o pacote tem ferramentas de engenharia mais recentes: coeficientes aerodinâmicos a partir de pressão na superfície (`aero_coefficients`), qualidade de datasets e curadoria por modelo de visão-linguagem (`dataset_quality`), métricas e gráficos genéricos de avaliação (`model_evaluation`), relatórios técnicos em PDF/HTML (`reporting`), a política que decide se um problema precisa de surrogate (`surrogate_policy`) e a execução de scripts de solver de usuários em outro processo com limites de recurso (`sandbox`).
 
-Três submódulos são sistemas inteiros. `automation` é o "agente de GUI de engenharia": executa um workflow em YAML (FreeCAD, CfdOF, OpenFOAM, ParaView, web) passo a passo, para quando um passo pede confirmação humana, e grava evidências (comandos, logs, SHA-256 dos arquivos, screenshots, checagens) num relatório HTML e num `StudyResult`. `model_services` publica modelos do zoo (`pp.zoo`), o trust card e o extrator de intenção como microserviços HTTP com as rotas do NVIDIA NIM, cada resposta com o seu relatório de confiança. `rea_bridge` usa a ferramenta externa REA para estudar implementações de referência, com uma trava de licença que decide o que pode ser reaproveitado.
+Três submódulos são sistemas inteiros. `automation` é o "agente de GUI de engenharia": executa um workflow em YAML (FreeCAD, CfdOF, OpenFOAM, ParaView, web) passo a passo, para quando um passo pede confirmação humana, e grava evidências (comandos, logs, SHA-256 dos arquivos, screenshots, checagens) num relatório HTML e num `StudyResult`. `model_services` publica modelos do zoo (`pp.zoo`), o trust card e o extrator de intenção como microserviços HTTP com as rotas do an inference microservice, cada resposta com o seu relatório de confiança. `rea_bridge` usa a ferramenta externa REA para estudar implementações de referência, com uma trava de licença que decide o que pode ser reaproveitado.
 
 O pacote se liga ao resto do repositório em vários pontos: `automation` usa `pinneapple_check` nas checagens, `pinneapple_simulation.pipelines.freecad_openfoam` nos adaptadores e `pinneapple_data.contracts.StudyResult` no relatório, e se registra como passo `guiagent` do runner de `pinneapple_core.workflows` (usado pelos apps `guiagent` e `simulation_runner`). `model_services` serve modelos de `pp.zoo` e checagens de `pinneapple_physics`. `rea_bridge.tools` registra ferramentas no `PhysicsToolRegistry` de `pinneapple_worldmodel` para o loop de agente de `pinneapple_llm`. `reporting` é usado por estudos de `pinneapple_simulation` e por `pinneapple_veriphysics`.
 
-Esta parte cobre quatro submódulos de `pinneapple_tools`. `benchmark_suite` (o "Arena") roda e compara modelos em problemas físicos: tarefas clássicas (Burgers, calor, onda, Poisson, Allen–Cahn, Taylor–Green, escoamentos), backends de treino (PyTorch nativo, registro de modelos, DeepXDE, JAX, PhysicsNeMo Sym), benchmarks de transferência e meta-aprendizado, pipelines declarativos e o protocolo do benchmark contra outros frameworks. `hpo_experiments` é, apesar do nome, o antigo pesquisador de literatura (arXiv, GitHub e um LLM Gemini). `nvidia` é a cola com PhysicsNeMo, OpenUSD/Omniverse, Isaac Sim e USD BRep. `visualization` reúne gráficos no estilo CFD, painéis animados, pontes para PyVista/Plotly/Rerun/Trame e o `studio` de cenas 3D.
+Esta parte cobre quatro submódulos de `pinneapple_tools`. `benchmark_suite` (o "Arena") roda e compara modelos em problemas físicos: tarefas clássicas (Burgers, calor, onda, Poisson, Allen–Cahn, Taylor–Green, escoamentos), backends de treino (PyTorch nativo, registro de modelos, a reference PINN library, JAX, the reference operator framework Sym), benchmarks de transferência e meta-aprendizado, pipelines declarativos e o protocolo do benchmark contra outros frameworks. `hpo_experiments` é, apesar do nome, o antigo pesquisador de literatura (arXiv, GitHub e um LLM Gemini). `nvidia` é a cola com the reference operator framework, OpenUSD/a simulation platform, a robotics simulator e USD BRep. `visualization` reúne gráficos no estilo CFD, painéis animados, pontes para PyVista/Plotly/Rerun/Trame e o `studio` de cenas 3D.
 
 ### Números do inventário
 
@@ -50,8 +50,8 @@ Pasta de testes dedicada: `tests/pinneapple_tools` (30 funções de teste).
 | `hpo_experiments` | Pesquisador automático de literatura (antigo `pinneapple_researcher`): descoberta no arXiv/GitHub, base de conhecimento, extração e reprodução com LLM Gemini. | 27 | 44 | 0 |
 | `model_evaluation` | Métricas genéricas de avaliação de modelos (regressão, bootstrap, sensibilidade, calibração) e os gráficos correspondentes em matplotlib. | 3 | 12 | 5 |
 | `model_export` | Exportação de modelos para TorchScript e ONNX e de campos (coordenadas + valores) para CSV e NPZ. | 1 | 4 | 0 |
-| `model_services` | Modelos do PINNeAPPle servidos como microserviços HTTP com as rotas do NVIDIA NIM, cada resposta com relatório de confiança; inclui cliente e servidor. | 6 | 17 | 39 |
-| `nvidia` | Integração com a pilha NVIDIA: stages OpenUSD, robôs para Isaac Sim, surrogates PhysicsNeMo, geometria exata USD BRep, figuras e registro de execução. | 11 | 49 | 39 |
+| `model_services` | Modelos do PINNeAPPle servidos como microserviços HTTP com as rotas do an inference microservice, cada resposta com relatório de confiança; inclui cliente e servidor. | 6 | 17 | 39 |
+| `nvidia` | Integração com a pilha the GPU vendor: stages OpenUSD, robôs para a robotics simulator, surrogates the reference operator framework, geometria exata USD BRep, figuras e registro de execução. | 11 | 49 | 39 |
 | `rea_bridge` | Ponte para a ferramenta REA (engenharia reversa) com trava de licença, mapa de funcionalidades e livro de registro do que foi estudado. | 6 | 20 | 22 |
 | `reporting` | Estilo de figuras e construtores de relatório técnico: PDF com reportlab (`paperkit`) e datasheet HTML/PDF/Markdown (`datasheet`). | 3 | 14 | 14 |
 | `sandbox` | Executa um script de solver fornecido pelo usuário em outro processo com limites de recurso POSIX; não é uma fronteira de segurança. | 2 | 1 | 13 |
@@ -371,13 +371,13 @@ Define o protocolo `Backend`: um objeto com `name` e um método `train(bundle, r
 
 #### `pinneapple_tools.benchmark_suite.backends.deepxde_backend`
 
-Backend DeepXDE registrado como `deepxde`: baseline supervisionado nos sensores do bundle (x, y, u, v, p opcional). [sem teste]
+Backend a reference PINN library registrado como `deepxde`: baseline supervisionado nos sensores do bundle (x, y, u, v, p opcional). [sem teste]
 
 <small>`pinneapple_tools/benchmark_suite/backends/deepxde_backend.py` · 113 linhas · **sem teste direto**</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `DeepXDEBackend` | classe | `(name)` | Treina uma rede DeepXDE só com os dados de sensores e devolve `predict_fn` (N,2)->(N,3); falha com `RuntimeError` se `deepxde` não estiver instalado. |
+| `DeepXDEBackend` | classe | `(name)` | Treina uma rede a reference PINN library só com os dados de sensores e devolve `predict_fn` (N,2)->(N,3); falha com `RuntimeError` se `deepxde` não estiver instalado. |
 
 #### `pinneapple_tools.benchmark_suite.backends.jax_pinn`
 
@@ -402,13 +402,13 @@ Backend PINN nativo em PyTorch para Navier–Stokes 2D estacionário, sem depend
 
 #### `pinneapple_tools.benchmark_suite.backends.physicsnemo_sym`
 
-Backend que monta um PINN de Navier–Stokes com as abstrações do PhysicsNeMo Sym (domínio, restrições, solver) e usa o laço de treino dele.
+Backend que monta um PINN de Navier–Stokes com as abstrações do the reference operator framework Sym (domínio, restrições, solver) e usa o laço de treino dele.
 
 <small>`pinneapple_tools/benchmark_suite/backends/physicsnemo_sym.py` · 240 linhas · testes: 2</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `PhysicsNeMoSymBackend` | classe | `()` | Treina um PINN 2D estacionário com PhysicsNeMo Sym; exige `nvidia-physicsnemo.sym` e não garante devolver um modelo PyTorch. |
+| `the reference operator frameworkSymBackend` | classe | `()` | Treina um PINN 2D estacionário com the reference operator framework Sym; exige `nvidia-physicsnemo.sym` e não garante devolver um modelo PyTorch. |
 
 #### `pinneapple_tools.benchmark_suite.backends.pinneapple_models_backend`
 
@@ -466,7 +466,7 @@ Esquema de validação de bundles lido de YAML: versão, arquivos, regiões, cha
 
 #### `pinneapple_tools.benchmark_suite.crossframework`
 
-Partes neutras do benchmark entre frameworks (PINNeAPPle contra PhysicsNeMo/PhysicsNeMo-Sym, DeepXDE, neuraloperator): problemas, pontos e pesos compartilhados, avaliador único, estatísticas e registros de execução.
+Partes neutras do benchmark entre frameworks (PINNeAPPle contra the reference operator framework/the reference operator framework-Sym, a reference PINN library, a reference operator library): problemas, pontos e pesos compartilhados, avaliador único, estatísticas e registros de execução.
 
 <small>`pinneapple_tools/benchmark_suite/crossframework/__init__.py` · 17 linhas · testes: 20</small>
 
@@ -1283,7 +1283,7 @@ Exportação de modelos `nn.Module` para TorchScript e ONNX e de arrays de coord
 
 #### `pinneapple_tools.model_services`
 
-Modelos prontos do PINNeAPPle como microserviços locais no formato NVIDIA NIM (`/v1/health`, `/v1/models`, `/v1/infer`, `/v1/chat/completions`), cada resposta com o relatório de confiança.
+Modelos prontos do PINNeAPPle como microserviços locais no formato an inference microservice (`/v1/health`, `/v1/models`, `/v1/infer`, `/v1/chat/completions`), cada resposta com o relatório de confiança.
 
 <small>`pinneapple_tools/model_services/__init__.py` · 27 linhas · testes: 39</small>
 
@@ -1299,7 +1299,7 @@ Linha de comando `python -m pinneapple_tools.model_services serve` (host, porta,
 
 #### `pinneapple_tools.model_services.client`
 
-Cliente único para Model Services e NVIDIA NIM (mesmas rotas): saúde, modelos, inferência e chat. [sem teste direto]
+Cliente único para Model Services e an inference microservice (mesmas rotas): saúde, modelos, inferência e chat. [sem teste direto]
 
 <small>`pinneapple_tools/model_services/client.py` · 77 linhas · **sem teste direto**</small>
 
@@ -1310,7 +1310,7 @@ Cliente único para Model Services e NVIDIA NIM (mesmas rotas): saúde, modelos,
 
 #### `pinneapple_tools.model_services.grid`
 
-Serviços de operador em grade: um modelo de campo treinado (por exemplo um FNO do PhysicsNeMo) e o solver de referência na mesma rota `/v1/infer`, com as checagens de Darcy baseadas em resíduo.
+Serviços de operador em grade: um modelo de campo treinado (por exemplo um FNO do the reference operator framework) e o solver de referência na mesma rota `/v1/infer`, com as checagens de Darcy baseadas em resíduo.
 
 <small>`pinneapple_tools/model_services/grid.py` · 50 linhas · testes: 39</small>
 
@@ -1351,7 +1351,7 @@ Servidor HTTP dos serviços só com a biblioteca padrão (`ThreadingHTTPServer`)
 
 #### `pinneapple_tools.nvidia`
 
-Cola entre o PINNeAPPle e a pilha NVIDIA (PhysicsNeMo, Omniverse/OpenUSD, Isaac Sim, USD BRep): o PINNeAPPle fornece física, solvers de referência e checagens; o NVIDIA treina, mostra ou simula. Todas as dependências NVIDIA são opcionais.
+Cola entre o PINNeAPPle e a pilha the GPU vendor (the reference operator framework, a simulation platform/OpenUSD, a robotics simulator, USD BRep): o PINNeAPPle fornece física, solvers de referência e checagens; o the GPU vendor treina, mostra ou simula. Todas as dependências the GPU vendor são opcionais.
 
 <small>`pinneapple_tools/nvidia/__init__.py` · 24 linhas · **sem teste direto**</small>
 
@@ -1367,7 +1367,7 @@ Processo auxiliar isolado que constrói uma peça a partir de uma receita com `u
 
 #### `pinneapple_tools.nvidia.brep`
 
-Geometria exata com NVIDIA USD BRep: propriedades de massa do sólido exato, curvatura das faces, tesselações em várias tolerâncias com desvio medido e checagens de confiança da geometria.
+Geometria exata com the GPU vendor USD BRep: propriedades de massa do sólido exato, curvatura das faces, tesselações em várias tolerâncias com desvio medido e checagens de confiança da geometria.
 
 <small>`pinneapple_tools/nvidia/brep.py` · 247 linhas · testes: 39</small>
 
@@ -1386,18 +1386,18 @@ Geometria exata com NVIDIA USD BRep: propriedades de massa do sólido exato, cur
 
 #### `pinneapple_tools.nvidia.diagram`
 
-Desenha diagramas de arquitetura de um pipeline PINNeAPPle + NVIDIA só com matplotlib (sem graphviz).
+Desenha diagramas de arquitetura de um pipeline PINNeAPPle + the GPU vendor só com matplotlib (sem graphviz).
 
 <small>`pinneapple_tools/nvidia/diagram.py` · 118 linhas · testes: 39</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `Block` | classe | `(key, label, owner, col, row, ran)` | Um bloco do diagrama: chave, rótulo, dono (PINNeAPPle ou NVIDIA), posição na grade e se a etapa rodou. |
+| `Block` | classe | `(key, label, owner, col, row, ran)` | Um bloco do diagrama: chave, rótulo, dono (PINNeAPPle ou the GPU vendor), posição na grade e se a etapa rodou. |
 | `architecture_diagram` | função | `(title, blocks, edges, path, *, subtitle='', width=2.6, height=1.0, dpi=150) -> str` | Desenha blocos e arestas (com rótulo opcional) e salva um PNG. |
 
 #### `pinneapple_tools.nvidia.figures`
 
-Figuras de resultado comuns aos exemplos NVIDIA: painéis de campos, gráfico de checagens e curvas de treino. [sem teste]
+Figuras de resultado comuns aos exemplos the GPU vendor: painéis de campos, gráfico de checagens e curvas de treino. [sem teste]
 
 <small>`pinneapple_tools/nvidia/figures.py` · 140 linhas · **sem teste direto**</small>
 
@@ -1425,7 +1425,7 @@ Projetos de dissipador de aletas planas avaliados de duas formas: sólido exato 
 
 #### `pinneapple_tools.nvidia.isaac`
 
-Robôs prontos para Isaac Sim em OpenUSD (`UsdPhysics`), suas checagens e o script do Isaac Sim que reproduz um movimento; escrito para a API 5.x, que o 6.x ainda mantém como depreciada.
+Robôs prontos para a robotics simulator em OpenUSD (`UsdPhysics`), suas checagens e o script do a robotics simulator que reproduz um movimento; escrito para a API 5.x, que o 6.x ainda mantém como depreciada.
 
 <small>`pinneapple_tools/nvidia/isaac.py` · 239 linhas · testes: 39 · palavras-chave no código (heurística; o texto acima diz o status real): shim ou obsoleto</small>
 
@@ -1433,12 +1433,12 @@ Robôs prontos para Isaac Sim em OpenUSD (`UsdPhysics`), suas checagens e o scri
 |---|---|---|---|
 | `author_articulation` | função | `(stage, spec) -> str` | Escreve uma articulação (corpos, juntas, massas) em `/World/<nome>` de um stage USD e devolve o caminho do prim. |
 | `validate_physics` | função | `(path, *, expect_bodies=None, expect_joints=None) -> dict` | `validate_stage` mais a leitura `UsdPhysics` e as checagens de massa e juntas de que o simulador depende. |
-| `isaac_replay_script` | função | `(usd_path, robot_prim, traj_npz, out_npz, *, mode='effort', physics_dt=1.0 / 600.0, headl…)` | Gera o script autônomo do Isaac Sim que reproduz uma trajetória (ângulos e torques) e grava o resultado; exige Isaac Sim com GPU RTX. |
-| `compare_replay` | função | `(npz, t, q, tau) -> dict` | Compara a reprodução do Isaac Sim com o PINNeAPPle: erro máximo de rastreamento e erro RMS de esforço relativo ao torque de pico. |
+| `isaac_replay_script` | função | `(usd_path, robot_prim, traj_npz, out_npz, *, mode='effort', physics_dt=1.0 / 600.0, headl…)` | Gera o script autônomo do a robotics simulator que reproduz uma trajetória (ângulos e torques) e grava o resultado; exige a robotics simulator com GPU RTX. |
+| `compare_replay` | função | `(npz, t, q, tau) -> dict` | Compara a reprodução do a robotics simulator com o PINNeAPPle: erro máximo de rastreamento e erro RMS de esforço relativo ao torque de pico. |
 
 #### `pinneapple_tools.nvidia.omniverse`
 
-Resultados do PINNeAPPle como stages OpenUSD para o Omniverse (escritos e checados com `usd-core`): campos como primvars, validador de stage e pré-visualização lida de volta do disco.
+Resultados do PINNeAPPle como stages OpenUSD para o a simulation platform (escritos e checados com `usd-core`): campos como primvars, validador de stage e pré-visualização lida de volta do disco.
 
 <small>`pinneapple_tools/nvidia/omniverse.py` · 646 linhas · testes: 39</small>
 
@@ -1454,7 +1454,7 @@ Resultados do PINNeAPPle como stages OpenUSD para o Omniverse (escritos e checad
 | `usd_validators` | função | `(stage) -> dict[str, Any]` | Roda todos os validadores registrados no OpenUSD (`pxr.UsdValidation`), inclusive os de `UsdPhysics`, sobre um stage. |
 | `read_stage_geometry` | função | `(path, time=None, exclude=()) -> list[dict[str, Any]]` | Lê as malhas e curvas de um arquivo USD como arrays, com as cores `displayColor` num tempo dado. |
 | `render_stage_png` | função | `(path, png, *, time=None, elev=28, azim=-60, title='', colorbar=None, size=(7.5, 5.5), dp…)` | Desenha em PNG (matplotlib) as malhas e curvas de um USD lido do disco, com suas cores. |
-| `kit_render_script` | função | `(usd_path, png_path, *, frames=60) -> str` | Gera um script Python para rodar no Omniverse Kit/USD Composer que abre o stage e grava uma captura RTX; exige Omniverse com GPU RTX. |
+| `kit_render_script` | função | `(usd_path, png_path, *, frames=60) -> str` | Gera um script Python para rodar no a simulation platform Kit/USD Composer que abre o stage e grava uma captura RTX; exige a simulation platform com GPU RTX. |
 | `render_stage_gif` | função | `(path, gif, times, *, fps=6.0, label=None, **kw) -> str` | GIF animado de um stage com amostras no tempo, um `render_stage_png` por tempo. |
 | `rasterize_topdown` | função | `(path, H, W, *, bounds=None, time=None, exclude=(), background=(0.0, 0.0, 0.0), view='top…)` | Vista ortográfica (por padrão de cima) das malhas de um USD como imagem RGB (H, W, 3). |
 
@@ -1473,26 +1473,26 @@ Peças paramétricas (suporte em L, dissipador de aletas) como `PartRecipe`, com
 
 #### `pinneapple_tools.nvidia.physicsnemo`
 
-Surrogates pequenos do PhysicsNeMo (`FullyConnected`) para física tabular (poucas entradas, poucas saídas), treinados e checados à maneira do PINNeAPPle.
+Surrogates pequenos do the reference operator framework (`FullyConnected`) para física tabular (poucas entradas, poucas saídas), treinados e checados à maneira do PINNeAPPle.
 
 <small>`pinneapple_tools/nvidia/physicsnemo.py` · 146 linhas · testes: 39</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `MLPSurrogate` | classe | `(in_features, out_features, layer_size, num_layers, activation_fn, seed, x_lo, x_hi, y_lo…)` | Surrogate MLP do PhysicsNeMo com normalização pela caixa de treino: `fit`, `predict`, `in_box` (domínio de validade), `save` e `load`. |
+| `MLPSurrogate` | classe | `(in_features, out_features, layer_size, num_layers, activation_fn, seed, x_lo, x_hi, y_lo…)` | Surrogate MLP do the reference operator framework com normalização pela caixa de treino: `fit`, `predict`, `in_box` (domínio de validade), `save` e `load`. |
 | `sign_violations` | função | `(f, axes, axis, output, sign=1, *, tol=0.0) -> float` | Fração das células de uma grade onde a diferença finita de uma saída ao longo de uma entrada tem o sinal oposto ao esperado (checagem de monotonia). |
 | `relative_errors` | função | `(pred, ref) -> np.ndarray` | Erro RMS por saída relativo ao RMS da saída de referência. |
 
 #### `pinneapple_tools.nvidia.runinfo`
 
-Registra o que uma execução usou: versões dos pacotes NVIDIA e PINNeAPPle, hardware e tempos por etapa.
+Registra o que uma execução usou: versões dos pacotes the GPU vendor e PINNeAPPle, hardware e tempos por etapa.
 
 <small>`pinneapple_tools/nvidia/runinfo.py` · 89 linhas · testes: 39</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
 | `RunInfo` | classe | `(name='')` | Registro de execução com tempos por etapa (`step`), marcação de componentes que rodaram ou não (`mark`), e exportação para dicionário ou arquivo. |
-| `environment` | função | `() -> dict[str, Any]` | Python, sistema, CPU, GPU (CUDA via torch, se houver) e versões dos pacotes relevantes. |
+| `environment` | função | `() -> dict[str, Any]` | Python, sistema, CPU, GPU (GPU via torch, se houver) e versões dos pacotes relevantes. |
 
 #### `pinneapple_tools.rea_bridge`
 
@@ -2120,7 +2120,7 @@ def main() -> None:
 **Campo de temperatura num stage OpenUSD, validado e pré-visualizado** — `examples/nvidia/07_omniverse_physicsnemo_coldplate/run.py`
 
 ```python
-st = FieldStage(usd, "Cold plate, PhysicsNeMo FNO temperature")
+st = FieldStage(usd, "Cold plate, the reference operator framework FNO temperature")
 path = st.add_mesh("ColdPlate", V, F, fields={"temperature": T.ravel(), "conductivity": (a_te[i] * K0).ravel(),
                                               "temperature_reference": (T_COOL + DT * u_te[i]).ravel(),
                                               "estimated_error": (DT * np.abs(est)).ravel()},
@@ -2193,11 +2193,11 @@ def test_sentence_picks_the_workflow_and_converts_units():
 
 - `benchmark_suite/__init__.py` importa `PhysicsPipeline`, `TimeSeriesBenchmarkSpec`, `run_full_pipeline` e os benchmarks de transferência e meta-aprendizado dentro de `try/except Exception: pass`: se uma dependência falhar, o nome some sem aviso.
 - Vários docstrings da `benchmark_suite` ainda citam nomes antigos de pacotes (`pinneapple_arena`, `pinneapple_environment`, `pinneapple_pinn`, `examples/pinneapple_arena/`), embora o código já importe os pacotes atuais.
-- Os backends DeepXDE, JAX e PhysicsNeMo Sym dependem de pacotes opcionais e falham com `RuntimeError`/`ImportError` se eles não estiverem instalados; DeepXDE, JAX, nativo e multi-modelo não têm teste direto.
+- Os backends a reference PINN library, JAX e the reference operator framework Sym dependem de pacotes opcionais e falham com `RuntimeError`/`ImportError` se eles não estiverem instalados; a reference PINN library, JAX, nativo e multi-modelo não têm teste direto.
 - `BenchmarkTaskBase` levanta `NotImplementedError` nos métodos abstratos; os runners de linha de comando (`runner/*`), `physics_pipeline` e `timeseries_pipeline` não têm teste direto.
 - `hpo_experiments` não tem nenhum teste, depende de rede (arXiv, GitHub) e de uma chave da API Gemini, e o pipeline `reproduce` executa com `python run.py`/`main.py` código gerado por LLM, sem sandbox.
 - `export_problemdesign` só escreve o arquivo complementar se `pinneapple_problemdesign` puder ser importado (o pacote existe no repositório; o import fica dentro de um try).
-- O docstring de `pinneapple_tools.nvidia` lista os módulos `nim`, `cosmos` e `testing`, que não existem na pasta; Isaac Sim, Omniverse Kit RTX e USD BRep (wheel CPython 3.12) são externos e opcionais.
+- O docstring de `pinneapple_tools.nvidia` lista os módulos `nim`, `cosmos` e `testing`, que não existem na pasta; a robotics simulator, a simulation platform Kit RTX e USD BRep (wheel CPython 3.12) são externos e opcionais.
 - Partes do `visualization` exigem pacotes opcionais (`bpy` para Blender, `pyvista`/`vtk`, `rerun-sdk`, `plotly`, `trame`, `playwright` para capturas, ffmpeg para MP4); muitos módulos de gráficos clássicos (`fields`, `pinn`, `solver`, `mesh`, `voxel`, `animation`, `style`) não têm teste direto.
 - `sandbox.custom_solver_runner` não é uma fronteira de segurança: só limita memória virtual, CPU e tempo de relógio; o script ainda acessa arquivos, rede e pode criar processos (aviso do próprio docstring).
 - `automation` depende de aplicações externas (FreeCAD, CfdOF, OpenFOAM, gmsh, ParaView, Xvfb, xdotool, Playwright); sem elas os passos ficam bloqueados. `PywinautoDriver` só funciona no Windows. Os adaptadores, o runner, o display e o relatório não têm teste direto (os testes cobrem workflow/interpretação/registro/verificação por outros módulos).
@@ -3096,7 +3096,7 @@ Nós de Lattice Boltzmann (`examples/lbm`): arrasto de esfera no túnel 3-D cont
 
 #### `pinneapple_flow.nodes_ext.learned_sim`
 
-Nó de MeshGraphNet treinada num prefixo dos dados `cylinder_flow` da DeepMind, com rollout na validação. [sem teste direto]
+Nó de MeshGraphNet treinada num prefixo dos dados `cylinder_flow` da an external research lab, com rollout na validação. [sem teste direto]
 
 <small>`pinneapple_flow/nodes_ext/learned_sim.py` · 112 linhas · **sem teste direto**</small>
 
@@ -3205,7 +3205,7 @@ Nós sobre o `SolverRegistry` (`examples/solvers`): decomposições de séries t
 
 #### `pinneapple_flow.nodes_ext.solvers`
 
-Nós de `examples/numerical_solvers` e `examples/rigid_body`: gás de Lennard-Jones, ruptura de barragem em água rasa e caixa com atrito (precisa do NVIDIA Newton). [sem teste direto]
+Nós de `examples/numerical_solvers` e `examples/rigid_body`: gás de Lennard-Jones, ruptura de barragem em água rasa e caixa com atrito (precisa do the GPU vendor Newton). [sem teste direto]
 
 <small>`pinneapple_flow/nodes_ext/solvers.py` · 172 linhas · **sem teste direto**</small>
 
@@ -3213,7 +3213,7 @@ Nós de `examples/numerical_solvers` e `examples/rigid_body`: gás de Lennard-Jo
 |---|---|---|---|
 | `lj_gas` | função | `(ctx, inputs, params)` | Nó `md.lj_gas`: gás de Lennard-Jones com Verlet e energia total contra a inicial. |
 | `dam_break` | função | `(ctx, inputs, params)` | Nó `swe.dam_break`: ruptura de barragem em água rasa com relatório de saúde (volume, positividade, finitude). |
-| `crate_and_pendulum` | função | `(ctx, inputs, params)` | Nó `newton.crate_and_pendulum`: distância de parada da caixa com atrito de Coulomb contra v0²/(2 mu g); precisa do NVIDIA Newton. |
+| `crate_and_pendulum` | função | `(ctx, inputs, params)` | Nó `newton.crate_and_pendulum`: distância de parada da caixa com atrito de Coulomb contra v0²/(2 mu g); precisa do the GPU vendor Newton. |
 
 #### `pinneapple_flow.nodes_ext.structures`
 
@@ -3568,7 +3568,7 @@ Funções com argumentos JSON que montam os objetos com os construtores da próp
 | `surrogate_study` | função | `(X=None, Y=None, example='none', methods=('ridge', 'gp', 'gbt'), budget=10.0, seeds=1) ->…)` | Compara surrogates clássicos (ridge, GP, árvores, rede) com `pinneapple_analysis.surrogate.run_study`. |
 | `calculix_cantilever` | função | `(length_m=1.0, b_m=0.1, h_m=0.1, nx=20, element_type='C3D20R', run=True) -> dict` | Escreve o deck de uma viga em balanço com a biblioteca e roda o CalculiX se `ccx` (ou sua imagem Docker) existir; senão só escreve o deck. |
 | `fmu_simulate` | função | `(file='', stop_time=1.0, step_size=0.01) -> dict` | Simula um FMU da pasta de dados (precisa de fmpy). |
-| `newton_validate` | função | `(solver='xpbd', cases=…) -> dict` | Valida solvers de corpo rígido contra formas fechadas (precisa do NVIDIA Newton). |
+| `newton_validate` | função | `(solver='xpbd', cases=…) -> dict` | Valida solvers de corpo rígido contra formas fechadas (precisa do the GPU vendor Newton). |
 | `openfoam_available` | função | `() -> dict` | Diz se o OpenFOAM está instalado (`blockMesh` no PATH). |
 | `model_architecture` | função | `(name='fno', in_dim=1, out_dim=1, hidden=64) -> dict` | Constrói qualquer modelo do registro com argumentos padrão e tamanhos dados e conta seus parâmetros. |
 | `doe_design` | função | `(parameters=None, n=16, method='lhs', seed=0, out_dir='') -> dict` | Plano de experimentos com `pinneapple_data.doe.design` sobre um espaço de parâmetros, gravado como CSV. |
@@ -3657,7 +3657,7 @@ def run_one(name: str, cache: bool = False) -> dict:
 ### Limitações conhecidas
 
 - Quase todos os módulos de `nodes` e `nodes_ext` não têm teste que os importe diretamente; são exercitados pelos testes de fluxos de exemplo e de execução, não por testes unitários próprios.
-- Vários nós dependem de ferramentas externas e ficam indisponíveis sem elas: OpenFOAM (`solver.openfoam`, `cfd.*`), gmsh + GetDP (`em.prius_getdp_crosscheck`, `em.prius_end_effects`), NVIDIA Newton, Blender `bpy` e ffmpeg, CalculiX `ccx`, fmpy, scikit-learn, statsmodels.
+- Vários nós dependem de ferramentas externas e ficam indisponíveis sem elas: OpenFOAM (`solver.openfoam`, `cfd.*`), gmsh + GetDP (`em.prius_getdp_crosscheck`, `em.prius_end_effects`), the GPU vendor Newton, Blender `bpy` e ffmpeg, CalculiX `ccx`, fmpy, scikit-learn, statsmodels.
 - Alguns nós baixam dados na primeira execução (ENSO, partidas de amostra da Metrica, casos de `forecast_lab`, PINN do model zoo) e terminam `not_run` quando o download não é possível.
 - `runtime.on_run_finished` diz que a exportação para o PINNeAPPle Lab só funciona quando `pinneapple_lab.manifest.from_flow_run` existe; senão `lab_export_status` informa que não está disponível e nada é gravado. `lab_status` também detecta a API do Lab em tempo de execução.
 - `twin.PDETwinModel` só aceita sistemas de primeira ordem no tempo.
@@ -5409,7 +5409,7 @@ Benchmark pequeno e checável do workbench na sua máquina e modelo: cada tarefa
 
 #### `pinneapple_llm.workbench.finetune`
 
-Fine-tuning do modelo local nas próprias sessões: exporta trajetórias do banco (com segredos mascarados) e treina LoRA com `mlx_lm` (Apple Silicon) ou TRL + PEFT (CUDA).
+Fine-tuning do modelo local nas próprias sessões: exporta trajetórias do banco (com segredos mascarados) e treina LoRA com `mlx_lm` (Apple Silicon) ou TRL + PEFT (GPU).
 
 <small>`pinneapple_llm/workbench/finetune.py` · 178 linhas · testes: 20</small>
 

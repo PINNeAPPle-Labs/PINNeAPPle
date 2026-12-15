@@ -3,7 +3,7 @@
 A surrogate that is accurate and slow is not a product. The number that decides whether a model can sit behind an
 API is latency at a realistic batch size and how it scales with it, so this module measures:
 
-* **PyTorch** on CPU (and CUDA when it is there), after a warm-up, reporting p50 / p95 milliseconds and throughput;
+* **PyTorch** on CPU (and GPU when it is there), after a warm-up, reporting p50 / p95 milliseconds and throughput;
 * **ONNX** through ``onnxruntime``, when the package is installed, on the same inputs -- and the agreement between
   the two outputs, because a silently different ONNX graph is a serving bug that a latency table alone would hide;
 * the **export** itself, when ``onnx`` can be written, by whichever of PyTorch's two exporters can lower the model.

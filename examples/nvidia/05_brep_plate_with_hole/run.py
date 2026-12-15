@@ -1,4 +1,4 @@
-"""Exact geometry for a stress analysis: NVIDIA USD BRep builds the part, PINNeAPPle meshes, solves and checks it.
+"""Exact geometry for a stress analysis: the GPU vendor USD BRep builds the part, PINNeAPPle meshes, solves and checks it.
 
 A 150 x 60 x 5 mm aluminium strap with a 20 mm hole carries 10 MPa of tension. USD BRep (the SMLib NURBS kernel)
 builds the exact solid (box minus cylinder), gives its exact volume, area, mass and the curvature of every face, and

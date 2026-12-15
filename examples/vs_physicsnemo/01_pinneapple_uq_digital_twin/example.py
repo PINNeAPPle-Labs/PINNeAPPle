@@ -2,18 +2,18 @@
 PINNeAPPle Exclusivo — UQ + Digital Twin em Tempo Real
 ======================================================
 
-Demonstra capacidades que existem no PINNeAPPle mas NÃO no PhysicsNeMo:
+Demonstra capacidades que existem no PINNeAPPle mas NÃO no the reference operator framework:
 
   1. Monte Carlo Dropout — quantificação de incerteza
-     PhysicsNeMo: não tem módulo de UQ.
+     the reference operator framework: não tem módulo de UQ.
   2. Conformal Prediction — intervalos com garantia de cobertura
-     PhysicsNeMo: não tem.
+     the reference operator framework: não tem.
   3. Digital Twin com sensor stream em tempo real
-     PhysicsNeMo: não tem integração com sensores externos.
+     the reference operator framework: não tem integração com sensores externos.
   4. EKF data assimilation
-     PhysicsNeMo: não tem assimilação de dados.
+     the reference operator framework: não tem assimilação de dados.
   5. Anomaly detection nas observações dos sensores
-     PhysicsNeMo: não tem.
+     the reference operator framework: não tem.
 
 Problema físico: Equação do Calor 1D
     u_t = alpha * u_xx,   x in [0,1], t in [0,1]

@@ -35,7 +35,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Estado:** ✅ validado
 - **Evidência:** `PINNeAPPle/tests/test_gradient_backend_consistency.py::test_gradient_backends_agree_laplace_2d`; `PINNeAPPle/tests/test_gradient_backend_consistency.py::test_gradient_backends_agree_reaction_diffusion_2d`; `PINNeAPPle/tests/test_solver_exact_solutions_batch3.py::test_spectral_poisson_is_exact_for_a_fourier_mode`
 - **Código:** `pinneapple_simulation/numerical_solvers/spectral.py`
-- **Referências adicionadas:** Trefethen, Spectral Methods in MATLAB, SIAM, 2000 · Canuto, Hussaini, Quarteroni & Zang, Spectral Methods: Fundamentals in Single Domains, Springer, 2006
+- **Referências adicionadas:** Trefethen, Spectral Methods in a numerical-computing environment, SIAM, 2000 · Canuto, Hussaini, Quarteroni & Zang, Spectral Methods: Fundamentals in Single Domains, Springer, 2006
 
 ### S5 — Lattice Boltzmann D2Q9 / D3Q19 (+ Smagorinsky LES)
 - **Estado:** ✅ validado
@@ -159,7 +159,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_systems/process_components/explicit_equation_system.py`
 - **Referências adicionadas:** Tarjan, Depth-first search and linear graph algorithms, SIAM J. Comput. 1(2) (1972) 146-160
 
-### S24 — External solvers: OpenFOAM, FEniCS, ANSYS/CFD formats, MATLAB, Modelica/FMI, MuJoCo, Genesis, TurboDesigner
+### S24 — External solvers: OpenFOAM, FEniCS, a commercial CAE platform/CFD formats, a numerical-computing environment, Modelica/FMI, MuJoCo, Genesis, TurboDesigner
 - **Estado:** ✅ validado
 - **Evidência:** `PINNeAPPle/tests/test_fmi_runner.py::test_simulate_fmu_matches_exact_solution`; `PINNeAPPle/tests/test_freecad_openfoam_pipeline.py::test_fake_templates_are_closed_and_named`
 - **Código:** `pinneapple_simulation/external_solvers/`
@@ -299,11 +299,11 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_analysis/dynamics/koopman.py`
 - **Referências no código:** Williams, Kevrekidis & Rowley, A data-driven approximation of the Koopman operator, J. Nonlinear Sci. 25 (2015) 1307-1346 · Colbrook & Townsend, Rigorous data-driven computation of spectral properties of Koopman operators for dynamical systems, Comm. Pure Appl. Math. 77 (2024) 221-283 · Gavish & Donoho, The optimal hard threshold for singular values is 4/sqrt(3), IEEE Trans. Inf. Theory 60 (2014) 5040-5053
 
-### S47 — NVIDIA Newton rigid-body solvers: XPBD, semi-implicit with penalty contacts, Featherstone, MuJoCo-Warp
+### S47 — the GPU vendor Newton rigid-body solvers: XPBD, semi-implicit with penalty contacts, Featherstone, MuJoCo-Warp
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/test_newton_rigid.py::test_constant_wrench_balances_gravity_and_spins_up`; `PINNeAPPle/tests/test_newton_rigid.py::test_exact_mass_rescales_inertia`; `PINNeAPPle/tests/test_newton_rigid.py::test_pendulum_energy_is_conserved` (+4)
 - **Código:** `pinneapple_simulation/external_solvers/newton_physics/runner.py`, `pinneapple_simulation/external_solvers/newton_physics/scene.py`
-- **Referências adicionadas:** Newton (newton-physics/newton), Apache-2.0, built on NVIDIA Warp · Macklin, Muller & Chentanez, XPBD: position-based simulation of compliant constrained dynamics, MIG 2016 · Featherstone, Rigid Body Dynamics Algorithms, Springer, 2008
+- **Referências adicionadas:** Newton (newton-physics/newton), Apache-2.0, built on the GPU vendor Warp · Macklin, Muller & Chentanez, XPBD: position-based simulation of compliant constrained dynamics, MIG 2016 · Featherstone, Rigid Body Dynamics Algorithms, Springer, 2008
 
 ### S48 — Lid-driven cavity by vorticity-streamfunction (local, CPU/GPU-free engine for the PICT bridge)
 - **Estado:** ✅ validado
@@ -311,22 +311,22 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_simulation/external_solvers/pict/local_solver.py`
 - **Referências adicionadas:** Ghia, Ghia & Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411 -- the benchmark it is held to · Peyret & Taylor, Computational Methods for Fluid Flow, Springer, 1983
 
-### S49 — PICT: differentiable multi-block PISO on a structured grid (external, CUDA)
+### S49 — PICT: differentiable multi-block PISO on a structured grid (external, GPU)
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/test_pict_bridge.py::test_availability_is_a_report_not_a_crash`; `PINNeAPPle/tests/test_pict_bridge.py::test_local_engine_refuses_what_it_does_not_implement`; `PINNeAPPle/tests/test_pict_bridge.py::test_run_cavity_auto_picks_an_engine_and_says_which` (+3)
 - **Código:** `pinneapple_simulation/external_solvers/pict/runner.py`, `pinneapple_simulation/external_solvers/pict/case.py`
 - **Referências adicionadas:** Franz, Wei, Guastoni & Thuerey, A differentiable, GPU-accelerated multi-block PISO solver for simulation-coupled learning tasks in fluid dynamics, J. Comput. Phys. 544 (2026) 114433 · Issa, Solution of the implicitly discretised fluid flow equations by operator-splitting, J. Comput. Phys. 62 (1986) 40-65
 
-### S50 — NVIDIA Warp kernels: warp.fem weak forms, reverse-mode tape, zero-copy torch buffers
+### S50 — the GPU vendor Warp kernels: warp.fem weak forms, reverse-mode tape, zero-copy torch buffers
 - **Estado:** ✅ validado
 - **Evidência:** `PINNeAPPle/tests/test_warp_backend.py::test_manufactured_solution_satisfies_its_own_laplacian`
 - **Código:** `pinneapple_tools/compute_backends/warp_backend.py`
-- **Referências adicionadas:** NVIDIA Warp (NVIDIA/warp), Apache-2.0
+- **Referências adicionadas:** the GPU vendor Warp (the GPU vendor/warp), Apache-2.0
 
 
 ## B. Métodos de treino (T)
 
-### T1 — Base trainer: AMP, gradient accumulation, auto batch size, CUDA graphs, profiler
+### T1 — Base trainer: AMP, gradient accumulation, auto batch size, GPU graphs, profiler
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/pinneapple_neural/test_trainer_core_contracts.py::test_gradient_accumulation_equals_one_large_batch`; `PINNeAPPle/tests/pinneapple_neural/test_trainer_more_core_contracts.py::test_multi_restart_keeps_the_best_score`; `PINNeAPPle/tests/pinneapple_train/test_trainer_minimal.py::test_trainer_runs_one_epoch` (+10)
 - **Código:** `pinneapple_neural/trainer/trainer.py`, `pinneapple_neural/trainer/hpc.py`
@@ -366,7 +366,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/pinneapple_neural/test_trainer_losses_uq_collocation_core_contracts.py::test_manual_residuals_and_uniform_fallback`; `PINNeAPPle/tests/pinneapple_neural/test_trainer_losses_uq_collocation_core_contracts.py::test_resampling_follows_the_residual`
 - **Código:** `pinneapple_neural/trainer/collocation.py`
-- **Referências no código:** Lu et al., DeepXDE, SIAM Rev. 63(1) (2021), arXiv:1907.04502 · Wu et al., non-adaptive and residual-based adaptive sampling for PINNs, CMAME 2023, arXiv:2207.10289
+- **Referências no código:** Lu et al., a reference PINN library, SIAM Rev. 63(1) (2021), arXiv:1907.04502 · Wu et al., non-adaptive and residual-based adaptive sampling for PINNs, CMAME 2023, arXiv:2207.10289
 
 ### T8 — Loss balancing: ReLoBRaLo, SoftAdapt, PCGrad, Augmented Lagrangian, Inverse Dirichlet, LR Annealing, AutoBalancer
 - **Estado:** ✅ validado
@@ -381,7 +381,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_neural/trainer/weight_scheduler.py`
 - **Referências no código:** McClenny & Braga-Neto, Self-Adaptive PINNs, arXiv:2009.04544 · Chen et al., GradNorm, ICML 2018, arXiv:1711.02257 · Wang, Yu & Perdikaris, When and why PINNs fail to train: an NTK perspective, arXiv:2007.14527
 
-### T10 — Domain decomposition: XPINN, domain-decomposition PINN (D3M; not NVIDIA's DoMINO)
+### T10 — Domain decomposition: XPINN, domain-decomposition PINN (D3M; not the GPU vendor's DoMINO)
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/pinneapple_analysis/test_architecture_recommendation.py::test_scarce_data_no_solver_recommends_pinn`; `PINNeAPPle/tests/pinneapple_neural/test_pinn_architectures_core_contracts.py::test_xpinn_interface_loss_vanishes_for_identical_subnets`; `PINNeAPPle/tests/pinneapple_physics/test_pinn_solver_pieces_core_contracts.py::test_domino_partition_and_blending` (+1)
 - **Código:** `pinneapple_neural/architectures/pinns/xpinn.py`, `pinneapple_physics/pinn_solver/domino.py`
@@ -419,7 +419,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Código:** `pinneapple_neural/trainer/adaptive_sweep.py`, `pinneapple_arena/nas.py`
 - **Referências:** nenhuma fonte encontrada — pendente de paper
 
-### T16 — Noether trainer (research only)
+### T16 — the imported operator framework trainer (research only)
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/test_noether_research_only.py::test_dataset_and_trainer_refused`
 - **Código:** `pinneapple_neural/trainer/noether_trainer.py`
@@ -458,7 +458,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/test_lpm.py::test_query_independence_permutation_and_subsets`
 - **Código:** `pinneapple_neural/lpm.py`
-- **Referências no código:** Luminary, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026) · Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, arXiv:2006.10739 · Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114 · Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474 · Wu, Hao, Liu et al., Transolver: a fast transformer solver for PDEs on general geometries, ICML 2024, arXiv:2402.02366 · Herde et al., GeoTransolver: geometry-aware transformer for PDE solving, 2025, arXiv:2507.13822 · Gao et al., AB-UPT: anchor-based universal physics transformer, 2025, arXiv:2505.18781
+- **Referências no código:** a commercial physics-AI platform, Vocabulary of Physics AI / How Large Physics Models gain spatial context (2026) · Tancik et al., Fourier features let networks learn high frequency functions, NeurIPS 2020, arXiv:2006.10739 · Zaheer et al., Deep Sets, NeurIPS 2017, arXiv:1703.06114 · Lakshminarayanan, Pritzel & Blundell, Deep ensembles, NeurIPS 2017, arXiv:1612.01474 · Wu, Hao, Liu et al., Transolver: a fast transformer solver for PDEs on general geometries, ICML 2024, arXiv:2402.02366 · Herde et al., GeoTransolver: geometry-aware transformer for PDE solving, 2025, arXiv:2507.13822 · Gao et al., AB-UPT: anchor-based universal physics transformer, 2025, arXiv:2505.18781
 - **Referências adicionadas:** Milne-Thomson, Theoretical Hydrodynamics, §9.61 (ellipse potential flow, benchmark reference)
 
 ### T23 — MultiAdam: per-loss-term Adam moments for multi-term PINN losses

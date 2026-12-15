@@ -6,5 +6,5 @@
 * :mod:`.trame_app`: Trame web app around a PyVista plotter (server-side or browser rendering).
 
 The PINNeAPPle three.js viewer (:mod:`pinneapple_tools.visualization.studio`), PyVista, Blender Cycles and USD
-export for Omniverse are in their own modules. Every bridge imports its library lazily.
+export for a simulation platform are in their own modules. Every bridge imports its library lazily.
 """

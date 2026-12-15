@@ -9,7 +9,7 @@ All 80+ model keys registered in ModelRegistry are supported:
   xpinn, xtfc, fno, fno2d, deeponet, pino, gno, uno, meshgraphnet, gnn,
   equivariant_gnn, graphcast, neural_ode, latent_ode, neural_cde, hnn,
   transformer, informer, tft, lstm, gru, conv1d, conv2d, esn, koopman,
-  pod, dmd, sindy, vae, dense_ae, ... and all Noether variants
+  pod, dmd, sindy, vae, dense_ae, ... and all the imported operator framework variants
 """
 from __future__ import annotations
 

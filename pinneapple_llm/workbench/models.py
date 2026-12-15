@@ -2,7 +2,7 @@
 
 No local model matches the large hosted models on long, multi-file agent work. The recommendations below are the
 strongest open-weight models with tool calling that fit each memory size, served by Ollama (Metal on Apple Silicon,
-CUDA on NVIDIA). ``python -m pinneapple_llm.workbench eval`` measures the model you pick on the workbench's own tasks,
+GPU on the GPU vendor). ``python -m pinneapple_llm.workbench eval`` measures the model you pick on the workbench's own tasks,
 so you can compare models on your machine rather than trust a table.
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Interoperability of the machine models (``machines.interop``): pyleecan files, FEMM scripts, MATLAB, DXF, VTK and
+"""Interoperability of the machine models (``machines.interop``): pyleecan files, FEMM scripts, a numerical-computing environment, DXF, VTK and
 the PINNeAPPle data contracts."""
 from __future__ import annotations
 

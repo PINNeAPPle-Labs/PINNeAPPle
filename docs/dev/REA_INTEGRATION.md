@@ -75,9 +75,9 @@ Implementado (todos com testes contra solução exata, closed form ou identidade
 | ETDRK4 + detector de blow-up | Cox–Matthews/Kassam–Trefethen (clean-room vs. Dedalus GPL); detector do VisualPDE via REA | `numerical_solvers/etdrk4.py` |
 | Stable Fluids 2-D | WebGL-Fluid-Simulation via REA (MIT); **projeção corrigida** | `numerical_solvers/stable_fluids.py` |
 | Métricas estilo PDEBench | PDEBench (MIT); **fRMSE corrigido** (frequências negativas) | `analysis/validation/field_metrics.py` |
-| Curvatura discreta em malhas | PhysicsNeMo (Apache, reimplementação NumPy) | `design/geometry/ops/curvature.py` |
+| Curvatura discreta em malhas | the reference operator framework (Apache, reimplementação NumPy) | `design/geometry/ops/curvature.py` |
 
-Ideias registradas (não implementadas nesta rodada): iFNO, MultiAdam, modelos PhysicsNeMo ausentes,
+Ideias registradas (não implementadas nesta rodada): iFNO, MultiAdam, modelos the reference operator framework ausentes,
 ShardTensor, leitor `.rst` do MAPDL, PyFluent, `UsdPhysics` no export USD, simulador no navegador
 estilo VisualPDE no `pinneapple_app`.
 
@@ -105,20 +105,20 @@ passo de tempo, e foi assim que a convenção foi identificada.
 
 Licenças conferidas nos arquivos do próprio repositório em 2026-10-12 (commit no ledger).
 
-### NVIDIA / Omniverse
+### the GPU vendor / a simulation platform
 
 | Ferramenta | Licença | Política | Encaixe no PINNeAPPle |
 |---|---|---|---|
-| PhysicsNeMo | Apache-2.0 | adapt | backbones (FIGConvNet, TopoDiff, DLWP-HEALPix), mesh calculus (feito), ShardTensor |
-| PhysicsNeMo-CFD | Apache-2.0 | adapt | avaliação DrivAerML/Ahmed; métricas Cd/Cl já existem |
-| PhysicsNeMo-Sym | Apache-2.0 | adapt | geometria CSG/SDF simbólica — comparar com `pinneapple_physics.symbolic_pde` |
+| the reference operator framework | Apache-2.0 | adapt | backbones (FIGConvNet, TopoDiff, DLWP-HEALPix), mesh calculus (feito), ShardTensor |
+| the reference operator framework-CFD | Apache-2.0 | adapt | avaliação DrivAerML/Ahmed; métricas Cd/Cl já existem |
+| the reference operator framework-Sym | Apache-2.0 | adapt | geometria CSG/SDF simbólica — comparar com `pinneapple_physics.symbolic_pde` |
 | Warp | Apache-2.0 | adapt | backend diferenciável para `particle_dynamics` (já no ROADMAP) |
 | Newton | Apache-2.0 | adapt | já tem bridge |
 | PhysX 5 | BSD-3 | adapt | referência de contato/partículas (build nativo) |
-| Isaac Sim | Apache-2.0 (repo) | adapt | **agora open source**; o runtime Kit embutido segue os termos NVIDIA |
-| Isaac Lab | BSD-3 / Apache (repo); o pacote PyPI declara termos NVIDIA proprietários | adapt (repo) | tarefas sim-to-real para o `pinneapple_worldmodel` |
+| a robotics simulator | Apache-2.0 (repo) | adapt | **agora open source**; o runtime Kit embutido segue os termos the GPU vendor |
+| Isaac Lab | BSD-3 / Apache (repo); o pacote PyPI declara termos the GPU vendor proprietários | adapt (repo) | tarefas sim-to-real para o `pinneapple_worldmodel` |
 | OpenUSD | TOST-1.0 (Apache-2.0 com §6 modificado) | adapt | **feito:** `UsdPhysics` no export do `pinneapple_twin3d` |
-| Omniverse Kit SDK | NVIDIA Software License | reference_only | integrar por arquivo USD + extensão Kit chamando a API REST do `pinneapple_app` |
+| a simulation platform Kit SDK | the GPU vendor Software License | reference_only | integrar por arquivo USD + extensão Kit chamando a API REST do `pinneapple_app` |
 | Earth-2 Studio | Apache-2.0 | adapt | item *Climate Downscaling* do ROADMAP |
 | Cosmos | (já em uso no repo) | — | `physcurator` / world model |
 
@@ -142,12 +142,12 @@ Licenças conferidas nos arquivos do próprio repositório em 2026-10-12 (commit
 
 | Empresa | O que fazem | Equivalente no PINNeAPPle | Caminho aberto |
 |---|---|---|---|
-| Ansys (Fluent, Mechanical, SimAI, optiSLang) | surrogate em nuvem + DOE/otimização | Surrogate Factory, `design_optimizer` | **PyAnsys (MIT)**: `pymapdl-reader`, `pyfluent` |
-| Siemens Simcenter (STAR-CCM+, HEEDS, Amesim) | CFD, busca de design, sistemas 1-D | leitor STAR-CCM+, `pinneapple_systems` | formatos de arquivo |
-| Luminary Cloud | SDK Python: Project/Geometry/Mesh/Simulation/Solution, pipelines, surrogates | `pinneapple_app` + `pinneapple_registry` | modelo de recursos como referência de API |
-| PhysicsX | Opora (arquiteturas por configuração) + padrões abertos com NVIDIA (GTC 2026) | Arena, model cards | acompanhar o lançamento do tooling aberto |
-| Neural Concept | AI Design Copilot (CES 2026): geometria CAD-ready a partir de intenção | `pinneapple_llm.cad_draft`, `pinneapple_design` | — |
-| Godela (YC S25) | pergunta em linguagem natural + CAD/dados → modelo físico | `pinneapple_problemdesign`, data assimilation | — |
+| a commercial CAE platform (a commercial CFD solver, Mechanical, SimAI, optiSLang) | surrogate em nuvem + DOE/otimização | Surrogate Factory, `design_optimizer` | **PyAnsys (MIT)**: `pymapdl-reader`, `pyfluent` |
+| a commercial CAE platform (a commercial CFD platform, HEEDS, Amesim) | CFD, busca de design, sistemas 1-D | leitor a commercial CFD platform, `pinneapple_systems` | formatos de arquivo |
+| a commercial physics-AI platform | SDK Python: Project/Geometry/Mesh/Simulation/Solution, pipelines, surrogates | `pinneapple_app` + `pinneapple_registry` | modelo de recursos como referência de API |
+| a commercial physics-AI company | Opora (arquiteturas por configuração) + padrões abertos com the GPU vendor (GTC 2026) | Arena, model cards | acompanhar o lançamento do tooling aberto |
+| a commercial geometry-AI company | AI Design Copilot (CES 2026): geometria CAD-ready a partir de intenção | `pinneapple_llm.cad_draft`, `pinneapple_design` | — |
+| a commercial physics platform (YC S25) | pergunta em linguagem natural + CAD/dados → modelo físico | `pinneapple_problemdesign`, data assimilation | — |
 
 ### Sugestões adicionais para a próxima rodada
 
@@ -163,7 +163,7 @@ Licenças desta lista **ainda não conferidas** — rodar `policy_for_path` ante
 - **Open-source de peso ainda não mapeado**: Nektar++ (spectral/hp), Basilisk (adaptatividade em
   quadtree), JAX-Fluids e PhiFlow (CFD diferenciável), Exponax (ETD em JAX — bom para validar o
   ETDRK4 novo por comparação cruzada), The Well e APEBench (benchmarks).
-- **Comerciais com API documentada** que valem leitura (só documentação): COMSOL LiveLink,
+- **Comerciais com API documentada** que valem leitura (só documentação): a commercial multiphysics platform LiveLink,
   Dassault SIMULIA (scripting `abaqus`, cujo reader já existe), Rescale (API de jobs, útil para o
   `pinneapple_orchestration`).
 
@@ -179,4 +179,4 @@ Licenças desta lista **ainda não conferidas** — rodar `policy_for_path` ante
   - `UsdPhysics` no export do twin3d.
 - **Atenção a licenças copyleft** (só via processo separado, nunca importar nem copiar código):
   Basilisk, waLBerla/lbmpy/pystencils, Code_Saturne, JAX-Fluids, Dedalus (GPL); SU2, MOOSE,
-  Firedrake, DeepXDE, FEniCSx (LGPL).
+  Firedrake, a reference PINN library, FEniCSx (LGPL).

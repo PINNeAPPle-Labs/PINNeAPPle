@@ -93,7 +93,7 @@ The app composes library calls only: `pp.uncertainty.uncertainty_study`, which r
 ## Integrations
 
 - The zoo models and datasets (`pp.zoo`, `pp.datasets`).
-- Any tool that exports ONNX (PyTorch, scikit-learn via skl2onnx, Keras, MATLAB).
+- Any tool that exports ONNX (PyTorch, scikit-learn via skl2onnx, Keras, a numerical-computing environment).
 - Reference data from any solver or test rig as CSV, Parquet or JSON. Parquet files from the Interoperability Hub
   work directly.
 - **The shared contracts** (`pinneapple_data.contracts`): a `ModelRef` for the model (`model_ref`: `zoo:<name>`, or an

@@ -11,7 +11,7 @@ covariance on a fixed fine grid (n_grid points) per BATCH of draws, not one
 per draw — draws are just L @ standard_normal, and each draw is wrapped in a
 CubicSpline so downstream ODE/PDE solvers can query u(x) at whatever points
 their own integrator lands on, not just the n_grid grid nodes (this is the
-literature-standard implementation approach — DeepXDE's own GRF class does
+literature-standard implementation approach — a reference PINN library's own GRF class does
 the same thing: a spline over a fine grid, not GP-reconditioning at
 arbitrary query time, which would be O(m^3) per query batch instead of
 O(n_grid) once per draw).

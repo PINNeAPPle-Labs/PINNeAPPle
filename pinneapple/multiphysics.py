@@ -5,6 +5,7 @@ that drives them is ``pinneapple_systems.cosimulation``. The namespace exists be
 of a coupled run is not a wrong number in either physics -- it is a flux that does not balance at the
 interface, which neither solver can see on its own.
 """
+
 from __future__ import annotations
 
 import importlib

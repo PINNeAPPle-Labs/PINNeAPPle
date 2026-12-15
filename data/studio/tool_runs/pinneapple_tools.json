@@ -97,12 +97,12 @@
   "returned": "NativePINNBackend",
   "seconds": 0.0
  },
- "pinneapple_tools.benchmark_suite.backends.physicsnemo_sym:PhysicsNeMoSymBackend": {
+ "pinneapple_tools.benchmark_suite.backends.physicsnemo_sym:the reference operator frameworkSymBackend": {
   "code_hash": "6bf80404a0aa92cd",
   "inputs": {},
   "ok": true,
   "recorded": "2026-10-31",
-  "returned": "PhysicsNeMoSymBackend",
+  "returned": "the reference operator frameworkSymBackend",
   "seconds": 0.0
  },
  "pinneapple_tools.benchmark_suite.backends.pinneapple_models_backend:PinneappleModelsBackend": {
@@ -551,7 +551,7 @@
  },
  "pinneapple_tools.nvidia.omniverse:require_pxr": {
   "code_hash": "bce69a338c311c43",
-  "error": "ImportError: OpenUSD is needed for USD stages: pip install usd-core (the same library Omniverse uses; no GPU needed)",
+  "error": "ImportError: OpenUSD is needed for USD stages: pip install usd-core (the same library a simulation platform uses; no GPU needed)",
   "inputs": {},
   "ok": false,
   "recorded": "2026-10-31",

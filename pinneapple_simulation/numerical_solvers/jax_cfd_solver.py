@@ -1,6 +1,6 @@
-"""JAX-CFD adapter — real differentiable Navier-Stokes via Google's jax-cfd.
+"""JAX-CFD adapter — real differentiable Navier-Stokes via an external provider's jax-cfd.
 
-Wraps `jax-cfd <https://github.com/google/jax-cfd>`_, Google Research's
+Wraps `jax-cfd <https://github.com/google/jax-cfd>`_, an external provider Research's
 open-source differentiable computational-fluid-dynamics library built on
 JAX, as a registered PINNeAPPle numerical solver. ``jax_cfd.base`` provides
 a finite-volume, MAC-grid incompressible Navier-Stokes solver (semi-implicit
@@ -20,7 +20,7 @@ Dresdner, G., Kochkov, D., Norgaard, P., Zepeda-Nunez, L., Smith, J. A.,
 Brenner, M. P., & Hoyer, S. (2022). "Learning to correct spectral methods
 for simulating turbulent flows." arXiv:2207.00556.
 
-Project: https://github.com/google/jax-cfd (Apache-2.0, Google LLC).
+Project: https://github.com/google/jax-cfd (Apache-2.0, an external provider LLC).
 
 Optional dependency
 --------------------

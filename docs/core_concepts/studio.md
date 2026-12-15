@@ -8,7 +8,7 @@ browses, and `pp.cfd`, which runs OpenFOAM around any body. They came out of the
 import pinneapple as pp
 
 scene = pp.viz.Scene.from_file("result.frd")          # any result pinneapple_data.cae reads, or an STL/OBJ
-scene.save("result.glb")                              # glTF with the fields; .usda for Omniverse; .stl
+scene.save("result.glb")                              # glTF with the fields; .usda for a simulation platform; .stl
 pp.viz.render(scene, "stress.jpg", field="STRESS")    # Blender Cycles, jet scale, colour bar
 pp.viz.web_viewer(scene, "viewer/")                   # interactive page (python -m http.server -d viewer)
 ```
@@ -292,7 +292,7 @@ an error, `blender.MIN_BPY`). The surfaces are built directly as Blender meshes 
 - **Backgrounds:** `background="studio"` gives a light gradient with true colours; `"sky"` gives a physical sky
   with filmic tone mapping, for the realistic materials.
 - **Device:** `device="auto"` (the default) renders on the first GPU backend this machine exposes — Metal on Apple
-  silicon, OptiX or CUDA on NVIDIA, HIP on AMD, oneAPI on Intel — and falls back to the CPU when there is none, so
+  silicon, the ray-tracing backend or GPU on the GPU vendor, HIP on AMD, oneAPI on Intel — and falls back to the CPU when there is none, so
   the same script runs on a laptop and on a headless node. `device="cpu"`, `"gpu"` (whatever the Blender preferences
   select) or a backend name force the choice. Measured on an M5 against the CPU, on the centrifugal impeller of the
   geometry library (13 744 triangles, 1600x900, 96 samples, denoised, dark stage with a floor): 62.3 s on the CPU,

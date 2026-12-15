@@ -33,7 +33,7 @@
   search with rank-correlation sensitivity), `pinneapple_data.schema.view` (PyVista datasets, VTU, `.pvd` series),
   and `pinneapple_arena.serving_bench` (PyTorch latency, ONNX export, `onnxruntime` comparison with the agreement
   between backends -- an FNO's `fft_rfft` does not lower to ONNX at opset 17, and the report says so).
-- **PhysicsNeMo bridge** (`pinneapple_data.schema.physicsnemo`, INT-014): a bundle as the dictionary of named
+- **the reference operator framework bridge** (`pinneapple_data.schema.physicsnemo`, INT-014): a bundle as the dictionary of named
   tensors its datapipes yield, plus the inverse; the `Datapipe` subclass is built only when the package is
   installed, and its absence is an `ImportError` that names what to install.
 - **An FNO reaches ONNX after all** (`pinneapple_neural.architectures.neural_operators.fno_export`,

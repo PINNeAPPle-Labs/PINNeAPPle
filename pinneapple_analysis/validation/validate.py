@@ -5,7 +5,7 @@ the model and the problem from the existing modules, runs them, and returns a :c
 evidence and a pass / warn / fail status, a credibility level per factor (``schema.FACTORS``) and a deploy decision.
 A check that cannot apply is reported as not applicable with the reason.
 
-Models: a zoo model (``pp.zoo.load(...)`` or its name), a ``torch.nn.Module`` (PyTorch, PhysicsNeMo), an ONNX file
+Models: a zoo model (``pp.zoo.load(...)`` or its name), a ``torch.nn.Module`` (PyTorch, the reference operator framework), an ONNX file
 (``.onnx``, run with onnxruntime) or any callable. Problems: a zoo model's own card (``problem=None``), ``"darcy_2d"``
 (or ``{"pde": "darcy", "f": 1.0}``: field operators ``a -> u`` on the cell-centred grid of
 ``operator_benchmarks.darcy_2d``), or a small spec ``{"valid_range": {...}, "relations": [...]}`` for a tabular
@@ -263,7 +263,7 @@ def as_field_model(model) -> Callable[[np.ndarray], np.ndarray]:
             with torch.no_grad():
                 try:
                     y = model(x)
-                except (RuntimeError, ValueError):                # expects a channel axis (PhysicsNeMo: ValueError)
+                except (RuntimeError, ValueError):                # expects a channel axis (the reference operator framework: ValueError)
                     y = model(x[:, None])
             y = getattr(y, "y", y)
             return y.detach().cpu().numpy().astype(float).reshape(np.shape(a))

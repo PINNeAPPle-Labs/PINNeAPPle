@@ -350,7 +350,7 @@ CFDBench's Table 3 gives the **operating parameters** of the tube's cases — th
 `rho = 100`, `mu = 0.1`, `u_in = 1 m/s`, velocity inlet, pressure outlet), the fifty inlet velocities `0.1 … 5 m/s` by
 `0.1`, the 10 x 10 grid of density `10 … 1000 kg/m3` by `110` against viscosity `0.01 … 1 Pa s` by `0.11`, and the five
 diameters by the ten length-to-diameter ratios that make the paper's 25 geometries. It is not a table of answers and
-is not treated as one: the tube is a water-air two-phase flow solved in Fluent, so the paper's tube tables (12 and 13)
+is not treated as one: the tube is a water-air two-phase flow solved in a commercial CFD solver, so the paper's tube tables (12 and 13)
 are neural operators' NMSE against the archive's own fields, and a physical solution to put beside `simpleFoam` does
 not exist. What transcribing the parameters buys is that the archive can be held against the paper that describes it,
 case by case, and `cfdbench.tube_against_table` does that (`results/cfdbench_tube.json`):

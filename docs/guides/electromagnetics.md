@@ -420,7 +420,7 @@ uncertainty.
 * FEMM: `femm_lua` writes a Lua script for FEMM's magnetics module: geometry, B-H curve, magnets, circuits and the
   analysis. It is checked by re-reading its nodes against the mesher's polygons, not by running FEMM.
 * ElmerFEM: `elmer_case` writes the gmsh geometry and a `MagnetoDynamics2D` `.sif`. It is not run here.
-* MATLAB: `to_mat` / `from_mat`. DXF: `to_dxf` / `read_dxf_polylines`, with one layer per region. Both round trips
+* a numerical-computing environment: `to_mat` / `from_mat`. DXF: `to_dxf` / `read_dxf_polylines`, with one layer per region. Both round trips
   are tested.
 * Data contracts: `rotor_parameter_space` gives a `ParameterSpace` of the rotor variables. `fluxmap_dataset` gives a
   flux map as a `DatasetSpec` table, written to CSV, Parquet or HDF5 by `pinneapple_data.contracts.tables`.

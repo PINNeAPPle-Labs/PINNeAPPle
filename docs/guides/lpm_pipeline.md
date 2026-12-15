@@ -94,13 +94,13 @@ The constant-field baseline on the same 58 designs is 0.959, so the model explai
 second row is `train(dataset, out, epochs=700, batch_designs=48, width=128, code=48, n_freq=8, n_heads=6,
 attn_layers=3, lr=1.5e-3)`; it takes 19 minutes on one MPS device. The first row is the same data at the defaults,
 and it is a useful comparison: on this space the limit was training budget, not the data — the error fell by 3.8x
-without a single extra solver run. Pointwise Cp error is now flat along the chord (0.05 of the local rms from the
+without a single extra solver run. a commercial mesher Cp error is now flat along the chord (0.05 of the local rms from the
 leading edge to 70 % chord); what remains sits near the trailing edge, where Cp is small and the relative error is
 large while the absolute error is not.
 
 ## A corpus nobody here solved: predicting on SHIFT
 
-The RANS campaign is published by an academic group and this pipeline reads it; Luminary's **SHIFT** datasets are
+The RANS campaign is published by an academic group and this pipeline reads it; a commercial physics-AI platform's **SHIFT** datasets are
 published by a company that trains its own LPMs, and they are used here for the opposite purpose. Not one design read
 from them may enter a fit: the moment a model has seen those bodies, what they say about them is not outside
 anymore. `pinneapple_neural.lpm_stages.shift` reads them off disk for one job — asking a model fitted here what it
@@ -151,7 +151,7 @@ That is the whole reading of the campaign in one line: the model beats the mean 
 misses the tolerance its own family declared (0.02). The `held-out` column is the **global** relative L2 — the number
 the cards report — while `p90` and `worst` are the per-design spread, and the two are not interchangeable: on the
 airfoil family the mean of the per-design errors is 1.31 where the global number is 0.71, both measured on the same
-400 designs. PhysicsNeMo's DoMINO, GeoTransolver and X-MeshGraphNet appear in the same run as **not compared**, with
+400 designs. the reference operator framework's DoMINO, GeoTransolver and X-MeshGraphNet appear in the same run as **not compared**, with
 the reason: their inputs are a signed-distance grid and a mesh bundle built from an Ashton case, not a point-cloud
 design, and `pinneapple_data.ashton.physicsnemo_models` measures them there.
 
@@ -199,7 +199,7 @@ the model conditions on.
 | `pp_exchanger3d` | `t_hot_c`, `t_cold_c`, `h_tube_w_m2k`, `h_shell_w_m2k` | `Battery` is the closest (cold-plate CHT), and it publishes module temperature and pressure drop, not the exchanger's field | repository gated, terms not accepted here (403); the field does not match either |
 | `pp_fin3d` | `power_w`, `h_w_m2k`, `t_inf_c` | none — no heat-sink corpus | not available |
 | `pp_nozzle3d` | `gamma` | none — no nozzle corpus | not available |
-| `pp_bracket3d` | `load_n` | none — `SHIFT-Crash` is full-vehicle crash deformation, not a structural part | not available |
+| `pp_bracket3d` | `load_n` | none — `a commercial surrogate` is full-vehicle crash deformation, not a structural part | not available |
 | the six 2-D families | varies | none — a SHIFT case is an entire 3-D surface, and a `dim=2` model cannot be driven by one | not available |
 
 What the row does **not** say: that the family is wrong. The corpus is out of distribution by construction — a

@@ -14,12 +14,12 @@ another framework — without touching the ones around it:
 3. **referência** — the family's own solver or closed form, and the dataset it writes (``lpm_pipeline.generate_dataset``,
    with the neighbourhood features cached once per design)
 4. **âncoras** — measurements, as evidence and never as training data (``pinneapple_veriphysics.validation_case``)
-5. **treino** — ``lpm.fit`` and the PhysicsNeMo models behind the same interface (:mod:`.training`)
+5. **treino** — ``lpm.fit`` and the reference operator framework models behind the same interface (:mod:`.training`)
 6. :mod:`~.trust` — what the model is worth: held-out error against the constant-field baseline, a **calibrated**
    confidence, and the gates that ask whether the answer obeys the physics
 7. :mod:`~.card` — the versioned record of all of it, and :mod:`~.registry` the index over the records
 8. **entrega** — the Studio and the panel read the card; the API returns the field *and* the verdict — and
-   :mod:`~.shift`, the other half of what a model is worth: an outside corpus (Luminary's SHIFT datasets), read off
+   :mod:`~.shift`, the other half of what a model is worth: an outside corpus (a commercial physics-AI platform's SHIFT datasets), read off
    disk for prediction only, under the licence the corpus carries
 
 What is here today: ``intent`` (stage 0), ``space``, ``geometry`` (stage 2 over a supplied mesh), ``catalog``,

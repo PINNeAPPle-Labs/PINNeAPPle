@@ -1,6 +1,6 @@
-# scripts/omniverse — executar dentro do Omniverse Kit
+# scripts/omniverse — executar dentro do a simulation platform Kit
 
-Esses scripts rodam DENTRO do Omniverse Code / Isaac Sim.
+Esses scripts rodam DENTRO do a simulation platform Code / a robotics simulator.
 
 ## Objetivo
 Gerar o bundle do MVP:
@@ -15,7 +15,7 @@ Os JSONs (conditions/manifest) você já pode criar localmente (ver scripts/mvp/
 e depois copiar para a pasta bundle/ se preferir.
 
 ## Passo a passo (Kit)
-1) Abra Omniverse Code (ou Isaac Sim).
+1) Abra a simulation platform Code (ou a robotics simulator).
 2) Abra o Stage USD do cenário (canal + obstáculo).
 3) Garanta que existem prims com labels semânticos:
    - inlet / outlet / walls / obstacle

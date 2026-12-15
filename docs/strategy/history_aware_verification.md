@@ -395,7 +395,7 @@ model. What it adds is the protocol selection and the curves.
 | OpenSees | Structural plasticity, earthquake engineering |
 | Kratos Multiphysics | Constitutive models and multiphysics couplings |
 | Abaqus | UMAT / VUMAT adapters |
-| Ansys | User material adapters |
+| a commercial CAE platform | User material adapters |
 | MOOSE | Multiphysics and multiscale modelling |
 
 These are proposals, subject to each solver's interfaces, licences and technical feasibility. CalculiX is the one to

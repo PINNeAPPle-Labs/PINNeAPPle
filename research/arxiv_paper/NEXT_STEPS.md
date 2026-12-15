@@ -53,11 +53,11 @@ Legend: `[x]` done and verified · `[~]` done but needs a human decision or sign
       data supports". Every finding was reproduced from the records before it was accepted, and the
       manuscript changed: the A1 "same numbers" claim now names Burgers as the exception, the A2
       spread is quoted per problem (166× on Poisson, 1156× on Helmholtz) instead of as one factor, the
-      PhysicsNeMo-Sym columns are labelled for what they are (only Helmholtz uses a published
+      the reference operator framework-Sym columns are labelled for what they are (only Helmholtz uses a published
       example; the other three, and both variants, are reconstructions from its structure), the
       residual operator of the verification experiment was found to compose two first derivatives
       (order ≈1.5) and replaced by a second-order stencil, with the orders re-measured at 2.01–2.04,
-      the 240 s cap is described as an upper bound that DeepXDE's Burgers runs finish under in
+      the 240 s cap is described as an upper bound that a reference PINN library's Burgers runs finish under in
       86–167 s, and the environment table now states that no per-run record carries a code version.
       Seven prose numbers were wrong against the records and were replaced by the record's value.
 - [x] **Related-work and scope section added** (Section 2), which also removed nine bibliography

@@ -1,4 +1,4 @@
-"""Opt-in NVIDIA SimReady catalog access without vendoring third-party assets.
+"""Opt-in the GPU vendor SimReady catalog access without vendoring third-party assets.
 
 This module deliberately downloads no assets during import. A pinned dataset
 revision and a per-asset license acknowledgement are required for materialization.

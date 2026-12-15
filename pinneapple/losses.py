@@ -23,6 +23,7 @@ weight says.
     tracker.record({"pde": l_pde, "bc": l_bc}, weights={"pde": 1.0, "bc": 10.0})
     tracker.dominant()                          # which term is carrying the loss today
 """
+
 from __future__ import annotations
 
 import importlib
@@ -66,9 +67,23 @@ __all__ = [
     "balancers",
 ]
 
-_EXPORTS = {name: ("pinneapple_core.loss", name) for name in
-            ("pde", "boundary", "initial", "interface", "conservation", "energy", "symmetry", "supervised",
-             "inverse", "combine", "Balancer", "list_strategies")}
+_EXPORTS = {
+    name: ("pinneapple_core.loss", name)
+    for name in (
+        "pde",
+        "boundary",
+        "initial",
+        "interface",
+        "conservation",
+        "energy",
+        "symmetry",
+        "supervised",
+        "inverse",
+        "combine",
+        "Balancer",
+        "list_strategies",
+    )
+}
 _EXPORTS["LossTracker"] = ("pinneapple_core.loss_tracking", "LossTracker")
 _EXPORTS["TermRecord"] = ("pinneapple_core.loss_tracking", "TermRecord")
 
@@ -101,7 +116,9 @@ def balancer(name: str, **kwargs: Any) -> Any:
     """One weighting scheme by name. An unknown name lists what there is instead of guessing."""
     available = balancers()
     if name not in available:
-        raise KeyError(f"no balancer {name!r}; the ones this build has are {', '.join(sorted(available))}")
+        raise KeyError(
+            f"no balancer {name!r}; the ones this build has are {', '.join(sorted(available))}"
+        )
     return available[name](**kwargs)
 
 

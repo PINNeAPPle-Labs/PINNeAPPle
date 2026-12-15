@@ -1,5 +1,7 @@
 """Array-level preprocessing contracts; no implicit interpolation or meshing."""
+
 from dataclasses import dataclass
+
 import numpy as np
 
 
@@ -15,7 +17,7 @@ class Normalizer:
             raise ValueError("Expected finite nonempty training fields with a final channel axis")
         values = np.concatenate([x.reshape(-1, x.shape[-1]) for x in arrays])
         scale = values.std(axis=0)
-        return cls(values.mean(axis=0), np.where(scale == 0, 1., scale))
+        return cls(values.mean(axis=0), np.where(scale == 0, 1.0, scale))
 
     def transform(self, values):
         values = np.asarray(values)
@@ -44,12 +46,23 @@ def prepare_fields(architecture, fields, *, coordinates=None, edges=None, physic
     if architecture not in ("gnn", "pinn"):
         raise ValueError(f"Unsupported architecture: {architecture}")
     coordinates = np.asarray(coordinates)
-    if fields.ndim != 2 or coordinates.ndim != 2 or len(fields) != len(coordinates) or not np.isfinite(coordinates).all():
+    if (
+        fields.ndim != 2
+        or coordinates.ndim != 2
+        or len(fields) != len(coordinates)
+        or not np.isfinite(coordinates).all()
+    ):
         raise ValueError("Expected aligned finite point coordinates and fields")
     result = {"fields": fields, "coordinates": coordinates}
     if architecture == "gnn":
         edges = np.asarray(edges)
-        if edges.ndim != 2 or edges.shape[0] != 2 or not np.issubdtype(edges.dtype, np.integer) or np.any(edges < 0) or np.any(edges >= len(fields)):
+        if (
+            edges.ndim != 2
+            or edges.shape[0] != 2
+            or not np.issubdtype(edges.dtype, np.integer)
+            or np.any(edges < 0)
+            or np.any(edges >= len(fields))
+        ):
             raise ValueError("Expected valid integer edge indices of shape (2, E)")
         return dict(result, edges=edges, representation="graph")
     if physics is None:

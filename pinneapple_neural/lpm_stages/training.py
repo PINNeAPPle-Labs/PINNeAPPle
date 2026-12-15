@@ -2,20 +2,20 @@
 
 ``lpm.fit`` trains :class:`~pinneapple_neural.lpm.LargePhysicsModel` and the campaign is built around it. A comparison
 that only ever ran its own model would answer "does our model learn" and not "is our model the right choice", so this
-module puts a PhysicsNeMo model behind the same three calls the pipeline uses — ``fit(designs)``, ``predict(design)``,
+module puts the reference operator framework model behind the same three calls the pipeline uses — ``fit(designs)``, ``predict(design)``,
 ``describe()`` — on the **same** :class:`~pinneapple_neural.lpm.Design` objects, with the same split and the same card.
 
-The member here is **DoMINO**, because it is the model Luminary's SHIFT datasets were published for and the one this
-environment can import (PhysicsNeMo 2.2.2; X-MeshGraphNet needs ``torch-geometric`` and ``torch-scatter``, which are not
+The member here is **DoMINO**, because it is the model a commercial physics-AI platform's SHIFT datasets were published for and the one this
+environment can import (the reference operator framework 2.2.2; X-MeshGraphNet needs ``torch-geometric`` and ``torch-scatter``, which are not
 installed — :func:`availability` says so rather than failing at import time). Its inputs are built from the design's own
 point cloud: the signed-distance grid over the body's bounding box, the k-nearest neighbours among the query points, and
-the surface areas. PhysicsNeMo's own recipe computes the same quantities from a mesh with VTK
+the surface areas. the reference operator framework's own recipe computes the same quantities from a mesh with VTK
 (:mod:`pinneapple_data.ashton.physicsnemo_models` does exactly that for the Ashton cases); a design here is a point
 cloud with no connectivity, so the areas are **uniform** and the normals are the ones the family produced. That is a
 real difference between the two bundles and it is reported by :meth:`DoMINOMember.describe`, not hidden: a DoMINO row in
 a comparison is DoMINO on a point cloud, not on a mesh.
 
-What this does **not** claim: that DoMINO trained for 300 steps on a few hundred designs is DoMINO as Luminary trains
+What this does **not** claim: that DoMINO trained for 300 steps on a few hundred designs is DoMINO as a commercial physics-AI platform trains
 it. The step budget goes into every row (``budget``), because a baseline whose budget is invisible invites a comparison
 that is not one.
 """

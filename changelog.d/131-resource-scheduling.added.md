@@ -1,5 +1,5 @@
 - Custo medido decide os recursos do job (`pinneapple_analysis.cost.resources`, issue #131): `classify` deriva o tipo
-  de recurso do que foi medido, não de um rótulo — `gpu_preferred` quando o pico veio de um alocador CUDA ou a taxa
+  de recurso do que foi medido, não de um rótulo — `gpu_preferred` quando o pico veio de um alocador GPU ou a taxa
   de trabalho medida passa de 10 GFLOP/s, `io_bound` quando não há FLOPs contáveis e o pico fica abaixo de 1 MiB por
   segundo de execução (o tempo é espera de disco ou de subprocesso, e mais núcleos não encurtam), `cpu_heavy` a partir
   de 0,5 GFLOP/s ou de uma execução de mais de 1 s com pico acima de 64 MiB, e `cpu_light` no resto; as constantes

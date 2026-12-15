@@ -30,11 +30,41 @@ def test_available_measures_rather_than_assumes():
     assert all(isinstance(value, bool) for value in found.values())
 
 
-def test_a_binary_that_is_not_on_the_path_is_false(monkeypatch):
-    """The probe is the evidence: with the PATH emptied, everything binary-backed is absent."""
+def test_a_family_whose_probe_finds_nothing_is_false_and_not_an_error(monkeypatch):
+    """The probe is the evidence: with no ``ccx`` anywhere it looks, the family is absent, not an exception.
+
+    ``PATH`` alone is not the machine -- the runner also looks in ``$PINNEAPPLE_CCX`` and a local prefix -- so the
+    absence is faked on the probe's own list of places, and this test means the same thing on a laptop that has a
+    ``ccx`` in ``~/ccx-env/bin``.
+    """
+    from pinneapple_simulation.external_solvers.calculix import runner
+
+    monkeypatch.setattr(runner, "_CCX_FALLBACKS", ())
+    monkeypatch.delenv("PINNEAPPLE_CCX", raising=False)
     monkeypatch.setenv("PATH", "")
-    found = available()
-    assert found["calculix"] is False
+    assert runner.ccx_executable() is None
+    assert available()["calculix"] is False
+
+
+def test_a_binary_in_a_local_prefix_is_available_to_the_selection_and_to_the_runner(tmp_path, monkeypatch):
+    """One machine, one answer: a ``ccx`` installed in a prefix the runner knows is a family the selection may choose.
+
+    The two probes used to be two searches. ``available()`` looked on ``PATH`` and said calculix was absent while
+    ``ccx_executable`` -- the function ``run_ccx`` calls -- found ``~/ccx-env/bin/ccx`` and executed it, so the
+    ranking dropped a family this machine can run.
+    """
+    from pinneapple_simulation.external_solvers.calculix import runner
+
+    binary = tmp_path / "ccx-env" / "bin" / "ccx"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    binary.chmod(0o755)
+
+    monkeypatch.setenv("PATH", "")                               # the search that only looked here said no
+    monkeypatch.delenv("PINNEAPPLE_CCX", raising=False)
+    monkeypatch.setattr(runner, "_CCX_FALLBACKS", (str(binary),))  # the prefix, as ~/ccx-env/bin/ccx is on the laptop
+    assert runner.ccx_executable() == str(binary)
+    assert available()["calculix"] is True
 
 
 def test_the_internal_families_are_included():

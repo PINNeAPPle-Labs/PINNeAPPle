@@ -1,4 +1,4 @@
-"""One client for PINNeAPPle Model Services and NVIDIA NIM (same routes): health, models, infer, chat."""
+"""One client for PINNeAPPle Model Services and an inference microservice (same routes): health, models, infer, chat."""
 from __future__ import annotations
 
 import json

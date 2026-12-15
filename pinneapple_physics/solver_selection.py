@@ -44,16 +44,44 @@ backends are missing, that is the answer.
 """
 from __future__ import annotations
 
-import shutil
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
-#: External binaries a family depends on, probed on ``PATH`` rather than assumed from an import. A
-#: Python package can be importable while the solver binary it wraps is not installed, and the reverse.
-_BINARIES: dict[str, str] = {
-    "openfoam": "simpleFoam",
-    "calculix": "ccx",
-    "su2": "SU2_CFD",
-    "elmer": "ElmerSolver",
+
+#: The question "is this family's backend here?" is answered by the backend, not re-derived here. Each solver module
+#: already knows the places its binary can live -- CalculiX in ``$PINNEAPPLE_CCX``, ``PATH`` and a local
+#: ``~/ccx-env``, SU2 in ``$SU2_RUN``, Elmer in ``$ELMER_HOME``, OpenFOAM in an install that has to be sourced -- and
+#: a second search on ``PATH`` only disagreed with it: ``available()`` reported ``calculix: False`` on a machine whose
+#: runner executes ``~/ccx-env/bin/ccx``, so a selection dropped a family this machine can run. The functions below
+#: call the same probe the runner calls, so the two cannot answer differently about one machine. They are imported
+#: lazily because they pull in the solver package.
+def _probe_calculix() -> bool:
+    from pinneapple_simulation.external_solvers.calculix.runner import ccx_executable
+    return ccx_executable() is not None
+
+
+def _probe_openfoam() -> bool:
+    from pinneapple_simulation.cfd_validation.foam import command
+    return command("simpleFoam") is not None
+
+
+def _probe_su2() -> bool:
+    from pinneapple_simulation.external_solvers.su2 import find_binary
+    return find_binary() is not None
+
+
+def _probe_elmer() -> bool:
+    from pinneapple_simulation.external_solvers.elmer import find_binary
+    return find_binary() is not None
+
+
+#: One probe per family whose backend ships one. A family that gets added here without a probe would be reported
+#: absent by default, which is the safe direction: nothing is offered that was not measured.
+_PROBES: dict[str, Callable[[], bool]] = {
+    "openfoam": _probe_openfoam,
+    "calculix": _probe_calculix,
+    "su2": _probe_su2,
+    "elmer": _probe_elmer,
 }
 
 
@@ -78,10 +106,18 @@ class Selection:
 
 
 def available() -> dict[str, bool]:
-    """Which backends this machine has, measured. A missing binary is ``False``, not an exception."""
+    """Which backends this machine has, measured. A missing binary is ``False``, not an exception.
+
+    Each external family is asked through the probe its own backend uses (``ccx_executable``, ``foam.command``,
+    ``su2.find_binary``, ``elmer.find_binary``), so this answer and the runner's cannot disagree: a ``ccx`` that
+    lives in ``~/ccx-env/bin`` and is not on ``PATH`` is a yes here because it is a yes there.
+    """
     found: dict[str, bool] = {}
-    for family, binary in _BINARIES.items():
-        found[family] = shutil.which(binary) is not None
+    for family, probe in _PROBES.items():
+        try:
+            found[family] = bool(probe())
+        except Exception:          # a probe that raised has not found the solver: an answer, not a traceback
+            found[family] = False
     for module in ("gmsh", "dolfinx", "fenics"):
         try:
             __import__(module)

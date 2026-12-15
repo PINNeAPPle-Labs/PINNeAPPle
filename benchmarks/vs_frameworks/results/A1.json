@@ -43,7 +43,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.009676232933998108,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -110,7 +110,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.023623235523700714,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -177,7 +177,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.013623947277665138,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -245,7 +245,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -338,7 +338,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -431,7 +431,7 @@
    "point_seed": 20260,
    "point_set_sha256": "f5154ce09db2e073ba44b3899d3a8edd12d8d539137e71b93c4bc7c583b44f80"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -721,7 +721,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 2.616828441619873,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -788,7 +788,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 2.7742905616760254,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -855,7 +855,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 1.6783673763275146,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -923,7 +923,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -1016,7 +1016,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -1109,7 +1109,7 @@
    "point_seed": 20260,
    "point_set_sha256": "e5f227bc41bac9c9c373c2c6b1b8c41c80950c21c16cc73421f32332870f7676"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -1399,7 +1399,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.007425149902701378,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -1466,7 +1466,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.006804221775382757,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -1533,7 +1533,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+  "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
   "final_loss": 0.00779362116008997,
   "n_parameters": 7851,
   "n_train_points": 10400,
@@ -1601,7 +1601,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -1694,7 +1694,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,
@@ -1787,7 +1787,7 @@
    "point_seed": 20260,
    "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
   },
-  "source": "PhysicsNeMo-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
+  "source": "the reference operator framework-Sym 2.4.0 examples/helmholtz/helmholtz.py (helmholtz, poisson) and examples/wave_equation/wave_1d.py (burgers, allen_cahn)",
   "loss_steps": [
    0,
    100,

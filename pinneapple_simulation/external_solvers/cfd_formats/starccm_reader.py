@@ -1,34 +1,34 @@
-"""Siemens Simcenter STAR-CCM+ readers: CGNS export (delegated to the real
+"""a commercial CFD platform readers: CGNS export (delegated to the real
 ``cgns_reader``) and plain-text table/CSV export (implemented here). The
 proprietary native ``.sim``/``.ccm`` binary format is explicitly NOT
 supported -- see "What is NOT supported" below.
 
 What IS supported, and why it's legitimate
 --------------------------------------------
-STAR-CCM+ does not require reading its native project file to get mesh and
+a commercial CFD platform does not require reading its native project file to get mesh and
 field data out of it -- it has two real, documented export paths that leave
 its own proprietary binary format entirely:
 
-1. **CGNS export.** STAR-CCM+ can export a region's mesh and solution
+1. **CGNS export.** a commercial CFD platform can export a region's mesh and solution
    fields to CGNS (CFD General Notation System) via its own
    ``Export > CGNS...`` action -- an open, standardised interchange format
    (the same one ``cgns_reader.py`` already reads, validated against a real
-   CGNS Mid-Level Library file; see that module's docstring). A STAR-CCM+
+   CGNS Mid-Level Library file; see that module's docstring). a commercial CFD platform
    CGNS export is ordinary CGNS/HDF5 laid out per the standard SIDS schema
    (``CGNSBase_t -> Zone_t -> GridCoordinates_t`` / ``FlowSolution_t``) --
-   nothing STAR-CCM+-specific about the bytes on disk. So :func:`starccm_cgns_to_upd`
+   nothing a commercial CFD platform-specific about the bytes on disk. So :func:`starccm_cgns_to_upd`
    below is a thin, honest re-export of :func:`cgns_reader.cgns_to_upd`
-   under a name that documents *why* it applies to STAR-CCM+ output,
+   under a name that documents *why* it applies to a commercial CFD platform output,
    **not** a reimplementation -- reusing already-validated logic rather
    than duplicating (and risking drifting from) it.
 
-2. **Plain-text table/CSV export.** STAR-CCM+'s ``Plot > Export`` /
+2. **Plain-text table/CSV export.** a commercial CFD platform's ``Plot > Export`` /
    ``Table > Export`` action writes scalar/vector field data (e.g. probe
    points, an XY plot's underlying data, a derived-part table) as a plain
    delimited text file: one header row of quoted column names -- often
    carrying a unit suffix, e.g. ``"X (m)"``, ``"Temperature (K)"`` -- then
    one data row per point/sample, comma- or tab-delimited. This is a real,
-   commonly-used, simple, and fully documented export path (STAR-CCM+ User
+   commonly-used, simple, and fully documented export path (a commercial CFD platform User
    Guide, "Exporting Plot and Table Data"), genuinely different from the
    proprietary ``.sim``/``.ccm`` binary and *not* just guessed at here --
    :func:`read_starccm_table` below is a real, working parser for it, not a
@@ -36,13 +36,13 @@ its own proprietary binary format entirely:
 
 What is NOT supported, and why
 --------------------------------
-STAR-CCM+'s native project files (``.sim``, and the older ``.ccm``) are a
+a commercial CFD platform's native project files (``.sim``, and the older ``.ccm``) are a
 **proprietary, undocumented binary format** with no public specification
-and no independently-implementable open encoding (unlike CGNS/Exodus/Fluent
+and no independently-implementable open encoding (unlike CGNS/Exodus/a commercial CFD solver
 ASCII, which this package's sibling modules implement directly from
-published specs). Siemens does not publish the ``.sim``/``.ccm`` byte
-layout, and the only reliable way to read one is Siemens' own Simcenter
-STAR-CCM+ installation (interactively, or via its bundled Java macro API,
+published specs). a commercial CAE platform does not publish the ``.sim``/``.ccm`` byte
+layout, and the only reliable way to read one is a commercial CAE platform' own Simcenter
+a commercial CFD platform installation (interactively, or via its bundled Java macro API,
 analogous to how ``abaqus_reader.py``'s ``.odb`` bridge shells out to a
 real, licensed Abaqus installation rather than guessing at that format).
 This module deliberately does **not** attempt to reverse-engineer or guess
@@ -50,11 +50,11 @@ at ``.sim``/``.ccm`` -- doing so would produce a reader that looks like it
 works but silently misparses on the first file that doesn't match the
 guess, which is worse than refusing outright. There is no
 ``starccm_sim_to_upd`` (or similar) function here, and none should be added
-without a real, licensed STAR-CCM+ installation to validate against (the
+without a real, licensed a commercial CFD platform installation to validate against (the
 same bar ``export_odb_fields`` was held to for Abaqus).
 
 If you have a real ``.sim``/``.ccm`` file: export it to CGNS or a table/CSV
-from within STAR-CCM+ first (both are standard menu actions), then use one
+from within a commercial CFD platform first (both are standard menu actions), then use one
 of the two functions in this module.
 """
 from __future__ import annotations

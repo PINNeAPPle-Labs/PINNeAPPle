@@ -1,4 +1,4 @@
-# Cross-framework benchmark protocol: PINNeAPPle vs PhysicsNeMo / PhysicsNeMo-Sym, DeepXDE, neuraloperator
+# Cross-framework benchmark protocol: PINNeAPPle vs the reference operator framework / the reference operator framework-Sym, a reference PINN library, a reference operator library
 
 Goal set by the owner: **understand the current state, not make PINNeAPPle win.** A result where PINNeAPPle loses
 is reported the same way as one where it wins. This file is committed before any benchmark result; every later
@@ -14,17 +14,17 @@ example or documentation it follows.
 | Framework | Version | Notes |
 |---|---|---|
 | PINNeAPPle | this repository at the commit under test | |
-| PhysicsNeMo | `nvidia-physicsnemo==2.2.2` | operators (FNO) |
-| PhysicsNeMo-Sym | `nvidia-physicsnemo.sym==2.4.0` | PINNs |
-| DeepXDE | `deepxde==1.15.0`, `DDE_BACKEND=pytorch` | every framework on the same torch |
-| neuraloperator | `neuraloperator==2.0.0` | reference FNO |
+| the reference operator framework | `nvidia-physicsnemo==2.2.2` | operators (FNO) |
+| the reference operator framework-Sym | `nvidia-physicsnemo.sym==2.4.0` | PINNs |
+| a reference PINN library | `deepxde==1.15.0`, `DDE_BACKEND=pytorch` | every framework on the same torch |
+| a reference operator library | `a reference operator library==2.0.0` | reference FNO |
 
 All on torch 2.14.1 (CPU), Python 3.13, float32. A framework that cannot be installed or run is a result; it is never
 replaced by a re-implementation under its name.
 
 ## Hardware and timing
 
-* CPU only (no GPU). PhysicsNeMo is GPU-first (AMP, CUDA graphs, multi-GPU); those paths are not exercised. Every
+* CPU only (no GPU). the reference operator framework is GPU-first (AMP, GPU graphs, multi-GPU); those paths are not exercised. Every
   runner takes `--device cuda` for a later GPU run.
 * One thread per run (`torch.set_num_threads(1)`, `OMP/MKL/OPENBLAS_NUM_THREADS=1`), at most two runs at a time on
   the 4 cores. Each run records the CPU model, wall time, process CPU time, iterations and the load average before
@@ -35,7 +35,7 @@ replaced by a re-implementation under its name.
 
 ## Tracks
 
-### A. PINN forward problems (PINNeAPPle, DeepXDE, PhysicsNeMo-Sym)
+### A. PINN forward problems (PINNeAPPle, a reference PINN library, the reference operator framework-Sym)
 
 Problems (`crossframework/problems.py`):
 
@@ -57,7 +57,7 @@ starts from the same function everywhere. The same training points, generated on
 squared boundary error (+ mean squared initial error), weights 1. Full batch, the same points every iteration. Adam,
 lr 1e-3 constant, no gradient clipping. A fixed number of iterations, the same for all (2000; chosen from the
 measured cost so that a run takes 3-7 min on this CPU). Seeds 0-4. Framework settings that differ from this by
-default are switched to it and named in the runner (PhysicsNeMo-Sym: weight norm off, gradient clipping 0.5 off,
+default are switched to it and named in the runner (the reference operator framework-Sym: weight norm off, gradient clipping 0.5 off,
 per-point weight 1/N because its loss sums over points; PINNeAPPle: condition weight 1 and `LossWeights(1, 1, 1, 1)`
 instead of 10 x 10).
 
@@ -70,15 +70,15 @@ options; where it has no example for a PDE, its closest one, said so in the runn
 * PINNeAPPle: `pp.solve(problem, "pinn", ...)` with its defaults (modified MLP 64 x 4, Adam lr 1e-3, 2048 fresh
   collocation points per step, its default condition weights). `pp.solve` has no time cap, so the number of epochs is
   set from a 100-epoch probe to fill the cap.
-* DeepXDE: `examples/pinn_forward/{Burgers, Poisson_Lshape, Helmholtz_Dirichlet_2d, Allen_Cahn}.py` (Adam then
+* a reference PINN library: `examples/pinn_forward/{Burgers, Poisson_Lshape, Helmholtz_Dirichlet_2d, Allen_Cahn}.py` (Adam then
   L-BFGS where the example does, hard constraints where the example uses them); a callback stops at the cap.
-* PhysicsNeMo-Sym: `examples/helmholtz` (Helmholtz; also the structure for Poisson) and `examples/wave_equation/
+* the reference operator framework-Sym: `examples/helmholtz` (Helmholtz; also the structure for Poisson) and `examples/wave_equation/
   wave_1d.py` (structure for Burgers and Allen-Cahn): the default `fully_connected` arch, its batch sizes, Adam with
   `tf_exponential_lr`, loss `sum`; `Solver.solve(sigterm_handler=...)` stops at the cap.
 * If one framework uses a trick in A2 (hard constraints, L-BFGS, resampling), the others may use their documented
   equivalent only if their own example does.
 
-### B. Operator learning (PINNeAPPle FNO, PhysicsNeMo FNO, neuraloperator FNO)
+### B. Operator learning (PINNeAPPle FNO, the reference operator framework FNO, a reference operator library FNO)
 
 * Data: zoo dataset `darcy_2d_li2021` (1000 train / 200 test, 128 x 128). The Hugging Face download is blocked here,
   so the dataset is regenerated with the library recipe (`operator_datasets.generate(only="darcy")`) and accepted
@@ -96,14 +96,14 @@ options; where it has no example for a PDE, its closest one, said so in the runn
 * Metrics: test relative L2 (mean of per-sample values; median and max too), parameter count, time per epoch (CPU,
   one thread), inference latency (batch 1 and batch 20).
 
-### C. Inverse problem (PINNeAPPle, DeepXDE; PhysicsNeMo-Sym through its documented inverse approach if it runs)
+### C. Inverse problem (PINNeAPPle, a reference PINN library; the reference operator framework-Sym through its documented inverse approach if it runs)
 
 * Identify nu of Burgers from 2000 samples of the exact solution at uniform random points with 1 % Gaussian noise
   (standard deviation 0.01 x std(u) of the samples), the same samples for all (`crossframework/inverse.py`).
 * The same network as A1 (shared weights), Adam lr 1e-3, the same number of iterations; nu starts at 0.05 (true
   value 0.003183). Each framework's documented way to make nu trainable: PINNeAPPle
   `pinneapple_neural.trainer.inverse_pinn.InversePINN` (with its built-in loss balancing, clipping and early
-  stopping), DeepXDE `dde.Variable` + `external_trainable_variables` (`examples/pinn_inverse/diffusion_1d_inverse.py`).
+  stopping), a reference PINN library `dde.Variable` + `external_trainable_variables` (`examples/pinn_inverse/diffusion_1d_inverse.py`).
 * Metrics: relative error of nu, field relative L2 on the Burgers test grid, time. Seeds 0-4.
 
 ### D. Measured ergonomics (optional, factual only)

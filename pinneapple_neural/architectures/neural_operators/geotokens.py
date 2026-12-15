@@ -1,6 +1,6 @@
 """Geometry-token operator: a field surrogate whose latent is a small set of tokens re-grounded in the raw cloud.
 
-The design follows the principles published for Luminary-SMART (Hagnberger & Niepert, *SMART: Scalable Mesh-free
+The design follows the principles published for a commercial physics-AI platform-SMART (Hagnberger & Niepert, *SMART: Scalable Mesh-free
 Aerodynamic Simulations from Raw Geometries*, arXiv:2601.18707), re-derived here from the paper's equations and
 ablations. No code from that paper's reference implementation was read or used, and none of its weights are involved:
 this is an independent implementation of the same four ideas, written against this repository's operator interface.

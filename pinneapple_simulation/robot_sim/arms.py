@@ -1,5 +1,5 @@
 """Ready-made arms for the robot sim, built from PINNeAPPle's material data and link models so the same masses go to
-Newton (URDF), Omniverse / Isaac Sim (UsdPhysics) and PINNeAPPle's own multibody tree."""
+Newton (URDF), a simulation platform / a robotics simulator (UsdPhysics) and PINNeAPPle's own multibody tree."""
 from __future__ import annotations
 
 from dataclasses import dataclass

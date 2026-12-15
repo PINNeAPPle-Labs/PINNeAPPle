@@ -1,8 +1,8 @@
 """Large Physics Model (LPM) building blocks: one model for a whole design space.
 
-Definition used (Luminary, "Vocabulary of Physics AI", 2026): an LPM is "a single trained model
+Definition used (a commercial physics-AI platform, "Vocabulary of Physics AI", 2026): an LPM is "a single trained model
 that covers a design space wide enough to stand in for many individual simulations". In practice
-(Luminary SHIFT models; "Demystifying Physics AI: the five stages to scale"; "How Large Physics
+(a commercial physics-AI platform SHIFT models; "Demystifying Physics AI: the five stages to scale"; "How Large Physics
 Models gain spatial context") that means:
 
 1. **spatial context** for every query point:

@@ -1,5 +1,5 @@
-"""Neutral parts of the cross-framework benchmark (PINNeAPPle vs PhysicsNeMo / PhysicsNeMo-Sym, DeepXDE,
-neuraloperator): problem definitions and references, the shared point sets and initial weights, the one evaluator,
+"""Neutral parts of the cross-framework benchmark (PINNeAPPle vs the reference operator framework / the reference operator framework-Sym, a reference PINN library,
+a reference operator library): problem definitions and references, the shared point sets and initial weights, the one evaluator,
 statistics over seeds, run records and the operator-learning data and training loop.
 
 Nothing here imports a competitor framework; the runners in ``benchmarks/vs_frameworks/`` do, one per framework and

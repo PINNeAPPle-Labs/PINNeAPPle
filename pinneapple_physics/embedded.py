@@ -26,7 +26,7 @@ measurement supports.
     >>> out = rt.step(state, measurement)          # prediction, residual, trust, off_physics, suspect, error
     >>> rt.latency(state, measurement, n=200)["hz"]
 
-What this is not: a quantised or pruned graph (the arithmetic is the model's own), a CUDA graph, or the PX4/ROS 2
+What this is not: a quantised or pruned graph (the arithmetic is the model's own), a GPU graph, or the PX4/ROS 2
 bridge itself -- that needs a board with the flight stack on it. This ships the graph and the runtime it calls.
 """
 from __future__ import annotations

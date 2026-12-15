@@ -1,5 +1,5 @@
 """examples/fno_coldplate (#1163): the library's FNO2d on example 07's cold plate, trained and checked by
-PINNeAPPle without PhysicsNeMo. The smoke size runs here; the full run's numbers are in its results/summary.json."""
+PINNeAPPle without the reference operator framework. The smoke size runs here; the full run's numbers are in its results/summary.json."""
 import importlib.util
 import json
 import os

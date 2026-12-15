@@ -37,18 +37,18 @@ _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     "uno": UniversalUNO,
     "universal_operator_network": UniversalUNO,
 
-    # native (pure PyTorch) Transolver; "transolver" itself stays reserved for the Noether bridge
+    # native (pure PyTorch) Transolver; "transolver" itself stays reserved for the imported operator framework bridge
     "transolver_native": Transolver,
     "physics_attention_transolver": Transolver,
     "transolver_lite": TransolverLite,
 
     # mesh-free geometry-token operator (this repository's implementation of the principles published for
-    # Luminary-SMART; see the module docstring for what is derived and what is ours)
+    # a commercial physics-AI platform-SMART; see the module docstring for what is derived and what is ours)
     "geotokens": GeometryTokenOperator,
     "geometry_token_operator": GeometryTokenOperator,
 
     # Geometry-aware Transolver (clean-room, this repository). The bare name "geotransolver" belongs to the
-    # PhysicsNeMo bridge row of the field benchmark, so ours carries the native suffix and the descriptive alias.
+    # the reference operator framework bridge row of the field benchmark, so ours carries the native suffix and the descriptive alias.
     "geo_transolver": GeoTransolver,
     "geotransolver_native": GeoTransolver,
     "geometry_aware_transolver": GeoTransolver,
@@ -61,7 +61,7 @@ _REGISTRY: dict[str, type[NeuralOperatorBase]] = {
     "hadamard_deeponet": HadamardDeepONet,
 }
 
-# Noether (Emmi AI) models — registered lazily so emmiai-noether is optional
+# the imported operator framework (an external vendor) models — registered lazily so emmiai-noether is optional
 try:
     from .noether_bridge import NOETHER_REGISTRY
     _REGISTRY.update(NOETHER_REGISTRY)

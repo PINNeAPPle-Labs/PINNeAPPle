@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/16_omniverse_physicsnemo_brep_heatsink",
- "title": "Verified heat sink in OpenUSD: USD BRep, PhysicsNeMo, PINNeAPPle",
+ "title": "Verified heat sink in OpenUSD: USD BRep, the reference operator framework, PINNeAPPle",
  "description": "",
  "domain": "heat transfer",
  "methods": [
   "B-rep (SMLib)",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "closed-form heat sink",
   "OpenUSD"
  ],
@@ -168,7 +168,7 @@
    "kind": "sanity"
   },
   {
-   "name": "Omniverse stage valid",
+   "name": "a simulation platform stage valid",
    "passed": true,
    "value": null,
    "reference": null,

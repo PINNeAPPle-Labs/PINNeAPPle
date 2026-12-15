@@ -1,4 +1,4 @@
-"""ERA5 from WeatherBench2 (public Google Cloud bucket, no account) as a local, normalised array for training and
+"""ERA5 from WeatherBench2 (public an external provider Cloud bucket, no account) as a local, normalised array for training and
 evaluating global forecast models, plus the climatology needed for anomaly scores.
 
 The default grid is 64 x 32 (5.625 degrees), the coarsest WeatherBench2 grid: a model trains on a laptop CPU, and the

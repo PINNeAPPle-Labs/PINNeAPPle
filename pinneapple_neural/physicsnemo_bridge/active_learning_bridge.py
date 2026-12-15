@@ -1,10 +1,10 @@
-"""PINNeAPPle active learning -> PhysicsNeMo retrain bridge.
+"""PINNeAPPle active learning -> the reference operator framework retrain bridge.
 
 Promotes "Padrao 2" from ``examples/vs_physicsnemo/README.md``::
 
     PINNeAPPle ResidualBasedAL -> pontos hard de collocation
-    PhysicsNeMo retreina FNO nesses pontos (GPU rapido)
-    -> loop: AL seleciona -> PhysicsNeMo retreina -> AL seleciona...
+    the reference operator framework retreina FNO nesses pontos (GPU rapido)
+    -> loop: AL seleciona -> the reference operator framework retreina -> AL seleciona...
 
 That README documents the pattern with a diagram but, unlike patterns 1 and
 3, neither ``examples/pinneapple_and_physicsnemo/`` nor

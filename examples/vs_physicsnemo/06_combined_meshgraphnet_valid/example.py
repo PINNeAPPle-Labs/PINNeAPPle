@@ -1,8 +1,8 @@
 """
-Exemplo 06 — Pipeline Combinado: PhysicsNeMo MeshGraphNet + PINNeAPPle Validação + Export
+Exemplo 06 — Pipeline Combinado: the reference operator framework MeshGraphNet + PINNeAPPle Validação + Export
 
 Pipeline:
-  1. MeshGraphNet do PINNeAPPle (a mesma arquitetura do PhysicsNeMo): prediz campos CFD em malha não-estruturada
+  1. MeshGraphNet do PINNeAPPle (a mesma arquitetura do the reference operator framework): prediz campos CFD em malha não-estruturada
   2. PINNeAPPle PhysicsValidator: valida conservação de massa, BCs, no-slip
   3. PINNeAPPle Export: exporta para ONNX + TorchScript (deploy C++/produção)
 
@@ -28,7 +28,7 @@ use_theme("report")   # one theme for every figure of the library (#918)
 
 warnings.filterwarnings("ignore")
 
-# ── detecta PhysicsNeMo ────────────────────────────────────────────────────────
+# ── detecta the reference operator framework ────────────────────────────────────────────────────────
 if importlib.util.find_spec("physicsnemo") is not None:
     print("[INFO] PhysicsNeMo detectado (este exemplo treina o MeshGraphNet do PINNeAPPle)")
 else:

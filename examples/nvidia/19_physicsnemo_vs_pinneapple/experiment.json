@@ -1,11 +1,11 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/19_physicsnemo_vs_pinneapple",
- "title": "Equal budget: PhysicsNeMo FNO vs PINNeAPPle FNO2d on Darcy",
+ "title": "Equal budget: the reference operator framework FNO vs PINNeAPPle FNO2d on Darcy",
  "description": "",
  "domain": "flow in porous media",
  "methods": [
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "FNO (PINNeAPPle)",
   "FVM"
  ],
@@ -32,25 +32,25 @@
  "scripts": [],
  "metrics": [
   {
-   "name": "rel_l2_in_band__PhysicsNeMo FNO",
+   "name": "rel_l2_in_band__the reference operator framework FNO",
    "value": 0.023018975797626556,
    "unit": "",
    "how": "mean relative L2 on 50 held-out coefficients from the training band"
   },
   {
-   "name": "rel_l2_out_of_band__PhysicsNeMo FNO",
+   "name": "rel_l2_out_of_band__the reference operator framework FNO",
    "value": 0.5694950382933077,
    "unit": "",
    "how": "mean relative L2 on 50 coefficients with 2.25x the training log-contrast"
   },
   {
-   "name": "parameters__PhysicsNeMo FNO",
+   "name": "parameters__the reference operator framework FNO",
    "value": 2366305.0,
    "unit": "",
    "how": "trainable parameters"
   },
   {
-   "name": "train_wall_s__PhysicsNeMo FNO",
+   "name": "train_wall_s__the reference operator framework FNO",
    "value": 901.0430597036611,
    "unit": "s",
    "how": "wall clock of one training (1500 Adam steps, CPU, 3 threads)"
@@ -82,7 +82,7 @@
  ],
  "checks": [
   {
-   "name": "PhysicsNeMo FNO: PDE residual (certified energy-error bound)",
+   "name": "the reference operator framework FNO: PDE residual (certified energy-error bound)",
    "passed": false,
    "value": 0.4220584570292056,
    "reference": null,
@@ -94,7 +94,7 @@
    "kind": "physics"
   },
   {
-   "name": "PhysicsNeMo FNO: PDE residual (certified L2 error bound)",
+   "name": "the reference operator framework FNO: PDE residual (certified L2 error bound)",
    "passed": false,
    "value": 1.2492883557296404,
    "reference": null,
@@ -106,7 +106,7 @@
    "kind": "physics"
   },
   {
-   "name": "PhysicsNeMo FNO: boundary condition u = 0",
+   "name": "the reference operator framework FNO: boundary condition u = 0",
    "passed": false,
    "value": 0.021596326306443862,
    "reference": null,
@@ -118,7 +118,7 @@
    "kind": "physics"
   },
   {
-   "name": "PhysicsNeMo FNO: flux balance (net boundary flux = source)",
+   "name": "the reference operator framework FNO: flux balance (net boundary flux = source)",
    "passed": false,
    "value": 0.15222906112696505,
    "reference": null,
@@ -130,7 +130,7 @@
    "kind": "physics"
   },
   {
-   "name": "PhysicsNeMo FNO: positivity (maximum principle)",
+   "name": "the reference operator framework FNO: positivity (maximum principle)",
    "passed": true,
    "value": 0.006729198515917146,
    "reference": null,
@@ -142,7 +142,7 @@
    "kind": "physics"
   },
   {
-   "name": "PhysicsNeMo FNO: reference (relative L2)",
+   "name": "the reference operator framework FNO: reference (relative L2)",
    "passed": true,
    "value": 0.03557686989777027,
    "reference": null,
@@ -154,7 +154,7 @@
    "kind": "reference"
   },
   {
-   "name": "PhysicsNeMo FNO: applicability (coefficient inside the training envelope)",
+   "name": "the reference operator framework FNO: applicability (coefficient inside the training envelope)",
    "passed": true,
    "value": 0.0,
    "reference": null,

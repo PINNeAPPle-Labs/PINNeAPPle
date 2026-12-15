@@ -21,7 +21,7 @@ result.model("transolver").predict_case("g3_q0") # the field in physical units
 ```
 
 Measured on the demonstration corpus (six volutes × four flow rates, 60 epochs per row, CPU, four rows): transolver
-3.5 % mean relative L2 on the untouched test split, geotransolver (PhysicsNeMo) 5.8 %, edgeconv 14.7 %, pointnet 38.0 %,
+3.5 % mean relative L2 on the untouched test split, geotransolver (the reference operator framework) 5.8 %, edgeconv 14.7 %, pointnet 38.0 %,
 verdict `APPROVED` at a 5 % tolerance — 73 s for the four. The spread is the measurement: global pooling loses where
 each point is, so the point rows fall behind on a field that varies across the domain. Numbers move between runs; the
 notebook reprints them.
@@ -158,8 +158,8 @@ pp.surrogates.catalog()   # name, source, family, available, uses_extra, best_fo
 ```
 
 `source` is `pinneapple`, `physicsnemo` (used from there through the bridge instead of reimplemented) or `noether`
-(reached through Noether). `available` says whether the row can run here; the factory refuses a row that cannot. For
-PhysicsNeMo, the PyPI distribution is **`nvidia-physicsnemo`**.
+(reached through the imported operator framework). `available` says whether the row can run here; the factory refuses a row that cannot. For
+the reference operator framework, the PyPI distribution is **`nvidia-physicsnemo`**.
 
 ## See also
 

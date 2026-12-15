@@ -1,7 +1,7 @@
 """Stage 8's outside half: a corpus somebody else solved, read only so a model can be **predicted** on.
 
 The design spaces in :mod:`pinneapple_neural.lpm_families` are drawn and solved here, so a held-out number on them
-says the pipeline works on data this repository made. The corpora below are the other side of that: Luminary's SHIFT
+says the pipeline works on data this repository made. The corpora below are the other side of that: a commercial physics-AI platform's SHIFT
 datasets, solved by their authors and published on Hugging Face, used for one thing — asking a model trained here
 what it says about geometry it has never seen, and scoring the answer against a solver that owed us nothing.
 
@@ -16,7 +16,7 @@ Facts measured on 2026-11-27 through the Hugging Face API, not recalled. Fifteen
 ``gated: manual`` and the ``-sample`` twins are ``gated: auto``, so what is on disk is what somebody downloaded after
 accepting the terms — the files here are never fetched by this module. The layout is not one shape: ``WING`` nests
 ``sample_NNNNNN`` under a version directory, ``Pump``/``Submarine``/``CCA`` put ``sample_NNNNNN`` at the root, ``SUV``
-uses ``RUN_N`` with force CSVs, ``Battery`` uses a case hash, ``SHIFT-Crash`` uses ``yaris_xNNNNN`` and ``Truck`` uses
+uses ``RUN_N`` with force CSVs, ``Battery`` uses a case hash, ``a commercial surrogate`` uses ``yaris_xNNNNN`` and ``Truck`` uses
 ``variant_NNNN``. Across all seven the invariant is the **case directory holds ``merged_surfaces.vtp``**, which is
 what :func:`samples` walks for rather than a name pattern someone would have had to guess.
 

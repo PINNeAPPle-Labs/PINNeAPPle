@@ -10,7 +10,7 @@ Three pieces solve it, and they are the three sections of this page:
 | piece | what it is | where |
 |---|---|---|
 | **the description** | `dataset.json` — units, fields, design parameters, cases, split — read into the benchmark's samples | `pinneapple_arena.fieldbench.dataset` |
-| **the architecture table** | every row with its **source**, including the published architectures **bridged** from PhysicsNeMo | `pinneapple_arena.fieldbench.library`, `.external` |
+| **the architecture table** | every row with its **source**, including the published architectures **bridged** from the reference operator framework | `pinneapple_arena.fieldbench.library`, `.external` |
 | **the experiment** | several architectures, equal wall-clock budget, repeated seeds, filed as config + metrics + leaderboard + report | `pinneapple_arena.fieldbench.experiment` |
 
 ```bash
@@ -33,7 +33,7 @@ the cases, and which cases may be trained on:
 {
  "schema": "pinneapple-open-dataset-v1",
  "name": "centrifugal-pump-2d",
- "description": "steady RANS, 2-D, COMSOL export — five volutes, Q swept at 1450 and 3500 rpm",
+ "description": "steady RANS, 2-D, a commercial multiphysics platform export — five volutes, Q swept at 1450 and 3500 rpm",
  "format": "npz",
  "coordinates": "xy",
  "fields": {"pressure": "p", "velocity_x": "u", "velocity_y": "v"},
@@ -114,12 +114,12 @@ call that operator expects (`local_embedding`/`local_positions`/`global_embeddin
 `physicsnemo.models.geotransolver.GeoTransolver`.
 
 Why bridge rather than port: a second implementation of the same attention is a second thing to be wrong, and the
-published architectures that carry these benchmarks are already maintained, tested and checkpointed upstream. PhysicsNeMo
+published architectures that carry these benchmarks are already maintained, tested and checkpointed upstream. the reference operator framework
 is an optional dependency — without it every bridged row reports *why* it cannot build, and the rest of the table
 still runs:
 
 ```text
-geotransolver   physicsnemo  operator  no (PhysicsNeMoUnavailable: GeoTransolver is not importable …)
+geotransolver   physicsnemo  operator  no (the reference operator frameworkUnavailable: GeoTransolver is not importable …)
 ```
 
 `scale="small"` fits a laptop; `scale="paper"` uses the width the published model reports. Choosing a row is a data
@@ -160,7 +160,7 @@ What the run guarantees, and why each one is there:
 ## A worked example
 
 [examples/open_surrogate_lab](../../examples/open_surrogate_lab/) generates a two-speed, three-volute sweep, describes
-it, and runs three architectures — including the PhysicsNeMo GeoTransolver — in about half a minute. It is the shape
+it, and runs three architectures — including the reference operator framework GeoTransolver — in about half a minute. It is the shape
 of the workflow; the numbers of a 12-epoch run on 160 points are not a claim about the architectures.
 
 ## What this is not

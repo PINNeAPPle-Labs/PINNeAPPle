@@ -8,7 +8,7 @@ against the alternatives?
 This module never claims to run, license, or benchmark any of these
 tools -- there is no live-availability probe here the way
 ``solver_orchestration.list_available_solver_families()`` has for
-PINNeAPPle's own internal solvers (checking whether ANSYS is installed
+PINNeAPPle's own internal solvers (checking whether a commercial CAE platform is installed
 and licensed on the caller's machine is out of scope; commercial tools
 in particular have no reliable universal "is it on PATH" signal the way
 open-source CLI solvers do). Instead, ``TOOL_CATALOG`` is a small,
@@ -412,8 +412,8 @@ def get_tools_by_category(category: str, *, catalog: Optional[Dict[str, External
 
 # ═══════════════════════════════════════════════════════════════════════
 # Players (companies/ecosystems) vs. Tools (specific software) -- a
-# deliberate distinction: ANSYS the COMPANY makes both Fluent (CFD) and
-# Mechanical (FEM); recommending "ANSYS" and recommending "ANSYS Fluent"
+# deliberate distinction: a commercial CAE platform the COMPANY makes both a commercial CFD solver (CFD) and
+# Mechanical (FEM); recommending "a commercial CAE platform" and recommending "a commercial CAE platform"
 # are different-grained answers to different questions ("who could I buy
 # a support relationship from" vs. "which specific software solves this
 # PDE"). TOOL_CATALOG/recommend_tools answers the second question;

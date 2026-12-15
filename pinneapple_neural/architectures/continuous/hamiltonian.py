@@ -1,10 +1,10 @@
-from __future__ import annotations
 """Hamiltonian neural network for energy-conserving dynamics."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn
 
-from .base import ContinuousModelBase, ContOutput
+from .base import ContinuousModelBase, ContOutput, input_gradient
 
 
 class HamiltonianNeuralNetwork(ContinuousModelBase):
@@ -12,6 +12,11 @@ class HamiltonianNeuralNetwork(ContinuousModelBase):
     HNN MVP:
       - Learn Hamiltonian H(q,p)
       - Dynamics: dq/dt = dH/dp, dp/dt = -dH/dq
+
+    The field is ``J grad H``, and the gradient is taken with :func:`input_gradient` — the chain rule written out —
+    rather than with ``torch.autograd.grad`` inside ``forward``: the tracer cannot record a backward pass, so a model
+    that differentiates itself here is a model that cannot be exported. The written-out form is built from the same
+    weights, so it is still differentiable for training.
     """
     def __init__(self, dim_q: int, hidden: int = 128, num_layers: int = 3):
         super().__init__()
@@ -31,20 +36,9 @@ class HamiltonianNeuralNetwork(ContinuousModelBase):
         y_true: torch.Tensor | None = None,  # (B, 2*dim_q)
         return_loss: bool = False,
     ) -> ContOutput:
-        # Make z a leaf tensor requiring grad (safe for autograd.grad)
-        z = z.detach().clone().requires_grad_(True)
-
-        # Per-sample Hamiltonian
+        # Per-sample Hamiltonian, and dH/dz for each sample
         H_batch = self.H(z)  # (B, 1)
-
-        # dH/dz for each sample
-        grad = torch.autograd.grad(
-            outputs=H_batch,
-            inputs=z,
-            grad_outputs=torch.ones_like(H_batch),
-            create_graph=True,
-            retain_graph=True,
-        )[0]  # (B, 2*dim_q)
+        grad = input_gradient(self.H, z)  # (B, 2*dim_q)
 
         qdot = grad[:, self.dim_q : self.dim_q + self.dim_p]
         pdot = -grad[:, : self.dim_q]

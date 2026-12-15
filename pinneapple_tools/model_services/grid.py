@@ -1,4 +1,4 @@
-"""Grid-operator services: a trained field model (e.g. a PhysicsNeMo FNO) and PINNeAPPle's reference solver behind
+"""Grid-operator services: a trained field model (e.g. the reference operator framework FNO) and PINNeAPPle's reference solver behind
 the same ``/v1/infer`` route, each answer checked with the residual-based Darcy checks (no reference needed).
 
 ``grid_operator_service(predictor, name, envelope=...)``

@@ -39,7 +39,7 @@ python -m benchmarks.lpm_campaign --out <dir> --families <nomes> --replicates 3 
 - **uma família por vez**, nada em paralelo dentro da mesma máquina: a campanha já serializa, e a razão é medida — duas
   rodadas em paralelo disputam o acelerador e uma delas degrada em ordem de grandeza (MPS de 2,4 s/época para 39 s/época
   com outro processo do mesmo usuário na GPU).
-- **acelerador**: CPU para as famílias 2-D pequenas e para qualquer rodada de conferência; MPS ou CUDA quando a máquina
+- **acelerador**: CPU para as famílias 2-D pequenas e para qualquer rodada de conferência; MPS ou GPU quando a máquina
   estiver **dedicada**. O `environment` do cartão registra qual foi, então a procedência não se perde.
 - **três sementes** (`--replicates 3`): o cartão publica o desvio entre elas, e uma diferença menor que o desvio não é
   diferença. Sem as três, a rodada não entra na comparação.

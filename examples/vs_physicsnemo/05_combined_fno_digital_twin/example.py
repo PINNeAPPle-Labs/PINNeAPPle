@@ -1,15 +1,15 @@
 """
-Pipeline Combinado — PhysicsNeMo FNO + PINNeAPPle UQ + Digital Twin
+Pipeline Combinado — the reference operator framework FNO + PINNeAPPle UQ + Digital Twin
 ====================================================================
 
-ESTE é o exemplo mais importante: mostra como PhysicsNeMo e PINNeAPPle
+ESTE é o exemplo mais importante: mostra como the reference operator framework e PINNeAPPle
 se complementam em um pipeline de produção real.
 
 Arquitetura do pipeline:
 ┌─────────────────────────────────────────────────────────────────┐
-│  FASE 1: Treinamento (PhysicsNeMo)                              │
+│  FASE 1: Treinamento (the reference operator framework)                              │
 │  Dados CFD → FNO surrogate → checkpoint                         │
-│  • throughput máximo em GPU NVIDIA                              │
+│  • throughput máximo em GPUs                              │
 │  • escala multi-nó se necessário                                │
 └────────────────────────┬────────────────────────────────────────┘
                          │ modelo treinado (nn.Module)
@@ -17,19 +17,19 @@ Arquitetura do pipeline:
 ┌─────────────────────────────────────────────────────────────────┐
 │  FASE 2: UQ (PINNeAPPle)                                        │
 │  FNO → MCDropoutWrapper → predições com intervalos de confiança │
-│  • PhysicsNeMo não tem UQ                                       │
+│  • the reference operator framework não tem UQ                                       │
 └────────────────────────┬────────────────────────────────────────┘
                          ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  FASE 3: Digital Twin (PINNeAPPle)                              │
 │  MockStream (sensores) → DigitalTwin → anomaly detection        │
-│  • PhysicsNeMo não tem digital twin com sensor streams          │
+│  • the reference operator framework não tem digital twin com sensor streams          │
 └────────────────────────┬────────────────────────────────────────┘
                          ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  FASE 4: Validação física (PINNeAPPle)                          │
 │  Verificar conservação de massa no campo predito pelo FNO       │
-│  • PhysicsNeMo não tem validação física automática              │
+│  • the reference operator framework não tem validação física automática              │
 └─────────────────────────────────────────────────────────────────┘
 
 Problema: Escoamento 2D incompressível (Navier-Stokes simplificado)
@@ -55,7 +55,7 @@ import torch.optim as optim
 from pinneapple_neural.trainer.parallel import best_device
 from pinneapple_physics.pinn_solver.compiler.autograd_ops import divergence
 
-# PhysicsNeMo (opcional)
+# the reference operator framework (opcional)
 try:
     from physicsnemo.models.fno import FNO as _PhysicsNemoFNO
     PHYSICSNEMO = True
@@ -88,7 +88,7 @@ except ImportError:
 
 
 # ---------------------------------------------------------------------------
-# FASE 1 — Surrogate FNO (PhysicsNeMo ou referência)
+# FASE 1 — Surrogate FNO (the reference operator framework ou referência)
 # ---------------------------------------------------------------------------
 
 class FNOSurrogate2D(nn.Module):

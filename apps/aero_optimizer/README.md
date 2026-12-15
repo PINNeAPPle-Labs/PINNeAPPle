@@ -150,7 +150,7 @@ Airliner: `POST /api/optimize3d` (mission, requirements, population, generations
 the default request returns the stored search at once). `POST /api/aircraft` (`x` = 13 numbers) → performance, checks,
 span loading, streamlines; `openfoam` when the design was run in 3D. `GET /api/cfd3d/{id}` → streamlines with speed,
 symmetry-plane and wake slices. `GET /api/aircraft.glb?x=…&field=cp|cf|all` (skin fields as vertex attributes
-`_CP`, `_CF`), `.usda` (Omniverse), `.stl` (clean CFD geometry).
+`_CP`, `_CF`), `.usda` (a simulation platform), `.stl` (clean CFD geometry).
 
 Wing section: `POST /api/optimize` (aircraft, requirements, wing-area range, population, generations) → every design with its
 verdict and reasons, the Pareto front, picks. `POST /api/design` (`x` = 6 shape weights + wing area) → performance,

@@ -1,6 +1,6 @@
-# 11 A PhysicsNeMo model served with its physics: PINNeAPPle + Model Services + PhysicsNeMo
+# 11 the reference operator framework model served with its physics: PINNeAPPle + Model Services + the reference operator framework
 
-**What.** The PhysicsNeMo FNO of example 07 (cold-plate conductivity layout -> temperature, 32 x 32, 2700 steps)
+**What.** the reference operator framework FNO of example 07 (cold-plate conductivity layout -> temperature, 32 x 32, 2700 steps)
 is served on `/v1/infer` next to PINNeAPPle's finite-volume solver. Every answer is checked without a reference
 (certified error bounds from the PDE residual, boundary condition, energy balance, maximum principle, layout against
 the training envelope). The client asks the surrogate first and the solver whenever the surrogate is not APPROVED.
@@ -11,7 +11,7 @@ answer lets a client route around a surrogate that is wrong, and shows when the 
 | Step | Who | Ran here |
 |---|---|---|
 | training data, checks, routing logic | PINNeAPPle | yes |
-| FNO training and inference | PhysicsNeMo 2.2.2 (CPU) | yes |
+| FNO training and inference | the reference operator framework 2.2.2 (CPU) | yes |
 | services and client (`grid_operator_service`, `darcy_solver_service`) | PINNeAPPle Model Services | yes |
 
 ```bash

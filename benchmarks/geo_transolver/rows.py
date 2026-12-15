@@ -2,7 +2,7 @@
 
 ``geo_transolver``  this repository's geometry-aware Transolver (``#1501``): ball-query slicing + local membership.
 ``transolver``      the Transolver it extends (Wu et al., ICML 2024): physics-token slicing only.
-``meshgraphnet``    the graph baseline NVIDIA puts beside it for crash (Pfaff et al., ICLR 2021).
+``meshgraphnet``    the graph baseline the GPU vendor puts beside it for crash (Pfaff et al., ICLR 2021).
 
 What is held equal, and what is not
 -----------------------------------

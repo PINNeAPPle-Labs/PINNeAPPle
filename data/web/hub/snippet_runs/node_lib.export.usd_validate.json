@@ -7,6 +7,6 @@
  "seconds": 8.25,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Check a USD stage (Omniverse) -> pinneapple_tools.nvidia.omniverse:validate_stage\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'path': None, 'compliance': True}",
+ "stdout": "Check a USD stage (a simulation platform) -> pinneapple_tools.nvidia.omniverse:validate_stage\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'path': None, 'compliance': True}",
  "timed_out": false
 }

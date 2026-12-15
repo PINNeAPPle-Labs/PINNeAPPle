@@ -17,7 +17,7 @@ benchmark that produced them.
 
 ## GeoTransolver
 
-`GeoTransolver` is the geometry-aware Transolver: the variant NVIDIA names next to MeshGraphNet for crash and
+`GeoTransolver` is the geometry-aware Transolver: the variant the GPU vendor names next to MeshGraphNet for crash and
 transient structural dynamics, where the geometry *around* a node — a shell thickness, a corner, a contact patch — is
 what decides how its field evolves. Transolver slices the attention with `M` learned physics tokens; GeoTransolver
 adds a second, geometric reading of the same assignment and mixes the two.
@@ -63,7 +63,7 @@ a laptop CPU.
 
 * This is a **reimplementation of a published architecture**, not a port and not a parity claim: no vendor file was
   read and no vendor weights are used, so the module can say "this behaves like the published architecture on our
-  data, within these metrics" and cannot say "this matches NVIDIA's implementation", which we cannot run.
+  data, within these metrics" and cannot say "this matches the GPU vendor's implementation", which we cannot run.
 * The geometry is **not free**. The ball query, the encoder and the membership path cost real time per step, and
   `op.last_diagnostics` reports them separately (`cost_ball_query_s`, `cost_geometry_encoder_s`,
   `cost_token_path_s`, `cost_membership_path_s`) so the price is visible instead of averaged into one number.

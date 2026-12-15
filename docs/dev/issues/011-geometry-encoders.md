@@ -3,7 +3,7 @@ title: "Geometry encoders (PointNet / DGCNN; B-rep UV-Net later)"
 labels: [enhancement, geometry, surrogate]
 ---
 
-**Who has it:** Neural Concept, Simcenter PhysicsAI (geometric deep learning).
+**Who has it:** a commercial geometry-AI company, Simcenter PhysicsAI (geometric deep learning).
 
 **What PINNeAPPle already has:** `geometry_features`, `geometry_intelligence` (hand-crafted descriptors).
 

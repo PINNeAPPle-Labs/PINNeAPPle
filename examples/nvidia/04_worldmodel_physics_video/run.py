@@ -1,4 +1,4 @@
-"""PINNeAPPle World Model (the CPU alternative to NVIDIA Cosmos): physics-labelled synthetic video, a world model
+"""PINNeAPPle World Model (the CPU alternative to a video world model): physics-labelled synthetic video, a world model
 trained on it, and the physics checks that judge any video, real, predicted or generated.
 
 A thrown ball bounces on the floor (exact event-driven trajectory, restitution 0.6 to 0.9). Each video is rendered with

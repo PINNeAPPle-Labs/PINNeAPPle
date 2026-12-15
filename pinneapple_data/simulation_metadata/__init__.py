@@ -11,7 +11,7 @@ Supported inputs
   solver / blockMesh / checkMesh logs, ``postProcessing/**.dat`` monitors.
 * **CalculiX / Abaqus** input decks (``.inp``, with ``*INCLUDE`` files) and CalculiX run files
   (``.sta``, ``.cvg``, ``.dat``, solver output).
-* **Residual histories** from any solver as a table (Fluent / STAR-CCM+ / SU2 ``history.csv`` exports).
+* **Residual histories** from any solver as a table (a commercial CFD solver / a commercial CFD platform / SU2 ``history.csv`` exports).
 
 The record (schema ``pinneapple.simmeta/1``) is JSON-ready. Every value says where it came from, and nothing is
 inferred that the files do not contain, except the clearly labelled ``derived`` quantities and the convergence

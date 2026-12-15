@@ -1,4 +1,4 @@
-"""Same PDE, same data, same budget: NVIDIA PhysicsNeMo's FNO against PINNeAPPle's own FNO2d.
+"""Same PDE, same data, same budget: the reference operator framework's FNO against PINNeAPPle's own FNO2d.
 
 ``-div(a grad u) = 1`` on the unit square, ``u = 0`` on the boundary, ``a`` a smooth log-normal random field. The two
 libraries train a Fourier neural operator on the identical training pairs, under the identical

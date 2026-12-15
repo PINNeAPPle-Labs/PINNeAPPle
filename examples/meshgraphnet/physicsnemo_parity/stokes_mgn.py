@@ -65,14 +65,14 @@ def load(path):
 
 
 files = sorted(Path(a.data).glob("*.vtp"), key=lambda f: int(re.search(r"\d+", f.stem).group()))
-rng.shuffle(files)  # PhysicsNeMo preprocess.py: random 80/10/10 split
+rng.shuffle(files)  # the reference operator framework preprocess.py: random 80/10/10 split
 n = len(files)
 tr_f, va_f, te_f = files[: int(.8 * n)][: a.num_train], files[int(.8 * n): int(.9 * n)][: a.num_eval], files[int(.9 * n):][: a.num_eval]
 tr, va, te = ([load(f) for f in fs] for fs in (tr_f, va_f, te_f))
 print(f"device={dev} train={len(tr)} valid={len(va)} test={len(te)}")
 
 xn, en, yn = Normalizer(7), Normalizer(3), Normalizer(3)
-# PhysicsNeMo normalises only pos/u/v/p (not the one-hot marker): keep one-hot raw.
+# the reference operator framework normalises only pos/u/v/p (not the one-hot marker): keep one-hot raw.
 xn.fit(t[0] for t in tr)
 xn.mean[2:] = 0
 xn.std[2:] = 1

@@ -1,4 +1,4 @@
-"""A PhysicsNeMo model behind PINNeAPPle Model Services: every answer is physics-checked, and a request the surrogate
+"""the reference operator framework model behind PINNeAPPle Model Services: every answer is physics-checked, and a request the surrogate
 cannot answer safely is routed to PINNeAPPle's solver.
 
 ``physicsnemo.models.fno.FNO`` learns the cold-plate conduction map of example 07 (conductivity layout -> temperature,

@@ -11,7 +11,7 @@ Integrates **REA** (Reverse Engineer Anything, MIT) as the third source of the r
   - `HarvestLedger`, which refuses adapted code from copyleft projects.
 - `PhysicsToolRegistry.register_all()` → `reference_license_policy`, `rea_analyze_javascript`, `rea_locate_feature`.
 - `.mcp.json`: REA MCP server for coding agents.
-- `docs/dev/REA_INTEGRATION.md`, `docs/dev/ANALISE_FEATURES_COMERCIAIS.md` (feature-gap analysis vs Ansys, Siemens, Luminary, PhysicsX, Neural Concept, Godela, Omniverse and 20+ CFD codes).
+- `docs/dev/REA_INTEGRATION.md`, `docs/dev/ANALISE_FEATURES_COMERCIAIS.md` (feature-gap analysis vs a commercial CAE platform, a commercial CAE platform, a commercial physics-AI platform, a commercial physics-AI company, a commercial geometry-AI company, a commercial physics platform, a simulation platform and 20+ CFD codes).
 - `docs/dev/rea_harvest/ledger.json` (53 projects).
 - `docs/dev/issues/` (35 issue drafts) + `scripts/publish_issues.sh`.
 
@@ -22,7 +22,7 @@ Integrates **REA** (Reverse Engineer Anything, MIT) as the third source of the r
 | `numerical_solvers/stable_fluids.py` (S28) | WebGL-Fluid-Simulation via REA (MIT) | div = 0 to round-off, Taylor–Green 1st order, exact translation |
 | `analysis/validation/field_metrics.py` | PDEBench (MIT, fRMSE fixed), The Well (BSD-2: VRMSE, Pearson) | Parseval 1D/2D/3D, single-mode bands, closed-form VRMSE |
 | `analysis/uncertainty/posterior_metrics.py` (CRPS) | Gneiting et al.; Earth-2 Studio usage | integral definition, pairwise identity, deterministic limit |
-| `design/geometry/ops/curvature.py` | PhysicsNeMo (Apache, independent NumPy) | exact Gauss–Bonnet, sphere/cylinder/plane |
+| `design/geometry/ops/curvature.py` | the reference operator framework (Apache, independent NumPy) | exact Gauss–Bonnet, sphere/cylinder/plane |
 | `external_solvers/modelica/fmu_inspect.py` | FMI headers (BSD-2), REA on Modelica Reference-FMUs | parser = `nm -D` = REA/pwntools on 15 FMUs |
 | `pinneapple_twin3d` UsdPhysics export | OpenUSD schemas | OpenUSD's own physics parser recognises scene, bodies, colliders, material |
 

@@ -1,4 +1,4 @@
-"""From a sentence to an exact, checked part: a model service reads the request, NVIDIA USD BRep builds the bracket,
+"""From a sentence to an exact, checked part: a model service reads the request, the GPU vendor USD BRep builds the bracket,
 PINNeAPPle sizes and verifies it.
 
 Two requests go to ``pinneapple-intent`` on PINNeAPPle Model Services (OpenAI-format ``/v1/chat/completions`` with

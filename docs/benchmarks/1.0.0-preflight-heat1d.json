@@ -31,10 +31,10 @@
     "reference": "300 + 10 exp(-alpha (pi/L)^2 t) sin(pi x/L)"
   },
   "baselines_not_run": [
-    "DeepXDE",
-    "PhysicsNeMo",
-    "PhysicsNeMo-Sym",
-    "neuraloperator"
+    "a reference PINN library",
+    "the reference operator framework",
+    "the reference operator framework-Sym",
+    "a reference operator library"
   ],
   "rows": [
     {

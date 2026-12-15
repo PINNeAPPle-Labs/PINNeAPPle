@@ -36,9 +36,9 @@ The paths, and the reason each is where it is:
     saves at this size. The number is reported as measured; a path that is available is not the same as a path that
     is worth taking, and this module is built so that the difference is visible.
 
-``TensorRT`` — **declared, not executed.**
-    :func:`tensorrt_status` says whether a TensorRT runtime and a CUDA device are present. There is no NVIDIA GPU
-    here, so the TensorRT path is not taken and the report says so in ``tensorrt`` rather than leaving a gap a
+``an inference runtime`` — **declared, not executed.**
+    :func:`tensorrt_status` says whether an inference runtime runtime and a GPU device are present. There is no GPU
+    here, so an inference runtime path is not taken and the report says so in ``tensorrt`` rather than leaving a gap a
     reader would take for an omission. The CPU number above is what a reader can reproduce.
 """
 from __future__ import annotations

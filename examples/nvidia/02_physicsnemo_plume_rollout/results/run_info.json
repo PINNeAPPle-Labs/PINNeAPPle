@@ -4,12 +4,12 @@
  "wall_s": 118.987,
  "steps_s": {
   "data (spectral solver)": 0.11,
-  "train (PhysicsNeMo FNO)": 112.128,
+  "train (the reference operator framework FNO)": 112.128,
   "rollout": 0.637
  },
  "components": [
   {
-   "component": "PhysicsNeMo FNO training",
+   "component": "the reference operator framework FNO training",
    "ran": true,
    "why": "",
    "how": "CPU, 2400 steps"

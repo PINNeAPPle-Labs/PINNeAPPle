@@ -2,7 +2,7 @@
 
 A surrogate is only as good as the runs behind it, and a fixed design — Latin hypercube, Sobol' — spends those runs
 where the *box* says so, not where the surrogate is wrong. Every commercial design environment has closed that loop
-(HEEDS' adaptive sampling, PhysicsX's uncertainty-to-simulation, Neural Concept's active learning); what it takes is
+(HEEDS' adaptive sampling, a commercial physics-AI company's uncertainty-to-simulation, a commercial geometry-AI company's active learning); what it takes is
 an orchestrator that wires the pieces this library already has into a cycle::
 
     acquisition -> a run of a registry solver -> the dataset store -> refit -> next acquisition

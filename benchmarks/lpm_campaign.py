@@ -67,7 +67,7 @@ TRAIN_SECONDS_PER_DESIGN_EPOCH = float(_RECIPES["train_seconds_per_design_epoch"
 RECIPES: dict[str, dict[str, dict[str, Any]]] = _RECIPES["families"]
 #: the order they run in: the cheap families first, so a night that gets cut short still leaves usable models
 ORDER: tuple[str, ...] = tuple(_RECIPES["order"])
-#: o que a campanha roda por padrão: as famílias que são o mesmo caso de uso de um modelo da Luminary — 3-D,
+#: o que a campanha roda por padrão: as famílias que são o mesmo caso de uso de um modelo da a commercial physics-AI platform — 3-D,
 #: caro, fora de fórmula. As demais receitas continuam existindo, mas não são enfileiradas sem serem pedidas.
 SURROGATE_ORDER: tuple[str, ...] = tuple(n for n in ORDER if n in SURROGATE_FAMILIES)
 

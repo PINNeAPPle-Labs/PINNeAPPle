@@ -4,7 +4,7 @@
 from a raw point cloud, without a mesh, a neighbourhood graph or a fixed query set. It is registered as `geotokens`
 and appears as a row of the field-surrogate benchmark (`pinneapple_arena.fieldbench.library`).
 
-It is an independent implementation of the four ideas published for Luminary-SMART (Hagnberger & Niepert, *SMART:
+It is an independent implementation of the four ideas published for a commercial physics-AI platform-SMART (Hagnberger & Niepert, *SMART:
 Scalable Mesh-free Aerodynamic Simulations from Raw Geometries*, arXiv:2601.18707), re-derived from the paper's
 equations and its ablation tables. No code from that paper's reference implementation was read or used, and no
 weights of it are involved; the reference implementation is under a noncommercial licence, and this one is this

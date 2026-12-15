@@ -7,6 +7,6 @@
  "seconds": 0.8,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "PINNeAPPle vs PhysicsNeMo — Comparison & Integration Guide | validation and benchmarks | not curated",
+ "stdout": "PINNeAPPle vs the reference operator framework — Comparison & Integration Guide | validation and benchmarks | not curated",
  "timed_out": false
 }

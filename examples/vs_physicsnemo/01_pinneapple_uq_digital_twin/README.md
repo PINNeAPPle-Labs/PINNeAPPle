@@ -3,7 +3,7 @@
 
 ## O que este exemplo demonstra
 
-| Capacidade | PINNeAPPle | PhysicsNeMo |
+| Capacidade | PINNeAPPle | the reference operator framework |
 |---|---|---|
 | Monte Carlo Dropout UQ | ✅ `pinneapple_uq.MCDropoutWrapper` | ❌ |
 | Conformal Prediction (intervalos calibrados) | ✅ `pinneapple_uq.ConformalPredictor` | ❌ |
@@ -110,13 +110,13 @@ O arquivo `heat_pinn_results.png` contém:
 | Cobertura 95% | Fração de pontos dentro do IC 95% | 93–97% |
 | Sharpness | Média do std (menor = mais preciso) | < 0.02 para este problema |
 
-## Código equivalente em PhysicsNeMo — não existe
+## Código equivalente em the reference operator framework — não existe
 
 ```python
-# PhysicsNeMo NÃO tem:
+# the reference operator framework NÃO tem:
 from modulus.uq import MCDropout       # ← ModuleNotFoundError
 from modulus.digital_twin import ...   # ← ModuleNotFoundError
 from modulus.monitoring import ...     # ← ModuleNotFoundError
 ```
 
-Para ter UQ com PhysicsNeMo você precisaria implementar do zero ou usar uma biblioteca externa separada. No PINNeAPPle, tudo já está integrado.
+Para ter UQ com the reference operator framework você precisaria implementar do zero ou usar uma biblioteca externa separada. No PINNeAPPle, tudo já está integrado.

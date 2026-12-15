@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/12_omniverse_robotsim_arm",
- "title": "Arm: one USD scene for Omniverse and the PINNeAPPle robot sim (Newton)",
+ "title": "Arm: one USD scene for a simulation platform and the PINNeAPPle robot sim (Newton)",
  "description": "",
  "domain": "robotics",
  "methods": [

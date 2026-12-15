@@ -4,15 +4,15 @@
  "wall_s": 607.628,
  "steps_s": {
   "designs + conjugate finite volumes (PINNeAPPle)": 4.758,
-  "train the field operator (PhysicsNeMo FNO)": 567.175,
-  "train the design surrogate (PhysicsNeMo FullyConnected)": 9.371,
+  "train the field operator (the reference operator framework FNO)": 567.175,
+  "train the design surrogate (the reference operator framework FullyConnected)": 9.371,
   "checks of the surrogate's fields (PINNeAPPle)": 2.983,
   "robust design and uncertainty (PINNeAPPle)": 4.052,
   "OpenUSD stage": 1.295
  },
  "components": [
   {
-   "component": "PhysicsNeMo FNO training",
+   "component": "the reference operator framework FNO training",
    "ran": true,
    "why": "",
    "how": "CPU, 2400 steps, 96.0 epochs, 3 input channels"
@@ -24,9 +24,9 @@
    "how": "authored and validated with pxr"
   },
   {
-   "component": "Omniverse Kit RTX render",
+   "component": "a simulation platform Kit RTX render",
    "ran": false,
-   "why": "needs Omniverse Kit with an RTX GPU",
+   "why": "needs a simulation platform Kit with an RTX GPU",
    "how": "results/kit_render.py inside USD Composer"
   }
  ],

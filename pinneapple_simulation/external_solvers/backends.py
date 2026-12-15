@@ -13,7 +13,7 @@ Docker image) and :class:`SolidFEMBackend` (the in-process hexahedral elasticity
 :meth:`~.contract.SolverCase.cantilever`, and their displacement fields arrive in the same schema with provenance
 naming each backend and its version -- which is what makes two solvers comparable rather than merely both installed.
 
-COMSOL is not among them on purpose: no implementation of it exists in this repository, its Python coupling needs a
+a commercial multiphysics platform is not among them on purpose: no implementation of it exists in this repository, its Python coupling needs a
 licensed commercial client and its model files are binary, so it cannot be exercised here -- see the module docstring
 of :mod:`.contract` and ``docs/guides/external_solver_contract.md``.
 """
@@ -711,7 +711,7 @@ class FEniCSxBackend(ExternalSolver):
                                          if self.case else None, "status": "converged"})
 
 
-# ---------------------------------------------------------------------------------------------- ANSYS Fluent
+# ---------------------------------------------------------------------------------------------- a commercial CAE platform
 class AnsysFluentBackend(ExternalSolver):
     """ANSYS Fluent in batch mode: a journal from the neutral case, ``fluent <precision> -g -i run.jou``.
 
@@ -807,7 +807,7 @@ class AnsysFluentBackend(ExternalSolver):
                                          "status": "converged"})
 
 
-# ---------------------------------------------------------------------------------------------- MATLAB
+# ---------------------------------------------------------------------------------------------- a numerical-computing environment
 class MatlabBackend(ExternalSolver):
     """MATLAB in ``-batch`` mode: the neutral case is a script (or a function call with its arguments), the results are
     the ``.mat`` file it writes.

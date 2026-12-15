@@ -29,8 +29,8 @@ __all__ = ["DM_URL", "CYLINDER_TYPE_MAP", "download_prefix", "read_trajectories"
 
 DM_URL = "https://storage.googleapis.com/dm-meshgraphnets"
 
-#: Raw DeepMind node-type ids (0 NORMAL, 4 INFLOW, 5 OUTFLOW, 6 WALL_BOUNDARY) to the four contiguous
-#: classes used by PhysicsNeMo's ``vortex_shedding_mgn``: NORMAL=0, INFLOW=1, OUTFLOW=2, WALL=3.
+#: Raw an external research lab node-type ids (0 NORMAL, 4 INFLOW, 5 OUTFLOW, 6 WALL_BOUNDARY) to the four contiguous
+#: classes used by the reference operator framework's ``vortex_shedding_mgn``: NORMAL=0, INFLOW=1, OUTFLOW=2, WALL=3.
 CYLINDER_TYPE_MAP: dict[int, int] = {0: 0, 4: 1, 5: 2, 6: 3}
 
 _TIMEOUT = 60

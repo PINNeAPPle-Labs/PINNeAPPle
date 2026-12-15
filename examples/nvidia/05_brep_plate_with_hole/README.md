@@ -1,6 +1,6 @@
-# 05 Exact geometry for a stress analysis: PINNeAPPle + NVIDIA USD BRep
+# 05 Exact geometry for a stress analysis: PINNeAPPle + the GPU vendor USD BRep
 
-**What.** A 150 x 60 x 5 mm 6061-T6 strap with a 20 mm hole carries 10 MPa of tension. NVIDIA USD BRep (the SMLib
+**What.** A 150 x 60 x 5 mm 6061-T6 strap with a 20 mm hole carries 10 MPa of tension. the GPU vendor USD BRep (the SMLib
 NURBS kernel, `pip install usd-brep`) builds the exact solid (box minus cylinder) from a recipe and tessellates it;
 PINNeAPPle measures the meshes against the exact solid, solves plane stress on the B-rep face meshes and checks
 the stress concentration against Heywood's closed form.

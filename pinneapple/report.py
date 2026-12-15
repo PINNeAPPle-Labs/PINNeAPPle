@@ -29,6 +29,7 @@ The rule that a generated narrative may not alter recorded evidence is enforced 
 A narrative that states 0.031, or claims a result no claim supports, is refused by
 ``render_report`` before anything is written.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -43,7 +44,18 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_tools.reporting.evidence_bound import render as render_report
     from pinneapple_tools.reporting.paperkit import Paper
 
-__all__ = ["Docx", "Evidence", "Narrative", "Paper", "Claim", "check_narrative", "formats", "render_report", "write_report", "writers"]
+__all__ = [
+    "Docx",
+    "Evidence",
+    "Narrative",
+    "Paper",
+    "Claim",
+    "check_narrative",
+    "formats",
+    "render_report",
+    "write_report",
+    "writers",
+]
 
 _EXPORTS = {
     "Claim": ("pinneapple_tools.reporting.evidence_bound", "Claim"),
@@ -71,12 +83,20 @@ def formats() -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for name, (package, entry) in _FORMATS.items():
         if not entry:
-            found[name] = {"available": False, "writer": "", "package": package,
-                           "reason": "no writer in this checkout"}
+            found[name] = {
+                "available": False,
+                "writer": "",
+                "package": package,
+                "reason": "no writer in this checkout",
+            }
             continue
         if package and importlib.util.find_spec(package) is None:
-            found[name] = {"available": False, "writer": entry, "package": package,
-                           "reason": f"{package} is not installed"}
+            found[name] = {
+                "available": False,
+                "writer": entry,
+                "package": package,
+                "reason": f"{package} is not installed",
+            }
             continue
         found[name] = {"available": True, "writer": entry, "package": package or "built in"}
     return found

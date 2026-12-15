@@ -1,4 +1,4 @@
-"""Where is a field wrong? Pointwise error of a prediction against a reference on the same points, the regions where
+"""Where is a field wrong? a commercial mesher error of a prediction against a reference on the same points, the regions where
 it concentrates, and a short text that compares them with the global number.
 
     from pinneapple_analysis.validation.error_map import error_map

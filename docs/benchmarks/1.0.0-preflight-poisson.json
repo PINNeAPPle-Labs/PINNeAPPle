@@ -43,7 +43,7 @@
       "point_seed": 20260,
       "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
     },
-    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
     "final_loss": 6.357358932495117,
     "n_parameters": 7851,
     "n_train_points": 10400,
@@ -110,7 +110,7 @@
       "point_seed": 20260,
       "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
     },
-    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
     "final_loss": 7.368212699890137,
     "n_parameters": 7851,
     "n_train_points": 10400,
@@ -177,7 +177,7 @@
       "point_seed": 20260,
       "point_set_sha256": "0eef1c06f6d5e0fd10004425102298cff7bc0186ed7896fd3782c3fbee7b24d2"
     },
-    "source": "DeepXDE 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
+    "source": "a reference PINN library 1.15.0 examples/pinn_forward/{Burgers,Poisson_Lshape,Helmholtz_Dirichlet_2d,Allen_Cahn}.py",
     "final_loss": 7.187621116638184,
     "n_parameters": 7851,
     "n_train_points": 10400,

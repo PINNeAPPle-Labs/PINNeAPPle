@@ -22,7 +22,7 @@ The logs of the runs below show this directly. On the 128 x 128 cavity with PCG-
 sweeps over 128 solves each. At 256 x 256 the figures were 74 261 against 2 540 + 2 579. Each pressure
 iteration also costs more than a smoother sweep, because it adds a preconditioner application and two global
 reductions. Profiling
-studies by GPU-solver vendors also treat the pressure solve as the part worth offloading. One NVIDIA
+studies by GPU-solver vendors also treat the pressure solve as the part worth offloading. One the GPU vendor
 presentation reports that the pressure solve is still "about 35% of total" *after* offloading it to AmgX
 (OpenFOAM workshop 2020; we could not open the slides, so this figure comes from search excerpts). We found no
 peer-reviewed CPU breakdown for PISO/PIMPLE that we could verify, so this page relies on our own logs.
@@ -32,11 +32,11 @@ peer-reviewed CPU breakdown for PISO/PIMPLE that we could verify, so this page r
 | Tool | What it does | Licence | Use here |
 |---|---|---|---|
 | **PETSc4FOAM** ([gitlab.com/petsc/petsc4foam](https://gitlab.com/petsc/petsc4foam), upstream develop.openfoam.com/modules/external-solver) | `ldu2csr` conversion and PETSc/Hypre solvers behind `solver petsc;` (BoomerAMG, GPU back-ends, matrix caching) | GPL-3.0-or-later (README and LICENSE) | Not used. It is a separate build against PETSc. |
-| **AmgX** ([github.com/NVIDIA/AMGX](https://github.com/NVIDIA/AMGX)) | GPU algebraic multigrid and Krylov | BSD-3-Clause | Not used: there is no GPU here. |
+| **AmgX** ([github.com/the GPU vendor/AMGX](https://github.com/the GPU vendor/AMGX)) | GPU algebraic multigrid and Krylov | BSD-3-Clause | Not used: there is no GPU here. |
 | **amgx4Foam** ([github.com/SimFlowCFD/foamExternalSolvers](https://github.com/SimFlowCFD/foamExternalSolvers)) | OpenFOAM to AmgX bridge | No LICENSE file in that repository; the Cineca original was not reachable | Not used: the licence is unknown. |
-| **Ginkgo** ([github.com/ginkgo-project/ginkgo](https://github.com/ginkgo-project/ginkgo)) | Portable sparse linear algebra (CUDA/HIP/SYCL/OpenMP), including mixed precision | BSD-3-Clause | Not used. |
+| **Ginkgo** ([github.com/ginkgo-project/ginkgo](https://github.com/ginkgo-project/ginkgo)) | Portable sparse linear algebra (GPU/HIP/SYCL/OpenMP), including mixed precision | BSD-3-Clause | Not used. |
 | **OGL** ([github.com/hpsim/OGL](https://github.com/hpsim/OGL); Olenik et al., *Meccanica* 2024, [doi:10.1007/s11012-024-01806-1](https://doi.org/10.1007/s11012-024-01806-1)) | Ginkgo solvers as OpenFOAM `lduMatrix` solvers | GPL-3.0 | Not used. |
-| **RapidCFD** ([github.com/Atizar/RapidCFD-dev](https://github.com/Atizar/RapidCFD-dev)) | OpenFOAM fork with everything on CUDA | GPLv3 | Not used. It is a fork, not a plugin. |
+| **RapidCFD** ([github.com/Atizar/RapidCFD-dev](https://github.com/Atizar/RapidCFD-dev)) | OpenFOAM fork with everything on GPU | GPLv3 | Not used. It is a fork, not a plugin. |
 | **pyamg** | Smoothed-aggregation and classical AMG in Python | MIT | Optional, for the Python benchmarks |
 
 None of these is a dependency of PINNeAPPle, and no code from them is copied into the repository. The
@@ -342,7 +342,7 @@ than a round trip.
   For production use, prefer the in-process C++ projection; the pipes are for experimenting with Python models.
 - Systems with coupled interfaces (processor, cyclic) are handled by the C++ wrapper. In Python, `LduSystem.to_csr`
   refuses them because the interface coefficients are not in the dump.
-- No GPU was available, so the GPU paths (`torch_pcg` on CUDA) were only run on the CPU. No GPU speed-up is
+- No GPU was available, so the GPU paths (`torch_pcg` on GPU) were only run on the CPU. No GPU speed-up is
   claimed.
 
 ## Reproducing

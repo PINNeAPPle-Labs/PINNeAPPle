@@ -7,7 +7,7 @@ Memory-efficient parallelism:
   wrap_zero_optimizer()     ZeRO-1 optimizer state sharding
 
 Accelerated compute:
-  CUDAGraphModule           Captures CUDA graphs for static shapes
+  CUDAGraphModule           Captures GPU graphs for static shapes
   CUDAGraphContext          Context manager for manual graph capture
 
 Communication efficiency:
@@ -240,7 +240,7 @@ def wrap_zero_optimizer(
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 3. CUDA Graph capture
+# 3. GPU Graph capture
 # ──────────────────────────────────────────────────────────────────────────────
 
 class CUDAGraphModule(nn.Module):
@@ -800,7 +800,7 @@ __all__ = [
     "wrap_fsdp",
     # ZeRO
     "wrap_zero_optimizer",
-    # CUDA Graphs
+    # GPU Graphs
     "CUDAGraphModule",
     # Gradient compression
     "register_powersgd_hook",

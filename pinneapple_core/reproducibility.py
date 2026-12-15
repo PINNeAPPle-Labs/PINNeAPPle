@@ -121,7 +121,7 @@ def deterministic(seed: int = 0, *, strict: bool = True, warn_only: bool = False
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
         if strict:
-            # CUDA needs this or a matmul may pick a different reduction order.
+            # GPU needs this or a matmul may pick a different reduction order.
             os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
             torch.use_deterministic_algorithms(True, warn_only=warn_only)
         applied["deterministic_algorithms"] = bool(strict)

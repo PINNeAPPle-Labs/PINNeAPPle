@@ -5,7 +5,7 @@ Aqui ficam scripts para:
 - validar bundle contra schema + presença de arquivos
 - rodar uma matriz de runs da Arena (native + physicsnemo)
 
-Eles rodam fora do Omniverse.
+Eles rodam fora do a simulation platform.
 
 ## Uso recomendado
 1) Se você ainda não tem `conditions.json` e `manifest.json` no bundle:

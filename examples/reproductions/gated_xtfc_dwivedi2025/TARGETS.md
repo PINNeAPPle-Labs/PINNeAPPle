@@ -8,7 +8,7 @@ and the scoring rule are fixed here.
 - V. Dwivedi, E. Schiassi, M. Sigovan, B. Sixou, "Gated X-TFC: Soft Domain Decomposition for Forward and Inverse
   Problems in Sharp-Gradient PDEs", arXiv:2510.01039v1 (1 Oct 2025), 23 pages. Downloaded from
   `https://arxiv.org/pdf/2510.01039` on 2026-10-25.
-- No code is linked. The text mentions MATLAB R2022b and `fminbnd`.
+- No code is linked. The text mentions a numerical-computing environment R2022b and `fminbnd`.
 - **Why this paper.** The owner's list names "De Florio et al. (sharp-gradient BVPs / X-TFC follow-ups)":
   - The De Florio sharp-gradient paper found is "Physics-Informed Neural Networks for 2nd order ODEs with sharp
     gradients", J. Comput. Appl. Math. 436 (2024) 115396 (from api.crossref.org).
@@ -117,7 +117,7 @@ meta-learning section (§4.3) reports only timings of a search strategy, so it h
    - The data sites are x_n = 1 − (1 − t_n)^3, with t_n uniform on [0, 1] including the endpoints. The
      collocation points come from the gated layout.
    - Noise is redrawn per seed: **10 seeds** per ν_true. The score is the median of the % error over the seeds.
-   - The paper's Bayesian optimiser (MATLAB `bayesopt`, EI-plus) is not available. Ours is a Gaussian-process
+   - The paper's Bayesian optimiser (a numerical-computing environment `bayesopt`, EI-plus) is not available. Ours is a Gaussian-process
      EI optimiser with the same 30-evaluation budget and the same box:
      - a Matérn-5/2 GP on the box scaled to [0, 1]^3;
      - 5 Sobol initial points;

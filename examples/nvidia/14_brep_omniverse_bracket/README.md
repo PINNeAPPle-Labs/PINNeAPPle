@@ -1,20 +1,20 @@
-# 14 Exact CAD into Omniverse: PINNeAPPle + NVIDIA USD BRep + Omniverse
+# 14 Exact CAD into a simulation platform: PINNeAPPle + the GPU vendor USD BRep + a simulation platform
 
 **What.** An L bracket (6 mm 6061-T6 plate, 5 mm inner fillet, two 9 mm bolt holes, a 12 mm hole in the web) is a
 recipe of B-rep operations. USD BRep builds it, exports its **native B-rep USD** (`BrepArray` prims) and tessellates
 it. PINNeAPPle reads the exact curvature at every mesh vertex, casts rays for the wall thickness, checks everything,
-and writes an OpenUSD stage for Omniverse that references the native B-rep and carries the mesh with
+and writes an OpenUSD stage for a simulation platform that references the native B-rep and carries the mesh with
 `curvature`, `wall_thickness`, `brep_face` primvars and the trust decision.
 
 **Why.** A mesh in a scene forgets the design: radii become facets, walls become triangle pairs. Keeping the exact
-B-rep next to a mesh annotated from it lets Omniverse show the design intent, and PINNeAPPle checks that the two agree.
+B-rep next to a mesh annotated from it lets a simulation platform show the design intent, and PINNeAPPle checks that the two agree.
 
 | Step | Who | Ran here |
 |---|---|---|
 | exact solid, mass properties, tessellation, native B-rep USD export | USD BRep 1.0.1 | yes |
 | exact curvature per vertex (closest point on the B-rep surface), wall thickness (ray casting), checks | PINNeAPPle | yes |
 | OpenUSD stage, UsdValidation, read-back previews | OpenUSD (`usd-core`) | yes |
-| RTX render in Omniverse Kit (`results/kit_render.py`) | Omniverse | **no** (needs an RTX GPU) |
+| RTX render in a simulation platform Kit (`results/kit_render.py`) | a simulation platform | **no** (needs an RTX GPU) |
 
 ```bash
 PINNEAPPLE_BREP_PYTHON=/opt/brep/bin/python python examples/nvidia/14_brep_omniverse_bracket/run.py    # ~30 s

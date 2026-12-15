@@ -19,7 +19,7 @@ pp.validate(pp.zoo.load("heatsink_forced_mlp"), query=inputs)   # a zoo model: i
 pp.validate("fno.onnx", "darcy_2d", data=..., query=...)          # an ONNX file, run with onnxruntime
 ```
 
-Models: a zoo model or its name, a `torch.nn.Module` (plain PyTorch, PhysicsNeMo), an `.onnx` file or any callable.
+Models: a zoo model or its name, a `torch.nn.Module` (plain PyTorch, the reference operator framework), an `.onnx` file or any callable.
 Problems: a zoo model's own card (`problem=None`), `"darcy_2d"` (field operators `a -> u` on the cell-centred grid
 of `operator_benchmarks.darcy_2d`, the discretisation of the zoo dataset `darcy_2d_li2021`), or a small spec
 `{"valid_range": {...}, "outputs": [...], "relations": [...]}` for a tabular callable. `pp.validate.<name>` still gives

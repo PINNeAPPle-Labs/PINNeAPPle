@@ -4,8 +4,8 @@
  "wall_s": 4118.166,
  "steps_s": {
   "data (PINNeAPPle finite volumes)": 4.784,
-  "train (PhysicsNeMo FNO, seed 0)": 936.59,
-  "train (PhysicsNeMo FNO, seed 1)": 901.501,
+  "train (the reference operator framework FNO, seed 0)": 936.59,
+  "train (the reference operator framework FNO, seed 1)": 901.501,
   "train (PINNeAPPle FNO2d, seed 0)": 1708.85,
   "train (PINNeAPPle FNO2d, seed 1)": 516.214,
   "checks (PINNeAPPle, no reference)": 2.142,
@@ -19,13 +19,13 @@
    "how": "400 solves, 32x32"
   },
   {
-   "component": "PhysicsNeMo FNO training (seed 0)",
+   "component": "the reference operator framework FNO training (seed 0)",
    "ran": true,
    "why": "",
    "how": "CPU, 1500 steps, 30.0 epochs, 919 s"
   },
   {
-   "component": "PhysicsNeMo FNO training (seed 1)",
+   "component": "the reference operator framework FNO training (seed 1)",
    "ran": true,
    "why": "",
    "how": "CPU, 1500 steps, 30.0 epochs, 883 s"

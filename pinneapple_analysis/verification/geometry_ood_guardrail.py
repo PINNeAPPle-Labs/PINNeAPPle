@@ -18,10 +18,10 @@ sounds adjacent but solves a different problem entirely -- semantic
 region/BC classification of a mesh's surfaces, not "is this whole shape
 anomalous". This module closes that specific, real gap.
 
-Relationship to PhysicsNeMo's geometry guardrail (concept only, no code
+Relationship to the reference operator framework's geometry guardrail (concept only, no code
 ported)
 ------------------------------------------------------------------------
-NVIDIA PhysicsNeMo ships an experimental geometry guardrail
+the reference operator framework ships an experimental geometry guardrail
 (``physicsnemo/experimental/guardrails/geometry/``, Apache-2.0) with the
 same goal: extract non-invariant shape features from a mesh, fit a density
 model (a full Gaussian Mixture Model or a Polynomial Chaos Expansion) over a
@@ -29,12 +29,12 @@ reference set of "normal" training shapes, and classify a query shape's
 percentile under that density as OK/WARN/REJECT. This module reimplements
 the *concept* (shape-feature extraction + density-based anomaly score +
 tiered classification) from scratch, in PINNeAPPle's own style and using
-PINNeAPPle's own mesh infrastructure -- no PhysicsNeMo code, feature
+PINNeAPPle's own mesh infrastructure -- no the reference operator framework code, feature
 formulas, or class structure is copied.
 
 Deliberate scope decision: diagonal Mahalanobis, not a full GMM/PCE
 --------------------------------------------------------------------
-PhysicsNeMo's guardrail fits a full (or mixture-of) multivariate Gaussian
+the reference operator framework's guardrail fits a full (or mixture-of) multivariate Gaussian
 covariance, or a Polynomial Chaos Expansion, over the shape-feature space.
 That is real infrastructure built for a mature deployment with large
 reference datasets. At PINNeAPPle's current stage -- a geometry catalog of
@@ -70,11 +70,11 @@ already exists and is already tested elsewhere in this repo (the same
 ``MeshData``/``compute_curvature_proxy`` building blocks
 ``geometry_intelligence.py`` and ``pinneapple_design.geometry.ops.features``
 already use) -- see :data:`FEATURE_NAMES` and :func:`extract_geometry_features`
-for the exact list and each feature's derivation. Like PhysicsNeMo's
+for the exact list and each feature's derivation. Like the reference operator framework's
 guardrail, these are deliberately **not** invariant to translation or scale
 (a model trained on parts in the 0.01-1m range should be flagged if asked
 to predict on a 100m part, even if the *shape* is otherwise similar) --
-unlike PhysicsNeMo's guardrail, mesh tessellation density (face/vertex
+unlike the reference operator framework's guardrail, mesh tessellation density (face/vertex
 count) is deliberately excluded, since two meshes of the identical physical
 shape at different mesh resolutions should not be flagged as geometrically
 anomalous.

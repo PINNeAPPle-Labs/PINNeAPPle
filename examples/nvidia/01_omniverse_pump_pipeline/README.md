@@ -1,4 +1,4 @@
-# 01 Pump and pipeline twin: PINNeAPPle + Omniverse (OpenUSD)
+# 01 Pump and pipeline twin: PINNeAPPle + a simulation platform (OpenUSD)
 
 **What.** A fixed-speed pump (`H = 70 - 120 Q|Q|` m) lifts water through a 2 km DN600 steel main
 (`a = 1150 m/s`) into a tank 20 m up; the valve at the end closes in 0, 6, 20 or 60 s. Water hammer by the method of
@@ -6,14 +6,14 @@ characteristics, rated against the PN16 pipe class.
 
 **Why.** A digital twin is only as good as the solver behind its colours. PINNeAPPle verifies the transient solver
 (Joukowsky head rise, wave period, steady state) before rating the closures, and the OpenUSD stage carries the
-pressure as data keyed over time, so the Omniverse timeline plays the surge and every sensor has its own series.
-Omniverse only: no PhysicsNeMo.
+pressure as data keyed over time, so a simulation platform timeline plays the surge and every sensor has its own series.
+a simulation platform only: no the reference operator framework.
 
 | Step | Who | Ran here |
 |---|---|---|
 | operating point (pump curve = Colebrook friction + valve), MOC transient, verification, PN16 rating | PINNeAPPle (`pinneapple_systems.process_components.water_hammer`) | yes |
 | USD twin: pipe mesh with `pressure`/`head` time samples, pump, valve, 3 sensors, trust | OpenUSD (`usd-core`) | yes, validated |
-| timeline playback / RTX in Omniverse Kit, live sensor feed through Nucleus | Omniverse | **no** (needs Omniverse and an RTX GPU) |
+| timeline playback / RTX in a simulation platform Kit, live sensor feed through Nucleus | a simulation platform | **no** (needs a simulation platform and an RTX GPU) |
 
 ```bash
 pip install usd-core
@@ -33,4 +33,4 @@ python examples/nvidia/01_omniverse_pump_pipeline/run.py      # ~10 s
 
 Figures in `results/`: `architecture.png`, `transients.png` (valve pressure, envelope along the pipe, Joukowsky
 verification), `checks.png`, `usd_preview.png` (stage read back at the pressure peak), `usd_timeline.gif` (the
-time samples read back frame by frame). `results/kit_render.py` renders the stage in Omniverse Kit.
+time samples read back frame by frame). `results/kit_render.py` renders the stage in a simulation platform Kit.

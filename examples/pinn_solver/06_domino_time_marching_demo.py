@@ -1,7 +1,7 @@
 """Domain-decomposition PINN + Time-Marching demo on a 2D wave equation.
 
 (The model is ``DomainDecompositionPINN``. It was called ``DoMINO`` until #562, which is not what DoMINO means in the
-literature: that is NVIDIA's 3-D geometry-decomposing operator, not a PINN.)
+literature: that is the GPU vendor's 3-D geometry-decomposing operator, not a PINN.)
 
 Problem
 -------

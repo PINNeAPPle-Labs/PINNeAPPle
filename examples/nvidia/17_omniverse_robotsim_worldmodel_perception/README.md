@@ -1,7 +1,7 @@
-# 17 Robot perception from synthetic camera data: PINNeAPPle + Omniverse (OpenUSD) + Robot Sim + World Model
+# 17 Robot perception from synthetic camera data: PINNeAPPle + a simulation platform (OpenUSD) + Robot Sim + World Model
 
 **What.** The two-link arm of examples 03 and 12 makes 180 random point-to-point moves in PINNeAPPle Robot Sim on
-NVIDIA Newton (PD + model feedforward).
+the GPU vendor Newton (PD + model feedforward).
 
 - **USD timeline per move:** animated links, a side `UsdGeom.Camera`, sometimes an occluder in front, and the joint
   angles time-sampled as `pinneapple:label:q`.
@@ -17,8 +17,8 @@ NVIDIA Newton (PD + model feedforward).
 | 160 training + 20 test moves, exact `q`, `qd`, link poses | Robot Sim (Newton 1.7) | yes |
 | USD timelines (links, occluder, camera, labels), validated | OpenUSD (`usd-core` 26.11) | yes |
 | synthetic camera, visibility check, CNN | PINNeAPPle World Model | yes |
-| Isaac Sim camera / Replicator on the same stages | Isaac Sim | no (needs an RTX GPU) |
-| Cosmos Transfer (photoreal frames) | NVIDIA Cosmos | no (needs a GPU or `NVIDIA_API_KEY`) |
+| a robotics simulator camera / Replicator on the same stages | a robotics simulator | no (needs an RTX GPU) |
+| Cosmos Transfer (photoreal frames) | a video world model | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install usd-core newton newton-usd-schemas

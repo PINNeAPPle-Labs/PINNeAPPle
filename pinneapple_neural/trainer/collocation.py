@@ -17,7 +17,7 @@ for problems with sharp gradients or complex boundaries.
 
 References
 ----------
-Lu et al. (2021). "DeepXDE: A deep learning library for solving differential
+Lu et al. (2021). "a reference PINN library: A deep learning library for solving differential
 equations." SIAM Review 63(1). (adaptive resampling appendix)
 
 Wu et al. (2023). "A comprehensive study of non-adaptive and residual-based

@@ -554,7 +554,7 @@ def _coldplate(ctx):
 
 
 # ---------------------------------------------------------------------------------------------- stack examples
-# The 18 NVIDIA-stack examples commit a results/summary.json carrying the study's own checks (value, limit, verdict)
+# The 18 the GPU vendor-stack examples commit a results/summary.json carrying the study's own checks (value, limit, verdict)
 # and a decision. One case per stack, so the lab mirrors each decision instead of averaging them into one run.
 _NVIDIA = {
     "01_omniverse_pump_pipeline": "Pump and pipeline twin: operating point, pressure range and safe closure time",

@@ -26,6 +26,12 @@ plausible field. Which one may a decision rest on, and on what evidence?
 
 These are controlled perturbations of a good prediction, labelled as such, not model failures.
 
+## What one answer costs
+
+- One inference, field and scalars of one design on 115200 lattice points: 11.4 ms median (9 repeats).
+- One reference solve of the same case: 1104 s median over 25 campaign runs (307 s for the 450-iteration verifying run).
+- Ratio: 96,856x against the campaign median. Not the claim of this example - both decisions arrive at the same speed, and one of them is wrong.
+
 ## The reference's own uncertainty
 
 - Reproducibility (same designs, another machine): CD difference median 0.45%, p95 9.71%.

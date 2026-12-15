@@ -195,6 +195,9 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
   skin Cp relative L2 median {rep.get('cp_rel_l2_median', float('nan')):.2%}. The reference has a spread of its own,
   and a prediction is not held to a tighter one.</p>
 
+  <h2>What one answer costs</h2>
+  <p class="sub">{_cost_line(mj)}</p>
+
   <h2>What was not measured</h2>
   <p class="sub">Steady RANS with wall functions does not resolve the drag peak just below 30° (a known limitation of
   the model, reported rather than hidden); the volume surrogate rests on the designs in
@@ -274,7 +277,47 @@ def markdown(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
                   f"{rep.get('n')} designs re-solved here and paired with the committed campaign: CD difference "
                   f"median {rep.get('cd_rel_median', float('nan')):.2%}, p95 {rep.get('cd_rel_p95', float('nan')):.2%}; "
                   f"skin Cp relative L2 median {rep.get('cp_rel_l2_median', float('nan')):.2%}.", ""]
+    cost = cost_numbers(mj)
+    if cost:
+        lines += ["## What one answer costs", "",
+                  f"One inference (field and scalars of one design, {cost['n_points']} lattice points) takes "
+                  f"{1e3 * cost['inference_s']:.1f} ms median over {cost['repeats']} repeats on this machine. One "
+                  f"reference solve of the same case takes {cost['solver_s']:.0f} s median over "
+                  f"{cost['n_solves']} campaign runs (800 iterations, 4 ranks); the verifying run made for model C "
+                  f"took {cost['verify_s']:.0f} s at 450 iterations. That is a factor of "
+                  f"{cost['speedup']:,.0f} against the campaign median and {cost['speedup_verify']:,.0f} against the "
+                  f"cheaper verifying run. The speed is not the point of this example and is not claimed as a "
+                  f"result: a wrong answer arrives just as fast.", ""]
     return "\n".join(lines)
+
+
+def _cost_line(mj: dict) -> str:
+    """One sentence of measured cost, or an honest admission that it was not timed in this run."""
+    cost = cost_numbers(mj)
+    if not cost:
+        return "Not measured in this run: stage 2 records the inference time and stage 1 the solve time."
+    return (f"One inference (field and scalars of one design, {cost['n_points']} lattice points) takes "
+            f"{1e3 * cost['inference_s']:.1f} ms median over {cost['repeats']} repeats. One reference solve of the same "
+            f"case takes {cost['solver_s']:.0f} s median over {cost['n_solves']} campaign runs; the verifying run made "
+            f"for model C took {cost['verify_s']:.0f} s. A factor of {cost['speedup']:,.0f}, and not the result of this "
+            f"example: a wrong answer arrives just as fast.")
+
+
+def cost_numbers(mj: dict) -> dict:
+    """The measured cost of one answer, from the numbers the stages wrote -- nothing is assumed here."""
+    timing = (mj.get("timing") or {}).get("A") or {}
+    camp = load("campaign.json")
+    costs = sorted(float(d["cost_s"]) for d in camp.get("designs", []) if d.get("cost_s"))
+    fb = load("fallback.json")
+    if not timing or not costs:
+        return {}
+    solver_s = costs[len(costs) // 2]
+    verify_s = float(fb.get("cost_s") or 0.0)
+    out = {"inference_s": float(timing["median_s"]), "repeats": int(timing.get("repeats", 0)),
+           "n_points": int(timing.get("n_points", 0)), "solver_s": solver_s, "n_solves": len(costs),
+           "speedup": solver_s / float(timing["median_s"]), "verify_s": verify_s,
+           "speedup_verify": (verify_s / float(timing["median_s"])) if verify_s else float("nan")}
+    return out
 
 
 def publication_texts(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> list[str]:
@@ -312,6 +355,15 @@ def publication_texts(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict
         for k, v in faults["summary"].items():
             lines.append(f"| {k} | {v['detection_rate']:.0%} | {v['physics_detection_rate']:.0%} |")
         lines += ["", "These are controlled perturbations of a good prediction, labelled as such, not model failures."]
+    cost = cost_numbers(mj)
+    if cost:
+        lines += ["", "## What one answer costs", "",
+                  f"- One inference, field and scalars of one design on {cost['n_points']} lattice points: "
+                  f"{1e3 * cost['inference_s']:.1f} ms median ({cost['repeats']} repeats).",
+                  f"- One reference solve of the same case: {cost['solver_s']:.0f} s median over "
+                  f"{cost['n_solves']} campaign runs ({cost['verify_s']:.0f} s for the 450-iteration verifying run).",
+                  f"- Ratio: {cost['speedup']:,.0f}x against the campaign median. Not the claim of this example - both "
+                  f"decisions arrive at the same speed, and one of them is wrong."]
     rep = repro.get("summary") or {}
     if rep:
         lines += ["", "## The reference's own uncertainty", "",
@@ -393,6 +445,7 @@ def _linkedin(scen: dict, mj: dict, faults: dict, repro: dict, lang: str = "en")
     wt = (repro.get("wind_tunnel_summary") or {}).get("cd_rel_median")
     fs = faults.get("summary") or {}
     clean_ok = faults.get("clean_acceptance")
+    cost = cost_numbers(mj)
     if lang == "pt":
         lines = ["# Post (LinkedIn, português)", "",
                  "Duas simulações do mesmo carro. As duas parecem certas. Uma delas está errada.", "",
@@ -410,6 +463,9 @@ def _linkedin(scen: dict, mj: dict, faults: dict, repro: dict, lang: str = "en")
                  f"Base: {runs} runs de CFD feitos para este estudo, {n} projetos no dataset, e uma campanha de falhas "
                  "controladas para medir o que cada verificação consegue ver. Detecção, por perturbação: "
                  + _detection_line(fs) + ".",
+                 (f"Custo medido: uma inferência leva {1e3 * cost['inference_s']:.0f} ms; um solve de referência, "
+                  f"{cost['solver_s']:.0f} s. A velocidade não é o argumento — as duas decisões chegam no mesmo "
+                  f"tempo, e uma delas está errada." if cost else ""),
                  (f"A referência também tem incerteza: o próprio CFD está {wt:.1%} distante do túnel de vento de "
                   f"Ahmed et al. (1984), em mediana." if wt == wt else ""),
                  ("O controle limpo não dispara nenhum alarme falso." if clean_ok else
@@ -436,6 +492,9 @@ def _linkedin(scen: dict, mj: dict, faults: dict, repro: dict, lang: str = "en")
              f"Basis: {runs} CFD runs made for this study, {n} designs in the dataset, and a controlled fault campaign "
              "that measures what each check can actually see. Detection, per perturbation: " + _detection_line(fs)
              + ".",
+             (f"Measured cost: one inference takes {1e3 * cost['inference_s']:.0f} ms, one reference solve "
+              f"{cost['solver_s']:.0f} s. The speed is not the argument - both decisions arrive equally fast, and one "
+              f"of them is wrong." if cost else ""),
              (f"The reference has uncertainty too: the CFD itself sits {wt:.1%} (median) from the Ahmed et al. (1984) "
               f"wind tunnel." if wt == wt else ""),
              ("The clean control raised no false alarm." if clean_ok else
@@ -520,6 +579,26 @@ def main() -> int:
                         "how": "largest relative CD error of model A on the held-out slant sweep"})
         metrics.append({"name": "held_out_cd_error_B_max", "value": float(max(b)), "unit": "1",
                         "how": "largest relative CD error of model B on the same designs"})
+    timing = mj.get("timing") or {}
+    camp = load("campaign.json")
+    costs = sorted(float(d["cost_s"]) for d in camp.get("designs", []) if d.get("cost_s"))
+    if timing:
+        for k in ("A", "B"):
+            if k in timing:
+                metrics.append({"name": f"inference_time_{k}_median_s", "value": float(timing[k]["median_s"]),
+                                "unit": "s",
+                                "how": f"one design (field plus scalars, {timing[k].get('n_points')} points), "
+                                       f"{timing[k].get('repeats')} repeats after one warm-up"})
+    if timing and costs and "A" in timing:
+        solver_s = costs[len(costs) // 2]
+        metrics.append({"name": "solver_time_median_s", "value": solver_s, "unit": "s",
+                        "how": f"median wall clock of the {len(costs)} campaign solves (800 iterations, 4 MPI ranks)"})
+        metrics.append({"name": "speedup_inference_vs_solver", "value": solver_s / float(timing["A"]["median_s"]),
+                        "unit": "1", "how": "median solver cost of one design / one model A inference on the same box"})
+        if fb and fb.get("cost_s"):
+            metrics.append({"name": "speedup_inference_vs_verify_C_solve",
+                            "value": float(fb["cost_s"]) / float(timing["A"]["median_s"]), "unit": "1",
+                            "how": "the 450-iteration verifying run of model C's design / one model A inference"})
 
     with pinneapple_lab.experiment(
             "veriphysics_trust_challenge",

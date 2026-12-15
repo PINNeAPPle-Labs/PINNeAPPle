@@ -18,6 +18,7 @@ import json
 import os
 import pickle
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -86,9 +87,19 @@ def query(params: dict[str, float], model: str = "A") -> dict[str, Any]:
     """Run one query through the whole pipeline: prediction, reference lookup, battery, contract, verdict."""
     st = state()
     pipe = st[model]
-    pred = pipe.query(params, rid=f"live-{model}", inside=models.body_mask(st["ds"], params))
+    inside = models.body_mask(st["ds"], params)        # a geometry lookup, not part of the model's cost
+    # three passes and the median: a single pass in a process that has just built a scene reports the collector's
+    # work as much as the model's, and a number that swings by 10x is not a measurement
+    t = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        pred = pipe.query(params, rid=f"live-{model}", inside=inside)
+        t.append(1e3 * (time.perf_counter() - t0))
+    t.sort()
+    inference_ms = t[1]
     ref, _ = _reference(params, st)
     out = scenarios.decide(pred, ref, st["domain"], None, label=f"live query on model {model}")
+    out["inference_ms"] = inference_ms
     scene = viz3d.scene(pred, label=f"model {model}")
     from pinneapple_tools.visualization.studio.web import web_viewer
     web_viewer(scene, os.path.join(config.RESULTS, "dashboard", "viewers", "live"), title=f"Model {model}")
@@ -128,9 +139,17 @@ def build() -> str:
 
 
 def _page(cards: list[dict], models_json: dict) -> str:
-    """The page: a plain template with one placeholder, so no brace of the CSS or the JavaScript is ever formatted."""
+    """The page: a plain template with placeholders, so no brace of the CSS or the JavaScript is ever formatted."""
     data = json.dumps(_jsonable(cards))
-    return _TEMPLATE.replace("__CARDS__", data)
+    timing = models_json.get("timing") or {}
+    if timing:
+        ms = ", ".join(f"{k} {1e3 * v['median_s']:.1f} ms" for k, v in sorted(timing.items()))
+        note = (f"Measured here: one inference (field plus scalars, {timing[sorted(timing)[0]]['n_points']} lattice "
+                f"points) takes {ms} median over {timing[sorted(timing)[0]]['repeats']} repeats; a reference solve of "
+                f"the same case takes minutes. Speed is not the claim.")
+    else:
+        note = "Inference time was not recorded by stage 2 in this run."
+    return _TEMPLATE.replace("__CARDS__", data).replace("__TIMING__", note)
 
 
 _TEMPLATE = """<!doctype html>
@@ -194,6 +213,7 @@ _TEMPLATE = """<!doctype html>
     <div class="note" id="runnote"></div>
     <div class="note">The 3-D scene above is rebuilt from the same prediction: streamlines are integrated through the
     predicted velocity on the sampling lattice, the wake plane is sampled from it, and the skin is the predicted Cp.</div>
+    <div class="note">__TIMING__</div>
   </aside>
 </main>
 <script>
@@ -247,7 +267,8 @@ document.getElementById("run").onclick = async () => {
   const t0 = performance.now();
   const res = await fetch("/api/query?" + q).then(r => r.json());
   document.getElementById("runnote").textContent =
-    "verdict " + res.state + " in " + ((performance.now() - t0) / 1000).toFixed(1) + " s";
+    "verdict " + res.state + " - inference " + fmt(res.inference_ms, 1) + " ms - round trip " +
+    ((performance.now() - t0) / 1000).toFixed(1) + " s (the scene is rebuilt in that round trip)";
   const card = {key: "live", state: res.state, reason: res.reason, params: res.params, checks: res.report.results,
                 scalars: res.scalars, reference: res.reference_scalars, domain: res.domain, scene: res.scene};
   const i = CARDS.findIndex(x => x.key === "live");

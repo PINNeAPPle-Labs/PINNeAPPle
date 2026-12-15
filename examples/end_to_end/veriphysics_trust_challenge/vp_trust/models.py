@@ -36,20 +36,27 @@ INPUTS = ("slant_deg", "clearance", "speed")
 OUTPUTS = ("CD", "CL", "CD_pressure", "CD_friction")
 
 
-def build_dataset(folder: str | None = None, *, ids: list[str] | None = None) -> StudyDataset:
+def build_dataset(folder: str | None = None, *, ids: list[str] | None = None,
+                  include_verification: bool = False) -> StudyDataset:
     """The campaign as a dataset: design -> volume (velocity, pressure), skin Cp and the force coefficients.
 
     Fields are flattened to one row per design (``U`` is the three components end to end) so the POD sees one basis
     over the vector field rather than three independent ones. Cells inside the body are zeroed: the sampler reads them
     from the nearest fluid cells, which is a number but not a flow, and letting it into the basis would make every mode
     depend on how the body is meshed.
+
+    Designs solved *because* a model was asked about them (``purpose == "verification"``, the fallback stage) stay out
+    of the dataset unless ``include_verification`` asks for them: those designs were not sampled from the campaign, they
+    were chosen by the question, and fitting on them would quietly put the answer inside the training data of the very
+    accuracy numbers this file is used to measure.
     """
     cases = campaign.load_cases(folder, ids)
     if not cases:
         raise RuntimeError("no reference case on disk: run 01_reference_campaign.py first")
     # "baseline" repeats the design of val_25.0 on purpose (the repeatability probe): it is evidence about the
     # reference, not a design the models learn from
-    use = sorted(k for k in cases if k != "baseline")
+    use = sorted(k for k in cases if k != "baseline"
+                 and (include_verification or cases[k].get("purpose") != "verification"))
     lat = volume.lattice()
     X, Y, U, P, CP, INSIDE = [], [], [], [], [], []
     for rid in use:

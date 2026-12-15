@@ -64,7 +64,7 @@ def main() -> int:
             json.dump(out, f, indent=1, default=float)
         return 0
 
-    ds = models.build_dataset()
+    ds = models.build_dataset(include_verification=True)
     with open(os.path.join(config.RESULTS, "models.json")) as f:
         mj = json.load(f)
     pipe = models.load_pipeline("A")

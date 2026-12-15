@@ -99,3 +99,7 @@ Both are properties of the reference as solved, not of the surrogate: the moving
 ## The reference's own reproducibility
 
 21 designs re-solved here and paired with the committed campaign: CD difference median 0.45%, p95 9.71%; skin Cp relative L2 median 4.75%.
+
+## What one answer costs
+
+One inference (field and scalars of one design, 115200 lattice points) takes 11.4 ms median over 9 repeats on this machine. One reference solve of the same case takes 1104 s median over 25 campaign runs (800 iterations, 4 ranks); the verifying run made for model C took 307 s at 450 iterations. That is a factor of 96,856 against the campaign median and 26,973 against the cheaper verifying run. The speed is not the point of this example and is not claimed as a result: a wrong answer arrives just as fast.

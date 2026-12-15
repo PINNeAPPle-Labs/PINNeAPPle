@@ -80,6 +80,26 @@ def main() -> int:
     print("test CD error A:", {k: round(v["cd_error"], 3) for k, v in test_a.items()})
     print("test CD error B:", {k: round(v["cd_error"], 3) for k, v in test_b.items()})
 
+    # what one inference costs, measured and not assumed: the field and the scalars of one design, repeated, with the
+    # reference case's own body mask so the two sides of the comparison do the same work
+    timing = {}
+    if holdout:
+        ref = ref_case(ds, holdout)
+        for label, pipe in (("A", pipe_a), ("B", pipe_b)):
+            pipe.query(ref.params, rid="warmup", inside=ref.inside)
+            t = []
+            for _ in range(9):
+                t1 = time.perf_counter()
+                pipe.query(ref.params, rid="timing", inside=ref.inside)
+                t.append(time.perf_counter() - t1)
+            t.sort()
+            timing[label] = {"median_s": t[len(t) // 2], "min_s": t[0], "max_s": t[-1], "repeats": len(t),
+                             "n_points": int(len(ref.U)),
+                             "what": "one design: U (three components), p and cp on the lattice, "
+                                     "plus CD, CL and CD_pressure"}
+            print(f"inference {label}: {1e3 * timing[label]['median_s']:.1f} ms median "
+                  f"({1e3 * timing[label]['min_s']:.1f}-{1e3 * timing[label]['max_s']:.1f} ms)")
+
     # the held-out evidence every design carries, from a model that did not see it
     loo = scenarios.leave_one_out(ds, family="pod_gp", k=6)
     rule = scenarios.domain_rule(ds, loo)
@@ -108,7 +128,7 @@ def main() -> int:
         "test": {rid: {"A": test_a[rid], "B": test_b[rid]} for rid in sp["test"]},
         "val": {rid: {"A": val_a[rid], "B": val_b[rid]} for rid in val_a},
         "holdout": holdout,
-        "loo": loo, "domain_rule": rule,
+        "loo": loo, "domain_rule": rule, "timing": timing,
         "hardware": {"platform": platform.platform(), "machine": platform.machine(), "cpu": os.cpu_count(),
                      "python": platform.python_version(), "seconds": time.perf_counter() - t0},
     }

@@ -133,6 +133,36 @@
    "value": 0.3297697732896417,
    "unit": "1",
    "how": "largest relative CD error of model B on the same designs"
+  },
+  {
+   "name": "inference_time_A_median_s",
+   "value": 0.011398041000120429,
+   "unit": "s",
+   "how": "one design (field plus scalars, 115200 points), 9 repeats after one warm-up"
+  },
+  {
+   "name": "inference_time_B_median_s",
+   "value": 0.008560499999930471,
+   "unit": "s",
+   "how": "one design (field plus scalars, 115200 points), 9 repeats after one warm-up"
+  },
+  {
+   "name": "solver_time_median_s",
+   "value": 1103.9680350830022,
+   "unit": "s",
+   "how": "median wall clock of the 25 campaign solves (800 iterations, 4 MPI ranks)"
+  },
+  {
+   "name": "speedup_inference_vs_solver",
+   "value": 96855.94525158647,
+   "unit": "1",
+   "how": "median solver cost of one design / one model A inference on the same box"
+  },
+  {
+   "name": "speedup_inference_vs_verify_C_solve",
+   "value": 26973.16756710645,
+   "unit": "1",
+   "how": "the 450-iteration verifying run of model C's design / one model A inference"
   }
  ],
  "checks": [
@@ -192,9 +222,9 @@
  "lab": {},
  "provenance": {
   "source": "experiment()",
-  "git": "d76211fb7",
-  "created": "2026-12-14T21:29:37Z",
-  "seconds": 0.034,
+  "git": "d7997dc0b",
+  "created": "2026-12-15T02:09:06Z",
+  "seconds": 0.292,
   "error": null,
   "environment": {
    "python": "3.11.16",

@@ -59,6 +59,7 @@
     <div class="note" id="runnote"></div>
     <div class="note">The 3-D scene above is rebuilt from the same prediction: streamlines are integrated through the
     predicted velocity on the sampling lattice, the wake plane is sampled from it, and the skin is the predicted Cp.</div>
+    <div class="note">Measured here: one inference (field plus scalars, 115200 lattice points) takes A 11.4 ms, B 8.6 ms median over 9 repeats; a reference solve of the same case takes minutes. Speed is not the claim.</div>
   </aside>
 </main>
 <script>
@@ -112,7 +113,8 @@ document.getElementById("run").onclick = async () => {
   const t0 = performance.now();
   const res = await fetch("/api/query?" + q).then(r => r.json());
   document.getElementById("runnote").textContent =
-    "verdict " + res.state + " in " + ((performance.now() - t0) / 1000).toFixed(1) + " s";
+    "verdict " + res.state + " - inference " + fmt(res.inference_ms, 1) + " ms - round trip " +
+    ((performance.now() - t0) / 1000).toFixed(1) + " s (the scene is rebuilt in that round trip)";
   const card = {key: "live", state: res.state, reason: res.reason, params: res.params, checks: res.report.results,
                 scalars: res.scalars, reference: res.reference_scalars, domain: res.domain, scene: res.scene};
   const i = CARDS.findIndex(x => x.key === "live");

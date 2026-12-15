@@ -52,6 +52,11 @@ exclui essa região em vez de a aprovar.
 mediano a 0,45 % (p95 9,7 %); contra o túnel de vento de Ahmed et al. (1984), a mediana é **10,9 %** e chega a 47 % a
 35°. Os limiares dos testes foram calibrados nesse nível, antes de qualquer modelo ser julgado.
 
+**Custo medido de uma resposta**: uma inferência (campo e escalares de um projeto, 115 200 pontos da malha de
+amostragem) leva **11,4 ms** em mediana, sobre 9 repetições; um solve de referência do mesmo caso leva **1 104 s** em
+mediana, sobre os 25 runs da campanha — fator de ~96 900. Não é o argumento deste exemplo: as duas decisões saem na
+mesma velocidade e uma delas está errada.
+
 **O que as verificações conseguem ver** (perturbações injetadas num bom resultado, sempre rotuladas como injeção):
 ruído 100 %, escala global de velocidade 40 %, desfoque / preenchimento de esteira / deslocamento de pressão 0 %. O
 caso limpo não dispara nenhum alarme falso. Os pontos cegos são reais e estão no relatório: uma comparação de campo

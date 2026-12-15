@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.remediation/1",
-  "generated_at": "2026-12-15T16:52:43+00:00",
+  "generated_at": "2026-12-15T17:29:41+00:00",
   "profile": "pinneapple-commercial",
   "profile_version": "1.0",
   "components": {
@@ -1636,6 +1636,140 @@
       "noether",
       "viz3d"
     ]
+  },
+  "operations": {
+    "pinneapple-core": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "allowed",
+      "customer-managed": "allowed",
+      "separate-process": "allowed",
+      "in-process": "allowed",
+      "binary-redistribution": "allowed",
+      "combined-work": "allowed",
+      "generated-assets": "allowed"
+    },
+    "emmiai-noether": {
+      "research": "allowed",
+      "internal-commercial": "blocked",
+      "hosted-saas": "blocked",
+      "customer-managed": "blocked",
+      "separate-process": "blocked",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "blocked"
+    },
+    "ab-upt-weights": {
+      "research": "allowed",
+      "internal-commercial": "blocked",
+      "hosted-saas": "blocked",
+      "customer-managed": "blocked",
+      "separate-process": "blocked",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "blocked"
+    },
+    "gmsh": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "conditional",
+      "customer-managed": "conditional",
+      "separate-process": "allowed",
+      "in-process": "blocked",
+      "binary-redistribution": "conditional",
+      "combined-work": "blocked",
+      "generated-assets": "allowed"
+    },
+    "jaxfluids": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "conditional",
+      "customer-managed": "conditional",
+      "separate-process": "conditional",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "allowed"
+    },
+    "asyncua": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "allowed",
+      "customer-managed": "allowed",
+      "separate-process": "allowed",
+      "in-process": "allowed",
+      "binary-redistribution": "conditional",
+      "combined-work": "conditional",
+      "generated-assets": "allowed"
+    },
+    "opencascade-occt": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "allowed",
+      "customer-managed": "allowed",
+      "separate-process": "allowed",
+      "in-process": "allowed",
+      "binary-redistribution": "conditional",
+      "combined-work": "conditional",
+      "generated-assets": "allowed"
+    },
+    "openfoam": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "allowed",
+      "customer-managed": "allowed",
+      "separate-process": "allowed",
+      "in-process": "blocked",
+      "binary-redistribution": "conditional",
+      "combined-work": "blocked",
+      "generated-assets": "allowed"
+    },
+    "calculix": {
+      "research": "allowed",
+      "internal-commercial": "allowed",
+      "hosted-saas": "allowed",
+      "customer-managed": "allowed",
+      "separate-process": "allowed",
+      "in-process": "blocked",
+      "binary-redistribution": "conditional",
+      "combined-work": "blocked",
+      "generated-assets": "allowed"
+    },
+    "ansys-fluent": {
+      "research": "allowed",
+      "internal-commercial": "conditional",
+      "hosted-saas": "blocked",
+      "customer-managed": "conditional",
+      "separate-process": "blocked",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "blocked"
+    },
+    "matlab": {
+      "research": "allowed",
+      "internal-commercial": "conditional",
+      "hosted-saas": "blocked",
+      "customer-managed": "conditional",
+      "separate-process": "blocked",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "blocked"
+    },
+    "research-data-and-models": {
+      "research": "allowed",
+      "internal-commercial": "blocked",
+      "hosted-saas": "blocked",
+      "customer-managed": "blocked",
+      "separate-process": "blocked",
+      "in-process": "blocked",
+      "binary-redistribution": "blocked",
+      "combined-work": "blocked",
+      "generated-assets": "blocked"
+    }
   },
   "solver_interfaces": [
     {

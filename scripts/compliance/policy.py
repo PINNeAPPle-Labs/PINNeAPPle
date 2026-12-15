@@ -93,6 +93,85 @@ LICENCES: dict[str, str] = {
 USAGES = ("bundled", "optional-dependency", "separate-process", "model-weights", "dataset",
           "modified", "own")
 
+#: the operation the program is performing. Distribution and execution are different questions: the GPL
+#: does not forbid commercial use, it constrains distribution of a combined program. The matrix below is the
+#: interim CHORDIQ policy (docs/compliance/INTERIM_LICENSING_POLICY.md), not a legal opinion.
+OPERATIONS = ("research", "internal-commercial", "hosted-saas", "customer-managed", "separate-process",
+              "in-process", "binary-redistribution", "combined-work", "generated-assets")
+
+_OPERATION_DEFAULT: dict[str, dict[str, str]] = {
+    "public-domain": dict.fromkeys(OPERATIONS, "allowed"),
+    "permissive": dict.fromkeys(OPERATIONS, "allowed"),
+    "weak-copyleft": {**dict.fromkeys(OPERATIONS, "allowed"),
+                      "binary-redistribution": "conditional", "combined-work": "conditional"},
+    "strong-copyleft": {
+        "research": "allowed", "internal-commercial": "allowed", "hosted-saas": "conditional",
+        "customer-managed": "allowed", "separate-process": "allowed", "in-process": "blocked",
+        "binary-redistribution": "conditional", "combined-work": "blocked", "generated-assets": "allowed",
+    },
+    "network-copyleft": {
+        "research": "allowed", "internal-commercial": "conditional", "hosted-saas": "blocked",
+        "customer-managed": "conditional", "separate-process": "conditional", "in-process": "blocked",
+        "binary-redistribution": "conditional", "combined-work": "blocked", "generated-assets": "allowed",
+    },
+    "commercial-restriction": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed"},
+    "non-commercial": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed"},
+    "proprietary": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed",
+                    "internal-commercial": "conditional", "customer-managed": "conditional"},
+    "unknown": dict.fromkeys(OPERATIONS, "blocked"),
+}
+
+#: component-specific overrides where the category alone would hide the real boundary: JAX-Fluids is imported
+#: in-process, while OpenFOAM/CalculiX are separate executables with file-based communication.
+_OPERATION_COMPONENTS: dict[str, dict[str, str]] = {
+    "jaxfluids": {"hosted-saas": "conditional", "customer-managed": "conditional",
+                  "separate-process": "conditional", "in-process": "blocked",
+                  "binary-redistribution": "blocked", "combined-work": "blocked"},
+    "openfoam": {"internal-commercial": "allowed", "hosted-saas": "allowed", "customer-managed": "allowed",
+                 "separate-process": "allowed", "in-process": "blocked", "binary-redistribution": "conditional",
+                 "combined-work": "blocked", "generated-assets": "allowed"},
+    "calculix": {"internal-commercial": "allowed", "hosted-saas": "allowed", "customer-managed": "allowed",
+                 "separate-process": "allowed", "in-process": "blocked", "binary-redistribution": "conditional",
+                 "combined-work": "blocked", "generated-assets": "allowed"},
+    "gmsh": {"internal-commercial": "allowed", "hosted-saas": "conditional", "customer-managed": "conditional",
+             "separate-process": "allowed", "in-process": "blocked", "binary-redistribution": "conditional",
+             "combined-work": "blocked"},
+    "emmiai-noether": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed"},
+    "ab-upt-weights": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed"},
+    "ansys-fluent": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed",
+                     "internal-commercial": "conditional", "customer-managed": "conditional"},
+    "matlab": {**dict.fromkeys(OPERATIONS, "blocked"), "research": "allowed",
+               "internal-commercial": "conditional", "customer-managed": "conditional"},
+}
+
+_OPERATION_OBLIGATIONS = {
+    "blocked": ("do not perform this operation with the component in a commercial artifact",),
+    "conditional": ("document the boundary and obtain the applicable permission before the operation",),
+    "allowed": (),
+}
+
+
+def operation_decision(text: str, operation: str, *, component: str | None = None,
+                       own: bool = False) -> Decision:
+    """Eligibility for an **operation** (execution, distribution, generated asset), not just a usage mode.
+
+    This separates what the GPL permits (commercial execution, separate-process interoperability) from what it
+    constrains (distribution of a combined program). The rules are the interim CHORDIQ policy recorded in
+    ``docs/compliance/INTERIM_LICENSING_POLICY.md`` and are not a legal opinion.
+    """
+    if operation not in OPERATIONS:
+        raise ValueError(f"unknown operation {operation!r}; expected one of {OPERATIONS}")
+    category = classify(text)
+    if own:
+        return Decision("allowed", category, ("the repository's own code",), ())
+    override = _OPERATION_COMPONENTS.get((component or "").lower()) or {}
+    table = {**_OPERATION_DEFAULT[category], **override}
+    decision = table.get(operation, "blocked")
+    reasons = [f"{component or text} ({category}) under {operation}: {decision}"]
+    if component and (component or "").lower() in _OPERATION_COMPONENTS:
+        reasons.append("component-specific interim policy")
+    return Decision(decision, category, tuple(reasons), _OPERATION_OBLIGATIONS[decision])
+
 #: tool names that ScanCode emits and their canonical spelling
 SCANCODE_ALIASES: dict[str, str] = {
     "apache-2.0": "Apache-2.0", "apache-1.1": "Apache-1.1", "mit": "MIT", "mit-0": "MIT-0",

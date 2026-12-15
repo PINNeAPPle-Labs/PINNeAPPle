@@ -93,6 +93,19 @@ def test_tost_is_allowed_after_the_recorded_legal_decision():
     assert policy.decide("LicenseRef-TOST-1.0", "own", own=True).decision == "allowed"
 
 
+def test_operations_separate_execution_from_distribution():
+    # docs/compliance/INTERIM_LICENSING_POLICY.md: GPL permits commercial execution, not combined distribution
+    assert policy.operation_decision("GPL-3.0-only", "internal-commercial", component="jaxfluids").decision == "allowed"
+    assert policy.operation_decision("GPL-3.0-only", "in-process", component="jaxfluids").decision == "blocked"
+    assert policy.operation_decision("GPL-3.0-only", "binary-redistribution", component="jaxfluids").decision == "blocked"
+    assert policy.operation_decision("GPL-3.0-only", "hosted-saas", component="openfoam").decision == "allowed"
+    assert policy.operation_decision("GPL-3.0-only", "separate-process", component="openfoam").decision == "allowed"
+    assert policy.operation_decision("GPL-2.0-or-later", "combined-work", component="calculix").decision == "blocked"
+    assert policy.operation_decision("LicenseRef-ENPL", "internal-commercial", component="emmiai-noether").decision == "blocked"
+    assert policy.operation_decision("LicenseRef-ENPL", "research", component="emmiai-noether").decision == "allowed"
+    assert policy.operation_decision("Apache-2.0", "hosted-saas").decision == "allowed"
+
+
 # ---------------------------------------------------------------- the scan report and its triage
 def _scan(path: str, matches: list[dict]) -> dict:
     return {"path": path, "license_detections": [{"license_expression": matches[0]["license_expression"],

@@ -57,10 +57,9 @@ notices, source-code obligations and dependency records must exist for independe
 
 ## 5. Implementation status
 
-The existing gates already keep the distribution blocks: no commercial artifact installs JAX-Fluids in-process,
-and OpenFOAM/CalculiX stay separate executables. The operation matrix above is recorded as policy; the code that
-evaluates every operation separately is the next engineering step (the current engine still reports the `usage`
-verdict and the commercial-profile boundary).
+The policy is implemented in `scripts/compliance/policy.py` as `OPERATIONS` and `operation_decision`, and the
+commercial profile emits the full matrix under `operations` in `remediation.json`. The existing distribution blocks
+remain: no commercial artifact installs JAX-Fluids in-process, and OpenFOAM/CalculiX stay separate executables.
 
 ## 6. Legal review
 

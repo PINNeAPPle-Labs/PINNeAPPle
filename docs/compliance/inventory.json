@@ -1,13 +1,13 @@
 {
   "schema": "pinneapple.compliance_inventory/1",
-  "generated_at": "2026-12-15T14:47:21+00:00",
+  "generated_at": "2026-12-15T15:51:42+00:00",
   "repository": {
     "name": "pinneapple",
     "version": "1.0.2",
     "licence": "Apache-2.0",
     "requires_python": ">=3.10",
     "description": "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving.",
-    "commit": "4e8fe8a2583d8f148ecbd2cc3bdee04c722f4441",
+    "commit": "6577a9855a9e8cfe51ee1de835186abc33dd579f",
     "path": "/Users/yanbarros/Documents/GitHub/wt-compliance-core"
   },
   "direct_dependencies": {
@@ -1343,8 +1343,8 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "trimesh",
-          "requests"
+          "requests",
+          "trimesh"
         ],
         "requires": []
       },
@@ -1506,8 +1506,8 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "setuptools",
-          "torch"
+          "torch",
+          "setuptools"
         ],
         "requires": []
       },
@@ -1551,8 +1551,8 @@
           "zarr",
           "pyvista",
           "xarray",
-          "pandas",
-          "torch"
+          "torch",
+          "pandas"
         ],
         "requires": [
           "adlfs",
@@ -1685,9 +1685,9 @@
         "transitive": true,
         "required_by": [
           "fsspec",
+          "torch",
           "pyparsing",
-          "pandas",
-          "torch"
+          "pandas"
         ],
         "requires": [
           "babel",
@@ -1833,20 +1833,20 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "networkx",
           "xgboost",
-          "lightgbm",
-          "scipy",
-          "pinneapple",
-          "joblib",
-          "fonttools",
-          "cycler",
-          "contourpy",
           "pyvista",
           "vtk",
           "xarray",
-          "pandas"
+          "scipy",
+          "joblib",
+          "lightgbm",
+          "networkx",
+          "pinneapple",
+          "fonttools",
+          "cycler",
+          "contourpy",
+          "pandas",
+          "trimesh"
         ],
         "requires": [
           "contourpy",
@@ -1889,9 +1889,9 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
+          "pyvista",
           "pinneapple",
-          "pyvista"
+          "trimesh"
         ],
         "requires": [
           "h5py",
@@ -1949,9 +1949,9 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "lightgbm",
+          "scikit-learn",
           "narwhals",
-          "scikit-learn"
+          "lightgbm"
         ],
         "requires": [
           "cudf-cu12",
@@ -1979,8 +1979,8 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "trimesh",
-          "torch"
+          "torch",
+          "trimesh"
         ],
         "requires": [
           "asv",
@@ -2066,27 +2066,27 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "networkx",
           "xgboost",
-          "lightgbm",
-          "scipy",
-          "meshio",
           "zarr",
           "numcodecs",
           "fsspec",
-          "pinneapple",
-          "joblib",
-          "matplotlib",
-          "contourpy",
           "pyvista",
           "vtk",
           "pyvista-validation",
           "xarray",
-          "pandas",
+          "scipy",
           "scikit-learn",
-          "pytest",
-          "h5py"
+          "joblib",
+          "lightgbm",
+          "networkx",
+          "meshio",
+          "pinneapple",
+          "matplotlib",
+          "contourpy",
+          "h5py",
+          "pandas",
+          "trimesh",
+          "pytest"
         ],
         "requires": []
       },
@@ -2099,14 +2099,14 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "narwhals",
-          "pooch",
           "zarr",
-          "matplotlib",
+          "pooch",
           "xarray",
-          "pillow",
+          "narwhals",
           "setuptools",
-          "pytest"
+          "matplotlib",
+          "pytest",
+          "pillow"
         ],
         "requires": []
       },
@@ -2121,14 +2121,14 @@
         ],
         "transitive": false,
         "required_by": [
-          "networkx",
           "xgboost",
-          "lightgbm",
-          "narwhals",
           "fsspec",
-          "pinneapple",
-          "joblib",
           "xarray",
+          "narwhals",
+          "joblib",
+          "lightgbm",
+          "networkx",
+          "pinneapple",
           "pandas"
         ],
         "requires": [
@@ -2185,12 +2185,12 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
+          "pyvista",
           "networkx",
           "pinneapple",
           "matplotlib",
           "contourpy",
-          "pyvista"
+          "trimesh"
         ],
         "requires": [
           "arro3-compute",
@@ -2364,9 +2364,9 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "scipy",
           "pyvista",
-          "xarray"
+          "xarray",
+          "scipy"
         ],
         "requires": [
           "packaging",
@@ -2391,8 +2391,8 @@
         ],
         "transitive": false,
         "required_by": [
-          "pinneapple",
-          "cyclopts"
+          "cyclopts",
+          "pinneapple"
         ],
         "requires": [
           "annotated-types",
@@ -2427,8 +2427,8 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "rich",
           "rich-rst",
+          "rich",
           "pytest"
         ],
         "requires": [
@@ -2490,26 +2490,26 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "networkx",
-          "scipy",
-          "mpmath",
-          "markdown-it-py",
           "numcodecs",
           "fsspec",
           "donfig",
-          "sympy",
-          "pinneapple",
-          "joblib",
-          "cycler",
-          "contourpy",
           "cyclopts",
           "rich-rst",
+          "markdown-it-py",
           "docstring-parser",
+          "scipy",
+          "mpmath",
           "idna",
-          "pillow",
+          "joblib",
           "setuptools",
-          "pandas"
+          "networkx",
+          "pinneapple",
+          "cycler",
+          "contourpy",
+          "pandas",
+          "trimesh",
+          "pillow",
+          "sympy"
         ],
         "requires": [
           "argcomplete",
@@ -2562,8 +2562,8 @@
         ],
         "transitive": false,
         "required_by": [
-          "pinneapple",
-          "pyvista"
+          "pyvista",
+          "pinneapple"
         ],
         "requires": [
           "cmcrameri",
@@ -2622,13 +2622,13 @@
         ],
         "transitive": false,
         "required_by": [
-          "markdown-it-py",
           "msgspec",
           "donfig",
-          "pinneapple",
           "cyclopts",
-          "pytest",
-          "torch"
+          "markdown-it-py",
+          "torch",
+          "pinneapple",
+          "pytest"
         ],
         "requires": []
       },
@@ -2646,12 +2646,12 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
+          "tqdm",
+          "fsspec",
           "pooch",
           "markdown-it-py",
-          "fsspec",
           "pinneapple",
-          "tqdm",
+          "trimesh",
           "pytest"
         ],
         "requires": [
@@ -2672,9 +2672,9 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "meshio",
           "cyclopts",
-          "rich-rst"
+          "rich-rst",
+          "meshio"
         ],
         "requires": [
           "ipywidgets",
@@ -2731,13 +2731,13 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "scipy",
           "fsspec",
-          "pinneapple",
           "rich-rst",
+          "scipy",
           "idna",
-          "setuptools"
+          "setuptools",
+          "pinneapple",
+          "trimesh"
         ],
         "requires": []
       },
@@ -2755,9 +2755,9 @@
         ],
         "transitive": false,
         "required_by": [
-          "networkx",
           "xgboost",
           "lightgbm",
+          "networkx",
           "pinneapple"
         ],
         "requires": [
@@ -2779,16 +2779,16 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "networkx",
           "xgboost",
-          "lightgbm",
-          "pinneapple",
-          "fonttools",
           "pyvista-validation",
           "xarray",
+          "scikit-learn",
+          "lightgbm",
+          "networkx",
+          "pinneapple",
+          "fonttools",
           "pandas",
-          "scikit-learn"
+          "trimesh"
         ],
         "requires": [
           "array-api-strict",
@@ -2857,9 +2857,9 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "pillow",
+          "torch",
           "pytest",
-          "torch"
+          "pillow"
         ],
         "requires": [
           "build",
@@ -2923,11 +2923,11 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
+          "torch",
           "networkx",
           "pinneapple",
           "fonttools",
-          "torch"
+          "trimesh"
         ],
         "requires": [
           "hypothesis",
@@ -2945,8 +2945,8 @@
         "transitive": true,
         "required_by": [
           "scipy",
-          "joblib",
-          "scikit-learn"
+          "scikit-learn",
+          "joblib"
         ],
         "requires": []
       },
@@ -2994,10 +2994,10 @@
         ],
         "transitive": false,
         "required_by": [
-          "pooch",
           "fsspec",
-          "pinneapple",
-          "joblib"
+          "pooch",
+          "joblib",
+          "pinneapple"
         ],
         "requires": [
           "colorama",
@@ -3022,8 +3022,8 @@
         ],
         "transitive": false,
         "required_by": [
-          "trimesh",
-          "pinneapple"
+          "pinneapple",
+          "trimesh"
         ],
         "requires": [
           "aiohttp",
@@ -3080,16 +3080,16 @@
         ],
         "transitive": false,
         "required_by": [
-          "scipy",
           "zarr",
           "numcodecs",
-          "pinneapple",
           "pyvista",
           "pyvista-validation",
+          "scipy",
           "pydantic",
           "typing-inspection",
           "pydantic-core",
-          "torch"
+          "torch",
+          "pinneapple"
         ],
         "requires": []
       },
@@ -3117,8 +3117,8 @@
         "scopes": [],
         "transitive": true,
         "required_by": [
-          "python-dateutil",
           "pydantic",
+          "python-dateutil",
           "pandas"
         ],
         "requires": []
@@ -3173,8 +3173,8 @@
         "transitive": false,
         "required_by": [
           "fsspec",
-          "pinneapple",
           "xarray",
+          "pinneapple",
           "pandas"
         ],
         "requires": [
@@ -3261,8 +3261,8 @@
         "transitive": false,
         "required_by": [
           "fsspec",
-          "pinneapple",
-          "xarray"
+          "xarray",
+          "pinneapple"
         ],
         "requires": [
           "cast-value-rs",

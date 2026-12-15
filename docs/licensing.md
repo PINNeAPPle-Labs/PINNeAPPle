@@ -88,32 +88,76 @@ that the licence gets named by hand, and an extra stays named in the table inste
 <!-- dependency-licences:start -->
 | Dependency | Licence it declares |
 |---|---|
+| `CoolProp` | MIT |
+| `PyWavelets` | MIT AND BSD-3-Clause |
+| `accelerate` | Apache |
 | `anthropic` | Apache Software License |
+| `argon2-cffi` | MIT |
+| `astroML` | BSD 3-Clause License |
+| `astropy` | BSD-3-Clause |
+| `asyncua` | GNU Lesser General Public License v3 or later |
+| `basyx-python-sdk` | MIT |
+| `build` | MIT |
+| `cadquery` | Apache Public License 2.0 |
+| `catboost` | Apache License, Version 2.0 |
 | `cryptography` | Apache-2.0 OR BSD-3-Clause |
+| `datasets` | Apache 2.0 |
+| `earthaccess` | MIT |
+| `emmiai-noether` | LicenseRef-ENPL |
+| `fast-simplification` | MIT |
 | `fastapi` | MIT |
 | `galpy` | BSD License |
 | `gmsh` | GNU General Public License v2 or later (GPLv2+) |
 | `h5py` | BSD-3-Clause |
 | `httpx` | BSD License |
 | `huggingface_hub` | Apache Software License |
+| `imageio` | BSD-2-Clause |
 | `ipykernel` | BSD-3-Clause |
 | `jax` | Apache-2.0 |
 | `jax-cfd` | Apache 2.0 |
 | `jaxfluids` | GNU General Public License v3 (GPLv3) |
 | `joblib` | BSD-3-Clause |
 | `juliacall` | MIT License |
+| `jupyter` | BSD |
+| `kafka-python` | Apache-2.0 |
+| `kaleido` | MIT |
 | `lightgbm` | MIT |
+| `manifold3d` | Apache Software License |
+| `mapbox-earcut` | ISC License (ISCL) |
 | `matplotlib` | Python Software Foundation License |
+| `mcp` | MIT |
 | `meshio` | MIT License |
+| `miepython` | MIT |
+| `mlflow` | Apache Software License |
+| `mpi4py` | BSD-3-Clause |
+| `mujoco` | Apache-2.0 |
+| `mujoco-mjx` | Apache-2.0 |
+| `mypy` | MIT |
+| `newton` | Apache-2.0 |
+| `numba` | BSD |
 | `numpy` | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | `onnx` | Apache-2.0 |
 | `onnxruntime` | MIT License |
+| `open3d` | MIT |
+| `openai` | Apache-2.0 |
+| `optuna` | MIT License |
+| `paho-mqtt` | EPL-2.0 OR BSD-3-Clause |
 | `pandas` | BSD-3-Clause |
+| `pdfminer.six` | MIT |
+| `peft` | Apache |
+| `petsc4py` | BSD-2-Clause |
 | `pillow` | MIT-CMU |
 | `plotly` | MIT |
+| `pmdarima` | MIT |
+| `prefect` | Apache-2.0 |
 | `psutil` | BSD-3-Clause |
+| `psycopg` | LGPL-3.0-only |
+| `pyarrow` | Apache-2.0 |
 | `pydantic` | MIT |
+| `pymodbus` | BSD-3-Clause |
+| `pymsis` | MIT License |
 | `pytest` | MIT |
+| `pytest-cov` | MIT |
 | `pythonfmu` | MIT License |
 | `pyvista` | MIT |
 | `pyyaml` | MIT License |
@@ -123,23 +167,33 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `safetensors` | Apache Software License |
 | `scikit-learn` | BSD-3-Clause |
 | `scipy` | BSD License |
+| `sentence-transformers` | Apache-2.0 |
 | `sgp4` | MIT |
 | `skyfield` | MIT License |
 | `skyfield-data` | MIT License |
+| `smlibpy` | MIT AND Apache-2.0 AND OFL-1.1 |
 | `sqlalchemy` | MIT |
+| `statsmodels` | BSD-3-Clause |
 | `sympy` | BSD License |
 | `tomli` | MIT |
 | `torch` | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib |
 | `tqdm` | MPL-2.0 AND MIT |
+| `trame` | Apache License 2.0 |
+| `trame-vtk` | BSD License |
+| `trame-vuetify` | MIT |
+| `transformers` | Apache 2.0 License |
 | `trimesh` | MIT License |
+| `twine` | Apache-2.0 |
 | `typing-extensions` | PSF-2.0 |
 | `uvicorn` | BSD-3-Clause |
+| `wandb` | MIT License |
 | `warp-lang` | Apache-2.0 |
 | `xarray` | Apache-2.0 |
 | `xgboost` | Apache-2.0 |
+| `yt` | BSD-3-Clause |
 | `zarr` | MIT |
 
-Not observed yet, because no recording environment has had them installed, so their licence was not read rather than assumed: `CoolProp`, `PyWavelets`, `accelerate`, `argon2-cffi`, `astroML`, `astropy`, `asyncua`, `basyx-python-sdk`, `build`, `cadquery`, `catboost`, `datasets`, `earthaccess`, `emmiai-noether`, `fast-simplification`, `fenics-dolfinx`, `fmpy`, `genesis-world`, `imageio`, `jupyter`, `kafka-python`, `kaleido`, `manifold3d`, `mapbox-earcut`, `mcp`, `miepython`, `mlflow`, `mpi4py`, `mujoco`, `mujoco-mjx`, `mypy`, `newton`, `numba`, `open3d`, `openai`, `optuna`, `paho-mqtt`, `pdfminer.six`, `peft`, `petsc4py`, `pmdarima`, `prefect`, `psycopg`, `pyarrow`, `pymodbus`, `pymsis`, `pytest-cov`, `rerun-sdk`, `sentence-transformers`, `smlibpy`, `statsmodels`, `trame`, `trame-vtk`, `trame-vuetify`, `transformers`, `twine`, `wandb`, `yt`. Run `python scripts/licensing/supply_chain.py --record` where they are installed.
+Not observed yet, because no recording environment has had them installed, so their licence was not read rather than assumed: `fenics-dolfinx`, `fmpy`, `genesis-world`, `rerun-sdk`. Run `python scripts/licensing/supply_chain.py --record` where they are installed.
 <!-- dependency-licences:end -->
 
 ### Why the five that are not in the table are not in it

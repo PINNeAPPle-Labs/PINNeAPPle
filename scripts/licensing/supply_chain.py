@@ -29,7 +29,9 @@ so the licences are listed in the documentation rather than in a JSON file nobod
     python scripts/licensing/supply_chain.py --record         # after a dependency change, with the reason
     python scripts/licensing/supply_chain.py --json           # the audit as data, for a CI artifact
 
-No network, no environment beyond the one running it: the same tree gives the same answer.
+No network, no environment beyond the one running it: the same tree gives the same answer. ``--record --pypi``
+is the exception: it reads release metadata for a dependency no recording environment has installed, and marks
+those entries ``source: pypi``.
 """
 from __future__ import annotations
 
@@ -38,6 +40,8 @@ import datetime as dt
 import json
 import re
 import sys
+import urllib.parse
+import urllib.request
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -181,7 +185,43 @@ def record_floors(deps: dict[str, dict[str, Any]], pyproject: Path = PYPROJECT) 
     }
 
 
-def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = False) -> dict[str, Any]:
+def pypi_record(name: str) -> dict[str, str] | None:
+    """The licence a released package declares on PyPI, when the recording environment does not have it.
+
+    This is metadata about a release, not proof of what a future install will resolve to; the entry is marked
+    ``source: pypi`` so a reader sees the difference from a licence read out of installed metadata.
+    """
+    url = f"https://pypi.org/pypi/{urllib.parse.quote(name)}/json"
+    try:
+        with urllib.request.urlopen(url, timeout=12) as response:  # noqa: S310 - fixed https host
+            info = json.load(response).get("info") or {}
+    except Exception:  # noqa: BLE001 - offline or not on PyPI: the caller leaves it unobserved
+        return None
+    licence = str(info.get("license_expression") or "").strip()
+    if not licence or licence.upper() == "UNKNOWN":
+        licence = str(info.get("license") or "").strip()
+    if not licence or licence.upper() == "UNKNOWN" or len(licence) > 120:
+        text = licence
+        licence = ""
+        for marker, spdx in (("Apache License", "Apache-2.0"), ("MIT License", "MIT"),
+                             ("ISC License", "ISC"), ("BSD 3-Clause", "BSD-3-Clause"),
+                             ("BSD 2-Clause", "BSD-2-Clause"), ("GNU LESSER GENERAL PUBLIC LICENSE", "LGPL-3.0-only"),
+                             ("GNU GENERAL PUBLIC LICENSE", "GPL-3.0-only")):
+            if marker.lower() in text.lower():
+                licence = spdx
+                break
+    if not licence:
+        for classifier in info.get("classifiers") or []:
+            if str(classifier).startswith("License ::"):
+                licence = str(classifier).rsplit("::", 1)[-1].strip()
+                break
+    if not licence:
+        return None
+    return {"licence": licence, "version": str(info.get("version") or ""), "source": "pypi"}
+
+
+def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = False,
+                    pypi: bool = False) -> dict[str, Any]:
     """The licence of what is installed, and why the rest is not there.
 
     Three states, kept apart because they say different things: ``packages`` is a licence that was read;
@@ -212,6 +252,11 @@ def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = F
             if name in previous_unreadable:
                 unreadable[name] = previous_unreadable[name]
                 continue
+            if pypi:
+                entry = pypi_record(name)
+                if entry:
+                    packages[name] = entry
+                    continue
             if name not in unobserved:
                 unobserved.append(name)
             continue
@@ -229,9 +274,10 @@ def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = F
         "recorded": dt.date.today().isoformat(),
         "environment": f"CPython {sys.version.split()[0]} on {sys.platform}",
         "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove "
-                "classifier, else the short License field. `unobserved` names the dependencies no recording "
-                "environment has had installed; `unreadable` the ones it had, whose metadata declares "
-                "no licence. Neither is guessed.",
+                "classifier, else the short License field. Entries marked `source: pypi` were read from the "
+                "release metadata because no recording environment had the dependency installed; `unobserved` "
+                "names the dependencies neither source could name; `unreadable` the installed ones whose "
+                "metadata declares no licence. Neither is guessed.",
         "packages": dict(sorted(packages.items())),
         "unobserved": sorted(unobserved),
         "unreadable": dict(sorted(unreadable.items())),
@@ -364,9 +410,11 @@ def coverage(deps: dict[str, dict[str, Any]], licences: dict[str, Any]) -> dict[
     """How much of the declaration the licence record actually saw, so a weak audit says so."""
     names = {entry["name"] for entry in deps.values()}
     packages = set(licences.get("packages") or {})
+    pypi = {n for n, p in (licences.get("packages") or {}).items() if (p or {}).get("source") == "pypi"}
     unobserved = set(licences.get("unobserved") or [])
     unreadable = set(licences.get("unreadable") or {})
     return {"declared": len(names), "observed": len(names & packages),
+            "pypi": len(names & pypi),
             "unobserved": len(names & unobserved), "unreadable": len(names & unreadable),
             "unaccounted": len(names - packages - unobserved - unreadable)}
 
@@ -395,6 +443,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail on a floor, licence or record problem")
     parser.add_argument("--record", action="store_true", help="rewrite the records, the constraints and the docs")
+    parser.add_argument("--pypi", action="store_true",
+                        help="with --record: read the licence of an uninstalled dependency from PyPI metadata")
     parser.add_argument("--json", action="store_true", help="print the audit as JSON")
     parser.add_argument("--pyproject", type=Path, default=PYPROJECT)
     args = parser.parse_args(argv)
@@ -402,7 +452,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.record:
         floors = record_floors(deps, args.pyproject)
-        licences = record_licences(deps, merge_previous=True)
+        licences = record_licences(deps, merge_previous=True, pypi=args.pypi)
         FLOORS.write_text(json.dumps(floors, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         LICENCES.write_text(json.dumps(licences, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         CONSTRAINTS.parent.mkdir(parents=True, exist_ok=True)
@@ -412,6 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         counts = coverage(deps, licences)
         print(f"recorded {len(deps)} declared dependencies: {counts['observed']} with a licence, "
               f"{counts['unobserved']} not installed here"
+              + (f", {counts['pypi']} from PyPI metadata" if counts["pypi"] else "")
               + (f", {counts['unreadable']} installed without a readable licence" if counts["unreadable"] else ""))
         return 0
 
@@ -432,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"{counts['declared']} declared dependencies, {counts['observed']} with a licence on record, "
           f"{counts['unobserved']} not installed here"
+          + (f", {counts['pypi']} from PyPI metadata" if counts["pypi"] else "")
           + (f", {counts['unreadable']} installed without a readable licence" if counts["unreadable"] else "")
           + (f", {counts['unaccounted']} unaccounted" if counts["unaccounted"] else ""))
     if problems:

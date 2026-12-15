@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.ecosystem_audit/1",
-  "generated_at": "2026-12-15T15:22:17+00:00",
+  "generated_at": "2026-12-15T15:55:18+00:00",
   "workspace": "pinneapple-labs",
   "repositories": [
     {
@@ -41,9 +41,9 @@
       "category": "core",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
-      "branch": "chore/ruff-lib",
-      "commit": "a54986515",
-      "dirty_files": 650,
+      "branch": "main",
+      "commit": "fa88719e1",
+      "dirty_files": 2,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -52,10 +52,15 @@
         "NOTICE"
       ],
       "tooling": [
+        "scripts/compliance",
         "scripts/licensing",
+        "docs/compliance",
         "docs/licensing.md"
       ],
-      "sboms": [],
+      "sboms": [
+        "docs/compliance/sbom/pinneapple-1.0.2.cdx.json",
+        "docs/compliance/sbom/pinneapple-1.0.2.spdx.json"
+      ],
       "dependencies": {
         "count": 109,
         "names": [
@@ -205,11 +210,10 @@
         "header_hits": [],
         "source": "header scan"
       },
+      "restricted_reviewed": true,
       "problems": [],
       "gaps": [
-        "restricted components declared as optional extras (review the profile): asyncua (LGPL-3.0-or-later), cadquery (Apache-2.0 (pulls LGPL OCCT)), emmiai-noether (LicenseRef-ENPL), fenics-dolfinx (LGPL-3.0), gmsh (GPL-2.0-or-later), jaxfluids (GPL-3.0-only), petsc4py (BSD-2-Clause (PETSc terms))",
-        "no committed SBOM",
-        "650 uncommitted file(s)"
+        "2 uncommitted file(s)"
       ],
       "verdict": "gaps"
     },
@@ -320,7 +324,7 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-CFD.git",
       "branch": "main",
-      "commit": "d8cf21d",
+      "commit": "d97e41f",
       "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
@@ -1357,7 +1361,7 @@
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-studio.git",
       "branch": "media/studio-demo-social",
       "commit": "7e0b514",
-      "dirty_files": 0,
+      "dirty_files": 7,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
@@ -1421,14 +1425,16 @@
         ]
       },
       "scan": {
-        "scanned_files": 1639,
+        "scanned_files": 1642,
         "header_hits": [],
         "source": "header scan"
       },
       "problems": [
         "product declares restricted/copyleft components: gmsh (GPL-2.0-or-later)"
       ],
-      "gaps": [],
+      "gaps": [
+        "7 uncommitted file(s)"
+      ],
       "verdict": "high-risk"
     },
     {
@@ -1813,9 +1819,9 @@
       "category": "core",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
-      "branch": "feat/compliance-program",
-      "commit": "843d79efb",
-      "dirty_files": 0,
+      "branch": "chore/compliance-followups",
+      "commit": "6577a9855",
+      "dirty_files": 16,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -1986,8 +1992,10 @@
       },
       "restricted_reviewed": true,
       "problems": [],
-      "gaps": [],
-      "verdict": "compliant"
+      "gaps": [
+        "16 uncommitted file(s)"
+      ],
+      "verdict": "gaps"
     },
     {
       "name": "wt-compliance-vp",
@@ -2047,8 +2055,8 @@
       "category": "product",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-studio.git",
-      "branch": "feat/compliance-gate",
-      "commit": "58c855d",
+      "branch": "chore/compliance-followups",
+      "commit": "efb0a7a",
       "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
@@ -2125,18 +2133,32 @@
       "tracked": false,
       "remote": "",
       "branch": "main",
-      "commit": "687891f",
+      "commit": "f2e45ae",
       "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
       },
-      "notices": [],
-      "tooling": [],
-      "sboms": [],
+      "notices": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tooling": [
+        "docs/compliance"
+      ],
+      "sboms": [
+        "docs/compliance/sbom/pinneapple-saas-0.1.0.cdx.json",
+        "docs/compliance/sbom/pinneapple-saas-0.1.0.spdx.json"
+      ],
       "dependencies": {
-        "count": 0,
-        "names": [],
+        "count": 6,
+        "names": [
+          "fastapi",
+          "numpy",
+          "pydantic",
+          "pytest",
+          "scipy",
+          "torch"
+        ],
         "restricted": []
       },
       "scan": {
@@ -2146,8 +2168,7 @@
       },
       "problems": [],
       "gaps": [
-        "contains the SaaS products, deliberately untracked in the core checkout",
-        "no licence/compliance tooling"
+        "contains the SaaS products, deliberately untracked in the core checkout"
       ],
       "verdict": "gaps"
     }
@@ -2162,9 +2183,9 @@
   "summary": {
     "repositories": 42,
     "by_verdict": {
-      "gaps": 37,
+      "gaps": 38,
       "high-risk": 2,
-      "compliant": 3
+      "compliant": 2
     },
     "by_category": {
       "product": 15,
@@ -2219,19 +2240,21 @@
       "real-physics-challenge",
       "reality2physics",
       "tempest-nn",
+      "wt-compliance-core",
       "PINNeAPPle/saas"
     ],
     "compliant": [
-      "wt-compliance-core",
       "wt-compliance-vp",
       "wt-compliance-studio"
     ],
     "with_sbom": [
+      "PINNeAPPle",
       "PINNeAPPle-CFD",
       "pinneapple-studio",
       "wt-compliance-core",
       "wt-compliance-vp",
-      "wt-compliance-studio"
+      "wt-compliance-studio",
+      "PINNeAPPle/saas"
     ],
     "with_tooling": [
       "PINNeAPPle",
@@ -2240,7 +2263,8 @@
       "pp-aiphysics",
       "wt-compliance-core",
       "wt-compliance-vp",
-      "wt-compliance-studio"
+      "wt-compliance-studio",
+      "PINNeAPPle/saas"
     ]
   }
 }

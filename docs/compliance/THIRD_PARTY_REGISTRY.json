@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.third_party_registry/1",
-  "generated_at": "2026-12-15T14:47:45+00:00",
+  "generated_at": "2026-12-15T15:52:08+00:00",
   "policy": "docs/compliance/POLICY.md",
   "summary": {
     "entries": 185,
@@ -15,61 +15,64 @@
       "transitive-dependency": 1
     },
     "by_commercial": {
-      "blocked": 81,
-      "allowed": 89,
-      "conditional": 15
+      "allowed": 138,
+      "conditional": 17,
+      "blocked": 30
     }
   },
   "entries": [
     {
       "kind": "dependency",
       "name": "CoolProp",
-      "version": "",
+      "version": "8.1.0",
       "extras": [
         "potential",
         "process"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "PyWavelets",
-      "version": "",
+      "version": "1.10.0",
       "extras": [
         "timeseries"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT AND BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "accelerate",
-      "version": "",
+      "version": "1.16.0",
       "extras": [
         "all",
         "vlm_curation"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -92,135 +95,143 @@
     {
       "kind": "dependency",
       "name": "argon2-cffi",
-      "version": "",
+      "version": "25.1.0",
       "extras": [
         "enterprise",
         "security"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "astroML",
-      "version": "",
+      "version": "1.0.2.post1",
       "extras": [
         "astroml"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD 3-Clause License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "astropy",
-      "version": "",
+      "version": "8.0.3",
       "extras": [
         "astro"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "asyncua",
-      "version": "",
+      "version": "2.2.0",
       "extras": [
         "digital_twin",
         "twin"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "GNU Lesser General Public License v3 or later",
+      "state": "observed",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "basyx-python-sdk",
-      "version": "",
+      "version": "2.2.0",
       "extras": [
         "twin"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "build",
-      "version": "",
+      "version": "1.6.1",
       "extras": [
         "dev"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "cadquery",
-      "version": "",
+      "version": "2.8.0",
       "extras": [
         "all",
         "cad",
         "cfd",
         "fitmesh"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache Public License 2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "catboost",
-      "version": "",
+      "version": "1.2.10",
       "extras": [
         "ml"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
+      "licence": "Apache License, Version 2.0",
+      "state": "observed",
       "category": "unknown",
       "commercial": "blocked",
       "obligations": [
         "keep blocked until the licence is read and classified by hand"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -245,68 +256,72 @@
     {
       "kind": "dependency",
       "name": "datasets",
-      "version": "",
+      "version": "5.2.0",
       "extras": [
         "finetune"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache 2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "earthaccess",
-      "version": "",
+      "version": "1.0.0",
       "extras": [
         "earthdata"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "emmiai-noether",
-      "version": "",
+      "version": "2026.4.0",
       "extras": [
         "all",
         "noether"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
+      "licence": "LicenseRef-ENPL",
+      "state": "observed",
+      "category": "non-commercial",
       "commercial": "blocked",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "research, testing and evaluation only",
+        "no commercial activity or client delivery"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "fast-simplification",
-      "version": "",
+      "version": "0.2.0",
       "extras": [
         "all",
         "geom_simplify"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -475,18 +490,19 @@
     {
       "kind": "dependency",
       "name": "imageio",
-      "version": "",
+      "version": "2.38.2",
       "extras": [
         "pyvista"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-2-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -593,51 +609,54 @@
     {
       "kind": "dependency",
       "name": "jupyter",
-      "version": "",
+      "version": "1.1.1",
       "extras": [
         "dev"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "kafka-python",
-      "version": "",
+      "version": "3.0.13",
       "extras": [
         "all",
         "digital_twin"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "kaleido",
-      "version": "",
+      "version": "1.5.2",
       "extras": [
         "viz_interactive"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -659,36 +678,38 @@
     {
       "kind": "dependency",
       "name": "manifold3d",
-      "version": "",
+      "version": "4.0.0",
       "extras": [
         "cfd",
         "geometry"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mapbox-earcut",
-      "version": "",
+      "version": "2.1.0",
       "extras": [
         "all",
         "brep"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "ISC License (ISCL)",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -711,19 +732,20 @@
     {
       "kind": "dependency",
       "name": "mcp",
-      "version": "",
+      "version": "2.3.0",
       "extras": [
         "enterprise",
         "mcp"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -750,133 +772,141 @@
     {
       "kind": "dependency",
       "name": "miepython",
-      "version": "",
+      "version": "3.4.0",
       "extras": [
         "em"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mlflow",
-      "version": "",
+      "version": "3.18.1",
       "extras": [
         "tracking"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache Software License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mpi4py",
-      "version": "",
+      "version": "4.1.2",
       "extras": [
         "fenics"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mujoco",
-      "version": "",
+      "version": "4.1.0",
       "extras": [
         "all",
         "mujoco",
         "mujoco_mjx"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mujoco-mjx",
-      "version": "",
+      "version": "4.1.0",
       "extras": [
         "mujoco_mjx"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "mypy",
-      "version": "",
+      "version": "2.4.1",
       "extras": [
         "dev"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "newton",
-      "version": "",
+      "version": "1.9.0",
       "extras": [
         "newton"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "numba",
-      "version": "",
+      "version": "0.68.1",
       "extras": [
         "all",
         "solvers"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -939,68 +969,72 @@
     {
       "kind": "dependency",
       "name": "open3d",
-      "version": "",
+      "version": "0.20.0",
       "extras": [
         "geom_simplify"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "openai",
-      "version": "",
+      "version": "3.69.1",
       "extras": [
         "all",
         "llm"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "optuna",
-      "version": "",
+      "version": "5.1.0",
       "extras": [
         "tuning"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "paho-mqtt",
-      "version": "",
+      "version": "2.2.0",
       "extras": [
         "all",
         "digital_twin"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "EPL-2.0 OR BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1022,50 +1056,53 @@
     {
       "kind": "dependency",
       "name": "pdfminer.six",
-      "version": "",
+      "version": "20260107",
       "extras": [
         "research"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "peft",
-      "version": "",
+      "version": "0.22.0",
       "extras": [
         "finetune"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "petsc4py",
-      "version": "",
+      "version": "3.26.2",
       "extras": [
         "fenics"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-2-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1106,34 +1143,36 @@
     {
       "kind": "dependency",
       "name": "pmdarima",
-      "version": "",
+      "version": "2.1.1",
       "extras": [
         "timeseries"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "prefect",
-      "version": "",
+      "version": "3.9.8",
       "extras": [
         "orchestration"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1155,36 +1194,39 @@
     {
       "kind": "dependency",
       "name": "psycopg",
-      "version": "",
+      "version": "3.3.10",
       "extras": [
         "postgres"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "LGPL-3.0-only",
+      "state": "observed",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "pyarrow",
-      "version": "",
+      "version": "26.0.1",
       "extras": [
         "enterprise",
         "hub",
         "surrogate"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1207,34 +1249,36 @@
     {
       "kind": "dependency",
       "name": "pymodbus",
-      "version": "",
+      "version": "3.16.3",
       "extras": [
         "digital_twin"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "pymsis",
-      "version": "",
+      "version": "0.13.0",
       "extras": [
         "sky"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1256,18 +1300,19 @@
     {
       "kind": "dependency",
       "name": "pytest-cov",
-      "version": "",
+      "version": "7.1.0",
       "extras": [
         "dev"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1449,19 +1494,20 @@
     {
       "kind": "dependency",
       "name": "sentence-transformers",
-      "version": "",
+      "version": "6.3.0",
       "extras": [
         "all",
         "retrieval"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1517,19 +1563,20 @@
     {
       "kind": "dependency",
       "name": "smlibpy",
-      "version": "",
+      "version": "0.6.2",
       "extras": [
         "all",
         "brep"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT AND Apache-2.0 AND OFL-1.1",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1551,19 +1598,20 @@
     {
       "kind": "dependency",
       "name": "statsmodels",
-      "version": "",
+      "version": "0.15.0",
       "extras": [
         "all",
         "timeseries"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1643,68 +1691,71 @@
     {
       "kind": "dependency",
       "name": "trame",
-      "version": "",
+      "version": "4.0.0",
       "extras": [
         "viz3d"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
+      "licence": "Apache License 2.0",
+      "state": "observed",
       "category": "unknown",
       "commercial": "blocked",
       "obligations": [
         "keep blocked until the licence is read and classified by hand"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "trame-vtk",
-      "version": "",
+      "version": "2.11.17",
       "extras": [
         "viz3d"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "trame-vuetify",
-      "version": "",
+      "version": "3.3.0",
       "extras": [
         "viz3d"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "transformers",
-      "version": "",
+      "version": "5.27.1",
       "extras": [
         "all",
         "finetune",
         "vlm_curation"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache 2.0 License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1730,18 +1781,19 @@
     {
       "kind": "dependency",
       "name": "twine",
-      "version": "",
+      "version": "7.0.0",
       "extras": [
         "dev"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1784,18 +1836,19 @@
     {
       "kind": "dependency",
       "name": "wandb",
-      "version": "",
+      "version": "0.31.3",
       "extras": [
         "tracking"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "MIT License",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1851,18 +1904,19 @@
     {
       "kind": "dependency",
       "name": "yt",
-      "version": "",
+      "version": "4.4.4",
       "extras": [
         "astro"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-3-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -2295,10 +2349,10 @@
     {
       "kind": "implementation",
       "name": "FEniCSx / dolfinx backend",
-      "version": "",
+      "version": "b8375fa9fb932cbfce43005eeb4a3d52293f428b",
       "extras": [],
       "licence": "LGPL-3.0-only",
-      "state": "documented",
+      "state": "verified",
       "category": "weak-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2310,17 +2364,17 @@
         "path": "pinneapple_simulation/numerical_solvers/fenics_bridge.py",
         "source_project": "FEniCSx (dolfinx)",
         "source_url": "https://github.com/FEniCS/dolfinx",
-        "source_commit": "",
+        "source_commit": "b8375fa9fb932cbfce43005eeb4a3d52293f428b",
         "attribution": "docs/licensing.md; backend LICENCE requirement"
       }
     },
     {
       "kind": "implementation",
       "name": "Elmer external solver backend",
-      "version": "",
+      "version": "ab1ecf1b846f5f4e577434e6195153e3581304ed",
       "extras": [],
       "licence": "GPL-2.0-or-later",
-      "state": "documented",
+      "state": "verified",
       "category": "strong-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2331,7 +2385,7 @@
         "path": "pinneapple_simulation/external_solvers/elmer.py",
         "source_project": "Elmer",
         "source_url": "https://github.com/ElmerCSC/elmerfem",
-        "source_commit": "",
+        "source_commit": "ab1ecf1b846f5f4e577434e6195153e3581304ed",
         "attribution": "backend LICENCE requirement ('Elmer is free software (GPL)')"
       }
     },

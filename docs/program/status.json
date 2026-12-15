@@ -441,7 +441,7 @@
         {
           "criterion": "The format coverage is measured, not claimed",
           "verified": true,
-          "evidence": "tests/test_dataset_namespace.py::test_availability_is_measured_by_looking_for_the_reader and ::test_a_missing_reader_is_reported_as_unavailable_not_hidden (h5py made unfindable -> hdf5 unavailable). This build reads 10 of 11; netcdf has no reader installed"
+          "evidence": "tests/test_dataset_namespace.py::test_availability_is_measured_by_looking_for_the_reader and ::test_a_missing_reader_is_reported_as_unavailable_not_hidden (h5py made unfindable -> hdf5 unavailable). This build reads 11 of 11 (measured 2026-12-15: netcdf4 is installed in this environment)"
         },
         {
           "criterion": "Variable-mesh and multi-geometry datasets carry geometry identity",
@@ -556,7 +556,7 @@
       "dependencies": [
         "08"
       ],
-      "existing_implementation": "pinneapple_neural.architectures.ModelRegistry: 108 models in 15 families, each with family, input_kind, expects, predicts and supports_physics_loss; pinneapple_core.registry kind='model'; pinneapple_models shim",
+      "existing_implementation": "pinneapple_neural.architectures.ModelRegistry: 108 models in 16 families (counted 2026-12-15 by pp.models.capabilities(); the file said 15), each with family, input_kind, expects, predicts and supports_physics_loss; pinneapple_core.registry kind='model'; pinneapple_models shim",
       "acceptance": [
         {
           "criterion": "Every registered architecture declares the dimension and geometry it accepts",

@@ -137,7 +137,7 @@ def render(out: Path) -> Path:
 
     paper = Paper(
         title="PINNeAPPle — a guide to start",
-        subtitle="From a drawing to a digital twin: nine steps, each with the code that runs it",
+        subtitle="From a drawing to a digital twin: ten steps, each with the code that runs it",
         authors="PINNeAPPle Labs",
         report_id="PINNEAPPLE-WALKTHROUGH",
         footer="PINNeAPPle Labs · pinneapple-labs.github.io",

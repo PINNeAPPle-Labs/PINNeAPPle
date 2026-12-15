@@ -238,8 +238,10 @@ def render(phases: list[dict], out: Path) -> Path:
     declared = sum(1 for phase in phases for block in phase["blocks"] if block["needs"])
     paper.abstract(
         f"Forty-four use cases, one template each, every one <b>executed</b> before it appears here. "
-        f"{executable} blocks run on this machine; {declared} declare the software they need and say so, instead of "
-        "pretending a run. The template is the source — <b>docs/program/usage/</b> — and "
+        f"{executable} blocks run on this machine and "
+        + (f"{declared} declare software this machine does not have, and say so instead of pretending a run."
+           if declared else "none declares software this machine does not have.")
+        + " The template is the source — <b>docs/program/usage/</b> — and "
         "<b>scripts/program/usage_check.py</b> runs all of them and fails when the code moves and the documentation "
         "does not."
     )

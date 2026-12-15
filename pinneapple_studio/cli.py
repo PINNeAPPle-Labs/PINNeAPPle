@@ -61,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--record-history", action="store_true", help="append today's counts to the baseline curve")
     s.add_argument("--core", action="store_true",
                    help="only the stable core's coverage toward 1.0 (#1129); exit 1 while any core tool is discovered")
+    s = sub.add_parser("duplication", help="does an app compute what the library already computes? exit 1 if so")
+    s.add_argument("-o", "--out", default="docs/studio/DUPLICATION.md")
     s = sub.add_parser("inventory", help="write the static inventory")
     s.add_argument("-o", "--out", default="-")
     a = ap.parse_args(argv)
@@ -86,6 +88,19 @@ def main(argv: list[str] | None = None) -> int:
         from . import coverage, gallery
         coverage.record_examples(gallery.load(), ids=a.id, timeout=a.timeout)
         return 0
+    if a.cmd == "duplication":
+        from pathlib import Path
+
+        from . import duplication
+        counted = duplication.summary()
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(duplication.markdown(), encoding="utf-8")
+        _print(counted)
+        bad = duplication.problems()
+        for line in bad[:200]:
+            print(f"problem: {line}", file=sys.stderr)
+        return 1 if bad else 0
+
     if a.cmd == "coverage":
         from pathlib import Path
 

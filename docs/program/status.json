@@ -1319,7 +1319,7 @@
     {
       "id": "32",
       "title": "PINNeAPPle Studio integration",
-      "status": "not_started",
+      "status": "complete",
       "dependencies": [
         "06",
         "12",
@@ -1331,21 +1331,30 @@
       "acceptance": [
         {
           "criterion": "Studio consumes library APIs and duplicates no computation",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_studio/duplication.py + `python -m pinneapple_studio duplication` (gate, exit 1 on a finding): 69 apps measured, 66 delegate to this repository's packages, 3 have no Python of their own, 0 copy a library function and 0 compute without it, with 31 apps doing numerics of their own all backed by a repository import; the audit's own detection is proven on a synthetic apps/ tree in tests/test_studio_duplication.py::test_an_app_that_computes_with_numpy_and_imports_nothing_is_caught, ::test_an_app_whose_function_is_the_library_function_is_caught, ::test_an_app_without_python_is_declared_rather_than_judged, ::test_the_gate_names_the_apps_rather_than_counting_them; the table is docs/studio/DUPLICATION.md"
         },
         {
           "criterion": "A visual pipeline edits and runs without a notebook",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "pinneapple_flow/schema.py::Flow gains add_node / connect / disconnect / remove_node / set_params / check, each refusing what would leave the document invalid; tests/test_flow_editor.py::test_a_flow_is_built_node_by_node_and_validates, ::test_removing_a_node_removes_the_edges_that_touched_it, ::test_what_was_edited_is_what_is_saved_and_read_back, ::test_the_pipeline_runs_headless_and_returns_its_artifacts (two nodes built by script, saved, run through the engine: status done, both nodes done, mesh n=33 from the parameters), ::test_editing_a_parameter_changes_what_the_run_produces (n=65 reaches the artifact), ::test_an_edit_that_breaks_the_flow_is_caught_before_the_run"
         }
       ],
       "remaining": [
-        "Duplication audit of the apps",
-        "Pipeline editor verification"
+        "The audit measures imports and structure, not behaviour: an app that re-derives physics with arithmetic no library symbol appears in would pass, and is caught only if it is long enough to fingerprint"
       ],
       "blockers": [],
-      "next_actions": []
+      "next_actions": [],
+      "new_functionality": [
+        "pinneapple_studio.duplication: an app-by-app measurement of library reach, own numerics and structurally copied functions, with the Studio gate `duplication` and docs/studio/DUPLICATION.md",
+        "pinneapple_flow.schema.Flow: the editing verbs an editor needs (add_node, connect, disconnect, remove_node, set_params, check) so a pipeline is built and validated in code and then run by the engine"
+      ],
+      "tests": {
+        "executed": 25,
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "33",

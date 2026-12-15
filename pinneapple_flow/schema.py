@@ -132,6 +132,69 @@ class Flow:
             raise FlowError(f"the flow has a cycle through {sorted(k for k, v in indeg.items() if v > 0)}")
         return out
 
+    # -- editing ---------------------------------------------------------------------------------------------------
+    # A canvas and a script have to produce the same document, and a canvas without these verbs is a canvas that
+    # rebuilds the whole flow on every drag. Each verb keeps the document valid or raises with the reason, so an
+    # edit cannot leave a flow that only fails later, on the run.
+    def add_node(self, node_id: str, node_type: str, *, params: dict[str, Any] | None = None,
+                 label: str = "", position: dict[str, float] | None = None) -> Node:
+        """Add one node. Refuses a duplicate id and an id the document format does not allow."""
+        if not _ID.match(str(node_id)):
+            raise FlowError(f"node id {node_id!r} is not an identifier (letters, digits, _ and -; at most 64)")
+        if any(n.id == node_id for n in self.nodes):
+            raise FlowError(f"a node {node_id!r} is already in this flow")
+        if len(self.nodes) >= MAX_NODES:
+            raise FlowError(f"at most {MAX_NODES} nodes")
+        node = Node(id=str(node_id), type=str(node_type), params=dict(params or {}), label=str(label),
+                    position=dict(position or {"x": 0.0, "y": 0.0}))
+        self.nodes.append(node)
+        return node
+
+    def connect(self, source: str, target: str, *, source_port: str = "", target_port: str = "") -> Edge:
+        """Join two nodes port to port. Both nodes must exist, and the pair must not be already joined."""
+        self.node(source)                                        # raises KeyError, named, when it is not there
+        self.node(target)
+        if source == target:
+            raise FlowError(f"{source!r} cannot be connected to itself")
+        for edge in self.edges:
+            if edge.source == source and edge.target == target and edge.source_port == source_port \
+                    and edge.target_port == target_port:
+                raise FlowError(f"{source}.{source_port} is already connected to {target}.{target_port}")
+        edge = Edge(source=str(source), source_port=str(source_port), target=str(target),
+                    target_port=str(target_port))
+        self.edges.append(edge)
+        return edge
+
+    def disconnect(self, source: str, target: str, *, source_port: str | None = None,
+                   target_port: str | None = None) -> int:
+        """Remove the edges from ``source`` to ``target`` (optionally one port pair). Returns how many went."""
+        before = len(self.edges)
+        self.edges = [e for e in self.edges if not (
+            e.source == source and e.target == target
+            and (source_port is None or e.source_port == source_port)
+            and (target_port is None or e.target_port == target_port))]
+        return before - len(self.edges)
+
+    def remove_node(self, node_id: str) -> Node:
+        """Remove a node **and every edge that touches it**, so the document cannot keep a dangling edge."""
+        node = self.node(node_id)
+        self.nodes = [n for n in self.nodes if n.id != node_id]
+        self.edges = [e for e in self.edges if e.source != node_id and e.target != node_id]
+        return node
+
+    def set_params(self, node_id: str, **params: Any) -> Node:
+        """Change a node's parameters; the rest of the node stays as it is."""
+        node = self.node(node_id)
+        node.params.update(params)
+        return node
+
+    def check(self) -> Flow:
+        """Validate the document and return it, raising :class:`FlowError` with every issue when it does not."""
+        issues = validate_flow(self)
+        if issues:
+            raise FlowError(f"the flow has {len(issues)} issue(s): " + "; ".join(str(i) for i in issues[:5]), issues)
+        return self
+
     # -- (de)serialisation -----------------------------------------------------------------------------------------
     def to_dict(self) -> dict[str, Any]:
         return {"schema": self.schema, "id": self.id, "name": self.name, "description": self.description,

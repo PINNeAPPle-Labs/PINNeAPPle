@@ -730,12 +730,12 @@
   "seconds": 59.07
  },
  "pinneapple_design.generative.engine:system_prompt": {
-  "code_hash": "1da97f4f4356641f",
+  "code_hash": "416fdc5cec50fb78",
   "inputs": {},
   "ok": true,
   "recorded": "2026-12-14",
   "returned": "str",
-  "seconds": 0.0
+  "seconds": 67.8
  },
  "pinneapple_design.generative.ir:vocabulary_prompt": {
   "code_hash": "41b63113ed723dba",
@@ -743,6 +743,22 @@
   "ok": true,
   "recorded": "2026-12-14",
   "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_design.generative.jobs:jobs_root": {
+  "code_hash": "a0bacc1c522cde59",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-14",
+  "returned": "PosixPath",
+  "seconds": 119.87
+ },
+ "pinneapple_design.generative.jobs:listing": {
+  "code_hash": "4479de0e340ad557",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-14",
+  "returned": "list",
   "seconds": 0.0
  },
  "pinneapple_design.geometry.bodies:ahmed_body": {

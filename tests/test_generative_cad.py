@@ -245,6 +245,33 @@ def test_a_mate_puts_the_part_on_the_named_component_and_the_gate_sees_no_interf
     assert geometry_gate(build, spec).approved
 
 
+def test_a_component_placed_by_translate_is_checked_where_the_request_put_it():
+    """A request that says where a branch sits is only checked if the answer constrains the position."""
+    body = {
+        "parameters": {"shell_od": 320, "shell_id": 300, "shell_h": 800, "nozzle_d": 60, "nozzle_h": 80},
+        "components": {
+            "shell": {"op": "tube", "outer_diameter": "shell_od", "inner_diameter": "shell_id",
+                      "height": "shell_h"},
+            "nozzle": {"op": "translate", "x": 190, "z": 650,
+                       "part": {"op": "cylinder", "diameter": "nozzle_d", "height": "nozzle_h"}},
+        },
+        "constraints": ["nozzle_z_min >= 610"],
+    }
+    spec = GeometrySpec.from_dict(body)
+    build = compile_spec(spec)
+    assert build.measurements["nozzle_z_min"] == pytest.approx(650.0)
+    assert build.measurements["nozzle_z_max"] == pytest.approx(730.0)
+    assert build.measurements["nozzle_x_max"] == pytest.approx(220.0)
+    assert geometry_gate(build, spec).approved
+
+    low = {**body, "components": {**body["components"],
+                                  "nozzle": {**body["components"]["nozzle"], "z": 60}}}
+    misplaced = GeometrySpec.from_dict(low)
+    verdict = geometry_gate(compile_spec(misplaced), misplaced)
+    assert not verdict.approved
+    assert "constraint:nozzle_z_min >= 610" in [c.name for c in verdict.failures]
+
+
 def test_a_mate_naming_a_component_that_does_not_exist_is_refused():
     with pytest.raises(SpecError, match="not one of the components"):
         GeometrySpec.from_dict({"components": {

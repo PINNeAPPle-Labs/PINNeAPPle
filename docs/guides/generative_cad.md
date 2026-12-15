@@ -161,3 +161,21 @@ CadQuery 2.8.0, for a shell Ø600 x 3200 mm with a twelve-tube bundle on a 200 m
 The IR validation that refuses a bad answer costs milliseconds, which is why the model's answer is checked before
 the kernel is asked to build anything. An interference boolean is the expensive part: it is one OCC intersection per
 component pair, so an assembly of many small components costs far more than the part itself.
+
+## One run, end to end
+
+A shell-and-coil exchanger asked for in Portuguese came back approved on the first attempt: three components (a
+shell tube, a helical sweep and a nozzle placed by a mate), 9 134 744 mm³, a 320 x 320 x 880 mm envelope, three
+solids, no interferences, two approved variants, 174.6 s of wall clock. The page in
+[`docs/reports/generative-cad-coil/`](../reports/generative-cad-coil/index.html) draws the exported solids beside the
+measurements, the gate checks and the four requirements the model recorded as assumed. It is worth reading those
+four before treating an approved part as a designed one.
+
+## The STL is as dense as the angle allows, not as dense as the length does
+
+`export_build(..., tolerance=..., angular_tolerance=...)` and `generate_part(..., stl_tolerance=...,
+stl_angular_tolerance=...)` decide the mesh. On a 16 mm helical sweep of eight turns, the angular tolerance is the one
+that matters: at the default 0.1 rad the coil's STL is 15.3 MB, at 0.3 rad it is 2.1 MB, and changing the linear
+tolerance from 0.05 to 0.35 moved neither number. A curved sweep tessellates around its bend; the chord length is
+already smaller than either tolerance. STEP is unaffected: it carries the analytic surface, which is why an assembly
+of 142 KB of STEP can hold 15 MB of STL.

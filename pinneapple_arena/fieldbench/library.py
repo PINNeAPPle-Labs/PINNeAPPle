@@ -77,6 +77,10 @@ NATIVE_META: dict[str, dict[str, str]] = {
                   "paper": "this repository's implementation of the principles published for Luminary-SMART "
                            "(Hagnberger & Niepert, arXiv:2601.18707): a coarse scaffold of the cloud as the latent, "
                            "re-sampled every block, read by query-independent decoders"},
+    "geotokens_tuned": {"best_for": "the geometry-token row at the configuration its own ablation selects: one "
+                                    "block, plain positional bands — a third of the parameters of the documented row",
+                        "paper": "as `geotokens`; the configuration is this study's ablation, not the paper's "
+                                 "default (Hagnberger & Niepert, arXiv:2601.18707, measured here in #3491)"},
     "fno": {"best_for": "fields on a regular axis; here it runs on the cloud linearised by a Morton curve",
             "paper": "Li et al. (2021) — Fourier Neural Operator, ICLR 2021, arXiv:2010.08895"},
     "gno": {"best_for": "a global learned basis and an operator on its coefficients; cheap and smooth",

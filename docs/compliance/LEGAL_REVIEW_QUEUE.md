@@ -1,7 +1,9 @@
 # Legal review queue
 
-These are the items the compliance program cannot decide by itself. The automated gates keep them
-**conditional** and never let a commercial artifact bundle them; this page records the facts a lawyer needs and the
+These are the items the compliance program cannot decide by itself. The rights holder recorded an interim policy
+in [`INTERIM_LICENSING_POLICY.md`](INTERIM_LICENSING_POLICY.md): GPL permits commercial **execution**, while
+**distribution** of a combined program is the constrained operation. The automated gates keep the components
+conditional, never let a commercial artifact bundle them, and this page records the facts a lawyer needs and the
 questions that remain open. It is not a legal opinion.
 
 ## 1. JAX-Fluids — GPL-3.0-only

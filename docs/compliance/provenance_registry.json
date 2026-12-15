@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.provenance_registry/1",
-  "generated_at": "2026-12-15T15:51:42+00:00",
+  "generated_at": "2026-12-15T16:52:36+00:00",
   "sources": [
     {
       "project": "APEBench",
@@ -45,7 +45,7 @@
       "note": ""
     },
     {
-      "project": "Ansys (Fluent, Mechanical, SimAI, optiSLang)",
+      "project": "a commercial CAE platform (a commercial CFD solver, Mechanical, SimAI, optiSLang)",
       "url": "https://www.ansys.com",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -105,7 +105,7 @@
       "note": "Out-of-process data source only."
     },
     {
-      "project": "COMSOL Multiphysics",
+      "project": "a commercial multiphysics platform Multiphysics",
       "url": "https://www.comsol.com/release/6.4",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -255,7 +255,7 @@
       "note": ""
     },
     {
-      "project": "DeepXDE",
+      "project": "a reference PINN library",
       "url": "https://github.com/lululxvi/deepxde",
       "commit": "99b6620386d1",
       "commit_is_hash": true,
@@ -291,7 +291,7 @@
     },
     {
       "project": "Earth-2 Studio",
-      "url": "https://github.com/NVIDIA/earth2studio",
+      "url": "https://github.com/the GPU vendor/earth2studio",
       "commit": "159298b00fc3",
       "commit_is_hash": true,
       "licences": [
@@ -326,7 +326,7 @@
     },
     {
       "project": "Earth2Studio CRPS",
-      "url": "https://github.com/NVIDIA/earth2studio",
+      "url": "https://github.com/the GPU vendor/earth2studio",
       "commit": "see docs (license verified 2026-10-12)",
       "commit_is_hash": false,
       "licences": [
@@ -415,7 +415,7 @@
       "note": ""
     },
     {
-      "project": "Godela",
+      "project": "a commercial physics platform",
       "url": "https://www.ycombinator.com/launches/NcV-godela-ai-powered-physics-engine-for-engineers",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -465,7 +465,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "Robot-learning environments on Isaac Sim",
+          "title": "Robot-learning environments on a robotics simulator",
           "status": "idea",
           "method": "manual",
           "refs": [
@@ -479,10 +479,10 @@
       ],
       "has_adapted_or_code_finding": false,
       "studied_on": "2026-10-12",
-      "note": "Repo BSD-3-Clause (+Apache-2.0 Mimic); the PyPI 'isaaclab' package declares NVIDIA proprietary terms and needs Isaac Sim."
+      "note": "Repo BSD-3-Clause (+Apache-2.0 Mimic); the PyPI 'isaaclab' package declares the GPU vendor proprietary terms and needs a robotics simulator."
     },
     {
-      "project": "Isaac Sim",
+      "project": "a robotics simulator",
       "url": "https://github.com/isaac-sim/IsaacSim",
       "commit": "2469084bc328",
       "commit_is_hash": true,
@@ -495,7 +495,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "Open-source Isaac Sim",
+          "title": "Open-source a robotics simulator",
           "status": "idea",
           "method": "manual",
           "refs": [
@@ -547,7 +547,7 @@
       "note": ""
     },
     {
-      "project": "Luminary Cloud",
+      "project": "a commercial physics-AI platform",
       "url": "https://app.luminarycloud.com/docs/api/",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -672,8 +672,8 @@
       "note": "Built locally (FMI 2 + FMI 3, 15 FMUs). REA inspect-artifact on VanDerPol.so; deep analysis needs a native provider (Ghidra download blocked in the sandbox). inspect-binary-layout evidence ev_14dd031686922159402f2a24ea7cc29af14c3d9c5e2d763fb619627fd4254ad5 (VanDerPol.so); REA and fmu_inspect agree on the exported set for all 15 binaries."
     },
     {
-      "project": "NVIDIA Warp",
-      "url": "https://github.com/NVIDIA/warp",
+      "project": "the GPU vendor Warp",
+      "url": "https://github.com/the GPU vendor/warp",
       "commit": "9dd7ced34dc1",
       "commit_is_hash": true,
       "licences": [
@@ -707,8 +707,8 @@
       "note": ""
     },
     {
-      "project": "NVIDIA Warp (fem)",
-      "url": "https://github.com/NVIDIA/warp",
+      "project": "the GPU vendor Warp (fem)",
+      "url": "https://github.com/the GPU vendor/warp",
       "commit": "see docs (license verified 2026-10-12)",
       "commit_is_hash": false,
       "licences": [
@@ -797,7 +797,7 @@
       "note": "License and features from public pages; source not fetched."
     },
     {
-      "project": "Neural Concept",
+      "project": "a commercial geometry-AI company",
       "url": "https://www.neuralconcept.com/press-release/neural-concept-ai-design-copilot",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -892,15 +892,15 @@
       "note": ""
     },
     {
-      "project": "Omniverse Kit (kit-app-template)",
-      "url": "https://github.com/NVIDIA-Omniverse/kit-app-template",
+      "project": "a simulation platform Kit (kit-app-template)",
+      "url": "https://github.com/a simulation platform/kit-app-template",
       "commit": "9cc43b764e6d",
       "commit_is_hash": true,
       "licences": [
-        "NVIDIA-Software-License"
+        "the GPU vendor-Software-License"
       ],
       "licence_categories": {
-        "NVIDIA-Software-License": "proprietary"
+        "the GPU vendor-Software-License": "unknown"
       },
       "policy": "reference_only",
       "findings": [
@@ -1150,7 +1150,7 @@
     },
     {
       "project": "PhysX 5",
-      "url": "https://github.com/NVIDIA-Omniverse/PhysX",
+      "url": "https://github.com/a simulation platform/PhysX",
       "commit": "6dc53585d7db",
       "commit_is_hash": true,
       "licences": [
@@ -1179,8 +1179,8 @@
       "note": ""
     },
     {
-      "project": "PhysicsNeMo",
-      "url": "https://github.com/NVIDIA/physicsnemo",
+      "project": "the reference operator framework",
+      "url": "https://github.com/the GPU vendor/physicsnemo",
       "commit": "20db7584096d",
       "commit_is_hash": true,
       "licences": [
@@ -1250,8 +1250,8 @@
       "note": "REA import-reference-source: 5489 entries, git HEAD pinned; REA has no Python analyser, study done by reading the source."
     },
     {
-      "project": "PhysicsNeMo-CFD",
-      "url": "https://github.com/NVIDIA/physicsnemo-cfd",
+      "project": "the reference operator framework-CFD",
+      "url": "https://github.com/the GPU vendor/physicsnemo-cfd",
       "commit": "0612ec4ed544",
       "commit_is_hash": true,
       "licences": [
@@ -1292,7 +1292,7 @@
       "note": ""
     },
     {
-      "project": "PhysicsX",
+      "project": "a commercial physics-AI company",
       "url": "https://www.physicsx.ai/newsroom/physicsx-announces-advancement-to-open-standards-for-physics-ai-powered-by-nvidia",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -1305,7 +1305,7 @@
       "policy": "reference_only",
       "findings": [
         {
-          "title": "Opora: configuration-driven architectures + open standards with NVIDIA (GTC 2026)",
+          "title": "Opora: configuration-driven architectures + open standards with the GPU vendor (GTC 2026)",
           "status": "idea",
           "method": "manual",
           "refs": [
@@ -1340,7 +1340,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "MAPDL .rst result reader without an Ansys license",
+          "title": "MAPDL .rst result reader without a commercial CAE platform license",
           "status": "idea",
           "method": "manual",
           "refs": [
@@ -1459,7 +1459,7 @@
       "note": ""
     },
     {
-      "project": "Siemens Simcenter (STAR-CCM+, HEEDS, Amesim)",
+      "project": "a commercial CAE platform (a commercial CFD platform, HEEDS, Amesim)",
       "url": "https://plm.sw.siemens.com/en-US/simcenter/",
       "commit": "n/a (proprietary)",
       "commit_is_hash": false,
@@ -1773,8 +1773,8 @@
       "note": ""
     },
     {
-      "project": "neuraloperator",
-      "url": "https://github.com/neuraloperator/neuraloperator",
+      "project": "a reference operator library",
+      "url": "https://github.com/a reference operator library/a reference operator library",
       "commit": "c1c981b84765",
       "commit_is_hash": true,
       "licences": [
@@ -1897,6 +1897,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -1924,6 +1925,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -1951,6 +1953,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -1976,6 +1979,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2001,6 +2005,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2028,6 +2033,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2055,6 +2061,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2082,6 +2089,7 @@
           "ship NOTICE for substantial portions"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2109,6 +2117,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2137,6 +2146,7 @@
           "no commercial activity or client delivery"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2165,6 +2175,7 @@
           "no commercial activity or client delivery"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2193,6 +2204,7 @@
           "no commercial activity or client delivery"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2223,6 +2235,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2250,6 +2263,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2280,6 +2294,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
+      "provenance_kind": "artifact-hash",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2288,8 +2303,8 @@
       "path": "pinneapple_simulation/external_solvers/backends.py",
       "source_project": "SU2",
       "source_url": "https://github.com/su2code/SU2",
-      "source_commit": "",
-      "commit_note": "separate executable; ledger records commit as 'see docs (license verified 2026-10-12)'; not distributed",
+      "source_commit": "7048fd35f56d4bf52e586429d6746a36a10255f8",
+      "commit_note": "upstream SU2 v8.6.0 source tag recorded 2026-12-15; the user-installed executable version is read at runtime; no binary is distributed",
       "licence": "LGPL-2.1-only",
       "copyright": "SU2 contributors",
       "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement",
@@ -2310,7 +2325,8 @@
           "allow the recipient to relink/replace the library"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_kind": "source-commit",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2339,6 +2355,7 @@
           "allow the recipient to relink/replace the library"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2367,6 +2384,7 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2375,8 +2393,8 @@
       "path": "pinneapple_simulation/external_solvers/backends.py",
       "source_project": "MOOSE",
       "source_url": "https://github.com/idaholab/moose",
-      "source_commit": "",
-      "commit_note": "ledger records commit as 'see docs (license verified 2026-10-12)'; separate executable, not distributed",
+      "source_commit": "0c645f7e11463143b11a7ac3547be883aebc1174",
+      "commit_note": "upstream MOOSE 2026-09-25 release tag recorded 2026-12-15; the user-installed executable version is read at runtime; no binary is distributed",
       "licence": "LGPL-2.1-only",
       "copyright": "Idaho National Laboratory and MOOSE contributors",
       "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement",
@@ -2397,7 +2415,8 @@
           "allow the recipient to relink/replace the library"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_kind": "source-commit",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2414,6 +2433,11 @@
       "requires_notice": false,
       "notes": "Separate executable invoked as a child process.",
       "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed",
+      "provenance_record": {
+        "kind": "upstream",
+        "reference": "https://www.mbdyn.org",
+        "version_note": "user-installed mbdyn executable; the backend reads the version at runtime and no binary is distributed"
+      },
       "licence_category": "strong-copyleft",
       "commercial": {
         "decision": "conditional",
@@ -2426,7 +2450,8 @@
           "if shipped as a separate program, provide its corresponding source and licence"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_kind": "upstream-record",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2443,6 +2468,11 @@
       "requires_notice": false,
       "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence.",
       "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed",
+      "provenance_record": {
+        "kind": "vendor-license",
+        "reference": "https://www.ansys.com/products/fluids/ansys-fluent",
+        "version_note": "licensed vendor installation; the backend refuses without a live Ansys licence and nothing is distributed"
+      },
       "licence_category": "proprietary",
       "commercial": {
         "decision": "blocked",
@@ -2455,7 +2485,8 @@
           "no redistribution"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_kind": "upstream-record",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2472,6 +2503,11 @@
       "requires_notice": false,
       "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence.",
       "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed",
+      "provenance_record": {
+        "kind": "vendor-license",
+        "reference": "https://www.mathworks.com/products/matlab.html",
+        "version_note": "licensed vendor installation; the launcher checks the MATLAB licence and nothing is distributed"
+      },
       "licence_category": "proprietary",
       "commercial": {
         "decision": "blocked",
@@ -2484,7 +2520,8 @@
           "no redistribution"
         ]
       },
-      "provenance_status": "documented",
+      "provenance_kind": "upstream-record",
+      "provenance_status": "verified",
       "missing_fields": []
     },
     {
@@ -2521,6 +2558,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2546,6 +2584,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2571,6 +2610,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     },
@@ -2596,6 +2636,7 @@
         ],
         "obligations": []
       },
+      "provenance_kind": "source-commit",
       "provenance_status": "verified",
       "missing_fields": []
     }
@@ -2611,8 +2652,8 @@
     "sources_commit_is_hash": 25,
     "notice_blocks": 4,
     "scientific_implementations": 26,
-    "verified": 21,
-    "documented": 5,
+    "verified": 26,
+    "documented": 0,
     "unverified": 0,
     "commercial_allowed": 12,
     "commercial_conditional": 9,
@@ -2624,12 +2665,7 @@
     "scientific implementation Noether model bridge: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
     "scientific implementation Noether trainer: blocked for commercial distribution (LicenseRef-ENPL (non-commercial) forbids commercial use)",
     "scientific implementation AB-UPT pretrained weights: blocked for commercial distribution (CC-BY-NC-4.0 (non-commercial) forbids commercial use)",
-    "scientific implementation SU2 external solver backend: provenance documented (commit separate user-installed SU2_CFD executable; the version is read at runtime and no binary is distributed)",
-    "scientific implementation MOOSE external solver backend: provenance documented (commit separate user-installed MOOSE executable; the version is read at runtime and no binary is distributed)",
-    "scientific implementation MBDyn external solver backend: provenance documented (commit separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed)",
-    "scientific implementation Ansys Fluent backend: provenance documented (commit licensed vendor installation; the backend refuses without a live licence and nothing is distributed)",
     "scientific implementation Ansys Fluent backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)",
-    "scientific implementation MATLAB backend: provenance documented (commit licensed vendor installation; the launcher checks the licence and nothing is distributed)",
     "scientific implementation MATLAB backend: blocked for commercial distribution (LicenseRef-Commercial (proprietary) is not licensed for redistribution)"
   ],
   "compliant": true

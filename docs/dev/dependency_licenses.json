@@ -89,9 +89,27 @@
    "licence": "MIT",
    "version": "0.162.4"
   },
+  "fenics-dolfinx": {
+   "evidence": "https://github.com/FEniCS/dolfinx/blob/main/COPYING.LESSER",
+   "licence": "LGPL-3.0-or-later",
+   "source": "upstream-license",
+   "version": "0.10.0"
+  },
+  "fmpy": {
+   "evidence": "https://github.com/CATIA-Systems/FMPy/blob/master/LICENSE.txt",
+   "licence": "BSD-2-Clause",
+   "source": "upstream-license",
+   "version": "0.3.32"
+  },
   "galpy": {
    "licence": "BSD License",
    "version": "1.12.1"
+  },
+  "genesis-world": {
+   "evidence": "https://github.com/Genesis-Embodied-AI/Genesis/blob/main/LICENSE",
+   "licence": "Apache-2.0",
+   "source": "upstream-license",
+   "version": "1.6.0"
   },
   "gmsh": {
    "licence": "GNU General Public License v2 or later (GPLv2+)",
@@ -346,6 +364,12 @@
    "licence": "Apache Software License",
    "version": "2.34.2"
   },
+  "rerun-sdk": {
+   "evidence": "https://github.com/rerun-io/rerun/blob/main/LICENSE-APACHE",
+   "licence": "Apache-2.0 OR MIT",
+   "source": "upstream-license",
+   "version": "0.46.1"
+  },
   "ruff": {
    "licence": "MIT",
    "version": "0.17.4"
@@ -475,11 +499,6 @@
  },
  "recorded": "2026-12-15",
  "schema": "pinneapple.supply_chain/1",
- "unobserved": [
-  "fenics-dolfinx",
-  "fmpy",
-  "genesis-world",
-  "rerun-sdk"
- ],
+ "unobserved": [],
  "unreadable": {}
 }

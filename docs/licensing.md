@@ -106,7 +106,10 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `emmiai-noether` | LicenseRef-ENPL |
 | `fast-simplification` | MIT |
 | `fastapi` | MIT |
+| `fenics-dolfinx` | LGPL-3.0-or-later |
+| `fmpy` | BSD-2-Clause |
 | `galpy` | BSD License |
+| `genesis-world` | Apache-2.0 |
 | `gmsh` | GNU General Public License v2 or later (GPLv2+) |
 | `h5py` | BSD-3-Clause |
 | `httpx` | BSD License |
@@ -163,6 +166,7 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `pyyaml` | MIT License |
 | `reportlab` | BSD License |
 | `requests` | Apache Software License |
+| `rerun-sdk` | Apache-2.0 OR MIT |
 | `ruff` | MIT |
 | `safetensors` | Apache Software License |
 | `scikit-learn` | BSD-3-Clause |
@@ -192,8 +196,6 @@ that the licence gets named by hand, and an extra stays named in the table inste
 | `xgboost` | Apache-2.0 |
 | `yt` | BSD-3-Clause |
 | `zarr` | MIT |
-
-Not observed yet, because no recording environment has had them installed, so their licence was not read rather than assumed: `fenics-dolfinx`, `fmpy`, `genesis-world`, `rerun-sdk`. Run `python scripts/licensing/supply_chain.py --record` where they are installed.
 <!-- dependency-licences:end -->
 
 ### Why the five that are not in the table are not in it

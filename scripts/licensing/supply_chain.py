@@ -60,6 +60,18 @@ MARK_BEGIN = "<!-- dependency-licences:start -->"
 MARK_END = "<!-- dependency-licences:end -->"
 COPYLEFT_HEADING = "## Dependencies accepted with a copyleft licence"
 UNOBSERVED = "not installed in the recording environment, so its metadata was never read"
+#: dependencies that are not on PyPI (or whose PyPI metadata names no licence), read from the upstream
+#: licence file instead. The evidence URL is part of the record, so a reader can re-check it.
+DOCUMENTED = {
+    "fmpy": {"licence": "BSD-2-Clause", "version": "0.3.32", "source": "upstream-license",
+             "evidence": "https://github.com/CATIA-Systems/FMPy/blob/master/LICENSE.txt"},
+    "genesis-world": {"licence": "Apache-2.0", "version": "1.6.0", "source": "upstream-license",
+                      "evidence": "https://github.com/Genesis-Embodied-AI/Genesis/blob/main/LICENSE"},
+    "rerun-sdk": {"licence": "Apache-2.0 OR MIT", "version": "0.46.1", "source": "upstream-license",
+                  "evidence": "https://github.com/rerun-io/rerun/blob/main/LICENSE-APACHE"},
+    "fenics-dolfinx": {"licence": "LGPL-3.0-or-later", "version": "0.10.0", "source": "upstream-license",
+                       "evidence": "https://github.com/FEniCS/dolfinx/blob/main/COPYING.LESSER"},
+}
 
 
 # ---------------------------------------------------------------- what the tree declares
@@ -251,6 +263,9 @@ def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = F
                 continue                                      # observed by an earlier recording environment
             if name in previous_unreadable:
                 unreadable[name] = previous_unreadable[name]
+                continue
+            if name in DOCUMENTED:
+                packages[name] = dict(DOCUMENTED[name])
                 continue
             if pypi:
                 entry = pypi_record(name)

@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.remediation/1",
-  "generated_at": "2026-12-15T15:52:07+00:00",
+  "generated_at": "2026-12-15T16:52:43+00:00",
   "profile": "pinneapple-commercial",
   "profile_version": "1.0",
   "components": {
@@ -98,8 +98,6 @@
       "all": {
         "verdict": "blocked",
         "reasons": [
-          "fmpy: review",
-          "genesis-world: review",
           "emmiai-noether: blocked"
         ],
         "dependencies": [
@@ -225,15 +223,15 @@
           },
           {
             "name": "fmpy",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "BSD-2-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
           },
           {
             "name": "genesis-world",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
           },
           {
             "name": "emmiai-noether",
@@ -660,16 +658,16 @@
         ]
       },
       "fenics": {
-        "verdict": "review",
+        "verdict": "conditional",
         "reasons": [
-          "fenics-dolfinx: review"
+          "fenics-dolfinx: conditional"
         ],
         "dependencies": [
           {
             "name": "fenics-dolfinx",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "LGPL-3.0-or-later",
+            "category": "weak-copyleft",
+            "verdict": "conditional"
           },
           {
             "name": "mpi4py",
@@ -770,16 +768,14 @@
         ]
       },
       "fmi": {
-        "verdict": "review",
-        "reasons": [
-          "fmpy: review"
-        ],
+        "verdict": "allowed",
+        "reasons": [],
         "dependencies": [
           {
             "name": "fmpy",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "BSD-2-Clause",
+            "category": "permissive",
+            "verdict": "allowed"
           },
           {
             "name": "pythonfmu",
@@ -790,16 +786,14 @@
         ]
       },
       "genesis": {
-        "verdict": "review",
-        "reasons": [
-          "genesis-world: review"
-        ],
+        "verdict": "allowed",
+        "reasons": [],
         "dependencies": [
           {
             "name": "genesis-world",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "Apache-2.0",
+            "category": "permissive",
+            "verdict": "allowed"
           }
         ]
       },
@@ -1462,15 +1456,14 @@
       "viz3d": {
         "verdict": "blocked",
         "reasons": [
-          "rerun-sdk: review",
           "trame: blocked"
         ],
         "dependencies": [
           {
             "name": "rerun-sdk",
-            "licence": "",
-            "category": "unobserved",
-            "verdict": "review"
+            "licence": "Apache-2.0 OR MIT",
+            "category": "permissive",
+            "verdict": "allowed"
           },
           {
             "name": "plotly",
@@ -1588,6 +1581,8 @@
       "finetune",
       "fitmesh",
       "flow",
+      "fmi",
+      "genesis",
       "geom",
       "geom_simplify",
       "hub",
@@ -1627,17 +1622,14 @@
     ],
     "conditional": [
       "digital_twin",
+      "fenics",
       "geometry",
       "gmsh",
       "jaxfluids",
       "postgres",
       "twin"
     ],
-    "review": [
-      "fenics",
-      "fmi",
-      "genesis"
-    ],
+    "review": [],
     "blocked": [
       "all",
       "ml",
@@ -1747,7 +1739,7 @@
       "evidence": [
         "blocked components: emmiai-noether, ab-upt-weights, ansys-fluent, matlab, research-data-and-models",
         "conditional components: gmsh, jaxfluids, asyncua, opencascade-occt, openfoam, calculix",
-        "commercial-ready extras: 52; conditional 6; review 3; blocked 4"
+        "commercial-ready extras: 54; conditional 7; review 0; blocked 4"
       ]
     },
     {

@@ -11,14 +11,25 @@ import importlib
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
-    from pinneapple_simulation.multiphysics import CASES, COUPLINGS, CoupledCase, Coupling
-__all__ = ["Coupling", "CoupledCase", "COUPLINGS", "CASES"]
+    from pinneapple_simulation.multiphysics import (
+        CASES,
+        COUPLINGS,
+        Component,
+        CoupledCase,
+        Coupling,
+        Port,
+        System,
+    )
+__all__ = ["Coupling", "CoupledCase", "COUPLINGS", "CASES", "Port", "Component", "System"]
 
 _EXPORTS = {
     "Coupling": ("pinneapple_simulation.multiphysics", "Coupling"),
     "CoupledCase": ("pinneapple_simulation.multiphysics", "CoupledCase"),
     "COUPLINGS": ("pinneapple_simulation.multiphysics", "COUPLINGS"),
     "CASES": ("pinneapple_simulation.multiphysics", "CASES"),
+    "Port": ("pinneapple_simulation.multiphysics", "Port"),
+    "Component": ("pinneapple_simulation.multiphysics", "Component"),
+    "System": ("pinneapple_simulation.multiphysics", "System"),
 }
 
 

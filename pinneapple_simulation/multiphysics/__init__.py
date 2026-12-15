@@ -11,6 +11,7 @@ anything runs::
     problem.participants()          # ("flow", "conduction"), ready for the coupling core above
 """
 from .cases import CASES, CoupledCase, bimetal_strip, conjugate_channel, joule_wire
+from .components import DIRECTIONS, Component, Connection, Port, PortMismatch, System
 from .coupling import (
            CouplingNotConverged,
            Participant,
@@ -48,6 +49,8 @@ __all__ = ["CASES", "CoupledCase", "CouplingNotConverged", "Participant", "bimet
            "one_way", "recommend_strategy", "require_converged", "residual_table",
            # the conservative interface transfer
            "MEASURES", "Transfer", "check", "transfer_1d", "transfer_2d",
+           # components that compose through typed ports, each with its own evidence (#program 27)
+           "DIRECTIONS", "Connection", "Component", "Port", "PortMismatch", "System",
            # the declarative schema (#2137)
            "COUPLINGS", "EQUATIONS", "FIELDS", "SCHEMA", "Coupling", "Domain", "Equation", "Material",
            "MultiphysicsProblem", "Observable", "SchemaError", "UnsupportedCoupling", "example",

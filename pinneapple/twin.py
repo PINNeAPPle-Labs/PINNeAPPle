@@ -16,12 +16,14 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
     from pinneapple_systems.digital_twin import Alert, AnomalyMonitor, DigitalTwin
-__all__ = ["DigitalTwin", "AnomalyMonitor", "Alert"]
+    from pinneapple_systems.digital_twin.api import Twin
+__all__ = ["DigitalTwin", "AnomalyMonitor", "Alert", "Twin"]
 
 _EXPORTS = {
     "DigitalTwin": ("pinneapple_systems.digital_twin", "DigitalTwin"),
     "AnomalyMonitor": ("pinneapple_systems.digital_twin", "AnomalyMonitor"),
     "Alert": ("pinneapple_systems.digital_twin", "Alert"),
+    "Twin": ("pinneapple_systems.digital_twin.api", "Twin"),
 }
 
 

@@ -32,7 +32,9 @@ def _points(path):
 
 def test_a_two_dimensional_domain_gives_a_picture_and_a_vtu_of_the_same_numbers(tmp_path):
     written = render_field(Model(), {"x": (0.0, 1.0), "y": (0.0, 1.0)}, out=str(tmp_path / "square"), n=1024)
-    assert set(written) == {"image", "vtu"}
+    # the two forms of the same numbers, plus the kind and per-field range the caller reports
+    assert {"image", "vtu"} <= set(written)
+    assert set(written) == {"image", "vtu", "kind", "n_points", "range"}
     root, piece = _points(written["vtu"])
     assert root.get("type") == "UnstructuredGrid"
     n = int(piece.get("NumberOfPoints"))

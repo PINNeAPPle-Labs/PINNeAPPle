@@ -261,3 +261,21 @@ def test_a_balancer_can_weight_the_initial_condition_apart_from_the_boundary():
     balanced = Balancer(strategy="fixed", names=["bc", "ic"], weights={"bc": 1.0, "ic": 10.0})
     total = balanced(terms)
     assert float(total) == pytest.approx(2.5 + 10.0 * 2.5)
+
+
+@pytest.mark.parametrize("strategy", ["fixed", "lr_annealing", "gradnorm", "softadapt", "relobralo"])
+def test_the_weights_in_force_can_be_read_back_for_every_strategy(strategy):
+    """``current_weights`` is a property on every scheduler, and reading it as a method raised for all of them."""
+    import torch
+
+    from pinneapple_core.loss import Balancer
+
+    net = torch.nn.Linear(2, 1)
+    names = ["pde", "bc"]
+    balancer = Balancer(strategy=strategy, names=names, model=net)
+    terms = {"pde": torch.tensor(1.0, requires_grad=True), "bc": torch.tensor(2.0, requires_grad=True)}
+    balancer(terms, step=0)
+
+    weights = balancer.weights
+    assert set(weights) == set(names)
+    assert all(isinstance(w, float) for w in weights.values())

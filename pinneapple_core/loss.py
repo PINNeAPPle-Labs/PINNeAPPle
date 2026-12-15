@@ -296,11 +296,18 @@ class Balancer:
 
     @property
     def weights(self) -> dict[str, float]:
-        """The weights applied at the last call (the starting weights before any call)."""
+        """The weights applied at the last call (the starting weights before any call).
+
+        Every scheduler in ``pinneapple_neural.trainer.loss_balancer`` exposes ``current_weights`` as a property,
+        so calling it raised ``TypeError: 'dict' object is not callable`` for every strategy, and the recorded
+        weights of a run could not be read back at all. Both forms are accepted here because an external
+        scheduler may still write it as a method.
+        """
         if self._sched is not None:
-            current = {k: float(v) for k, v in self._sched.current_weights().items()}
-            if current:  # some strategies expose no weight dict
-                return current
+            current = getattr(self._sched, "current_weights", None)
+            current = current() if callable(current) else current
+            if current:
+                return {str(k): float(v) for k, v in dict(current).items()}
         return dict(self._last)
 
     def history(self) -> dict[str, list[float]]:

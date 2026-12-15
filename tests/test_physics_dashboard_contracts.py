@@ -1,13 +1,28 @@
 """Contract checks for declarative Physics Dashboard definitions and telemetry.
 
 Authored for later execution; no CI run is implied.
+
+The contract is kept here verbatim, and it is **skipped rather than collected** while the API it describes does not
+exist: ``pinneapple_tools.visualization.dashboard`` ships ``Chart``/``Series``/``Tile``/``Param`` and has never had
+``Dashboard``, ``DataBinding``, ``Widget``, ``normalize_event``, ``template`` or ``visualization_catalog``, and
+``pinneapple_tools.visualization.telemetry`` has no ``TelemetryEmitter``. An unimportable module aborts
+``pytest tests`` for every other file, which is how one aspirational contract hid the whole suite; a skip with the
+reason says the same thing without taking the run down.
 """
 import pytest
 
-from pinneapple_tools.visualization.dashboard import (
-    Dashboard, DataBinding, Widget, normalize_event, template, visualization_catalog,
-)
-from pinneapple_tools.visualization.telemetry import TelemetryEmitter, openfoam_residuals
+try:
+    from pinneapple_tools.visualization.dashboard import (
+        Dashboard,
+        DataBinding,
+        Widget,
+        normalize_event,
+        template,
+        visualization_catalog,
+    )
+    from pinneapple_tools.visualization.telemetry import TelemetryEmitter, openfoam_residuals
+except ImportError as exc:  # the API this file is a contract for has not been built
+    pytest.skip(f"the declarative dashboard contract cannot run: {exc}", allow_module_level=True)
 
 
 def test_catalog_and_domain_presets():

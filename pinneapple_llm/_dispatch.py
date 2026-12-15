@@ -12,7 +12,7 @@ disk" is something a caller chooses, not something that happens to them.
 from __future__ import annotations
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 _PROVIDERS = ("anthropic", "openai", "openai_compatible", "ollama")
 
@@ -21,8 +21,8 @@ def call_llm(
     prompt: str,
     *,
     provider: str = "anthropic",
-    model: Optional[str] = None,
-    api_key: Optional[str] = None,
+    model: str | None = None,
+    api_key: str | None = None,
     system: str = "",
     json_mode: bool = False,
     json_schema: dict[str, Any] | None = None,
@@ -36,8 +36,9 @@ def call_llm(
     """Dispatch a single prompt to whichever provider is requested and
     return the raw text response. See individual provider modules for
     what ``**provider_kwargs`` accepts (``host``/``port``/``timeout`` for
-    ``"ollama"``; ``base_url`` for ``"openai"`` / ``"openai_compatible"``, i.e. any server speaking the OpenAI
-    chat API: vLLM, LM Studio, llama.cpp, a user-hosted model).
+    ``"ollama"``; ``base_url`` for ``"openai"`` / ``"openai_compatible"`` (any server speaking the OpenAI
+    chat API: vLLM, LM Studio, llama.cpp, a user-hosted model) and for ``"anthropic"`` (any endpoint speaking the
+    Anthropic Messages API, such as a gateway; ``ANTHROPIC_BASE_URL`` is honoured by the SDK when none is given).
     Set ``json_mode`` for a JSON object. Pass ``json_schema`` for structured output
     with Ollama or an OpenAI-compatible model. Token and temperature overrides
     are optional.
@@ -51,7 +52,11 @@ def call_llm(
             raise ValueError("json_schema is supported by Ollama and OpenAI-compatible models.")
         import anthropic
 
-        client = anthropic.Anthropic(api_key=api_key)
+        # base_url reaches any endpoint that speaks the Anthropic Messages API -- a gateway in front of Claude
+        # (``https://api.infinitemodel.app``), a proxy, or a self-hosted compatible server. Without it the SDK's
+        # own default (and the ANTHROPIC_BASE_URL environment variable) applies, unchanged.
+        kwargs = {"base_url": base_url} if base_url else {}
+        client = anthropic.Anthropic(api_key=api_key, **kwargs)
         system_prompt = system or "You are a helpful assistant."
         if json_mode:
             generation_options["tools"] = [{
@@ -70,13 +75,16 @@ def call_llm(
         )
         response = "".join(block.text for block in msg.content if hasattr(block, "text"))
         if json_mode:
-            tool_input = next(
-                (block.input for block in msg.content
-                 if getattr(block, "type", None) == "tool_use" and block.name == "return_json"),
-                None,
-            )
+            # a long object can come back as more than one call to the returning tool -- the merge is lossless when
+            # the pieces carry different keys, which is what a model splitting "parameters" from "components" gives
+            pieces = [block.input for block in msg.content
+                      if getattr(block, "type", None) == "tool_use" and block.name == "return_json"
+                      and isinstance(block.input, dict)]
+            merged: dict[str, Any] = {}
+            for piece in pieces:
+                merged.update(piece)
             try:
-                result = tool_input if tool_input is not None else json.loads(response)
+                result = merged if merged else json.loads(response)
             except ValueError as exc:
                 raise ValueError("Anthropic did not return a valid JSON object.") from exc
             if not isinstance(result, dict):

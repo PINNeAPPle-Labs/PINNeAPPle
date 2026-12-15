@@ -47,23 +47,23 @@ import logging
 import queue
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 
-from .state import Observation, SystemState
 from .io.sensors import SensorRegistry
 from .io.stream import BaseStream
 from .monitoring.anomaly import AnomalyMonitor, ZScoreDetector
+from .state import Observation, SystemState
 
 logger = logging.getLogger(__name__)
 
 # Optional torch import for model inference
 try:
     import torch
-    import torch.nn as nn
+    import torch.nn as nn  # noqa: F401 - the probe that decides _TORCH_AVAILABLE
     _TORCH_AVAILABLE = True
 except ImportError:
     _TORCH_AVAILABLE = False
@@ -202,7 +202,7 @@ class DigitalTwin:
         dimension equals len(field_names).  This is a sensible starting point;
         replace with a custom filter for production use.
         """
-        from .assimilation.kalman import ExtendedKalmanFilter, EnsembleKalmanFilter
+        from .assimilation.kalman import EnsembleKalmanFilter, ExtendedKalmanFilter
 
         n = len(self.field_names)
         if n == 0:
@@ -341,6 +341,15 @@ class DigitalTwin:
     # ------------------------------------------------------------------
     # Observation processing
     # ------------------------------------------------------------------
+
+    def feed(self, observation: Observation) -> None:
+        """Process one observation now, outside the streaming loop.
+
+        The loop is how a deployed twin is driven -- a stream fills the queue and the thread drains it -- but a
+        caller that already has the reading (a replay, a test, an operator entering a value) has no reason to
+        publish it to a queue to have it read back. This is the same path the loop takes, called directly.
+        """
+        self._process_observation(observation)
 
     def _process_observation(self, obs: Observation) -> None:
         """Calibrate and process one incoming observation."""
@@ -598,7 +607,7 @@ class DigitalTwin:
         try:
             import pandas as pd
         except ImportError:
-            raise ImportError("pandas required: pip install pandas")
+            raise ImportError("pandas required: pip install pandas") from None
 
         rows = []
         for snap in self.state.history:

@@ -19,7 +19,14 @@ if TYPE_CHECKING:  # the names are resolved lazily below; this is what they are
         PipeSpec,
         PressureProfile,
     )
-__all__ = ["PipeSpec", "HeatExchangerSpec", "PressureProfile", "GasState", "OutOfEnvelopeError"]
+    from pinneapple_systems.process_components.catalog import (
+        CATALOG,
+        ComponentEvidence,
+        EngineeringComponent,
+        Geometry,
+    )
+__all__ = ["PipeSpec", "HeatExchangerSpec", "PressureProfile", "GasState", "OutOfEnvelopeError",
+           "EngineeringComponent", "Geometry", "ComponentEvidence", "CATALOG"]
 
 _EXPORTS = {
     "PipeSpec": ("pinneapple_systems.process_components", "PipeSpec"),
@@ -27,6 +34,11 @@ _EXPORTS = {
     "PressureProfile": ("pinneapple_systems.process_components", "PressureProfile"),
     "GasState": ("pinneapple_systems.process_components", "GasState"),
     "OutOfEnvelopeError": ("pinneapple_systems.process_components", "OutOfEnvelopeError"),
+    # the bundle: geometry, parameters, equations, ports and compatible solvers on one object
+    "EngineeringComponent": ("pinneapple_systems.process_components.catalog", "EngineeringComponent"),
+    "Geometry": ("pinneapple_systems.process_components.catalog", "Geometry"),
+    "ComponentEvidence": ("pinneapple_systems.process_components.catalog", "ComponentEvidence"),
+    "CATALOG": ("pinneapple_systems.process_components.catalog", "CATALOG"),
 }
 
 

@@ -52,6 +52,20 @@ try:
 except Exception:
     FFTSolver = None  # type: ignore
 
+# Every discretisation family in one table -- FEM/FVM/FDM/BEM/SPH/LBM/spectral/meshless, ODE/DAE, eigenvalue and
+# symbolic -- with the entry point that backs it and the status the catalogue records for it. A family with no
+# implementation is declared absent there rather than left to be assumed from the list above.
+from .families import (
+    Family,
+    FamilyAbsent,
+    FamilyUnknown,
+    describe,
+    families,
+    family,
+    summary,
+    table,
+)
+
 # Convenience: solver registry instance
 registry = SolverRegistry
 
@@ -62,4 +76,6 @@ __all__ = [
     "FFTSolver",
     "registry",
     "STATUSES", "Cancelled", "Control", "Outcome", "TimedOut", "Token", "run",
+    # the family table and its catalogue status
+    "Family", "FamilyAbsent", "FamilyUnknown", "families", "family", "describe", "table", "summary",
 ]

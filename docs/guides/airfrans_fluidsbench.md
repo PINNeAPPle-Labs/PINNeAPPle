@@ -384,6 +384,55 @@ drag 4.65, velocity 4.40, wall pressure 1.81, pressure 1.41, profile 0.65, lift 
 linear past the cap, so crossing 20 % is worth **0.5 points** — reaching 10 % would be worth 5, and the leader's 1.22 %
 worth 9.4. Nothing in this campaign came near, and the families that tried are the seven listed above.
 
+## The boundary operator: the campaign's second architecture
+
+Every entry at the top of the AirfRANS board builds its prediction from the body's boundary — a panel method, a
+boundary-element operator, or an operator fed the inviscid panel solution. `operator.BoundaryOperator` gives this
+pipeline that structure:
+
+    u(x) = u_pot(x) + Σ_j σ_j·K_source(x, j) + Σ_j γ_j·K_vortex(x, j) + δ(x)
+
+`u_pot` is the case's own panel solution, the two kernels are the closed-form constant-strength source and vortex
+influence coefficients re-derived in torch (so `σ` and `γ` receive gradients), the per-panel strengths come from a small
+pre-norm transformer over the contour's segments, and `δ` is a point-wise correction trunk. The near-wall velocity is
+composed exactly as in `WallAwareNet` — `U = A(d)·U_outer + (1 − A(d))·s·d` — so no slip holds to the last digit and the
+read-out slope is the first derivative the evaluator reconstructs. `OperatorSpec` / `train_operator` /
+`predict_operator` fit it on whole cases (the strengths are per case, so a batch that mixed two cases would average two
+different boundaries into one sheet) and write the same four native arrays the coordinate path writes.
+
+Five measurements set its defaults, all taken on the release:
+
+- **The panel solution alone is not a prediction.** On 40 cases it scores velocity 48.2 %, pressure 30.2 % and surface
+  Cp 134.5 % relative L2 — an inviscid field has no boundary layer and no wake. It is an input, and the operator is
+  wrong to start from it as though it were an answer.
+- **A wall node must be queried off the sheet.** The induced velocity of a panel *on* itself is two-valued, and rounding
+  decides which side is picked: 10⁻⁶ chords along the surface normal takes surface Cp from 1.385 to 0.537 on one case and
+  from 1.481 to 0.634 on another. `panel_prior(..., wall_clearance=…)` does that displacement, and `case_inputs` does the
+  same for the kernel.
+- **The Kutta closure does not work on this release**, measured rather than assumed: with `kutta=True` the whole field
+  goes to 234 % velocity and 1 227 % surface Cp, because the sections have a finite-thickness trailing edge. The
+  thin-airfoil circulation stays.
+- **The prior is worth caching.** It is 0.15 s of every 0.46 s of a training step, and it does not change between epochs:
+  `write_priors` writes one `<case>_prior.npy` per case (1 000 cases in 1 782 s, 0 failures) and the sample then reads
+  rows out of a memory map.
+- **A step at 32 768 points costs 0.16 s and a step at 8 192 costs 0.065 s**, so the larger sample is 30 % cheaper per
+  point on the same device. The budget, not the architecture, is what the campaign is short of: 90 steps of an earlier
+  build reached 30 % velocity error, and the board starts at 12 %.
+
+The wall shear is still the metric that decides the split, and the operator's slope read-out can be supervised directly:
+`OperatorSpec(wall_store=…, slope_weight=…)` adds the scored wall truth (`write_wall_store`) to the loss, as a squared
+error on `s` divided by the case's own median slope — the same median floor the coordinate campaign arrived at after
+measuring five reductions.
+
+## What the `dec2026-v1` release changed in the workflow
+
+- The support release moved: the November install is refused with `installed native support changed`, so
+  `scripts/airfrans.py fetch-support --destination <new dir>` has to run against the new tag (1.4 GB, verified on
+  install).
+- `entry.json` may not carry an unknown key — the empty `submitted_at` this pipeline used to write is now an error.
+- The benchmark CLI reads its subcommand positionally, so `OfficialToolchain` must put it on the command line; it used to
+  pass it only as the step's name, which made argparse read the entry path as the subcommand.
+
 ## What the campaign guarantees, and what it does not
 
 - The package is written and validated by the benchmark's own tooling; the campaign only drives it.
@@ -395,6 +444,8 @@ worth 9.4. Nothing in this campaign came near, and the families that tried are t
 
 ## Related
 
+- [`fluidsbench_leaderboard_map.md`](fluidsbench_leaderboard_map.md) — the `dec2026-v1` board these entries are ranked on:
+  263 entries over 28 splits, the composites behind the score, and what the leaders run.
 - [`fluidsbench_datasets.md`](fluidsbench_datasets.md) — what each of the other open FluidsBench datasets costs, and
   what this machine can carry.
 - [`fluidsbench.md`](fluidsbench.md) — the adapter: the contract, the support chain, the reductions, the trust decision.

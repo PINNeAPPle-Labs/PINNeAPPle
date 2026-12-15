@@ -719,6 +719,32 @@
   "returned": "dict",
   "seconds": 0.03
  },
+ "pinneapple_design.generative.engine:requirements_prompt": {
+  "code_hash": "169e974a15a437bc",
+  "inputs": {
+   "requirements": "a pipe 200 mm long, 60 mm outside diameter, 50 mm inside diameter"
+  },
+  "ok": true,
+  "recorded": "2026-12-14",
+  "returned": "str",
+  "seconds": 59.07
+ },
+ "pinneapple_design.generative.engine:system_prompt": {
+  "code_hash": "1da97f4f4356641f",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-14",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_design.generative.ir:vocabulary_prompt": {
+  "code_hash": "41b63113ed723dba",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2026-12-14",
+  "returned": "str",
+  "seconds": 0.0
+ },
  "pinneapple_design.geometry.bodies:ahmed_body": {
   "code_hash": "168cec0a2860cf01",
   "inputs": {},

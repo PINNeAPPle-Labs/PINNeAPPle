@@ -145,6 +145,7 @@ cadquery/OCCT boundary.
 | evidence | path |
 |---|---|
 | policy | `docs/compliance/POLICY.md` |
+| legal decisions and Gmsh ADR | `docs/compliance/LEGAL_DECISIONS.md`, `docs/adr/ADR-0001-gmsh-license-boundary.md` |
 | inventory | `docs/compliance/inventory.json` |
 | scan method + triage | `docs/compliance/SCAN.md`, `license_scan.json`, `scan_triage.json` |
 | provenance | `docs/compliance/provenance_registry.json`, `scientific_implementations.json` |
@@ -154,6 +155,7 @@ cadquery/OCCT boundary.
 | exceptions | `docs/compliance/exceptions.json` (empty) |
 | ecosystem audit | `docs/compliance/audit/ecosystem_audit.json`, `ECOSYSTEM_AUDIT.md` |
 | gate and release commands | `scripts/compliance/`, `Makefile` (`make compliance*`), `.github/workflows/compliance.yml` |
+| ecosystem SBOMs | `scripts/compliance/repo_sbom.py`; Studio and VeriPhysics under their `docs/compliance/sbom/` |
 | Veriphysics gate | `veriphysics/orchestrator/license_gate.py`, `tests/test_license_gate*.py`, `docs/LICENSE_PROVENANCE_GATE.md` |
 
 ## 5. Open items and the ressalva
@@ -170,8 +172,9 @@ These are **not** closed by this pass, and each one blocks a commercial distribu
 4. **Studio / Engineering API**: the branch removes the `mesh` extra and the Gmsh wheel from every image, sets
    `PINNEAPPLE_GMSH_BACKEND=cli`, removes the undeclared `resdata` chain from the resolved environment, and
    regenerates both SBOMs (0 refused, 6 review, 0 GPL). It must be merged before the main checkout shows the same.
-5. **This branch's records are not merged yet.** The core's `PINNeAPPle` checkout shows "no committed SBOM" and
-   the Veriphysics and Studio main branches still show the pre-branch state until the branches merge.
+5. **Merge state.** VeriPhysics PR #28 is merged. The core PR #3608 and the Studio PR #1188 are open and
+   mergeable; this branch's records do not reach the main checkouts until they are merged. The two remaining
+   high-risk verdicts in the ecosystem audit are exactly those two pre-merge checkouts.
 6. **Repository licences and the SaaS directory.** The 23 checkouts now have a licence file (Apache-2.0 for the
    library/domain packages, ISC/MIT where the metadata already said so, proprietary for products, apps, sites and
    SaaS); the SaaS directory is its own repository under a proprietary licence. The remaining gap is tooling and

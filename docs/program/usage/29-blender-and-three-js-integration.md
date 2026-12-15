@@ -166,9 +166,16 @@ README.md
 
 Open the folder with *Open Project* and pick `PINNeAPPle/Import field scene`: the mesh arrives, `field.json` paints
 the vertex colours through the same colormap the report and the Blender render use, the material is created beside the
-assets and the scene view frames the result. The `.cs` compiles only inside a Unity install, so it is **not run by
-this repository's tests** — the export half is (`tests/test_studio_unity.py`), and the test holds the script to the
-file names and payload keys it reads rather than to a compile this machine cannot do.
+assets and the scene view frames the result.
+
+The `.cs` is **not run** by this repository's tests, and on this machine it cannot be: the editor is installed
+(Unity 6000.0.85f2 and 6000.6.8f1 under `/Applications/Unity/Hub/Editor`) but not activated, and a batch run stops
+with `No valid Unity Editor license found. Please activate your license.` What the suite does check, in
+`tests/test_unity_csharp_compiles.py`, is that the exporter writes a C# file Roslyn accepts: it compiles the generated
+`PINNeAPPleImporter.cs` against `tests/data/unity/UnityStubs.cs`, stand-ins written from the importer's own call
+sites. That catches what a generator actually gets wrong — a brace that lost its doubling in the template, a name
+that drifted from the payload, an argument list that no longer lines up. It does not prove the Unity API matches, and
+it does not prove the import runs. `tests/test_studio_unity.py` covers the export half on its own.
 
 ## Where it lives
 

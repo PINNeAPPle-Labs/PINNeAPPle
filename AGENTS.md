@@ -297,6 +297,12 @@ assert status["S2"]["status"] == "validated"   # linear finite elements: compare
 | `pinneapple_futures/` | speculative physics: what-if engine, epistemic schema, plausibility framework and the Lab's demonstrators (built on `pinneapple_science`) |
 | `tests/`, `examples/`, `notebooks/colab/`, `docs/` | tests, runnable scripts, Colab notebooks, documentation (mkdocs) |
 
+The table above is the shortlist a reader needs in the first five minutes, not the
+inventory: all forty-eight packages, grouped in nine folders by what they do, are on the
+[module map](docs/architecture/module_map.md). That map is the canonical one — the
+README prints the same tree and `tests/test_module_map.py` fails if the two disagree, so
+add a package there, not in a second list.
+
 ## Apps from PINNeAPPle-apps and PINNeAPPle-arena
 
 | App | Folder | What it does | Library APIs it uses |

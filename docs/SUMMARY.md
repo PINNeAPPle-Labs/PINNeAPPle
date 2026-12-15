@@ -4,6 +4,7 @@
 * [Why PINNeAPPle?](why.md)
 * [Architecture](architecture/system_overview.md)
   * [Execution Model](architecture/execution_model.md)
+  * [Module map](architecture/module_map.md)
   * [Package Layers](architecture/package_layers.md)
   * [Public namespace](architecture/public_namespace.md)
   * [The seven planes](architecture/seven_planes.md)

@@ -1,5 +1,9 @@
 # Package Layers
 
+This file answers *which package does which stage*. For *where a package lives among the others* -- the nine folders
+a reader meets first -- see [Module map](module_map.md); the two views are complements, and neither replaces the
+other: a package can sit in a layer and be filed with its neighbours.
+
 This is the verified mapping from pipeline stage to package, replacing an
 earlier stub whose "Solver" row was inaccurate (it pointed at
 `pinneapple_simulation.numerical_solvers`, which is a classical-solver

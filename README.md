@@ -321,7 +321,9 @@ ERA5 comes from the public WeatherBench2 bucket, no account needed. To finish tr
 ## Module map
 
 Nine folders, each holding several modules, so the tree says what belongs with what before it says how many
-packages there are. `pp` advertises 45 names (see
+packages there are. The same tree, with the rules behind the grouping, is
+[docs/architecture/module_map.md](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/architecture/module_map.md),
+and a test keeps the two copies identical. `pp` advertises 45 names (see
 [Public namespace](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/architecture/public_namespace.md));
 every namespace below is reachable as `pp.<alias>` and through `pp.advanced.<alias>`, which are the same objects.
 

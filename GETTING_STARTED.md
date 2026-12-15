@@ -117,6 +117,13 @@ burgers_1d
 `pp.info()` also lists which optional dependency is missing and the exact `pip install`
 line for each — that is where to start when an import fails.
 
+The list it prints is flat because the import path is flat, but the forty-eight packages
+are grouped in nine folders by what they do — problems and physics, models and training,
+simulation and design, trust and verification, data, visualisation, the ways in, running
+and operating, platform. The [module map](docs/architecture/module_map.md) is that
+grouping, and `pp.advanced.<alias>` reaches every package from the top level whatever
+folder it appears in.
+
 ---
 
 ## 02 — Solve and compare
@@ -712,7 +719,7 @@ same data, same budget, same seed, ranked by held-out error. SIREN wins by a fac
 | A working script for a technique | [`templates/`](templates/) — 35 templates (causal training, DDP, HardBC, transfer learning, UQ, export, serving, RANS, 3-D, JAX ...) |
 | A technique applied end to end | [`examples/`](examples/) — grouped by area (`arena_pipelines`, `numerical_solvers`, `data_pipeline`, `validation`, `use_cases`, ...) |
 | A pre-trained model or dataset | `pp.zoo.list()`, `pp.zoo.load(name).predict(...)`, `pp.datasets.list()` |
-| The design of the library | [`docs/core_concepts/`](docs/core_concepts/) and [`docs/architecture/package_layers.md`](docs/architecture/package_layers.md) |
+| The design of the library | [`docs/core_concepts/`](docs/core_concepts/), the [module map](docs/architecture/module_map.md) (which package is where) and [`docs/architecture/package_layers.md`](docs/architecture/package_layers.md) (who may import whom) |
 | A classical solver instead of a network | `pinneapple_simulation.numerical_solvers` — FDM, FEM, FVM, spectral, LBM, SPH, X-TFC, plus OpenFOAM / FEniCS / CalculiX bridges |
 | Operator learning instead of pointwise | `deeponet`, `fno`, `mesh_graph_net`, `uno`, `pino` in `pp.list_models()` |
 | To know which methods are actually validated | `pinneapple_catalog.methods.validated_methods()`, [`docs/dev/CATALOGO_METODOS.md`](docs/dev/CATALOGO_METODOS.md) |

@@ -156,6 +156,34 @@ def _paragraph(body: str) -> str:
     return ""
 
 
+def module_map() -> dict:
+    """The nine folders, read from the canonical map so the guide cannot show a different library.
+
+    ``docs/architecture/module_map.md`` holds the tree; ``tests/test_module_map.py`` keeps it identical to the one on
+    the repository's front page. The guide embeds that tree in the README and, for the PDF, the same folders as a
+    table -- the box-drawing characters are not in the fonts a PDF can rely on.
+    """
+    text = (ROOT / "docs" / "architecture" / "module_map.md").read_text(encoding="utf-8")
+    opening = text.index("```")
+    closing = text.index("```", opening + 3)
+    tree = text[opening + 3: closing].strip("\n")
+    groups: dict[str, list[str]] = {}
+    current = None
+    for line in tree.splitlines():
+        top = re.match(r"^[├└]── (.+?)\s*$", line)
+        if top:
+            current = top.group(1)
+            groups[current] = []
+            continue
+        child = re.match(r"^[│ ]*[├└]── (pinneapple_[a-z0-9_]+)", line)
+        if child and current:
+            groups[current].append(child.group(1))
+    return {"tree": tree, "groups": groups}
+
+
+_LAYOUT = module_map()
+
+
 def write_readme(phases: list[dict]) -> Path:
     """``docs/program/usage/README.md`` — the guide itself, built from the template files so it cannot go stale."""
     executable = sum(1 for phase in phases for block in phase["blocks"] if not block["needs"])
@@ -183,6 +211,20 @@ def write_readme(phases: list[dict]) -> Path:
         "",
         "A block that declares software — OpenFOAM, FEniCSx, CalculiX, Blender, a GPU — is marked with",
         "`<!-- requires: … -->` above itself and is reported as not run rather than as a pass.",
+        "",
+        "## How the library is laid out",
+        "",
+        "The 48 packages, in nine folders: the same tree the repository's front page shows and",
+        "`docs/architecture/module_map.md` holds, with the rules behind the grouping. A module's folder is where a",
+        "reader looks first; the import path does not change, and `pp.advanced.<alias>` reaches every one of them",
+        "from the top-level package.",
+        "",
+        "```",
+        _LAYOUT["tree"],
+        "```",
+        "",
+        "`pinneapple_models`, `pinneapple_solvers` and `pinneapple_train` are compatibility aliases of the modules",
+        "above. Each use case below ends with **Where it lives**, which gives the module and the file its code is in.",
         "",
         "## Contents",
         "",
@@ -262,6 +304,24 @@ def render(phases: list[dict], out: Path) -> Path:
         + [[phase["id"], phase["title"], markdown_to_markup(phase["summary"])] for phase in phases],
         caption=f"The {len(phases)} use cases",
         col_widths_cm=[1.1, 5.2, 9.7],
+    )
+
+    paper.section("How the library is laid out")
+    paper.p(
+        "The forty-eight packages, in nine folders. The folder is where a reader looks first; the import path does not "
+        "change, and <b>pp.advanced.&lt;alias&gt;</b> reaches every one of them from the top-level package. The full "
+        "tree, with the rules behind the grouping, is <b>docs/architecture/module_map.md</b>.",
+    )
+    paper.table(
+        [["Folder", "Modules"]]
+        + [[name, ", ".join(module.replace("pinneapple_", "") for module in modules)]
+           for name, modules in _LAYOUT["groups"].items()],
+        caption="Nine folders, none of them holding a single module",
+        col_widths_cm=[5.0, 11.0],
+    )
+    paper.p(
+        "<b>pinneapple_models</b>, <b>pinneapple_solvers</b> and <b>pinneapple_train</b> are compatibility aliases of "
+        "modules in this table, not packages of their own.",
     )
 
     for phase in phases:

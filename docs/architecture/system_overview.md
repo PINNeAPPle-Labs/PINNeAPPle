@@ -26,7 +26,9 @@ training policy.
 
 See [Package Layers](package_layers.md) for the full mapping, including the
 packages that sit *around* this core pipeline (classical solvers, UQ,
-transfer/meta-learning, digital twins, design optimization, and more).
+transfer/meta-learning, digital twins, design optimization, and more), and
+[Module map](module_map.md) for all 48 packages in the nine folders the
+README shows on its front page.
 
 ## A thin top-level convenience layer
 

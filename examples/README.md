@@ -1,5 +1,7 @@
 # Pinneapple Examples
 
+**First time here?** Start with the [walkthrough and its ten downloadable scripts](../docs/program/walkthrough/README.md), then explore [templates](../templates/README.md) or the [notebooks](../notebooks/README.md).
+
 Run from repo root, e.g.
 
 ```bash

@@ -1,6 +1,8 @@
 # 12 — Unified Surrogate API
 
-One door onto 107 registered architectures: **build, train, predict, evaluate, save, load, export**. Before any of them
+One door onto every registered architecture — 108 of them once `pinneapple` has been imported, 107 in the neural
+registry alone, because `ts_fno` is registered by a module the facade pulls in: **build, train, predict, evaluate,
+save, load, export**. Before any of them
 comes the question that must be settled first — *can this model take my data?* — and the answer is a refusal with the
 reason rather than a reshape that would answer a different question. Use this when you have data and want a surrogate,
 and you do not want to learn each family's own convention to get one.
@@ -69,11 +71,11 @@ print(probe_verbs("dmd")["verbs"])     # a projection: fitted, not descended
 print(verbs_audit()["reached"])        # every verb, counted over the whole registry
 ```
 
-**What to expect.** `99 of 107 build and answer`, then `optional_dependency 8 — an optional package is not installed
+**What to expect.** `100 of 108 build and answer`, then `optional_dependency 8 — an optional package is not installed
 here — BLOCKED, not a defect` and nothing else. The eight are the wrappers of the imported operator framework: the
 upstream distribution is published for Python ≥ 3.12 and this interpreter is 3.11, so they are blocked on a version,
 not on a defect. `verbs_audit()["reached"]` reads
-`{'build': 107, 'train': 95, 'predict': 99, 'evaluate': 99, 'save': 107, 'load': 99, 'export': 56}` — plus 4 refusals
+`{'build': 108, 'train': 96, 'predict': 100, 'evaluate': 100, 'save': 108, 'load': 100, 'export': 61}` — plus 4 refusals
 of `train` (a filter has nothing to train) and 47 of `export` (a representation that is not a tensor cannot be traced).
 
 ## Where it lives

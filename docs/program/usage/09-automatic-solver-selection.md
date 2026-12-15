@@ -24,19 +24,20 @@ for note in choice.notes:
 **What to expect.**
 
 ```
-{'openfoam': True, 'calculix': False, 'su2': False, 'elmer': False, 'gmsh': True, 'dolfinx': False, 'fenics': True, 'pinn': True, 'numerical_solvers': True}
+{'openfoam': True, 'calculix': True, 'su2': True, 'elmer': False, 'gmsh': True, 'dolfinx': False, 'fenics': True, 'pinn': True, 'numerical_solvers': True}
 ok fem ('fem', 'fdm', 'pinn') (('fem', 'validated'), ('fdm', 'validated'))
 spec.pde.kind='poisson' (dim=2) matches fem's documented scope (fem.py FEMSolver docstring: 'poi
 note: spectral (FFT-based) also covers periodic-BC Poisson problems but is never auto-recommended here
 note: recorded evidence — fem: validated (S2)
-note: absent on this machine: calculix, dolfinx, elmer, su2
+note: absent on this machine: dolfinx, elmer
 ```
 
 `available()` asks each backend's own probe — `ccx_executable()` for CalculiX, `foam.command()` for OpenFOAM,
-`find_binary()` for SU2 and Elmer — so the answer is the one the runner will act on: a `ccx` installed in
-`~/ccx-env` (or named by `PINNEAPPLE_CCX`) is `True` here because `run_ccx` executes it, and an OpenFOAM that has to
-be sourced before `simpleFoam` is on `PATH` is `True` for the same reason. The `calculix: False` above is a machine
-with no `ccx` anywhere the library looks, not one whose binary happens to be off `PATH`. The importable packages
+`find_binary()` for SU2 and Elmer — so the answer is the one the runner will act on, not what happens to be on
+`PATH`. That is why `calculix` and `su2` read `True` above on a machine where the older path-only probe read
+`False`: `ccx` is installed outside `PATH`, in `~/ccx-env`, and `SU2_CFD` in `~/su2/bin`, which are exactly the
+places `run_ccx` and the SU2 runner look. The families that do read `False` are the ones absent from everywhere the
+library looks. The importable packages
 (`gmsh`, `dolfinx`, `fenics`) are still answered by an import. `candidates` begins with the choice; `evidence`
 carries the catalogue status of each candidate; and `notes` keeps the orchestrator's own caveat (the spectral
 families are never auto-recommended because a `ProblemSpec` cannot say whether the boundary conditions are

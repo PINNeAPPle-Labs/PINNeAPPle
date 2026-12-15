@@ -4,7 +4,7 @@ A usage guide for the whole library: one case per page, the code that uses it, t
 where the code lives. Every Python block here was **executed** before it was written down — the checker in
 `scripts/program/usage_check.py` runs all of them and fails when the code moves and the documentation does not.
 
-44 use cases · 75 blocks run on this machine · none declares software this machine does not have
+44 use cases · 77 blocks run on this machine · none declares software this machine does not have
 
 The templates are the source: one file per phase in this directory. This README and the PDF are both built
 from them, so an edit to a template reaches all three.
@@ -593,7 +593,7 @@ print(cold_choice.chosen, "->", hot_choice.chosen, hot_choice.candidates)
 print(dict(hot_choice.excluded)["fdm3d"])
 ```
 
-**What to expect.** ``` {'openfoam': True, 'calculix': False, 'su2': False, 'elmer': False, 'gmsh': True, 'dolfinx': False, 'fenics': True, 'pinn': True, 'numerical_solvers': True} ok fem ('fem', 'fdm', 'pinn') (('fem', 'validated'), ('fdm', 'validated')) spec.pde.kind='poisson' (dim=2) matches fem's documented scope (fem.py FEMSolver docstring: 'poi note: spectral (FFT-based) also covers periodic-BC Poisson problems but is never auto-recommended here note: recorded evidence — fem: validated (S2) note: absent on this machine: calculix, dolfinx, elmer, su2 ```
+**What to expect.** ``` {'openfoam': True, 'calculix': True, 'su2': True, 'elmer': False, 'gmsh': True, 'dolfinx': False, 'fenics': True, 'pinn': True, 'numerical_solvers': True} ok fem ('fem', 'fdm', 'pinn') (('fem', 'validated'), ('fdm', 'validated')) spec.pde.kind='poisson' (dim=2) matches fem's documented scope (fem.py FEMSolver docstring: 'poi note: spectral (FFT-based) also covers periodic-BC Poisson problems but is never auto-recommended here note: recorded evidence — fem: validated (S2) note: absent on this machine: dolfinx, elmer ```
 
 **Where it lives**
 
@@ -771,7 +771,7 @@ print(run.budget["planned"]["doe"], run.budget["spent"]["wall_s"] > 0.0, run.sta
 
 **What it answers.** One doorway to 107 architectures: build, train, predict, evaluate, save, load, export.
 
-One door onto 107 registered architectures: **build, train, predict, evaluate, save, load, export**. Before any of them comes the question that must be settled first — *can this model take my data?* — and the answer is a refusal with the reason rather than a reshape that would answer a different question. Use this when you have data and want a surrogate, and you do not want to learn each family's own convention to get one.
+One door onto every registered architecture — 108 of them once `pinneapple` has been imported, 107 in the neural registry alone, because `ts_fno` is registered by a module the facade pulls in: **build, train, predict, evaluate, save, load, export**. Before any of them comes the question that must be settled first — *can this model take my data?* — and the answer is a refusal with the reason rather than a reshape that would answer a different question. Use this when you have data and want a surrogate, and you do not want to learn each family's own convention to get one.
 
 ```python
 import tempfile
@@ -1207,6 +1207,23 @@ except UnsafeArtifact as refusal:
     print("refused:", str(refusal)[:75])
 ```
 
+```python
+import torch
+
+from pinneapple_veriphysics.external_model import Field, ModelSchema, verify_external_model
+
+torch.manual_seed(0)
+model = torch.nn.Sequential(torch.nn.Linear(2, 8), torch.nn.Tanh(), torch.nn.Linear(8, 1))
+schema = ModelSchema(
+    inputs=(Field("u", bounds=(-1.0, 1.0)), Field("v", bounds=(-1.0, 1.0))),
+    outputs=(Field("q", unit="Pa", bounds=(-10.0, 10.0)),),
+)
+report = verify_external_model(model, schema)
+print(report.status, f"coverage {report.coverage:.0%} ({len(report.ran)} of {len(report.results)} checks ran)")
+for row in report.results:
+    print(f"  {row.status:<7} {row.name:<22} {row.message[:70]}")
+```
+
 **What to expect.** `callable | finite differences | pass`, then four `pass` rows (output shape, finite outputs, determinism, units) and two `not run` ones that are the honest answer rather than a defect: the gradient check has no second derivative source to compare against when the adapter declares finite differences, and the stateful protocol check has no state to follow. Then `analytic | pass` for the torch adapter, whose Jacobian came from autograd and was compared with central differences — and `[[[1.0, 2.0]], [[1.0, 2.0]], [[1.0, 2.0]]]` for the black-box Jacobian, which is the correct gradient of `u + 2v` obtained by differencing. A torch model whose analytic Jacobian is replaced by zeros fails that check; the claim is tested, not trusted. Frameworks that run in float32 (keras, jax) are probed at step `1e-3`, because the default `1e-6` is below float32 resolution and fails spuriously.
 
 **Where it lives**
@@ -1254,6 +1271,54 @@ model = lambda X: 128.0 * 0.9 * 0.01 * X[:, 1] / (np.pi * X[:, 0] ** 4)
 result = propagate(model, nominal=[0.05, 2.0], tolerances=[0.001, 0.02], n=4000, seed=0)
 print(f"dp {result.mean[0]:.0f} Pa +- {result.std[0]:.1f} Pa over {result.n} samples")
 print({f"{level:.0f}%": round(float(value[0]), 1) for level, value in result.percentiles.items()})
+```
+
+```python
+import numpy as np
+import torch
+from torch import nn
+
+from pinneapple_analysis.uncertainty.external import MissingIngredient, external_uq
+
+
+class Net(nn.Module):                      # two hidden layers and dropout, no library base class
+    def __init__(self) -> None:
+        super().__init__()
+        self.fc1, self.fc2, self.fc3 = nn.Linear(3, 16), nn.Linear(16, 16), nn.Linear(16, 1)
+        self.drop = nn.Dropout(0.2)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.fc3(self.drop(torch.tanh(self.fc2(torch.tanh(self.fc1(x))))))
+
+
+def truth(X: np.ndarray) -> np.ndarray:
+    return np.sin(X[:, :1]) + 0.5 * X[:, 1:2] ** 2
+
+
+rng = np.random.default_rng(0)
+X_train, X_cal = rng.uniform(-1.0, 1.0, (200, 3)), rng.uniform(-1.0, 1.0, (200, 3))
+y_train, y_cal = (truth(X) + rng.normal(0.0, 0.15, (200, 1)) for X in (X_train, X_cal))
+
+net = Net()
+opt = torch.optim.Adam(net.parameters(), lr=0.02)
+Xt, yt = torch.as_tensor(X_train, dtype=torch.float32), torch.as_tensor(y_train, dtype=torch.float32)
+for _ in range(300):                       # the training the package never sees -- only the weights arrive
+    opt.zero_grad()
+    torch.mean((net(Xt) - yt) ** 2).backward()
+    opt.step()
+net.eval()
+
+uq = external_uq(net, method="conformal", X_cal=X_cal, y_cal=y_cal, level=0.9)
+out = uq.predict(X_cal)
+print(out.value.shape, out.std.shape, round(float(np.mean(out.std)), 4))
+report = uq.assess(X_cal, y_cal)
+print(report.coverage["nominal"], report.coverage["empirical"], round(report.coverage["lower_bound"], 3))
+print(report.verdict["status"], "|", report.verdict["reasons"][0])
+
+try:
+    external_uq(net, method="conformal", level=0.9)
+except MissingIngredient as refusal:
+    print("refused:", str(refusal)[:88])
 ```
 
 **What to expect.** `15 methods, 15 available here: none missing`, then the three labels with their methods — `aleatoric` gets `aleatoric_head`, `conformal`, `quantile`; `epistemic` gets `ensemble`, `gp`, `mc_dropout`; `total` takes the remaining nine. Availability is resolved with `importlib` at call time, so a method whose optional dependency is absent is reported unavailable with the reason instead of being declared. Then `12.4  mm ± 0.3  mm (aleatoric: the spread of the data itself; more data does not remove it)`, the refusal `combining aleatoric, epistemic estimates in quadrature assumes they ar…`, and — with the assumption stated — a `total` estimate of `12.4  mm ± 0.583…  mm` (the quadrature sum of 0.3 and 0.5).

@@ -56,10 +56,14 @@ gate ran and every gate that ran passed. The second bundle is the honest refusal
 than one per attempt: no licence, no citation or url, no input hash for a bundle declared to come from a file. A
 `provenance` gate that passed on that bundle would be worse than no gate.
 
-One thing the digest is not: `PhysicsDataBundle.digest()` hashes the canonical manifest, and the manifest carries
-`provenance.created_at`, so two identical bundles built a second apart have different digests. It is a *mutation*
-detector — `verify()` recomputes it against the one stored in the manifest and reports the arrays whose shape, dtype
-or bytes no longer match — not a content address for the same data built twice.
+What the digest is: `PhysicsDataBundle.digest()` hashes the canonical manifest *of the content* — the arrays with
+their dtype, shape and bytes in sorted key order, the schema version, the geometry identity, the mesh, the physics,
+the fields, the checks, and of the provenance the source, the licence and the inputs with their hashes. `created_at`
+is the one thing left out, on purpose: hashing the moment of writing gave the same dataset two addresses depending on
+the second it was written, which is the opposite of a content address. Measured: two bundles of the same arrays built
+a second apart digest the same and compare equal, and a bundle whose licence differs does not. `verify()` recomputes
+the digest against the one stored in the manifest and reports the arrays whose shape, dtype or bytes no longer match,
+so the address is a content address and a mutation detector at once.
 
 The format table is a measurement, and the geometry identity is what keeps a split from leaking:
 

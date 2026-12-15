@@ -84,6 +84,37 @@ weights_only=False`. The unknown suffix is refused too: `.pkl is not a model for
 .pth, .ckpt): an unknown artifact is not a safe one`. A file over the size cap is refused before it is opened, and
 `from_onnx_file` runs `onnx.checker` on the graph before any inference session exists.
 
+## A model with no dataset and no record behind it
+
+The adapter above still assumes someone can describe the model's *files*. The common case is harder: a
+`torch.nn.Module` trained elsewhere, no dataset, no case, no record — only a forward pass. That is enough.
+
+```python
+import torch
+
+from pinneapple_veriphysics.external_model import Field, ModelSchema, verify_external_model
+
+torch.manual_seed(0)
+model = torch.nn.Sequential(torch.nn.Linear(2, 8), torch.nn.Tanh(), torch.nn.Linear(8, 1))
+schema = ModelSchema(
+    inputs=(Field("u", bounds=(-1.0, 1.0)), Field("v", bounds=(-1.0, 1.0))),
+    outputs=(Field("q", unit="Pa", bounds=(-10.0, 10.0)),),
+)
+report = verify_external_model(model, schema)
+print(report.status, f"coverage {report.coverage:.0%} ({len(report.ran)} of {len(report.results)} checks ran)")
+for row in report.results:
+    print(f"  {row.status:<7} {row.name:<22} {row.message[:70]}")
+```
+
+**What to expect.** `pass coverage 60% (6 of 10 checks produced a verdict)`, then one row per check: shape, dtype
+and device, finiteness, the output bounds the caller declared, sensitivity to each declared input. The four rows that
+do not run say what would produce them — a physical residuum needs the caller to supply the equation and its
+criterion, and an undeclared unit makes the dimensional checks `NOT RUN` rather than assumed.
+
+`NOT RUN` lowers the coverage and never raises the status: a check that did not run is missing evidence, not a pass.
+The sensitivity row is the one that catches a wiring bug rather than an accuracy problem — put `v` on a zero weight
+and the row reads `[FAIL] sensitivity to every declared input: 0 — a dead input is a wiring bug`.
+
 ## Where it lives
 
 - `pinneapple_veriphysics/model_adapter.py` — `ModelContract`, `PhysicsModel`, the seven `from_*` constructors,

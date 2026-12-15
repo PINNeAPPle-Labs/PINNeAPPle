@@ -509,7 +509,7 @@
         {
           "criterion": "train/predict/save/load/evaluate/export reachable through one interface for every registered architecture",
           "verified": false,
-          "evidence": ""
+          "evidence": "pinneapple_neural/surrogate_interface.py::audit / probe / probe_verbs / verbs_audit, measured 2026-12-11 over the 107 registered architectures: build 107, save 107, predict 99, evaluate 99, load 99 (the 8 noether_* are BLOCKED: emmiai-noether 2026.4.0 requires Python >= 3.12 and this interpreter is 3.11), train 95 + 4 refusals (the four Kalman/EnKF filters have no parameter and no fit: train raises NothingToTrain), export 56 + 47 refusals (a representation that is not a tensor cannot be traced; the interface refuses it by contract). Still false for 4: export of hamiltonian_nn and symplectic_ode_net (torch cannot trace a forward that differentiates itself: 'unexpected sym_eq') and of pinnsformer_paper and transolver_lite (trace check: the graph differs across two calls). Tests: tests/test_surrogate_interface.py::test_the_audit_reaches_every_architecture_it_does_not_report_as_blocked, ::test_probe_verbs_reaches_all_six_on_a_sample_of_every_family, ::test_the_two_refusals_are_the_contract_ones_and_not_a_gap"
         },
         {
           "criterion": "An architecture incompatible with the input representation is refused, not silently transformed",
@@ -523,21 +523,28 @@
         }
       ],
       "remaining": [
-        "audit() measures 47 of 107 reachable: 8 optional_dependency (BLOCKED, not a defect), 18 constructor, 18 input_shape, 11 other, 1 needs_fit and 4 state_estimator. The four filters (Kalman, EKF, UKF, EnKF) are now classified for what they are -- they estimate the state of a physical model they are given, so they belong to the twin API and no generic build can invent f, h, Q and R",
-        "The 18 constructor cases need an object or an argument no build can invent (a backbone, a projector, an operator), and the 18 input_shape cases read a batch convention the generic point/grid batch does not produce; each is named in audit()['by_category'] with the reason it failed",
-        "The interface is a floor, not a ceiling: families with their own trainer (PINN residual, ROM projection) keep it"
+        "reachable through the interface: 99 of 107 answer, the other 8 are the noether_* wrappers, BLOCKED on emmiai-noether (PyPI 2026.4.0, requires Python >= 3.12; this interpreter is 3.11)",
+        "train is refused with NothingToTrain for the 4 filters (kalman_filter, extended_kalman_filter, unscented_kalman_filter, ensemble_kalman_filter): they have no parameter and no fit, and filter the data instead",
+        "export is refused by contract for 47 architectures whose representation is not a tensor (sequences, graphs, functions); 56 export and trace, 4 do not: hamiltonian_nn and symplectic_ode_net (the tracer cannot see through a forward that differentiates itself) and pinnsformer_paper and transolver_lite (the traced graph differs across invocations, so a written file would be unchecked)",
+        "the interface is a floor, not a ceiling: families with their own trainer (PINN residual, ROM projection) keep it"
       ],
       "blockers": [],
-      "next_actions": [],
+      "next_actions": [
+        "the criterion reads 'for every registered architecture'; with export meaningless without a tensor input and train meaningless without a parameter, either it is reworded to 'reachable, or refused with the contract that refuses it', or the 4 tracing limits are closed"
+      ],
       "new_functionality": [
         "pp.training: the training loop and its policy under the name a user types",
         "pinneapple_neural.surrogate_interface: Representation + compatible/alternatives + Surrogate with the six verbs (build, train, predict, evaluate, save, load, export), refusing a representation the model cannot take instead of reshaping the input",
         "audit(): the claim measured architecture by architecture (36 of 107 build and answer a synthetic batch of their declared kind; 8 blocked on an uninstalled optional dependency; 39 need a constructor the registry does not standardise)",
-        "SIZES_BY_MODEL and the enriched synthetic batches: the generic build now supplies the constructor sizes a family requires (horizon, seq_len, state_dim, dim_q, obs_dim, r, n_steps, grid, node_dim/pos_dim per model), which took audit()['reachable'] from 36 to 47 of 107 with no architecture lost"
+        "SIZES_BY_MODEL and the enriched synthetic batches: the generic build now supplies the constructor sizes a family requires (horizon, seq_len, state_dim, dim_q, obs_dim, r, n_steps, grid, node_dim/pos_dim per model), which took audit()['reachable'] from 36 to 47 of 107 with no architecture lost",
+        "verbs_audit()/probe_verbs(): the six verbs measured per architecture, one call each — build, train (one Adam step against a zero target, or the model's own fit), predict, evaluate, save, load (the loaded model must answer the same batch) and export; a verb the interface refuses is reported as refused, not as a failure",
+        "restore_state()/recover_fitted_state() in pinneapple_neural.architectures.base: a fitted estimator (POD, DMD, HAVOK, SINDy, VAR, ROMHybrid, OperatorInference, the reservoir family) saves its tensors as placeholders and grows them when fitted, so load_state_dict refused its own checkpoint; the checkpoint now records whether the model was fitted, the tensors are assigned by name and the loaded model is required to answer",
+        "as_tensor() reads x_hat (autoencoders) and predicted (latent predictive) and a per-subdomain list, not only y",
+        "Surrogate.predict(batch dict), train() falling back to the model's own fit for projections and solved estimators, and NothingToTrain for a model that has neither"
       ],
       "tests": {
-        "executed": 30,
-        "passed": 30,
+        "executed": 38,
+        "passed": 38,
         "failed": 0,
         "skipped": 0
       }

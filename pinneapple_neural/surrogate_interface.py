@@ -54,6 +54,14 @@ class IncompatibleRepresentation(TypeError):
     """The model cannot take this data, and reshaping the data would answer a different question."""
 
 
+class NothingToTrain(TypeError):
+    """The model has nothing a training step could move: no parameter and no ``fit``.
+
+    A Kalman filter is the case this exists for — it filters the data it is given, and calling that training would be
+    a word with no operation behind it.
+    """
+
+
 @dataclass(frozen=True)
 class Representation:
     """What the data is, in the terms the capability table is written in."""
@@ -166,10 +174,15 @@ class Surrogate:
     ) -> list[float]:
         """Fit on an iterable of batch dicts, returning the mean loss per epoch.
 
-        The loop is deliberately plain: Adam over ``model.parameters()``, the batch through
-        ``forward_batch``, the loss against ``batch['y']`` unless ``loss_fn`` is given. A family with a
-        richer objective (a physics residual, a projection, a teacher) has its own trainer and should use
-        it; what this guarantees is that every architecture can be driven at all, the same way.
+        The loop is deliberately plain: Adam over ``model.parameters()``, the batch through the model's own forward,
+        the loss against ``batch['y']`` unless ``loss_fn`` is given. A family with a richer objective (a physics
+        residual, a projection, a teacher) has its own trainer and should use it; what this guarantees is that every
+        architecture can be driven at all, the same way.
+
+        A model whose parameters are *solved* rather than descended — a projection (POD, DMD, SINDy), a random-feature
+        learner (ELM, ESN), an ARIMA — is trained by calling its own ``fit``, and this returns an **empty** history,
+        because reporting a number per epoch for a step that has no epochs would be inventing one. A model with
+        neither a parameter nor a ``fit`` — a Kalman filter — is refused with that reason instead.
         """
         import torch
 
@@ -187,28 +200,57 @@ class Surrogate:
                     )
                 return torch.nn.functional.mse_loss(out, target)
 
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=lr)
+        if _fits_only(self.model):
+            for batch in rows:
+                _call(self.model, batch, "fit")
+            return []
+        try:
+            optimizer = torch.optim.Adam(self.model.parameters(), lr=lr)
+        except ValueError:
+            return self._fit_instead(rows, "the model has no trainable parameters")
         history: list[float] = []
         self.model.train()
         for _ in range(int(epochs)):
             total = 0.0
             for batch in rows:
                 optimizer.zero_grad(set_to_none=True)
-                out = self._as_tensor(self.model.forward_batch(batch))
+                out = self._as_tensor(_call(self.model, batch))
                 loss = loss_fn(out, batch)
+                if not loss.requires_grad:
+                    return self._fit_instead(rows, "the loss does not depend on a trainable parameter")
                 loss.backward()
                 optimizer.step()
                 total += float(loss.detach())
             history.append(total / len(rows))
         return history
 
+    def _fit_instead(self, rows: list[Any], why: str) -> list[float]:
+        """Train a model whose parameters are *computed* rather than descended, by calling its own ``fit``.
+
+        An ARIMA, an ELM, an ESN, a Koopman operator: the matrix that makes them work is solved from the data, so
+        gradient descent has nothing to move. ``fit`` is the step that produces it, and the history is empty because
+        there are no epochs to report — returning a number per epoch would be inventing a curve.
+        """
+        if not callable(getattr(self.model, "fit", None)):
+            raise NothingToTrain(
+                f"{self.name} cannot be trained: {why}, and it has no fit() either. A filter is not fitted and not "
+                "descended; it filters the data it is given."
+            )
+        for batch in rows:
+            _call(self.model, batch, "fit")
+        return []
+
     def predict(self, *args: Any, **kwargs: Any) -> Any:
         """A tensor, with the graph intact.
 
-        Families that inherit ``BaseModel`` have ``predict``; the eight families that inherit their own
-        base (``ContinuousModelBase``, ``AEBase``, ``ClassicalTSBase``, ``RCBase``, ``RecurrentModelBase``,
-        ``PhysicsAwareBase`` and a few plain ``Module``s) do not, and calling the module is what they mean.
+        Called with one batch dict — the library's own convention — this takes the same path training takes, so a
+        model whose forward names its arguments (``y0`` and ``t``, ``u`` and ``coords``) can be predicted from a batch
+        instead of only from a positional call. Called with tensors, it uses the family's own ``predict`` when it has
+        one: the eight families that inherit their own base (``ContinuousModelBase``, ``AEBase``, ``ClassicalTSBase``,
+        ``RCBase``, ``RecurrentModelBase``, ``PhysicsAwareBase`` and a few plain ``Module``s) do not.
         """
+        if len(args) == 1 and isinstance(args[0], dict) and not kwargs:
+            return self._as_tensor(_call(self.model, args[0]))
         native = getattr(self.model, "predict", None)
         if callable(native):
             return native(*args, **kwargs)
@@ -231,13 +273,29 @@ class Surrogate:
         was_training = self.model.training
         self.model.eval()
         total = 0.0
-        with torch.no_grad():
-            for batch in rows:
-                out = self._as_tensor(self.model.forward_batch(batch))
-                total += float(loss_fn(out, batch))
+        try:
+            total = self._sum_loss(rows, loss_fn, grad=False)
+        except RuntimeError as exc:
+            # a model that differentiates its own forward (Hamiltonian, symplectic) needs the graph it switches off;
+            # retried rather than made a rule, because switching it off is what keeps evaluation off the weights
+            if "require grad" not in str(exc):
+                raise
+            total = self._sum_loss(rows, loss_fn, grad=True)
         if was_training:
             self.model.train()
         return {"loss": total / len(rows), "batches": float(len(rows))}
+
+    def _sum_loss(self, rows: list[Any], loss_fn: Any, *, grad: bool) -> float:
+        """The summed loss over ``rows``, with the graph either switched off or kept for the model's own derivative."""
+        import torch
+
+        total = 0.0
+        context = torch.enable_grad() if grad else torch.no_grad()
+        with context:
+            for batch in rows:
+                out = self._as_tensor(_call(self.model, _differentiable(batch) if grad else batch))
+                total += float(loss_fn(out, batch))
+        return total
 
     def save(self, path: str | Path, *, metadata: dict[str, Any] | None = None) -> Path:
         """Write the library's own checkpoint, with the representation recorded beside the weights."""
@@ -253,6 +311,9 @@ class Surrogate:
                 "fields": list(self.representation.fields),
             },
             "model_kwargs": self._kwargs,
+            # a fitted estimator's flag is not a tensor: without it the loaded model holds the tensors and still
+            # refuses to answer, which is a load that lies
+            "fitted": bool(getattr(self.model, "_fitted", False)),
             **(metadata or {}),
         }
         native = getattr(self.model, "save_checkpoint", None)
@@ -295,7 +356,27 @@ class Surrogate:
             raise ValueError(f"{path} records no architecture name; it cannot be rebuilt")
         kwargs = metadata.get("model_kwargs") or checkpoint.get("model_kwargs") or {}
         surrogate = cls.build(name, representation=representation, **kwargs)
-        surrogate.model.load_state_dict(checkpoint["state_dict"])
+        state = checkpoint["state_dict"]
+        try:
+            surrogate.model.load_state_dict(state)
+            from pinneapple_neural.architectures.base import recover_fitted_state
+
+            recover_fitted_state(surrogate.model, [], metadata.get("fitted"))
+        except RuntimeError:
+            # a fitted estimator (POD, DMD, a SINDy library) does not hold its tensors at the size the file records:
+            # it grows them when it is fitted, and a freshly built one is a placeholder. restore_state assigns them by
+            # name, and anything it cannot place is an error here rather than a weight dropped in silence.
+            from pinneapple_neural.architectures.base import restore_state
+
+            unplaced = restore_state(surrogate.model, state, fitted=metadata.get("fitted"))
+            restored = surrogate.model.state_dict()
+            resized = sorted(key for key, value in state.items()
+                             if key in restored and tuple(restored[key].shape) != tuple(value.shape))
+            if unplaced or resized:
+                raise ValueError(
+                    f"{path} carries tensors this build of {name} cannot hold (unplaced: {unplaced[:5]}, "
+                    f"wrong shape: {resized[:5]}); the checkpoint and the constructor kwargs disagree"
+                ) from None
         return surrogate
 
     def export(self, path: str | Path) -> Path:
@@ -312,12 +393,13 @@ class Surrogate:
         target.parent.mkdir(parents=True, exist_ok=True)
         was_training = self.model.training
         self.model.eval()
+        failures: list[str] = []
         try:
-            scripted = torch.jit.script(self.model)
-        except Exception:  # noqa: BLE001 - tracing is the fallback for a model script cannot see through
-            # every family returns its own output dataclass, and a traced function may only return
-            # tensors -- so the trace runs through a wrapper that unwraps ``.y``
-            scripted = torch.jit.trace(_TensorForward(self.model), self._example_input(), strict=False)
+            try:
+                scripted = torch.jit.script(self.model)
+            except Exception as exc:  # noqa: BLE001 - tracing is the fallback for a model script cannot see through
+                failures.append(f"script: {type(exc).__name__}: {exc}")
+                scripted = self._traced(failures)
         finally:
             if was_training:
                 self.model.train()
@@ -325,11 +407,91 @@ class Surrogate:
         return target
 
     # -- helpers -------------------------------------------------------------
+    def _traced(self, failures: list[str]) -> Any:
+        """Trace the model, trying each input shape it might read, and collect why each attempt failed.
+
+        Every family returns its own output dataclass and a traced function may only return tensors, so the trace runs
+        through a wrapper that unwraps the prediction. The input is the part that varies: the representation says what
+        shape *the data* is, the canonical batch says what shape *this architecture* reads, and a dual-input operator
+        reads several tensors at once — three attempts, each one a shape the interface can defend.
+        """
+        import torch
+
+        attempts: list[tuple[str, Any]] = [
+            ("traced with the representation's input", lambda: torch.jit.trace(
+                _TensorForward(self.model), self._example_input(), strict=False)),
+            ("traced with the canonical batch's tensor", lambda: torch.jit.trace(
+                _TensorForward(self.model), self._canonical_input(), strict=False)),
+            ("traced with the whole canonical call", self._traced_call),
+        ]
+        for label, attempt in attempts:
+            try:
+                return attempt()
+            except Exception as exc:  # noqa: BLE001 - all of them reported below
+                failures.append(f"{label}: {type(exc).__name__}: {exc}")
+        raise RuntimeError("export failed — " + " | ".join(failures))
+
+    def _traced_call(self) -> Any:
+        """Trace the model over every tensor its ``forward`` names, which is what a dual-input operator needs."""
+        import torch
+
+        values, keywords = self._canonical_arguments()
+        return torch.jit.trace(_TensorForward(self.model, keywords), tuple(values), strict=False)
+
+    def _canonical_arguments(self) -> tuple[list[Any], list[str]]:
+        """The canonical call's tensors, and which of ``forward``'s parameters they are keyword-only for."""
+        import inspect
+
+        import torch
+
+        _, batch = canonical(self.name)
+        values: list[Any] = []
+        keywords: list[str] = []
+        for name, parameter in inspect.signature(self.model.forward).parameters.items():
+            if name == "self" or parameter.kind is inspect.Parameter.VAR_KEYWORD:
+                continue
+            if parameter.kind is inspect.Parameter.VAR_POSITIONAL:
+                values.extend(batch.get("_inputs", []))
+                continue
+            if parameter.default is not inspect.Parameter.empty:
+                continue                 # the same minimal call ``_call`` makes first, so the trace matches it
+            value = _argument(name, batch)
+            if not isinstance(value, torch.Tensor):
+                raise IncompatibleRepresentation(
+                    f"export needs a tensor input for every argument {self.name}.forward takes, and {name!r} "
+                    "is not one; save() the checkpoint and serve the model where its inputs are built."
+                )
+            values.append(value)
+            if parameter.kind is inspect.Parameter.KEYWORD_ONLY:
+                keywords.append(name)
+        return values, keywords
+
     @staticmethod
     def _as_tensor(out: Any) -> Any:
         from pinneapple_neural.architectures.base import as_tensor
 
         return as_tensor(out)
+
+    def _canonical_input(self) -> Any:
+        """The first tensor of this architecture's canonical batch, for the tracing fallback."""
+        import inspect
+
+        import torch
+
+        _, batch = canonical(self.name)
+        for name, parameter in inspect.signature(self.model.forward).parameters.items():
+            if parameter.kind is not inspect.Parameter.POSITIONAL_OR_KEYWORD or name not in batch:
+                continue
+            value = batch[name]
+            if isinstance(value, torch.Tensor):
+                return value              # the shape the model's own forward names, not the first one in the dict
+        for value in batch.values():
+            if isinstance(value, torch.Tensor):
+                return value
+        raise IncompatibleRepresentation(
+            f"export needs a tensor input, and the canonical batch of {self.name} carries none; export the state "
+            "dict with save() and serve the model where its inputs are built."
+        )
 
     def _example_input(self) -> Any:
         """A tensor of the shape this representation implies, for the tracing fallback.
@@ -360,18 +522,29 @@ class Surrogate:
 
 
 class _TensorForward:
-    """Trace-time wrapper: the model's prediction as a bare tensor, which is what ``torch.jit`` accepts."""
+    """Trace-time wrapper: the model's prediction as a bare tensor, which is what ``torch.jit`` accepts.
 
-    def __new__(cls, model: Any) -> Any:
+    ``keywords`` names the traced positional arguments that the model declares keyword-only — ``geo_transolver`` takes
+    its coordinates that way — so one positionally-traced wrapper can drive both kinds of signature.
+    """
+
+    def __new__(cls, model: Any, keywords: list[str] | None = None) -> Any:
         import torch
+
+        names = list(keywords or ())
 
         class _Wrapped(torch.nn.Module):
             def __init__(self) -> None:
                 super().__init__()
                 self.model = model
 
-            def forward(self, x: Any) -> Any:
-                return Surrogate._as_tensor(self.model(x))
+            def forward(self, *inputs: Any) -> Any:
+                if names:
+                    head = inputs[: len(inputs) - len(names)]
+                    return Surrogate._as_tensor(self.model(*head, **dict(zip(names, inputs[len(head):], strict=True))))
+                if len(inputs) == 1:
+                    return Surrogate._as_tensor(self.model(inputs[0]))
+                return Surrogate._as_tensor(self.model(*inputs))
 
         return _Wrapped()
 
@@ -490,10 +663,385 @@ def synthetic(name: str) -> tuple[Representation, dict[str, Any], dict[str, Any]
 #: Sizes that cannot be shared by every model of a kind, keyed by model name. ``node_dim``/``pos_dim`` are the case
 #: that forced this table: the graph families disagree on the name, and ``physics_mgn`` forwards ``**kwargs`` into
 #: the very class (``MeshGraphNet``) that rejects them, so a shared dict could only ever satisfy one of the two.
+#: Constructor sizes the registry does not standardise, per architecture. A generic build has to choose *some* width
+#: for the models whose required argument is a dimension; these are those choices, written down so the probe builds the
+#: same model twice.
 SIZES_BY_MODEL: dict[str, dict[str, Any]] = {
     "gnn": {"node_dim": 2},
     "equivariant_gnn": {"node_dim": 2, "pos_dim": 2},
+    "graph_neural_ode": {"node_dim": 2},
+    "graphcast": {"node_in": 2},
+    "spatiotemporal_gnn": {"node_in": 2},
+    "hamiltonian_nn": {"dim_q": 2},
+    "symplectic_ode_net": {"dim_q": 2},
+    "symplectic_rnn": {"dim_q": 2},
+    "rom_hybrid": {"field_dim": 8},
+    "xpinn": {"n_subdomains": 2},
+    "latent_pinn": {"input_dim": 2, "latent_dim": 2},
+    "geo_transolver": {"in_dim": 3, "pos_dim": 3, "dim": 16},
+    "geotokens": {"in_dim": 3, "dim": 8, "heads": 2, "n_params": 1},
+    "afno": {"in_channels": 2, "out_channels": 1, "n_modes_h": 4, "n_modes_w": 4},
+    "havok": {"delays": 4},
+    "var": {"dim": 2},
+    # the autoencoder family: one input vector of a stated width, which every one of them reads as ``(batch, width)``
+    "dense_ae": {"input_dim": 16},
+    "kae": {"input_dim": 16},
+    "vae": {"input_dim": 16},
+    "ae_rom_hybrid": {"input_dim": 16},
+    "conservation_ae": {"input_dim": 16},
+    "pi_koopman_ae": {"input_dim": 16},
+    "fedformer": {"in_dim": 2, "out_dim": 1, "horizon": 4, "topk_freq": 5},
+    "pinn_lstm": {"in_dim": 2, "out_dim": 1, "seq_len": 8},
+    "transolver_lite": {"in_dim": 2, "out_dim": 1, "d_model": 16},
+    "transolver_native": {"in_dim": 2, "out_dim": 1, "dim": 16},
+    "deeponet": {"branch_dim": 2, "trunk_dim": 2, "out_dim": 1},
+    "multiscale_deeponet": {"branch_dim": 2, "trunk_dim": 2, "out_dim": 1},
+    "gno": {"in_dim": 2, "out_dim": 1},
+    "chebyshev_branch_trunk": {"n_steps": 4, "grid": (8, 8), "parameter_dim": 2, "field_dim": 2},
+    "hadamard_deeponet": {"in_channels": 2, "n_steps": 4, "grid": (8, 8)},
+    "pino": {"in_dim": 2},
 }
+
+#: Generic constructor kwargs a model cannot take. ``mesh_dynamics_mgn`` forwards its own ``edge_dim`` into
+#: ``MeshGraphNet`` as ``edge_in_dim``, so passing the generic one as well is a duplicate keyword, not a mismatch of
+#: intent: the model already decided that dimension.
+DROP_BY_MODEL: dict[str, tuple[str, ...]] = {
+    "mesh_dynamics_mgn": ("edge_in_dim", "node_in_dim", "out_dim"),
+}
+
+
+def _small_mlp(vin: int, vout: int):
+    """The backbone a generic build plugs in when a model is a wrapper around one.
+
+    A wrapper's own arithmetic is what the interface is checking; the component is the user's to choose. This is the
+    smallest module that has the right width and is differentiable, and :data:`PARTS_BY_MODEL` says which models get
+    it.
+    """
+    import torch.nn as nn
+
+    return nn.Sequential(nn.Linear(vin, 8), nn.Tanh(), nn.Linear(8, vout))
+
+
+def _small_operator():
+    """A ``NeuralOperatorBase`` for the wrappers that take one (``pino``)."""
+    from pinneapple_neural.architectures.neural_operators.fno import FNO2d
+
+    return FNO2d(in_channels=2, out_channels=1, width=8, modes1=4, modes2=4, layers=1)
+
+
+#: Constructor arguments that are *components* rather than sizes. The generic build supplies a small one, because a
+#: wrapper cannot be exercised at all without it and the wrapper's own arithmetic is what the interface reaches.
+PARTS_BY_MODEL: dict[str, dict[str, Any]] = {
+    "physics_aware_neural_network": {"backbone": lambda: _small_mlp(2, 1)},
+    "structure_preserving_network": {"backbone": lambda: _small_mlp(2, 2),
+                                     "projector": lambda: _identity_layer()},
+    "pino": {"operator": _small_operator},
+    # registered into the neural registry by ``pinneapple_systems.time_series``, and a forecaster is built around its
+    # configuration rather than around sizes: the config is the argument its constructor names
+    "ts_fno": {"cfg": lambda: _forecast_config()},
+    # the filters are built *around* a model of the system they estimate the state of. There is no generic one to
+    # invent, so the probe hands them the identity in two dimensions: the arithmetic of the filter is what is under
+    # test, not the physics it is given.
+    "kalman_filter": {"A": lambda: _eye(), "H": lambda: _eye(),
+                      "Q": lambda: _eye(0.01), "R": lambda: _eye(0.01)},
+    "extended_kalman_filter": {"f": lambda: (_identity_shift), "h": lambda: _identity,
+                               "Q": lambda: _eye(0.01), "R": lambda: _eye(0.01),
+                               "F_jac": lambda: (_identity_jacobian), "H_jac": lambda: _identity_jacobian},
+    "unscented_kalman_filter": {"f": lambda: (_identity_shift), "h": lambda: _identity,
+                                "Q": lambda: _eye(0.01), "R": lambda: _eye(0.01)},
+    "ensemble_kalman_filter": {"f": lambda: (_identity_shift), "h": lambda: _identity,
+                               "Q": lambda: _eye(0.01), "R": lambda: _eye(0.01)},
+}
+
+
+def _forecast_config():
+    """The configuration the time-series forecaster takes, at the smallest size its model accepts."""
+    from pinneapple_systems.time_series.models.fno_forecaster import FNOForecastConfig
+
+    return FNOForecastConfig(input_len=8, horizon=4, n_features=2, n_targets=1, width=8, modes=4, layers=1)
+
+
+def _identity_layer():
+    """The smallest projector: a module, so a checkpoint of the wrapped model can be written."""
+    import torch.nn as nn
+
+    return nn.Identity()
+
+
+def _differentiable(batch: dict[str, Any]) -> dict[str, Any]:
+    """The batch with every floating-point tensor replaced by a copy that can be differentiated.
+
+    A Hamiltonian or symplectic model takes the derivative of its own output with respect to its input, so it needs an
+    input that carries a graph. The copy is what keeps that from reaching back into the caller's tensors.
+    """
+    import torch
+
+    return {
+        key: (value.detach().clone().requires_grad_(True)
+              if isinstance(value, torch.Tensor) and value.is_floating_point() else value)
+        for key, value in batch.items()
+    }
+
+
+def _eye(scale: float = 1.0):
+    import torch
+
+    return torch.eye(2) * scale
+
+
+def _identity(x, u=None):
+    return x
+
+
+def _identity_shift(x, u=None):
+    return x
+
+
+def _identity_jacobian(x, u=None):
+    return _eye()
+
+
+def _batch_override(name: str):
+    """The batch for a model whose registry kind is coarser than the tensor it actually reads.
+
+    A reduced-order model registered under an autoencoder kind reads a trajectory matrix ``(T, D)``; a point operator
+    reads coordinates and a parameter vector. The override is the exact batch, named by model, and it is what makes the
+    probe's "it answered" a statement about the model rather than about a reshaped guess.
+    """
+    import torch
+
+    def t(*shape, dtype=None):
+        return torch.zeros(*shape, dtype=dtype)
+
+    def graph(n: int = 4, node_dim: int = 2):
+        return _graph(n, node_dim)
+
+    table = {
+        # fitted estimators: the trajectory they are fitted on, and the state they are asked to advance
+        "dmd": lambda: {"x": t(16, 4), "X": t(16, 4)},
+        "pod": lambda: {"x": t(16, 4), "X": t(16, 4)},
+        "havok": lambda: {"x": t(16, 4), "X": t(16, 4)},
+        "rom_hybrid": lambda: {"x": t(4, 8, 8), "X": t(4, 8, 8)},
+        "operator_inference": lambda: {"x": t(16, 4), "a": t(4, 8, 4)},
+        "sindy": lambda: {"x": t(16, 4), "a": t(4, 8, 4), "dt": 0.1},
+        "var": lambda: {"x": t(2, 16, 2)},
+        "koopman_rom": lambda: {"x": t(4, 8, 2), "X": t(4, 8, 2)},
+        "neural_rom": lambda: {"x": t(4, 8, 2), "X": t(4, 8, 2)},
+        # filters read a measurement sequence
+        "kalman_filter": lambda: {"y": t(2, 8, 2)},
+        "extended_kalman_filter": lambda: {"y": t(2, 8, 2)},
+        "unscented_kalman_filter": lambda: {"y": t(2, 8, 2)},
+        "ensemble_kalman_filter": lambda: {"y": t(2, 8, 2)},
+        "hybrid_rbf": lambda: {"x": t(16, 2), "y": t(16, 1)},
+        # autoencoders read one flattened sample
+        "dense_ae": lambda: {"x": t(2, 16)},
+        "kae": lambda: {"x": t(2, 16)},
+        "vae": lambda: {"x": t(2, 16)},
+        "conservation_ae": lambda: {"x": t(2, 16), "x_next": t(2, 16)},
+        "pi_koopman_ae": lambda: {"x": t(2, 16), "x_next": t(2, 16), "dt": 0.1},
+        "ae_rom_hybrid": lambda: {"x": t(2, 16), "x_next": t(2, 16), "dt": 0.1,
+                                  "x_seq": t(2, 4, 16), "dt_seq": t(2, 4)},
+        "deep_uq_rom": lambda: {"x": t(4, 8, 4), "a": t(4, 8, 4), "a_true": t(4, 8, 4)},
+        "afno": lambda: {"x": t(1, 8, 8, 2)},
+        "ts_fno": lambda: {"x": t(2, 8, 2), "x_past": t(2, 8, 2), "x_future": t(2, 4, 2), "y": t(2, 4, 1)},
+        "fedformer": lambda: {"x": t(2, 8, 2), "x_past": t(2, 8, 2), "x_future": t(2, 4, 2),
+                              "y_future": t(2, 4, 2)},
+        "pinn_lstm": lambda: {"x": t(8, 1), "_inputs": [t(8, 1), t(8, 1)]},
+        "transolver_lite": lambda: {"x": t(2, 16, 2)},
+        "transolver_native": lambda: {"x": t(2, 16, 2)},
+        # continuous-time models take an initial state and the time grid they are integrated over
+        "neural_ode": lambda: {"x": t(2, 2), "y0": t(2, 2)},
+        "neural_sde": lambda: {"x": t(2, 2), "y0": t(2, 2)},
+        "symplectic_rnn": lambda: {"x": t(2, 4), "z0": t(2, 4)},
+        "hamiltonian_nn": lambda: {"x": t(3, 4), "z": t(3, 4)},
+        "symplectic_ode_net": lambda: {"x": t(3, 4), "z": t(3, 4)},
+        # operators: a branch sample, a trunk coordinate set, and the parameters they are conditioned on
+        "deeponet": lambda: {"x": t(3, 2), "u": t(3, 2), "coords": t(3, 2)},
+        "multiscale_deeponet": lambda: {"x": t(3, 2), "u": t(3, 2), "coords": t(3, 2)},
+        "gno": lambda: {"x": t(3, 2), "u": t(3, 2), "coords": t(3, 2), "w": t(3, 1)},
+        "cpno": lambda: {"x": t(2, 3, 2), "coords": t(2, 3, 2), "theta": t(1, 1)},
+        "chebyshev_branch_trunk": lambda: {"x": t(64, 2), "field_coords": t(64, 2), "theta": t(1, 2),
+                                           "times": t(1, 4)},
+        "hadamard_deeponet": lambda: {"x": t(1, 2, 8, 8), "branch_fields": t(1, 2, 8, 8), "times": t(1, 4)},
+        "pino": lambda: {"x": t(1, 2, 8, 8), "_inputs": [t(1, 2, 8, 8)]},
+        "xpinn": lambda: {"x": t(3, 2), "x_list": [t(3, 2), t(3, 2)]},
+        # graphs: the batch object the message-passing models are written against
+        "equivariant_gnn": lambda: {"x": t(4, 2), "g": graph()},
+        "graph_neural_ode": lambda: {"x": t(4, 2), "g": graph()},
+        "spatiotemporal_gnn": lambda: {"x": t(1, 4, 4, 2),
+                                       "edge_index": torch.tensor([[0, 1, 2, 3], [1, 2, 3, 0]]),
+                                       "edge_attr": t(4, 1)},
+        "mesh_dynamics_mgn": lambda: {"x": t(1, 4, 2), "mesh": _mesh(), "trajectory": t(4, 4, 2),
+                                      "mode": "step", "y": t(4, 2)},
+        "physics_mgn": lambda: {"x": t(4, 2), "g": _graph(), "edge_index": torch.tensor([[0, 1, 2, 3],
+                                                                                        [1, 2, 3, 0]])},
+        "geo_transolver": lambda: {"x": t(1, 3, 3), "positions": t(1, 3, 3), "radius": 0.5,
+                                   "mask": torch.ones(1, 3, dtype=torch.bool),
+                                   "part_ids": t(1, 3, dtype=torch.long)},
+        "geotokens": lambda: {"x": t(1, 3, 3), "coords": t(1, 3, 3), "geometry": t(1, 3, 3), "params": t(1, 1),
+                              "mask": torch.ones(1, 3, dtype=torch.bool),
+                              "query_mask": torch.ones(1, 3, dtype=torch.bool), "features": t(1, 3, 2),
+                              "geometry_features": t(1, 3, 2)},
+    }
+    return table.get(name)
+
+
+def _mesh(n: int = 4):
+    """A mesh object for the transient mesh-dynamics model, which reads a mesh and a trajectory, not a node tensor."""
+    import torch
+
+    from pinneapple_neural.architectures.graphnn.mgn_dynamics import MeshGraph
+
+    return MeshGraph.from_mesh(
+        pos=torch.zeros(n, 2),
+        cells=torch.tensor([[0, 1, 2], [1, 2, 3]]),
+        node_type=torch.zeros(n),
+    )
+
+
+def _graph(n: int = 4, node_dim: int = 2):
+    """A tiny batch object for the message-passing models, of the class they are written against."""
+    import torch
+
+    try:
+        from pinneapple_neural.architectures.graphnn import GraphBatch
+
+        return GraphBatch(x=torch.zeros(1, n, node_dim), edge_index=torch.tensor([[0, 1, 2, 3], [1, 2, 3, 0]]),
+                          edge_attr=torch.zeros(1, 4, 1), pos=torch.zeros(1, n, 2))
+    except Exception:  # noqa: BLE001 - the shape is what the probe needs, and a duck-typed one keeps it honest
+        class _Graph:
+            x = torch.zeros(1, n, node_dim)
+            pos = torch.zeros(1, n, 2)
+            edge_index = torch.tensor([[0, 1, 2, 3], [1, 2, 3, 0]])
+            edge_attr = torch.zeros(1, 4, 1)
+
+        return _Graph()
+
+
+#: Providers for the forward parameters a model asks for by name. ``None`` means "the batch has no value for this
+#: name", and the probe then reports the parameter rather than inventing one.
+def _argument(parameter: str, batch: dict[str, Any]):
+    """The value for one named parameter, or ``None`` when this batch carries none.
+
+    ``None`` is never passed: the caller reports the name instead, because a zero invented for a parameter the batch
+    does not carry would make the probe green about a call the model never defined.
+    """
+    import torch
+
+    if parameter in batch:
+        return batch[parameter]
+    if parameter in ("t", "times"):
+        return torch.linspace(0.0, 1.0, 8)
+    if parameter in ("x", "u", "a", "X", "z", "z0", "y0", "g", "inputs", "input", "coords", "x_past"):
+        return batch.get("x")
+    if parameter in ("y", "y_true", "target"):
+        return batch.get("y")
+    return None
+
+
+def _call_by_signature(model, batch: dict[str, Any], method_name: str = "forward",
+                       *, with_optionals: bool = False) -> Any:
+    """Call ``forward`` with the parameters it names, in the order and the kind it declares.
+
+    A third of the registry declares a forward whose parameters are named after what they are — ``y0`` and ``t`` for an
+    ODE, ``u`` and ``coords`` for an operator — and calling those with one bare tensor is a call the model never
+    defined. Parameters with a default are left alone, so the model keeps the default it chose.
+    """
+    import inspect
+
+    method = getattr(model, method_name)
+    args: list[Any] = []
+    kwargs: dict[str, Any] = {}
+    for name, parameter in inspect.signature(method).parameters.items():
+        if name == "self" or parameter.kind is inspect.Parameter.VAR_KEYWORD:
+            continue
+        if parameter.kind is inspect.Parameter.VAR_POSITIONAL:
+            # a forward written as ``*inputs`` says nothing about how many it needs; the batch says it instead, and a
+            # batch without that list is reported rather than guessed at
+            if "_inputs" not in batch:
+                raise TypeError(f"{type(model).__name__}.{method_name} takes *{name}, and this batch carries no inputs")
+            args.extend(batch["_inputs"])
+            continue
+        if parameter.default is not inspect.Parameter.empty and not (with_optionals and name in batch):
+            continue                     # the model's own default, unless this attempt is told to use the batch's
+        value = _argument(name, batch)
+        if value is None:
+            raise TypeError(f"{type(model).__name__}.{method_name} needs {name!r}, which this batch does not carry")
+        if parameter.kind is inspect.Parameter.KEYWORD_ONLY:
+            kwargs[name] = value
+        else:
+            args.append(value)
+    return method(*args, **kwargs)
+
+
+def _call(model, batch: dict[str, Any], method_name: str = "forward") -> Any:
+    """Run one call — a forward pass, or the model's own ``fit`` — by whichever convention the model follows.
+
+    Both paths are legitimate: ``forward_batch`` is the library's shared convention and the signature is the model's
+    own. ``fit`` has only the signature path, because the convention does not cover fitting. Both failures are
+    reported, signature first, so the reason reads as the call that was actually made.
+    """
+    candidates = [
+        (f"{method_name} (its own defaults)", lambda: _call_by_signature(model, batch, method_name)),
+        (f"{method_name} (the batch's optional arguments)",
+         lambda: _call_by_signature(model, batch, method_name, with_optionals=True)),
+    ]
+    if method_name == "forward" and hasattr(model, "forward_batch"):
+        candidates.insert(0, ("forward_batch", lambda: model.forward_batch(batch)))
+    reasons: list[str] = []
+    for label, attempt in candidates:
+        try:
+            return attempt()
+        except Exception as exc:  # noqa: BLE001 - reported below, not swallowed
+            reasons.append(f"{label}: {type(exc).__name__}: {exc}")
+    raise RuntimeError("; ".join(reasons))
+
+
+def _fits_only(model) -> bool:
+    """Whether this model is fitted rather than descended: it has a ``fit`` and nothing an optimiser could move."""
+    import torch
+
+    if not callable(getattr(model, "fit", None)):
+        return False
+    if not isinstance(model, torch.nn.Module):
+        return False
+    return sum(parameter.numel() for parameter in model.parameters()) == 0
+
+
+def _asks_to_be_fitted(reason: str) -> bool:
+    """Whether the failure says the model has to be fitted first.
+
+    Read from the message rather than assumed from the presence of ``fit``: a model that *can* be fitted and answers
+    without it (an ESN, an RBF network) is reachable as it stands, and fitting it would be a step the probe invented.
+    """
+    lowered = reason.lower()
+    return "fit" in lowered and ("not fitted" in lowered or "before fit" in lowered or "call fit" in lowered)
+
+
+def canonical(name: str) -> tuple[Surrogate, dict[str, Any]]:
+    """A small instance of ``name`` and a batch of its own declared kind, or the reason neither could be had.
+
+    This is the one place that assembles a generic build: the kind's synthetic batch, the per-architecture sizes, the
+    component it wraps and the kwargs it cannot take. Both the probe and the verbs audit start here, so a number one of
+    them reports is a number about the same object.
+    """
+    from pinneapple_neural.architectures.capabilities import capabilities
+
+    cap = capabilities().get(name)
+    if cap is None:
+        raise KeyError(f"{name!r} is not a registered architecture")
+    synthetic = _synthetic(cap.input_kind)
+    if synthetic is None:
+        raise KeyError(f"no synthetic batch is defined for input_kind={cap.input_kind!r}")
+    representation, kwargs, batch = synthetic
+    override = _batch_override(name)
+    if override is not None:
+        batch = override()
+    kwargs = {**kwargs, **SIZES_BY_MODEL.get(name, {})}
+    kwargs.update({key: make() for key, make in PARTS_BY_MODEL.get(name, {}).items()})
+    for key in DROP_BY_MODEL.get(name, ()):
+        kwargs.pop(key, None)
+    return Surrogate.build(name, representation=representation, **kwargs), batch
 
 
 def probe(name: str) -> dict[str, Any]:
@@ -503,39 +1051,31 @@ def probe(name: str) -> dict[str, Any]:
     :func:`audit`: "reachable" is only true if the model was actually constructed and actually answered a
     batch shaped the way its registry entry says it takes.
     """
-    import torch
-
     from pinneapple_neural.architectures.capabilities import capabilities
 
     cap = capabilities().get(name)
     if cap is None:
         return {"name": name, "input_kind": None, "built": False, "forward": False, "reason": "not registered"}
-    synthetic = _synthetic(cap.input_kind)
-    if synthetic is None:
-        return {
-            "name": name,
-            "input_kind": cap.input_kind,
-            "built": False,
-            "forward": False,
-            "reason": f"no synthetic batch is defined for input_kind={cap.input_kind!r}",
-        }
-    representation, kwargs, batch = synthetic
-    kwargs = {**kwargs, **SIZES_BY_MODEL.get(name, {})}
+    kind = cap.input_kind
     try:
-        surrogate = Surrogate.build(name, representation=representation, **kwargs)
+        surrogate, batch = canonical(name)
     except Exception as exc:  # noqa: BLE001 - the point is to report the failure, not to hide it
-        return {"name": name, "input_kind": cap.input_kind, "built": False, "forward": False,
+        return {"name": name, "input_kind": kind, "built": False, "forward": False,
                 "reason": f"{type(exc).__name__}: {exc}"}
     try:
-        with torch.no_grad():
-            if hasattr(surrogate.model, "forward_batch"):
-                surrogate.model.forward_batch(batch)
-            else:
-                surrogate.model(batch.get("x", batch))
+        # no ``no_grad``: a few models (Hamiltonian, symplectic) differentiate their own forward, and switching the
+        # graph off would make them fail for a reason that has nothing to do with the model
+        try:
+            _call(surrogate.model, batch)
+        except RuntimeError as first:
+            if not _asks_to_be_fitted(str(first)):
+                raise
+            _call(surrogate.model, batch, "fit")     # a projection: fit() produces the operator forward reads
+            _call(surrogate.model, batch)
     except Exception as exc:  # noqa: BLE001
-        return {"name": name, "input_kind": cap.input_kind, "built": True, "forward": False,
+        return {"name": name, "input_kind": kind, "built": True, "forward": False,
                 "reason": f"{type(exc).__name__}: {exc}"}
-    return {"name": name, "input_kind": cap.input_kind, "built": True, "forward": True, "reason": ""}
+    return {"name": name, "input_kind": kind, "built": True, "forward": True, "reason": ""}
 
 
 #: Why a probe failed, in the terms that decide what to do about it.
@@ -597,6 +1137,123 @@ def audit() -> dict[str, Any]:
         "unreachable": len(details),
         "by_category": {k: v for k, v in by_category.items() if v},
         "categories": dict(CATEGORIES),
+        "details": details,
+        "verbs": list(VERBS),
+    }
+
+
+def probe_verbs(name: str) -> dict[str, Any]:
+    """Measure all six verbs on one architecture, one call each, and report the ones that failed with the reason.
+
+    ``probe`` answers "can it be built and does it answer"; this answers the stronger question phase 12 is about —
+    are the verbs themselves reachable. Every verb is *called*: ``train`` runs one epoch against a zero target (a
+    smoke test of the gradient path, not a claim that the model learns), ``save`` writes the library's checkpoint,
+    ``load`` rebuilds it from that file, ``export`` writes a TorchScript file and reads it back.
+
+    A verb that fails is reported with its exception, and a verb the interface deliberately refuses — ``export`` of a
+    representation that is not a tensor — is reported as ``refused`` with the contract that refuses it, which is a
+    different answer from ``False``.
+    """
+    import tempfile
+
+    import torch
+
+    outcome: dict[str, Any] = {"name": name, "verbs": dict.fromkeys(VERBS, False), "reasons": {}}
+
+    def attempt(verb: str, call: Any) -> bool:
+        try:
+            call()
+        except (IncompatibleRepresentation, NothingToTrain) as refusal:
+            outcome["verbs"][verb] = "refused"
+            outcome["reasons"][verb] = str(refusal)
+            return False
+        except Exception as exc:  # noqa: BLE001 - reported, not swallowed
+            outcome["reasons"][verb] = f"{type(exc).__name__}: {exc}"
+            return False
+        outcome["verbs"][verb] = True
+        return True
+
+    try:
+        surrogate, batch = canonical(name)
+    except Exception as exc:  # noqa: BLE001
+        for verb in VERBS:
+            outcome["reasons"][verb] = f"{type(exc).__name__}: {exc}"
+        return outcome
+    outcome["verbs"]["build"] = True
+
+    prediction: list[Any] = []
+
+    def predict() -> None:
+        prediction.append(surrogate.predict(batch))
+
+    if attempt("predict", predict) is False:
+        # a projection answers only after fit(); the same retry the probe makes, for the same reason
+        if _asks_to_be_fitted(outcome["reasons"].get("predict", "")) and callable(
+            getattr(surrogate.model, "fit", None)
+        ):
+            attempt("predict", lambda: (_call(surrogate.model, batch, "fit"), prediction.append(
+                surrogate.predict(batch))))
+        outcome["verbs"]["predict"] = outcome["verbs"]["predict"] is True
+
+    target = batch.get("y")
+    if target is None and prediction and isinstance(prediction[0], torch.Tensor):
+        target = torch.zeros_like(prediction[0])          # a zero target: the smoke test, said out loud
+    supervised = dict(batch, y=target) if target is not None else None
+    if supervised is not None:
+        attempt("train", lambda: surrogate.train([supervised], epochs=1))
+        attempt("evaluate", lambda: surrogate.evaluate([supervised]))
+    else:
+        outcome["reasons"]["train"] = "the canonical batch carries no target and the model predicted nothing"
+        outcome["reasons"]["evaluate"] = outcome["reasons"]["train"]
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "surrogate.pt"
+        if attempt("save", lambda: surrogate.save(path)):
+            def reload_and_answer() -> None:
+                restored = Surrogate.load(path)
+                answer = restored.predict(batch)
+                if prediction and isinstance(prediction[0], torch.Tensor) \
+                        and tuple(answer.shape) != tuple(prediction[0].shape):
+                    raise ValueError(
+                        f"the loaded model answers {tuple(answer.shape)} where the saved one answered "
+                        f"{tuple(prediction[0].shape)}"
+                    )
+
+            # load is only reached if the file produced a model that *answers*: a checkpoint that restores the
+            # tensors but not the fitted state loads and then refuses to predict, which is not a round trip
+            attempt("load", reload_and_answer)
+        else:
+            outcome["reasons"]["load"] = "nothing was saved to load"
+        attempt("export", lambda: surrogate.export(Path(folder) / "surrogate.ptc"))
+
+    outcome["all_six"] = all(outcome["verbs"][verb] is True for verb in VERBS)
+    return outcome
+
+
+def verbs_audit() -> dict[str, Any]:
+    """Run :func:`probe_verbs` over every registered architecture and count what each verb reached.
+
+    The number this returns is the one phase 12's criterion is about, so it is measured rather than derived from the
+    audit: ``reached[verb]`` counts architectures where the verb was actually called and returned.
+    """
+    from pinneapple_neural.architectures.capabilities import capabilities
+
+    table = capabilities()
+    details = {name: probe_verbs(name) for name in sorted(table)}
+    reached: dict[str, list[str]] = {verb: [] for verb in VERBS}
+    refused: dict[str, list[str]] = {verb: [] for verb in VERBS}
+    for name, result in details.items():
+        for verb in VERBS:
+            value = result["verbs"][verb]
+            if value is True:
+                reached[verb].append(name)
+            elif value == "refused":
+                refused[verb].append(name)
+    return {
+        "registered": len(table),
+        "reached": {verb: len(names) for verb, names in reached.items()},
+        "refused": {verb: names for verb, names in refused.items() if names},
+        "all_six": [name for name, result in details.items() if result["all_six"]],
         "details": details,
         "verbs": list(VERBS),
     }

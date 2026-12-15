@@ -35,26 +35,46 @@ class ModelOutput:
     extras: dict[str, Any] | None = None
 
 
+#: The attribute each family's output dataclass keeps its prediction under, in the order they are tried. Most
+#: families agree on ``y``; the autoencoders call the prediction ``x_hat`` (what they reconstruct) and the latent
+#: predictive model ``predicted``. Reading by name rather than by type keeps one inference door open to all of them --
+#: and a reader that only knew ``y`` would claim an autoencoder has no prediction at all.
+PREDICTION_ATTRIBUTES: tuple[str, ...] = ("y", "x_hat", "predicted")
+
+
 def as_tensor(out: Any) -> torch.Tensor:
     """The tensor inside whatever a family's ``forward`` returns.
 
-    Every family declares its own output dataclass (``PINNOutput``, ``OperatorOutput``, ``GraphOutput``,
-    ``ROMOutput``, ``ConvOutput``, ``TSOutput``) and all of them carry the prediction as ``.y`` -- which is the one
-    thing they agree on, and enough for a single inference door that unwraps by attribute rather than by type."""
+    Every family declares its own output dataclass (``PINNOutput``, ``OperatorOutput``, ``GraphOutput``, ``ROMOutput``,
+    ``ConvOutput``, ``TSOutput``, ``AEOutput``, ...). Most carry the prediction as ``.y``; the autoencoders carry it as
+    ``.x_hat`` and the latent predictive model as ``.predicted``. All of those are in
+    :data:`PREDICTION_ATTRIBUTES`, which is what makes a single inference door possible."""
     if isinstance(out, torch.Tensor):
         return out
-    y = getattr(out, "y", None)
-    if isinstance(y, torch.Tensor):
-        return y
+    for attribute in PREDICTION_ATTRIBUTES:
+        value = getattr(out, attribute, None)
+        if isinstance(value, torch.Tensor):
+            return value
+        if isinstance(value, (tuple, list)) and value and isinstance(value[0], torch.Tensor):
+            # a subdomain PINN answers one field per subdomain; the first is what a single-tensor door can carry, and
+            # a caller that needs them all reads the dataclass itself
+            return value[0]
     if isinstance(out, (tuple, list)) and out and isinstance(out[0], torch.Tensor):
         return out[0]
-    raise TypeError(f"cannot read a prediction out of {type(out).__name__}: expected a tensor or an object with .y")
+    raise TypeError(
+        f"cannot read a prediction out of {type(out).__name__}: expected a tensor or an object with "
+        f"{' / '.join('.' + attribute for attribute in PREDICTION_ATTRIBUTES)}"
+    )
 
 
 class BaseModel(nn.Module):
     """
     Unified base class for all Pinneapple models.
     """
+    def _after_state_restore(self, grown: list[str]) -> None:
+        """Called by :func:`restore_state` once the tensors are in place; families recover their flags here."""
+        recover_fitted_state(self, grown)
+
     family: str = "generic"
     name: str = "base"
 
@@ -174,6 +194,8 @@ class BaseModel(nn.Module):
             # enough to rebuild the model with pinneapple.load_checkpoint(path) (#941)
             "registry_name": _registry_name(type(self)),
             "model_kwargs": self.__dict__.get("_pp_init_args"),
+            # a fitted estimator's flag is not a tensor, so the file has to say it: see recover_fitted_state
+            "fitted": bool(getattr(self, "_fitted", False)),
         }
         torch.save(ckpt, path)
         return path
@@ -187,8 +209,98 @@ class BaseModel(nn.Module):
         """
         ckpt = torch.load(path, map_location="cpu", weights_only=False)
         model = cls(**init_kwargs)
-        model.load_state_dict(ckpt["state_dict"])
+        try:
+            model.load_state_dict(ckpt["state_dict"])
+            recover_fitted_state(model, [], ckpt.get("fitted"))
+        except RuntimeError:
+            # a fitted estimator grew its tensors after the build; see restore_state
+            unplaced = restore_state(model, ckpt["state_dict"], fitted=ckpt.get("fitted"))
+            if unplaced:
+                raise ValueError(
+                    f"{path} carries tensors {type(model).__name__} has nowhere to put: {unplaced[:5]}"
+                ) from None
         return model
+
+
+def recover_fitted_state(model: nn.Module, grown: list[str], fitted: bool | None = None) -> None:
+    """Recover what a rebuild loses: whether the tensors a checkpoint just handed over are the fitted ones.
+
+    A fitted estimator's state is not only tensors. POD keeps its effective rank, and every estimator here keeps a
+    ``_fitted`` flag; both are plain attributes, so ``load_state_dict`` leaves them at the values a *fresh* model has.
+
+    ``fitted`` is what the checkpoint recorded. When it is ``None`` — a file written before the flag was recorded — the
+    evidence is ``grown``: the tensors whose shape changed on restore. Either way the flag reaches every module of the
+    tree, because a model whose corrector was fitted was fitted as a whole.
+    """
+    if not fitted and not grown:
+        return
+    marked = False
+    for module in model.modules():
+        if hasattr(module, "_fitted"):
+            module._fitted = True
+            marked = True
+    if not marked:
+        return
+    basis = getattr(model, "basis_", None)
+    if hasattr(model, "_r_eff") and isinstance(basis, torch.Tensor) and basis.dim() >= 2:
+        model._r_eff = int(basis.shape[-1])
+
+
+def restore_state(model: nn.Module, state: Any, *, fitted: bool | None = None) -> list[str]:
+    """Put ``state``'s tensors into ``model`` by assignment, whatever shape the model currently holds.
+
+    A fitted estimator — POD, DMD, a SINDy library — registers its tensors as *placeholders* and replaces them when it
+    is fitted, so ``load_state_dict`` refuses its own checkpoint: the file records the shape the fit produced, and a
+    freshly built model holds ``(1,)`` or ``(0,)``. This assigns each tensor to the parameter or buffer of that name,
+    which is what reloading a fitted model means.
+
+    Returns the names the model has nowhere to put, instead of raising: a caller that ignores them would be dropping
+    weights silently, and a caller that gets the list cannot.
+    """
+    import torch
+
+    unplaced: list[str] = []
+    grown: list[str] = []
+    with torch.no_grad():
+        for key, value in dict(state).items():
+            parts = key.split(".")
+            target: Any = model
+            for part in parts[:-1]:
+                target = getattr(target, part, None)
+                if target is None:
+                    break
+            if target is None:
+                unplaced.append(key)
+                continue
+            name = parts[-1]
+            parameters = getattr(target, "_parameters", {})
+            buffers = getattr(target, "_buffers", {})
+            if name in parameters:
+                existing = parameters[name]
+                if existing is not None and tuple(existing.shape) != tuple(value.shape):
+                    grown.append(key)
+                parameters[name] = nn.Parameter(
+                    value, requires_grad=existing.requires_grad if existing is not None else True
+                )
+            elif name in buffers:
+                if tuple(buffers[name].shape) != tuple(value.shape):
+                    grown.append(key)
+                buffers[name] = value
+            else:
+                unplaced.append(key)
+    if fitted is not None:
+        recover_fitted_state(model, grown, fitted)
+        return unplaced
+    hook = getattr(model, "_after_state_restore", None)
+    if callable(hook):
+        # a fitted model's state is not only tensors: POD keeps its effective rank and every fitted estimator keeps a
+        # flag, and both are lost by a rebuild. The family says how to recover them from the tensors it just received.
+        hook(grown)
+    else:
+        # a family that predates the hook (the reservoir and classical time-series bases) still gets the flag back:
+        # the tensors that grew are the evidence that the file was written by a fitted instance
+        recover_fitted_state(model, grown)
+    return unplaced
 
 
 def _registry_name(cls) -> str | None:
@@ -214,7 +326,13 @@ def load_checkpoint(path: str, *, map_location: str = "cpu", **override_kwargs) 
                          f"load_checkpoint(path, in_dim=2, out_dim=1, ...), or rebuild the {name} and use "
                          "load_state_dict")
     model = cls(**kwargs)
-    model.load_state_dict(ckpt["state_dict"])
+    try:
+        model.load_state_dict(ckpt["state_dict"])
+        recover_fitted_state(model, [], ckpt.get("fitted"))
+    except RuntimeError:
+        unplaced = restore_state(model, ckpt["state_dict"], fitted=ckpt.get("fitted"))
+        if unplaced:
+            raise ValueError(f"{path} carries tensors {name} has nowhere to put: {unplaced[:5]}") from None
     model.checkpoint_metadata = ckpt.get("metadata", {})
     return model
 

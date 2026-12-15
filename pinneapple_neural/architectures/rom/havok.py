@@ -1,5 +1,5 @@
-from __future__ import annotations
 """HAVOK Hankel alternative view of Koopman for chaotic dynamics."""
+from __future__ import annotations
 
 import torch
 
@@ -38,10 +38,14 @@ class HAVOK(ROMBase):
         # DMD will be fit on the reduced coordinates (Hr), so r here is usually <= self.r anyway.
         self.dmd = DynamicModeDecomposition(r=self.r, center=False)
 
-        # learned during fit
-        self._mu: torch.Tensor | None = None        # (F,)
-        self._Vh_r: torch.Tensor | None = None      # (r, F)  where F = delays*D
-        self._D: int | None = None                  # observation dim
+        # learned during fit, and registered as buffers so a checkpoint carries them: without that a saved HAVOK
+        # loads with the right shapes and then refuses to answer ("missing SVD basis")
+        self.register_buffer("_mu", torch.empty(0), persistent=True)        # (F,)
+        self.register_buffer("_Vh_r", torch.empty(0), persistent=True)      # (r, F)  where F = delays*D
+        self.register_buffer("_D", torch.tensor(0, dtype=torch.long), persistent=True)   # observation dim
+
+    def _is_fitted_state(self) -> bool:
+        return self._Vh_r.numel() > 0 and int(self._D) > 0
 
     def _hankel(self, x: torch.Tensor) -> torch.Tensor:
         # x: (T,D) -> H: (T-delays+1, delays*D)
@@ -89,7 +93,7 @@ class HAVOK(ROMBase):
         Project Hankel rows H (N,F) to reduced coords Z (N,r_eff).
         Uses learned (mu, Vh_r).
         """
-        if self._mu is None or self._Vh_r is None:
+        if not self._is_fitted_state():
             raise RuntimeError("HAVOK not fitted: missing SVD basis.")
         Hc = H - self._mu if self.center else H
         # Z = Hc @ V_r, where V_r = Vh_r^T
@@ -100,7 +104,7 @@ class HAVOK(ROMBase):
         Lift reduced coords Z (N,r_eff) back to Hankel space Hhat (N,F) via truncated SVD basis.
         Hhat = Z @ Vh_r + mu
         """
-        if self._mu is None or self._Vh_r is None:
+        if not self._is_fitted_state():
             raise RuntimeError("HAVOK not fitted: missing SVD basis.")
         Hc_hat = Z @ self._Vh_r
         return Hc_hat + (self._mu if self.center else 0.0)
@@ -111,11 +115,11 @@ class HAVOK(ROMBase):
         take the *last* D entries (corresponding to the last delay step).
         Hhat: (N, delays*D) -> Xhat: (N, D)
         """
-        if self._D is None:
+        if int(self._D) <= 0:
             raise RuntimeError("HAVOK not fitted: missing observation dim.")
         if self.decode_mode == "none":
             raise RuntimeError("decode_mode='none' (no decoding configured).")
-        D = self._D
+        D = int(self._D)
         return Hhat[:, -D:]
 
     @torch.no_grad()
@@ -130,7 +134,7 @@ class HAVOK(ROMBase):
         else:
             raise ValueError("X must have shape (T,D) or (B,T,D).")
 
-        self._D = int(Xb.shape[-1])
+        self._D = torch.tensor(int(Xb.shape[-1]), dtype=torch.long)
 
         # 1) Build Hankel rows for all trajectories (no temporal stitching in the DMD fit)
         Hb_list = [self._hankel(Xb[b]) for b in range(Xb.shape[0])]

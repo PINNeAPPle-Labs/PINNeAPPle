@@ -200,11 +200,14 @@ def test_every_unreachable_architecture_carries_a_category_and_a_reason():
         assert detail["reason"], f"{name} is unreachable with no reason"
 
 
-def test_the_audit_does_not_claim_more_than_it_measured():
-    # the number is a measurement, not a target: if it ever reads 107/107 the probe stopped probing
+def test_the_audit_reaches_every_architecture_it_does_not_report_as_blocked():
+    # the claim phase 12 makes: what stands between the interface and an architecture is an uninstalled optional
+    # package, and nothing else. Written as an equation so a regression is a failure, not a smaller number.
     report = audit()
-    assert report["reachable"] < report["registered"]
-    assert report["reachable"] > 0
+    blocked = set(report["by_category"].get("optional_dependency", []))
+    unreached = set(report["details"]) - blocked
+    assert not unreached, f"reachable for every kind but these: {sorted(unreached)}"
+    assert report["reachable"] == report["registered"] - len(blocked)
 
 
 def test_an_optional_dependency_is_reported_as_blocked_not_as_a_defect():
@@ -236,3 +239,88 @@ def test_the_namespace_reaches_the_interface():
     assert pp.surrogate.compatible("fno2d", representation)[0] is True
     assert "fno2d" in pp.surrogate.alternatives(representation)
     assert pp.surrogate.probe("fno2d")["forward"] is True
+
+
+# -- the six verbs, measured per architecture --------------------------------
+def _family_sample():
+    """One architecture from each way of being driven: grid, points, graph, operator, sequence, ROM, filter."""
+    return ("fno2d", "siren", "mesh_graph_net", "deeponet", "lstm", "dmd", "kalman_filter")
+
+
+def test_probe_verbs_reaches_all_six_on_a_sample_of_every_family():
+    from pinneapple_neural.surrogate_interface import probe_verbs
+
+    missing = {}
+    for name in _family_sample():
+        result = probe_verbs(name)
+        # "refused" is a verb the interface answers with a contract: export of a representation that is not a tensor,
+        # train of a model with nothing to train. Anything else that is not True is a gap.
+        failed = {verb: value for verb, value in result["verbs"].items() if value not in (True, "refused")}
+        if failed:
+            missing[name] = (failed, {verb: result["reasons"].get(verb) for verb in failed})
+    assert not missing, f"the six verbs are not reached for: {missing}"
+
+
+def test_the_two_refusals_are_the_contract_ones_and_not_a_gap():
+    from pinneapple_neural.surrogate_interface import probe_verbs
+
+    assert probe_verbs("lstm")["verbs"]["export"] == "refused"        # a sequence is not a tensor input
+    assert probe_verbs("kalman_filter")["verbs"]["train"] == "refused"  # a filter has nothing to train
+
+
+def test_a_model_outside_the_shared_convention_can_be_trained_through_the_interface():
+    # an autoencoder answers with AEOutput and reads one flat sample; the training loop has to reach it anyway
+    surrogate = Surrogate.build("dense_ae", representation=GRID_2D, input_dim=16, latent_dim=4)
+    batch = {"x": torch.zeros(2, 16), "y": torch.zeros(2, 16)}
+    history = surrogate.train([batch], epochs=2, lr=1e-2)
+    assert len(history) == 2
+    assert torch.is_tensor(surrogate.predict(batch))
+
+
+def test_a_projection_is_trained_by_fitting_and_reports_no_epochs():
+    surrogate = Surrogate.build("dmd", representation=GRID_2D, r=4)
+    trajectory = torch.randn(16, 4)
+    assert surrogate.train([{"x": trajectory, "X": trajectory}]) == []
+    assert surrogate.predict({"x": trajectory}).shape[-1] == 4
+
+
+def test_a_filter_says_it_has_nothing_to_train_instead_of_reporting_an_epoch():
+    from pinneapple_neural.surrogate_interface import canonical
+
+    surrogate, batch = canonical("kalman_filter")
+    assert sum(p.numel() for p in surrogate.model.parameters()) == 0
+    with pytest.raises(TypeError, match="cannot be trained"):
+        surrogate.train([batch], epochs=1)
+
+
+def test_a_fitted_model_round_trips_through_save_and_load(tmp_path):
+    # regression: POD and DMD register their tensors as placeholders and grow them when fitted, so a plain
+    # load_state_dict refused the file the same model had just written
+    from pinneapple_neural.surrogate_interface import canonical
+
+    surrogate, _ = canonical("pod")
+    trajectory = torch.randn(16, 4)
+    surrogate.model.fit(trajectory)
+    with torch.no_grad():
+        expected = surrogate.predict({"x": trajectory})
+    restored = Surrogate.load(surrogate.save(tmp_path / "pod.pt"))
+    with torch.no_grad():
+        actual = restored.predict({"x": trajectory})
+    assert torch.allclose(expected, actual, atol=1e-6)
+
+
+def test_export_traces_an_operator_that_takes_more_than_one_input(tmp_path):
+    # regression: a dual-input operator cannot be traced through a single-tensor wrapper, and the artifact written
+    # by a failed attempt is one nobody checked
+    from pinneapple_neural.surrogate_interface import canonical
+
+    surrogate, _ = canonical("deeponet")
+    path = surrogate.export(tmp_path / "deeponet.ptc")
+    assert path.exists() and torch.jit.load(str(path)) is not None
+
+
+def test_export_refuses_a_time_series_representation_and_names_what_to_do_instead():
+    from pinneapple_neural.surrogate_interface import probe_verbs
+
+    result = probe_verbs("lstm")["verbs"]["export"]
+    assert result == "refused", "a representation that is not a tensor is a refusal, not a failure"

@@ -181,6 +181,18 @@ field is 3.7× worse than the coordinate network's 3.94 % velocity. The board's 
 score like one that is not right at all — which is why the next campaign's first gate is a field error under the caps,
 not a better wall read-out.
 
+
+### What is left for 2027
+
+The work that needs a machine bigger than this laptop is filed as issues, each with the measured payload and its
+acceptance criteria: the AirfRANS campaign on GPU ([#3590](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3590)),
+the local ceiling that can still be raised here
+([#3591](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3591)), and one issue per blocked dataset — AhmedML
+([#3592](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3592)), WindsorML
+([#3593](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3593)), DrivAerML
+([#3594](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3594)) and DrivAerNet++
+([#3595](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3595)).
+
 ## 6. Links
 
 - Release feed: `https://fluidsbench.org/assets/data/leaderboard/fluidsbench-dec2026-v1/rankings.json`

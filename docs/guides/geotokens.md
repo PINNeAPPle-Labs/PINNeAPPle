@@ -2,7 +2,9 @@
 
 `pinneapple_neural.architectures.neural_operators.geotokens.GeometryTokenOperator` answers a field at any set of points,
 from a raw point cloud, without a mesh, a neighbourhood graph or a fixed query set. It is registered as `geotokens`
-and appears as a row of the field-surrogate benchmark (`pinneapple_arena.fieldbench.library`).
+and appears as a row of the field-surrogate benchmark (`pinneapple_arena.fieldbench.library`), together with
+`geotokens_tuned` — the same operator at the configuration its own ablation selects, which this guide measures beside
+it rather than in place of it.
 
 It is an independent implementation of the four ideas published for a commercial physics-AI platform-SMART (Hagnberger & Niepert, *SMART:
 Scalable Mesh-free Aerodynamic Simulations from Raw Geometries*, arXiv:2601.18707), re-derived from the paper's
@@ -94,19 +96,38 @@ solution (`pinneapple_arena.fieldbench.physics_corpus`): a Joukowski airfoil in 
 and conduction from three line sources. The split holds whole geometries out and keeps the last operating condition of
 each family out of training. Every row is trained under the same wall-clock budget, for the same seeds.
 
-Eight rows, two seeds, 110 s of training per row and seed, and 128 scored cases per family (72 train, 24 validation,
-24 test, 8 extrapolation). Relative L2 on the held-out geometries, in physical units, lower is better:
+Nine rows — the eight of the first run plus `geotokens_tuned`, the configuration this operator's own ablation selects
+(one block, plain positional bands; #3491) — two seeds, 110 s of training per row and seed, and 128 scored cases per
+family (72 train, 24 validation, 24 test, 8 extrapolation). Relative L2 on the held-out geometries, in physical units,
+lower is better:
 
-| family | geometry-token | best row | its rank |
+| family | `geotokens` (documented) | `geotokens_tuned` (ablation's choice) | best row |
 |---|---|---|---|
-| `wing` — potential flow past a Joukowski airfoil | **0.170 ± 0.006** | 0.170 (itself) | **1 / 8** |
-| `slab` — conduction in a plate | 0.535 ± 0.026 | Transolver 0.240 | **4 / 8** |
-| `sources` — three line sources | 0.673 ± 0.015 | EdgeConv 0.507 | **6 / 8** |
+| `wing` — potential flow past a Joukowski airfoil | 0.175 ± 0.011 — 2 / 9 | **0.138 ± 0.005 — 1 / 9** | itself, tuned |
+| `slab` — conduction in a plate | 0.529 ± 0.032 — 4 / 9 | **0.479 ± 0.028 — 3 / 9** | EdgeConv 0.400 |
+| `sources` — three line sources | **0.673 ± 0.015 — 6 / 9** | 0.900 ± 0.092 — 8 / 9 | EdgeConv 0.515 |
 
 The full tables, the gates and the per-block probes are in [the study report](geotokens_results.md), regenerated from
-the run's own JSON. On `wing` it beats DeepONet (0.173), Transolver (0.201), GeoTransolver (0.205), EdgeConv (0.221),
-FNO (0.292), GNO (0.317) and PointNet (0.324) — the graph family there is `edgeconv`, a k-NN graph rebuilt every
-layer. On `slab` and `sources` the lighter rows win and it does not.
+the run's own JSON. On `wing` the documented row beats DeepONet (0.222), GeoTransolver (0.268), EdgeConv (0.272), FNO
+(0.292), Transolver (0.303), GNO (0.318) and PointNet (0.328) — the graph family there is `edgeconv`, a k-NN graph
+rebuilt every layer — and the tuned row beats the documented one by 21 %. On `slab` the lighter point and slice models
+win and the two configurations land third and fourth; on `sources` the tuned row falls behind the documented one by a
+third.
+
+### The ablation's selection is not a universal default
+
+The row the study was asked to add (#3491) is the two variations its own ablation had selected, combined. Measured on
+all three families against the same eight rows, it is the best model in the study on `wing` (0.138, first of nine), a
+place better than the documented row on `slab` (0.479 against 0.529), and clearly worse on `sources` (0.900 against
+0.673, eighth of nine). At **0.086 M parameters against 0.462 M** it is a fifth of the size, and it answers faster on
+both families where it wins (18 ms against 81 ms per query set on `wing`, 6.1 against 16.3 ms on `slab`).
+
+So the honest conclusion is per family, not global: at this scale — 2-D closed forms, a coarse scaffold, a 128-token
+latent — the cross-layer link and the condition-modulated encoding cost accuracy on the family whose field follows the
+shape (`wing`), are a wash on the one whose field follows a wall (`slab`), and earn their place on the one whose field
+is dominated by three logarithmic singularities (`sources`). The documented defaults are therefore **not** replaced:
+`geotokens_tuned` is a row beside them, and which one to ship depends on whether the field follows the geometry or a
+boundary condition. Choosing it per family, instead of documenting it as the default, is what the data supports.
 
 ### What it is good at, measured
 
@@ -114,19 +135,27 @@ layer. On `slab` and `sources` the lighter rows win and it does not.
 set; re-scoring the same cases on the family's analytic lattice changes *where* the field is asked for and *how many*
 points there are. Every row is scored that way, and the geometry-token operator is the one that improves:
 
-| family | held-out geometry | same cases, new lattice | latent from the cloud, decoded on the lattice |
-|---|---|---|---|
-| `wing` | 0.176 | 0.101 | **0.096** |
-| `slab` | 0.509 | 0.413 | 0.439 |
-| `sources` | 0.688 | 0.940 | 0.985 |
+| family | held-out geometry, seen condition | held-out condition | same cases, new lattice | latent from the cloud, decoded on the lattice |
+|---|---|---|---|---|
+| `wing`, documented | 0.187 | 0.446 | 0.108 | 0.100 |
+| `wing`, tuned | **0.133** | **0.266** | **0.077** | **0.064** |
+| `slab`, documented | 0.497 | **0.590** | 0.525 | 0.485 |
+| `slab`, tuned | **0.451** | 0.688 | **0.479** | **0.431** |
+| `sources`, documented | **0.688** | **0.833** | **0.940** | **0.985** |
+| `sources`, tuned | 0.808 | 0.899 | 1.206 | 1.186 |
 
 The last column is the case the architecture exists for — one encoder pass over the case's own cloud, the field then
-produced on a lattice of a different size and layout. On `wing` it is the best number in the whole study, better than
-any row's score on the point set it trained on. That is what query independence buys, and the test suite asserts it
-exactly: permuting the query set permutes the output and changes nothing else.
+produced on a lattice of a different size and layout. On `wing` the tuned row's 0.064 is the best number in the whole
+study, better than any row's score on the point set it trained on, and better than the documented row's 0.100. That is
+what query independence buys, and the test suite asserts it exactly: permuting the query set permutes the output and
+changes nothing else.
 
-**Holding its own where the answer is smooth.** On `wing` it is first, and the gap to second is smaller than the run
-to run spread (below).
+**Holding its own where the answer is smooth.** On `wing` the two configurations are first and second, and the gap
+between them (0.138 against 0.175) is larger than the run to run spread measured below; the gap to third is larger
+still.
+
+**Extrapolating in the condition.** On `wing` the tuned row also halves the error under the operating condition that
+was kept out of training (0.266 against 0.446), which is the column a surrogate is usually asked about.
 
 ### Where it loses, and why
 
@@ -136,9 +165,15 @@ capacity where the field varies; a coarse scaffold of the geometry plus a 128-to
 architecture is built for a shape whose field follows the shape, and on these two families the field follows a
 boundary condition instead.
 
-Its training time says the same thing from the other side: on `slab` it stopped at 67 s of its 110 s budget while
-Transolver used 107 s and won. Under an equal *budget* the row is not starved; under an equal *cost* it is the more
-expensive model and still loses.
+The tuned configuration is the sharpest statement of that limit: stripping the depth and the condition-modulated
+bands helps exactly where the field follows the shape (`wing`) and hurts where three singularities dominate the field
+(`sources`, 0.900 against 0.673 — eighth of nine). A one-block model has no scale hierarchy to lose, and `sources` is
+the family where the depth profile below says the hierarchy was already the thing doing the work.
+
+Its training time says the same thing from another side: on `slab` the documented row spent 113 s of its 110 s budget
+and the tuned one 104 s; on `sources` the tuned row stopped at 27 s against the documented row's 76 s. Under an equal
+*budget* a row is not starved — when it stops early it is the trainer saying the validation loss stopped improving,
+not the clock cutting it.
 
 ### The cross-layer link is supported on one family of three
 
@@ -148,57 +183,62 @@ every single one.
 
 | decoder read | `wing` | `slab` | `sources` |
 |---|---|---|---|
-| block 1 only | 0.181 | 0.815 | 1.232 |
-| block 2 only | 0.207 | **0.447** | 0.786 |
-| block 3 only | 0.229 | 0.522 | **0.661** |
-| block 4 only | 0.232 | 0.586 | 0.684 |
-| all blocks | **0.176** | 0.509 | 0.688 |
+| block 1 only | 0.190 | 0.620 | 1.232 |
+| block 2 only | 0.213 | **0.530** | 0.786 |
+| block 3 only | 0.244 | 0.570 | **0.661** |
+| block 4 only | 0.241 | 0.601 | 0.684 |
+| all blocks | **0.187** | **0.497** | 0.688 |
 
-On `wing` the claim holds: the full model is better than any single block, and the early blocks carry more than the
-late ones. On `slab` and `sources` it does not — one intermediate block alone matches or beats the full decoder. So
-the honest statement is that the cross-layer link earns its place on the family whose field follows the shape and not
-on the two where it follows a boundary condition, which is the same split as the ranking. Reading these as "the
-mechanism works" would be over-reading two families out of three.
+On `wing` and `slab` the claim holds: the full model is better than any single block. On `sources` it does not — one
+intermediate block alone (0.661) beats the full decoder (0.688) — and that is the same family where the tuned,
+one-block configuration loses by a third. The two facts are one fact: `sources` is the family where depth is doing
+work and the conditions are not, so removing either costs. Reading this as "the mechanism works" would be
+over-reading two families out of three.
+
+The tuned row has one block by construction, so its depth profile is its own score and is not reported as a column
+here.
 
 ### The VeriPhysics verdict
 
-All three families **fail** the accuracy gate at tolerance 0.05. Measured on the library's best row as a control, so
-that the failure is read correctly:
+All three families **fail** the accuracy gate at tolerance 0.05, in both configurations. Measured against the
+library's best row as a control, so that the failure is read correctly:
 
-| family | geometry-token | leaderboard winner | reading |
-|---|---|---|---|
-| `wing` | vx 0.385, vy 0.495, p 0.975 | not measured — the winning row is this one | the control is absent here, so no reading is offered |
-| `slab` | 0.320 / 0.330 / 0.329 | Transolver 0.216 / 0.232 / 0.236, also failed | the budget, not the architecture |
-| `sources` | 0.295 / 0.116 / 1.002 | EdgeConv 0.237 / 0.090 / 1.002, also failed | both miss `heat_flux_y` identically |
+| family | `geotokens` | `geotokens_tuned` | leaderboard winner | reading |
+|---|---|---|---|---|
+| `wing` | vx 0.389, vy 0.537, p 0.981 | vx 0.393, vy 0.328, p 0.946 | not measured — the winning row is the tuned one | the control is absent here, so no reading is offered |
+| `slab` | 0.450 / 0.357 / 0.338 | **0.318 / 0.315 / 0.307** | EdgeConv 0.476 / 0.445 / 0.485, also failed | the budget, not the architecture |
+| `sources` | **0.295 / 0.116 / 1.002** | 0.307 / 0.152 / 1.059 | EdgeConv 0.234 / 0.091 / 1.004, also failed | all three miss `heat_flux_y` identically |
 
 On `slab` the prediction is also written into a structured bundle with the three Dirichlet walls the family imposes,
-which lets two more gates be asked of the same weights:
+which lets two more gates be asked of the same weights — of both configurations:
 
-| gate | value | tolerance | verdict |
-|---|---|---|---|
-| accuracy on the lattice | 0.104 | 0.05 | fail |
-| boundary: three Dirichlet walls | 0.635 | 0.05 | **fail** |
-| residual: `d2T/dx2 + d2T/dy2`, normalised | 0.12 | 0.1 | **fail**, marginally |
+| gate | `geotokens` | `geotokens_tuned` | tolerance | verdict |
+|---|---|---|---|---|
+| accuracy on the lattice | 0.453 | **0.114** | 0.05 | fail for both; the tuned row is four times closer |
+| boundary: three Dirichlet walls | 0.657 | 0.616 | 0.05 | **fail for both** |
+| residual: `d2T/dx2 + d2T/dy2`, normalised | 0.147 | 0.144 | 0.1 | **fail for both**, marginally |
 
 The boundary gate is the honest one to dwell on. The walls are declared to the *gate*, not fed to the model — what
-the gate asks is whether the field the model learned already respects them, and it does not: a 0.63 relative error on
-the three Dirichlet sides. In a mesh-free operator every query is answered from its own coordinate and the geometry,
-so nothing distinguishes a point on the wall from a point next to it; the wall is a fact about the data, and at this
-budget the model does not absorb it. On a CFD surrogate that is the error that propagates into a lift or a heat flux,
-which is why this is the gate to watch rather than the accuracy one — the accuracy gate fails for every row, the
-walls fail for this design.
+the gate asks is whether the field the model learned already respects them, and neither configuration does: a 0.66 and
+a 0.62 relative error on the three Dirichlet sides. In a mesh-free operator every query is answered from its own
+coordinate and the geometry, so nothing distinguishes a point on the wall from a point next to it; the wall is a fact
+about the data, and at this budget the model does not absorb it. What the tuned row shows is that the wall error is
+**not** a consequence of the depth or of the modulated encoding — removing both moves it by 6 %, in the right
+direction and nowhere near enough. On a CFD surrogate that is the error that propagates into a lift or a heat flux,
+which is why this is the gate to watch rather than the accuracy one.
 
 ### What the ablations say about this repository's own choices
 
-On `wing`, against the documented configuration (0.164 re-measured):
+On `wing`, against the documented configuration re-measured in the same back-to-back sequence (0.242):
 
 | variant | Rel L2 | vs base | reading |
 |---|---|---|---|
-| `blocks-1` | 0.136 | **−17 %** | one block beats four: the documented model is over-capacity for a 2-D closed form at this budget |
-| `encoding-plain` | 0.134 | **−18 %** | the modulated encoding costs accuracy here — the repository's own deviation from the paper is not paying for itself on this family |
-| `not-shared` | 0.170 | +4 % | sharing encoder and decoder blocks is worth keeping |
-| `latent-32` | 0.179 | +9 % | the 128-token latent is not obviously too small |
-| `scaffold-random` | 0.164 | +0.1 % | the voxel cover is indistinguishable from a uniform draw at this scale |
+| `blocks-1+encoding-plain` | **0.142** | **−41 %** | the two choices the table selects, combined, are the best row of the sequence — and the comparison table above ranks that configuration first of nine |
+| `blocks-1` | 0.164 | −32 % | one block beats four: at this budget the documented depth is over-capacity for a 2-D closed form |
+| `encoding-plain` | 0.157 | −35 % | the modulated encoding costs accuracy here — the repository's own deviation from the paper is not paying for itself on this family |
+| `not-shared` | 0.185 | −24 % | sharing encoder and decoder blocks looked worth keeping in the first run and does not repeat: the sign of this delta moved between runs, so nothing is claimed either way |
+| `latent-32` | 0.200 | −18 % | a quarter of the latent matched the full one in the first run and beats the base here — the 128-token latent is not what the family is short of, and this delta is inside the drift below |
+| `scaffold-random` | 0.225 | −7 % | the voxel cover is indistinguishable from a uniform draw at this scale, in either direction |
 
 Two of these go against the repository's own design notes and are reported as measured rather than dropped: the voxel
 scaffold's advantage does not show at these cloud sizes (a few thousand points, where a uniform draw rarely misses a
@@ -206,20 +246,36 @@ side), and the modulated positional encoding — added because the plain transfo
 a unit box — is beaten by the plain bands in the finished model. Both are kept because both are structurally
 defensible and cheap, but neither is credited with an improvement the data does not show.
 
+**Read the column, not the base.** Every variant beat the re-measured base in this sequence, including the two that
+lost to it in the first run — a shift no variation explains. The base row runs first in the sequence, and under a
+wall-clock budget a machine that is busy when the first row trains hands that row fewer epochs; that is the same
+artefact [the protocol's own note on resolution](#one-runs-rank-is-not-a-standing) describes. The deltas that repeat
+across the two runs are the ordering: `blocks-1` and `encoding-plain` ahead of the base, `scaffold-random` level with
+it, and their combination ahead of both.
+
 ### One run's rank is not a standing
 
-The same protocol was run twice in one session. `wing` moved from 0.218 (2nd) to 0.170 (1st) and `sources` from 0.910
-to 0.673, while `slab` stayed 4th both times. Under a wall-clock budget the number of epochs a row completes depends
-on what else the machine is doing, so differences below roughly 20 % between rows are not resolved here. The ranks
-above are what this run measured; the reproducible part is the shape of the result — first or near it on `wing`,
-mid-pack on `slab`, behind the graph and slice models on `sources`, and better than anything else off its training
-discretisation.
+The protocol has been run three times. The documented row moved from 0.218 (2nd of 8) to 0.170 (1st of 8) to 0.175
+(2nd of 9); `sources` from 0.910 to 0.673 and to 0.673 again; `slab` was 4th all three times, against a different
+winner each time (Transolver 0.240, then EdgeConv 0.400 after Transolver's own run drifted to 0.715 with its spread
+warning). Under a wall-clock budget the number of epochs a row completes depends on what else the machine is doing, so
+differences below roughly 20 % between rows are not resolved here — which is why the tuned row's 21 % win on `wing`
+and its 10 % win on `slab` are reported as the direction they point and not as a settled gap, and why its 34 % loss on
+`sources` is the only one of the three large enough to call a loss on its own.
+
+The ranks above are what this run measured; the reproducible part is the shape of the result — first or near it on
+`wing` in both configurations, mid-pack on `slab`, behind the graph and slice models on `sources`, and better than
+anything else off its training discretisation.
 
 ## What this does not do
 
 * **It is not a port of SMART and its numbers are not comparable to the paper's.** Its benchmarks are
   three-dimensional, solver-generated and two orders of magnitude larger; these are two-dimensional closed forms that
   fit on a laptop. The comparison that matters here is against the library's own rows, on data whose truth is exact.
+* **`geotokens_tuned` is a row, not the new default.** It wins on the family whose field follows the shape and loses
+  on the one dominated by point singularities, so replacing the documented defaults with it would trade a measured
+  win for a measured loss. Pick it by name where the field follows the geometry; the ablation that selected it is
+  `benchmarks/geotokens_study.py --ablation-families wing`.
 * **`sample_points` bounds how much of a large cloud a block sees.** For a 2.5 M-point car that is a real constraint
   the paper does not quantify; here the clouds are small enough that the bound never binds.
 * **No fine-tuning from pretrained weights.** The operator trains from zero like the rest of the library; starting

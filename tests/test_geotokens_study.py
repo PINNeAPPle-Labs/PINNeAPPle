@@ -131,3 +131,25 @@ def test_the_accuracy_gate_names_the_model_it_measured(study):
     row = _row(dataset)
     report = study._veriphysics("slab", dataset, row, ids, tolerance=0.05, label="not-geotokens")
     assert report["model"] == "not-geotokens"
+
+
+def test_a_one_block_row_has_no_depth_profile(study):
+    """The depth profile asks what each block contributes; a one-block model has one answer, and it is its own score.
+
+    Left to run, the profile of the tuned row printed "block 1 only" and "all blocks" as the same number twice — a
+    table that looks like a measurement and says nothing. The row's own score is already in the comparison table, so
+    the profile is what must be absent, not the number.
+    """
+    from pinneapple_arena.fieldbench.point_operators import GeometryTokenRow
+
+    dataset = study._dataset("slab", n_geometries=4, n_conditions=2, seed=0)
+    ids = list(dataset.splits["test"])[:2]
+    sample = dataset[dataset.splits["train"][0]]
+    shape = {"out_dim": int(np.asarray(sample.values).shape[-1]),
+             "extra_dim": int(np.asarray(sample.extra).shape[-1])}
+
+    one_block = GeometryTokenRow(blocks=1, **shape)
+    four_blocks = GeometryTokenRow(**shape)
+    assert study._depth_profile(one_block, dataset, ids) == []
+    # the guard must not swallow the documented row: four blocks plus the "all blocks" row
+    assert len(study._depth_profile(four_blocks, dataset, ids)) == 5

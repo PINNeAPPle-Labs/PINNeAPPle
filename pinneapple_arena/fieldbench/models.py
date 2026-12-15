@@ -187,6 +187,14 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
                                  sample_points=512 if not big else 2048),
         "a coarse scaffold of the raw cloud as the latent, re-grounded every block, read by query-independent "
         "decoders (this repository's implementation of the principles published for Luminary-SMART)")
+    add("geotokens_tuned", "geometry-token",
+        lambda: GeometryTokenRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                                 dim=96 if not big else 192, blocks=1, heads=4,
+                                 latent_tokens=128 if not big else 512,
+                                 sample_points=512 if not big else 2048, modulated_encoding=False),
+        "the same operator at the configuration its own ablation selects — one block and plain positional bands — "
+        "which is a *cheaper* model, not a wider one: the cross-layer link and the condition-modulated encoding are "
+        "the two pieces that ablation says cost accuracy at this scale (#3491)")
     add("fno", "spectral",
         lambda: FourierRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
                            width=96 if not big else 192, modes=24, layers=4),

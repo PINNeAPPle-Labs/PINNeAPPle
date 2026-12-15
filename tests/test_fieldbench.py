@@ -197,9 +197,10 @@ def test_every_spec_builds_and_is_registered_with_a_family():
     names = {s["name"] for s in specs}
     assert {"transolver", "transolver_lite", "pointnet", "pointnet_wide", "edgeconv", "part_pointnet",
             "crash_solver"} <= names
-    # the operator families a field study is normally asked about, and the row this repository implemented from the
-    # published SMART principles: each is a bridge to a real library operator, and its note says what the bridge costs
-    assert {"geotokens", "fno", "gno", "deeponet"} <= names
+    # the operator families a field study is normally asked about, and the two rows this repository implemented from
+    # the published SMART principles: each is a bridge to a real library operator, and its note says what the bridge
+    # costs; the tuned row is the configuration the operator's own ablation selects (#3491)
+    assert {"geotokens", "geotokens_tuned", "fno", "gno", "deeponet"} <= names
     for spec in specs:
         model = spec["build"]()
         assert sum(p.numel() for p in model.parameters()) > 0

@@ -1,5 +1,7 @@
 # scripts/ — Runbook do MVP (Flow Obstacle 2D)
 
+For general repository maintenance: [check example imports](check_example_imports.py), [run Colab notebooks](run_colab_notebooks.py), [validate distribution](check_dist.py), or [regenerate source directory READMEs](generate_directory_readmes.py). The runbook below covers the flow-obstacle MVP.
+
 Este diretório contém scripts executáveis para rodar o MVP de escoamento 2D com obstáculo
 usando o pipeline:
 

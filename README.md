@@ -57,8 +57,8 @@ and [Python quickstart](QUICKSTART.md) explain what to do next.
 3. Make a focused change, add a test, and open a pull request against `main`.
 
 The [module map](docs/architecture/module_map.md) explains the architecture and the
-[`src/` directory](src/) contains library code. [Tests](tests/), [examples](examples/),
-[templates](templates/) and [documentation](docs/) live separately. You do not need to learn all 52 packages to make a first contribution.
+[source directory guide](src/README.md) leads to every package and subpackage. [Tests](tests/README.md), [examples](examples/README.md),
+[templates](templates/README.md), [notebooks](notebooks/README.md) and [documentation](docs/) live separately. You do not need to learn all 52 packages to make a first contribution.
 
 <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 
